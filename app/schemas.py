@@ -162,3 +162,44 @@ class ImportReport(BaseModel):
     mapping: dict[str, str]
     unmapped_headers: list[str]
     errors: list[ImportRowError]
+
+
+# --- AI ------------------------------------------------------------------------
+
+class AISettingsIn(BaseModel):
+    provider: str = "anthropic"
+    model: str | None = Field(None, max_length=100)
+    # Leave out (or null) to keep the saved key. Write-only: never returned.
+    api_key: str | None = Field(None, max_length=500)
+
+
+class AISettingsOut(BaseModel):
+    provider: str
+    model: str
+    has_key: bool
+    key_hint: str | None
+    source: str  # "workspace" (key saved here), "server" (env), or "none"
+    can_save_keys: bool  # False until SECRET_KEY is set on the server
+
+
+class AskIn(BaseModel):
+    question: str = Field(..., min_length=1, max_length=2000)
+
+
+class AIResultOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: uuid.UUID
+    project_id: uuid.UUID
+    transcript_id: uuid.UUID | None
+    kind: str
+    question: str | None
+    result: dict
+    provider: str
+    model: str
+    created_at: datetime
+
+
+class ThemeTagOut(BaseModel):
+    tag_id: uuid.UUID
+    tag_name: str
+    tagged: int
