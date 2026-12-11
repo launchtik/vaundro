@@ -1,30 +1,25 @@
-"""Minimal WebVTT parser (Dovetail and most meeting recorders export transcripts as .vtt).
-
-Returns plain text for `transcripts.body` plus segments with character offsets
-into that text, so highlights can later be mapped back to timestamps.
-"""
+"""WebVTT and SRT parsers (Dovetail, Zoom, Teams and most recorders export one of these)."""
 import re
 
-_TIME = re.compile(r"(?:(\d+):)?(\d{1,2}):(\d{2})[.,](\d{3})")
-_CUE_TIME = re.compile(rf"^\s*{_TIME.pattern}\s+-->\s+{_TIME.pattern}")
+from app.importers.common import cues_to_body, merge_same_speaker, split_speaker, time_to_ms
+
+_TS = r"(?:\d+:)?\d{1,2}:\d{2}[.,]\d{1,3}"
+_CUE_TIME = re.compile(rf"^\s*({_TS})\s+-->\s+({_TS})")
 _VOICE = re.compile(r"^<v(?:\.[^ >]*)?\s+([^>]+)>(.*?)(?:</v>)?$")
 _TAGS = re.compile(r"</?[^>]+>")
+_SRT_BRACKET_SPEAKER = re.compile(r"^\[([^\]]{1,40})\]\s*(.+)$")
 
 
-def _ms(h: str | None, m: str, s: str, ms: str) -> int:
-    return ((int(h or 0) * 60 + int(m)) * 60 + int(s)) * 1000 + int(ms)
-
-
-def parse_vtt(raw: str) -> tuple[str, list[dict]]:
+def _parse_cues(raw: str) -> list[dict]:
     lines = raw.replace("\r\n", "\n").replace("\r", "\n").split("\n")
-    segments: list[dict] = []
+    cues: list[dict] = []
     i = 0
     while i < len(lines):
         m = _CUE_TIME.match(lines[i])
         if not m:
             i += 1
             continue
-        start, end = _ms(*m.groups()[:4]), _ms(*m.groups()[4:])
+        start, end = time_to_ms(m.group(1)), time_to_ms(m.group(2))
         i += 1
         text_lines = []
         while i < len(lines) and lines[i].strip():
@@ -33,25 +28,28 @@ def parse_vtt(raw: str) -> tuple[str, list[dict]]:
         text = " ".join(text_lines)
         speaker = None
         vm = _VOICE.match(text)
+        bm = _SRT_BRACKET_SPEAKER.match(text)
         if vm:
             speaker, text = vm.group(1).strip(), vm.group(2)
-        elif ":" in text[:40] and not text.startswith("http"):
-            head, _, rest = text.partition(":")
-            if head and len(head.split()) <= 4:
-                speaker, text = head.strip(), rest.strip()
+        elif bm:
+            speaker, text = bm.group(1).strip(), bm.group(2)
+        else:
+            speaker, text = split_speaker(_TAGS.sub("", text))
         text = _TAGS.sub("", text).strip()
         if text:
-            segments.append({"start_ms": start, "end_ms": end, "speaker": speaker, "text": text})
+            cues.append({"start_ms": start, "end_ms": end, "speaker": speaker, "text": text})
+    return cues
 
-    # One line per cue; record each line's character offset into the body.
-    parts: list[str] = []
-    offset = 0
-    out_segments: list[dict] = []
-    for seg in segments:
-        line = f"{seg['speaker']}: {seg['text']}" if seg["speaker"] else seg["text"]
-        if parts:
-            offset += 1  # newline separator
-        out_segments.append({**seg, "offset": offset, "length": len(line)})
-        parts.append(line)
-        offset += len(line)
-    return "\n".join(parts), out_segments
+
+def parse_vtt(raw: str, merge: bool = False) -> tuple[str, list[dict]]:
+    cues = _parse_cues(raw)
+    return cues_to_body(merge_same_speaker(cues) if merge else cues)
+
+
+def parse_srt(raw: str, merge: bool = False) -> tuple[str, list[dict]]:
+    # SRT cues are "index / time line / text"; the index lines are skipped by _parse_cues.
+    return parse_vtt(raw, merge=merge)
+
+
+def looks_like_srt(raw: str) -> bool:
+    return re.search(r"^\s*\d+\s*\n\s*\d{1,2}:\d{2}:\d{2},\d{3}\s+-->", raw, re.M) is not None

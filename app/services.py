@@ -1,0 +1,157 @@
+"""Logic shared by the JSON API and the web UI."""
+import uuid
+
+from fastapi import HTTPException
+from sqlalchemy import func, select, text
+from sqlalchemy.orm import Session
+
+from app.importers.transcripts import ParsedTranscript, TranscriptFormatError, parse_file, parse_text
+from app.models import Highlight, HighlightTag, Project, Tag, Transcript
+from app.schemas import SearchHit
+from app.textmatch import ms_at_offset
+
+MAX_UPLOAD_BYTES = 5 * 1024 * 1024  # transcripts only; recordings are out of scope
+
+
+def add_transcript(db: Session, project: Project, title: str, parsed: ParsedTranscript, *, source: str,
+                   source_ref: str | None = None, participant: str | None = None, interview_date=None) -> Transcript:
+    t = Transcript(project_id=project.id, title=title.strip()[:300], body=parsed.body, segments=parsed.segments,
+                   participant=(participant or None) or _single_guest(parsed.segments), interview_date=interview_date,
+                   source=source, source_ref=source_ref)
+    db.add(t)
+    db.commit()
+    db.refresh(t)
+    return t
+
+
+def _single_guest(segments: list | None) -> str | None:
+    """If a transcript has exactly two speakers and one looks like the interviewer, guess the other."""
+    speakers = list(dict.fromkeys(s["speaker"] for s in segments or [] if s.get("speaker")))
+    if len(speakers) != 2:
+        return None
+    hosts = [s for s in speakers if s.lower() in {"interviewer", "researcher", "host", "moderator", "me"}]
+    return next((s for s in speakers if s not in hosts), None) if len(hosts) == 1 else None
+
+
+def transcript_from_upload(db: Session, project: Project, filename: str, data: bytes, title: str | None = None,
+                           participant: str | None = None) -> tuple[Transcript, str]:
+    if len(data) > MAX_UPLOAD_BYTES:
+        raise HTTPException(413, f"{filename}: transcript file is larger than 5 MB")
+    try:
+        parsed = parse_file(filename, data)
+    except TranscriptFormatError as e:
+        raise HTTPException(415, f"{filename}: {e}")
+    t = add_transcript(db, project, title or filename.rsplit(".", 1)[0] or "Transcript", parsed, source="upload",
+                       source_ref=filename, participant=participant)
+    return t, parsed.fmt
+
+
+def transcript_from_paste(db: Session, project: Project, title: str, body: str, participant: str | None = None,
+                          interview_date=None, parse: bool = True) -> Transcript:
+    parsed = parse_text(body) if parse else ParsedTranscript(body.strip(), None, "text")
+    if not parsed.body.strip():
+        raise HTTPException(422, "transcript is empty")
+    return add_transcript(db, project, title, parsed, source="paste", participant=participant,
+                          interview_date=interview_date)
+
+
+def usable_tags(db: Session, project: Project, tag_ids: list[uuid.UUID]) -> list[Tag]:
+    if not tag_ids:
+        return []
+    tags = db.scalars(select(Tag).where(Tag.id.in_(tag_ids))).all()
+    usable = [t for t in tags if t.workspace_id == project.workspace_id and t.project_id in (None, project.id)]
+    if len(usable) != len(set(tag_ids)):
+        raise HTTPException(422, "unknown tag or tag not usable in this project")
+    return usable
+
+
+def tags_for_project(db: Session, project: Project) -> list[Tag]:
+    return db.scalars(select(Tag).where(Tag.workspace_id == project.workspace_id,
+                                        (Tag.project_id.is_(None)) | (Tag.project_id == project.id))
+                      .order_by(func.lower(Tag.name))).all()
+
+
+def get_or_create_tag(db: Session, project: Project, name: str) -> Tag:
+    name = name.strip()[:120]
+    for t in tags_for_project(db, project):
+        if t.name.lower() == name.lower():
+            return t
+    tag = Tag(workspace_id=project.workspace_id, project_id=project.id, name=name)
+    db.add(tag)
+    db.flush()
+    return tag
+
+
+def create_highlight(db: Session, project: Project, transcript: Transcript, start: int, end: int,
+                     note: str | None = None, tags: list[Tag] | None = None) -> Highlight:
+    if transcript.project_id != project.id:
+        raise HTTPException(404, "transcript not found")
+    if start < 0 or end <= start or end > len(transcript.body):
+        raise HTTPException(422, "offsets out of range")
+    # Trim whitespace the reader's selection picked up at either end.
+    while start < end and transcript.body[start].isspace():
+        start += 1
+    while end > start and transcript.body[end - 1].isspace():
+        end -= 1
+    if end <= start:
+        raise HTTPException(422, "selection is empty")
+    h = Highlight(project_id=project.id, transcript_id=transcript.id, start_offset=start, end_offset=end,
+                  start_ms=ms_at_offset(transcript.segments, start), text=transcript.body[start:end],
+                  note=(note or "").strip() or None, tags=tags or [])
+    db.add(h)
+    db.commit()
+    db.refresh(h)
+    return h
+
+
+def tag_counts(db: Session, workspace_id: uuid.UUID, project_id: uuid.UUID | None = None) -> dict[uuid.UUID, int]:
+    q = (select(HighlightTag.tag_id, func.count()).join(Highlight, Highlight.id == HighlightTag.highlight_id)
+         .join(Tag, Tag.id == HighlightTag.tag_id).where(Tag.workspace_id == workspace_id))
+    if project_id is not None:
+        q = q.where(Highlight.project_id == project_id)
+    return dict(db.execute(q.group_by(HighlightTag.tag_id)).all())
+
+
+_SEARCH_SQL = """
+    WITH query AS (SELECT websearch_to_tsquery('english', :q) AS tsq)
+    SELECT * FROM (
+        SELECT 'transcript' AS kind, t.id, t.project_id, t.id AS transcript_id, t.title,
+               ts_headline('english', t.body, query.tsq,
+                           'MaxFragments=2,MinWords=5,MaxWords=20,StartSel=<mark>,StopSel=</mark>') AS snippet,
+               ts_rank(t.search, query.tsq) AS rank
+          FROM transcripts t JOIN projects p ON p.id = t.project_id, query
+         WHERE {scope} AND t.search @@ query.tsq AND NOT :tagged_only
+        UNION ALL
+        SELECT 'highlight', h.id, h.project_id, h.transcript_id, left(h.text, 80),
+               ts_headline('english', h.text || coalesce(' / ' || h.note, ''), query.tsq,
+                           'HighlightAll=true,StartSel=<mark>,StopSel=</mark>') AS snippet,
+               ts_rank(h.search, query.tsq) * 1.2
+          FROM highlights h JOIN projects p ON p.id = h.project_id, query
+         WHERE {scope} AND h.search @@ query.tsq
+           AND (CAST(:tag_id AS uuid) IS NULL
+                OR EXISTS (SELECT 1 FROM highlight_tags ht WHERE ht.highlight_id = h.id AND ht.tag_id = CAST(:tag_id AS uuid)))
+    ) hits
+    ORDER BY rank DESC
+    LIMIT :limit
+"""
+
+
+def search(db: Session, q: str, *, project_id: uuid.UUID | None = None, workspace_id: uuid.UUID | None = None,
+           tag_id: uuid.UUID | None = None, limit: int = 20) -> list[SearchHit]:
+    """Full-text search over transcripts and highlights (websearch syntax: "quoted", -exclude, or).
+
+    Snippets are HTML-escaped text with <mark> around matches, safe to render as-is.
+    With tag_id, only highlights carrying that tag are returned.
+    """
+    if (project_id is None) == (workspace_id is None):
+        raise ValueError("pass exactly one of project_id or workspace_id")
+    scope = "p.id = :scope" if project_id else "p.workspace_id = :scope"
+    params = {"q": q, "scope": project_id or workspace_id, "limit": limit, "tag_id": tag_id,
+              "tagged_only": tag_id is not None}
+    rows = db.execute(text(_SEARCH_SQL.format(scope=scope)), params).mappings().all()
+    return [SearchHit(**{**r, "snippet": _safe_snippet(r["snippet"])}) for r in rows]
+
+
+def _safe_snippet(snippet: str) -> str:
+    from markupsafe import escape
+    return str(escape(snippet)).replace("&lt;mark&gt;", "<mark>").replace("&lt;/mark&gt;", "</mark>")
