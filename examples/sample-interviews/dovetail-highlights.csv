@@ -1,0 +1,16 @@
+Highlight,Title,Tags,Note,Created,Highlight URL
+"The setup took me almost two weeks. I gave up twice because the bank connection kept failing",Setup took two weeks,"Onboarding; Bank sync",01-hana-kim-bakery,2026-11-02,https://dovetail.example/h/1
+"It just said ""something went wrong"". No reason.",Opaque error,Bank sync,01-hana-kim-bakery,2026-11-02,https://dovetail.example/h/2
+"I'd love automatic reminders that sound polite.",,Reminders,01-hana-kim-bakery,2026-11-02,https://dovetail.example/h/3
+"Let me do invoices from my phone in the bakery.",Mobile invoicing,"Mobile",01-hana-kim-bakery,2026-11-02,https://dovetail.example/h/4
+"I pay the same per seat as an agency with fifty people.",Per-seat pricing unfair,"Pricing",02-marco-rossi-designer,2026-11-03,https://dovetail.example/h/5
+"The export loses the VAT column, so she rebuilds it by hand.",VAT missing from export,"Export; Accountants",02-marco-rossi-designer,2026-11-03,https://dovetail.example/h/6
+"the bank sync silently stopped weeks ago",,"Bank sync",03-aisha-bello-accountant,2026-11-04,https://dovetail.example/h/7
+"Accountant access. Let me log in to a client's account read-only instead of asking for exports.",Accountant access,"Accountants",03-aisha-bello-accountant,2026-11-04,https://dovetail.example/h/8
+"Per-seat pricing makes no sense when there's one seat and an accountant.",,"Pricing; Accountants",03-aisha-bello-accountant,2026-11-04,https://dovetail.example/h/9
+"The lads should send the invoice from the van when the job is done.",Invoice from the van,"Mobile",04-tom-becker-plumbing,2026-11-05,https://dovetail.example/h/10
+"you can't take a card payment on the spot",,"Mobile; Payments",04-tom-becker-plumbing,2026-11-05,https://dovetail.example/h/11
+"Late payment reminders work well for us though",,"Reminders",04-tom-becker-plumbing,2026-11-05,https://dovetail.example/h/12
+"Every client meeting ends with a follow-up invoice I forget to send.",,"Mobile",Call with Ren (not uploaded),2026-11-06,https://dovetail.example/h/13
+"It asked me for tax settings I didn't understand on the first screen.",Tax settings confusing,"Onboarding",06-lucas-silva-cafe,2026-11-07,https://dovetail.example/h/14
+,,"Onboarding",06-lucas-silva-cafe,2026-11-07,
