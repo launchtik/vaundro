@@ -20,7 +20,7 @@ from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app import audit, auth, services
+from app import access_log, audit, auth, services
 from app.ai import analysis
 from app.ai import settings as ai_settings
 from app.ai.providers import AIError
@@ -405,6 +405,8 @@ def render_body(t: Transcript, items: list[Highlight]) -> Markup:
 def transcript(project_id: uuid.UUID, transcript_id: uuid.UUID, request: Request, user: User = WebUser, db: Session = SessionDep):
     p, ws = _project(request, db, project_id, "viewer")
     t = _transcript(db, p, transcript_id)
+    access_log.record_request_view(db, request, t, ws.id)
+    db.commit()
     items = db.scalars(select(Highlight).where(Highlight.transcript_id == t.id).order_by(Highlight.start_offset)).all()
     tags = services.tags_for_project(db, p)
     summary = _latest(db, p.id, "summary", t.id)

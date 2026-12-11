@@ -230,3 +230,15 @@ class AuditEventOut(BaseModel):
     details: dict
     ip: str | None
     workspace_id: uuid.UUID | None
+
+
+class TranscriptViewOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    created_at: datetime
+    transcript_id: uuid.UUID | None
+    transcript_title: str | None
+    project_id: uuid.UUID | None
+    actor_email: str | None
+    via: str
+    ip: str | None

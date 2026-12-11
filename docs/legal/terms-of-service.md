@@ -95,8 +95,8 @@ Korean business days; we aim to reply within [2] business days.
   fail to pay after a reminder.
 - After the agreement ends you have [30] days to export Customer Content (we keep read access through
   the API open for that period). After that we delete it as set out in the DPA, and backups
-  roll off within [N] days. **OPEN:** a one-click workspace export and deletion are not yet in the
-  app.
+  roll off within [N] days. Workspace owners can download a full export and delete the workspace
+  themselves at any time from the workspace's Settings page.
 
 ## 9. Warranties and disclaimers
 

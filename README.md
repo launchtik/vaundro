@@ -94,9 +94,10 @@ Anthropic key) to `.env` before `docker compose up`, or paste a key per workspac
   workspaces they belong to.
 - **Sign-up** is by invite only. Set `ALLOW_SIGNUP=true` to let anyone create
   an account (they start with no workspaces).
-- **Passwords** are hashed with Argon2id. Sessions last 30 days
-  (`SESSION_DAYS`) and are cookies marked HttpOnly and SameSite=Lax; they are
-  also marked Secure when the site is served over HTTPS. Changing your password
+- **Passwords** are hashed with Argon2id. A login ends after 2 hours without
+  any activity (`SESSION_IDLE_MINUTES`), and 30 days after signing in at the
+  latest (`SESSION_DAYS`). Session cookies are HttpOnly and SameSite=Lax, and
+  Secure when the site is served over HTTPS. Changing your password
   logs out your other devices. Ten wrong passwords in 15 minutes for one
   email, or from one IP address, lock it out for 15 minutes ("Too many failed
   attempts"). The counter lives in the app process, so a restart clears it.
@@ -104,10 +105,28 @@ Anthropic key) to `.env` before `docker compose up`, or paste a key per workspac
   at `GET /api/v1/workspaces/{id}/audit`). It records members' sign-ins,
   failed and blocked ones included, password changes and API tokens, plus
   workspace changes: invites, members added, removed or given a new role, AI
-  key changes, and deleted projects, transcripts, highlights and tags. Each
+  key changes, workspace exports, deleted accounts and workspaces, and deleted
+  projects, transcripts, highlights and tags. Each
   entry has who, when (UTC) and the IP address; secrets are never stored. The
   database refuses to edit entries and keeps them for at least a year.
   `vaundro audit` shows the whole server's log.
+- **Transcript access log**: owners also see who opened each transcript's full
+  text, on the web page, through the API (`GET .../transcripts/{id}`), the MCP
+  server's `get_transcript`, or in an export (**Transcript access** on the
+  workspace page, `GET /api/v1/workspaces/{id}/access-log`). Search results and
+  highlight lists are not counted. Kept like the activity log: at least a year,
+  also after the transcript is deleted. `vaundro prune-logs` deletes entries
+  of both logs once they are more than a year old (run it from cron if you like).
+- **Export**: an owner can download the whole workspace as a zip under
+  **Settings, export and delete** (or `GET /api/v1/workspaces/{id}/export`):
+  transcripts as text and JSON (with timings), highlights and tags as CSV and
+  JSON, saved AI results, members and roles. Saved AI keys are never exported.
+- **Deleting**: an owner can delete a workspace on the same page (type its
+  short name to confirm; or `DELETE /api/v1/workspaces/{id}?confirm=SLUG` with
+  a write token). Everything in it goes at once. Anyone can delete their own
+  account under **Account** with their password. Workspaces where they are the
+  only member go with it; if they are the only owner of a workspace other
+  people use, they must hand over ownership or delete it first.
 - **API tokens**: create them under **Account** (read or write) and send
   `Authorization: Bearer vd_...`. A token sees the workspaces its owner sees.
 - **Admin commands** for whoever runs the server:
@@ -119,6 +138,7 @@ docker compose exec api vaundro add-member WORKSPACE_SLUG someone@example.com --
 docker compose exec api vaundro create-token you@example.com --scope read
 docker compose exec api vaundro list-users
 docker compose exec api vaundro audit --workspace WORKSPACE_SLUG
+docker compose exec api vaundro prune-logs          # drop log entries older than a year
 ```
 
 | Variable | Default | Meaning |
@@ -127,11 +147,16 @@ docker compose exec api vaundro audit --workspace WORKSPACE_SLUG
 | `ALLOW_SIGNUP` | `false` | Let anyone sign up without an invite |
 | `BASE_URL` | from the request | Public address, e.g. `https://research.example.com`, used in invite links and the cross-site check behind a proxy |
 | `COOKIE_SECURE` | auto | Force the Secure cookie flag on or off (auto: on for https) |
-| `SESSION_DAYS` | `30` | How long a login lasts without use |
+| `SESSION_DAYS` | `30` | Longest a login lasts, counted from signing in |
+| `SESSION_IDLE_MINUTES` | `120` | Sign out after this long without any request (`0` = never) |
+| `FORWARDED_ALLOW_IPS` | `127.0.0.1` | Proxies whose `X-Forwarded-Proto`/`X-Forwarded-For` are trusted (read by uvicorn) |
 
-Behind a reverse proxy that ends HTTPS, set `BASE_URL` (or run uvicorn with
-`--proxy-headers`) so cookies get the Secure flag and form posts pass the
-same-site check.
+Behind a reverse proxy that ends HTTPS (Caddy, nginx, Railway, a Hetzner load
+balancer), set `BASE_URL` to the https address so cookies get the Secure flag
+and form posts pass the same-site check, and set `FORWARDED_ALLOW_IPS` to the
+proxy's address (or `*` if only the proxy can reach the container) so the
+activity log records visitors' IP addresses instead of the proxy's and pages
+send `Strict-Transport-Security`.
 
 ## AI analysis
 

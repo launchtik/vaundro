@@ -31,7 +31,10 @@ class Settings(BaseSettings):
     # If set, /setup asks for this value too, so nobody else can claim a fresh
     # instance that is already on the internet.
     setup_token: SecretStr | None = None
+    # A login lasts at most SESSION_DAYS from sign-in, and ends sooner after
+    # SESSION_IDLE_MINUTES without any request (0 turns the idle sign-out off).
     session_days: int = 30
+    session_idle_minutes: int = 120
     # Session cookie "Secure" flag. Unset = on when the request came over https.
     cookie_secure: bool | None = None
     # Public URL, e.g. https://research.example.com. Used for invite links and

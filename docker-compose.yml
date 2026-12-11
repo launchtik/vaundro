@@ -22,6 +22,8 @@ services:
       SETUP_TOKEN: ${SETUP_TOKEN:-}
       ALLOW_SIGNUP: ${ALLOW_SIGNUP:-false}
       BASE_URL: ${BASE_URL:-}
+      SESSION_IDLE_MINUTES: ${SESSION_IDLE_MINUTES:-120}
+      FORWARDED_ALLOW_IPS: ${FORWARDED_ALLOW_IPS:-127.0.0.1}
     ports:
       - "8000:8000"
     depends_on:

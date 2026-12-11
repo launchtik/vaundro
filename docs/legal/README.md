@@ -44,7 +44,10 @@ URLs, retention numbers in brackets.
 The documents describe these as "to be completed"; build them or change the text:
 
 - HTTPS on the hosted deployment.
-- Self-service account and workspace deletion, and workspace export.
-- Idle-session timeout (sessions last 30 days from last use).
-- Records of who viewed Customer Content and of admin server/database access (≥1 year).
+- Records of admin server/database access (≥1 year).
 - Encrypted backups with a set roll-off period.
+
+Built on 11 Dec 2026 and now described as in place: self-service account and workspace deletion,
+workspace export, idle sign-out (2 hours without activity, `SESSION_IDLE_MINUTES`; 30 days after
+sign-in at most), and the transcript access log (who opened which transcript, kept ≥1 year).
+`vaundro prune-logs` deletes log entries once they are past a year.

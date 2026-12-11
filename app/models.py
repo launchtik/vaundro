@@ -192,3 +192,18 @@ class AuditEvent(Base):
     target: Mapped[str | None] = mapped_column(Text)
     details: Mapped[dict] = mapped_column(JSONB, server_default="{}")
     ip: Mapped[str | None] = mapped_column(Text)
+
+
+class TranscriptView(Base):
+    """Append-only, like AuditEvent (migration 0006). Write with app.access_log.record_view."""
+    __tablename__ = "transcript_views"
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    workspace_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True))
+    project_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))
+    transcript_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))
+    transcript_title: Mapped[str | None] = mapped_column(Text)
+    actor_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))
+    actor_email: Mapped[str | None] = mapped_column(Text)
+    via: Mapped[str] = mapped_column(Text)  # web | API | API token | MCP | export
+    ip: Mapped[str | None] = mapped_column(Text)

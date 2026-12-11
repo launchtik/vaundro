@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Transcript access log · {{ ws.name }}{% endblock %}
+{% block crumbs %}<span>/</span><a href="/w/{{ ws.slug }}">{{ ws.name }}</a><span>/</span><span>Transcript access log</span>{% endblock %}
+{% block content %}
+<h1>Transcript access log</h1>
+<p class="muted">Who opened each transcript's full text: on the web page, through the API or the MCP server, or in a
+  workspace export. Search results and highlight lists are not counted. Owners only. Entries cannot be edited or
+  deleted, and are kept for at least a year, also after the transcript is deleted. Times are UTC.
+  See also the <a href="/w/{{ ws.slug }}/audit">activity log</a>.</p>
+{% if transcript %}<p><a href="/w/{{ ws.slug }}/access">Show all transcripts</a></p>{% endif %}
+{% if views %}
+<table class="list">
+  <thead><tr><th>When (UTC)</th><th>Transcript</th><th>Who</th><th>How</th><th>IP</th></tr></thead>
+  <tbody>
+  {% for v in views %}
+  <tr>
+    <td><time datetime="{{ v.created_at.isoformat() }}">{{ v.created_at.strftime('%Y-%m-%d %H:%M') }}</time></td>
+    <td>{% if v.transcript_id and not transcript %}<a href="/w/{{ ws.slug }}/access?transcript={{ v.transcript_id }}">{{ v.transcript_title or 'Untitled' }}</a>{% else %}{{ v.transcript_title or 'Untitled' }}{% endif %}</td>
+    <td>{{ v.actor_email or '' }}</td>
+    <td class="small muted">{{ v.via }}</td>
+    <td class="small muted">{{ v.ip or '' }}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% if older %}<p><a href="/w/{{ ws.slug }}/access?before={{ older }}{% if transcript %}&amp;transcript={{ transcript }}{% endif %}">Older entries</a></p>{% endif %}
+{% else %}
+<p>Nothing recorded yet.</p>
+{% endif %}
+{% endblock %}

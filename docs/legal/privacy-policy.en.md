@@ -34,7 +34,8 @@ runs a self-hosted copy is responsible for its data.
 | Account | Email address, name (optional), password (stored only as an Argon2id one-way hash) | Creating and securing your account, signing you in, contacting you about the service | Necessary to perform our contract with you (PIPA Art. 15(1)(4)) |
 | Workspace membership | Which workspaces you belong to and your role (owner, editor, viewer); invite links | Access control | Contract |
 | Sessions and API tokens | Session and token identifiers (stored only as SHA-256 hashes), browser user agent, created/last-seen/expiry times | Keeping you signed in; letting you revoke sessions and tokens | Contract |
-| Security and audit log | Time, account email, action (e.g. sign-in, failed sign-in, role change, deletion), target, IP address | Detecting and investigating misuse, meeting the record-keeping duty under the PIPC security measures standard | Legal obligation (PIPA Art. 29) and contract |
+| Security and audit log | Time, account email, action (e.g. sign-in, failed sign-in, role change, export, deletion), target, IP address | Detecting and investigating misuse, meeting the record-keeping duty under the PIPC security measures standard | Legal obligation (PIPA Art. 29) and contract |
+| Transcript access log | Time, account email, which transcript was opened, how (web, API, MCP server, export), IP address | Showing workspace owners who viewed Customer Content; the access-record duty under the PIPC security measures standard | Legal obligation (PIPA Art. 29) and contract |
 | AI settings | The customer's AI provider API key (encrypted at rest; only the last four characters are shown) and model choice | Running AI analysis the customer requests on its own provider account | Contract |
 | Billing | Name, email, billing address, payment details, tax ID, invoices | Taking payment for hosted plans. Collected and processed by **Polar** as merchant of record (see §5); we receive the customer's name, email, plan and payment status, not card numbers | Contract |
 | Support | Emails you send us and our replies | Answering your questions | Contract / your request |
@@ -49,9 +50,9 @@ and professionals.
 | Data | Kept until |
 |---|---|
 | Account and membership | The account is deleted. Workspace owners can remove members at any time. |
-| Sessions | Expiry (30 days after last use) or sign-out, whichever comes first |
+| Sessions | Sign-out, 2 hours without activity, or 30 days after sign-in, whichever comes first |
 | API tokens | Revoked by the user, or the account is deleted |
-| Security and audit log | At least 1 year from the event (the database refuses deletion before then), then deleted. **OPEN:** 2 years if the 50,000-person or sensitive-data threshold applies |
+| Security and audit log, transcript access log | At least 1 year from the event (the database refuses deletion before then), then deleted. **OPEN:** 2 years if the 50,000-person or sensitive-data threshold applies |
 | AI key | Removed by the workspace owner, or the workspace is deleted |
 | Customer Content | Deleted by the customer, or within [30] days after the workspace or subscription ends, as set out in the DPA |
 | Backups | Overwritten on a rolling cycle of [N] days |
@@ -63,8 +64,12 @@ When the retention period ends or the purpose is achieved, we delete electronic 
 cannot be recovered, and shred any paper records. Where another law requires us to keep data
 longer, we store it separately and use it only for that purpose.
 
-**OPEN:** account and workspace deletion are not yet self-service in the app. Until they are,
-deletion is done by us on request to [CONTACT EMAIL] within [N] days.
+You can delete your own account in the app (Account page, with your password). Workspaces where
+you are the only member are deleted with it; if you are the only owner of a workspace that other
+people use, make someone else owner or delete the workspace first. A workspace owner can download a
+full export of the workspace and delete the workspace and everything in it (workspace Settings
+page). Deletion takes effect immediately in the live database; copies in backups are overwritten as
+set out above. You can also ask us to delete data at [CONTACT EMAIL]; we act within [N] days.
 
 ## 4. Providing data to third parties
 
@@ -136,7 +141,8 @@ Interview participants: see §1 — please contact the customer.
 ## 9. Cookies
 
 Hosted Vaundro sets one strictly necessary cookie, `vaundro_session`, to keep you signed in
-(HTTP-only, Secure on HTTPS, SameSite=Lax, expires after 30 days). We use no advertising or
+(HTTP-only, Secure on HTTPS, SameSite=Lax). The session ends after 2 hours without activity and 30
+days after sign-in at the latest. We use no advertising or
 analytics cookies and no third-party trackers. You can block cookies in your browser, but then
 you cannot sign in.
 
@@ -146,13 +152,14 @@ you cannot sign in.
   changes; this policy and the internal breach plan are kept up to date.
 - Technical: passwords stored with Argon2id; session and API tokens stored only as hashes; AI
   keys encrypted at rest; HTTPS for all traffic; sign-in lockout after repeated failures;
-  role-based access per workspace; an append-only audit log of sign-ins and administrative
-  actions kept at least 1 year; prompt security updates; strong second-factor authentication for
-  server access.
+  automatic sign-out after 2 hours without activity; role-based access per workspace; an
+  append-only audit log of sign-ins and administrative actions, and an append-only log of who
+  opened each transcript, both kept at least 1 year; prompt security updates; strong
+  second-factor authentication for server access.
 - Physical: servers are in our hosting provider's data centers, which control physical access.
 
-**OPEN:** HTTPS deployment, an idle-session timeout and logs of who viewed customer data are not
-yet in place; finish them before the hosted plan opens or adjust this section.
+**OPEN:** HTTPS on the hosted deployment and logs of administrator access to the server and
+database are not yet in place; finish them before the hosted plan opens or adjust this section.
 
 ## 11. Privacy officer (개인정보 보호책임자)
 

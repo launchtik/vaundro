@@ -72,7 +72,8 @@ decision).
 Taking into account the nature of the processing, we will help the Customer:
 
 - answer data subject requests (access, correction, deletion, suspension). The service lets the
-  Customer find, edit and delete transcripts and highlights itself; if we receive a request
+  Customer find, edit, export and delete transcripts and highlights itself, and delete a whole
+  workspace; if we receive a request
   directly, we forward it to the Customer within [5] business days and do not answer it
   ourselves unless instructed;
 - carry out impact assessments and consult authorities where required; and
@@ -104,13 +105,16 @@ available.
 
 ## 11. Return and deletion
 
-- While the subscription is active, the Customer can export and delete Customer Content itself.
+- While the subscription is active, workspace owners can export the whole workspace (a zip of
+  transcripts, highlights, tags and AI results) and delete Customer Content, or the whole
+  workspace, themselves in the app.
 - When the agreement ends, the Customer has [30] days to export. We then delete Customer personal
   information within [30] days, and backups are overwritten within [N] days. On request we will
   confirm deletion in writing.
 - We may keep information only where the law requires, isolated and used only for that purpose.
-- Audit log entries naming Customer users are kept for at least 1 year from each event, as the
-  security standard requires, and then deleted.
+- Audit log and transcript access log entries naming Customer users are kept for at least 1 year
+  from each event, as the security standard requires, and then deleted. They survive deletion of
+  the workspace for that period.
 
 ## 12. Liability
 
@@ -144,18 +148,22 @@ Measures in place in the current software (verify before publishing):
   workspace or project exists; read-only API tokens cannot write.
 - Requests from browsers must come from the service's own origin.
 - Sign-in lockout after 10 failed attempts in 15 minutes per email or IP address.
+- Browser sessions end after 2 hours without activity and 30 days after sign-in at the latest.
 - AI provider keys encrypted at rest; only the last four characters are ever shown.
 - Append-only audit log of sign-ins (including failed and blocked attempts) and administrative
   actions (accounts, tokens, invites, role changes, member removal, AI key changes, deletions),
   with IP address; the database refuses changes, and deletion before one year.
+- Append-only record of who opened each transcript's full text (web, API, MCP server, export),
+  with IP address, under the same rules; workspace owners can read it in the app.
+- Self-service workspace export and deletion, and account deletion.
 - Single administrator with named personal accounts; strong second factor for server access.
 
 To be completed before the hosted plan opens (**OPEN**):
 
-- HTTPS on all traffic at the hosting provider.
-- Idle-session timeout (sessions currently last 30 days from last use).
-- Records of who viewed Customer Content and of administrator database/server access, kept at
-  least 1 year (2 years if the thresholds apply).
+- HTTPS on all traffic at the hosting provider (the app sets Secure cookies and HSTS once
+  `BASE_URL` is https and the proxy is trusted).
+- Records of administrator database/server access, kept at least 1 year (2 years if the
+  thresholds apply). Customer users' views of transcripts are already recorded (above).
 - Encrypted backups with a tested restore, and a set backup roll-off period.
 - Login lockout is held in memory per process; move it to the database if more than one worker runs.
 
