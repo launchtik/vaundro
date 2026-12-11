@@ -5,10 +5,10 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app import audit, auth, services
+from app import access_log, audit, auth, deletion, export, services
 from app.api.deps import SessionDep, UserDep, get_workspace, require_role
 from app.models import Project, Tag, User, Workspace
-from app.schemas import AuditEventOut, ProjectIn, ProjectOut, SearchHit, TagIn, TagUpdate, TagWithCount, WorkspaceIn, WorkspaceOut
+from app.schemas import AuditEventOut, TranscriptViewOut, ProjectIn, ProjectOut, SearchHit, TagIn, TagUpdate, TagWithCount, WorkspaceIn, WorkspaceOut
 
 router = APIRouter(prefix="/workspaces", tags=["workspaces"])
 
@@ -39,6 +39,36 @@ def list_workspaces(user: User = UserDep, db: Session = SessionDep):
 @router.get("/{workspace_id}", response_model=WorkspaceOut)
 def get_workspace_(ws: Workspace = Depends(get_workspace)):
     return ws
+
+
+@router.delete("/{workspace_id}", status_code=204)
+def delete_workspace(request: Request, confirm: str = Query(..., description="the workspace's slug, to confirm"),
+                     ws: Workspace = Depends(get_workspace), db: Session = SessionDep):
+    """Delete the workspace and everything in it (projects, transcripts, highlights, tags, AI results and key,
+    members, invites). Owners only, with a write token; pass the workspace's slug as `confirm`. Cannot be undone."""
+    require_role(request, "owner")
+    if confirm != ws.slug:
+        raise HTTPException(422, "confirm must be the workspace's slug")
+    deletion.delete_workspace(db, ws, request=request)
+    db.commit()
+    return Response(status_code=204)
+
+
+@router.get("/{workspace_id}/export")
+def export_workspace(request: Request, ws: Workspace = Depends(get_workspace), db: Session = SessionDep):
+    """Everything in the workspace as a zip file (see app/export.py for the layout). Owners only."""
+    require_role(request, "owner")
+    return export.export_response(db, request, ws, request.state.user)
+
+
+@router.get("/{workspace_id}/access-log", response_model=list[TranscriptViewOut])
+def transcript_access_log(request: Request, transcript_id: uuid.UUID | None = None, before: int | None = None,
+                          limit: int = Query(100, ge=1, le=500), ws: Workspace = Depends(get_workspace),
+                          db: Session = SessionDep):
+    """Who opened which transcript (web, API, MCP, export), newest first. Owners only.
+    Page with `before` (the smallest `id` you have)."""
+    require_role(request, "owner")
+    return access_log.for_workspace(db, ws.id, limit=limit, before=before, transcript_id=transcript_id)
 
 
 @router.post("/{workspace_id}/projects", response_model=ProjectOut, status_code=201)

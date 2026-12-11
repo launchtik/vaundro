@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Reques
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app import audit, services
+from app import access_log, audit, services
 from app.api.deps import SessionDep, get_project
 from app.importers.dovetail_csv import CsvImportError, import_dovetail_csv
 from app.models import Highlight, Project, Tag, Transcript
@@ -89,8 +89,14 @@ def _transcript(db: Session, project: Project, transcript_id: uuid.UUID) -> Tran
 
 
 @router.get("/transcripts/{transcript_id}", response_model=TranscriptOut)
-def get_transcript(transcript_id: uuid.UUID, project: Project = Depends(get_project), db: Session = SessionDep):
-    return _transcript(db, project, transcript_id)
+def get_transcript(transcript_id: uuid.UUID, request: Request, project: Project = Depends(get_project),
+                   db: Session = SessionDep):
+    """One transcript with its full text. Each read is recorded in the workspace's transcript access log."""
+    t = _transcript(db, project, transcript_id)
+    access_log.record_request_view(db, request, t, project.workspace_id)
+    db.commit()
+    db.refresh(t)
+    return t
 
 
 @router.patch("/transcripts/{transcript_id}", response_model=TranscriptOut)

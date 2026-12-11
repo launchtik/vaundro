@@ -176,18 +176,30 @@ def end_all_sessions(db: Session, user_id: uuid.UUID, keep_token: str | None = N
     db.execute(q)
 
 
+def _idle_limit() -> timedelta | None:
+    minutes = get_settings().session_idle_minutes
+    return timedelta(minutes=minutes) if minutes > 0 else None
+
+
 def user_for_session(db: Session, token: str) -> User | None:
+    """The user behind a session cookie, or None if it is unknown, past its lifetime or idle too long.
+
+    Sessions end SESSION_DAYS after sign-in at the latest (``expires_at`` does not slide), and
+    after SESSION_IDLE_MINUTES without a request. ``last_seen_at`` is refreshed at most every few
+    minutes, so idle sign-out can happen up to a quarter of the idle limit late.
+    """
     s = db.get(UserSession, sha256(token))
     if s is None:
         return None
     t = now()
-    if s.expires_at <= t:
+    idle = _idle_limit()
+    if s.expires_at <= t or (idle is not None and t - s.last_seen_at > idle):
         db.delete(s)
         db.commit()
         return None
-    if t - s.last_seen_at > timedelta(minutes=10):  # sliding expiry, without a write on every request
+    touch = min(timedelta(minutes=10), idle / 4) if idle is not None else timedelta(minutes=10)
+    if t - s.last_seen_at > touch:  # without a write on every request
         s.last_seen_at = t
-        s.expires_at = t + timedelta(days=get_settings().session_days)
         db.commit()
     return db.get(User, s.user_id)
 
@@ -254,6 +266,7 @@ def resolve(request: Request, db: Session) -> User | None:
     elif cookie := request.cookies.get(SESSION_COOKIE):
         user = user_for_session(db, cookie)
         scope = "write" if user else None
+        request.state.session_ended = user is None  # expired or idle: say so on the login page
     request.state.user = user
     request.state.token_scope = scope
     return user

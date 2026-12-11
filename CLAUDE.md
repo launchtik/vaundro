@@ -39,6 +39,12 @@ Product name: Vaundro (picked by Donghwa on 11 Dec 2026). The name appears in
 - `app/audit.py` audit log: `record()` adds an `audit_events` row in the caller's transaction (sign-ins, account,
   token, member/invite/role, AI key changes, deletions; never secrets). Owners read it at `/w/{slug}/audit` and
   `GET /api/v1/workspaces/{id}/audit`; `vaundro audit` for the server. New owner/admin actions must call it.
+- `app/access_log.py` transcript access log: `record_view()` adds a `transcript_views` row whenever a transcript's
+  full text is opened (web page, `GET .../transcripts/{id}`, MCP `get_transcript`, export). Owners read it at
+  `/w/{slug}/access` and `GET /api/v1/workspaces/{id}/access-log`. New routes that return a transcript's body must call it.
+- `app/export.py` workspace export zip (owners; `/w/{slug}/export`, `GET /api/v1/workspaces/{id}/export`)
+- `app/deletion.py` workspace deletion (DB cascade) and account deletion (only-member workspaces go with it;
+  only owner of a shared workspace blocks it). Pages: `/w/{slug}/settings`, `/account#delete`
 - `app/mcp_server.py` read-only MCP tools (`python -m app.mcp_server`, or `vaundro-mcp`; `--http` for HTTP)
 - `app/demo.py` loads `examples/sample-interviews/` (`python -m app.demo`); safe to rerun (reuses the project, skips loaded files)
 - `app/models.py` ORM; `migrations/versions/` is the schema source of truth
@@ -57,7 +63,10 @@ answer JSON, kept so viewing again costs nothing) come from migration 0003.
 Migration 0004: `users`, `workspace_members` (role owner|editor|viewer), `user_sessions`,
 `api_tokens`, `workspace_invites`.
 Migration 0005: `audit_events` (no FKs, so entries outlive what they describe; triggers refuse UPDATE,
-TRUNCATE and DELETE of rows under a year old). Hosted plans will bill per workspace, so membership and
+TRUNCATE and DELETE of rows under a year old).
+Migration 0006: `transcript_views` (same guard, no FKs). `vaundro prune-logs` deletes rows of both past a year.
+Sessions: `expires_at` is fixed at sign-in + `SESSION_DAYS`; idle sign-out after `SESSION_IDLE_MINUTES` uses
+`last_seen_at` (refreshed at most every min(10 min, idle/4)). Hosted plans will bill per workspace, so membership and
 roles hang off workspaces, not off a separate org table.
 
 ## v0.1 scope (launch ~12 Jan 2027)

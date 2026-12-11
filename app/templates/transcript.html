@@ -7,7 +7,7 @@
 <div class="cols transcript-page">
 <section class="main-col">
   <h1>{{ t.title }}</h1>
-  <p class="muted">{% if t.participant %}{{ t.participant }} · {% endif %}{% if t.interview_date %}{{ t.interview_date }} · {% endif %}{{ t.source }}{% if t.source_ref %} ({{ t.source_ref }}){% endif %}</p>
+  <p class="muted">{% if t.participant %}{{ t.participant }} · {% endif %}{% if t.interview_date %}{{ t.interview_date }} · {% endif %}{{ t.source }}{% if t.source_ref %} ({{ t.source_ref }}){% endif %}{% if is_owner %} · <a href="/w/{{ ws.slug }}/access?transcript={{ t.id }}">Who opened this</a>{% endif %}</p>
   {% if can_edit %}<p class="hint">Select any passage to highlight it.</p>{% endif %}
   <div id="body" tabindex="0" class="body{% if t.segments %} has-segs{% endif %}"{% if not can_edit %} data-readonly="1"{% endif %} data-project="{{ project.id }}" data-transcript="{{ t.id }}">{{ body_html }}</div>
 </section>

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Settings · {{ ws.name }}{% endblock %}
+{% block crumbs %}<span>/</span><a href="/w/{{ ws.slug }}">{{ ws.name }}</a><span>/</span><span>Settings</span>{% endblock %}
+{% block content %}
+<h1>Workspace settings</h1>
+<p class="muted small"><a href="/w/{{ ws.slug }}/members">Members</a> · <a href="/w/{{ ws.slug }}/audit">Activity log</a> ·
+  <a href="/w/{{ ws.slug }}/access">Transcript access log</a> · <a href="/w/{{ ws.slug }}/ai-settings">AI settings</a></p>
+
+<h2>Export</h2>
+<p>Download everything in this workspace as one zip file: every transcript (as text and as JSON with timings),
+  highlights and tags (as CSV and JSON), saved AI results, members and roles. Saved AI keys are never exported.
+  The export is recorded in the activity log.</p>
+<p><a class="button" href="/w/{{ ws.slug }}/export" download>Download export</a></p>
+
+<h2>Delete this workspace</h2>
+<p>This deletes <strong>{{ ws.name }}</strong> and everything in it straight away:
+  {{ counts.projects }} project{{ 's' if counts.projects != 1 }}, {{ counts.transcripts }} transcript{{ 's' if counts.transcripts != 1 }},
+  {{ counts.highlights }} highlight{{ 's' if counts.highlights != 1 }}, {{ counts.tags }} tag{{ 's' if counts.tags != 1 }},
+  saved AI results, the saved AI key, members and invite links. It cannot be undone, so download an export first if
+  you may need any of it. The activity log and transcript access log keep their entries for at least a year.</p>
+<form method="post" action="/w/{{ ws.slug }}/delete" class="stack small" onsubmit="return confirm('Delete {{ ws.name|e }} and everything in it? This cannot be undone.')">
+  <label>Type <code>{{ ws.slug }}</code> to confirm <input name="confirm" required autocomplete="off" aria-label="Workspace short name"></label>
+  <button class="danger">Delete workspace</button>
+</form>
+{% endblock %}

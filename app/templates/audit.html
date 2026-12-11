@@ -4,7 +4,8 @@
 {% block content %}
 <h1>Activity log</h1>
 <p class="muted">Sign-ins of this workspace's members, and changes to members, invites, the AI key, and deletions.
-  Owners only. Entries cannot be edited or deleted, and are kept for at least a year. Times are UTC.</p>
+  Owners only. Entries cannot be edited or deleted, and are kept for at least a year. Times are UTC.
+  Who opened which transcript is in the <a href="/w/{{ ws.slug }}/access">transcript access log</a>.</p>
 {% if events %}
 <table class="list">
   <thead><tr><th>When (UTC)</th><th>What</th><th>Who</th><th>Details</th><th>IP</th></tr></thead>

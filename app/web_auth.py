@@ -8,7 +8,7 @@ from fastapi.responses import HTMLResponse
 from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
-from app import audit, auth
+from app import access_log, audit, auth, deletion, export
 from app.api.deps import SessionDep
 from app.config import get_settings
 from app.models import ApiToken, User, UserSession, Workspace, WorkspaceInvite, WorkspaceMember
@@ -188,7 +188,8 @@ def _account(request: Request, db: Session, user: User, **extra):
     tokens = db.scalars(select(ApiToken).where(ApiToken.user_id == user.id).order_by(ApiToken.created_at.desc())).all()
     n_sessions = len(db.scalars(select(UserSession.token_hash).where(UserSession.user_id == user.id)).all())
     return _render(request, "account.html", tokens=tokens, n_sessions=n_sessions,
-                   memberships=auth.workspaces_for(db, user), base=auth.base_url(request), **extra)
+                   memberships=auth.workspaces_for(db, user), base=auth.base_url(request),
+                   plan=deletion.account_plan(db, user), **extra)
 
 
 @router.get("/account", response_class=HTMLResponse)
@@ -245,6 +246,54 @@ def account_delete_token(token_id: uuid.UUID, request: Request, user: User = Web
     audit.record(db, "token.revoked", request=request, actor=user, target=tok.name, scope=tok.scope, prefix=tok.prefix)
     db.commit()
     return _redirect("/account", f"Revoked “{tok.name}”. Anything using it stops working now.")
+
+
+DELETE_ACCOUNT_PHRASE = "delete my account"
+
+
+@router.post("/account/delete", response_class=HTMLResponse)
+def account_delete(request: Request, password: str = Form(""), confirm: str = Form(""), user: User = WebUser,
+                   db: Session = SessionDep):
+    if confirm.strip().lower() != DELETE_ACCOUNT_PHRASE:
+        return _account(request, db, user, del_error=f"Type “{DELETE_ACCOUNT_PHRASE}” to confirm.")
+    if not auth.verify_password(user, password):
+        return _account(request, db, user, del_error="Your password is not right.")
+    try:
+        plan = deletion.delete_account(db, user, request=request)
+    except ValueError as e:
+        db.rollback()
+        return _account(request, db, user, del_error=str(e))
+    db.commit()
+    n = len(plan.deleted_with_account)
+    resp = _redirect("/login", "Your account was deleted" + (f", with {n} workspace{'s' if n != 1 else ''}." if n else "."))
+    auth.clear_session_cookie(resp)
+    return resp
+
+
+# --- workspace settings: export and delete ------------------------------------------------------------------
+
+@router.get("/w/{slug}/settings", response_class=HTMLResponse)
+def workspace_settings(slug: str, request: Request, user: User = WebUser, db: Session = SessionDep):
+    ws = _ws(request, db, slug, "owner")
+    return _render(request, "workspace_settings.html", ws=ws, counts=deletion.workspace_counts(db, ws))
+
+
+@router.get("/w/{slug}/export")
+def workspace_export(slug: str, request: Request, user: User = WebUser, db: Session = SessionDep):
+    ws = _ws(request, db, slug, "owner")
+    return export.export_response(db, request, ws, user)
+
+
+@router.post("/w/{slug}/delete")
+def workspace_delete(slug: str, request: Request, confirm: str = Form(""), user: User = WebUser,
+                     db: Session = SessionDep):
+    ws = _ws(request, db, slug, "owner")
+    if confirm.strip() != ws.slug:
+        return _redirect(f"/w/{slug}/settings", f"Type the workspace's short name, {ws.slug}, to delete it.")
+    name = ws.name
+    deletion.delete_workspace(db, ws, request=request, actor=user)
+    db.commit()
+    return _redirect("/?all=1", f"Deleted {name} and everything in it.")
 
 
 # --- workspace members ------------------------------------------------------------------------------------
@@ -348,3 +397,14 @@ def audit_log(slug: str, request: Request, before: int | None = None, user: User
     events = events[:100]
     return _render(request, "audit.html", ws=ws, events=events, label=audit.label,
                    older=events[-1].id if more else None)
+
+
+@router.get("/w/{slug}/access", response_class=HTMLResponse)
+def transcript_access_log(slug: str, request: Request, before: int | None = None, transcript: uuid.UUID | None = None,
+                          user: User = WebUser, db: Session = SessionDep):
+    ws = _ws(request, db, slug, "owner")
+    views = access_log.for_workspace(db, ws.id, limit=101, before=before, transcript_id=transcript)
+    more = len(views) > 100
+    views = views[:100]
+    return _render(request, "access.html", ws=ws, views=views, transcript=transcript,
+                   older=views[-1].id if more else None)

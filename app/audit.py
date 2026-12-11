@@ -1,8 +1,9 @@
 """Audit log: who did what, when, from where.
 
 Records sign-ins (including failed and blocked ones) and owner/admin actions:
-account creation, password changes, API tokens, invites, role changes, member
-removal, AI key changes and deletions. Rows go into ``audit_events``, which the
+account creation and deletion, password changes, API tokens, invites, role
+changes, member removal, AI key changes, workspace exports and deletions. Who
+opened which transcript is in a separate log (app/access_log.py). Rows go into ``audit_events``, which the
 database keeps append-only (no updates; deletes only after a year).
 
 ``record`` only adds the row to the session; the caller's commit saves it
@@ -32,6 +33,9 @@ LABELS = {
     "token.created": "API token created",
     "token.revoked": "API token revoked",
     "workspace.created": "Workspace created",
+    "workspace.deleted": "Workspace deleted",
+    "workspace.exported": "Workspace exported",
+    "account.deleted": "Account deleted",
     "member.added": "Member added",
     "member.role_changed": "Role changed",
     "member.removed": "Member removed",

@@ -32,6 +32,8 @@ async def same_origin_writes(request: Request, call_next):
     response.headers.setdefault("X-Frame-Options", "DENY")
     response.headers.setdefault("X-Content-Type-Options", "nosniff")
     response.headers.setdefault("Referrer-Policy", "same-origin")
+    if request.url.scheme == "https":  # behind a TLS proxy this needs FORWARDED_ALLOW_IPS (see README)
+        response.headers.setdefault("Strict-Transport-Security", "max-age=31536000")
     return response
 
 
@@ -52,7 +54,15 @@ def login_required(request: Request, exc: web.LoginRequired):
     with SessionLocal() as db:
         if not auth.user_count(db):
             return RedirectResponse("/setup", status_code=303)
+    params = []
     if request.method == "GET":
         nxt = request.url.path + (f"?{request.url.query}" if request.url.query else "")
-        return RedirectResponse("/login" + ("" if nxt == "/" else f"?next={quote(nxt)}"), status_code=303)
-    return RedirectResponse("/login", status_code=303)
+        if nxt != "/":
+            params.append(f"next={quote(nxt)}")
+    if getattr(request.state, "session_ended", False):
+        params.append("msg=" + quote("You were signed out because your session expired or was idle too long. "
+                                     "Log in again."))
+    resp = RedirectResponse("/login" + ("?" + "&".join(params) if params else ""), status_code=303)
+    if getattr(request.state, "session_ended", False):
+        auth.clear_session_cookie(resp)
+    return resp

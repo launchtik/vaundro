@@ -30,7 +30,7 @@ from fastmcp.server.dependencies import get_access_token
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app import auth, services
+from app import access_log, auth, services
 from app.db import SessionLocal
 from app.models import Highlight, HighlightTag, Project, Tag, Transcript, User, Workspace
 
@@ -218,8 +218,11 @@ def get_transcript(transcript_id: str, offset: int = 0, max_chars: int = 40_000)
     max_chars = max(200, min(max_chars, MAX_CHARS))
     with SessionLocal() as db:
         t = db.get(Transcript, _uuid(transcript_id, "transcript_id"))
-        if t is None or db.get(Project, t.project_id).workspace_id not in _allowed(db):
+        ws_id = db.get(Project, t.project_id).workspace_id if t is not None else None
+        if t is None or ws_id not in _allowed(db):
             raise ToolError(f"transcript {transcript_id} not found")
+        access_log.record_view(db, t, ws_id, _user(db), "MCP")
+        db.commit()
         offset = max(0, offset)
         end = min(len(t.body), offset + max_chars)
         if end < len(t.body):  # don't cut a line in half if we can help it

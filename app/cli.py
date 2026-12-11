@@ -6,6 +6,7 @@
     vaundro create-token EMAIL [--name NAME] [--scope read|write]   # prints a token once
     vaundro list-users
     vaundro audit [--workspace SLUG] [--limit N]    # the audit log, newest first
+    vaundro prune-logs [--days N]                   # delete audit/access log entries older than N days (min 365)
 
 In Docker: docker compose exec api vaundro reset-password you@example.com
 (``python -m app.cli`` works too.)
@@ -14,13 +15,14 @@ import argparse
 import getpass
 import sys
 
-from sqlalchemy import select
+from sqlalchemy import delete, func, select
 
 from app import audit, auth
 from app.db import SessionLocal
-from app.models import AuditEvent, User, Workspace
+from app.models import AuditEvent, TranscriptView, User, Workspace
 
 CLI = "command line"  # actor_email for changes made with these commands
+LOG_RETENTION_DAYS = 365  # minimum; the privacy policy says logs are kept at least a year, then deleted
 
 
 def _password(prompt: str = "Password: ") -> str:
@@ -59,6 +61,9 @@ def main(argv: list[str] | None = None) -> None:
     a = sub.add_parser("audit", help="show the audit log, newest first")
     a.add_argument("--workspace", help="only this workspace (slug), plus its members' sign-ins")
     a.add_argument("--limit", type=int, default=50)
+    pl = sub.add_parser("prune-logs", help="delete audit and transcript access log entries past retention")
+    pl.add_argument("--days", type=int, default=LOG_RETENTION_DAYS,
+                    help=f"keep this many days (at least {LOG_RETENTION_DAYS}; the database refuses less)")
     args = ap.parse_args(argv)
 
     with SessionLocal() as db:
@@ -111,6 +116,15 @@ def main(argv: list[str] | None = None) -> None:
             for e in events:
                 print(e.created_at.isoformat(timespec="seconds"), e.action, e.actor_email or "-", e.target or "-",
                       e.ip or "-", " ".join(f"{k}={v}" for k, v in e.details.items()), sep="\t")
+        elif args.cmd == "prune-logs":
+            if args.days < LOG_RETENTION_DAYS:
+                sys.exit(f"Logs are kept for at least {LOG_RETENTION_DAYS} days.")
+            # one extra day so rows right at the edge never trip the database's one-year guard
+            cutoff = func.now() - func.make_interval(0, 0, 0, args.days + 1)
+            n_audit = db.execute(delete(AuditEvent).where(AuditEvent.created_at < cutoff)).rowcount
+            n_views = db.execute(delete(TranscriptView).where(TranscriptView.created_at < cutoff)).rowcount
+            db.commit()
+            print(f"Deleted {n_audit} audit log and {n_views} transcript access log entries older than {args.days} days.")
         elif args.cmd == "list-users":
             for u in db.scalars(select(User).order_by(User.created_at)):
                 print(u.email, u.name or "", sep="\t")

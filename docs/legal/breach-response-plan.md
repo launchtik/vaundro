@@ -79,9 +79,20 @@ ORDER BY count(*) DESC;
 Workspace owners can see their own workspace's log at `/w/{slug}/audit` or
 `GET /api/v1/workspaces/{id}/audit`; share relevant entries with affected customers.
 
-Limits of the audit log (**OPEN**): it does not yet record who **viewed** transcripts, nor
-administrator access to the server or database. Keep hosting provider and SSH logs for at least a
-year until that is added.
+Who **opened** which transcript is in `transcript_views` (owners: `/w/{slug}/access` or
+`GET /api/v1/workspaces/{id}/access-log`). To see everything one account read:
+
+```sql
+SELECT created_at, workspace_id, transcript_title, via, ip
+FROM transcript_views WHERE actor_email = '[EMAIL]' AND created_at > now() - interval '30 days'
+ORDER BY id;
+```
+
+Watch for one account opening many transcripts quickly, unusual `via` values, and
+`workspace.exported` events in the audit log.
+
+Limits of the logs (**OPEN**): administrator access to the server or database is not recorded in
+the app. Keep hosting provider and SSH logs for at least a year until that is added.
 
 **Step 3: Decide who must be told** (§5–§7) and record the reasoning, including any decision not
 to notify.
