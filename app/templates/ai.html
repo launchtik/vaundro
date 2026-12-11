@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% from "_ai.html" import quote_block %}
+{% block title %}AI analysis · {{ project.name }}{% endblock %}
+{% block crumbs %}<span>/</span><span>AI analysis</span>{% endblock %}
+{% block content %}
+<h1>AI analysis</h1>
+<p class="muted">Runs on {% if ai.source == 'workspace' %}this workspace's API key{% elif ai.source == 'server' %}the server's API key{% else %}no key yet{% endif %}
+  · model {{ ai.model }}. Each run is one paid call to {{ 'Anthropic' if ai.provider == 'anthropic' else ai.provider }}; results are saved here.
+  {% if ai.source == 'none' %}<a href="/w/{{ ws.slug }}#ai">Add a key in the workspace's AI settings.</a>{% endif %}</p>
+
+<section id="answers">
+  <h2>Ask your interviews</h2>
+  <form method="post" action="/p/{{ project.id }}/ai/ask" class="stack ask-form">
+    <textarea name="question" rows="2" maxlength="2000" required placeholder="e.g. Why do people give up during setup?" aria-label="Question"></textarea>
+    <button>Ask</button>
+  </form>
+  {% for a in answers %}
+  {% set r = a.result %}{% set pre = 'a' ~ loop.index %}
+  <article class="answer">
+    <h3>{{ r.question }}</h3>
+    <p class="answer-text">{{ r.answer|cite_links(pre) }}</p>
+    {% if r.scope.transcripts_used < r.scope.transcripts_total %}<p class="warn small">Based on the {{ r.scope.transcripts_used }} of {{ r.scope.transcripts_total }} interviews that best match the question (the project is too large to read in full).</p>{% endif %}
+    {% if r.citations %}
+    <ol class="citations">
+      {% for c in r.citations %}
+      <li id="{{ pre }}-{{ c.n }}">
+        {{ quote_block(project, c, c.transcript_id, '/p/' ~ project.id ~ '/ai') }}
+        {% if c.transcript_id %}<p class="muted small"><a href="/p/{{ project.id }}/t/{{ c.transcript_id }}">{{ c.transcript_title }}</a>{% if c.participant %} · {{ c.participant }}{% endif %}</p>{% endif %}
+      </li>
+      {% endfor %}
+    </ol>
+    {% endif %}
+    <p class="muted small">{{ a.created_at.strftime('%Y-%m-%d %H:%M') }} · {{ a.model }}</p>
+  </article>
+  {% endfor %}
+</section>
+
+<section id="themes">
+  <h2>Themes</h2>
+  <form method="post" action="/p/{{ project.id }}/ai/themes" class="inline">
+    <button>{{ 'Find themes again' if themes else 'Find themes' }}</button>
+    <span class="muted small">Groups this project's highlights into themes.</span>
+  </form>
+  {% if themes %}
+  <p class="muted small">From {{ themes.result.highlight_count }} highlights · {{ themes.created_at.strftime('%Y-%m-%d %H:%M') }} · {{ themes.model }}</p>
+  <div class="themes">
+  {% for th in themes.result.themes %}
+    <article class="panel theme">
+      <h3>{{ th.name }} <small class="muted">{{ th.highlights|length }}</small></h3>
+      <p>{{ th.description }}</p>
+      <ul class="theme-quotes">
+        {% for h in th.highlights %}
+        <li>“{{ h.text }}” {% if h.transcript_id %}<a class="muted small" href="/p/{{ project.id }}/t/{{ h.transcript_id }}#h-{{ h.id }}">{{ h.participant or h.transcript_title }}</a>{% endif %}</li>
+        {% endfor %}
+      </ul>
+      {% if th.highlights %}
+      <form method="post" action="/p/{{ project.id }}/ai/results/{{ themes.id }}/themes/{{ loop.index0 }}/tag" class="inline small">
+        <button class="secondary">Tag these highlights “{{ th.name }}”</button>
+      </form>
+      {% endif %}
+    </article>
+  {% endfor %}
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

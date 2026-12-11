@@ -87,3 +87,20 @@ mark { background: var(--hl2); border-radius: 2px; padding: 0 1px; }
 .stats { list-style: none; padding: 0; display: flex; gap: 1.2rem; flex-wrap: wrap; }
 .results li.fail { color: var(--danger); }
 .search-form .row input { flex: 1; } .search-form select { max-width: 16rem; }
+/* AI */
+.warn { color: #9a5b00; }
+.ask-inline input { flex: 1; }
+.ask-form textarea { width: 100%; }
+.answer { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: .8rem 1rem; margin: .8rem 0; }
+.answer h3, .theme h3 { margin: 0 0 .4rem; font-size: 1.02rem; }
+.answer-text { white-space: pre-wrap; }
+.cite { font-size: .8rem; vertical-align: super; }
+.citations { padding-left: 1.4rem; }
+.citations li { margin-bottom: .6rem; }
+.citations li:target, .key-point:target { background: var(--accent-soft); border-radius: 6px; }
+.citations blockquote, .key-point blockquote { margin: 0; border-left: 3px solid var(--hl3); padding-left: .6rem; }
+.themes { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: .8rem; }
+.theme-quotes { padding-left: 1.1rem; font-size: .92rem; }
+.summary { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: .2rem .9rem .4rem; margin-bottom: 1rem; }
+.summary h2 { margin-top: .6rem; }
+.key-point p { margin: .4rem 0 .2rem; }

@@ -6,7 +6,14 @@
 <section class="main-col">
   <h1>{{ project.name }}</h1>
   {% if project.description %}<p class="lead">{{ project.description }}</p>{% endif %}
-  <p class="actions"><a class="button" href="/p/{{ project.id }}/highlights">All highlights</a></p>
+  <p class="actions"><a class="button" href="/p/{{ project.id }}/highlights">All highlights</a>
+    <a class="button" href="/p/{{ project.id }}/ai">AI analysis</a></p>
+  {% if transcripts %}
+  <form method="post" action="/p/{{ project.id }}/ai/ask" class="inline ask-inline">
+    <input name="question" maxlength="2000" required placeholder="Ask your interviews a question" aria-label="Ask your interviews a question">
+    <button>Ask</button>
+  </form>
+  {% endif %}
 
   <h2>Transcripts <small class="muted">{{ transcripts|length }}</small></h2>
   {% if transcripts %}
