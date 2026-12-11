@@ -135,6 +135,21 @@ def test_anthropic_errors_are_friendly_and_keyless(status, stop, expect, caplog)
     assert KEY not in caplog.text
 
 
+def test_mid_output_fallback_reads_only_the_fallback_answer():
+    # The declined model's partial JSON comes before the `fallback` block; it must be skipped.
+    def handler(request):
+        return httpx2.Response(200, json={
+            "id": "m", "type": "message", "role": "assistant", "model": "claude-opus-4-8",
+            "content": [{"type": "text", "text": '{"themes": [{"na'},
+                        {"type": "fallback", "from": {"model": "claude-opus-5-5"}, "to": {"model": "claude-opus-4-8"}},
+                        {"type": "text", "text": json.dumps({"themes": []})}],
+            "stop_reason": "end_turn", "stop_sequence": None,
+            "usage": {"input_tokens": 1, "output_tokens": 1}})
+
+    p = AnthropicProvider(api_key=KEY, http_client=_mock(handler))
+    assert p.generate_json(system="s", prompt="p", schema={}) == {"themes": []}
+
+
 def test_no_fallbacks_for_models_without_them():
     seen = {}
 

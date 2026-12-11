@@ -98,7 +98,12 @@ class AnthropicProvider:
             raise AIError("The model declined this request.", 422)
         if msg.stop_reason == "max_tokens":
             raise AIError("The answer was too long and got cut off. Try a narrower request.", 502)
-        text = next((b.text for b in msg.content if b.type == "text"), None)
+        # After a mid-output refusal fallback, content holds the declined model's partial
+        # text, then a `fallback` block, then the fallback model's answer: read only the
+        # blocks after the last `fallback` block.
+        blocks = list(msg.content)
+        last_fallback = max((i for i, b in enumerate(blocks) if b.type == "fallback"), default=-1)
+        text = "".join(b.text for b in blocks[last_fallback + 1:] if b.type == "text") or None
         if text is None:
             raise AIError("The AI provider returned no answer.", 502)
         try:
