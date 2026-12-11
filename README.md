@@ -59,7 +59,7 @@ You need Docker with Compose.
 ```sh
 git clone https://github.com/launchtik/vaundro.git
 cd vaundro
-export SECRET_KEY=$(openssl rand -hex 32)   # needed to save AI keys in the UI; keep it
+echo "SECRET_KEY=$(openssl rand -hex 32)" > .env   # needed to save AI keys in the UI; keep this file
 docker compose up --build
 ```
 
@@ -73,8 +73,11 @@ that your account owns):
 docker compose exec api python -m app.demo
 ```
 
-To turn on AI analysis for every workspace, also set `AI_API_KEY` (an
-Anthropic key) before `docker compose up`, or paste a key per workspace under
+Docker Compose reads `.env` on every start, so the same `SECRET_KEY` is used
+each time. Other settings from the table below go in the same file.
+
+To turn on AI analysis for every workspace, also add `AI_API_KEY=` (an
+Anthropic key) to `.env` before `docker compose up`, or paste a key per workspace under
 **AI settings**. Without a key everything except AI analysis works.
 
 ## Accounts and access
