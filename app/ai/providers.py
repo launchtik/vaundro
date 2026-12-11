@@ -1,0 +1,211 @@
+"""AI providers behind one small interface.
+
+A provider turns (system prompt, user prompt, JSON schema) into a dict that
+matches the schema. Analysis code (app/ai/analysis.py) never talks to a vendor
+SDK directly, so adding an OpenAI-compatible endpoint later means writing one
+class with `generate_json` and registering it in `PROVIDERS`.
+
+Built in:
+- `anthropic`: Claude through the official SDK, structured outputs, adaptive thinking.
+- `fake`: offline and deterministic, for tests and demos (AI_PROVIDER=fake). Never calls a network.
+"""
+from __future__ import annotations
+
+import logging
+import re
+import uuid
+from dataclasses import dataclass, field
+from typing import Callable, Protocol
+
+from sqlalchemy.orm import Session
+
+from app.ai.keys import KeyStoreError, decrypt_key, redact
+from app.config import get_settings
+
+log = logging.getLogger("vaundro.ai")
+
+DEFAULT_ANTHROPIC_MODEL = "claude-opus-5-5"
+# Models that accept the server-side refusal fallback ("fallbacks": "default").
+_FALLBACK_MODELS = {"claude-opus-5-5", "claude-sonnet-5-5", "claude-opus-5", "claude-fable-5-1", "claude-fable-5-2"}
+
+
+class AIError(Exception):
+    """A failure to show the user as is. `status` is the HTTP status the API returns."""
+
+    def __init__(self, message: str, status: int = 502):
+        super().__init__(message)
+        self.message = message
+        self.status = status
+
+
+class AIProvider(Protocol):
+    name: str
+    model: str
+
+    def generate_json(self, *, system: str, prompt: str, schema: dict, max_tokens: int = 16000) -> dict: ...
+
+
+@dataclass(repr=False)
+class AnthropicProvider:
+    api_key: str
+    model: str = DEFAULT_ANTHROPIC_MODEL
+    effort: str = "medium"
+    name: str = "anthropic"
+    http_client: object | None = field(default=None, repr=False)  # tests inject a mock transport
+
+    def __repr__(self) -> str:  # never print the key
+        return f"AnthropicProvider(model={self.model!r}, effort={self.effort!r})"
+
+    def _client(self):
+        import anthropic
+        return anthropic.Anthropic(api_key=self.api_key, max_retries=2, timeout=600, http_client=self.http_client)
+
+    def generate_json(self, *, system: str, prompt: str, schema: dict, max_tokens: int = 16000) -> dict:
+        import json
+
+        import anthropic
+
+        params = dict(
+            model=self.model,
+            max_tokens=max_tokens,
+            system=system,
+            messages=[{"role": "user", "content": prompt}],
+            thinking={"type": "adaptive"},
+            output_config={"effort": self.effort, "format": {"type": "json_schema", "schema": schema}},
+        )
+        if self.model in _FALLBACK_MODELS:
+            # If the model declines, the API retries the same request on a fallback model.
+            params.update(betas=["server-side-fallback-2026-07-01"], fallbacks="default")
+        try:
+            msg = self._client().beta.messages.create(**params)
+        except anthropic.AuthenticationError:
+            raise AIError("The API key was rejected. Check it in the workspace's AI settings.", 400)
+        except anthropic.PermissionDeniedError:
+            raise AIError(f"This API key cannot use {self.model}.", 400)
+        except anthropic.NotFoundError:
+            raise AIError(f"Model {self.model!r} was not found. Check the model name in AI settings.", 400)
+        except anthropic.RateLimitError:
+            raise AIError("The AI provider is rate limiting this key. Try again in a minute.", 429)
+        except anthropic.BadRequestError as e:
+            raise AIError("The AI provider rejected the request: " + redact(str(e.message), self.api_key), 502)
+        except anthropic.APIStatusError as e:
+            log.warning("anthropic error %s (request %s)", e.status_code, getattr(e, "request_id", None))
+            raise AIError(f"The AI provider returned an error ({e.status_code}). Try again later.", 502)
+        except anthropic.APIConnectionError:
+            raise AIError("Could not reach the AI provider. Check the server's internet connection.", 502)
+
+        if msg.stop_reason == "refusal":
+            raise AIError("The model declined this request.", 422)
+        if msg.stop_reason == "max_tokens":
+            raise AIError("The answer was too long and got cut off. Try a narrower request.", 502)
+        text = next((b.text for b in msg.content if b.type == "text"), None)
+        if text is None:
+            raise AIError("The AI provider returned no answer.", 502)
+        try:
+            return json.loads(text)
+        except ValueError:
+            raise AIError("The AI provider returned malformed output.", 502)
+
+
+@dataclass
+class FakeProvider:
+    """Deterministic stand-in that reads the ids in the prompt and builds a schema-shaped answer.
+
+    It understands the prompts in app/ai/analysis.py: highlight lines start with
+    `[H1]`, passages with `[P1]`, and the task is named on the first prompt line.
+    """
+    model: str = "fake-1"
+    name: str = "fake"
+
+    def generate_json(self, *, system: str, prompt: str, schema: dict, max_tokens: int = 16000) -> dict:
+        task = prompt.split("\n", 1)[0]
+        if task.startswith("TASK: themes"):
+            return self._themes(prompt)
+        if task.startswith("TASK: summary"):
+            return self._summary(prompt)
+        if task.startswith("TASK: answer"):
+            return self._answer(prompt)
+        raise AIError("fake provider: unknown task", 500)
+
+    @staticmethod
+    def _items(prompt: str, prefix: str) -> list[tuple[str, str, str]]:
+        """(id, header, text) for each item block in the prompt."""
+        out = []
+        for m in re.finditer(rf"^\[({prefix}\d+)\]([^\n]*)\n(.*?)(?=^\[{prefix}\d+\]|^</|\Z)", prompt, re.M | re.S):
+            out.append((m.group(1), m.group(2), m.group(3).strip()))
+        return out
+
+    def _themes(self, prompt: str) -> dict:
+        groups: dict[str, list[str]] = {}
+        for hid, header, _ in self._items(prompt, "H"):
+            m = re.search(r"tags: ([^|]+)", header)
+            first = m.group(1).split(",")[0].strip() if m else "Other"
+            groups.setdefault(first, []).append(hid)
+        return {"themes": [{"name": name, "description": f"{len(ids)} highlights tagged {name}.", "highlight_ids": ids}
+                           for name, ids in sorted(groups.items(), key=lambda kv: -len(kv[1]))]}
+
+    def _summary(self, prompt: str) -> dict:
+        items = self._items(prompt, "P")
+        guest = [i for i in items if "interviewer" not in i[1].lower()] or items
+        points = [{"point": "Said: " + " ".join(text.split()[:8]), "passage_id": pid, "quote": " ".join(text.split()[:8])}
+                  for pid, _, text in guest[:3]]
+        return {"summary": f"Interview with {len(items)} passages.", "key_points": points}
+
+    def _answer(self, prompt: str) -> dict:
+        q = re.search(r"^QUESTION: (.*)$", prompt, re.M).group(1).lower()
+        words = [w for w in re.findall(r"[a-z]{4,}", q) if w not in {"what", "which", "they", "their", "about", "does", "with"}]
+        cites = []
+        for pid, _, text in self._items(prompt, "P"):
+            for sentence in re.split(r"(?<=[.!?])\s+", text):
+                if any(w in sentence.lower() for w in words):
+                    cites.append({"passage_id": pid, "quote": sentence.strip()})
+                    break
+            if len(cites) == 3:
+                break
+        if not cites:
+            return {"answer": "The interviews do not say.", "citations": []}
+        refs = " ".join(f"[{i + 1}]" for i in range(len(cites)))
+        return {"answer": f"{len(cites)} interviews mention it {refs}.", "citations": cites}
+
+
+PROVIDERS = {"anthropic", "fake"}
+
+# Tests can replace provider resolution entirely.
+_override: Callable[[Session, uuid.UUID], AIProvider] | None = None
+
+
+def set_provider_override(fn: Callable[[Session, uuid.UUID], AIProvider] | None) -> None:
+    global _override
+    _override = fn
+
+
+def get_provider(db: Session, workspace_id: uuid.UUID) -> AIProvider:
+    """The provider for a workspace: its saved settings first, then the server's env settings."""
+    if _override is not None:
+        return _override(db, workspace_id)
+    from app.models import WorkspaceAISettings
+
+    s = get_settings()
+    row = db.get(WorkspaceAISettings, workspace_id)
+    provider = (row.provider if row and row.api_key_encrypted else None) or s.ai_provider
+    model = (row.model if row else None) or s.ai_model
+    if provider == "fake":
+        return FakeProvider(model=model or "fake-1")
+    if provider != "anthropic":
+        raise AIError(f"Unknown AI provider {provider!r}.", 400)
+
+    key = None
+    if row and row.api_key_encrypted:
+        try:
+            key = decrypt_key(row.api_key_encrypted)
+        except KeyStoreError as e:
+            raise AIError(str(e), 400)
+    elif s.ai_api_key is not None:
+        key = s.ai_api_key.get_secret_value()
+    else:
+        import os
+        key = os.environ.get("ANTHROPIC_API_KEY")
+    if not key:
+        raise AIError("AI is not set up. Add an Anthropic API key in the workspace's AI settings "
+                      "or set AI_API_KEY on the server.", 400)
+    return AnthropicProvider(api_key=key, model=model or DEFAULT_ANTHROPIC_MODEL, effort=s.ai_effort)
