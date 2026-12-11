@@ -1,15 +1,38 @@
 # Vaundro
 
-The open-source customer interview repository for product teams.
+**The open-source customer interview repository for product teams.**
 
-Store interview transcripts, highlight what matters, tag it, and search across
-every interview. Self-host it for free (AGPL-3.0), or use the hosted version
-(coming later).
+Upload interview transcripts, highlight and tag the quotes that matter, search
+across every interview, and ask AI questions on your own API key. Claude can
+read it all through the built-in MCP server. Self-host it for free under
+AGPL-3.0; a hosted version is on the way.
 
-> Status: pre-alpha. The core, AI analysis and the MCP server work; accounts are not built yet,
-> so don't expose an instance to the internet.
+<!-- DEMO GIF: replace with docs/demo.gif once recorded (20-30 s, see the launch shot list) -->
+<p align="center"><em>Demo GIF coming soon</em></p>
 
-## What works today
+> Status: pre-alpha. Transcripts, highlights, tags, search, AI analysis and the
+> MCP server work. There are no user accounts yet, so run it on your own
+> machine or a private network, not on the open internet.
+
+## Why Vaundro
+
+Research tools have moved to annual contracts, sales calls and AI credits.
+Vaundro keeps your interviews on a server you control, sends them only to the
+AI provider you choose with your own key, and costs nothing to run yourself.
+
+| | **Vaundro** | Dovetail | Condens | Marvin |
+|---|---|---|---|---|
+| **Price** | Free to self-host. Hosted: $19 / $59 / $129 per workspace per month (planned) | No free plan listed. Bronze: $4,800/year for 5 users plus credits at 15¢ each ("coming soon"). Silver and Gold: talk to sales | Lite €15/month (€165/year), extra contributors €15/month. Business €500/month billed yearly. Enterprise: contact sales | Free plan (core features). Starter, Pro and Enterprise: prices not published, book a demo |
+| **Self-hosting** | Yes, one `docker compose up` | Not listed¹ | Not listed¹ (EU or US cloud hosting) | Not listed¹ |
+| **Your own AI key** | Yes (Anthropic today; OpenAI-compatible providers planned) | Not listed¹ (Gold lets you choose the LLM provider) | Not listed¹ (Enterprise can connect a company LLM via MCP) | Not listed¹ |
+| **Open source** | Yes, AGPL-3.0 | No | No | No |
+| **MCP server** | Yes, read-only, runs on your machine | Yes, hosted by Dovetail | Enterprise only (custom) | Enterprise plans only |
+
+Prices are from each company's own pricing page and MCP details from its own
+pages, checked on 11 December 2026; they may have changed since. ¹ Not mentioned
+on the pricing page. If any of this is wrong, open an issue and we'll fix it.
+
+## What it does
 
 - **Workspaces and projects**, one project per study.
 - **Transcripts**: upload one or many `.vtt`, `.srt`, `.docx`, `.txt` or `.md`
@@ -29,25 +52,28 @@ every interview. Self-host it for free (AGPL-3.0), or use the hosted version
 - **MCP server** so Claude and other assistants can read your interviews.
 - A web UI for all of the above, and a JSON API at `/api/v1` (docs at `/docs`).
 
-## Run it
+## Quick start (Docker)
+
+You need Docker with Compose.
 
 ```sh
+git clone https://github.com/launchtik/vaundro.git
+cd vaundro
+export SECRET_KEY=$(openssl rand -hex 32)   # needed to save AI keys in the UI; keep it
 docker compose up --build
-# open http://localhost:8000 (API docs at /docs)
-docker compose exec api python -m app.demo   # optional: load six sample interviews
 ```
 
-## Develop
+Open http://localhost:8000. The JSON API and its docs are at `/docs`.
+
+To try it with six sample interviews:
 
 ```sh
-python -m venv .venv && . .venv/bin/activate
-pip install -e ".[dev]"
-cp .env.example .env            # point DATABASE_URL at a local Postgres 15+
-alembic upgrade head
-uvicorn app.main:app --reload
-python -m app.demo              # sample data from examples/sample-interviews
-TEST_DATABASE_URL=postgresql+psycopg://app:app@localhost:5432/app_test pytest
+docker compose exec api python -m app.demo
 ```
+
+To turn on AI analysis for every workspace, also set `AI_API_KEY` (an
+Anthropic key) before `docker compose up`, or paste a key per workspace under
+**AI settings**. Without a key everything except AI analysis works.
 
 ## AI analysis
 
@@ -141,6 +167,26 @@ A highlight is placed in a transcript when the CSV row names that transcript
 (matching its title or file name) or when its quote appears in exactly one
 transcript. Others are kept as unlinked highlights with their source noted.
 
+## Hosted version
+
+Don't want to run a server? A hosted Vaundro is planned at $19, $59 and $129
+per workspace per month, still using your own AI key. The waitlist page lives
+in [`site/`](site/).
+
+## Develop
+
+```sh
+python -m venv .venv && . .venv/bin/activate
+pip install -e ".[dev]"
+cp .env.example .env            # point DATABASE_URL at a local Postgres 15+
+alembic upgrade head
+uvicorn app.main:app --reload
+python -m app.demo              # sample data from examples/sample-interviews
+TEST_DATABASE_URL=postgresql+psycopg://app:app@localhost:5432/app_test pytest
+```
+
 ## License
 
-AGPL-3.0-or-later.
+AGPL-3.0-or-later. You can self-host, modify and use Vaundro for free. If you
+offer a modified version to others over a network, you must publish your
+changes under the same license.
