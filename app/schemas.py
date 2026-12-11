@@ -218,3 +218,15 @@ class MeOut(BaseModel):
     name: str | None
     token_scope: str | None
     workspaces: list[MembershipOut]
+
+
+class AuditEventOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    created_at: datetime
+    action: str
+    actor_email: str | None
+    target: str | None
+    details: dict
+    ip: str | None
+    workspace_id: uuid.UUID | None

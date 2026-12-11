@@ -5,6 +5,7 @@
     vaundro add-member WORKSPACE_SLUG EMAIL [--role owner|editor|viewer]
     vaundro create-token EMAIL [--name NAME] [--scope read|write]   # prints a token once
     vaundro list-users
+    vaundro audit [--workspace SLUG] [--limit N]    # the audit log, newest first
 
 In Docker: docker compose exec api vaundro reset-password you@example.com
 (``python -m app.cli`` works too.)
@@ -15,9 +16,11 @@ import sys
 
 from sqlalchemy import select
 
-from app import auth
+from app import audit, auth
 from app.db import SessionLocal
-from app.models import User, Workspace
+from app.models import AuditEvent, User, Workspace
+
+CLI = "command line"  # actor_email for changes made with these commands
 
 
 def _password(prompt: str = "Password: ") -> str:
@@ -53,6 +56,9 @@ def main(argv: list[str] | None = None) -> None:
     t.add_argument("--name", default="CLI token")
     t.add_argument("--scope", default="read", choices=("read", "write"))
     sub.add_parser("list-users")
+    a = sub.add_parser("audit", help="show the audit log, newest first")
+    a.add_argument("--workspace", help="only this workspace (slug), plus its members' sign-ins")
+    a.add_argument("--limit", type=int, default=50)
     args = ap.parse_args(argv)
 
     with SessionLocal() as db:
@@ -63,6 +69,7 @@ def main(argv: list[str] | None = None) -> None:
             except ValueError as e:
                 sys.exit(str(e))
             adopted = auth.adopt_orphan_workspaces(db, user) if first else 0
+            audit.record(db, "account.created", actor_email=CLI, target=user.email, via="command line")
             db.commit()
             print(f"Created {user.email}." + (f" Owner of {adopted} existing workspace(s)." if adopted else ""))
         elif args.cmd == "reset-password":
@@ -72,6 +79,7 @@ def main(argv: list[str] | None = None) -> None:
                 sys.exit(problem)
             user.password_hash = auth.hash_password(pw)
             auth.end_all_sessions(db, user.id)
+            audit.record(db, "account.password_reset", actor_email=CLI, target=user.email, via="command line")
             db.commit()
             print(f"Password reset for {user.email}; their sessions were ended.")
         elif args.cmd == "add-member":
@@ -80,13 +88,29 @@ def main(argv: list[str] | None = None) -> None:
                 sys.exit(f"No workspace with slug {args.workspace!r}.")
             user = _user(db, args.email)
             auth.add_member(db, ws.id, user.id, args.role)
+            audit.record(db, "member.added", actor_email=CLI, workspace_id=ws.id, target=user.email, role=args.role,
+                         via="command line")
             db.commit()
             print(f"{user.email} is in {ws.name} as {auth.role_in(db, user, ws.id)}.")
         elif args.cmd == "create-token":
             user = _user(db, args.email)
             tok, raw = auth.create_token(db, user, args.name, args.scope)
+            audit.record(db, "token.created", actor_email=CLI, target=tok.name, scope=tok.scope, prefix=tok.prefix,
+                         token_owner=user.email, via="command line")
+            db.commit()
             print(raw)
             print(f"({tok.scope} token “{tok.name}” for {user.email}; shown once)", file=sys.stderr)
+        elif args.cmd == "audit":
+            if args.workspace:
+                ws = db.scalar(select(Workspace).where(Workspace.slug == args.workspace))
+                if ws is None:
+                    sys.exit(f"No workspace with slug {args.workspace!r}.")
+                events = audit.for_workspace(db, ws.id, limit=args.limit)
+            else:
+                events = db.scalars(select(AuditEvent).order_by(AuditEvent.id.desc()).limit(args.limit)).all()
+            for e in events:
+                print(e.created_at.isoformat(timespec="seconds"), e.action, e.actor_email or "-", e.target or "-",
+                      e.ip or "-", " ".join(f"{k}={v}" for k, v in e.details.items()), sep="\t")
         elif args.cmd == "list-users":
             for u in db.scalars(select(User).order_by(User.created_at)):
                 print(u.email, u.name or "", sep="\t")

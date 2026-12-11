@@ -1,0 +1,88 @@
+"""Audit log: who did what, when, from where.
+
+Records sign-ins (including failed and blocked ones) and owner/admin actions:
+account creation, password changes, API tokens, invites, role changes, member
+removal, AI key changes and deletions. Rows go into ``audit_events``, which the
+database keeps append-only (no updates; deletes only after a year).
+
+``record`` only adds the row to the session; the caller's commit saves it
+together with the change it describes. Never put secrets in ``details``.
+"""
+import uuid
+
+from fastapi import Request
+from sqlalchemy import or_, select
+from sqlalchemy.orm import Session
+
+from app.models import AuditEvent, User, WorkspaceMember
+
+# Account-level events (no workspace) that a workspace owner also sees for their members.
+MEMBER_ACCOUNT_ACTIONS = ("login.success", "login.failed", "login.blocked", "account.password_changed",
+                          "account.password_reset", "account.sessions_ended", "token.created", "token.revoked")
+
+LABELS = {
+    "account.created": "Account created",
+    "login.success": "Signed in",
+    "login.failed": "Failed sign-in",
+    "login.blocked": "Sign-in blocked after too many failures",
+    "logout": "Signed out",
+    "account.password_changed": "Password changed",
+    "account.password_reset": "Password reset by an administrator",
+    "account.sessions_ended": "Signed out of all other devices",
+    "token.created": "API token created",
+    "token.revoked": "API token revoked",
+    "workspace.created": "Workspace created",
+    "member.added": "Member added",
+    "member.role_changed": "Role changed",
+    "member.removed": "Member removed",
+    "member.left": "Member left",
+    "invite.created": "Invite link created",
+    "invite.revoked": "Invite link revoked",
+    "invite.accepted": "Invite accepted",
+    "ai_settings.saved": "AI settings saved",
+    "ai_key.saved": "AI key saved",
+    "ai_key.removed": "AI key removed",
+    "project.deleted": "Project deleted",
+    "transcript.deleted": "Transcript deleted",
+    "highlight.deleted": "Highlight deleted",
+    "tag.deleted": "Tag deleted",
+}
+
+
+def record(db: Session, action: str, *, request: Request | None = None, actor: User | None = None,
+           actor_email: str | None = None, workspace_id: uuid.UUID | None = None, target: str | None = None,
+           ip: str | None = None, **details) -> AuditEvent:
+    if request is not None:
+        if actor is None:
+            actor = getattr(request.state, "user", None)
+        if ip is None and request.client:
+            ip = request.client.host
+        if request.url.path.startswith("/api/"):
+            details.setdefault("via", "API token" if request.headers.get("authorization") else "API")
+    ev = AuditEvent(action=action, workspace_id=workspace_id, actor_id=actor.id if actor else None,
+                    actor_email=actor.email if actor else actor_email, target=target, ip=ip or None,
+                    details={k: v for k, v in details.items() if v is not None})
+    db.add(ev)
+    return ev
+
+
+def for_workspace(db: Session, workspace_id: uuid.UUID, limit: int = 100, before: int | None = None) -> list[AuditEvent]:
+    """Events in a workspace plus sign-in and account events of its current members, newest first."""
+    members = select(WorkspaceMember.user_id).where(WorkspaceMember.workspace_id == workspace_id)
+    q = select(AuditEvent).where(or_(
+        AuditEvent.workspace_id == workspace_id,
+        (AuditEvent.workspace_id.is_(None) & AuditEvent.actor_id.in_(members)
+         & AuditEvent.action.in_(MEMBER_ACCOUNT_ACTIONS))))
+    if before is not None:
+        q = q.where(AuditEvent.id < before)
+    return list(db.scalars(q.order_by(AuditEvent.id.desc()).limit(limit)).all())
+
+
+def label(action: str) -> str:
+    return LABELS.get(action, action)
+
+
+def preview(text: str | None, n: int = 80) -> str:
+    """A short, single-line excerpt of a deleted quote, so the log says which one it was."""
+    t = " ".join((text or "").split())
+    return t if len(t) <= n else t[: n - 1] + "…"

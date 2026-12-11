@@ -8,7 +8,7 @@ from fastapi.responses import HTMLResponse
 from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
-from app import auth
+from app import audit, auth
 from app.api.deps import SessionDep
 from app.config import get_settings
 from app.models import ApiToken, User, UserSession, Workspace, WorkspaceInvite, WorkspaceMember
@@ -65,6 +65,7 @@ def setup(request: Request, email: str = Form(""), name: str = Form(""), passwor
     except ValueError as e:
         return again(str(e))
     adopted = auth.adopt_orphan_workspaces(db, user)
+    audit.record(db, "account.created", request=request, actor=user, target=user.email, first_account=True)
     db.commit()
     return _login_response(request, db, user, "/" if adopted else "/?welcome=1")
 
@@ -87,18 +88,28 @@ def login(request: Request, email: str = Form(""), password: str = Form(""), nex
     email_n, ip = auth.normalize_email(email), auth.client_ip(request)
     keys = (f"e:{email_n}", f"ip:{ip}")
     ctx = dict(next=_safe_next(next, ""), email=email, user=None, allow_signup=get_settings().allow_signup)
-    if auth.throttle.blocked(*keys):
-        return _render(request, "login.html", status_code=429, error="Too many failed attempts. Wait 15 minutes and try again.", **ctx)
     user = db.scalar(select(User).where(User.email == email_n))
+    if auth.throttle.blocked(*keys):
+        audit.record(db, "login.blocked", ip=ip, actor=user, actor_email=email_n or None, target=email_n or None)
+        db.commit()
+        return _render(request, "login.html", status_code=429, error="Too many failed attempts. Wait 15 minutes and try again.", **ctx)
     if not auth.verify_password(user, password):
         auth.throttle.fail(*keys)
+        audit.record(db, "login.failed", ip=ip, actor=user, actor_email=email_n or None, target=email_n or None,
+                     reason="wrong password" if user else "no such account")
+        db.commit()
         return _render(request, "login.html", status_code=400, error="That email and password don't match.", **ctx)
     auth.throttle.reset(f"e:{email_n}")
+    audit.record(db, "login.success", ip=ip, actor=user, target=user.email)
+    db.commit()
     return _login_response(request, db, user, _safe_next(next))
 
 
 @router.post("/logout")
 def logout(request: Request, db: Session = SessionDep):
+    if (who := _signed_in(request, db)) is not None:
+        audit.record(db, "logout", request=request, actor=who, target=who.email)
+        db.commit()
     auth.end_session(db, request.cookies.get(auth.SESSION_COOKIE))
     resp = _redirect("/login", "You are logged out.")
     auth.clear_session_cookie(resp)
@@ -126,7 +137,11 @@ def signup(request: Request, email: str = Form(""), name: str = Form(""), passwo
         email = inv.email
     try:
         user = auth.create_user(db, email, password, name)
+        audit.record(db, "account.created", request=request, actor=user, target=user.email,
+                     via="invite" if inv else "open sign-up")
         if inv:
+            audit.record(db, "invite.accepted", request=request, actor=user, workspace_id=inv.workspace_id,
+                         target=user.email, role=inv.role)
             auth.accept_invite(db, inv, user)
         db.commit()
     except ValueError as e:
@@ -155,8 +170,13 @@ def accept_invite(token: str, request: Request, user: User = WebUser, db: Sessio
     if inv is None:
         return _redirect("/", "This invite link has expired or was already used.")
     try:
+        if inv.email and inv.email != user.email:
+            raise ValueError(f"This invite is for {inv.email}. Log in with that address to accept it.")
+        audit.record(db, "invite.accepted", request=request, actor=user, workspace_id=inv.workspace_id,
+                     target=user.email, role=inv.role)
         auth.accept_invite(db, inv, user)
     except ValueError as e:
+        db.rollback()
         return _redirect(f"/invite/{token}", str(e))
     ws = db.get(Workspace, inv.workspace_id)
     return _redirect(f"/w/{ws.slug}", f"Welcome to {ws.name}.")
@@ -192,6 +212,7 @@ def account_password(request: Request, current: str = Form(""), new: str = Form(
         return _account(request, db, user, pw_error=problem)
     user.password_hash = auth.hash_password(new)
     auth.end_all_sessions(db, user.id, keep_token=request.cookies.get(auth.SESSION_COOKIE))
+    audit.record(db, "account.password_changed", request=request, actor=user, target=user.email)
     db.commit()
     return _redirect("/account", "Password changed. Other devices are logged out.")
 
@@ -199,6 +220,7 @@ def account_password(request: Request, current: str = Form(""), new: str = Form(
 @router.post("/account/sessions/end")
 def account_end_sessions(request: Request, user: User = WebUser, db: Session = SessionDep):
     auth.end_all_sessions(db, user.id, keep_token=request.cookies.get(auth.SESSION_COOKIE))
+    audit.record(db, "account.sessions_ended", request=request, actor=user, target=user.email)
     db.commit()
     return _redirect("/account", "Logged out everywhere else.")
 
@@ -209,6 +231,8 @@ def account_new_token(request: Request, name: str = Form(""), scope: str = Form(
     if scope not in ("read", "write"):
         scope = "read"
     tok, raw = auth.create_token(db, user, name or "API token", scope)
+    audit.record(db, "token.created", request=request, actor=user, target=tok.name, scope=tok.scope, prefix=tok.prefix)
+    db.commit()
     return _account(request, db, user, new_token=raw, new_token_name=tok.name)
 
 
@@ -218,6 +242,7 @@ def account_delete_token(token_id: uuid.UUID, request: Request, user: User = Web
     if tok is None or tok.user_id != user.id:
         raise HTTPException(404, "token not found")
     db.delete(tok)
+    audit.record(db, "token.revoked", request=request, actor=user, target=tok.name, scope=tok.scope, prefix=tok.prefix)
     db.commit()
     return _redirect("/account", f"Revoked “{tok.name}”. Anything using it stops working now.")
 
@@ -250,9 +275,14 @@ def invite(slug: str, request: Request, email: str = Form(""), role: str = Form(
             if auth.role_in(db, existing, ws.id):
                 return _redirect(f"/w/{slug}/members", f"{existing.email} is already a member.")
             auth.add_member(db, ws.id, existing.id, role)
+            audit.record(db, "member.added", request=request, actor=user, workspace_id=ws.id,
+                         target=existing.email, role=role)
             db.commit()
             return _redirect(f"/w/{slug}/members", f"Added {existing.email} as {role}.")
         inv, raw = auth.create_invite(db, ws.id, role, user, email_n or None)
+        audit.record(db, "invite.created", request=request, actor=user, workspace_id=ws.id,
+                     target=inv.email or "anyone with the link", role=role)
+        db.commit()
     except ValueError as e:
         return _redirect(f"/w/{slug}/members", str(e))
     return _members_page(request, db, ws, invite_link=f"{auth.base_url(request)}/invite/{raw}", invite_obj=inv)
@@ -267,7 +297,11 @@ def change_role(slug: str, user_id: uuid.UUID, request: Request, role: str = For
         raise HTTPException(404, "member not found")
     if m.role == "owner" and role != "owner" and auth.owner_count(db, ws.id) <= 1:
         return _redirect(f"/w/{slug}/members", "A workspace needs at least one owner. Make someone else owner first.")
+    old = m.role
     m.role = role
+    if old != role:
+        audit.record(db, "member.role_changed", request=request, actor=user, workspace_id=ws.id,
+                     target=m.user.email, old_role=old, new_role=role)
     db.commit()
     return _redirect(f"/w/{slug}/members", f"{m.user.email} is now {role}.")
 
@@ -282,6 +316,8 @@ def remove_member(slug: str, user_id: uuid.UUID, request: Request, user: User = 
     if m.role == "owner" and auth.owner_count(db, ws.id) <= 1:
         return _redirect(f"/w/{slug}/members", "A workspace needs at least one owner. Make someone else owner first.")
     email = m.user.email
+    audit.record(db, "member.left" if leaving_self else "member.removed", request=request, actor=user,
+                 workspace_id=ws.id, target=email, role=m.role)
     db.delete(m)
     db.commit()
     if leaving_self:
@@ -295,6 +331,20 @@ def revoke_invite(slug: str, invite_id: uuid.UUID, request: Request, user: User 
     inv = db.get(WorkspaceInvite, invite_id)
     if inv is None or inv.workspace_id != ws.id:
         raise HTTPException(404, "invite not found")
+    audit.record(db, "invite.revoked", request=request, actor=user, workspace_id=ws.id,
+                 target=inv.email or "anyone with the link", role=inv.role)
     db.delete(inv)
     db.commit()
     return _redirect(f"/w/{slug}/members", "Invite link revoked.")
+
+
+# --- audit log ---------------------------------------------------------------------------------------------
+
+@router.get("/w/{slug}/audit", response_class=HTMLResponse)
+def audit_log(slug: str, request: Request, before: int | None = None, user: User = WebUser, db: Session = SessionDep):
+    ws = _ws(request, db, slug, "owner")
+    events = audit.for_workspace(db, ws.id, limit=101, before=before)
+    more = len(events) > 100
+    events = events[:100]
+    return _render(request, "audit.html", ws=ws, events=events, label=audit.label,
+                   older=events[-1].id if more else None)

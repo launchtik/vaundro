@@ -20,7 +20,7 @@ from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app import auth, services
+from app import audit, auth, services
 from app.ai import analysis
 from app.ai import settings as ai_settings
 from app.ai.providers import AIError
@@ -124,6 +124,7 @@ def create_workspace(request: Request, name: str = Form(...), user: User = WebUs
     db.add(ws)
     db.flush()
     auth.add_member(db, ws.id, user.id, "owner")
+    audit.record(db, "workspace.created", request=request, actor=user, workspace_id=ws.id, target=ws.name)
     db.commit()
     return _redirect(f"/w/{ws.slug}")
 
@@ -202,6 +203,7 @@ def delete_tag(slug: str, tag_id: uuid.UUID, request: Request, user: User = WebU
     ws = _ws(request, db, slug, "editor")
     tag = _tag(db, ws, tag_id)
     name = tag.name
+    audit.record(db, "tag.deleted", request=request, actor=user, workspace_id=ws.id, target=name)
     db.delete(tag)
     db.commit()
     return _redirect(_back(request, f"/w/{slug}"), f"Deleted tag “{name}”. Its highlights are kept.")
@@ -247,6 +249,8 @@ def delete_project(request: Request, project_id: uuid.UUID, confirm: str = Form(
     p, ws = _project(request, db, project_id, "editor")
     if confirm.strip() != p.name:
         return _redirect(f"/p/{p.id}", "Type the project name exactly to delete it.")
+    audit.record(db, "project.deleted", request=request, actor=user, workspace_id=ws.id, target=p.name,
+                 project_id=str(p.id))
     db.delete(p)
     db.commit()
     return _redirect(f"/w/{ws.slug}", f"Deleted project “{p.name}”.")
@@ -428,6 +432,8 @@ def edit_transcript(request: Request, project_id: uuid.UUID, transcript_id: uuid
 def delete_transcript(request: Request, project_id: uuid.UUID, transcript_id: uuid.UUID, user: User = WebUser, db: Session = SessionDep):
     p, _ = _project(request, db, project_id, "editor")
     t = _transcript(db, p, transcript_id)
+    audit.record(db, "transcript.deleted", request=request, actor=user, workspace_id=p.workspace_id, target=t.title,
+                 project=p.name)
     db.delete(t)
     db.commit()
     return _redirect(f"/p/{p.id}", f"Deleted “{t.title}” and its highlights.")
@@ -509,6 +515,8 @@ def delete_highlight(project_id: uuid.UUID, highlight_id: uuid.UUID, request: Re
     p, _ = _project(request, db, project_id, "editor")
     h = _highlight(db, p, highlight_id)
     back = _back(request, f"/p/{p.id}/t/{h.transcript_id}" if h.transcript_id else f"/p/{p.id}/highlights")
+    audit.record(db, "highlight.deleted", request=request, actor=user, workspace_id=p.workspace_id,
+                 target=audit.preview(h.text), project=p.name)
     db.delete(h)
     db.commit()
     return _redirect(back.split("#")[0], "Highlight deleted.")
@@ -538,11 +546,16 @@ def save_ai_settings(request: Request, slug: str, model: str = Form(""), api_key
     ws = _ws(request, db, slug, "owner")
     if remove:
         ai_settings.clear(db, ws.id)
+        audit.record(db, "ai_key.removed", request=request, actor=user, workspace_id=ws.id)
+        db.commit()
         return _redirect(f"/w/{slug}", "Removed this workspace's AI key.")
     try:
-        ai_settings.save(db, ws.id, "anthropic", model, api_key)
+        saved = ai_settings.save(db, ws.id, "anthropic", model, api_key)
     except AIError as e:
         return _redirect(f"/w/{slug}", e.message)
+    audit.record(db, "ai_key.saved" if api_key.strip() else "ai_settings.saved", request=request, actor=user,
+                 workspace_id=ws.id, model=saved.model)
+    db.commit()
     return _redirect(f"/w/{slug}", "Saved AI settings." + (" The key is stored encrypted." if api_key.strip() else ""))
 
 

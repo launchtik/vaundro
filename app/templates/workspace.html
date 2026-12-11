@@ -5,7 +5,7 @@
 <div class="cols">
 <section class="main-col">
   <h1>{{ ws.name }}</h1>
-  <p class="muted small"><a href="/w/{{ ws.slug }}/members">Members</a> · you are {{ role }}</p>
+  <p class="muted small"><a href="/w/{{ ws.slug }}/members">Members</a>{% if is_owner %} · <a href="/w/{{ ws.slug }}/audit">Activity log</a>{% endif %} · you are {{ role }}</p>
   <h2>Projects</h2>
   {% if projects %}
   <ul class="cards">

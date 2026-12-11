@@ -5,6 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app import audit
 from app.ai import analysis
 from app.ai import settings as ai_settings
 from app.api.deps import SessionDep, get_project, get_workspace, require_role
@@ -24,7 +25,11 @@ def get_ai_settings(ws: Workspace = Depends(get_workspace), db: Session = Sessio
 def put_ai_settings(body: AISettingsIn, request: Request, ws: Workspace = Depends(get_workspace), db: Session = SessionDep):
     """Save the provider, model and API key. Leave `api_key` out to keep the saved one. Owners only."""
     require_role(request, "owner")
-    return ai_settings.save(db, ws.id, body.provider, body.model, body.api_key)
+    saved = ai_settings.save(db, ws.id, body.provider, body.model, body.api_key)
+    audit.record(db, "ai_key.saved" if (body.api_key or "").strip() else "ai_settings.saved", request=request,
+                 workspace_id=ws.id, model=saved.model)
+    db.commit()
+    return saved
 
 
 @router.delete("/workspaces/{workspace_id}/ai-settings", status_code=204)
@@ -32,6 +37,8 @@ def delete_ai_settings(request: Request, ws: Workspace = Depends(get_workspace),
     """Forget this workspace's key and settings (server defaults apply again). Owners only."""
     require_role(request, "owner")
     ai_settings.clear(db, ws.id)
+    audit.record(db, "ai_key.removed", request=request, workspace_id=ws.id)
+    db.commit()
     return Response(status_code=204)
 
 
