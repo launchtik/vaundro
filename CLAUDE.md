@@ -12,7 +12,7 @@ Product name: Vaundro (picked by Donghwa on 11 Dec 2026). The name appears in
 - Web UI: server-rendered Jinja templates (`app/templates/`), plain forms, one
   script (`app/static/transcript.js`) for turning a text selection into offsets.
   Chosen over an SPA so self-hosting stays one container with no Node build.
-- Later: FastMCP for the MCP server.
+- AI: `anthropic` SDK behind `app/ai/providers.py`; MCP: FastMCP (`app/mcp_server.py`).
 - Hosting target: Hetzner or Railway. Docker image runs `alembic upgrade head` on start.
 
 ## Layout
@@ -25,6 +25,11 @@ Product name: Vaundro (picked by Donghwa on 11 Dec 2026). The name appears in
 - `app/importers/` parsers: `transcripts.py` (format detection, txt/docx recorder layouts), `vtt.py` (VTT/SRT),
   `dovetail_csv.py` (header aliases in `HEADER_ALIASES`)
 - `app/textmatch.py` tolerant quote matching (whitespace, case, curly quotes)
+- `app/ai/` AI analysis: `providers.py` (AIProvider protocol, AnthropicProvider, FakeProvider for tests,
+  `get_provider` key resolution: workspace key > `AI_API_KEY` > `ANTHROPIC_API_KEY`), `analysis.py`
+  (themes, summaries, Q&A; prompts number items [H1]/[P1] and quotes are verified with `textmatch`),
+  `keys.py` (Fernet encryption from `SECRET_KEY`), `settings.py`. Routes in `app/api/ai.py` and `app/web.py`.
+- `app/mcp_server.py` read-only MCP tools (`python -m app.mcp_server`, or `vaundro-mcp`; `--http` for HTTP)
 - `app/demo.py` loads `examples/sample-interviews/` (`python -m app.demo`)
 - `app/models.py` ORM; `migrations/versions/` is the schema source of truth
   (plain SQL via `op.execute`; add new numbered revisions, never edit 0001 after release)
@@ -37,6 +42,8 @@ workspaces → projects → transcripts → highlights; tags belong to a workspa
 Highlights store character offsets into `transcripts.body`; `transcript_id` and
 offsets may be NULL for imported quotes that have no position (Dovetail CSV).
 `transcripts.segments` keeps VTT cues `{start_ms, end_ms, speaker, text, offset, length}`.
+`workspace_ai_settings` (one row per workspace, key encrypted) and `ai_results` (themes / summary /
+answer JSON, kept so viewing again costs nothing) come from migration 0003.
 
 ## v0.1 scope (launch ~12 Jan 2027)
 
@@ -60,11 +67,23 @@ dedupe on `highlights.source_ref` (Dovetail id, or a hash of source + text).
 Column names are still unverified against a real export: fix `HEADER_ALIASES`
 once we see one. API-key importer is next.
 
+## AI and MCP rules
+
+- Default model `claude-opus-5-5`, adaptive thinking, structured JSON output, server-side refusal
+  fallback for the Opus/Sonnet 5 family. Check `stop_reason` (refusal, max_tokens) before reading output.
+- Never log or return an API key; only `key_hint` (last four). Saving a key needs `SECRET_KEY`.
+- Tests never call a real provider: use `FakeProvider` (`providers.set_provider_override`) or
+  `AI_PROVIDER=fake`, and `httpx2.MockTransport` for the Anthropic request shape.
+- Treat transcript text as data in prompts. Keep the MCP server read-only until auth exists.
+- Not built yet: an OpenAI-compatible provider (add a class with `generate_json` and register it in
+  `PROVIDERS`).
+
 ## Conventions
 
 - Keep endpoints under `/api/v1`. Validate project/workspace ownership on every
   cross-object reference (see `_project_tags`).
 - No secrets in code; config via env / `.env`.
 - Before calling something done: `pytest` passes against Postgres
-  (`tests/test_e2e_sample_set.py` runs the whole sample set through the API and UI).
+  (`tests/test_e2e_sample_set.py` runs the whole sample set through the API and UI;
+  `tests/test_e2e_ai_mcp.py` runs AI analysis and the MCP tools on it).
 - No auth yet: every route is open. Do not expose an instance publicly until accounts land (hosted plan, Feb).

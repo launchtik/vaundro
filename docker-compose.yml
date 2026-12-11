@@ -15,6 +15,10 @@ services:
     build: .
     environment:
       DATABASE_URL: postgresql+psycopg://app:app@db:5432/app
+      SECRET_KEY: ${SECRET_KEY:-}
+      AI_PROVIDER: ${AI_PROVIDER:-anthropic}
+      AI_API_KEY: ${AI_API_KEY:-}
+      AI_MODEL: ${AI_MODEL:-}
     ports:
       - "8000:8000"
     depends_on:

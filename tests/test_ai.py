@@ -231,3 +231,11 @@ def test_themes_need_highlights(client, fake):
     _, proj = make_project(client)
     r = client.post(f"/api/v1/projects/{proj['id']}/ai/themes")
     assert r.status_code == 422 and "highlight" in r.json()["detail"]
+
+
+def test_blank_env_values_count_as_unset(monkeypatch):
+    from app.config import Settings
+    for k in ("SECRET_KEY", "AI_API_KEY", "AI_MODEL"):
+        monkeypatch.setenv(k, "")
+    s = Settings(_env_file=None)
+    assert s.secret_key is None and s.ai_api_key is None and s.ai_model is None

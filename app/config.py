@@ -1,6 +1,6 @@
 from functools import lru_cache
 
-from pydantic import SecretStr
+from pydantic import SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -23,6 +23,12 @@ class Settings(BaseSettings):
     # clear error (themes, summaries) or a narrowed, disclosed search (Q&A),
     # never silent truncation.
     ai_max_input_chars: int = 400_000
+
+    @field_validator("secret_key", "ai_api_key", "ai_model", mode="before")
+    @classmethod
+    def _blank_is_unset(cls, v):
+        # docker-compose passes unset variables as empty strings.
+        return None if isinstance(v, str) and not v.strip() else v
 
 
 @lru_cache
