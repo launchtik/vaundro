@@ -1,3 +1,4 @@
+import json
 import uuid
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Response, UploadFile
@@ -6,8 +7,9 @@ from sqlalchemy.orm import Session
 
 from app import services
 from app.api.deps import SessionDep, get_project
+from app.importers.dovetail_csv import CsvImportError, import_dovetail_csv
 from app.models import Highlight, Project, Tag, Transcript
-from app.schemas import (HighlightIn, HighlightOut, HighlightUpdate, ProjectOut, ProjectUpdate, SearchHit,
+from app.schemas import (HighlightIn, HighlightOut, HighlightUpdate, ImportReport, ProjectOut, ProjectUpdate, SearchHit,
                          TranscriptIn, TranscriptOut, TranscriptSummary, TranscriptUpdate, UploadResult)
 
 router = APIRouter(prefix="/projects/{project_id}", tags=["projects"])
@@ -179,7 +181,7 @@ def untag_highlight(highlight_id: uuid.UUID, tag_id: uuid.UUID, project: Project
     return h
 
 
-# --- search -----------------------------------------------------------
+# --- search and import -----------------------------------------------------------
 
 @router.get("/search", response_model=list[SearchHit])
 def search(q: str = Query(min_length=1, max_length=200), tag_id: uuid.UUID | None = None,
@@ -187,3 +189,28 @@ def search(q: str = Query(min_length=1, max_length=200), tag_id: uuid.UUID | Non
     """Full-text search across transcripts and highlights (websearch syntax: "quoted", -exclude, or)."""
     return services.search(db, q, project_id=project.id, tag_id=tag_id, limit=limit)
 
+
+@router.post("/imports/dovetail-csv", response_model=ImportReport)
+async def import_dovetail(
+    file: UploadFile = File(...),
+    mapping: str | None = Form(None, description='Optional JSON, e.g. {"text": "Highlight", "tags": "Tags"}'),
+    dry_run: bool = Form(False),
+    project: Project = Depends(get_project),
+    db: Session = SessionDep,
+):
+    """Import highlights from a Dovetail highlights CSV. Upload the matching transcripts first
+    (Dovetail exports them as .vtt) so highlights can be anchored to their text."""
+    try:
+        overrides = json.loads(mapping) if mapping else None
+        if overrides is not None and not (isinstance(overrides, dict) and all(isinstance(v, str) for v in overrides.values())):
+            raise CsvImportError('mapping must be a JSON object of field -> column name')
+    except json.JSONDecodeError:
+        raise HTTPException(422, "mapping is not valid JSON")
+    except CsvImportError as e:
+        raise HTTPException(422, str(e))
+    data = await file.read(20 * 1024 * 1024 + 1)
+    try:
+        return import_dovetail_csv(db, project, data, overrides, dry_run=dry_run)
+    except CsvImportError as e:
+        db.rollback()
+        raise HTTPException(422, str(e))
