@@ -8,7 +8,7 @@
 </head>
 <body>
 <header class="top">
-  <a class="brand" href="/?all=1">{{ app_name }}</a>
+  <a class="brand" href="{{ '/?all=1' if user else '/' }}">{{ app_name }}</a>
   <nav class="crumbs">
     {% if ws %}<a href="/w/{{ ws.slug }}">{{ ws.name }}</a>{% endif %}
     {% if project %}<span>/</span><a href="/p/{{ project.id }}">{{ project.name }}</a>{% endif %}
@@ -18,6 +18,12 @@
   <form class="search" action="/p/{{ project.id }}/search"><input name="q" placeholder="Search this project" value="{{ q or '' }}" aria-label="Search this project"></form>
   {% elif ws %}
   <form class="search" action="/w/{{ ws.slug }}/search"><input name="q" placeholder="Search all projects" value="{{ q or '' }}" aria-label="Search all projects"></form>
+  {% endif %}
+  {% if user %}
+  <nav class="user">
+    <a href="/account" title="{{ user.email }}">{{ user.name or user.email }}</a>
+    <form method="post" action="/logout"><button class="link">Log out</button></form>
+  </nav>
   {% endif %}
 </header>
 <main>

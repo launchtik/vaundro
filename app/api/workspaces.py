@@ -5,19 +5,22 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app import services
-from app.api.deps import SessionDep, get_workspace
-from app.models import Project, Tag, Workspace
+from app import auth, services
+from app.api.deps import SessionDep, UserDep, get_workspace
+from app.models import Project, Tag, User, Workspace
 from app.schemas import ProjectIn, ProjectOut, SearchHit, TagIn, TagUpdate, TagWithCount, WorkspaceIn, WorkspaceOut
 
 router = APIRouter(prefix="/workspaces", tags=["workspaces"])
 
 
 @router.post("", response_model=WorkspaceOut, status_code=201)
-def create_workspace(body: WorkspaceIn, db: Session = SessionDep):
+def create_workspace(body: WorkspaceIn, user: User = UserDep, db: Session = SessionDep):
+    """Create a workspace. You become its owner."""
     ws = Workspace(name=body.name, slug=body.slug)
     db.add(ws)
     try:
+        db.flush()
+        auth.add_member(db, ws.id, user.id, "owner")
         db.commit()
     except IntegrityError:
         db.rollback()
@@ -27,8 +30,9 @@ def create_workspace(body: WorkspaceIn, db: Session = SessionDep):
 
 
 @router.get("", response_model=list[WorkspaceOut])
-def list_workspaces(db: Session = SessionDep):
-    return db.scalars(select(Workspace).order_by(Workspace.created_at)).all()
+def list_workspaces(user: User = UserDep, db: Session = SessionDep):
+    """The workspaces you are a member of."""
+    return [ws for ws, _ in auth.workspaces_for(db, user)]
 
 
 @router.get("/{workspace_id}", response_model=WorkspaceOut)

@@ -1,19 +1,21 @@
 {% extends "base.html" %}
-{% from "_ai.html" import quote_block %}
+{% from "_ai.html" import quote_block with context %}
 {% block title %}AI analysis · {{ project.name }}{% endblock %}
 {% block crumbs %}<span>/</span><span>AI analysis</span>{% endblock %}
 {% block content %}
 <h1>AI analysis</h1>
-<p class="muted">Runs on {% if ai.source == 'workspace' %}this workspace's API key{% elif ai.source == 'server' %}the server's API key{% else %}no key yet{% endif %}
+<p class="muted">{% if ai.source == 'workspace' %}Uses this workspace's API key{% elif ai.source == 'server' %}Uses the server's API key{% else %}No API key yet{% endif %}
   · model {{ ai.model }}. Each run is one paid call to {{ 'Anthropic' if ai.provider == 'anthropic' else ai.provider }}; results are saved here.
-  {% if ai.source == 'none' %}<a href="/w/{{ ws.slug }}#ai">Add a key in the workspace's AI settings.</a>{% endif %}</p>
+  {% if ai.source == 'none' %}{% if is_owner %}<a href="/w/{{ ws.slug }}#ai">Add a key in the workspace's AI settings.</a>{% else %}A workspace owner can add a key in the workspace's AI settings.{% endif %}{% endif %}</p>
 
 <section id="answers">
   <h2>Ask your interviews</h2>
+  {% if can_edit %}
   <form method="post" action="/p/{{ project.id }}/ai/ask" class="stack ask-form">
     <textarea name="question" rows="2" maxlength="2000" required placeholder="e.g. Why do people give up during setup?" aria-label="Question"></textarea>
     <button>Ask</button>
   </form>
+  {% else %}<p class="muted small">Viewers can read saved answers. Ask an editor to run new ones.</p>{% endif %}
   {% for a in answers %}
   {% set r = a.result %}{% set pre = 'a' ~ loop.index %}
   <article class="answer">
@@ -37,10 +39,12 @@
 
 <section id="themes">
   <h2>Themes</h2>
+  {% if can_edit %}
   <form method="post" action="/p/{{ project.id }}/ai/themes" class="inline">
     <button>{{ 'Find themes again' if themes else 'Find themes' }}</button>
     <span class="muted small">Groups this project's highlights into themes.</span>
   </form>
+  {% endif %}
   {% if themes %}
   <p class="muted small">From {{ themes.result.highlight_count }} highlights · {{ themes.created_at.strftime('%Y-%m-%d %H:%M') }} · {{ themes.model }}</p>
   <div class="themes">
@@ -53,7 +57,7 @@
         <li>“{{ h.text }}” {% if h.transcript_id %}<a class="muted small" href="/p/{{ project.id }}/t/{{ h.transcript_id }}#h-{{ h.id }}">{{ h.participant or h.transcript_title }}</a>{% endif %}</li>
         {% endfor %}
       </ul>
-      {% if th.highlights %}
+      {% if th.highlights and can_edit %}
       <form method="post" action="/p/{{ project.id }}/ai/results/{{ themes.id }}/themes/{{ loop.index0 }}/tag" class="inline small">
         <button class="secondary">Tag these highlights “{{ th.name }}”</button>
       </form>

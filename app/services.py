@@ -1,4 +1,5 @@
 """Logic shared by the JSON API and the web UI."""
+import re
 import uuid
 
 from fastapi import HTTPException
@@ -33,6 +34,18 @@ def _single_guest(segments: list | None) -> str | None:
     return next((s for s in speakers if s not in hosts), None) if len(hosts) == 1 else None
 
 
+def title_from_filename(filename: str) -> str:
+    """'01-hana-kim_bakery.vtt' -> 'Hana Kim Bakery'; dashes inside dates like 2026-12-01 stay."""
+    stem = filename.rsplit("/", 1)[-1].rsplit("\\", 1)[-1]
+    stem = stem.rsplit(".", 1)[0] if "." in stem else stem
+    stem = re.sub(r"^\d{1,3}[\s._-]+(?=\D)", "", stem)
+    stem = re.sub(r"(?<!\d)[-_]+|[-_]+(?!\d)", " ", stem)
+    stem = re.sub(r"\s+", " ", stem).strip()
+    if stem.islower():  # all lower-case file names read better with capitals: "Hana Kim Bakery"
+        stem = " ".join(w[:1].upper() + w[1:] for w in stem.split(" "))
+    return (stem[:1].upper() + stem[1:]) if stem else "Transcript"
+
+
 def transcript_from_upload(db: Session, project: Project, filename: str, data: bytes, title: str | None = None,
                            participant: str | None = None) -> tuple[Transcript, str]:
     if len(data) > MAX_UPLOAD_BYTES:
@@ -41,7 +54,7 @@ def transcript_from_upload(db: Session, project: Project, filename: str, data: b
         parsed = parse_file(filename, data)
     except TranscriptFormatError as e:
         raise HTTPException(415, f"{filename}: {e}")
-    t = add_transcript(db, project, title or filename.rsplit(".", 1)[0] or "Transcript", parsed, source="upload",
+    t = add_transcript(db, project, title or title_from_filename(filename), parsed, source="upload",
                        source_ref=filename, participant=participant)
     return t, parsed.fmt
 

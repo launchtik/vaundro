@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Members · {{ ws.name }}{% endblock %}
+{% block crumbs %}<span>/</span><span>Members</span>{% endblock %}
+{% block content %}
+<h1>Members</h1>
+<p class="muted">Owners manage members and the AI key. Editors add and change research. Viewers can read and search.</p>
+{% if invite_link %}
+<div class="flash secret" role="status">
+  <p>Invite link for {{ invite_obj.email or 'anyone with the link' }} as {{ invite_obj.role }}. Send it yourself; it works once and expires in 14 days.</p>
+  <code class="copy">{{ invite_link }}</code>
+</div>
+{% endif %}
+<table class="list">
+  <thead><tr><th>Person</th><th>Role</th><th></th></tr></thead>
+  <tbody>
+  {% for m in members %}
+  <tr>
+    <td>{{ m.user.display_name }}{% if m.user.name %} <span class="muted">{{ m.user.email }}</span>{% endif %}{% if m.user_id == user.id %} <span class="badge">you</span>{% endif %}</td>
+    <td>
+      {% if is_owner %}
+      <form method="post" action="/w/{{ ws.slug }}/members/{{ m.user_id }}/role" class="inline small">
+        <select name="role" aria-label="Role for {{ m.user.email }}">{% for r in roles %}<option {% if r == m.role %}selected{% endif %}>{{ r }}</option>{% endfor %}</select>
+        <button class="secondary">Change</button>
+      </form>
+      {% else %}{{ m.role }}{% endif %}
+    </td>
+    <td>
+      {% if is_owner and m.user_id != user.id %}
+      <form method="post" action="/w/{{ ws.slug }}/members/{{ m.user_id }}/remove" onsubmit="return confirm('Remove this person from the workspace?')"><button class="danger small">Remove</button></form>
+      {% elif m.user_id == user.id and not (m.role == 'owner' and owners <= 1) %}
+      <form method="post" action="/w/{{ ws.slug }}/members/{{ m.user_id }}/remove" onsubmit="return confirm('Leave this workspace?')"><button class="danger small">Leave</button></form>
+      {% endif %}
+    </td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% if is_owner %}
+<h2>Invite someone</h2>
+<form method="post" action="/w/{{ ws.slug }}/members/invite" class="inline">
+  <input type="email" name="email" placeholder="Email (optional: leave empty for a link anyone can use once)" aria-label="Email">
+  <select name="role" aria-label="Role"><option>editor</option><option>viewer</option><option>owner</option></select>
+  <button>Invite</button>
+</form>
+<p class="muted small">People who already have an account here are added straight away. Others get a link to send them; {{ app_name }} does not send email.</p>
+{% if invites %}
+<h2>Open invite links</h2>
+<table class="list">
+  <thead><tr><th>For</th><th>Role</th><th>Expires</th><th></th></tr></thead>
+  <tbody>
+  {% for i in invites %}
+  <tr><td>{{ i.email or 'anyone with the link' }}</td><td>{{ i.role }}</td><td>{{ i.expires_at.strftime('%Y-%m-%d') }}</td>
+    <td><form method="post" action="/w/{{ ws.slug }}/invites/{{ i.id }}/revoke"><button class="danger small">Revoke</button></form></td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+{% endif %}
+{% endblock %}

@@ -8,22 +8,31 @@ Run it:
     python -m app.mcp_server                  # stdio (Claude Desktop, Claude Code)
     python -m app.mcp_server --http --port 8001   # streamable HTTP at http://localhost:8001/mcp
 
-It uses the same DATABASE_URL as the web app. There is no auth yet, so keep the
-HTTP transport on localhost or a private network.
+It uses the same DATABASE_URL as the web app and needs an API token (create one
+under Account in the web UI; a read token is enough):
+
+- stdio: set VAUNDRO_TOKEN=vd_... in the MCP client's environment for this server.
+- HTTP: clients send ``Authorization: Bearer vd_...``; requests without a valid
+  token get 401.
+
+Every tool only sees the workspaces that the token's owner is a member of.
 """
 import argparse
 import html
+import os
 import re
 import uuid
 
 from fastmcp import FastMCP
 from fastmcp.exceptions import ToolError
+from fastmcp.server.auth import AccessToken, TokenVerifier
+from fastmcp.server.dependencies import get_access_token
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app import services
+from app import auth, services
 from app.db import SessionLocal
-from app.models import Highlight, HighlightTag, Project, Tag, Transcript, Workspace
+from app.models import Highlight, HighlightTag, Project, Tag, Transcript, User, Workspace
 
 INSTRUCTIONS = """Vaundro is a customer interview repository. Workspaces hold projects (one per study);
 projects hold interview transcripts, highlights (quoted passages) and tags.
@@ -36,6 +45,47 @@ READ_ONLY = {"readOnlyHint": True, "destructiveHint": False, "idempotentHint": T
 MAX_CHARS = 100_000
 
 
+# --- auth ------------------------------------------------------------------------------
+
+class VaundroTokens(TokenVerifier):
+    """Checks ``Authorization: Bearer vd_...`` on the HTTP transport against api_tokens."""
+
+    async def verify_token(self, token: str) -> AccessToken | None:
+        import anyio
+
+        def check():
+            with SessionLocal() as db:
+                found = auth.lookup_token(db, token)
+                return (str(found[0].id), str(found[1].id), found[1].scope) if found else None
+
+        found = await anyio.to_thread.run_sync(check)
+        if found is None:
+            return None
+        user_id, token_id, scope = found
+        return AccessToken(token=token, client_id=token_id, scopes=[scope], subject=user_id, claims={"user_id": user_id})
+
+
+_http_mode = False
+
+
+def _user(db: Session) -> User:
+    """Who the tools act for: the HTTP Bearer token's owner, or VAUNDRO_TOKEN's on stdio."""
+    if _http_mode:
+        at = get_access_token()
+        user = db.get(User, uuid.UUID(at.claims["user_id"])) if at and at.claims.get("user_id") else None
+    else:
+        found = auth.lookup_token(db, os.environ.get("VAUNDRO_TOKEN", "").strip())
+        user = found[0] if found else None
+    if user is None:
+        raise ToolError("Not signed in. Create an API token under Account in Vaundro and set VAUNDRO_TOKEN "
+                        "(stdio) or send it as a Bearer token (HTTP).")
+    return user
+
+
+def _allowed(db: Session) -> set[uuid.UUID]:
+    return set(auth.workspace_ids_for(db, _user(db)))
+
+
 def _uuid(value: str, what: str) -> uuid.UUID:
     try:
         return uuid.UUID(str(value))
@@ -43,21 +93,21 @@ def _uuid(value: str, what: str) -> uuid.UUID:
         raise ToolError(f"{what} must be an id from list_projects / list_transcripts (got {value!r})")
 
 
-def _workspace(db: Session, ref: str) -> Workspace:
+def _workspace(db: Session, ref: str, allowed: set[uuid.UUID]) -> Workspace:
     ws = db.scalar(select(Workspace).where(Workspace.slug == ref))
     if ws is None:
         try:
             ws = db.get(Workspace, uuid.UUID(ref))
         except ValueError:
             ws = None
-    if ws is None:
+    if ws is None or ws.id not in allowed:
         raise ToolError(f"workspace {ref!r} not found")
     return ws
 
 
-def _project(db: Session, project_id: str) -> Project:
+def _project(db: Session, project_id: str, allowed: set[uuid.UUID]) -> Project:
     p = db.get(Project, _uuid(project_id, "project_id"))
-    if p is None:
+    if p is None or p.workspace_id not in allowed:
         raise ToolError(f"project {project_id} not found")
     return p
 
@@ -96,7 +146,9 @@ def list_projects(workspace: str | None = None) -> dict:
         workspace: optional workspace slug or id to list only that workspace.
     """
     with SessionLocal() as db:
-        wss = [_workspace(db, workspace)] if workspace else db.scalars(select(Workspace).order_by(Workspace.created_at)).all()
+        allowed = _allowed(db)
+        wss = [_workspace(db, workspace, allowed)] if workspace else db.scalars(
+            select(Workspace).where(Workspace.id.in_(allowed)).order_by(Workspace.created_at)).all()
         t_counts = dict(db.execute(select(Transcript.project_id, func.count()).group_by(Transcript.project_id)).all())
         h_counts = dict(db.execute(select(Highlight.project_id, func.count()).group_by(Highlight.project_id)).all())
         out = []
@@ -112,7 +164,7 @@ def list_projects(workspace: str | None = None) -> dict:
 def list_transcripts(project_id: str) -> dict:
     """List the interview transcripts in a project (title, participant, date, length)."""
     with SessionLocal() as db:
-        p = _project(db, project_id)
+        p = _project(db, project_id, _allowed(db))
         rows = db.scalars(select(Transcript).where(Transcript.project_id == p.id)
                           .order_by(Transcript.interview_date.nulls_last(), Transcript.created_at)).all()
         return {"project": p.name, "transcripts": [
@@ -132,14 +184,15 @@ def search(query: str, project_id: str | None = None, workspace: str | None = No
     """
     limit = max(1, min(limit, 50))
     with SessionLocal() as db:
+        allowed = _allowed(db)
         if project_id:
-            p = _project(db, project_id)
+            p = _project(db, project_id, allowed)
             scopes = [("project", p.id, p.workspace_id)]
         elif workspace:
-            ws = _workspace(db, workspace)
+            ws = _workspace(db, workspace, allowed)
             scopes = [("workspace", ws.id, ws.id)]
         else:
-            scopes = [("workspace", ws.id, ws.id) for ws in db.scalars(select(Workspace)).all()]
+            scopes = [("workspace", ws_id, ws_id) for ws_id in sorted(allowed)]
         hits = []
         for kind, scope_id, ws_id in scopes:
             tag_id = _tag(db, tag, ws_id, scope_id if kind == "project" else None).id if tag else None
@@ -165,7 +218,7 @@ def get_transcript(transcript_id: str, offset: int = 0, max_chars: int = 40_000)
     max_chars = max(200, min(max_chars, MAX_CHARS))
     with SessionLocal() as db:
         t = db.get(Transcript, _uuid(transcript_id, "transcript_id"))
-        if t is None:
+        if t is None or db.get(Project, t.project_id).workspace_id not in _allowed(db):
             raise ToolError(f"transcript {transcript_id} not found")
         offset = max(0, offset)
         end = min(len(t.body), offset + max_chars)
@@ -185,11 +238,12 @@ def get_transcript(transcript_id: str, offset: int = 0, max_chars: int = 40_000)
 def list_tags(project_id: str | None = None, workspace: str | None = None) -> dict:
     """List tags with how many highlights carry each. Pass a project_id or a workspace (slug or id)."""
     with SessionLocal() as db:
+        allowed = _allowed(db)
         if project_id:
-            p = _project(db, project_id)
+            p = _project(db, project_id, allowed)
             tags, counts, ws_id = services.tags_for_project(db, p), services.tag_counts(db, p.workspace_id, p.id), p.workspace_id
         elif workspace:
-            ws = _workspace(db, workspace)
+            ws = _workspace(db, workspace, allowed)
             tags = db.scalars(select(Tag).where(Tag.workspace_id == ws.id).order_by(func.lower(Tag.name))).all()
             counts, ws_id = services.tag_counts(db, ws.id), ws.id
         else:
@@ -204,7 +258,7 @@ def get_highlights(project_id: str, tag: str | None = None, limit: int = 200) ->
     """Get a project's highlights (quoted passages), optionally only those with one tag (name or id)."""
     limit = max(1, min(limit, 500))
     with SessionLocal() as db:
-        p = _project(db, project_id)
+        p = _project(db, project_id, _allowed(db))
         q = select(Highlight).where(Highlight.project_id == p.id)
         tag_name = None
         if tag:
@@ -224,6 +278,9 @@ def main() -> None:
     ap.add_argument("--port", type=int, default=8001)
     args = ap.parse_args()
     if args.http:
+        global _http_mode
+        _http_mode = True
+        mcp.auth = VaundroTokens()
         mcp.run(transport="http", host=args.host, port=args.port, show_banner=False)
     else:
         mcp.run(show_banner=False)

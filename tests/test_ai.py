@@ -173,7 +173,7 @@ def test_themes_on_sample(client, sample, fake):
 def test_summary_quotes_are_located(client, sample, fake):
     _, proj = sample
     transcripts = {t["title"]: t for t in client.get(f"/api/v1/projects/{proj['id']}/transcripts").json()}
-    tid = transcripts["01-hana-kim-bakery"]["id"]
+    tid = transcripts["Hana Kim Bakery"]["id"]
     r = client.post(f"/api/v1/projects/{proj['id']}/transcripts/{tid}/ai/summary")
     assert r.status_code == 200, r.text
     body = client.get(f"/api/v1/projects/{proj['id']}/transcripts/{tid}").json()["body"]

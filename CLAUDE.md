@@ -17,7 +17,14 @@ Product name: Vaundro (picked by Donghwa on 11 Dec 2026). The name appears in
 
 ## Layout
 
-- `app/main.py` app + router wiring, `/healthz`, static files
+- `app/main.py` app + router wiring, `/healthz`, static files, the same-origin check for
+  non-GET requests and security headers
+- `app/auth.py` accounts: Argon2id passwords, DB sessions (cookie `vaundro_session`, sha256 stored),
+  API tokens (`vd_...`, sha256 stored, scope read|write), roles, invites, login throttle, `check_origin`
+- `app/api/deps.py` `current_user`, `get_workspace`/`get_project` (role from the HTTP method),
+  `require_role`; `app/api/account.py` `/api/v1/me`
+- `app/web_auth.py` + templates `setup/login/signup/invite/account/members.html`; `app/cli.py`
+  (`vaundro` admin commands: create-user, reset-password, add-member, create-token, list-users)
 - `app/api/workspaces.py` workspaces, projects, tags (CRUD, counts), workspace search
 - `app/api/projects.py` project, transcripts (paste/upload/batch), highlights, project search, Dovetail import
 - `app/services.py` logic shared by the API and the web UI (uploads, highlights, search)
@@ -44,6 +51,9 @@ offsets may be NULL for imported quotes that have no position (Dovetail CSV).
 `transcripts.segments` keeps VTT cues `{start_ms, end_ms, speaker, text, offset, length}`.
 `workspace_ai_settings` (one row per workspace, key encrypted) and `ai_results` (themes / summary /
 answer JSON, kept so viewing again costs nothing) come from migration 0003.
+Migration 0004: `users`, `workspace_members` (role owner|editor|viewer), `user_sessions`,
+`api_tokens`, `workspace_invites`. Hosted plans will bill per workspace, so membership and
+roles hang off workspaces, not off a separate org table.
 
 ## v0.1 scope (launch ~12 Jan 2027)
 
@@ -52,8 +62,9 @@ meeting-recorder transcript import (VTT/TXT), tags, highlights, search,
 AI themes/summaries/Q&A on the user's own key, MCP server, Docker self-host,
 README with comparison table.
 
-Out: storing audio/video, running transcription, accounts/billing (hosted plan
-comes in Feb), AI "digital twins".
+Accounts (added 2026-12-11): email + password, workspace roles, invite links, API tokens.
+Out: storing audio/video, running transcription, billing (hosted plan comes in Feb),
+SSO, sending email, AI "digital twins".
 
 ## Dovetail import (decided 2026-12-11)
 
@@ -74,7 +85,8 @@ once we see one. API-key importer is next.
 - Never log or return an API key; only `key_hint` (last four). Saving a key needs `SECRET_KEY`.
 - Tests never call a real provider: use `FakeProvider` (`providers.set_provider_override`) or
   `AI_PROVIDER=fake`, and `httpx2.MockTransport` for the Anthropic request shape.
-- Treat transcript text as data in prompts. Keep the MCP server read-only until auth exists.
+- Treat transcript text as data in prompts. The MCP server is read-only and acts for one account:
+  `VAUNDRO_TOKEN` on stdio, a Bearer token per request over HTTP (`VaundroTokens`).
 - Not built yet: an OpenAI-compatible provider (add a class with `generate_json` and register it in
   `PROVIDERS`).
 
@@ -86,4 +98,16 @@ once we see one. API-key importer is next.
 - Before calling something done: `pytest` passes against Postgres
   (`tests/test_e2e_sample_set.py` runs the whole sample set through the API and UI;
   `tests/test_e2e_ai_mcp.py` runs AI analysis and the MCP tools on it).
-- No auth yet: every route is open. Do not expose an instance publicly until accounts land (hosted plan, Feb).
+## Access rules (every new route must follow them)
+
+- Web routes take `user: User = WebUser` and load objects with `_ws(request, db, slug, need)` or
+  `_project(request, db, id, need)`. API routes use `WorkspaceDep`/`ProjectDep` (GET needs viewer,
+  writes need editor) or `require_role(request, "owner")`. MCP tools filter by `_allowed(db)`.
+- Not a member → 404 (do not reveal that it exists); member with too low a role → 403.
+- Only owners: members, invites, the workspace AI key. A read token can never write.
+- Browser posts must come from this site (Origin/Referer = Host or `BASE_URL`); Bearer requests skip
+  that check. Tests send `origin: http://testserver` (see `tests/conftest.py`).
+- Templates get `role`, `can_edit`, `is_owner`; hide edit controls for viewers, but the route check is
+  what protects the data.
+- Login throttle is in memory, per process: fine for one container; move it to Postgres if we ever run
+  several workers.

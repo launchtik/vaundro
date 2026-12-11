@@ -8,7 +8,7 @@
   {% if project.description %}<p class="lead">{{ project.description }}</p>{% endif %}
   <p class="actions"><a class="button" href="/p/{{ project.id }}/highlights">All highlights</a>
     <a class="button" href="/p/{{ project.id }}/ai">AI analysis</a></p>
-  {% if transcripts %}
+  {% if transcripts and can_edit %}
   <form method="post" action="/p/{{ project.id }}/ai/ask" class="inline ask-inline">
     <input name="question" maxlength="2000" required placeholder="Ask your interviews a question" aria-label="Ask your interviews a question">
     <button>Ask</button>
@@ -26,11 +26,12 @@
     {% endfor %}
     </tbody>
   </table>
-  {% if unlinked %}<p class="muted"><a href="/p/{{ project.id }}/highlights">{{ unlinked }} imported highlight{{ 's' if unlinked != 1 }}</a> are not linked to a transcript.</p>{% endif %}
+  {% if unlinked %}<p class="muted"><a href="/p/{{ project.id }}/highlights">{{ unlinked }} imported highlight{{ 's' if unlinked != 1 }}</a> {{ 'are' if unlinked != 1 else 'is' }} not linked to a transcript.</p>{% endif %}
   {% else %}
-  <p class="lead">Add your first interview: upload transcript files or paste the text.</p>
+  <p class="lead">{% if can_edit %}Add your first interview: upload transcript files or paste the text.{% else %}No interviews here yet.{% endif %}</p>
   {% endif %}
 
+  {% if can_edit %}
   <div class="panels">
     <details class="panel" {% if not transcripts %}open{% endif %}>
       <summary>Upload transcripts</summary>
@@ -58,19 +59,21 @@
         <label class="check"><input type="checkbox" name="dry_run" value="1" checked> Preview first (nothing is saved)</label>
         <details><summary class="muted">Column names (only if the preview cannot find them)</summary>
           <div class="grid2">
-          {% for f in fields %}<label>{{ f }} <input name="map_{{ f }}" placeholder="column name"></label>{% endfor %}
+          {% for f in fields %}<label>{{ field_labels.get(f, f) }} <input name="map_{{ f }}" placeholder="column name"></label>{% endfor %}
           </div>
         </details>
         <button>Import CSV</button>
       </form>
     </details>
   </div>
+  {% endif %}
 </section>
 <aside class="side-col">
   <h2>Tags</h2>
   <div class="chips">
     {% for t in tags %}{{ chip(t, tag_counts.get(t.id, 0), '/p/' ~ project.id ~ '/highlights?tag=' ~ t.id) }} {% else %}<p class="muted">No tags yet. Select text in a transcript to make a highlight and tag it.</p>{% endfor %}
   </div>
+  {% if can_edit %}
   <form method="post" action="/w/{{ ws.slug }}/tags?next=/p/{{ project.id }}" class="inline small">
     <input type="hidden" name="project_id" value="{{ project.id }}">
     <input name="name" placeholder="New project tag" required aria-label="New project tag">
@@ -88,6 +91,7 @@
       <button class="danger">Delete project</button>
     </form>
   </details>
+  {% endif %}
 </aside>
 </div>
 {% endblock %}

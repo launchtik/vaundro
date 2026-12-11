@@ -1,23 +1,48 @@
+"""Dependencies for the JSON API: who is asking, and may they use this workspace/project.
+
+Reads (GET) need the viewer role, writes need editor; routes that need more call
+``require_role``. API tokens with scope "read" can only make GET requests.
+"""
 import uuid
 
-from fastapi import Depends, HTTPException
+from fastapi import Depends, HTTPException, Request
 from sqlalchemy.orm import Session
 
+from app import auth
 from app.db import get_session
-from app.models import Project, Workspace
+from app.models import Project, User, Workspace
 
 SessionDep = Depends(get_session)
 
 
-def get_workspace(workspace_id: uuid.UUID, db: Session = SessionDep) -> Workspace:
-    ws = db.get(Workspace, workspace_id)
-    if ws is None:
-        raise HTTPException(404, "workspace not found")
-    return ws
+def current_user(request: Request, db: Session = SessionDep) -> User:
+    user = auth.resolve(request, db)
+    if user is None:
+        raise HTTPException(401, "log in or send an API token (Authorization: Bearer vd_...)",
+                            headers={"WWW-Authenticate": "Bearer"})
+    if request.method not in auth.SAFE_METHODS and request.state.token_scope == "read":
+        raise HTTPException(403, "this API token is read-only; create a write token to make changes")
+    return user
 
 
-def get_project(project_id: uuid.UUID, db: Session = SessionDep) -> Project:
-    project = db.get(Project, project_id)
-    if project is None:
-        raise HTTPException(404, "project not found")
+UserDep = Depends(current_user)
+
+
+def _need(request: Request) -> str:
+    return "viewer" if request.method in auth.SAFE_METHODS else "editor"
+
+
+def get_workspace(workspace_id: uuid.UUID, request: Request, user: User = UserDep, db: Session = SessionDep) -> Workspace:
+    request.state.role = auth.check_role(db, user, workspace_id, _need(request))
+    return db.get(Workspace, workspace_id)
+
+
+def get_project(project_id: uuid.UUID, request: Request, user: User = UserDep, db: Session = SessionDep) -> Project:
+    project, request.state.role = auth.project_workspace_role(db, user, project_id, _need(request))
     return project
+
+
+def require_role(request: Request, need: str) -> None:
+    role = getattr(request.state, "role", None)
+    if not auth.has_role(role, need):
+        raise HTTPException(403, f"this needs the {need} role in the workspace (you are {role})")

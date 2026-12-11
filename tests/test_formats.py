@@ -70,3 +70,11 @@ def test_unsupported_and_empty():
 def test_utf16_text():
     p = parse_file("call.txt", "Hello from Teams".encode("utf-16"))
     assert p.body == "Hello from Teams"
+
+
+def test_title_from_filename():
+    from app.services import title_from_filename as t
+    assert t("01-hana-kim-bakery.vtt") == "Hana Kim Bakery"
+    assert t("zoom_recording_2026-12-01.vtt") == "Zoom Recording 2026-12-01"
+    assert t("Call with Dana (Acme).txt") == "Call with Dana (Acme)"
+    assert t(".vtt") == "Transcript"

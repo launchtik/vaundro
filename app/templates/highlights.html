@@ -21,11 +21,15 @@
     {% if h.note %}<p class="note">{{ h.note }}</p>{% endif %}
     <div class="chips">
       {% for tag in h.tags %}
+      {% if not can_edit %}{{ chip(tag) }}{% else %}
       <form method="post" action="/p/{{ project.id }}/h/{{ h.id }}/untag/{{ tag.id }}?next={{ request.url.path }}{{ ('?' ~ request.url.query) if request.url.query else '' }}" class="chip-form">{{ chip(tag) }}<button class="x" title="Remove tag" aria-label="Remove tag {{ tag.name }}">×</button></form>
+      {% endif %}
       {% endfor %}
+      {% if can_edit %}
       <form method="post" action="/p/{{ project.id }}/h/{{ h.id }}/tag?next={{ request.url.path }}" class="inline small">
         <input name="name" list="taglist" placeholder="Add tag" aria-label="Add tag"><button>Tag</button>
       </form>
+      {% endif %}
     </div>
   </article>
 {% else %}

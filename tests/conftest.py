@@ -22,11 +22,50 @@ def alembic_cfg():
     return Config(os.path.join(os.path.dirname(__file__), "..", "alembic.ini"))
 
 
+MAIN_EMAIL = "owner@example.com"
+MAIN_PASSWORD = "correct horse battery"
+ORIGIN = {"origin": "http://testserver"}  # browsers send Origin on posts; the app checks it
+
+
 @pytest.fixture(scope="session")
-def client(alembic_cfg):
+def app(alembic_cfg):
     command.downgrade(alembic_cfg, "base")
     command.upgrade(alembic_cfg, "head")
     from app.main import app
 
-    with TestClient(app) as c:
+    return app
+
+
+@pytest.fixture(scope="session")
+def client(app):
+    """Signed in as the first account (made through /setup)."""
+    with TestClient(app, headers=ORIGIN) as c:
+        r = c.post("/setup", data={"email": MAIN_EMAIL, "name": "Owner", "password": MAIN_PASSWORD},
+                   follow_redirects=False)
+        assert r.status_code == 303, r.text
         yield c
+
+
+@pytest.fixture
+def new_client(app, client):
+    """Factory: a TestClient signed in as a new account (client fixture runs setup first)."""
+    from tests.helpers import signed_in_client
+    made = []
+
+    def make(email=None, password="another long password"):
+        c = signed_in_client(app, email, password)
+        made.append(c)
+        return c
+
+    yield make
+    for c in made:
+        c.close()
+
+
+@pytest.fixture(scope="module")
+def mcp_token(client):
+    """The MCP server (stdio mode) acts for the owner of VAUNDRO_TOKEN."""
+    from tests.helpers import api_token
+    os.environ["VAUNDRO_TOKEN"] = api_token(MAIN_EMAIL)
+    yield
+    os.environ.pop("VAUNDRO_TOKEN", None)
