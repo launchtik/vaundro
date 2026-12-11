@@ -71,3 +71,16 @@ input, select {
 form .btn { margin-top: 12px; justify-self: start; }
 .form-message { color: var(--muted); min-height: 1.6em; margin: 4px 0 0; }
 footer { border-top: 1px solid var(--line); padding: 24px 20px 40px; color: var(--muted); font-size: 14px; }
+
+/* Waitlist consent line */
+label.consent { display: flex; gap: 10px; align-items: flex-start; font-weight: 400; font-size: 13px; color: var(--muted); }
+label.consent input { margin-top: 3px; width: auto; flex: none; }
+label.consent span[lang="ko"] { display: inline-block; margin-top: 4px; }
+
+/* Privacy notice page */
+.legal { max-width: 760px; padding: 40px 20px 64px; }
+.legal h1 { font-size: 28px; }
+.legal h2 { font-size: 18px; margin-top: 28px; }
+.legal table { border-collapse: collapse; width: 100%; font-size: 14px; }
+.legal th, .legal td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+.draft-banner { background: #fff4d6; border: 1px solid #e6c46a; padding: 10px 12px; border-radius: 6px; font-size: 14px; }
