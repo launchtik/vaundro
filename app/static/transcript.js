@@ -26,7 +26,7 @@
 
   function close() { pop.hidden = true; sel = null; }
 
-  body.addEventListener("mouseup", () => {
+  function onSelect() {
     setTimeout(() => {
       const s = window.getSelection();
       if (!s || s.isCollapsed || !s.rangeCount) return;
@@ -43,7 +43,11 @@
       pop.hidden = false;
       pop.querySelector(".new-tags").focus();
     }, 0);
-  });
+  }
+  // Mouse, touch and keyboard (shift + arrows) selections all open the popover.
+  body.addEventListener("mouseup", onSelect);
+  body.addEventListener("touchend", onSelect);
+  body.addEventListener("keyup", e => { if (e.shiftKey) onSelect(); });
 
   pop.querySelector(".cancel").addEventListener("click", close);
   document.addEventListener("keydown", e => { if (e.key === "Escape") close(); });

@@ -8,7 +8,7 @@
   <h1>{{ t.title }}</h1>
   <p class="muted">{% if t.participant %}{{ t.participant }} · {% endif %}{% if t.interview_date %}{{ t.interview_date }} · {% endif %}{{ t.source }}{% if t.source_ref %} ({{ t.source_ref }}){% endif %}</p>
   <p class="hint">Select any passage to highlight it.</p>
-  <div id="body" class="body{% if t.segments %} has-segs{% endif %}" data-project="{{ project.id }}" data-transcript="{{ t.id }}">{{ body_html }}</div>
+  <div id="body" tabindex="0" class="body{% if t.segments %} has-segs{% endif %}" data-project="{{ project.id }}" data-transcript="{{ t.id }}">{{ body_html }}</div>
 </section>
 <aside class="side-col">
   <h2>Highlights <small class="muted">{{ items|length }}</small></h2>
