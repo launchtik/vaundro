@@ -25,6 +25,11 @@ class ProjectIn(BaseModel):
     description: str | None = None
 
 
+class ProjectUpdate(BaseModel):
+    name: str | None = Field(default=None, min_length=1, max_length=200)
+    description: str | None = None
+
+
 class ProjectOut(ORM):
     id: uuid.UUID
     workspace_id: uuid.UUID
@@ -36,7 +41,15 @@ class ProjectOut(ORM):
 class TranscriptIn(BaseModel):
     title: str = Field(min_length=1, max_length=300)
     body: str = Field(min_length=1)
-    participant: str | None = None
+    participant: str | None = Field(default=None, max_length=200)
+    interview_date: date | None = None
+    # Detect VTT/SRT/"Name: text" structure in pasted text. Set false to keep it verbatim.
+    parse: bool = True
+
+
+class TranscriptUpdate(BaseModel):
+    title: str | None = Field(default=None, min_length=1, max_length=300)
+    participant: str | None = Field(default=None, max_length=200)
     interview_date: date | None = None
 
 
@@ -47,6 +60,7 @@ class TranscriptOut(ORM):
     participant: str | None
     interview_date: date | None
     source: str
+    source_ref: str | None
     body: str
     segments: list | None
     created_at: datetime
@@ -61,9 +75,23 @@ class TranscriptSummary(ORM):
     created_at: datetime
 
 
+class UploadResult(BaseModel):
+    filename: str
+    ok: bool
+    transcript: TranscriptSummary | None = None
+    format: str | None = None
+    error: str | None = None
+
+
 class TagIn(BaseModel):
     name: str = Field(min_length=1, max_length=120)
     project_id: uuid.UUID | None = None  # omit for a workspace-wide tag
+    color: str | None = Field(default=None, pattern=r"^#[0-9a-fA-F]{6}$")
+    description: str | None = None
+
+
+class TagUpdate(BaseModel):
+    name: str | None = Field(default=None, min_length=1, max_length=120)
     color: str | None = Field(default=None, pattern=r"^#[0-9a-fA-F]{6}$")
     description: str | None = None
 
@@ -74,6 +102,11 @@ class TagOut(ORM):
     project_id: uuid.UUID | None
     name: str
     color: str | None
+    description: str | None = None
+
+
+class TagWithCount(TagOut):
+    highlight_count: int = 0
 
 
 class HighlightIn(BaseModel):
@@ -84,12 +117,18 @@ class HighlightIn(BaseModel):
     tag_ids: list[uuid.UUID] = []
 
 
+class HighlightUpdate(BaseModel):
+    note: str | None = None
+    tag_ids: list[uuid.UUID] | None = None  # replaces the highlight's tags when given
+
+
 class HighlightOut(ORM):
     id: uuid.UUID
     project_id: uuid.UUID
     transcript_id: uuid.UUID | None
     start_offset: int | None
     end_offset: int | None
+    start_ms: int | None = None
     text: str
     note: str | None
     source: str
@@ -100,6 +139,26 @@ class HighlightOut(ORM):
 class SearchHit(BaseModel):
     kind: str  # "transcript" | "highlight"
     id: uuid.UUID
+    project_id: uuid.UUID
+    transcript_id: uuid.UUID | None
     title: str
     snippet: str
     rank: float
+
+
+class ImportRowError(BaseModel):
+    row: int  # 1-based data row number (header row excluded)
+    message: str
+
+
+class ImportReport(BaseModel):
+    dry_run: bool
+    rows: int
+    created: int
+    skipped_duplicates: int
+    linked_to_transcript: int
+    unlinked: int
+    tags_created: list[str]
+    mapping: dict[str, str]
+    unmapped_headers: list[str]
+    errors: list[ImportRowError]

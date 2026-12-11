@@ -1,11 +1,14 @@
-from fastapi import APIRouter, Depends, HTTPException
+import uuid
+
+from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app import services
 from app.api.deps import SessionDep, get_workspace
 from app.models import Project, Tag, Workspace
-from app.schemas import ProjectIn, ProjectOut, TagIn, TagOut, WorkspaceIn, WorkspaceOut
+from app.schemas import ProjectIn, ProjectOut, SearchHit, TagIn, TagUpdate, TagWithCount, WorkspaceIn, WorkspaceOut
 
 router = APIRouter(prefix="/workspaces", tags=["workspaces"])
 
@@ -28,6 +31,11 @@ def list_workspaces(db: Session = SessionDep):
     return db.scalars(select(Workspace).order_by(Workspace.created_at)).all()
 
 
+@router.get("/{workspace_id}", response_model=WorkspaceOut)
+def get_workspace_(ws: Workspace = Depends(get_workspace)):
+    return ws
+
+
 @router.post("/{workspace_id}/projects", response_model=ProjectOut, status_code=201)
 def create_project(body: ProjectIn, ws: Workspace = Depends(get_workspace), db: Session = SessionDep):
     project = Project(workspace_id=ws.id, name=body.name, description=body.description)
@@ -42,7 +50,7 @@ def list_projects(ws: Workspace = Depends(get_workspace), db: Session = SessionD
     return db.scalars(select(Project).where(Project.workspace_id == ws.id).order_by(Project.created_at)).all()
 
 
-@router.post("/{workspace_id}/tags", response_model=TagOut, status_code=201)
+@router.post("/{workspace_id}/tags", response_model=TagWithCount, status_code=201)
 def create_tag(body: TagIn, ws: Workspace = Depends(get_workspace), db: Session = SessionDep):
     if body.project_id is not None:
         project = db.get(Project, body.project_id)
@@ -59,6 +67,47 @@ def create_tag(body: TagIn, ws: Workspace = Depends(get_workspace), db: Session 
     return tag
 
 
-@router.get("/{workspace_id}/tags", response_model=list[TagOut])
-def list_tags(ws: Workspace = Depends(get_workspace), db: Session = SessionDep):
-    return db.scalars(select(Tag).where(Tag.workspace_id == ws.id).order_by(Tag.name)).all()
+@router.get("/{workspace_id}/tags", response_model=list[TagWithCount])
+def list_tags(project_id: uuid.UUID | None = None, ws: Workspace = Depends(get_workspace), db: Session = SessionDep):
+    """All tags in the workspace, or (with project_id) the tags usable in that project, with highlight counts."""
+    q = select(Tag).where(Tag.workspace_id == ws.id)
+    if project_id is not None:
+        q = q.where((Tag.project_id.is_(None)) | (Tag.project_id == project_id))
+    counts = services.tag_counts(db, ws.id, project_id)
+    return [TagWithCount.model_validate(t).model_copy(update={"highlight_count": counts.get(t.id, 0)})
+            for t in db.scalars(q.order_by(Tag.name)).all()]
+
+
+def _tag(db: Session, ws: Workspace, tag_id: uuid.UUID) -> Tag:
+    tag = db.get(Tag, tag_id)
+    if tag is None or tag.workspace_id != ws.id:
+        raise HTTPException(404, "tag not found")
+    return tag
+
+
+@router.patch("/{workspace_id}/tags/{tag_id}", response_model=TagWithCount)
+def update_tag(tag_id: uuid.UUID, body: TagUpdate, ws: Workspace = Depends(get_workspace), db: Session = SessionDep):
+    tag = _tag(db, ws, tag_id)
+    for k, v in body.model_dump(exclude_unset=True).items():
+        setattr(tag, k, v.strip() if k == "name" and v else v)
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(409, "a tag with this name already exists in this scope")
+    db.refresh(tag)
+    return tag
+
+
+@router.delete("/{workspace_id}/tags/{tag_id}", status_code=204)
+def delete_tag(tag_id: uuid.UUID, ws: Workspace = Depends(get_workspace), db: Session = SessionDep):
+    db.delete(_tag(db, ws, tag_id))
+    db.commit()
+    return Response(status_code=204)
+
+
+@router.get("/{workspace_id}/search", response_model=list[SearchHit])
+def search_workspace(q: str = Query(min_length=1, max_length=200), tag_id: uuid.UUID | None = None,
+                     limit: int = Query(20, ge=1, le=100), ws: Workspace = Depends(get_workspace), db: Session = SessionDep):
+    """Full-text search across every project in the workspace."""
+    return services.search(db, q, workspace_id=ws.id, tag_id=tag_id, limit=limit)

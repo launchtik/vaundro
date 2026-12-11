@@ -51,7 +51,7 @@ class Transcript(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
 
-    highlights: Mapped[list["Highlight"]] = relationship(back_populates="transcript")
+    highlights: Mapped[list["Highlight"]] = relationship(back_populates="transcript", passive_deletes=True)
 
 
 class Highlight(Base):
@@ -67,6 +67,7 @@ class Highlight(Base):
     text: Mapped[str] = mapped_column(Text)
     note: Mapped[str | None] = mapped_column(Text)
     source: Mapped[str] = mapped_column(String(40), server_default="manual")
+    source_ref: Mapped[str | None] = mapped_column(Text)
     search: Mapped[str | None] = mapped_column(TSVECTOR, Computed("see migration", persisted=True), deferred=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
