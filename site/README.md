@@ -14,7 +14,8 @@ Before publishing:
    the form shows "The waitlist isn't open yet" and sends nothing.
 2. Confirm the hosted plan names and what each one includes (marked as drafts
    in the HTML comment above the plans).
-3. Add a privacy note next to the form once the privacy terms exist.
+3. Fill in the placeholders in `privacy.html` (draft waitlist privacy notice) and get the
+   notice and the consent box under the form reviewed. See `docs/legal/`.
 4. Add the demo GIF where the `DEMO GIF` comment is.
 
 Preview locally with `python -m http.server -d site 8080` and open
