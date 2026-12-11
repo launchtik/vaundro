@@ -1,0 +1,26 @@
+0:00 - Interviewer
+Tom, tell me about your business.
+
+0:04 - Tom Becker
+Plumbing, eight vans, about three hundred jobs a month. Every job is an invoice.
+
+0:12 - Interviewer
+How do the invoices get made?
+
+0:15 - Tom Becker
+My office manager types them from the job sheets the lads fill in on paper. It takes her two full days a week.
+The lads should send the invoice from the van when the job is done. On the phone. That's the dream.
+
+0:34 - Interviewer
+What stops that today?
+
+0:37 - Tom Becker
+The mobile app can't add line items with photos, and you can't take a card payment on the spot.
+Customers want to pay while we're still standing there.
+
+0:52 - Interviewer
+And the rest of the product?
+
+0:55 - Tom Becker
+Setup was slow. We needed a week and a call with support before the bank feed worked.
+Late payment reminders work well for us though, we turned those on and cash came in faster.

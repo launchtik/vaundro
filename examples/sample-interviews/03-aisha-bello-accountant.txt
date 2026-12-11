@@ -1,0 +1,26 @@
+Interviewer  0:00
+Aisha, you look after the books for a lot of small clients. Where does the app fit in?
+
+Aisha Bello  0:06
+About a third of my clients use it. The ones who do are easier to work with, until quarter end.
+Then I get exports that don't match the bank, because the bank sync silently stopped weeks ago.
+
+Interviewer  0:24
+Silently stopped?
+
+Aisha Bello  0:27
+No warning at all. The client thinks everything is reconciled. I only find out when the numbers are off.
+I'd want an email the day the sync breaks, to them and to me.
+
+Interviewer  0:45
+What would make your life easier?
+
+Aisha Bello  0:48
+Accountant access. Let me log in to a client's account read-only instead of asking for exports.
+And keep the VAT breakdown in every export. Right now it's missing and I rebuild it by hand.
+
+Interviewer  1:10
+How do clients feel about the price?
+
+Aisha Bello  1:13
+The sole traders complain. Per-seat pricing makes no sense when there's one seat and an accountant.
