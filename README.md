@@ -7,8 +7,8 @@ across every interview, and ask AI questions on your own API key. Claude can
 read it all through the built-in MCP server. Self-host it for free under
 AGPL-3.0; a hosted version is on the way.
 
-<!-- DEMO GIF: replace with docs/demo.gif once recorded (20-30 s, see the launch shot list) -->
-<p align="center"><em>Demo GIF coming soon</em></p>
+<p align="center"><img src="docs/demo.gif" width="960" alt="Vaundro demo: upload a transcript, highlight and tag a quote, search across interviews, add your own AI key"></p>
+<p align="center"><sub>Made-up sample interviews (<code>python -m app.demo</code>). The AI step shows where your own key goes; no AI output is shown.</sub></p>
 
 > Status: pre-alpha. Accounts, transcripts, highlights, tags, search, AI
 > analysis and the MCP server work. Put it behind HTTPS before you open it to
