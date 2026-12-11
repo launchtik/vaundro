@@ -25,7 +25,7 @@ def test_sample_set_end_to_end(client):
     assert parts["05-priya-nair-agency.docx"] == "Priya Nair"
 
     transcripts = {t["title"]: t for t in client.get(f"/api/v1/projects/{pid}/transcripts").json()}
-    priya = client.get(f"/api/v1/projects/{pid}/transcripts/{transcripts['05-priya-nair-agency']['id']}").json()
+    priya = client.get(f"/api/v1/projects/{pid}/transcripts/{transcripts['Priya Nair Agency']['id']}").json()
     assert priya["body"].startswith("Priya Nair - agency operations")  # the title line is kept
     assert priya["segments"][-1]["start_ms"] == 72_000
 
@@ -46,7 +46,7 @@ def test_sample_set_end_to_end(client):
     assert sum(1 for h in highlights if h["start_ms"] is not None) >= 10
 
     # A researcher adds a highlight by hand and tags it with a new workspace tag.
-    tom = client.get(f"/api/v1/projects/{pid}/transcripts/{transcripts['04-tom-becker-plumbing']['id']}").json()
+    tom = client.get(f"/api/v1/projects/{pid}/transcripts/{transcripts['Tom Becker Plumbing']['id']}").json()
     phrase = "It takes her two full days a week."
     s = tom["body"].index(phrase)
     tag = client.post(f"/api/v1/workspaces/{wid}/tags", json={"name": "Manual data entry", "color": "#cc5500"}).json()
@@ -60,7 +60,7 @@ def test_sample_set_end_to_end(client):
     # Search finds the pricing theme across interviews, and the tag filter narrows it to highlights.
     hits = client.get(f"/api/v1/workspaces/{wid}/search", params={"q": "per seat pricing"}).json()
     titles = {x["title"] for x in hits if x["kind"] == "transcript"}
-    assert {"02-marco-rossi-designer", "03-aisha-bello-accountant", "05-priya-nair-agency"} <= titles
+    assert {"Marco Rossi Designer", "Aisha Bello Accountant", "Priya Nair Agency"} <= titles
     pricing = next(t for t in client.get(f"/api/v1/workspaces/{wid}/tags").json() if t["name"] == "Pricing")
     only = client.get(f"/api/v1/projects/{pid}/search", params={"q": "seat", "tag_id": pricing["id"]}).json()
     assert len(only) == 2 and {x["kind"] for x in only} == {"highlight"}

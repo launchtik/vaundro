@@ -1,13 +1,13 @@
 """AI endpoints: settings per workspace (bring your own key), themes, summaries, Q&A."""
 import uuid
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Response
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.ai import analysis
 from app.ai import settings as ai_settings
-from app.api.deps import SessionDep, get_project, get_workspace
+from app.api.deps import SessionDep, get_project, get_workspace, require_role
 from app.models import AIResult, Project, Transcript, Workspace
 from app.schemas import AIResultOut, AISettingsIn, AISettingsOut, AskIn, ThemeTagOut
 
@@ -21,14 +21,16 @@ def get_ai_settings(ws: Workspace = Depends(get_workspace), db: Session = Sessio
 
 
 @router.put("/workspaces/{workspace_id}/ai-settings", response_model=AISettingsOut)
-def put_ai_settings(body: AISettingsIn, ws: Workspace = Depends(get_workspace), db: Session = SessionDep):
-    """Save the provider, model and API key. Leave `api_key` out to keep the saved one."""
+def put_ai_settings(body: AISettingsIn, request: Request, ws: Workspace = Depends(get_workspace), db: Session = SessionDep):
+    """Save the provider, model and API key. Leave `api_key` out to keep the saved one. Owners only."""
+    require_role(request, "owner")
     return ai_settings.save(db, ws.id, body.provider, body.model, body.api_key)
 
 
 @router.delete("/workspaces/{workspace_id}/ai-settings", status_code=204)
-def delete_ai_settings(ws: Workspace = Depends(get_workspace), db: Session = SessionDep):
-    """Forget this workspace's key and settings (server defaults apply again)."""
+def delete_ai_settings(request: Request, ws: Workspace = Depends(get_workspace), db: Session = SessionDep):
+    """Forget this workspace's key and settings (server defaults apply again). Owners only."""
+    require_role(request, "owner")
     ai_settings.clear(db, ws.id)
     return Response(status_code=204)
 
@@ -74,7 +76,7 @@ def list_results(kind: str | None = Query(None, pattern="^(themes|summary|answer
 def theme_to_tag(result_id: uuid.UUID, index: int, project: Project = Depends(get_project), db: Session = SessionDep):
     """Make a project tag from one theme (by its position in the result) and add it to the theme's highlights."""
     result = db.get(AIResult, result_id)
-    if result is None:
+    if result is None or result.project_id != project.id:
         raise HTTPException(404, "result not found")
     tag, n = ai_settings.save_theme_as_tag(db, project, result, index)
     return ThemeTagOut(tag_id=tag.id, tag_name=tag.name, tagged=n)

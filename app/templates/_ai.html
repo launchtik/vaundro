@@ -1,7 +1,7 @@
 {% macro quote_block(project, q, transcript_id, back) %}
   <blockquote>{% if q.start_ms is not none %}<span class="ts">{{ q.start_ms|ms }}</span> {% endif %}“{{ q.quote }}”</blockquote>
   {% if not q.verified %}<p class="warn small">This quote was not found word for word in the transcript. Check it before you use it.</p>
-  {% elif transcript_id %}
+  {% elif transcript_id and can_edit %}
   <form method="post" action="/p/{{ project.id }}/t/{{ transcript_id }}/ai/highlight?next={{ back }}" class="inline small">
     <input type="hidden" name="start" value="{{ q.start_offset }}"><input type="hidden" name="end" value="{{ q.end_offset }}">
     <button class="secondary">Save as highlight</button>

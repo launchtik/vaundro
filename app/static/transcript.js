@@ -32,10 +32,16 @@
       if (!s || s.isCollapsed || !s.rangeCount) return;
       const r = s.getRangeAt(0);
       if (!body.contains(r.startContainer) || !body.contains(r.endContainer)) return;
-      const start = offsetOf(r.startContainer, r.startOffset), end = offsetOf(r.endContainer, r.endOffset);
+      let start = offsetOf(r.startContainer, r.startOffset), end = offsetOf(r.endContainer, r.endOffset);
+      // Snap to whole words, so a drag that clips a word still saves the word.
+      const text = body.textContent, word = /[\p{L}\p{N}'’-]/u;
+      while (start > 0 && word.test(text[start - 1]) && word.test(text[start])) start--;
+      while (end < text.length && word.test(text[end]) && word.test(text[end - 1])) end++;
+      while (start < end && /\s/.test(text[start])) start++;
+      while (end > start && /\s/.test(text[end - 1])) end--;
       if (end - start < 2) return;
       sel = { start, end };
-      pop.querySelector(".quote").textContent = "“" + r.toString().trim().slice(0, 240) + "”";
+      pop.querySelector(".quote").textContent = "“" + text.slice(start, end).slice(0, 240) + "”";
       pop.querySelector(".error").hidden = true;
       const rect = r.getBoundingClientRect();
       pop.style.top = (window.scrollY + rect.bottom + 8) + "px";

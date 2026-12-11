@@ -19,6 +19,9 @@ services:
       AI_PROVIDER: ${AI_PROVIDER:-anthropic}
       AI_API_KEY: ${AI_API_KEY:-}
       AI_MODEL: ${AI_MODEL:-}
+      SETUP_TOKEN: ${SETUP_TOKEN:-}
+      ALLOW_SIGNUP: ${ALLOW_SIGNUP:-false}
+      BASE_URL: ${BASE_URL:-}
     ports:
       - "8000:8000"
     depends_on:

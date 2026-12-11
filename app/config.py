@@ -24,7 +24,21 @@ class Settings(BaseSettings):
     # never silent truncation.
     ai_max_input_chars: int = 400_000
 
-    @field_validator("secret_key", "ai_api_key", "ai_model", mode="before")
+    # Accounts. The first person to open a fresh instance creates the first
+    # account at /setup. After that, new accounts come from invite links, unless
+    # ALLOW_SIGNUP=true (for a hosted instance with open sign-up).
+    allow_signup: bool = False
+    # If set, /setup asks for this value too, so nobody else can claim a fresh
+    # instance that is already on the internet.
+    setup_token: SecretStr | None = None
+    session_days: int = 30
+    # Session cookie "Secure" flag. Unset = on when the request came over https.
+    cookie_secure: bool | None = None
+    # Public URL, e.g. https://research.example.com. Used for invite links and
+    # to check the Origin of form posts. Unset = taken from the request.
+    base_url: str | None = None
+
+    @field_validator("secret_key", "ai_api_key", "ai_model", "setup_token", "base_url", "cookie_secure", mode="before")
     @classmethod
     def _blank_is_unset(cls, v):
         # docker-compose passes unset variables as empty strings.

@@ -16,6 +16,9 @@ def call(name, **args):
     return asyncio.run(go())
 
 
+pytestmark = pytest.mark.usefixtures("mcp_token")
+
+
 @pytest.fixture(scope="module")
 def sample(client):
     return load_sample_set(client, "MCP sample")
@@ -44,7 +47,7 @@ def test_browse_search_read(sample):
     everywhere = call("search", query="bank connection")["results"]
     assert {r["id"] for r in res} <= {r["id"] for r in everywhere} or len(everywhere) == 20
 
-    hana = next(t for t in ts if t["title"] == "01-hana-kim-bakery")
+    hana = next(t for t in ts if t["title"] == "Hana Kim Bakery")
     full = call("get_transcript", transcript_id=hana["id"])
     assert full["text"].startswith("Interviewer: Thanks for making time") and full["next_offset"] is None
     assert any("two weeks" in h["text"] for h in full["highlights"])

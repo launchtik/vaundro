@@ -1,0 +1,300 @@
+"""Web pages for accounts: first-run setup, log in/out, sign up, invites, account
+settings (password, API tokens) and workspace members."""
+import secrets
+import uuid
+
+from fastapi import APIRouter, Form, HTTPException, Request
+from fastapi.responses import HTMLResponse
+from sqlalchemy import select, text
+from sqlalchemy.orm import Session
+
+from app import auth
+from app.api.deps import SessionDep
+from app.config import get_settings
+from app.models import ApiToken, User, UserSession, Workspace, WorkspaceInvite, WorkspaceMember
+from app.web import WebUser, _redirect, _render, _ws
+
+router = APIRouter(include_in_schema=False)
+
+
+def _safe_next(value: str | None, fallback: str = "/") -> str:
+    v = (value or "").strip()
+    return v if v.startswith("/") and not v.startswith("//") and "\\" not in v else fallback
+
+
+def _signed_in(request: Request, db: Session) -> User | None:
+    try:
+        return auth.resolve(request, db)
+    except HTTPException:
+        return None
+
+
+def _login_response(request: Request, db: Session, user: User, to: str):
+    token = auth.start_session(db, user, request.headers.get("user-agent"))
+    resp = _redirect(to)
+    auth.set_session_cookie(resp, request, token)
+    return resp
+
+
+# --- first run ---------------------------------------------------------------------------
+
+@router.get("/setup", response_class=HTMLResponse)
+def setup_page(request: Request, db: Session = SessionDep):
+    if auth.user_count(db):
+        return _redirect("/login")
+    return _render(request, "setup.html", needs_token=get_settings().setup_token is not None, user=None)
+
+
+@router.post("/setup", response_class=HTMLResponse)
+def setup(request: Request, email: str = Form(""), name: str = Form(""), password: str = Form(""),
+          setup_token: str = Form(""), db: Session = SessionDep):
+    expected = get_settings().setup_token
+    db.execute(text("SELECT pg_advisory_xact_lock(4242001)"))  # two people racing for the first account
+    if auth.user_count(db):
+        return _redirect("/login", "This instance is already set up. Log in.")
+
+    def again(error: str):
+        db.rollback()
+        return _render(request, "setup.html", status_code=400, error=error, email=email, name=name,
+                       needs_token=expected is not None, user=None)
+
+    if expected is not None and not secrets.compare_digest(setup_token.strip(), expected.get_secret_value()):
+        return again("The setup token does not match SETUP_TOKEN on the server.")
+    try:
+        user = auth.create_user(db, email, password, name)
+    except ValueError as e:
+        return again(str(e))
+    adopted = auth.adopt_orphan_workspaces(db, user)
+    db.commit()
+    return _login_response(request, db, user, "/" if adopted else "/?welcome=1")
+
+
+# --- log in / out ----------------------------------------------------------------------------
+
+@router.get("/login", response_class=HTMLResponse)
+def login_page(request: Request, next: str = "", db: Session = SessionDep):
+    if not auth.user_count(db):
+        return _redirect("/setup")
+    if _signed_in(request, db):
+        return _redirect(_safe_next(next))
+    return _render(request, "login.html", next=_safe_next(next, ""), user=None,
+                   allow_signup=get_settings().allow_signup)
+
+
+@router.post("/login", response_class=HTMLResponse)
+def login(request: Request, email: str = Form(""), password: str = Form(""), next: str = Form(""),
+          db: Session = SessionDep):
+    email_n, ip = auth.normalize_email(email), auth.client_ip(request)
+    keys = (f"e:{email_n}", f"ip:{ip}")
+    ctx = dict(next=_safe_next(next, ""), email=email, user=None, allow_signup=get_settings().allow_signup)
+    if auth.throttle.blocked(*keys):
+        return _render(request, "login.html", status_code=429, error="Too many failed attempts. Wait 15 minutes and try again.", **ctx)
+    user = db.scalar(select(User).where(User.email == email_n))
+    if not auth.verify_password(user, password):
+        auth.throttle.fail(*keys)
+        return _render(request, "login.html", status_code=400, error="That email and password don't match.", **ctx)
+    auth.throttle.reset(f"e:{email_n}")
+    return _login_response(request, db, user, _safe_next(next))
+
+
+@router.post("/logout")
+def logout(request: Request, db: Session = SessionDep):
+    auth.end_session(db, request.cookies.get(auth.SESSION_COOKIE))
+    resp = _redirect("/login", "You are logged out.")
+    auth.clear_session_cookie(resp)
+    return resp
+
+
+# --- sign up and invites -----------------------------------------------------------------------
+
+@router.get("/signup", response_class=HTMLResponse)
+def signup_page(request: Request, invite: str = "", db: Session = SessionDep):
+    inv = auth.find_invite(db, invite) if invite else None
+    if not get_settings().allow_signup and inv is None:
+        return _redirect("/login", "Sign-up is by invite. Ask a workspace owner for an invite link.")
+    return _render(request, "signup.html", invite=invite if inv else "", email=inv.email if inv else "",
+                   locked_email=bool(inv and inv.email), user=None)
+
+
+@router.post("/signup", response_class=HTMLResponse)
+def signup(request: Request, email: str = Form(""), name: str = Form(""), password: str = Form(""),
+           invite: str = Form(""), db: Session = SessionDep):
+    inv = auth.find_invite(db, invite) if invite else None
+    if not get_settings().allow_signup and inv is None:
+        return _redirect("/login", "This invite link has expired or was already used.")
+    if inv and inv.email:
+        email = inv.email
+    try:
+        user = auth.create_user(db, email, password, name)
+        if inv:
+            auth.accept_invite(db, inv, user)
+        db.commit()
+    except ValueError as e:
+        db.rollback()
+        return _render(request, "signup.html", status_code=400, error=str(e), invite=invite if inv else "",
+                       email=email, name=name, locked_email=bool(inv and inv.email), user=None)
+    to = f"/w/{db.get(Workspace, inv.workspace_id).slug}" if inv else "/"
+    return _login_response(request, db, user, to)
+
+
+@router.get("/invite/{token}", response_class=HTMLResponse)
+def invite_page(token: str, request: Request, db: Session = SessionDep):
+    inv = auth.find_invite(db, token)
+    if inv is None:
+        return _render(request, "invite.html", status_code=404, inv=None, user=_signed_in(request, db))
+    ws = db.get(Workspace, inv.workspace_id)
+    user = _signed_in(request, db)
+    if user and auth.role_in(db, user, ws.id):
+        return _redirect(f"/w/{ws.slug}", f"You are already in {ws.name}.")
+    return _render(request, "invite.html", inv=inv, invited_ws=ws, token=token, user=user)
+
+
+@router.post("/invite/{token}")
+def accept_invite(token: str, request: Request, user: User = WebUser, db: Session = SessionDep):
+    inv = auth.find_invite(db, token)
+    if inv is None:
+        return _redirect("/", "This invite link has expired or was already used.")
+    try:
+        auth.accept_invite(db, inv, user)
+    except ValueError as e:
+        return _redirect(f"/invite/{token}", str(e))
+    ws = db.get(Workspace, inv.workspace_id)
+    return _redirect(f"/w/{ws.slug}", f"Welcome to {ws.name}.")
+
+
+# --- account ----------------------------------------------------------------------------------------
+
+def _account(request: Request, db: Session, user: User, **extra):
+    tokens = db.scalars(select(ApiToken).where(ApiToken.user_id == user.id).order_by(ApiToken.created_at.desc())).all()
+    n_sessions = len(db.scalars(select(UserSession.token_hash).where(UserSession.user_id == user.id)).all())
+    return _render(request, "account.html", tokens=tokens, n_sessions=n_sessions,
+                   memberships=auth.workspaces_for(db, user), base=auth.base_url(request), **extra)
+
+
+@router.get("/account", response_class=HTMLResponse)
+def account(request: Request, user: User = WebUser, db: Session = SessionDep):
+    return _account(request, db, user)
+
+
+@router.post("/account/profile")
+def account_profile(request: Request, name: str = Form(""), user: User = WebUser, db: Session = SessionDep):
+    user.name = name.strip()[:200] or None
+    db.commit()
+    return _redirect("/account", "Saved.")
+
+
+@router.post("/account/password", response_class=HTMLResponse)
+def account_password(request: Request, current: str = Form(""), new: str = Form(""), user: User = WebUser,
+                     db: Session = SessionDep):
+    if not auth.verify_password(user, current):
+        return _account(request, db, user, pw_error="Your current password is not right.")
+    if problem := auth.password_problem(new):
+        return _account(request, db, user, pw_error=problem)
+    user.password_hash = auth.hash_password(new)
+    auth.end_all_sessions(db, user.id, keep_token=request.cookies.get(auth.SESSION_COOKIE))
+    db.commit()
+    return _redirect("/account", "Password changed. Other devices are logged out.")
+
+
+@router.post("/account/sessions/end")
+def account_end_sessions(request: Request, user: User = WebUser, db: Session = SessionDep):
+    auth.end_all_sessions(db, user.id, keep_token=request.cookies.get(auth.SESSION_COOKIE))
+    db.commit()
+    return _redirect("/account", "Logged out everywhere else.")
+
+
+@router.post("/account/tokens", response_class=HTMLResponse)
+def account_new_token(request: Request, name: str = Form(""), scope: str = Form("read"), user: User = WebUser,
+                      db: Session = SessionDep):
+    if scope not in ("read", "write"):
+        scope = "read"
+    tok, raw = auth.create_token(db, user, name or "API token", scope)
+    return _account(request, db, user, new_token=raw, new_token_name=tok.name)
+
+
+@router.post("/account/tokens/{token_id}/delete")
+def account_delete_token(token_id: uuid.UUID, request: Request, user: User = WebUser, db: Session = SessionDep):
+    tok = db.get(ApiToken, token_id)
+    if tok is None or tok.user_id != user.id:
+        raise HTTPException(404, "token not found")
+    db.delete(tok)
+    db.commit()
+    return _redirect("/account", f"Revoked “{tok.name}”. Anything using it stops working now.")
+
+
+# --- workspace members ------------------------------------------------------------------------------------
+
+def _members_page(request: Request, db: Session, ws: Workspace, **extra):
+    members = db.scalars(select(WorkspaceMember).where(WorkspaceMember.workspace_id == ws.id)
+                         .order_by(WorkspaceMember.created_at)).all()
+    invites = db.scalars(select(WorkspaceInvite).where(
+        WorkspaceInvite.workspace_id == ws.id, WorkspaceInvite.accepted_at.is_(None),
+        WorkspaceInvite.expires_at > auth.now()).order_by(WorkspaceInvite.created_at.desc())).all()
+    return _render(request, "members.html", ws=ws, members=members, invites=invites, roles=auth.ROLES,
+                   owners=auth.owner_count(db, ws.id), **extra)
+
+
+@router.get("/w/{slug}/members", response_class=HTMLResponse)
+def members(slug: str, request: Request, user: User = WebUser, db: Session = SessionDep):
+    return _members_page(request, db, _ws(request, db, slug, "viewer"))
+
+
+@router.post("/w/{slug}/members/invite", response_class=HTMLResponse)
+def invite(slug: str, request: Request, email: str = Form(""), role: str = Form("editor"), user: User = WebUser,
+           db: Session = SessionDep):
+    ws = _ws(request, db, slug, "owner")
+    email_n = auth.normalize_email(email)
+    existing = db.scalar(select(User).where(User.email == email_n)) if email_n else None
+    try:
+        if existing is not None:  # already has an account here: add them straight away
+            if auth.role_in(db, existing, ws.id):
+                return _redirect(f"/w/{slug}/members", f"{existing.email} is already a member.")
+            auth.add_member(db, ws.id, existing.id, role)
+            db.commit()
+            return _redirect(f"/w/{slug}/members", f"Added {existing.email} as {role}.")
+        inv, raw = auth.create_invite(db, ws.id, role, user, email_n or None)
+    except ValueError as e:
+        return _redirect(f"/w/{slug}/members", str(e))
+    return _members_page(request, db, ws, invite_link=f"{auth.base_url(request)}/invite/{raw}", invite_obj=inv)
+
+
+@router.post("/w/{slug}/members/{user_id}/role")
+def change_role(slug: str, user_id: uuid.UUID, request: Request, role: str = Form(...), user: User = WebUser,
+                db: Session = SessionDep):
+    ws = _ws(request, db, slug, "owner")
+    m = db.get(WorkspaceMember, (ws.id, user_id))
+    if m is None or role not in auth.ROLES:
+        raise HTTPException(404, "member not found")
+    if m.role == "owner" and role != "owner" and auth.owner_count(db, ws.id) <= 1:
+        return _redirect(f"/w/{slug}/members", "A workspace needs at least one owner. Make someone else owner first.")
+    m.role = role
+    db.commit()
+    return _redirect(f"/w/{slug}/members", f"{m.user.email} is now {role}.")
+
+
+@router.post("/w/{slug}/members/{user_id}/remove")
+def remove_member(slug: str, user_id: uuid.UUID, request: Request, user: User = WebUser, db: Session = SessionDep):
+    leaving_self = user_id == user.id
+    ws = _ws(request, db, slug, "viewer" if leaving_self else "owner")
+    m = db.get(WorkspaceMember, (ws.id, user_id))
+    if m is None:
+        raise HTTPException(404, "member not found")
+    if m.role == "owner" and auth.owner_count(db, ws.id) <= 1:
+        return _redirect(f"/w/{slug}/members", "A workspace needs at least one owner. Make someone else owner first.")
+    email = m.user.email
+    db.delete(m)
+    db.commit()
+    if leaving_self:
+        return _redirect("/?all=1", f"You left {ws.name}.")
+    return _redirect(f"/w/{slug}/members", f"Removed {email}.")
+
+
+@router.post("/w/{slug}/invites/{invite_id}/revoke")
+def revoke_invite(slug: str, invite_id: uuid.UUID, request: Request, user: User = WebUser, db: Session = SessionDep):
+    ws = _ws(request, db, slug, "owner")
+    inv = db.get(WorkspaceInvite, invite_id)
+    if inv is None or inv.workspace_id != ws.id:
+        raise HTTPException(404, "invite not found")
+    db.delete(inv)
+    db.commit()
+    return _redirect(f"/w/{slug}/members", "Invite link revoked.")

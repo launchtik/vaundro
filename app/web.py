@@ -5,6 +5,7 @@ maintained a few hours a week, so the UI uses Jinja templates, plain HTML forms
 and one small script for selecting highlight text. No build step, no Node, and
 every page works with the same services the JSON API uses.
 """
+import base64
 import json
 import re
 import uuid
@@ -19,14 +20,14 @@ from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app import services
+from app import auth, services
 from app.ai import analysis
 from app.ai import settings as ai_settings
 from app.ai.providers import AIError
 from app.api.deps import SessionDep
 from app.config import get_settings
 from app.importers.dovetail_csv import FIELDS, CsvImportError, import_dovetail_csv
-from app.models import AIResult, Highlight, Project, Tag, Transcript, Workspace
+from app.models import AIResult, Highlight, Project, Tag, Transcript, User, Workspace
 
 router = APIRouter(include_in_schema=False)
 templates = Jinja2Templates(directory=str(__import__("pathlib").Path(__file__).parent / "templates"))
@@ -55,22 +56,44 @@ def _back(request: Request, fallback: str) -> str:
     return nxt if nxt.startswith("/") and not nxt.startswith("//") else fallback
 
 
-def _render(request: Request, name: str, **ctx) -> HTMLResponse:
+def _render(request: Request, name: str, status_code: int = 200, **ctx) -> HTMLResponse:
     ctx.setdefault("msg", request.query_params.get("msg"))
-    return templates.TemplateResponse(request, name, ctx)
+    user = getattr(request.state, "user", None)
+    role = getattr(request.state, "role", None)
+    ctx.setdefault("user", user)
+    ctx.update(role=role, can_edit=auth.has_role(role, "editor"), is_owner=auth.has_role(role, "owner"))
+    return templates.TemplateResponse(request, name, ctx, status_code=status_code)
 
 
-def _ws(db: Session, slug: str) -> Workspace:
+# --- who is asking ----------------------------------------------------------------------
+
+class LoginRequired(Exception):
+    """Raised by web routes when nobody is signed in; main.py turns it into a redirect."""
+
+
+def web_user(request: Request, db: Session = SessionDep) -> User:
+    try:
+        user = auth.resolve(request, db)
+    except HTTPException:  # a bad Bearer header on a web page: treat as signed out
+        request.state.user, user = None, None
+    if user is None:
+        raise LoginRequired()
+    return user
+
+
+WebUser = Depends(web_user)
+
+
+def _ws(request: Request, db: Session, slug: str, need: str = "viewer") -> Workspace:
     ws = db.scalar(select(Workspace).where(Workspace.slug == slug))
     if ws is None:
         raise HTTPException(404, "workspace not found")
+    request.state.role = auth.check_role(db, request.state.user, ws.id, need)
     return ws
 
 
-def _project(db: Session, project_id: uuid.UUID) -> tuple[Project, Workspace]:
-    p = db.get(Project, project_id)
-    if p is None:
-        raise HTTPException(404, "project not found")
+def _project(request: Request, db: Session, project_id: uuid.UUID, need: str = "viewer") -> tuple[Project, Workspace]:
+    p, request.state.role = auth.project_workspace_role(db, request.state.user, project_id, need)
     return p, db.get(Workspace, p.workspace_id)
 
 
@@ -85,27 +108,29 @@ def _slugify(db: Session, name: str) -> str:
 # --- workspaces ------------------------------------------------------------------
 
 @router.get("/", response_class=HTMLResponse)
-def index(request: Request, db: Session = SessionDep):
-    workspaces = db.scalars(select(Workspace).order_by(Workspace.created_at)).all()
-    if len(workspaces) == 1 and not request.query_params.get("all"):
-        return _redirect(f"/w/{workspaces[0].slug}")
-    return _render(request, "index.html", workspaces=workspaces)
+def index(request: Request, user: User = WebUser, db: Session = SessionDep):
+    memberships = auth.workspaces_for(db, user)
+    if len(memberships) == 1 and not request.query_params.get("all"):
+        return _redirect(f"/w/{memberships[0][0].slug}")
+    return _render(request, "index.html", memberships=memberships)
 
 
 @router.post("/workspaces")
-def create_workspace(name: str = Form(...), db: Session = SessionDep):
+def create_workspace(request: Request, name: str = Form(...), user: User = WebUser, db: Session = SessionDep):
     name = name.strip()
     if not name:
         return _redirect("/?all=1", "Give the workspace a name.")
     ws = Workspace(name=name[:200], slug=_slugify(db, name))
     db.add(ws)
+    db.flush()
+    auth.add_member(db, ws.id, user.id, "owner")
     db.commit()
     return _redirect(f"/w/{ws.slug}")
 
 
 @router.get("/w/{slug}", response_class=HTMLResponse)
-def workspace(slug: str, request: Request, db: Session = SessionDep):
-    ws = _ws(db, slug)
+def workspace(slug: str, request: Request, user: User = WebUser, db: Session = SessionDep):
+    ws = _ws(request, db, slug, "viewer")
     projects = db.scalars(select(Project).where(Project.workspace_id == ws.id).order_by(Project.created_at.desc())).all()
     t_counts = dict(db.execute(select(Transcript.project_id, func.count()).join(Project)
                                .where(Project.workspace_id == ws.id).group_by(Transcript.project_id)).all())
@@ -118,8 +143,8 @@ def workspace(slug: str, request: Request, db: Session = SessionDep):
 
 
 @router.post("/w/{slug}/projects")
-def create_project(slug: str, name: str = Form(...), description: str = Form(""), db: Session = SessionDep):
-    ws = _ws(db, slug)
+def create_project(request: Request, slug: str, name: str = Form(...), description: str = Form(""), user: User = WebUser, db: Session = SessionDep):
+    ws = _ws(request, db, slug, "editor")
     if not name.strip():
         return _redirect(f"/w/{slug}", "Give the project a name.")
     p = Project(workspace_id=ws.id, name=name.strip()[:200], description=description.strip() or None)
@@ -130,11 +155,11 @@ def create_project(slug: str, name: str = Form(...), description: str = Form("")
 
 @router.post("/w/{slug}/tags")
 def create_tag(slug: str, request: Request, name: str = Form(...), color: str = Form(""),
-               project_id: str = Form(""), db: Session = SessionDep):
-    ws = _ws(db, slug)
+               project_id: str = Form(""), user: User = WebUser, db: Session = SessionDep):
+    ws = _ws(request, db, slug, "editor")
     back = _back(request, f"/w/{slug}")
     pid = uuid.UUID(project_id) if project_id else None
-    if pid and (p := db.get(Project, pid)) is not None and p.workspace_id != ws.id:
+    if pid and ((p := db.get(Project, pid)) is None or p.workspace_id != ws.id):
         raise HTTPException(422, "project is not in this workspace")
     if not name.strip():
         return _redirect(back, "Give the tag a name.")
@@ -157,8 +182,8 @@ def _tag(db: Session, ws: Workspace, tag_id: uuid.UUID) -> Tag:
 
 @router.post("/w/{slug}/tags/{tag_id}/edit")
 def edit_tag(slug: str, tag_id: uuid.UUID, request: Request, name: str = Form(...), color: str = Form(""),
-             db: Session = SessionDep):
-    ws = _ws(db, slug)
+             user: User = WebUser, db: Session = SessionDep):
+    ws = _ws(request, db, slug, "editor")
     tag = _tag(db, ws, tag_id)
     back = _back(request, f"/w/{slug}")
     if name.strip():
@@ -173,8 +198,8 @@ def edit_tag(slug: str, tag_id: uuid.UUID, request: Request, name: str = Form(..
 
 
 @router.post("/w/{slug}/tags/{tag_id}/delete")
-def delete_tag(slug: str, tag_id: uuid.UUID, request: Request, db: Session = SessionDep):
-    ws = _ws(db, slug)
+def delete_tag(slug: str, tag_id: uuid.UUID, request: Request, user: User = WebUser, db: Session = SessionDep):
+    ws = _ws(request, db, slug, "editor")
     tag = _tag(db, ws, tag_id)
     name = tag.name
     db.delete(tag)
@@ -183,8 +208,8 @@ def delete_tag(slug: str, tag_id: uuid.UUID, request: Request, db: Session = Ses
 
 
 @router.get("/w/{slug}/search", response_class=HTMLResponse)
-def workspace_search(slug: str, request: Request, q: str = "", tag: str = "", db: Session = SessionDep):
-    ws = _ws(db, slug)
+def workspace_search(slug: str, request: Request, q: str = "", tag: str = "", user: User = WebUser, db: Session = SessionDep):
+    ws = _ws(request, db, slug, "viewer")
     tag_id = uuid.UUID(tag) if tag else None
     hits = services.search(db, q.strip()[:200], workspace_id=ws.id, tag_id=tag_id, limit=100) if q.strip() else []
     projects = {p.id: p.name for p in db.scalars(select(Project).where(Project.workspace_id == ws.id))}
@@ -195,8 +220,8 @@ def workspace_search(slug: str, request: Request, q: str = "", tag: str = "", db
 # --- projects --------------------------------------------------------------------
 
 @router.get("/p/{project_id}", response_class=HTMLResponse)
-def project(project_id: uuid.UUID, request: Request, db: Session = SessionDep):
-    p, ws = _project(db, project_id)
+def project(project_id: uuid.UUID, request: Request, user: User = WebUser, db: Session = SessionDep):
+    p, ws = _project(request, db, project_id, "viewer")
     transcripts = db.scalars(select(Transcript).where(Transcript.project_id == p.id)
                              .order_by(Transcript.interview_date.desc().nulls_last(), Transcript.created_at.desc())).all()
     h_counts = dict(db.execute(select(Highlight.transcript_id, func.count()).where(Highlight.project_id == p.id)
@@ -204,12 +229,12 @@ def project(project_id: uuid.UUID, request: Request, db: Session = SessionDep):
     tags = services.tags_for_project(db, p)
     return _render(request, "project.html", ws=ws, project=p, transcripts=transcripts, h_counts=h_counts,
                    unlinked=h_counts.get(None, 0), tags=tags, tag_counts=services.tag_counts(db, ws.id, p.id),
-                   fields=FIELDS)
+                   fields=FIELDS, field_labels=FIELD_LABELS)
 
 
 @router.post("/p/{project_id}/edit")
-def edit_project(project_id: uuid.UUID, name: str = Form(...), description: str = Form(""), db: Session = SessionDep):
-    p, _ = _project(db, project_id)
+def edit_project(request: Request, project_id: uuid.UUID, name: str = Form(...), description: str = Form(""), user: User = WebUser, db: Session = SessionDep):
+    p, _ = _project(request, db, project_id, "editor")
     if name.strip():
         p.name = name.strip()[:200]
     p.description = description.strip() or None
@@ -218,8 +243,8 @@ def edit_project(project_id: uuid.UUID, name: str = Form(...), description: str 
 
 
 @router.post("/p/{project_id}/delete")
-def delete_project(project_id: uuid.UUID, confirm: str = Form(""), db: Session = SessionDep):
-    p, ws = _project(db, project_id)
+def delete_project(request: Request, project_id: uuid.UUID, confirm: str = Form(""), user: User = WebUser, db: Session = SessionDep):
+    p, ws = _project(request, db, project_id, "editor")
     if confirm.strip() != p.name:
         return _redirect(f"/p/{p.id}", "Type the project name exactly to delete it.")
     db.delete(p)
@@ -228,9 +253,9 @@ def delete_project(project_id: uuid.UUID, confirm: str = Form(""), db: Session =
 
 
 @router.post("/p/{project_id}/transcripts/paste")
-def paste_transcript(project_id: uuid.UUID, title: str = Form(...), body: str = Form(...),
-                     participant: str = Form(""), interview_date: str = Form(""), db: Session = SessionDep):
-    p, _ = _project(db, project_id)
+def paste_transcript(request: Request, project_id: uuid.UUID, title: str = Form(...), body: str = Form(...),
+                     participant: str = Form(""), interview_date: str = Form(""), user: User = WebUser, db: Session = SessionDep):
+    p, _ = _project(request, db, project_id, "editor")
     if not title.strip() or not body.strip():
         return _redirect(f"/p/{p.id}", "A transcript needs a title and some text.")
     try:
@@ -243,8 +268,8 @@ def paste_transcript(project_id: uuid.UUID, title: str = Form(...), body: str = 
 
 @router.post("/p/{project_id}/transcripts/upload", response_class=HTMLResponse)
 async def upload_transcripts(project_id: uuid.UUID, request: Request, files: list[UploadFile] = File(...),
-                             db: Session = SessionDep):
-    p, ws = _project(db, project_id)
+                             user: User = WebUser, db: Session = SessionDep):
+    p, ws = _project(request, db, project_id, "editor")
     results = []
     for f in files:
         if not f.filename:
@@ -263,26 +288,42 @@ async def upload_transcripts(project_id: uuid.UUID, request: Request, files: lis
     return _render(request, "upload_report.html", ws=ws, project=p, results=results)
 
 
+CARRY_LIMIT = 700 * 1024  # form fields are capped at 1 MB; base64 adds a third
+FIELD_LABELS = {"text": "Highlight text", "title": "Title", "tags": "Tags", "transcript": "Transcript it came from",
+                "note": "Note", "participant": "Participant", "id": "Dovetail id", "url": "Dovetail link",
+                "created": "Date"}
+
+
 @router.post("/p/{project_id}/import", response_class=HTMLResponse)
-async def import_csv(project_id: uuid.UUID, request: Request, file: UploadFile = File(...),
-                     dry_run: str = Form(""), db: Session = SessionDep):
-    p, ws = _project(db, project_id)
+async def import_csv(project_id: uuid.UUID, request: Request, file: UploadFile | None = File(None),
+                     dry_run: str = Form(""), carried: str = Form(""), filename: str = Form(""),
+                     user: User = WebUser, db: Session = SessionDep):
+    p, ws = _project(request, db, project_id, "editor")
     form = await request.form()
     mapping = {f: str(form.get(f"map_{f}")).strip() for f in FIELDS if str(form.get(f"map_{f}") or "").strip()}
-    data = await file.read(20 * 1024 * 1024 + 1)
+    if file is not None and file.filename:
+        data, filename = await file.read(20 * 1024 * 1024 + 1), file.filename
+    elif carried:  # the preview page carries a small file forward so it need not be chosen again
+        try:
+            data = base64.b64decode(carried, validate=True)
+        except ValueError:
+            data = b""
+    else:
+        return _redirect(f"/p/{p.id}", "Choose a CSV file to import.")
     try:
         report = import_dovetail_csv(db, p, data, mapping or None, dry_run=bool(dry_run))
         error = None
     except CsvImportError as e:
         db.rollback()
         report, error = None, str(e)
+    carry = base64.b64encode(data).decode() if len(data) <= CARRY_LIMIT else ""
     return _render(request, "import_report.html", ws=ws, project=p, report=report, error=error,
-                   filename=file.filename, fields=FIELDS, mapping=mapping)
+                   filename=filename, fields=FIELDS, mapping=mapping, carry=carry, field_labels=FIELD_LABELS)
 
 
 @router.get("/p/{project_id}/highlights", response_class=HTMLResponse)
-def highlights(project_id: uuid.UUID, request: Request, tag: str = "", untagged: str = "", db: Session = SessionDep):
-    p, ws = _project(db, project_id)
+def highlights(project_id: uuid.UUID, request: Request, tag: str = "", untagged: str = "", user: User = WebUser, db: Session = SessionDep):
+    p, ws = _project(request, db, project_id, "viewer")
     q = select(Highlight).where(Highlight.project_id == p.id)
     tag_id = uuid.UUID(tag) if tag else None
     if tag_id:
@@ -297,8 +338,8 @@ def highlights(project_id: uuid.UUID, request: Request, tag: str = "", untagged:
 
 
 @router.get("/p/{project_id}/search", response_class=HTMLResponse)
-def project_search(project_id: uuid.UUID, request: Request, q: str = "", tag: str = "", db: Session = SessionDep):
-    p, ws = _project(db, project_id)
+def project_search(project_id: uuid.UUID, request: Request, q: str = "", tag: str = "", user: User = WebUser, db: Session = SessionDep):
+    p, ws = _project(request, db, project_id, "viewer")
     tag_id = uuid.UUID(tag) if tag else None
     hits = services.search(db, q.strip()[:200], project_id=p.id, tag_id=tag_id, limit=100) if q.strip() else []
     return _render(request, "search.html", ws=ws, project=p, q=q, tag_id=tag_id, hits=hits, projects={p.id: p.name},
@@ -357,8 +398,8 @@ def render_body(t: Transcript, items: list[Highlight]) -> Markup:
 
 
 @router.get("/p/{project_id}/t/{transcript_id}", response_class=HTMLResponse)
-def transcript(project_id: uuid.UUID, transcript_id: uuid.UUID, request: Request, db: Session = SessionDep):
-    p, ws = _project(db, project_id)
+def transcript(project_id: uuid.UUID, transcript_id: uuid.UUID, request: Request, user: User = WebUser, db: Session = SessionDep):
+    p, ws = _project(request, db, project_id, "viewer")
     t = _transcript(db, p, transcript_id)
     items = db.scalars(select(Highlight).where(Highlight.transcript_id == t.id).order_by(Highlight.start_offset)).all()
     tags = services.tags_for_project(db, p)
@@ -368,9 +409,9 @@ def transcript(project_id: uuid.UUID, transcript_id: uuid.UUID, request: Request
 
 
 @router.post("/p/{project_id}/t/{transcript_id}/edit")
-def edit_transcript(project_id: uuid.UUID, transcript_id: uuid.UUID, title: str = Form(...), participant: str = Form(""),
-                    interview_date: str = Form(""), db: Session = SessionDep):
-    p, _ = _project(db, project_id)
+def edit_transcript(request: Request, project_id: uuid.UUID, transcript_id: uuid.UUID, title: str = Form(...), participant: str = Form(""),
+                    interview_date: str = Form(""), user: User = WebUser, db: Session = SessionDep):
+    p, _ = _project(request, db, project_id, "editor")
     t = _transcript(db, p, transcript_id)
     if title.strip():
         t.title = title.strip()[:300]
@@ -384,8 +425,8 @@ def edit_transcript(project_id: uuid.UUID, transcript_id: uuid.UUID, title: str 
 
 
 @router.post("/p/{project_id}/t/{transcript_id}/delete")
-def delete_transcript(project_id: uuid.UUID, transcript_id: uuid.UUID, db: Session = SessionDep):
-    p, _ = _project(db, project_id)
+def delete_transcript(request: Request, project_id: uuid.UUID, transcript_id: uuid.UUID, user: User = WebUser, db: Session = SessionDep):
+    p, _ = _project(request, db, project_id, "editor")
     t = _transcript(db, p, transcript_id)
     db.delete(t)
     db.commit()
@@ -393,9 +434,9 @@ def delete_transcript(project_id: uuid.UUID, transcript_id: uuid.UUID, db: Sessi
 
 
 @router.post("/p/{project_id}/t/{transcript_id}/highlights")
-async def add_highlight(project_id: uuid.UUID, transcript_id: uuid.UUID, request: Request, db: Session = SessionDep):
+async def add_highlight(project_id: uuid.UUID, transcript_id: uuid.UUID, request: Request, user: User = WebUser, db: Session = SessionDep):
     """Called by transcript.js with JSON {start, end, note, tag_ids, new_tags}."""
-    p, _ = _project(db, project_id)
+    p, _ = _project(request, db, project_id, "editor")
     t = _transcript(db, p, transcript_id)
     try:
         data = await request.json()
@@ -428,8 +469,8 @@ def _hl_back(request: Request, p: Project, h: Highlight) -> str:
 
 @router.post("/p/{project_id}/h/{highlight_id}/tag")
 def tag_highlight(project_id: uuid.UUID, highlight_id: uuid.UUID, request: Request, name: str = Form(""),
-                  tag_id: str = Form(""), db: Session = SessionDep):
-    p, _ = _project(db, project_id)
+                  tag_id: str = Form(""), user: User = WebUser, db: Session = SessionDep):
+    p, _ = _project(request, db, project_id, "editor")
     h = _highlight(db, p, highlight_id)
     if tag_id:
         (tag,) = services.usable_tags(db, p, [uuid.UUID(tag_id)])
@@ -445,8 +486,8 @@ def tag_highlight(project_id: uuid.UUID, highlight_id: uuid.UUID, request: Reque
 
 @router.post("/p/{project_id}/h/{highlight_id}/untag/{tag_id}")
 def untag_highlight(project_id: uuid.UUID, highlight_id: uuid.UUID, tag_id: uuid.UUID, request: Request,
-                    db: Session = SessionDep):
-    p, _ = _project(db, project_id)
+                    user: User = WebUser, db: Session = SessionDep):
+    p, _ = _project(request, db, project_id, "editor")
     h = _highlight(db, p, highlight_id)
     h.tags = [t for t in h.tags if t.id != tag_id]
     db.commit()
@@ -455,8 +496,8 @@ def untag_highlight(project_id: uuid.UUID, highlight_id: uuid.UUID, tag_id: uuid
 
 @router.post("/p/{project_id}/h/{highlight_id}/note")
 def note_highlight(project_id: uuid.UUID, highlight_id: uuid.UUID, request: Request, note: str = Form(""),
-                   db: Session = SessionDep):
-    p, _ = _project(db, project_id)
+                   user: User = WebUser, db: Session = SessionDep):
+    p, _ = _project(request, db, project_id, "editor")
     h = _highlight(db, p, highlight_id)
     h.note = note.strip() or None
     db.commit()
@@ -464,8 +505,8 @@ def note_highlight(project_id: uuid.UUID, highlight_id: uuid.UUID, request: Requ
 
 
 @router.post("/p/{project_id}/h/{highlight_id}/delete")
-def delete_highlight(project_id: uuid.UUID, highlight_id: uuid.UUID, request: Request, db: Session = SessionDep):
-    p, _ = _project(db, project_id)
+def delete_highlight(project_id: uuid.UUID, highlight_id: uuid.UUID, request: Request, user: User = WebUser, db: Session = SessionDep):
+    p, _ = _project(request, db, project_id, "editor")
     h = _highlight(db, p, highlight_id)
     back = _back(request, f"/p/{p.id}/t/{h.transcript_id}" if h.transcript_id else f"/p/{p.id}/highlights")
     db.delete(h)
@@ -485,10 +526,16 @@ def _cite_links(answer: str, prefix: str = "c") -> Markup:
 templates.env.filters["cite_links"] = _cite_links
 
 
+@router.get("/w/{slug}/ai-settings")
+def ai_settings_page(slug: str, request: Request, user: User = WebUser, db: Session = SessionDep):
+    ws = _ws(request, db, slug, "viewer")
+    return _redirect(f"/w/{ws.slug}#ai")
+
+
 @router.post("/w/{slug}/ai-settings")
-def save_ai_settings(slug: str, model: str = Form(""), api_key: str = Form(""), remove: str = Form(""),
-                     db: Session = SessionDep):
-    ws = _ws(db, slug)
+def save_ai_settings(request: Request, slug: str, model: str = Form(""), api_key: str = Form(""), remove: str = Form(""),
+                     user: User = WebUser, db: Session = SessionDep):
+    ws = _ws(request, db, slug, "owner")
     if remove:
         ai_settings.clear(db, ws.id)
         return _redirect(f"/w/{slug}", "Removed this workspace's AI key.")
@@ -507,8 +554,8 @@ def _latest(db: Session, project_id: uuid.UUID, kind: str, transcript_id: uuid.U
 
 
 @router.get("/p/{project_id}/ai", response_class=HTMLResponse)
-def ai_page(project_id: uuid.UUID, request: Request, db: Session = SessionDep):
-    p, ws = _project(db, project_id)
+def ai_page(project_id: uuid.UUID, request: Request, user: User = WebUser, db: Session = SessionDep):
+    p, ws = _project(request, db, project_id, "viewer")
     themes = _latest(db, p.id, "themes")
     answers = _latest(db, p.id, "answer", limit=10)
     selected = request.query_params.get("r")
@@ -519,8 +566,8 @@ def ai_page(project_id: uuid.UUID, request: Request, db: Session = SessionDep):
 
 
 @router.post("/p/{project_id}/ai/themes")
-def ai_themes(project_id: uuid.UUID, db: Session = SessionDep):
-    p, _ = _project(db, project_id)
+def ai_themes(request: Request, project_id: uuid.UUID, user: User = WebUser, db: Session = SessionDep):
+    p, _ = _project(request, db, project_id, "editor")
     try:
         analysis.themes(db, p)
     except AIError as e:
@@ -529,8 +576,8 @@ def ai_themes(project_id: uuid.UUID, db: Session = SessionDep):
 
 
 @router.post("/p/{project_id}/ai/ask")
-def ai_ask(project_id: uuid.UUID, question: str = Form(""), db: Session = SessionDep):
-    p, _ = _project(db, project_id)
+def ai_ask(request: Request, project_id: uuid.UUID, question: str = Form(""), user: User = WebUser, db: Session = SessionDep):
+    p, _ = _project(request, db, project_id, "editor")
     try:
         r = analysis.ask(db, p, question)
     except AIError as e:
@@ -539,8 +586,8 @@ def ai_ask(project_id: uuid.UUID, question: str = Form(""), db: Session = Sessio
 
 
 @router.post("/p/{project_id}/ai/results/{result_id}/themes/{index}/tag")
-def ai_theme_tag(project_id: uuid.UUID, result_id: uuid.UUID, index: int, db: Session = SessionDep):
-    p, _ = _project(db, project_id)
+def ai_theme_tag(request: Request, project_id: uuid.UUID, result_id: uuid.UUID, index: int, user: User = WebUser, db: Session = SessionDep):
+    p, _ = _project(request, db, project_id, "editor")
     result = db.get(AIResult, result_id)
     if result is None:
         raise HTTPException(404, "result not found")
@@ -552,8 +599,8 @@ def ai_theme_tag(project_id: uuid.UUID, result_id: uuid.UUID, index: int, db: Se
 
 
 @router.post("/p/{project_id}/t/{transcript_id}/ai/summary")
-def ai_summary(project_id: uuid.UUID, transcript_id: uuid.UUID, db: Session = SessionDep):
-    p, _ = _project(db, project_id)
+def ai_summary(request: Request, project_id: uuid.UUID, transcript_id: uuid.UUID, user: User = WebUser, db: Session = SessionDep):
+    p, _ = _project(request, db, project_id, "editor")
     t = _transcript(db, p, transcript_id)
     try:
         analysis.summarize(db, t)
@@ -564,9 +611,9 @@ def ai_summary(project_id: uuid.UUID, transcript_id: uuid.UUID, db: Session = Se
 
 @router.post("/p/{project_id}/t/{transcript_id}/ai/highlight")
 def ai_quote_to_highlight(project_id: uuid.UUID, transcript_id: uuid.UUID, request: Request,
-                          start: int = Form(...), end: int = Form(...), db: Session = SessionDep):
+                          start: int = Form(...), end: int = Form(...), user: User = WebUser, db: Session = SessionDep):
     """Save a quote that an AI summary or answer cited as a highlight."""
-    p, _ = _project(db, project_id)
+    p, _ = _project(request, db, project_id, "editor")
     t = _transcript(db, p, transcript_id)
     existing = db.scalar(select(Highlight).where(Highlight.transcript_id == t.id, Highlight.start_offset == start,
                                                  Highlight.end_offset == end))

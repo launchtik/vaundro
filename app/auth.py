@@ -1,0 +1,382 @@
+"""Accounts, sessions, API tokens and workspace access.
+
+- Passwords: argon2id (argon2-cffi defaults), rehashed on login when the
+  parameters change.
+- Browser sessions: a random cookie value; the database keeps only its SHA-256.
+- API tokens: ``vd_`` + random; also stored as SHA-256. Sent as
+  ``Authorization: Bearer vd_...`` to the JSON API and the MCP server.
+- Access: every workspace has members with a role. ``ROLE_RANK`` orders them;
+  a route asks for the lowest role it needs. People without access get 404, so
+  ids of other workspaces are not confirmed to exist.
+- Form posts: checked by Origin/Referer (see ``check_origin``) on top of
+  SameSite=Lax cookies.
+"""
+from __future__ import annotations
+
+import hashlib
+import secrets
+import threading
+import time
+import uuid
+from collections import defaultdict, deque
+from datetime import datetime, timedelta, timezone
+from urllib.parse import urlsplit
+
+from argon2 import PasswordHasher
+from argon2.exceptions import InvalidHashError, VerificationError
+from fastapi import HTTPException, Request
+from sqlalchemy import delete, func, select
+from sqlalchemy.orm import Session
+
+from app.config import get_settings
+from app.models import ApiToken, Project, User, UserSession, Workspace, WorkspaceInvite, WorkspaceMember
+
+SESSION_COOKIE = "vaundro_session"
+TOKEN_PREFIX = "vd_"
+ROLES = ("owner", "editor", "viewer")
+ROLE_RANK = {"viewer": 0, "editor": 1, "owner": 2}
+SAFE_METHODS = {"GET", "HEAD", "OPTIONS"}
+MIN_PASSWORD = 10
+INVITE_DAYS = 14
+
+_hasher = PasswordHasher()
+# Verified against when the email is unknown, so a login takes as long either way.
+_DUMMY_HASH = _hasher.hash(secrets.token_urlsafe(16))
+
+
+def now() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+def sha256(value: str) -> str:
+    return hashlib.sha256(value.encode()).hexdigest()
+
+
+def normalize_email(email: str) -> str:
+    return (email or "").strip().lower()
+
+
+def valid_email(email: str) -> bool:
+    e = normalize_email(email)
+    return 3 <= len(e) <= 254 and "@" in e[1:-1] and " " not in e
+
+
+# --- passwords ------------------------------------------------------------------------
+
+def password_problem(password: str) -> str | None:
+    if len(password or "") < MIN_PASSWORD:
+        return f"Use at least {MIN_PASSWORD} characters for the password."
+    if len(password) > 1024:
+        return "That password is too long."
+    return None
+
+
+def hash_password(password: str) -> str:
+    return _hasher.hash(password)
+
+
+def verify_password(user: User | None, password: str) -> bool:
+    """Check a password in roughly constant time, rehashing old hashes."""
+    if user is None or not user.password_hash:
+        try:
+            _hasher.verify(_DUMMY_HASH, password or "x")
+        except VerificationError:
+            pass
+        return False
+    try:
+        _hasher.verify(user.password_hash, password)
+    except (VerificationError, InvalidHashError):
+        return False
+    if _hasher.check_needs_rehash(user.password_hash):
+        user.password_hash = _hasher.hash(password)
+    return True
+
+
+def create_user(db: Session, email: str, password: str, name: str | None = None) -> User:
+    email = normalize_email(email)
+    if not valid_email(email):
+        raise ValueError("Enter a valid email address.")
+    if problem := password_problem(password):
+        raise ValueError(problem)
+    if db.scalar(select(User.id).where(User.email == email)):
+        raise ValueError("An account with this email already exists. Log in instead.")
+    user = User(email=email, name=(name or "").strip()[:200] or None, password_hash=hash_password(password))
+    db.add(user)
+    db.flush()
+    return user
+
+
+def user_count(db: Session) -> int:
+    return db.scalar(select(func.count()).select_from(User)) or 0
+
+
+# --- login throttling -------------------------------------------------------------------
+# In memory, per process: enough to slow password guessing on a single-container
+# install. Ten failures in 15 minutes for one email (or one IP) locks that key
+# for the rest of the window.
+
+class LoginThrottle:
+    def __init__(self, limit: int = 10, window: float = 15 * 60):
+        self.limit, self.window = limit, window
+        self._fails: dict[str, deque] = defaultdict(deque)
+        self._lock = threading.Lock()
+
+    def _trim(self, key: str, t: float) -> deque:
+        q = self._fails[key]
+        while q and t - q[0] > self.window:
+            q.popleft()
+        return q
+
+    def blocked(self, *keys: str) -> bool:
+        t = time.monotonic()
+        with self._lock:
+            return any(len(self._trim(k, t)) >= self.limit for k in keys if k)
+
+    def fail(self, *keys: str) -> None:
+        t = time.monotonic()
+        with self._lock:
+            for k in keys:
+                if k:
+                    self._trim(k, t).append(t)
+
+    def reset(self, *keys: str) -> None:
+        with self._lock:
+            for k in keys:
+                self._fails.pop(k, None)
+
+
+throttle = LoginThrottle()
+
+
+def client_ip(request: Request) -> str:
+    return request.client.host if request.client else ""
+
+
+# --- sessions ---------------------------------------------------------------------------
+
+def start_session(db: Session, user: User, user_agent: str | None = None) -> str:
+    token = secrets.token_urlsafe(32)
+    db.add(UserSession(token_hash=sha256(token), user_id=user.id, user_agent=(user_agent or "")[:300] or None,
+                       expires_at=now() + timedelta(days=get_settings().session_days)))
+    user.last_login_at = now()
+    db.commit()
+    return token
+
+
+def end_session(db: Session, token: str | None) -> None:
+    if token:
+        db.execute(delete(UserSession).where(UserSession.token_hash == sha256(token)))
+        db.commit()
+
+
+def end_all_sessions(db: Session, user_id: uuid.UUID, keep_token: str | None = None) -> None:
+    q = delete(UserSession).where(UserSession.user_id == user_id)
+    if keep_token:
+        q = q.where(UserSession.token_hash != sha256(keep_token))
+    db.execute(q)
+
+
+def user_for_session(db: Session, token: str) -> User | None:
+    s = db.get(UserSession, sha256(token))
+    if s is None:
+        return None
+    t = now()
+    if s.expires_at <= t:
+        db.delete(s)
+        db.commit()
+        return None
+    if t - s.last_seen_at > timedelta(minutes=10):  # sliding expiry, without a write on every request
+        s.last_seen_at = t
+        s.expires_at = t + timedelta(days=get_settings().session_days)
+        db.commit()
+    return db.get(User, s.user_id)
+
+
+def set_session_cookie(response, request: Request, token: str) -> None:
+    secure = get_settings().cookie_secure
+    if secure is None:  # https directly, or behind a proxy whose public address is https
+        secure = request.url.scheme == "https" or (get_settings().base_url or "").startswith("https://")
+    response.set_cookie(SESSION_COOKIE, token, max_age=get_settings().session_days * 86400, httponly=True,
+                        samesite="lax", secure=secure, path="/")
+
+
+def clear_session_cookie(response) -> None:
+    response.delete_cookie(SESSION_COOKIE, path="/")
+
+
+# --- API tokens -----------------------------------------------------------------------------
+
+def create_token(db: Session, user: User, name: str, scope: str = "read") -> tuple[ApiToken, str]:
+    if scope not in ("read", "write"):
+        raise ValueError("scope must be read or write")
+    raw = TOKEN_PREFIX + secrets.token_urlsafe(32)
+    tok = ApiToken(user_id=user.id, name=(name or "").strip()[:100] or "API token", token_hash=sha256(raw),
+                   prefix=raw[:10], scope=scope)
+    db.add(tok)
+    db.commit()
+    return tok, raw
+
+
+def lookup_token(db: Session, raw: str) -> tuple[User, ApiToken] | None:
+    if not raw or not raw.startswith(TOKEN_PREFIX):
+        return None
+    tok = db.scalar(select(ApiToken).where(ApiToken.token_hash == sha256(raw)))
+    if tok is None:
+        return None
+    user = db.get(User, tok.user_id)
+    if user is None:
+        return None
+    if tok.last_used_at is None or now() - tok.last_used_at > timedelta(minutes=10):
+        tok.last_used_at = now()
+        db.commit()
+    return user, tok
+
+
+def bearer(request: Request) -> str | None:
+    h = request.headers.get("authorization") or ""
+    scheme, _, value = h.partition(" ")
+    return value.strip() if scheme.lower() == "bearer" and value.strip() else None
+
+
+# --- who is asking ---------------------------------------------------------------------------
+
+def resolve(request: Request, db: Session) -> User | None:
+    """The signed-in user for this request (Bearer token first, then session cookie)."""
+    if hasattr(request.state, "user"):
+        return request.state.user
+    user, scope = None, None
+    if (raw := bearer(request)) is not None:
+        found = lookup_token(db, raw)
+        if found is None:
+            raise HTTPException(401, "invalid API token", headers={"WWW-Authenticate": "Bearer"})
+        user, tok = found
+        scope = tok.scope
+    elif cookie := request.cookies.get(SESSION_COOKIE):
+        user = user_for_session(db, cookie)
+        scope = "write" if user else None
+    request.state.user = user
+    request.state.token_scope = scope
+    return user
+
+
+# --- workspace access ---------------------------------------------------------------------------
+
+def role_in(db: Session, user: User | None, workspace_id: uuid.UUID) -> str | None:
+    if user is None:
+        return None
+    return db.scalar(select(WorkspaceMember.role).where(WorkspaceMember.workspace_id == workspace_id,
+                                                       WorkspaceMember.user_id == user.id))
+
+
+def has_role(role: str | None, need: str) -> bool:
+    return role is not None and ROLE_RANK[role] >= ROLE_RANK[need]
+
+
+def check_role(db: Session, user: User, workspace_id: uuid.UUID, need: str, not_found: str = "workspace not found") -> str:
+    role = role_in(db, user, workspace_id)
+    if role is None:
+        raise HTTPException(404, not_found)
+    if not has_role(role, need):
+        raise HTTPException(403, f"this needs the {need} role in the workspace (you are {role})")
+    return role
+
+
+def workspace_ids_for(db: Session, user: User) -> list[uuid.UUID]:
+    return list(db.scalars(select(WorkspaceMember.workspace_id).where(WorkspaceMember.user_id == user.id)))
+
+
+def workspaces_for(db: Session, user: User) -> list[tuple[Workspace, str]]:
+    return list(db.execute(select(Workspace, WorkspaceMember.role).join(WorkspaceMember)
+                           .where(WorkspaceMember.user_id == user.id).order_by(Workspace.created_at)).all())
+
+
+def add_member(db: Session, workspace_id: uuid.UUID, user_id: uuid.UUID, role: str) -> WorkspaceMember:
+    if role not in ROLES:
+        raise ValueError("role must be owner, editor or viewer")
+    m = db.get(WorkspaceMember, (workspace_id, user_id))
+    if m is None:
+        m = WorkspaceMember(workspace_id=workspace_id, user_id=user_id, role=role)
+        db.add(m)
+    elif ROLE_RANK[role] > ROLE_RANK[m.role]:  # joining again never lowers a role
+        m.role = role
+    db.flush()
+    return m
+
+
+def owner_count(db: Session, workspace_id: uuid.UUID) -> int:
+    return db.scalar(select(func.count()).select_from(WorkspaceMember).where(
+        WorkspaceMember.workspace_id == workspace_id, WorkspaceMember.role == "owner")) or 0
+
+
+def adopt_orphan_workspaces(db: Session, user: User) -> int:
+    """Make ``user`` owner of workspaces that have no members (made before accounts existed)."""
+    orphans = db.scalars(select(Workspace.id).where(~select(WorkspaceMember.user_id).where(
+        WorkspaceMember.workspace_id == Workspace.id).exists())).all()
+    for ws_id in orphans:
+        add_member(db, ws_id, user.id, "owner")
+    return len(orphans)
+
+
+def project_workspace_role(db: Session, user: User, project_id: uuid.UUID, need: str) -> tuple[Project, str]:
+    p = db.get(Project, project_id)
+    if p is None:
+        raise HTTPException(404, "project not found")
+    return p, check_role(db, user, p.workspace_id, need, "project not found")
+
+
+# --- invites ------------------------------------------------------------------------------------
+
+def create_invite(db: Session, workspace_id: uuid.UUID, role: str, created_by: User, email: str | None = None
+                  ) -> tuple[WorkspaceInvite, str]:
+    if role not in ROLES:
+        raise ValueError("role must be owner, editor or viewer")
+    email = normalize_email(email or "") or None
+    if email and not valid_email(email):
+        raise ValueError("That email address does not look right.")
+    raw = secrets.token_urlsafe(24)
+    inv = WorkspaceInvite(workspace_id=workspace_id, email=email, role=role, token_hash=sha256(raw),
+                          created_by=created_by.id, expires_at=now() + timedelta(days=INVITE_DAYS))
+    db.add(inv)
+    db.commit()
+    return inv, raw
+
+
+def find_invite(db: Session, raw: str) -> WorkspaceInvite | None:
+    inv = db.scalar(select(WorkspaceInvite).where(WorkspaceInvite.token_hash == sha256(raw or "")))
+    if inv is None or inv.accepted_at is not None or inv.expires_at <= now():
+        return None
+    return inv
+
+
+def accept_invite(db: Session, inv: WorkspaceInvite, user: User) -> None:
+    if inv.email and inv.email != user.email:
+        raise ValueError(f"This invite is for {inv.email}. Log in with that address to accept it.")
+    add_member(db, inv.workspace_id, user.id, inv.role)
+    inv.accepted_at, inv.accepted_by = now(), user.id
+    db.commit()
+
+
+def base_url(request: Request) -> str:
+    configured = get_settings().base_url
+    return configured.rstrip("/") if configured else str(request.base_url).rstrip("/")
+
+
+# --- cross-site request check ------------------------------------------------------------------------
+
+def check_origin(request: Request) -> bool:
+    """For state-changing requests from a browser: the Origin (or Referer) must be this site.
+
+    Requests that carry a Bearer token are not sent automatically by browsers, so
+    they skip the check. Everything else that is not GET/HEAD/OPTIONS needs a
+    matching Origin or Referer; modern browsers send Origin on every form post.
+    """
+    if request.method in SAFE_METHODS or bearer(request):
+        return True
+    source = request.headers.get("origin") or request.headers.get("referer")
+    if not source or source == "null":
+        return False
+    got = urlsplit(source).netloc.lower()
+    allowed = {request.headers.get("host", "").lower()}
+    if b := get_settings().base_url:
+        allowed.add(urlsplit(b).netloc.lower())
+    return got in allowed

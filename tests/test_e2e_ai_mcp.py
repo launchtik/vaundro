@@ -7,6 +7,8 @@ from fastmcp import Client
 
 from app.config import get_settings
 from app.mcp_server import mcp
+
+pytestmark = pytest.mark.usefixtures("mcp_token")
 from tests.helpers import load_sample_set
 
 

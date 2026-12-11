@@ -10,9 +10,9 @@ AGPL-3.0; a hosted version is on the way.
 <!-- DEMO GIF: replace with docs/demo.gif once recorded (20-30 s, see the launch shot list) -->
 <p align="center"><em>Demo GIF coming soon</em></p>
 
-> Status: pre-alpha. Transcripts, highlights, tags, search, AI analysis and the
-> MCP server work. There are no user accounts yet, so run it on your own
-> machine or a private network, not on the open internet.
+> Status: pre-alpha. Accounts, transcripts, highlights, tags, search, AI
+> analysis and the MCP server work. Put it behind HTTPS before you open it to
+> the internet (see [Accounts and access](#accounts-and-access)).
 
 ## Why Vaundro
 
@@ -63,9 +63,11 @@ export SECRET_KEY=$(openssl rand -hex 32)   # needed to save AI keys in the UI; 
 docker compose up --build
 ```
 
-Open http://localhost:8000. The JSON API and its docs are at `/docs`.
+Open http://localhost:8000 and create the first account; you become the owner.
+The JSON API and its docs are at `/docs`.
 
-To try it with six sample interviews:
+To try it with six sample interviews (they go into a "Demo team" workspace
+that your account owns):
 
 ```sh
 docker compose exec api python -m app.demo
@@ -74,6 +76,49 @@ docker compose exec api python -m app.demo
 To turn on AI analysis for every workspace, also set `AI_API_KEY` (an
 Anthropic key) before `docker compose up`, or paste a key per workspace under
 **AI settings**. Without a key everything except AI analysis works.
+
+## Accounts and access
+
+- **First run**: the first visit opens `/setup`, where you create the first
+  account. Set `SETUP_TOKEN` if the server is reachable by others before you
+  get there; `/setup` then asks for it.
+- **Your team**: on a workspace's **Members** page, an owner invites people by
+  email or with an open link. People who already have an account are added
+  straight away; others get a link that works once and expires in 14 days.
+  Vaundro does not send email, so you send the link yourself.
+- **Roles** (per workspace): *owners* manage members and the AI key, *editors*
+  add and change research, *viewers* read and search. People only ever see the
+  workspaces they belong to.
+- **Sign-up** is by invite only. Set `ALLOW_SIGNUP=true` to let anyone create
+  an account (they start with no workspaces).
+- **Passwords** are hashed with Argon2id. Sessions last 30 days
+  (`SESSION_DAYS`) and are cookies marked HttpOnly and SameSite=Lax; they are
+  also marked Secure when the site is served over HTTPS. Changing your password
+  logs out your other devices. Ten wrong passwords in 15 minutes lock that
+  email and address out for a while.
+- **API tokens**: create them under **Account** (read or write) and send
+  `Authorization: Bearer vd_...`. A token sees the workspaces its owner sees.
+- **Admin commands** for whoever runs the server:
+
+```sh
+docker compose exec api vaundro reset-password you@example.com
+docker compose exec api vaundro create-user someone@example.com
+docker compose exec api vaundro add-member WORKSPACE_SLUG someone@example.com --role editor
+docker compose exec api vaundro create-token you@example.com --scope read
+docker compose exec api vaundro list-users
+```
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `SETUP_TOKEN` | none | If set, `/setup` asks for it before creating the first account |
+| `ALLOW_SIGNUP` | `false` | Let anyone sign up without an invite |
+| `BASE_URL` | from the request | Public address, e.g. `https://research.example.com`, used in invite links and the cross-site check behind a proxy |
+| `COOKIE_SECURE` | auto | Force the Secure cookie flag on or off (auto: on for https) |
+| `SESSION_DAYS` | `30` | How long a login lasts without use |
+
+Behind a reverse proxy that ends HTTPS, set `BASE_URL` (or run uvicorn with
+`--proxy-headers`) so cookies get the Secure flag and form posts pass the
+same-site check.
 
 ## AI analysis
 
@@ -122,10 +167,14 @@ server. It gives an assistant these tools: `list_projects`, `list_transcripts`,
 `search`, `get_transcript`, `list_tags` and `get_highlights` (optionally by
 tag). It never changes data and never calls an AI provider.
 
+It acts as one account: create a **read** API token under **Account** and
+give it to the server as `VAUNDRO_TOKEN`. The assistant then sees exactly the
+workspaces that account sees.
+
 **Claude Code**, with Vaundro running in Docker:
 
 ```sh
-claude mcp add vaundro -- docker compose -f /path/to/vaundro/docker-compose.yml exec -T api python -m app.mcp_server
+claude mcp add vaundro -- docker compose -f /path/to/vaundro/docker-compose.yml exec -T -e VAUNDRO_TOKEN=vd_... api python -m app.mcp_server
 ```
 
 **Claude Desktop**: add this to `claude_desktop_config.json` (Settings,
@@ -136,18 +185,20 @@ Developer, Edit config) and restart Claude:
   "mcpServers": {
     "vaundro": {
       "command": "docker",
-      "args": ["compose", "-f", "/path/to/vaundro/docker-compose.yml", "exec", "-T", "api", "python", "-m", "app.mcp_server"]
+      "args": ["compose", "-f", "/path/to/vaundro/docker-compose.yml", "exec", "-T",
+               "-e", "VAUNDRO_TOKEN=vd_...", "api", "python", "-m", "app.mcp_server"]
     }
   }
 }
 ```
 
 Without Docker, point the command at your virtualenv instead, for example
-`/path/to/vaundro/.venv/bin/vaundro-mcp` with `DATABASE_URL` set in `env`.
+`/path/to/vaundro/.venv/bin/vaundro-mcp` with `DATABASE_URL` and
+`VAUNDRO_TOKEN` set in `env`.
 
 To serve it over HTTP instead (`http://localhost:8001/mcp`), run
-`python -m app.mcp_server --http --port 8001`. There is no authentication yet,
-so keep it on localhost or a private network.
+`python -m app.mcp_server --http --port 8001`. Each client then sends its own
+token as `Authorization: Bearer vd_...`; requests without a valid token get 401.
 
 Then ask things like *"What did people in the invoicing study say about bank
 connections? Quote them."*
@@ -159,7 +210,8 @@ CSV and its transcripts as `.vtt` files.
 
 1. In Vaundro, create a project and upload the `.vtt` files.
 2. Use **Import from Dovetail** on the project page with the highlights CSV.
-   Leave **Preview first** on to see what will happen before anything is saved.
+   Leave **Preview first** on to see what will happen before anything is saved,
+   then press **Import** on the preview page.
 3. If the preview cannot find the highlight text column, type the column names
    from your file into the mapping fields and try again.
 

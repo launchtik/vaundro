@@ -2,12 +2,13 @@
 {% block title %}Workspaces{% endblock %}
 {% block content %}
 <h1>Workspaces</h1>
-{% if workspaces %}
+{% if memberships %}
 <ul class="cards">
-  {% for w in workspaces %}<li><a href="/w/{{ w.slug }}"><strong>{{ w.name }}</strong></a></li>{% endfor %}
+  {% for w, r in memberships %}<li><a href="/w/{{ w.slug }}"><strong>{{ w.name }}</strong></a> <span class="badge">{{ r }}</span></li>{% endfor %}
 </ul>
 {% else %}
-<p class="lead">Start by making a workspace for your team. Projects, transcripts and tags live inside it.</p>
+<p class="lead">Start by making a workspace for your team. Projects, transcripts and tags live inside it.
+  If a teammate already has one, ask them for an invite link.</p>
 {% endif %}
 <form method="post" action="/workspaces" class="inline">
   <input name="name" placeholder="Workspace name, e.g. Acme product team" required aria-label="Workspace name">

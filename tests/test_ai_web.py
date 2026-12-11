@@ -44,7 +44,7 @@ def test_ai_pages_with_fake_provider(client):
         assert 'class="cite" href="#a1-1"' in r.text and 'id="a1-1"' in r.text
         assert "Save as highlight" in r.text
 
-        t = {x["title"]: x for x in client.get(f"/api/v1/projects/{pid}/transcripts").json()}["04-tom-becker-plumbing"]
+        t = {x["title"]: x for x in client.get(f"/api/v1/projects/{pid}/transcripts").json()}["Tom Becker Plumbing"]
         r = client.post(f"/p/{pid}/t/{t['id']}/ai/summary", follow_redirects=True)
         assert "Summarise again" in r.text and "Save as highlight" in r.text
 

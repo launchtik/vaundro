@@ -203,3 +203,18 @@ class ThemeTagOut(BaseModel):
     tag_id: uuid.UUID
     tag_name: str
     tagged: int
+
+
+class MembershipOut(BaseModel):
+    id: uuid.UUID
+    slug: str
+    name: str
+    role: str
+
+
+class MeOut(BaseModel):
+    id: uuid.UUID
+    email: str
+    name: str | None
+    token_scope: str | None
+    workspaces: list[MembershipOut]

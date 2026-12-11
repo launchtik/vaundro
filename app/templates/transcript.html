@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% from "_tag.html" import chip %}
-{% from "_ai.html" import quote_block %}
+{% from "_ai.html" import quote_block with context %}
 {% block title %}{{ t.title }}{% endblock %}
 {% block crumbs %}<span>/</span><span>{{ t.title }}</span>{% endblock %}
 {% block content %}
@@ -8,8 +8,8 @@
 <section class="main-col">
   <h1>{{ t.title }}</h1>
   <p class="muted">{% if t.participant %}{{ t.participant }} · {% endif %}{% if t.interview_date %}{{ t.interview_date }} · {% endif %}{{ t.source }}{% if t.source_ref %} ({{ t.source_ref }}){% endif %}</p>
-  <p class="hint">Select any passage to highlight it.</p>
-  <div id="body" tabindex="0" class="body{% if t.segments %} has-segs{% endif %}" data-project="{{ project.id }}" data-transcript="{{ t.id }}">{{ body_html }}</div>
+  {% if can_edit %}<p class="hint">Select any passage to highlight it.</p>{% endif %}
+  <div id="body" tabindex="0" class="body{% if t.segments %} has-segs{% endif %}"{% if not can_edit %} data-readonly="1"{% endif %} data-project="{{ project.id }}" data-transcript="{{ t.id }}">{{ body_html }}</div>
 </section>
 <aside class="side-col">
   <section id="summary" class="summary">
@@ -24,9 +24,11 @@
     {% endfor %}
     <p class="muted small">{{ summary.created_at.strftime('%Y-%m-%d %H:%M') }} · {{ summary.model }}</p>
     {% endif %}
+    {% if can_edit %}
     <form method="post" action="/p/{{ project.id }}/t/{{ t.id }}/ai/summary" class="inline small">
       <button class="secondary">{{ 'Summarise again' if summary else 'Summarise with AI' }}</button>
     </form>
+    {% elif not summary %}<p class="muted small">No summary yet.</p>{% endif %}
   </section>
   <h2>Highlights <small class="muted">{{ items|length }}</small></h2>
   {% for h in items %}
@@ -34,9 +36,11 @@
     <blockquote>{% if h.start_ms is not none %}<span class="ts">{{ h.start_ms|ms }}</span> {% endif %}{{ h.text }}</blockquote>
     <div class="chips">
       {% for tag in h.tags %}
-      <form method="post" action="/p/{{ project.id }}/h/{{ h.id }}/untag/{{ tag.id }}" class="chip-form">{{ chip(tag) }}<button class="x" title="Remove tag" aria-label="Remove tag {{ tag.name }}">×</button></form>
+      {% if can_edit %}<form method="post" action="/p/{{ project.id }}/h/{{ h.id }}/untag/{{ tag.id }}" class="chip-form">{{ chip(tag) }}<button class="x" title="Remove tag" aria-label="Remove tag {{ tag.name }}">×</button></form>
+      {% else %}{{ chip(tag) }}{% endif %}
       {% endfor %}
     </div>
+    {% if not can_edit %}{% if h.note %}<p class="note">{{ h.note }}</p>{% endif %}{% else %}
     <form method="post" action="/p/{{ project.id }}/h/{{ h.id }}/tag" class="inline small">
       <input name="name" list="taglist" placeholder="Add tag" aria-label="Add tag">
       <button>Tag</button>
@@ -50,10 +54,12 @@
         <button class="danger">Delete highlight</button>
       </form>
     </details>
+    {% endif %}
   </article>
   {% else %}
   <p class="muted">No highlights yet.</p>
   {% endfor %}
+  {% if can_edit %}
   <details class="settings">
     <summary class="muted">Transcript details</summary>
     <form method="post" action="/p/{{ project.id }}/t/{{ t.id }}/edit" class="stack small">
@@ -66,6 +72,7 @@
       <button class="danger">Delete transcript</button>
     </form>
   </details>
+  {% endif %}
 </aside>
 </div>
 <datalist id="taglist">{% for tag in tags %}<option value="{{ tag.name }}">{% endfor %}</datalist>
@@ -79,4 +86,4 @@
 </div>
 <script id="tags-data" type="application/json">{{ tags_json|safe }}</script>
 {% endblock %}
-{% block scripts %}<script src="/static/transcript.js"></script>{% endblock %}
+{% block scripts %}{% if can_edit %}<script src="/static/transcript.js"></script>{% endif %}{% endblock %}

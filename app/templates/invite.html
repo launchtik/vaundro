@@ -1,0 +1,20 @@
+{% extends "_auth_base.html" %}
+{% block title %}Invite{% endblock %}
+{% block card %}
+{% if not inv %}
+<h1>Invite not found</h1>
+<p class="lead">This invite link has expired, was revoked, or was already used. Ask the workspace owner for a new one.</p>
+{% else %}
+<h1>Join {{ invited_ws.name }}</h1>
+<p class="lead">You're invited as <strong>{{ inv.role }}</strong>{% if inv.email %} ({{ inv.email }}){% endif %}.</p>
+{% if user %}
+<form method="post" action="/invite/{{ token }}" class="stack">
+  <p class="muted">Logged in as {{ user.email }}.</p>
+  <button>Join workspace</button>
+</form>
+{% else %}
+<p><a class="button" href="/signup?invite={{ token }}">Create an account</a>
+   <a class="button secondary" href="/login?next=/invite/{{ token }}">I have an account</a></p>
+{% endif %}
+{% endif %}
+{% endblock %}
