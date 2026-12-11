@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% from "_tag.html" import chip %}
+{% block title %}{{ ws.name }}{% endblock %}
+{% block content %}
+<div class="cols">
+<section class="main-col">
+  <h1>{{ ws.name }}</h1>
+  <h2>Projects</h2>
+  {% if projects %}
+  <ul class="cards">
+    {% for p in projects %}
+    <li><a href="/p/{{ p.id }}"><strong>{{ p.name }}</strong></a>
+      <span class="muted">{{ t_counts.get(p.id, 0) }} transcripts · {{ h_counts.get(p.id, 0) }} highlights</span>
+      {% if p.description %}<p>{{ p.description }}</p>{% endif %}</li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="lead">No projects yet. A project is one study, like “Onboarding interviews, Q1”.</p>
+  {% endif %}
+  <details {% if not projects %}open{% endif %}>
+    <summary>New project</summary>
+    <form method="post" action="/w/{{ ws.slug }}/projects" class="stack">
+      <input name="name" placeholder="Project name" required aria-label="Project name">
+      <textarea name="description" rows="2" placeholder="What is this study about? (optional)" aria-label="Description"></textarea>
+      <button>Create project</button>
+    </form>
+  </details>
+</section>
+<aside class="side-col">
+  <h2>Tags</h2>
+  {% if tags %}
+  <ul class="tag-list">
+    {% for t in tags %}
+    <li>
+      <details>
+        <summary>{{ chip(t, tag_counts.get(t.id, 0)) }} <span class="muted">{{ project_names.get(t.project_id, 'all projects') if t.project_id else 'all projects' }}</span></summary>
+        <form method="post" action="/w/{{ ws.slug }}/tags/{{ t.id }}/edit" class="inline small">
+          <input name="name" value="{{ t.name }}" aria-label="Tag name">
+          <input type="color" name="color" value="{{ t.color or '#7c6cf2' }}" aria-label="Colour">
+          <button>Save</button>
+        </form>
+        <form method="post" action="/w/{{ ws.slug }}/tags/{{ t.id }}/delete" class="inline small" onsubmit="return confirm('Delete this tag? Highlights stay.')">
+          <button class="danger">Delete tag</button>
+        </form>
+      </details>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="muted">Tags you create here work in every project. Tags made inside a project stay there.</p>
+  {% endif %}
+  <form method="post" action="/w/{{ ws.slug }}/tags" class="inline small">
+    <input name="name" placeholder="New workspace tag" required aria-label="New workspace tag">
+    <button>Add</button>
+  </form>
+</aside>
+</div>
+{% endblock %}

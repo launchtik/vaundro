@@ -81,11 +81,13 @@ def parse_plain(text: str) -> ParsedTranscript:
             cues[-1]["text"] += " " + ln
             orphans += 1
         else:
+            # Text before the first turn (a title, a date). Keep it as its own line.
+            cues.append({"start_ms": None, "end_ms": None, "speaker": None, "text": ln})
             orphans += 1
     flush()
 
     speakers = {c["speaker"] for c in cues if c.get("speaker")}
-    if len(cues) >= 2 and speakers and orphans <= 0.3 * max(len(content), 1):
+    if sum(1 for c in cues if c.get("speaker")) >= 2 and speakers and orphans <= 0.3 * max(len(content), 1):
         for a, b in zip(cues, cues[1:]):
             if a["end_ms"] is None and b["start_ms"] is not None:
                 a["end_ms"] = b["start_ms"]

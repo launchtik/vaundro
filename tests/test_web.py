@@ -1,0 +1,85 @@
+import re
+
+from app.models import Highlight, Transcript
+from app.web import render_body
+from tests.helpers import make_project
+
+
+def _text_of(html: str) -> str:
+    import html as h
+    return h.unescape(re.sub(r"<[^>]+>", "", html))
+
+
+def test_render_body_text_nodes_equal_body():
+    t = Transcript(body="Kim: I <3 search & tags.\nInterviewer: Why?",
+                   segments=[{"offset": 0, "length": 24, "speaker": "Kim", "start_ms": 1000},
+                             {"offset": 25, "length": 17, "speaker": "Interviewer", "start_ms": 61000}])
+    hs = [Highlight(id="a", start_offset=5, end_offset=15), Highlight(id="b", start_offset=10, end_offset=30)]
+    html = str(render_body(t, hs))
+    assert _text_of(html) == t.body
+    assert 'data-ts="1:01"' in html and 'data-h="a b"' in html and "&lt;3" in html
+
+
+def test_web_flow(client):
+    r = client.post("/workspaces", data={"name": "Web Team"}, follow_redirects=False)
+    assert r.status_code == 303
+    ws_url = r.headers["location"]
+    assert client.get(ws_url).status_code == 200
+
+    r = client.post(f"{ws_url}/projects", data={"name": "Pricing study"}, follow_redirects=False)
+    p_url = r.headers["location"]
+    pid = p_url.rsplit("/", 1)[1]
+    assert "Upload transcripts" in client.get(p_url).text
+
+    r = client.post(f"{p_url}/transcripts/paste", follow_redirects=False,
+                    data={"title": "Call with Ines", "body": "Interviewer: Price?\nInes: Too <b>expensive</b> for us."})
+    t_url = r.headers["location"]
+    page = client.get(t_url).text
+    assert "Too &lt;b&gt;expensive&lt;/b&gt;" in page and "<b>expensive" not in page
+
+    tid = t_url.rsplit("/", 1)[1]
+    body = client.get(f"/api/v1/projects/{pid}/transcripts/{tid}").json()["body"]
+    s = body.index("Too")
+    r = client.post(f"{t_url}/highlights", json={"start": s, "end": len(body), "note": "price", "new_tags": ["Pricing", "pricing"]})
+    assert r.status_code == 201, r.text
+    hid = r.json()["id"]
+    hl = client.get(f"/api/v1/projects/{pid}/highlights").json()[0]
+    assert [t["name"] for t in hl["tags"]] == ["Pricing"]
+
+    client.post(f"/p/{pid}/h/{hid}/tag", data={"name": "Budget"})
+    client.post(f"/p/{pid}/h/{hid}/note", data={"note": "very clear"})
+    page = client.get(f"/p/{pid}/highlights").text
+    assert "Budget" in page and "very clear" in page
+
+    results = client.get(f"/p/{pid}/search", params={"q": "expensive"}).text
+    assert "<mark>expensive</mark>" in results
+    assert "Call with Ines" in client.get(f"{ws_url}/search", params={"q": "expensive"}).text
+
+    up = client.post(f"{p_url}/transcripts/upload", files=[
+        ("files", ("ok.txt", b"Interviewer: Hi\nBo: Hello", "text/plain")),
+        ("files", ("bad.pdf", b"%PDF", "application/pdf"))])
+    assert "bad.pdf" in up.text and "not supported" in up.text
+
+    imp = client.post(f"{p_url}/import", files={"file": ("h.csv", b"Highlight,Tags\nToo <b>expensive</b>,Pricing\n")},
+                      data={"dry_run": "1"})
+    assert "Import preview" in imp.text and "placed in a transcript" in imp.text
+    bad = client.post(f"{p_url}/import", files={"file": ("h.csv", b"Zitat\nx\n")})
+    assert "could not find the highlight text column" in bad.text
+    fixed = client.post(f"{p_url}/import", files={"file": ("h.csv", b"Zitat\nx\n")}, data={"map_text": "Zitat"})
+    assert "Import done" in fixed.text
+
+    r = client.post(f"/p/{pid}/h/{hid}/delete", follow_redirects=False)
+    assert r.headers["location"].startswith(t_url)
+    assert client.post(f"/p/{pid}/delete", data={"confirm": "nope"}, follow_redirects=False).headers["location"].startswith(p_url)
+    assert client.post(f"/p/{pid}/delete", data={"confirm": "Pricing study"}, follow_redirects=False).headers["location"].startswith(ws_url)
+
+
+def test_open_redirect_blocked(client):
+    ws, proj = make_project(client)
+    r = client.post(f"/w/{ws['slug']}/tags?next=//evil.example", data={"name": "x"}, follow_redirects=False)
+    assert r.headers["location"] == f"/w/{ws['slug']}"
+
+
+def test_static_and_404(client):
+    assert client.get("/static/transcript.js").status_code == 200
+    assert client.get("/w/does-not-exist").status_code == 404

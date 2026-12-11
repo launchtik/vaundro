@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% from "_tag.html" import chip %}
+{% block title %}Search{% endblock %}
+{% block crumbs %}<span>/</span><span>Search</span>{% endblock %}
+{% block content %}
+<h1>Search {% if project %}{{ project.name }}{% else %}all projects{% endif %}</h1>
+<form class="stack search-form" action="">
+  <div class="row">
+    <input name="q" value="{{ q }}" placeholder='Try: onboarding "too slow" -pricing' autofocus aria-label="Search">
+    <select name="tag" aria-label="Only highlights with tag">
+      <option value="">Transcripts and highlights</option>
+      {% for t in tags %}<option value="{{ t.id }}" {% if tag_id == t.id %}selected{% endif %}>Highlights tagged {{ t.name }}</option>{% endfor %}
+    </select>
+    <button>Search</button>
+  </div>
+  <p class="muted">Use quotes for a phrase, a minus sign to exclude a word, and “or” between alternatives.</p>
+</form>
+{% if q %}
+<p class="muted">{{ hits|length }} result{{ 's' if hits|length != 1 }}</p>
+<ol class="hits">
+{% for h in hits %}
+  <li class="hit {{ h.kind }}">
+    <span class="badge">{{ h.kind }}</span>
+    {% if h.transcript_id %}
+    <a href="/p/{{ h.project_id }}/t/{{ h.transcript_id }}{% if h.kind == 'highlight' %}#h-{{ h.id }}{% endif %}">{{ h.title }}</a>
+    {% else %}
+    <a href="/p/{{ h.project_id }}/highlights">{{ h.title }}</a>
+    {% endif %}
+    {% if not project %}<span class="muted">in {{ projects.get(h.project_id, '') }}</span>{% endif %}
+    <p>{{ h.snippet|safe }}</p>
+  </li>
+{% else %}
+  <li class="muted">Nothing matched. Try fewer or different words.</li>
+{% endfor %}
+</ol>
+{% endif %}
+{% endblock %}

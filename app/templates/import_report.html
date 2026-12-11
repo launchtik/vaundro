@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Dovetail import{% endblock %}
+{% block content %}
+<h1>{% if report and report.dry_run %}Import preview{% elif report %}Import done{% else %}Import problem{% endif %}</h1>
+<p class="muted">{{ filename }}</p>
+{% if error %}
+<p class="error">{{ error }}</p>
+{% else %}
+<ul class="stats">
+  <li><strong>{{ report.rows }}</strong> rows</li>
+  <li><strong>{{ report.created }}</strong> highlights {{ 'would be ' if report.dry_run }}added</li>
+  <li><strong>{{ report.linked_to_transcript }}</strong> placed in a transcript</li>
+  <li><strong>{{ report.unlinked }}</strong> kept without a transcript</li>
+  <li><strong>{{ report.skipped_duplicates }}</strong> already imported</li>
+</ul>
+{% if report.tags_created %}<p>New tags: {{ report.tags_created|join(', ') }}</p>{% endif %}
+<h2>Columns used</h2>
+<table class="list small"><tbody>
+  {% for f, h in report.mapping.items() %}<tr><td>{{ f }}</td><td>{{ h }}</td></tr>{% endfor %}
+</tbody></table>
+{% if report.unmapped_headers %}<p class="muted">Ignored columns: {{ report.unmapped_headers|join(', ') }}</p>{% endif %}
+{% if report.errors %}
+<h2>Rows skipped</h2>
+<ul>{% for e in report.errors[:50] %}<li>Row {{ e.row }}: {{ e.message }}</li>{% endfor %}</ul>
+{% if report.errors|length > 50 %}<p class="muted">and {{ report.errors|length - 50 }} more</p>{% endif %}
+{% endif %}
+{% if report.unlinked and report.dry_run %}<p class="muted">To place more highlights in their transcripts, upload the matching .vtt files first, named like the CSV's source column.</p>{% endif %}
+{% endif %}
+{% if error or report.dry_run %}
+<p>Choose the file again to {{ 'import it' if report and not error else 'retry' }}{% if error %}, filling in the column names it could not find{% endif %}.</p>
+<form method="post" action="/p/{{ project.id }}/import" enctype="multipart/form-data" class="stack">
+  <input type="file" name="file" accept=".csv,text/csv" required aria-label="Highlights CSV">
+  {% if error %}<div class="grid2">{% for f in fields %}<label>{{ f }} <input name="map_{{ f }}" value="{{ mapping.get(f, '') }}" placeholder="column name"></label>{% endfor %}</div>
+  <label class="check"><input type="checkbox" name="dry_run" value="1" checked> Preview first</label>
+  {% else %}{% for f, h in report.mapping.items() %}<input type="hidden" name="map_{{ f }}" value="{{ h }}">{% endfor %}{% endif %}
+  <button>{{ 'Import for real' if report and report.dry_run else 'Try again' }}</button>
+</form>
+{% endif %}
+<p><a href="/p/{{ project.id }}">Back to {{ project.name }}</a></p>
+{% endblock %}

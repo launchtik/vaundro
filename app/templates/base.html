@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{{ app_name }}{% endblock %} · {{ app_name }}</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/?all=1">{{ app_name }}</a>
+  <nav class="crumbs">
+    {% if ws %}<a href="/w/{{ ws.slug }}">{{ ws.name }}</a>{% endif %}
+    {% if project %}<span>/</span><a href="/p/{{ project.id }}">{{ project.name }}</a>{% endif %}
+    {% block crumbs %}{% endblock %}
+  </nav>
+  {% if project %}
+  <form class="search" action="/p/{{ project.id }}/search"><input name="q" placeholder="Search this project" value="{{ q or '' }}" aria-label="Search this project"></form>
+  {% elif ws %}
+  <form class="search" action="/w/{{ ws.slug }}/search"><input name="q" placeholder="Search all projects" value="{{ q or '' }}" aria-label="Search all projects"></form>
+  {% endif %}
+</header>
+<main>
+{% if msg %}<p class="flash" role="status">{{ msg }}</p>{% endif %}
+{% block content %}{% endblock %}
+</main>
+{% block scripts %}{% endblock %}
+</body>
+</html>
