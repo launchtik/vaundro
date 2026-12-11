@@ -20,6 +20,7 @@ def current_user(request: Request, db: Session = SessionDep) -> User:
     if user is None:
         raise HTTPException(401, "log in or send an API token (Authorization: Bearer vd_...)",
                             headers={"WWW-Authenticate": "Bearer"})
+    request.state.user = user  # for app.audit.record
     if request.method not in auth.SAFE_METHODS and request.state.token_scope == "read":
         raise HTTPException(403, "this API token is read-only; create a write token to make changes")
     return user

@@ -97,8 +97,17 @@ Anthropic key) to `.env` before `docker compose up`, or paste a key per workspac
 - **Passwords** are hashed with Argon2id. Sessions last 30 days
   (`SESSION_DAYS`) and are cookies marked HttpOnly and SameSite=Lax; they are
   also marked Secure when the site is served over HTTPS. Changing your password
-  logs out your other devices. Ten wrong passwords in 15 minutes lock that
-  email and address out for a while.
+  logs out your other devices. Ten wrong passwords in 15 minutes for one
+  email, or from one IP address, lock it out for 15 minutes ("Too many failed
+  attempts"). The counter lives in the app process, so a restart clears it.
+- **Activity log**: owners see it from the workspace or **Members** page (and
+  at `GET /api/v1/workspaces/{id}/audit`). It records members' sign-ins,
+  failed and blocked ones included, password changes and API tokens, plus
+  workspace changes: invites, members added, removed or given a new role, AI
+  key changes, and deleted projects, transcripts, highlights and tags. Each
+  entry has who, when (UTC) and the IP address; secrets are never stored. The
+  database refuses to edit entries and keeps them for at least a year.
+  `vaundro audit` shows the whole server's log.
 - **API tokens**: create them under **Account** (read or write) and send
   `Authorization: Bearer vd_...`. A token sees the workspaces its owner sees.
 - **Admin commands** for whoever runs the server:
@@ -109,6 +118,7 @@ docker compose exec api vaundro create-user someone@example.com
 docker compose exec api vaundro add-member WORKSPACE_SLUG someone@example.com --role editor
 docker compose exec api vaundro create-token you@example.com --scope read
 docker compose exec api vaundro list-users
+docker compose exec api vaundro audit --workspace WORKSPACE_SLUG
 ```
 
 | Variable | Default | Meaning |

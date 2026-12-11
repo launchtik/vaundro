@@ -1,11 +1,11 @@
 import json
 import uuid
 
-from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Response, UploadFile
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Request, Response, UploadFile
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app import services
+from app import audit, services
 from app.api.deps import SessionDep, get_project
 from app.importers.dovetail_csv import CsvImportError, import_dovetail_csv
 from app.models import Highlight, Project, Tag, Transcript
@@ -30,7 +30,9 @@ def update_project(body: ProjectUpdate, project: Project = Depends(get_project),
 
 
 @router.delete("", status_code=204)
-def delete_project(project: Project = Depends(get_project), db: Session = SessionDep):
+def delete_project(request: Request, project: Project = Depends(get_project), db: Session = SessionDep):
+    audit.record(db, "project.deleted", request=request, workspace_id=project.workspace_id, target=project.name,
+                 project_id=str(project.id))
     db.delete(project)
     db.commit()
     return Response(status_code=204)
@@ -104,9 +106,13 @@ def update_transcript(transcript_id: uuid.UUID, body: TranscriptUpdate, project:
 
 
 @router.delete("/transcripts/{transcript_id}", status_code=204)
-def delete_transcript(transcript_id: uuid.UUID, project: Project = Depends(get_project), db: Session = SessionDep):
+def delete_transcript(transcript_id: uuid.UUID, request: Request, project: Project = Depends(get_project),
+                      db: Session = SessionDep):
     """Deletes the transcript and the highlights anchored in it."""
-    db.delete(_transcript(db, project, transcript_id))
+    t = _transcript(db, project, transcript_id)
+    audit.record(db, "transcript.deleted", request=request, workspace_id=project.workspace_id, target=t.title,
+                 project=project.name)
+    db.delete(t)
     db.commit()
     return Response(status_code=204)
 
@@ -155,8 +161,12 @@ def update_highlight(highlight_id: uuid.UUID, body: HighlightUpdate, project: Pr
 
 
 @router.delete("/highlights/{highlight_id}", status_code=204)
-def delete_highlight(highlight_id: uuid.UUID, project: Project = Depends(get_project), db: Session = SessionDep):
-    db.delete(_highlight(db, project, highlight_id))
+def delete_highlight(highlight_id: uuid.UUID, request: Request, project: Project = Depends(get_project),
+                     db: Session = SessionDep):
+    h = _highlight(db, project, highlight_id)
+    audit.record(db, "highlight.deleted", request=request, workspace_id=project.workspace_id,
+                 target=audit.preview(h.text), project=project.name)
+    db.delete(h)
     db.commit()
     return Response(status_code=204)
 

@@ -1,14 +1,14 @@
 import uuid
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Response
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app import auth, services
-from app.api.deps import SessionDep, UserDep, get_workspace
+from app import audit, auth, services
+from app.api.deps import SessionDep, UserDep, get_workspace, require_role
 from app.models import Project, Tag, User, Workspace
-from app.schemas import ProjectIn, ProjectOut, SearchHit, TagIn, TagUpdate, TagWithCount, WorkspaceIn, WorkspaceOut
+from app.schemas import AuditEventOut, ProjectIn, ProjectOut, SearchHit, TagIn, TagUpdate, TagWithCount, WorkspaceIn, WorkspaceOut
 
 router = APIRouter(prefix="/workspaces", tags=["workspaces"])
 
@@ -21,6 +21,7 @@ def create_workspace(body: WorkspaceIn, user: User = UserDep, db: Session = Sess
     try:
         db.flush()
         auth.add_member(db, ws.id, user.id, "owner")
+        audit.record(db, "workspace.created", actor=user, workspace_id=ws.id, target=ws.name, via="API")
         db.commit()
     except IntegrityError:
         db.rollback()
@@ -104,8 +105,10 @@ def update_tag(tag_id: uuid.UUID, body: TagUpdate, ws: Workspace = Depends(get_w
 
 
 @router.delete("/{workspace_id}/tags/{tag_id}", status_code=204)
-def delete_tag(tag_id: uuid.UUID, ws: Workspace = Depends(get_workspace), db: Session = SessionDep):
-    db.delete(_tag(db, ws, tag_id))
+def delete_tag(tag_id: uuid.UUID, request: Request, ws: Workspace = Depends(get_workspace), db: Session = SessionDep):
+    tag = _tag(db, ws, tag_id)
+    audit.record(db, "tag.deleted", request=request, workspace_id=ws.id, target=tag.name)
+    db.delete(tag)
     db.commit()
     return Response(status_code=204)
 
@@ -115,3 +118,12 @@ def search_workspace(q: str = Query(min_length=1, max_length=200), tag_id: uuid.
                      limit: int = Query(20, ge=1, le=100), ws: Workspace = Depends(get_workspace), db: Session = SessionDep):
     """Full-text search across every project in the workspace."""
     return services.search(db, q, workspace_id=ws.id, tag_id=tag_id, limit=limit)
+
+
+@router.get("/{workspace_id}/audit", response_model=list[AuditEventOut])
+def audit_log(request: Request, before: int | None = None, limit: int = Query(100, ge=1, le=500),
+              ws: Workspace = Depends(get_workspace), db: Session = SessionDep):
+    """The workspace's audit log, newest first: its members' sign-ins and changes to members, invites,
+    the AI key, and deletions. Owners only. Page with `before` (the smallest `id` you have)."""
+    require_role(request, "owner")
+    return audit.for_workspace(db, ws.id, limit=limit, before=before)

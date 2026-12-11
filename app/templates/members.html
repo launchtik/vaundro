@@ -4,6 +4,7 @@
 {% block content %}
 <h1>Members</h1>
 <p class="muted">Owners manage members and the AI key. Editors add and change research. Viewers can read and search.</p>
+{% if is_owner %}<p class="small"><a href="/w/{{ ws.slug }}/audit">Activity log</a>: sign-ins, role changes, invites, AI key changes and deletions.</p>{% endif %}
 {% if invite_link %}
 <div class="flash secret" role="status">
   <p>Invite link for {{ invite_obj.email or 'anyone with the link' }} as {{ invite_obj.role }}. Send it yourself; it works once and expires in 14 days.</p>

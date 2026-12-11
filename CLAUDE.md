@@ -36,6 +36,9 @@ Product name: Vaundro (picked by Donghwa on 11 Dec 2026). The name appears in
   `get_provider` key resolution: workspace key > `AI_API_KEY` > `ANTHROPIC_API_KEY`), `analysis.py`
   (themes, summaries, Q&A; prompts number items [H1]/[P1] and quotes are verified with `textmatch`),
   `keys.py` (Fernet encryption from `SECRET_KEY`), `settings.py`. Routes in `app/api/ai.py` and `app/web.py`.
+- `app/audit.py` audit log: `record()` adds an `audit_events` row in the caller's transaction (sign-ins, account,
+  token, member/invite/role, AI key changes, deletions; never secrets). Owners read it at `/w/{slug}/audit` and
+  `GET /api/v1/workspaces/{id}/audit`; `vaundro audit` for the server. New owner/admin actions must call it.
 - `app/mcp_server.py` read-only MCP tools (`python -m app.mcp_server`, or `vaundro-mcp`; `--http` for HTTP)
 - `app/demo.py` loads `examples/sample-interviews/` (`python -m app.demo`); safe to rerun (reuses the project, skips loaded files)
 - `app/models.py` ORM; `migrations/versions/` is the schema source of truth
@@ -52,7 +55,9 @@ offsets may be NULL for imported quotes that have no position (Dovetail CSV).
 `workspace_ai_settings` (one row per workspace, key encrypted) and `ai_results` (themes / summary /
 answer JSON, kept so viewing again costs nothing) come from migration 0003.
 Migration 0004: `users`, `workspace_members` (role owner|editor|viewer), `user_sessions`,
-`api_tokens`, `workspace_invites`. Hosted plans will bill per workspace, so membership and
+`api_tokens`, `workspace_invites`.
+Migration 0005: `audit_events` (no FKs, so entries outlive what they describe; triggers refuse UPDATE,
+TRUNCATE and DELETE of rows under a year old). Hosted plans will bill per workspace, so membership and
 roles hang off workspaces, not off a separate org table.
 
 ## v0.1 scope (launch ~12 Jan 2027)
