@@ -1,0 +1,3 @@
+{% macro chip(tag, count=None, href=None, active=False) -%}
+<{{ 'a' if href else 'span' }} class="chip{% if active %} active{% endif %}"{% if href %} href="{{ href }}"{% endif %}{% if tag.color %} style="--c: {{ tag.color }}"{% endif %}>{{ tag.name }}{% if count is not none %} <small>{{ count }}</small>{% endif %}</{{ 'a' if href else 'span' }}>
+{%- endmacro %}

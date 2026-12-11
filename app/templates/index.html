@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Workspaces{% endblock %}
+{% block content %}
+<h1>Workspaces</h1>
+{% if workspaces %}
+<ul class="cards">
+  {% for w in workspaces %}<li><a href="/w/{{ w.slug }}"><strong>{{ w.name }}</strong></a></li>{% endfor %}
+</ul>
+{% else %}
+<p class="lead">Start by making a workspace for your team. Projects, transcripts and tags live inside it.</p>
+{% endif %}
+<form method="post" action="/workspaces" class="inline">
+  <input name="name" placeholder="Workspace name, e.g. Acme product team" required aria-label="Workspace name">
+  <button>Create workspace</button>
+</form>
+{% endblock %}

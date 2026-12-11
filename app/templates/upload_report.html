@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Upload results{% endblock %}
+{% block content %}
+<h1>Upload results</h1>
+<ul class="results">
+{% for r in results %}
+  <li class="{{ 'ok' if r.ok else 'fail' }}">
+    {% if r.ok %}<a href="/p/{{ project.id }}/t/{{ r.transcript.id }}">{{ r.filename }}</a> <span class="badge">{{ r.format }}</span>
+    {% else %}<strong>{{ r.filename }}</strong>: {{ r.error }}{% endif %}
+  </li>
+{% endfor %}
+</ul>
+<p><a class="button" href="/p/{{ project.id }}">Back to {{ project.name }}</a></p>
+{% endblock %}

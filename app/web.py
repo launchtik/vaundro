@@ -1,0 +1,468 @@
+"""Server-rendered web UI.
+
+Why server-rendered: Vaundro is meant to be self-hosted from one container and
+maintained a few hours a week, so the UI uses Jinja templates, plain HTML forms
+and one small script for selecting highlight text. No build step, no Node, and
+every page works with the same services the JSON API uses.
+"""
+import json
+import re
+import uuid
+from datetime import date
+from urllib.parse import quote
+
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile
+from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
+from fastapi.templating import Jinja2Templates
+from markupsafe import Markup, escape
+from sqlalchemy import func, select
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
+
+from app import services
+from app.api.deps import SessionDep
+from app.config import get_settings
+from app.importers.dovetail_csv import FIELDS, CsvImportError, import_dovetail_csv
+from app.models import Highlight, Project, Tag, Transcript, Workspace
+
+router = APIRouter(include_in_schema=False)
+templates = Jinja2Templates(directory=str(__import__("pathlib").Path(__file__).parent / "templates"))
+templates.env.globals["app_name"] = get_settings().app_name
+
+
+def fmt_ms(ms: int | None) -> str:
+    if ms is None:
+        return ""
+    s = ms // 1000
+    return f"{s // 3600}:{s % 3600 // 60:02d}:{s % 60:02d}" if s >= 3600 else f"{s // 60}:{s % 60:02d}"
+
+
+templates.env.filters["ms"] = fmt_ms
+
+
+def _redirect(url: str, msg: str | None = None) -> RedirectResponse:
+    if msg:
+        url, _, frag = url.partition("#")
+        url += ("&" if "?" in url else "?") + "msg=" + quote(msg) + (f"#{frag}" if frag else "")
+    return RedirectResponse(url, status_code=303)
+
+
+def _back(request: Request, fallback: str) -> str:
+    nxt = request.query_params.get("next") or ""
+    return nxt if nxt.startswith("/") and not nxt.startswith("//") else fallback
+
+
+def _render(request: Request, name: str, **ctx) -> HTMLResponse:
+    ctx.setdefault("msg", request.query_params.get("msg"))
+    return templates.TemplateResponse(request, name, ctx)
+
+
+def _ws(db: Session, slug: str) -> Workspace:
+    ws = db.scalar(select(Workspace).where(Workspace.slug == slug))
+    if ws is None:
+        raise HTTPException(404, "workspace not found")
+    return ws
+
+
+def _project(db: Session, project_id: uuid.UUID) -> tuple[Project, Workspace]:
+    p = db.get(Project, project_id)
+    if p is None:
+        raise HTTPException(404, "project not found")
+    return p, db.get(Workspace, p.workspace_id)
+
+
+def _slugify(db: Session, name: str) -> str:
+    base = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")[:80] or "workspace"
+    slug, n = base, 2
+    while db.scalar(select(Workspace.id).where(Workspace.slug == slug)):
+        slug, n = f"{base}-{n}", n + 1
+    return slug
+
+
+# --- workspaces ------------------------------------------------------------------
+
+@router.get("/", response_class=HTMLResponse)
+def index(request: Request, db: Session = SessionDep):
+    workspaces = db.scalars(select(Workspace).order_by(Workspace.created_at)).all()
+    if len(workspaces) == 1 and not request.query_params.get("all"):
+        return _redirect(f"/w/{workspaces[0].slug}")
+    return _render(request, "index.html", workspaces=workspaces)
+
+
+@router.post("/workspaces")
+def create_workspace(name: str = Form(...), db: Session = SessionDep):
+    name = name.strip()
+    if not name:
+        return _redirect("/?all=1", "Give the workspace a name.")
+    ws = Workspace(name=name[:200], slug=_slugify(db, name))
+    db.add(ws)
+    db.commit()
+    return _redirect(f"/w/{ws.slug}")
+
+
+@router.get("/w/{slug}", response_class=HTMLResponse)
+def workspace(slug: str, request: Request, db: Session = SessionDep):
+    ws = _ws(db, slug)
+    projects = db.scalars(select(Project).where(Project.workspace_id == ws.id).order_by(Project.created_at.desc())).all()
+    t_counts = dict(db.execute(select(Transcript.project_id, func.count()).join(Project)
+                               .where(Project.workspace_id == ws.id).group_by(Transcript.project_id)).all())
+    h_counts = dict(db.execute(select(Highlight.project_id, func.count()).join(Project)
+                               .where(Project.workspace_id == ws.id).group_by(Highlight.project_id)).all())
+    tags = db.scalars(select(Tag).where(Tag.workspace_id == ws.id).order_by(func.lower(Tag.name))).all()
+    return _render(request, "workspace.html", ws=ws, projects=projects, t_counts=t_counts, h_counts=h_counts,
+                   tags=tags, tag_counts=services.tag_counts(db, ws.id), project_names={p.id: p.name for p in projects})
+
+
+@router.post("/w/{slug}/projects")
+def create_project(slug: str, name: str = Form(...), description: str = Form(""), db: Session = SessionDep):
+    ws = _ws(db, slug)
+    if not name.strip():
+        return _redirect(f"/w/{slug}", "Give the project a name.")
+    p = Project(workspace_id=ws.id, name=name.strip()[:200], description=description.strip() or None)
+    db.add(p)
+    db.commit()
+    return _redirect(f"/p/{p.id}")
+
+
+@router.post("/w/{slug}/tags")
+def create_tag(slug: str, request: Request, name: str = Form(...), color: str = Form(""),
+               project_id: str = Form(""), db: Session = SessionDep):
+    ws = _ws(db, slug)
+    back = _back(request, f"/w/{slug}")
+    pid = uuid.UUID(project_id) if project_id else None
+    if pid and (p := db.get(Project, pid)) is not None and p.workspace_id != ws.id:
+        raise HTTPException(422, "project is not in this workspace")
+    if not name.strip():
+        return _redirect(back, "Give the tag a name.")
+    db.add(Tag(workspace_id=ws.id, project_id=pid, name=name.strip()[:120],
+               color=color if re.fullmatch(r"#[0-9a-fA-F]{6}", color or "") else None))
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        return _redirect(back, f"A tag called “{name.strip()}” already exists there.")
+    return _redirect(back)
+
+
+def _tag(db: Session, ws: Workspace, tag_id: uuid.UUID) -> Tag:
+    tag = db.get(Tag, tag_id)
+    if tag is None or tag.workspace_id != ws.id:
+        raise HTTPException(404, "tag not found")
+    return tag
+
+
+@router.post("/w/{slug}/tags/{tag_id}/edit")
+def edit_tag(slug: str, tag_id: uuid.UUID, request: Request, name: str = Form(...), color: str = Form(""),
+             db: Session = SessionDep):
+    ws = _ws(db, slug)
+    tag = _tag(db, ws, tag_id)
+    back = _back(request, f"/w/{slug}")
+    if name.strip():
+        tag.name = name.strip()[:120]
+    tag.color = color if re.fullmatch(r"#[0-9a-fA-F]{6}", color or "") else tag.color
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        return _redirect(back, "Another tag in that scope already has this name.")
+    return _redirect(back)
+
+
+@router.post("/w/{slug}/tags/{tag_id}/delete")
+def delete_tag(slug: str, tag_id: uuid.UUID, request: Request, db: Session = SessionDep):
+    ws = _ws(db, slug)
+    tag = _tag(db, ws, tag_id)
+    name = tag.name
+    db.delete(tag)
+    db.commit()
+    return _redirect(_back(request, f"/w/{slug}"), f"Deleted tag “{name}”. Its highlights are kept.")
+
+
+@router.get("/w/{slug}/search", response_class=HTMLResponse)
+def workspace_search(slug: str, request: Request, q: str = "", tag: str = "", db: Session = SessionDep):
+    ws = _ws(db, slug)
+    tag_id = uuid.UUID(tag) if tag else None
+    hits = services.search(db, q.strip()[:200], workspace_id=ws.id, tag_id=tag_id, limit=100) if q.strip() else []
+    projects = {p.id: p.name for p in db.scalars(select(Project).where(Project.workspace_id == ws.id))}
+    tags = db.scalars(select(Tag).where(Tag.workspace_id == ws.id).order_by(func.lower(Tag.name))).all()
+    return _render(request, "search.html", ws=ws, project=None, q=q, tag_id=tag_id, hits=hits, projects=projects, tags=tags)
+
+
+# --- projects --------------------------------------------------------------------
+
+@router.get("/p/{project_id}", response_class=HTMLResponse)
+def project(project_id: uuid.UUID, request: Request, db: Session = SessionDep):
+    p, ws = _project(db, project_id)
+    transcripts = db.scalars(select(Transcript).where(Transcript.project_id == p.id)
+                             .order_by(Transcript.interview_date.desc().nulls_last(), Transcript.created_at.desc())).all()
+    h_counts = dict(db.execute(select(Highlight.transcript_id, func.count()).where(Highlight.project_id == p.id)
+                               .group_by(Highlight.transcript_id)).all())
+    tags = services.tags_for_project(db, p)
+    return _render(request, "project.html", ws=ws, project=p, transcripts=transcripts, h_counts=h_counts,
+                   unlinked=h_counts.get(None, 0), tags=tags, tag_counts=services.tag_counts(db, ws.id, p.id),
+                   fields=FIELDS)
+
+
+@router.post("/p/{project_id}/edit")
+def edit_project(project_id: uuid.UUID, name: str = Form(...), description: str = Form(""), db: Session = SessionDep):
+    p, _ = _project(db, project_id)
+    if name.strip():
+        p.name = name.strip()[:200]
+    p.description = description.strip() or None
+    db.commit()
+    return _redirect(f"/p/{p.id}", "Saved.")
+
+
+@router.post("/p/{project_id}/delete")
+def delete_project(project_id: uuid.UUID, confirm: str = Form(""), db: Session = SessionDep):
+    p, ws = _project(db, project_id)
+    if confirm.strip() != p.name:
+        return _redirect(f"/p/{p.id}", "Type the project name exactly to delete it.")
+    db.delete(p)
+    db.commit()
+    return _redirect(f"/w/{ws.slug}", f"Deleted project “{p.name}”.")
+
+
+@router.post("/p/{project_id}/transcripts/paste")
+def paste_transcript(project_id: uuid.UUID, title: str = Form(...), body: str = Form(...),
+                     participant: str = Form(""), interview_date: str = Form(""), db: Session = SessionDep):
+    p, _ = _project(db, project_id)
+    if not title.strip() or not body.strip():
+        return _redirect(f"/p/{p.id}", "A transcript needs a title and some text.")
+    try:
+        d = date.fromisoformat(interview_date) if interview_date else None
+    except ValueError:
+        d = None
+    t = services.transcript_from_paste(db, p, title, body, participant.strip() or None, d)
+    return _redirect(f"/p/{p.id}/t/{t.id}")
+
+
+@router.post("/p/{project_id}/transcripts/upload", response_class=HTMLResponse)
+async def upload_transcripts(project_id: uuid.UUID, request: Request, files: list[UploadFile] = File(...),
+                             db: Session = SessionDep):
+    p, ws = _project(db, project_id)
+    results = []
+    for f in files:
+        if not f.filename:
+            continue
+        try:
+            t, fmt = services.transcript_from_upload(db, p, f.filename, await f.read(services.MAX_UPLOAD_BYTES + 1))
+            results.append({"filename": f.filename, "ok": True, "format": fmt, "transcript": t})
+        except HTTPException as e:
+            db.rollback()
+            results.append({"filename": f.filename, "ok": False, "error": e.detail})
+    if not results:
+        return _redirect(f"/p/{p.id}", "Choose at least one file.")
+    if all(r["ok"] for r in results):
+        n = len(results)
+        return _redirect(f"/p/{p.id}", f"Added {n} transcript{'s' if n != 1 else ''}.")
+    return _render(request, "upload_report.html", ws=ws, project=p, results=results)
+
+
+@router.post("/p/{project_id}/import", response_class=HTMLResponse)
+async def import_csv(project_id: uuid.UUID, request: Request, file: UploadFile = File(...),
+                     dry_run: str = Form(""), db: Session = SessionDep):
+    p, ws = _project(db, project_id)
+    form = await request.form()
+    mapping = {f: str(form.get(f"map_{f}")).strip() for f in FIELDS if str(form.get(f"map_{f}") or "").strip()}
+    data = await file.read(20 * 1024 * 1024 + 1)
+    try:
+        report = import_dovetail_csv(db, p, data, mapping or None, dry_run=bool(dry_run))
+        error = None
+    except CsvImportError as e:
+        db.rollback()
+        report, error = None, str(e)
+    return _render(request, "import_report.html", ws=ws, project=p, report=report, error=error,
+                   filename=file.filename, fields=FIELDS, mapping=mapping)
+
+
+@router.get("/p/{project_id}/highlights", response_class=HTMLResponse)
+def highlights(project_id: uuid.UUID, request: Request, tag: str = "", untagged: str = "", db: Session = SessionDep):
+    p, ws = _project(db, project_id)
+    q = select(Highlight).where(Highlight.project_id == p.id)
+    tag_id = uuid.UUID(tag) if tag else None
+    if tag_id:
+        q = q.where(Highlight.tags.any(Tag.id == tag_id))
+    if untagged:
+        q = q.where(~Highlight.tags.any())
+    items = db.scalars(q.order_by(Highlight.created_at.desc())).all()
+    titles = dict(db.execute(select(Transcript.id, Transcript.title).where(Transcript.project_id == p.id)).all())
+    tags = services.tags_for_project(db, p)
+    return _render(request, "highlights.html", ws=ws, project=p, items=items, titles=titles, tags=tags,
+                   tag_id=tag_id, untagged=bool(untagged), tag_counts=services.tag_counts(db, ws.id, p.id))
+
+
+@router.get("/p/{project_id}/search", response_class=HTMLResponse)
+def project_search(project_id: uuid.UUID, request: Request, q: str = "", tag: str = "", db: Session = SessionDep):
+    p, ws = _project(db, project_id)
+    tag_id = uuid.UUID(tag) if tag else None
+    hits = services.search(db, q.strip()[:200], project_id=p.id, tag_id=tag_id, limit=100) if q.strip() else []
+    return _render(request, "search.html", ws=ws, project=p, q=q, tag_id=tag_id, hits=hits, projects={p.id: p.name},
+                   tags=services.tags_for_project(db, p))
+
+
+# --- transcripts -----------------------------------------------------------------
+
+def _transcript(db: Session, p: Project, transcript_id: uuid.UUID) -> Transcript:
+    t = db.get(Transcript, transcript_id)
+    if t is None or t.project_id != p.id:
+        raise HTTPException(404, "transcript not found")
+    return t
+
+
+def render_body(t: Transcript, items: list[Highlight]) -> Markup:
+    """Transcript text as spans. The text nodes add up to exactly `t.body`, so the
+    browser can turn a selection into character offsets. Timestamps are drawn with
+    CSS (::before), which keeps them out of the selected text."""
+    cuts = {0, len(t.body)}
+    seg_at: dict[int, dict] = {}
+    speaker_end: set[int] = set()
+    for seg in t.segments or []:
+        o = seg.get("offset", 0)
+        cuts.add(o)
+        seg_at[o] = seg
+        if seg.get("speaker"):
+            e = o + len(seg["speaker"]) + 1
+            cuts.add(e)
+            speaker_end.add(o)
+    spans = [(h.start_offset, h.end_offset, h.id) for h in items if h.start_offset is not None]
+    for s, e, _ in spans:
+        cuts.update((s, e))
+    points = sorted(c for c in cuts if 0 <= c <= len(t.body))
+    out = []
+    for a, b in zip(points, points[1:]):
+        chunk = t.body[a:b]
+        ids = [str(i) for s, e, i in spans if s <= a and b <= e]
+        cls, attrs = [], ""
+        if a in seg_at:
+            seg = seg_at[a]
+            cls.append("seg")
+            if seg.get("start_ms") is not None:
+                attrs += f' data-ts="{fmt_ms(seg["start_ms"])}"'
+        if any(a == o for o in speaker_end):
+            cls.append("spk")
+        if ids:
+            cls.append("hl")
+            cls.append(f"hl{min(len(ids), 3)}")
+            attrs += f' data-h="{" ".join(ids)}"'
+        if cls or attrs:
+            out.append(f'<span class="{" ".join(cls)}"{attrs}>{escape(chunk)}</span>')
+        else:
+            out.append(str(escape(chunk)))
+    return Markup("".join(out))
+
+
+@router.get("/p/{project_id}/t/{transcript_id}", response_class=HTMLResponse)
+def transcript(project_id: uuid.UUID, transcript_id: uuid.UUID, request: Request, db: Session = SessionDep):
+    p, ws = _project(db, project_id)
+    t = _transcript(db, p, transcript_id)
+    items = db.scalars(select(Highlight).where(Highlight.transcript_id == t.id).order_by(Highlight.start_offset)).all()
+    tags = services.tags_for_project(db, p)
+    return _render(request, "transcript.html", ws=ws, project=p, t=t, items=items, body_html=render_body(t, items),
+                   tags=tags, tags_json=json.dumps([{"id": str(x.id), "name": x.name} for x in tags]))
+
+
+@router.post("/p/{project_id}/t/{transcript_id}/edit")
+def edit_transcript(project_id: uuid.UUID, transcript_id: uuid.UUID, title: str = Form(...), participant: str = Form(""),
+                    interview_date: str = Form(""), db: Session = SessionDep):
+    p, _ = _project(db, project_id)
+    t = _transcript(db, p, transcript_id)
+    if title.strip():
+        t.title = title.strip()[:300]
+    t.participant = participant.strip()[:200] or None
+    try:
+        t.interview_date = date.fromisoformat(interview_date) if interview_date else None
+    except ValueError:
+        pass
+    db.commit()
+    return _redirect(f"/p/{p.id}/t/{t.id}", "Saved.")
+
+
+@router.post("/p/{project_id}/t/{transcript_id}/delete")
+def delete_transcript(project_id: uuid.UUID, transcript_id: uuid.UUID, db: Session = SessionDep):
+    p, _ = _project(db, project_id)
+    t = _transcript(db, p, transcript_id)
+    db.delete(t)
+    db.commit()
+    return _redirect(f"/p/{p.id}", f"Deleted “{t.title}” and its highlights.")
+
+
+@router.post("/p/{project_id}/t/{transcript_id}/highlights")
+async def add_highlight(project_id: uuid.UUID, transcript_id: uuid.UUID, request: Request, db: Session = SessionDep):
+    """Called by transcript.js with JSON {start, end, note, tag_ids, new_tags}."""
+    p, _ = _project(db, project_id)
+    t = _transcript(db, p, transcript_id)
+    try:
+        data = await request.json()
+        start, end = int(data["start"]), int(data["end"])
+    except (ValueError, KeyError, TypeError):
+        raise HTTPException(422, "expected JSON with start and end")
+    tags = services.usable_tags(db, p, [uuid.UUID(x) for x in data.get("tag_ids") or []])
+    for name in data.get("new_tags") or []:
+        if str(name).strip():
+            tag = services.get_or_create_tag(db, p, str(name))
+            if tag not in tags:
+                tags.append(tag)
+    h = services.create_highlight(db, p, t, start, end, data.get("note"), tags)
+    return JSONResponse({"id": str(h.id)}, status_code=201)
+
+
+# --- highlights ------------------------------------------------------------------
+
+def _highlight(db: Session, p: Project, highlight_id: uuid.UUID) -> Highlight:
+    h = db.get(Highlight, highlight_id)
+    if h is None or h.project_id != p.id:
+        raise HTTPException(404, "highlight not found")
+    return h
+
+
+def _hl_back(request: Request, p: Project, h: Highlight) -> str:
+    default = f"/p/{p.id}/t/{h.transcript_id}#h-{h.id}" if h.transcript_id else f"/p/{p.id}/highlights"
+    return _back(request, default)
+
+
+@router.post("/p/{project_id}/h/{highlight_id}/tag")
+def tag_highlight(project_id: uuid.UUID, highlight_id: uuid.UUID, request: Request, name: str = Form(""),
+                  tag_id: str = Form(""), db: Session = SessionDep):
+    p, _ = _project(db, project_id)
+    h = _highlight(db, p, highlight_id)
+    if tag_id:
+        (tag,) = services.usable_tags(db, p, [uuid.UUID(tag_id)])
+    elif name.strip():
+        tag = services.get_or_create_tag(db, p, name)
+    else:
+        return _redirect(_hl_back(request, p, h))
+    if tag not in h.tags:
+        h.tags.append(tag)
+    db.commit()
+    return _redirect(_hl_back(request, p, h))
+
+
+@router.post("/p/{project_id}/h/{highlight_id}/untag/{tag_id}")
+def untag_highlight(project_id: uuid.UUID, highlight_id: uuid.UUID, tag_id: uuid.UUID, request: Request,
+                    db: Session = SessionDep):
+    p, _ = _project(db, project_id)
+    h = _highlight(db, p, highlight_id)
+    h.tags = [t for t in h.tags if t.id != tag_id]
+    db.commit()
+    return _redirect(_hl_back(request, p, h))
+
+
+@router.post("/p/{project_id}/h/{highlight_id}/note")
+def note_highlight(project_id: uuid.UUID, highlight_id: uuid.UUID, request: Request, note: str = Form(""),
+                   db: Session = SessionDep):
+    p, _ = _project(db, project_id)
+    h = _highlight(db, p, highlight_id)
+    h.note = note.strip() or None
+    db.commit()
+    return _redirect(_hl_back(request, p, h))
+
+
+@router.post("/p/{project_id}/h/{highlight_id}/delete")
+def delete_highlight(project_id: uuid.UUID, highlight_id: uuid.UUID, request: Request, db: Session = SessionDep):
+    p, _ = _project(db, project_id)
+    h = _highlight(db, p, highlight_id)
+    back = _back(request, f"/p/{p.id}/t/{h.transcript_id}" if h.transcript_id else f"/p/{p.id}/highlights")
+    db.delete(h)
+    db.commit()
+    return _redirect(back.split("#")[0], "Highlight deleted.")

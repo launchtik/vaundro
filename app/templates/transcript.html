@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% from "_tag.html" import chip %}
+{% block title %}{{ t.title }}{% endblock %}
+{% block crumbs %}<span>/</span><span>{{ t.title }}</span>{% endblock %}
+{% block content %}
+<div class="cols transcript-page">
+<section class="main-col">
+  <h1>{{ t.title }}</h1>
+  <p class="muted">{% if t.participant %}{{ t.participant }} · {% endif %}{% if t.interview_date %}{{ t.interview_date }} · {% endif %}{{ t.source }}{% if t.source_ref %} ({{ t.source_ref }}){% endif %}</p>
+  <p class="hint">Select any passage to highlight it.</p>
+  <div id="body" class="body{% if t.segments %} has-segs{% endif %}" data-project="{{ project.id }}" data-transcript="{{ t.id }}">{{ body_html }}</div>
+</section>
+<aside class="side-col">
+  <h2>Highlights <small class="muted">{{ items|length }}</small></h2>
+  {% for h in items %}
+  <article class="hl-card" id="h-{{ h.id }}" data-h="{{ h.id }}">
+    <blockquote>{% if h.start_ms is not none %}<span class="ts">{{ h.start_ms|ms }}</span> {% endif %}{{ h.text }}</blockquote>
+    <div class="chips">
+      {% for tag in h.tags %}
+      <form method="post" action="/p/{{ project.id }}/h/{{ h.id }}/untag/{{ tag.id }}" class="chip-form">{{ chip(tag) }}<button class="x" title="Remove tag" aria-label="Remove tag {{ tag.name }}">×</button></form>
+      {% endfor %}
+    </div>
+    <form method="post" action="/p/{{ project.id }}/h/{{ h.id }}/tag" class="inline small">
+      <input name="name" list="taglist" placeholder="Add tag" aria-label="Add tag">
+      <button>Tag</button>
+    </form>
+    <details><summary class="muted">{{ 'Note' if h.note else 'Add note' }}{% if h.note %}: {{ h.note|truncate(60) }}{% endif %}</summary>
+      <form method="post" action="/p/{{ project.id }}/h/{{ h.id }}/note" class="stack small">
+        <textarea name="note" rows="2" aria-label="Note">{{ h.note or '' }}</textarea>
+        <button>Save note</button>
+      </form>
+      <form method="post" action="/p/{{ project.id }}/h/{{ h.id }}/delete" class="inline small" onsubmit="return confirm('Delete this highlight?')">
+        <button class="danger">Delete highlight</button>
+      </form>
+    </details>
+  </article>
+  {% else %}
+  <p class="muted">No highlights yet.</p>
+  {% endfor %}
+  <details class="settings">
+    <summary class="muted">Transcript details</summary>
+    <form method="post" action="/p/{{ project.id }}/t/{{ t.id }}/edit" class="stack small">
+      <input name="title" value="{{ t.title }}" aria-label="Title">
+      <input name="participant" value="{{ t.participant or '' }}" placeholder="Participant" aria-label="Participant">
+      <input type="date" name="interview_date" value="{{ t.interview_date or '' }}" aria-label="Interview date">
+      <button>Save</button>
+    </form>
+    <form method="post" action="/p/{{ project.id }}/t/{{ t.id }}/delete" class="inline small" onsubmit="return confirm('Delete this transcript and its highlights?')">
+      <button class="danger">Delete transcript</button>
+    </form>
+  </details>
+</aside>
+</div>
+<datalist id="taglist">{% for tag in tags %}<option value="{{ tag.name }}">{% endfor %}</datalist>
+<div id="popover" class="popover" hidden>
+  <p class="quote"></p>
+  <div class="chips pick"></div>
+  <input class="new-tags" placeholder="New tags, comma separated" aria-label="New tags">
+  <textarea class="note" rows="2" placeholder="Note (optional)" aria-label="Note"></textarea>
+  <div class="row"><button class="save">Save highlight</button><button class="cancel secondary" type="button">Cancel</button></div>
+  <p class="error" hidden></p>
+</div>
+<script id="tags-data" type="application/json">{{ tags_json|safe }}</script>
+{% endblock %}
+{% block scripts %}<script src="/static/transcript.js"></script>{% endblock %}
