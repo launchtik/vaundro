@@ -20,10 +20,13 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app import services
+from app.ai import analysis
+from app.ai import settings as ai_settings
+from app.ai.providers import AIError
 from app.api.deps import SessionDep
 from app.config import get_settings
 from app.importers.dovetail_csv import FIELDS, CsvImportError, import_dovetail_csv
-from app.models import Highlight, Project, Tag, Transcript, Workspace
+from app.models import AIResult, Highlight, Project, Tag, Transcript, Workspace
 
 router = APIRouter(include_in_schema=False)
 templates = Jinja2Templates(directory=str(__import__("pathlib").Path(__file__).parent / "templates"))
@@ -110,7 +113,8 @@ def workspace(slug: str, request: Request, db: Session = SessionDep):
                                .where(Project.workspace_id == ws.id).group_by(Highlight.project_id)).all())
     tags = db.scalars(select(Tag).where(Tag.workspace_id == ws.id).order_by(func.lower(Tag.name))).all()
     return _render(request, "workspace.html", ws=ws, projects=projects, t_counts=t_counts, h_counts=h_counts,
-                   tags=tags, tag_counts=services.tag_counts(db, ws.id), project_names={p.id: p.name for p in projects})
+                   tags=tags, tag_counts=services.tag_counts(db, ws.id), project_names={p.id: p.name for p in projects},
+                   ai=ai_settings.read(db, ws.id))
 
 
 @router.post("/w/{slug}/projects")
@@ -358,8 +362,9 @@ def transcript(project_id: uuid.UUID, transcript_id: uuid.UUID, request: Request
     t = _transcript(db, p, transcript_id)
     items = db.scalars(select(Highlight).where(Highlight.transcript_id == t.id).order_by(Highlight.start_offset)).all()
     tags = services.tags_for_project(db, p)
+    summary = _latest(db, p.id, "summary", t.id)
     return _render(request, "transcript.html", ws=ws, project=p, t=t, items=items, body_html=render_body(t, items),
-                   tags=tags, tags_json=json.dumps([{"id": str(x.id), "name": x.name} for x in tags]))
+                   summary=summary[0] if summary else None, tags=tags, tags_json=json.dumps([{"id": str(x.id), "name": x.name} for x in tags]))
 
 
 @router.post("/p/{project_id}/t/{transcript_id}/edit")
@@ -466,3 +471,104 @@ def delete_highlight(project_id: uuid.UUID, highlight_id: uuid.UUID, request: Re
     db.delete(h)
     db.commit()
     return _redirect(back.split("#")[0], "Highlight deleted.")
+
+
+# --- AI ---------------------------------------------------------------------------
+# Every AI action is a plain form post that runs the call, saves the result and
+# redirects to a page that shows it. Errors come back as the flash message.
+
+def _cite_links(answer: str, prefix: str = "c") -> Markup:
+    """Escape an answer and turn [1], [2] into links to its citations (#<prefix>-1 …)."""
+    return Markup(re.sub(r"\[(\d{1,2})\]", rf'<a class="cite" href="#{prefix}-\1">[\1]</a>', str(escape(answer))))
+
+
+templates.env.filters["cite_links"] = _cite_links
+
+
+@router.post("/w/{slug}/ai-settings")
+def save_ai_settings(slug: str, model: str = Form(""), api_key: str = Form(""), remove: str = Form(""),
+                     db: Session = SessionDep):
+    ws = _ws(db, slug)
+    if remove:
+        ai_settings.clear(db, ws.id)
+        return _redirect(f"/w/{slug}", "Removed this workspace's AI key.")
+    try:
+        ai_settings.save(db, ws.id, "anthropic", model, api_key)
+    except AIError as e:
+        return _redirect(f"/w/{slug}", e.message)
+    return _redirect(f"/w/{slug}", "Saved AI settings." + (" The key is stored encrypted." if api_key.strip() else ""))
+
+
+def _latest(db: Session, project_id: uuid.UUID, kind: str, transcript_id: uuid.UUID | None = None, limit: int = 1):
+    q = select(AIResult).where(AIResult.project_id == project_id, AIResult.kind == kind)
+    if transcript_id is not None:
+        q = q.where(AIResult.transcript_id == transcript_id)
+    return db.scalars(q.order_by(AIResult.created_at.desc()).limit(limit)).all()
+
+
+@router.get("/p/{project_id}/ai", response_class=HTMLResponse)
+def ai_page(project_id: uuid.UUID, request: Request, db: Session = SessionDep):
+    p, ws = _project(db, project_id)
+    themes = _latest(db, p.id, "themes")
+    answers = _latest(db, p.id, "answer", limit=10)
+    selected = request.query_params.get("r")
+    if selected:  # show the answer that was just asked first
+        answers.sort(key=lambda a: str(a.id) != selected)
+    return _render(request, "ai.html", ws=ws, project=p, themes=themes[0] if themes else None, answers=answers,
+                   ai=ai_settings.read(db, ws.id))
+
+
+@router.post("/p/{project_id}/ai/themes")
+def ai_themes(project_id: uuid.UUID, db: Session = SessionDep):
+    p, _ = _project(db, project_id)
+    try:
+        analysis.themes(db, p)
+    except AIError as e:
+        return _redirect(f"/p/{p.id}/ai", e.message)
+    return _redirect(f"/p/{p.id}/ai#themes")
+
+
+@router.post("/p/{project_id}/ai/ask")
+def ai_ask(project_id: uuid.UUID, question: str = Form(""), db: Session = SessionDep):
+    p, _ = _project(db, project_id)
+    try:
+        r = analysis.ask(db, p, question)
+    except AIError as e:
+        return _redirect(f"/p/{p.id}/ai", e.message)
+    return _redirect(f"/p/{p.id}/ai?r={r.id}#answers")
+
+
+@router.post("/p/{project_id}/ai/results/{result_id}/themes/{index}/tag")
+def ai_theme_tag(project_id: uuid.UUID, result_id: uuid.UUID, index: int, db: Session = SessionDep):
+    p, _ = _project(db, project_id)
+    result = db.get(AIResult, result_id)
+    if result is None:
+        raise HTTPException(404, "result not found")
+    try:
+        tag, n = ai_settings.save_theme_as_tag(db, p, result, index)
+    except AIError as e:
+        return _redirect(f"/p/{p.id}/ai", e.message)
+    return _redirect(f"/p/{p.id}/ai#themes", f"Tag “{tag.name}” added to {n} highlight{'s' if n != 1 else ''}.")
+
+
+@router.post("/p/{project_id}/t/{transcript_id}/ai/summary")
+def ai_summary(project_id: uuid.UUID, transcript_id: uuid.UUID, db: Session = SessionDep):
+    p, _ = _project(db, project_id)
+    t = _transcript(db, p, transcript_id)
+    try:
+        analysis.summarize(db, t)
+    except AIError as e:
+        return _redirect(f"/p/{p.id}/t/{t.id}", e.message)
+    return _redirect(f"/p/{p.id}/t/{t.id}#summary")
+
+
+@router.post("/p/{project_id}/t/{transcript_id}/ai/highlight")
+def ai_quote_to_highlight(project_id: uuid.UUID, transcript_id: uuid.UUID, request: Request,
+                          start: int = Form(...), end: int = Form(...), db: Session = SessionDep):
+    """Save a quote that an AI summary or answer cited as a highlight."""
+    p, _ = _project(db, project_id)
+    t = _transcript(db, p, transcript_id)
+    existing = db.scalar(select(Highlight).where(Highlight.transcript_id == t.id, Highlight.start_offset == start,
+                                                 Highlight.end_offset == end))
+    h = existing or services.create_highlight(db, p, t, start, end)
+    return _redirect(_back(request, f"/p/{p.id}/t/{t.id}#h-{h.id}"), "Already a highlight." if existing else "Saved as a highlight.")

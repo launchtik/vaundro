@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% from "_tag.html" import chip %}
+{% from "_ai.html" import quote_block %}
 {% block title %}{{ t.title }}{% endblock %}
 {% block crumbs %}<span>/</span><span>{{ t.title }}</span>{% endblock %}
 {% block content %}
@@ -11,6 +12,22 @@
   <div id="body" tabindex="0" class="body{% if t.segments %} has-segs{% endif %}" data-project="{{ project.id }}" data-transcript="{{ t.id }}">{{ body_html }}</div>
 </section>
 <aside class="side-col">
+  <section id="summary" class="summary">
+    <h2>Summary</h2>
+    {% if summary %}
+    <p>{{ summary.result.summary }}</p>
+    {% for kp in summary.result.key_points %}
+    <div class="key-point">
+      <p><strong>{{ kp.point }}</strong></p>
+      {{ quote_block(project, kp, t.id, '/p/' ~ project.id ~ '/t/' ~ t.id) }}
+    </div>
+    {% endfor %}
+    <p class="muted small">{{ summary.created_at.strftime('%Y-%m-%d %H:%M') }} · {{ summary.model }}</p>
+    {% endif %}
+    <form method="post" action="/p/{{ project.id }}/t/{{ t.id }}/ai/summary" class="inline small">
+      <button class="secondary">{{ 'Summarise again' if summary else 'Summarise with AI' }}</button>
+    </form>
+  </section>
   <h2>Highlights <small class="muted">{{ items|length }}</small></h2>
   {% for h in items %}
   <article class="hl-card" id="h-{{ h.id }}" data-h="{{ h.id }}">

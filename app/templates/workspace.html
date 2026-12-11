@@ -53,6 +53,25 @@
     <input name="name" placeholder="New workspace tag" required aria-label="New workspace tag">
     <button>Add</button>
   </form>
+  <details class="settings" id="ai" {% if ai.source == 'none' %}open{% endif %}>
+    <summary>AI settings</summary>
+    <p class="small">
+      {% if ai.source == 'workspace' %}Using this workspace's Anthropic key ({{ ai.key_hint }}).
+      {% elif ai.source == 'server' %}Using the server's key. Add your own to bill AI to your account.
+      {% else %}AI themes, summaries and Q&amp;A run on your own Anthropic API key. Nothing is sent until you click an AI button.{% endif %}
+    </p>
+    <form method="post" action="/w/{{ ws.slug }}/ai-settings" class="stack small" autocomplete="off">
+      <label>Anthropic API key
+        <input type="password" name="api_key" placeholder="{{ 'Leave empty to keep the saved key' if ai.source == 'workspace' else 'sk-ant-…' }}" autocomplete="new-password" aria-label="Anthropic API key"></label>
+      <label>Model
+        <input name="model" value="{{ ai.model }}" aria-label="Model"></label>
+      {% if not ai.can_save_keys %}<p class="warn">The server has no SECRET_KEY, so keys cannot be saved here yet. Set SECRET_KEY (or AI_API_KEY) and restart.</p>{% endif %}
+      <button>Save</button>
+    </form>
+    {% if ai.source == 'workspace' %}
+    <form method="post" action="/w/{{ ws.slug }}/ai-settings" class="inline small"><input type="hidden" name="remove" value="1"><button class="danger">Remove key</button></form>
+    {% endif %}
+  </details>
 </aside>
 </div>
 {% endblock %}
