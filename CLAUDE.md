@@ -37,7 +37,7 @@ Product name: Vaundro (picked by Donghwa on 11 Dec 2026). The name appears in
   (themes, summaries, Q&A; prompts number items [H1]/[P1] and quotes are verified with `textmatch`),
   `keys.py` (Fernet encryption from `SECRET_KEY`), `settings.py`. Routes in `app/api/ai.py` and `app/web.py`.
 - `app/mcp_server.py` read-only MCP tools (`python -m app.mcp_server`, or `vaundro-mcp`; `--http` for HTTP)
-- `app/demo.py` loads `examples/sample-interviews/` (`python -m app.demo`)
+- `app/demo.py` loads `examples/sample-interviews/` (`python -m app.demo`); safe to rerun (reuses the project, skips loaded files)
 - `app/models.py` ORM; `migrations/versions/` is the schema source of truth
   (plain SQL via `op.execute`; add new numbered revisions, never edit 0001 after release)
 - `tests/` run against a real Postgres: set `TEST_DATABASE_URL` (the suite wipes that DB)
