@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vaundro: the open-source customer interview repository</title>
+  <meta name="description" content="Upload interview transcripts, tag the quotes that matter, search every interview and ask AI on your own key. Self-host free, or join the waitlist for hosted Vaundro.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap row">
+      <span class="logo">Vaundro</span>
+      <nav>
+        <a href="#pricing">Pricing</a>
+        <a href="#waitlist">Waitlist</a>
+        <!-- Update if the repository moves or is renamed before launch. -->
+        <a href="https://github.com/launchtik/vaundro">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero wrap">
+      <p class="eyebrow">Open source · AGPL-3.0</p>
+      <h1>Every customer interview, in one place you own.</h1>
+      <p class="lead">Vaundro is the open-source interview repository for product teams.
+        Upload transcripts, highlight and tag what customers said, search across every
+        interview, and ask AI questions on your own API key.</p>
+      <div class="cta">
+        <a class="btn primary" href="#waitlist">Join the hosted waitlist</a>
+        <a class="btn" href="https://github.com/launchtik/vaundro">Self-host for free</a>
+      </div>
+      <!-- DEMO GIF: add <img src="demo.gif" alt="..."> here once recorded. -->
+    </section>
+
+    <section class="features wrap">
+      <div class="feature">
+        <h3>Bring your interviews</h3>
+        <p>Upload VTT, SRT, DOCX, TXT or Markdown from Zoom, Meet, Teams, Otter, Fathom
+          or Granola. Import Dovetail highlights and tags from its CSV export.</p>
+      </div>
+      <div class="feature">
+        <h3>Highlight, tag, search</h3>
+        <p>Select a passage to save it as a highlight, tag it, and search across every
+          transcript and highlight in a project or the whole workspace.</p>
+      </div>
+      <div class="feature">
+        <h3>AI on your own key</h3>
+        <p>Themes, interview summaries and answers with cited quotes. Your provider
+          bills you directly, and every quote is checked against the transcript.</p>
+      </div>
+      <div class="feature">
+        <h3>Works with Claude</h3>
+        <p>A built-in MCP server lets Claude and other assistants search and quote
+          your interviews.</p>
+      </div>
+    </section>
+
+    <section id="pricing" class="pricing wrap">
+      <h2>Pricing</h2>
+      <p class="sub">Self-hosting is free forever. The hosted plan is for teams that
+        don't want to run a server. Prices are per workspace per month, with annual
+        plans available. AI usage is billed by your own provider.</p>
+
+      <!-- Plan names and limits are drafts; confirm them before launch. -->
+      <div class="plans">
+        <div class="plan">
+          <h3>Self-hosted</h3>
+          <p class="price">$0</p>
+          <p class="per">run it yourself</p>
+          <ul>
+            <li>Everything in the open-source app</li>
+            <li>Docker setup in one command</li>
+            <li>Your data never leaves your server</li>
+          </ul>
+          <a class="btn" href="https://github.com/launchtik/vaundro">Get the code</a>
+        </div>
+        <div class="plan">
+          <h3>Starter</h3>
+          <p class="price">$19</p>
+          <p class="per">per workspace / month</p>
+          <ul>
+            <li>For a founder or solo researcher</li>
+            <li>Hosted for you, with updates</li>
+            <li>AI on your own key, MCP access</li>
+          </ul>
+          <a class="btn" href="#waitlist">Join the waitlist</a>
+        </div>
+        <div class="plan featured">
+          <h3>Team</h3>
+          <p class="price">$59</p>
+          <p class="per">per workspace / month</p>
+          <ul>
+            <li>For a product team sharing research</li>
+            <li>Team members in one workspace</li>
+            <li>Importers for notes and meeting recorders</li>
+          </ul>
+          <a class="btn primary" href="#waitlist">Join the waitlist</a>
+        </div>
+        <div class="plan">
+          <h3>Business</h3>
+          <p class="price">$129</p>
+          <p class="per">per workspace / month</p>
+          <ul>
+            <li>For research across several products</li>
+            <li>Data processing agreement (DPA)</li>
+            <li>Data export and deletion on request</li>
+          </ul>
+          <a class="btn" href="#waitlist">Join the waitlist</a>
+        </div>
+      </div>
+      <p class="note">Plan limits will be published before the hosted plan opens.</p>
+    </section>
+
+    <section id="waitlist" class="waitlist wrap">
+      <h2>Join the hosted waitlist</h2>
+      <p class="sub">We'll email you once when hosted Vaundro opens. No other mail.</p>
+
+      <!--
+        Placeholder endpoint. Replace data-endpoint and action with your form
+        service's URL before deploying. Until then the script below shows a
+        notice instead of sending anything.
+      -->
+      <form id="waitlist-form" method="post"
+            action="https://example.invalid/REPLACE_WITH_FORM_ENDPOINT"
+            data-endpoint="https://example.invalid/REPLACE_WITH_FORM_ENDPOINT">
+        <label for="email">Work email</label>
+        <input id="email" name="email" type="email" required autocomplete="email" placeholder="you@company.com">
+
+        <label for="team_size">Team size</label>
+        <select id="team_size" name="team_size">
+          <option value="">Choose one (optional)</option>
+          <option>Just me</option>
+          <option>2–5</option>
+          <option>6–20</option>
+          <option>More than 20</option>
+        </select>
+
+        <label for="current_tool">What do you use for interviews today?</label>
+        <input id="current_tool" name="current_tool" type="text" placeholder="Dovetail, Notion, spreadsheets… (optional)">
+
+        <button class="btn primary" type="submit">Join the waitlist</button>
+        <p id="form-message" class="form-message" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+  </main>
+
+  <footer class="wrap">
+    <p>Vaundro is open source under the AGPL-3.0 license.</p>
+  </footer>
+
+  <script>
+    (function () {
+      var form = document.getElementById("waitlist-form");
+      var message = document.getElementById("form-message");
+      form.addEventListener("submit", function (event) {
+        var endpoint = form.getAttribute("data-endpoint") || "";
+        if (endpoint.indexOf("REPLACE_WITH_FORM_ENDPOINT") !== -1) {
+          event.preventDefault();
+          message.textContent = "The waitlist isn't open yet. Please check back soon.";
+          return;
+        }
+        event.preventDefault();
+        message.textContent = "Sending…";
+        fetch(endpoint, { method: "POST", body: new FormData(form), headers: { "Accept": "application/json" } })
+          .then(function (res) {
+            if (!res.ok) { throw new Error("bad status"); }
+            form.reset();
+            message.textContent = "Thanks! You're on the list.";
+          })
+          .catch(function () {
+            message.textContent = "Something went wrong. Please try again.";
+          });
+      });
+    })();
+  </script>
+</body>
+</html>
