@@ -43,9 +43,13 @@ URLs, retention numbers in brackets.
 
 The documents describe these as "to be completed"; build them or change the text:
 
-- HTTPS on the hosted deployment.
-- Records of admin server/database access (≥1 year).
-- Encrypted backups with a set roll-off period.
+- Records of admin server/database access (≥1 year). Railway's own workspace audit log records dashboard access to the server and database (listed as container access) and deployment and setting changes, but keeps entries only 48 hours on the Trial and Hobby plans and 30 days on Pro.
+  Export them regularly or record admin access in the app.
+- Encrypted backups with a set roll-off period. Railway's Trial plan cannot make backups;
+  scheduled backups come on by default on Pro, and Railway's docs don't say they are encrypted.
+
+Done on 12 Dec 2026: the hosted service runs on Railway in the United States (US East region)
+over HTTPS, so the drafts name Railway and the United States as host and country.
 
 Built on 11 Dec 2026 and now described as in place: self-service account and workspace deletion,
 workspace export, idle sign-out (2 hours without activity, `SESSION_IDLE_MINUTES`; 30 days after

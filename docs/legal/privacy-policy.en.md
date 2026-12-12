@@ -81,7 +81,7 @@ in an emergency affecting someone's life or safety (PIPA Art. 17–18).
 
 | Processor | Task | Data |
 |---|---|---|
-| [HOSTING PROVIDER: Hetzner Online GmbH or Railway Corporation] | Servers, database and backups | All data in §2 and Customer Content |
+| Railway Corporation ([LEGAL NAME, verify]) | Servers, database and backups | All data in §2 and Customer Content |
 | [WAITLIST FORM / EMAIL SERVICE] | Waitlist storage and launch emails | Waitlist data |
 | [TRANSACTIONAL EMAIL SERVICE, if added] | Account and security emails | Email address, message content |
 
@@ -101,7 +101,7 @@ because storing it there is necessary to provide the service under our contract 
 
 | Recipient (contact) | Country | Data | When and how | Purpose and retention |
 |---|---|---|---|---|
-| [HOSTING PROVIDER] ([PRIVACY CONTACT, verify]) | [Germany / Finland / United States, per chosen region] | All data in §2, Customer Content | Continuously while you use the service, over encrypted connections | Hosting; retention as in §3 |
+| Railway Corporation ([PRIVACY CONTACT, verify]) | United States (Railway's US East region) | All data in §2, Customer Content | Continuously while you use the service, over encrypted connections | Hosting; retention as in §3 |
 | Polar ([CONTACT, verify]) | [United States, verify] | Billing data in §2 | At checkout, over HTTPS | Payment and tax; per Polar's policy |
 | [WAITLIST / EMAIL SERVICE] ([CONTACT]) | [COUNTRY] | Waitlist or email data | On sign-up or when an email is sent | Sending email; as in §3 |
 | Customer's chosen AI provider, e.g. Anthropic PBC (privacy@anthropic.com, verify) | United States | Transcript text and prompts the customer chooses to analyze | Only when a workspace member runs an AI action, over HTTPS | AI analysis under the customer's own agreement with the provider (§7) |
@@ -111,8 +111,9 @@ your account. Because the service runs on these servers, it cannot be provided w
 transfer. For the AI provider, a workspace can simply not configure an AI key; all other features
 still work.
 
-**OPEN:** pick the hosting region before publishing (an EU region suits EU customers), and
-confirm whether PIPA's transfer rules reach non-Korean customers' data.
+**OPEN:** the hosted service has run in Railway's US East region since 12 Dec 2026; decide
+whether EU customers need an EU region, and confirm whether PIPA's transfer rules reach
+non-Korean customers' data.
 
 ## 7. AI features on the customer's own key
 
@@ -158,8 +159,11 @@ you cannot sign in.
   second-factor authentication for server access.
 - Physical: servers are in our hosting provider's data centers, which control physical access.
 
-**OPEN:** HTTPS on the hosted deployment and logs of administrator access to the server and
-database are not yet in place; finish them before the hosted plan opens or adjust this section.
+HTTPS is in place on the hosted deployment (Railway, since 12 Dec 2026).
+
+**OPEN:** logs of administrator access to the server and database are not yet kept for a year.
+Railway's own workspace audit log records dashboard access to the server and database (listed as container access) and deployment and setting changes, but keeps entries only 48 hours on the Trial and Hobby plans and 30 days on Pro. Export those entries regularly, or record administrator access ourselves,
+before the hosted plan opens, or adjust this section.
 
 ## 11. Privacy officer (개인정보 보호책임자)
 

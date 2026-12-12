@@ -92,7 +92,10 @@ Watch for one account opening many transcripts quickly, unusual `via` values, an
 `workspace.exported` events in the audit log.
 
 Limits of the logs (**OPEN**): administrator access to the server or database is not recorded in
-the app. Keep hosting provider and SSH logs for at least a year until that is added.
+the app. Railway's workspace audit log (Settings, Audit Logs) shows dashboard database and server
+access as container access, plus deployments and setting changes, but keeps entries only 48 hours
+on Trial and Hobby and 30 days on Pro. Export them regularly and keep the copies at least a year
+until the app records admin access itself.
 
 **Step 3: Decide who must be told** (§5–§7) and record the reasoning, including any decision not
 to notify.
