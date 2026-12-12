@@ -91,11 +91,12 @@ ORDER BY id;
 Watch for one account opening many transcripts quickly, unusual `via` values, and
 `workspace.exported` events in the audit log.
 
-Limits of the logs (**OPEN**): administrator access to the server or database is not recorded in
-the app. Railway's workspace audit log (Settings, Audit Logs) shows dashboard database and server
-access as container access, plus deployments and setting changes, but keeps entries only 48 hours
-on Trial and Hobby and 30 days on Pro. Export them regularly and keep the copies at least a year
-until the app records admin access itself.
+Administrator access to the server or database through Railway's dashboard, plus deployments and
+setting changes: Railway's workspace audit log (Settings, Audit Logs) keeps these only 48 hours on
+Trial and Hobby and 30 days on Pro, so the app copies them every 6 hours (`vaundro railway-audit
+list`, kept at least a year; `/healthz/railway-audit` shows whether copying works). Limits
+(**OPEN**): direct database connections with the password are not in Railway's log, and the copies
+are lost with the database if it is lost.
 
 **Step 3: Decide who must be told** (§5–§7) and record the reasoning, including any decision not
 to notify.

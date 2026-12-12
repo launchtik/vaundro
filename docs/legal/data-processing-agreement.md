@@ -163,9 +163,10 @@ Measures in place in the current software (verify before publishing):
 To be completed before the hosted plan opens (**OPEN**):
 
 - Records of administrator database/server access, kept at least 1 year (2 years if the
-  thresholds apply). Railway's own workspace audit log records dashboard access to the server and database (listed as container access) and deployment and setting changes, but keeps entries only 48 hours on the Trial and Hobby plans and 30 days on Pro, so they must be
-  exported regularly or recorded by us. Customer users' views of transcripts are already
-  recorded (above).
+  thresholds apply). Dashboard access, deployments and setting changes from Railway's workspace
+  audit log are copied every 6 hours and kept at least 1 year; direct database connections with
+  the password are not yet recorded. Customer users' views of transcripts are already recorded
+  (above).
 - Encrypted backups with a tested restore, and a set backup roll-off period.
 - Login lockout is held in memory per process; move it to the database if more than one worker runs.
 

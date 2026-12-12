@@ -7,6 +7,7 @@
     vaundro list-users
     vaundro audit [--workspace SLUG] [--limit N]    # the audit log, newest first
     vaundro prune-logs [--days N]                   # delete audit/access log entries older than N days (min 365)
+    vaundro railway-audit copy|status|list [--limit N]   # Railway's audit log copies (RAILWAY_AUDIT_TOKEN)
 
 In Docker: docker compose exec api vaundro reset-password you@example.com
 (``python -m app.cli`` works too.)
@@ -17,9 +18,9 @@ import sys
 
 from sqlalchemy import delete, func, select
 
-from app import audit, auth
+from app import audit, auth, railway_audit
 from app.db import SessionLocal
-from app.models import AuditEvent, TranscriptView, User, Workspace
+from app.models import AuditEvent, RailwayAuditEvent, RailwayAuditRun, TranscriptView, User, Workspace
 
 CLI = "command line"  # actor_email for changes made with these commands
 LOG_RETENTION_DAYS = 365  # minimum; the privacy policy says logs are kept at least a year, then deleted
@@ -64,6 +65,9 @@ def main(argv: list[str] | None = None) -> None:
     pl = sub.add_parser("prune-logs", help="delete audit and transcript access log entries past retention")
     pl.add_argument("--days", type=int, default=LOG_RETENTION_DAYS,
                     help=f"keep this many days (at least {LOG_RETENTION_DAYS}; the database refuses less)")
+    ra = sub.add_parser("railway-audit", help="copies of Railway's audit log (who opened the server or database)")
+    ra.add_argument("action", choices=("copy", "status", "list"))
+    ra.add_argument("--limit", type=int, default=50)
     args = ap.parse_args(argv)
 
     with SessionLocal() as db:
@@ -123,8 +127,30 @@ def main(argv: list[str] | None = None) -> None:
             cutoff = func.now() - func.make_interval(0, 0, 0, args.days + 1)
             n_audit = db.execute(delete(AuditEvent).where(AuditEvent.created_at < cutoff)).rowcount
             n_views = db.execute(delete(TranscriptView).where(TranscriptView.created_at < cutoff)).rowcount
+            n_railway = db.execute(delete(RailwayAuditEvent).where(RailwayAuditEvent.created_at < cutoff)).rowcount
+            db.execute(delete(RailwayAuditRun).where(RailwayAuditRun.started_at < func.now() - func.make_interval(0, 0, 0, 90)))
             db.commit()
             print(f"Deleted {n_audit} audit log and {n_views} transcript access log entries older than {args.days} days.")
+            if n_railway:
+                print(f"Deleted {n_railway} copied Railway audit log entries older than {args.days} days.")
+        elif args.cmd == "railway-audit":
+            if args.action == "copy":
+                try:
+                    run = railway_audit.copy_once(db)
+                except railway_audit.RailwayAuditError as e:
+                    sys.exit(f"Copy failed: {e}")
+                print(f"Read {run.fetched} entries from Railway, {run.added} new.")
+            elif args.action == "status":
+                for k, v in railway_audit.status(db).items():
+                    print(k, v, sep="\t")
+            else:
+                rows = db.scalars(select(RailwayAuditEvent).order_by(RailwayAuditEvent.created_at.desc())
+                                  .limit(args.limit))
+                for e in rows:
+                    who = (e.context.get("user") or {}).get("email") or "-"
+                    print(e.created_at.isoformat(timespec="seconds"), e.event_type, who,
+                          e.payload.get("targetKind") or e.payload.get("name") or "-",
+                          e.payload.get("sourceIp") or "-", sep="\t")
         elif args.cmd == "list-users":
             for u in db.scalars(select(User).order_by(User.created_at)):
                 print(u.email, u.name or "", sep="\t")

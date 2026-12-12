@@ -41,7 +41,23 @@ class Settings(BaseSettings):
     # to check the Origin of form posts. Unset = taken from the request.
     base_url: str | None = None
 
-    @field_validator("secret_key", "ai_api_key", "ai_model", "setup_token", "base_url", "cookie_secure", mode="before")
+    # Copy the hosting platform's audit log (who opened the server or database) into
+    # this database, kept at least a year. Only for instances hosted on Railway, whose
+    # own retention is 48 hours (Trial/Hobby) or 30 days (Pro). Off unless the token is
+    # set: a Railway workspace token (or account token) from Railway's account settings.
+    railway_audit_token: SecretStr | None = None
+    # Railway workspace to read. Unset = looked up from RAILWAY_PROJECT_ID, which Railway sets.
+    railway_audit_workspace_id: str | None = None
+    # Keep entries for this project plus workspace-level ones (members, tokens).
+    # Unset = RAILWAY_PROJECT_ID; "all" = every project in the workspace.
+    railway_audit_project_id: str | None = None
+    railway_project_id: str | None = None   # set by Railway itself
+    railway_audit_interval_minutes: int = 360  # 0 = no background copying (use `vaundro railway-audit copy`)
+    railway_api_url: str = "https://backboard.railway.com/graphql/v2"
+
+    @field_validator("secret_key", "ai_api_key", "ai_model", "setup_token", "base_url", "cookie_secure",
+                     "railway_audit_token", "railway_audit_workspace_id", "railway_audit_project_id",
+                     "railway_project_id", mode="before")
     @classmethod
     def _blank_is_unset(cls, v):
         # docker-compose passes unset variables as empty strings.

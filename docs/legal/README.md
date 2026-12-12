@@ -43,8 +43,12 @@ URLs, retention numbers in brackets.
 
 The documents describe these as "to be completed"; build them or change the text:
 
-- Records of admin server/database access (≥1 year). Railway's own workspace audit log records dashboard access to the server and database (listed as container access) and deployment and setting changes, but keeps entries only 48 hours on the Trial and Hobby plans and 30 days on Pro.
-  Export them regularly or record admin access in the app.
+- Records of admin server/database access (≥1 year). Railway's workspace audit log records
+  dashboard access to the server and database (container access) and deployment and setting
+  changes, but keeps entries only 48 hours on Trial/Hobby and 30 days on Pro. Since 12 Dec 2026
+  the app copies them every 6 hours into `railway_audit_events` (append-only, ≥1 year;
+  `app/railway_audit.py`, needs `RAILWAY_AUDIT_TOKEN`). Still open: the copies share the main
+  database's backups, and direct Postgres connections with the password are not in Railway's log.
 - Encrypted backups with a set roll-off period. Railway's Trial plan cannot make backups;
   scheduled backups come on by default on Pro, and Railway's docs don't say they are encrypted.
 

@@ -1,3 +1,4 @@
+from contextlib import asynccontextmanager
 from pathlib import Path
 from urllib.parse import quote
 
@@ -6,13 +7,22 @@ from fastapi.responses import JSONResponse, PlainTextResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import text
 
-from app import auth, web, web_auth
+from app import auth, railway_audit, web, web_auth
 from app.ai.providers import AIError
 from app.api import account, ai, projects, workspaces
 from app.config import get_settings
 from app.db import SessionLocal, engine
 
-app = FastAPI(title=get_settings().app_name, version="0.0.1")
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    railway_audit.start_background()  # only when RAILWAY_AUDIT_TOKEN is set
+    yield
+    railway_audit.stop_background()
+
+
+app = FastAPI(title=get_settings().app_name, version="0.0.1", lifespan=lifespan)
 app.include_router(account.router, prefix="/api/v1")
 app.include_router(workspaces.router, prefix="/api/v1")
 app.include_router(projects.router, prefix="/api/v1")
@@ -42,6 +52,13 @@ def healthz():
     with engine.connect() as conn:
         conn.execute(text("SELECT 1"))
     return {"status": "ok"}
+
+
+@app.get("/healthz/railway-audit")
+def healthz_railway_audit():
+    """Whether copying Railway's audit log keeps working (times and counts only, no entries)."""
+    with SessionLocal() as db:
+        return railway_audit.status(db)
 
 
 @app.exception_handler(AIError)

@@ -207,3 +207,29 @@ class TranscriptView(Base):
     actor_email: Mapped[str | None] = mapped_column(Text)
     via: Mapped[str] = mapped_column(Text)  # web | API | API token | MCP | export
     ip: Mapped[str | None] = mapped_column(Text)
+
+
+class RailwayAuditEvent(Base):
+    """A copy of one Railway audit log entry (migration 0007). Append-only, kept at least a year.
+    Written by app.railway_audit."""
+    __tablename__ = "railway_audit_events"
+    id: Mapped[str] = mapped_column(Text, primary_key=True)  # Railway's id
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    copied_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    event_type: Mapped[str] = mapped_column(Text)
+    workspace_id: Mapped[str | None] = mapped_column(Text)
+    project_id: Mapped[str | None] = mapped_column(Text)
+    environment_id: Mapped[str | None] = mapped_column(Text)
+    payload: Mapped[dict] = mapped_column(JSONB, default=dict)
+    context: Mapped[dict] = mapped_column(JSONB, default=dict)
+
+
+class RailwayAuditRun(Base):
+    __tablename__ = "railway_audit_runs"
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    ok: Mapped[bool] = mapped_column(default=False)
+    fetched: Mapped[int] = mapped_column(Integer, default=0)
+    added: Mapped[int] = mapped_column(Integer, default=0)
+    error: Mapped[str | None] = mapped_column(Text)
