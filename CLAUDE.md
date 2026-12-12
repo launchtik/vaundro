@@ -42,6 +42,9 @@ Product name: Vaundro (picked by Donghwa on 11 Dec 2026). The name appears in
 - `app/access_log.py` transcript access log: `record_view()` adds a `transcript_views` row whenever a transcript's
   full text is opened (web page, `GET .../transcripts/{id}`, MCP `get_transcript`, export). Owners read it at
   `/w/{slug}/access` and `GET /api/v1/workspaces/{id}/access-log`. New routes that return a transcript's body must call it.
+- `app/railway_audit.py` copies Railway's audit log (dashboard server/DB access, deploys) via the GraphQL API into
+  `railway_audit_events` (migration 0007, append-only like `audit_events`) every 6h when `RAILWAY_AUDIT_TOKEN` is set;
+  background thread started in `main.lifespan`, pg advisory lock, runs in `railway_audit_runs`. Tests fake the HTTP call.
 - `app/export.py` workspace export zip (owners; `/w/{slug}/export`, `GET /api/v1/workspaces/{id}/export`)
 - `app/deletion.py` workspace deletion (DB cascade) and account deletion (only-member workspaces go with it;
   only owner of a shared workspace blocks it). Pages: `/w/{slug}/settings`, `/account#delete`
@@ -64,7 +67,8 @@ Migration 0004: `users`, `workspace_members` (role owner|editor|viewer), `user_s
 `api_tokens`, `workspace_invites`.
 Migration 0005: `audit_events` (no FKs, so entries outlive what they describe; triggers refuse UPDATE,
 TRUNCATE and DELETE of rows under a year old).
-Migration 0006: `transcript_views` (same guard, no FKs). `vaundro prune-logs` deletes rows of both past a year.
+Migration 0006: `transcript_views` (same guard, no FKs). Migration 0007: `railway_audit_events` (same guard) and
+`railway_audit_runs`. `vaundro prune-logs` deletes rows past a year (runs past 90 days).
 Sessions: `expires_at` is fixed at sign-in + `SESSION_DAYS`; idle sign-out after `SESSION_IDLE_MINUTES` uses
 `last_seen_at` (refreshed at most every min(10 min, idle/4)). Hosted plans will bill per workspace, so membership and
 roles hang off workspaces, not off a separate org table.

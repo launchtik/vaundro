@@ -161,8 +161,15 @@ you cannot sign in.
 
 HTTPS is in place on the hosted deployment (Railway, since 12 Dec 2026).
 
-**OPEN:** logs of administrator access to the server and database are not yet kept for a year.
-Railway's own workspace audit log records dashboard access to the server and database (listed as container access) and deployment and setting changes, but keeps entries only 48 hours on the Trial and Hobby plans and 30 days on Pro. Export those entries regularly, or record administrator access ourselves,
+Administrator access to the server and database through our hosting provider's dashboard (database
+views, shells, SSH), and deployment and setting changes, are recorded in Railway's workspace audit
+log. Railway keeps those entries only 48 hours to 30 days, so the service copies them every 6 hours
+into its own database, where they are kept at least 1 year and cannot be changed or deleted before
+then.
+
+**OPEN:** (1) the copies sit in the same database as the service, so they share its backups (none yet
+on Railway's Trial plan); (2) direct database connections with the database password, outside the
+dashboard, are not in Railway's audit log; restrict or log them (e.g. Postgres connection logging)
 before the hosted plan opens, or adjust this section.
 
 ## 11. Privacy officer (개인정보 보호책임자)

@@ -158,6 +158,16 @@ proxy's address (or `*` if only the proxy can reach the container) so the
 activity log records visitors' IP addresses instead of the proxy's and pages
 send `Strict-Transport-Security`.
 
+**Hosting on Railway?** Railway's audit log (who opened the server or database
+from the dashboard, deploys, variable changes) keeps entries only 48 hours on
+Trial/Hobby and 30 days on Pro. Set `RAILWAY_AUDIT_TOKEN` to a Railway
+workspace token and Vaundro copies them every 6 hours
+(`RAILWAY_AUDIT_INTERVAL_MINUTES`) into an append-only table kept at least a
+year. It reads only the project it runs in (`RAILWAY_PROJECT_ID`, set by
+Railway) plus workspace-level entries; `RAILWAY_AUDIT_PROJECT_ID=all` reads
+every project. Check it with `vaundro railway-audit status`, `list`, or
+`GET /healthz/railway-audit`.
+
 ## AI analysis
 
 Vaundro calls the AI provider with **your** API key; nothing goes through us.
