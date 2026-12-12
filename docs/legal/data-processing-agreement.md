@@ -61,11 +61,11 @@ characterization under PIPA and GDPR, and whether a different text is needed.
 
 ## 7. Transfers abroad
 
-Our hosting is located in [COUNTRY / REGION] (Annex 3). The Customer consents to processing
-there. Where PIPA Art. 28-8 or GDPR Chapter V requires a transfer basis or disclosure, we will
-provide the information the Customer needs for its own privacy notice. **OPEN:** pick the region
-first; confirm whether EU customers need any further transfer terms (Korea holds an EU adequacy
-decision).
+Our hosting is located in the United States (Railway, US East region; Annex 3). The Customer
+consents to processing there. Where PIPA Art. 28-8 or GDPR Chapter V requires a transfer basis or
+disclosure, we will provide the information the Customer needs for its own privacy notice.
+**OPEN:** decide whether EU customers need an EU region, and confirm whether they need any further
+transfer terms (Korea holds an EU adequacy decision).
 
 ## 8. Help with requests and duties
 
@@ -156,14 +156,16 @@ Measures in place in the current software (verify before publishing):
 - Append-only record of who opened each transcript's full text (web, API, MCP server, export),
   with IP address, under the same rules; workspace owners can read it in the app.
 - Self-service workspace export and deletion, and account deletion.
+- HTTPS on all traffic (Railway, since 12 Dec 2026); the app sets Secure cookies and HSTS because
+  `BASE_URL` is https and the proxy is trusted.
 - Single administrator with named personal accounts; strong second factor for server access.
 
 To be completed before the hosted plan opens (**OPEN**):
 
-- HTTPS on all traffic at the hosting provider (the app sets Secure cookies and HSTS once
-  `BASE_URL` is https and the proxy is trusted).
 - Records of administrator database/server access, kept at least 1 year (2 years if the
-  thresholds apply). Customer users' views of transcripts are already recorded (above).
+  thresholds apply). Railway's own workspace audit log records dashboard access to the server and database (listed as container access) and deployment and setting changes, but keeps entries only 48 hours on the Trial and Hobby plans and 30 days on Pro, so they must be
+  exported regularly or recorded by us. Customer users' views of transcripts are already
+  recorded (above).
 - Encrypted backups with a tested restore, and a set backup roll-off period.
 - Login lockout is held in memory per process; move it to the database if more than one worker runs.
 
@@ -171,7 +173,7 @@ To be completed before the hosted plan opens (**OPEN**):
 
 | Name | Role | Location | Data |
 |---|---|---|---|
-| [Hetzner Online GmbH / Railway Corporation] | Hosting, database, backups | [REGION] | All Customer Content and account data |
+| Railway Corporation ([LEGAL NAME and contact, verify]) | Hosting, database, backups | United States (US East region) | All Customer Content and account data |
 | [TRANSACTIONAL EMAIL SERVICE, if added] | Account emails | [COUNTRY] | Users' email addresses |
 | Customer-chosen AI provider, e.g. Anthropic PBC (listed for transparency; see §6) | AI analysis on the Customer's key | United States | Text the Customer's users choose to analyze |
 
