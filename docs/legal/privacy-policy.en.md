@@ -7,8 +7,8 @@
 Effective date: [EFFECTIVE DATE]
 Last updated: [DATE]
 
-[BUSINESS NAME] ("we", "us") runs the hosted Vaundro service at [SERVICE URL] and the
-Vaundro website. This policy explains what personal information we process, why, for how long,
+[BUSINESS NAME] ("we", "us") runs the hosted Vaundro service at https://app.vaundro.com and the
+Vaundro website at https://vaundro.com. This policy explains what personal information we process, why, for how long,
 who helps us, where it is stored, and what rights you have, as required by the Personal
 Information Protection Act of Korea (PIPA) Art. 30 and its Enforcement Decree Art. 31.
 
