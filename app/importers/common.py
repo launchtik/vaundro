@@ -56,7 +56,11 @@ def merge_same_speaker(cues: list[dict]) -> list[dict]:
 
 
 # Lines the meeting tool adds itself, not something anyone said (Teams, Meet).
-_NOTICE = re.compile(r"^(?:[^\n]{1,80}\s(?:started|stopped) transcription\.?|AI-generated content may be incorrect\.?)$", re.I)
+# "Jane Doe started transcription": the name is at most five words, each starting with a capital or a
+# non-Latin letter (particles like "van" allowed), so a sentence that ends the same way stays speech.
+_NAME_WORD = r"(?:(?![a-z])\w[^\s.?!]*|van|von|de|da|di|del|der|du|le|la|bin|al)"
+_NOTICE = re.compile(rf"^(?:(?![a-z])\w[^\s.?!]*(?:\s+{_NAME_WORD}){{0,4}}\s(?:started|stopped) transcription\.?"
+                     r"|AI-generated content may be incorrect\.?)$")
 
 
 def is_notice(line: str) -> bool:

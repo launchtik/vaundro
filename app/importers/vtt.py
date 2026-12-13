@@ -30,7 +30,8 @@ def _blocks(raw: str) -> list[tuple[int, int, list[str]]]:
         i += 1
         text_lines = []
         while i < len(lines) and lines[i].strip() and not _CUE_TIME.match(lines[i]):
-            text_lines.append(lines[i].strip())
+            if not is_notice(lines[i]):
+                text_lines.append(lines[i].strip())
             i += 1
         # An SRT index or a VTT cue id sitting right above the next time line is not speech.
         if text_lines and i < len(lines) and _CUE_TIME.match(lines[i]) and re.fullmatch(r"\d+|[0-9a-f-]+/\d+-\d+", text_lines[-1]):

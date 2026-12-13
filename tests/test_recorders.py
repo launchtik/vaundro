@@ -163,11 +163,14 @@ def test_teams_docx_arrow_layout():
     data = make_docx(["0:0:0.0 --> 0:0:5.270", "Jane Doe", "Hello.",
                       "0:0:5.270 --> 0:0:8.10", "Sam Lee", "Okay.",
                       "0:0:8.10 --> 0:0:12.0", "Jane Doe", "Okay.",
-                      "0:0:12.0 --> 0:0:14.0", "Okay.", "Sounds good."])
+                      "0:0:12.0 --> 0:0:14.0", "Okay.", "Sounds good.",
+                      "0:0:14.0 --> 0:0:20.0", "Jane Doe", "Nobody could ever find who started transcription.",
+                      "Sam Lee stopped transcription"])
     p = parse_file("Interview.docx", data)
     assert p.fmt == "vtt"
     # "Okay." opens a cue twice but ends in a full stop, so it stays speech.
-    assert p.body.splitlines() == ["Jane Doe: Hello.", "Sam Lee: Okay.", "Jane Doe: Okay.", "Okay. Sounds good."]
+    assert p.body.splitlines() == ["Jane Doe: Hello.", "Sam Lee: Okay.", "Jane Doe: Okay.", "Okay. Sounds good.",
+                                   "Jane Doe: Nobody could ever find who started transcription."]
     assert p.segments[1]["start_ms"] == 5270
 
 
