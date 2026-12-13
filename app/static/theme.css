@@ -266,3 +266,13 @@ details.summary > p:first-of-type { font-family: var(--font-body); font-size: 1.
   .ws-stats > div:last-child { grid-column: span 2; }
   .ws-label { display: block; min-width: 0; margin-bottom: .1rem; }
 }
+
+/* Adding a tag: a small dashed stamp after the tags that opens a field in place. */
+.add-tag { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
+.chips > .add-tag { transform: none; }
+.add-tag > summary { font-family: var(--font-mono); font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); border: 1.5px dashed currentColor; border-radius: var(--radius); padding: .25rem .55rem; }
+.add-tag > summary::before { display: none; }
+.add-tag > summary:hover, .add-tag[open] > summary { color: var(--accent); }
+.add-tag form { margin: 0; }
+.add-tag input:not([type=checkbox]) { width: 11rem; padding: .25rem .5rem; font-size: .9rem; }
+.add-tag button { padding: .25rem .7rem; font-size: .85rem; }

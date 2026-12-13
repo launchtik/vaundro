@@ -80,4 +80,8 @@
     }
   });
 
+  // "+ Tag" on a card: open the field ready to type.
+  document.querySelectorAll(".add-tag").forEach(d => d.addEventListener("toggle", () => {
+    if (d.open) d.querySelector("input").focus();
+  }));
 })();

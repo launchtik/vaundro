@@ -40,12 +40,14 @@
       {% if can_edit %}<form method="post" action="/p/{{ project.id }}/h/{{ h.id }}/untag/{{ tag.id }}" class="chip-form">{{ chip(tag) }}<button class="x" title="Remove tag" aria-label="Remove tag {{ tag.name }}">×</button></form>
       {% else %}{{ chip(tag) }}{% endif %}
       {% endfor %}
+      {% if can_edit %}<details class="add-tag"><summary>+ Tag</summary>
+        <form method="post" action="/p/{{ project.id }}/h/{{ h.id }}/tag" class="inline small">
+          <input name="name" list="taglist" placeholder="Tag name" aria-label="Add tag" required>
+          <button>Add</button>
+        </form>
+      </details>{% endif %}
     </div>
     {% if not can_edit %}{% if h.note %}<p class="note">{{ h.note }}</p>{% endif %}{% else %}
-    <form method="post" action="/p/{{ project.id }}/h/{{ h.id }}/tag" class="inline small">
-      <input name="name" list="taglist" placeholder="Add tag" aria-label="Add tag">
-      <button>Tag</button>
-    </form>
     <details><summary class="muted">{{ 'Note' if h.note else 'Add note' }}{% if h.note %}: {{ h.note|truncate(60) }}{% endif %}</summary>
       <form method="post" action="/p/{{ project.id }}/h/{{ h.id }}/note" class="stack small">
         <textarea name="note" rows="2" aria-label="Note">{{ h.note or '' }}</textarea>
