@@ -285,3 +285,4 @@ main, footer { position: relative; z-index: 1; }
 html { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 [tabindex="-1"]:focus { outline: none; }
+.hero-title br { display: none; }

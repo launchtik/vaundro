@@ -1,0 +1,4 @@
+# Browsers must check for a newer copy before using a saved one,
+# so a change to the page or its styles shows on the next visit.
+/*
+  Cache-Control: no-cache
