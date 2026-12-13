@@ -220,14 +220,6 @@ def workspace(slug: str, request: Request, user: User = WebUser, db: Session = S
                    ai=ai_settings.read(db, ws.id))
 
 
-@router.get("/w/{slug}/tags", response_class=HTMLResponse)
-def workspace_tags(slug: str, request: Request, user: User = WebUser, db: Session = SessionDep):
-    ws = _ws(request, db, slug, "viewer")
-    tags = db.scalars(select(Tag).where(Tag.workspace_id == ws.id).order_by(func.lower(Tag.name))).all()
-    names = dict(db.execute(select(Project.id, Project.name).where(Project.workspace_id == ws.id)).all())
-    return _render(request, "tags.html", ws=ws, tags=tags, tag_counts=services.tag_counts(db, ws.id), project_names=names)
-
-
 @router.post("/w/{slug}/projects")
 def create_project(request: Request, slug: str, name: str = Form(...), description: str = Form(""), user: User = WebUser, db: Session = SessionDep):
     ws = _ws(request, db, slug, "editor")

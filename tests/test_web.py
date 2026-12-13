@@ -122,12 +122,13 @@ def test_static_files_carry_a_content_version(client):
     assert not re.search(r'(href|src)="/static/[\w.-]+"', html)
 
 
-def test_workspace_tags_live_on_their_own_page(client):
+def test_tags_are_edited_on_the_project_page_not_the_workspace_page(client):
     ws_url = client.post("/workspaces", data={"name": "Tag Team"}, follow_redirects=False).headers["location"]
-    r = client.post(f"{ws_url}/tags?next={ws_url}/tags", data={"name": "Onboarding"}, follow_redirects=False)
-    assert r.headers["location"].startswith(f"{ws_url}/tags")
+    p_url = client.post(f"{ws_url}/projects", data={"name": "Study"}, follow_redirects=False).headers["location"]
+    pid = p_url.rsplit("/", 1)[1]
+    client.post(f"{ws_url}/tags?next={p_url}", data={"name": "Onboarding", "project_id": pid})
     home = client.get(ws_url).text
-    assert "New workspace tag" not in home and "<h2>Tags</h2>" not in home
-    assert f'href="{ws_url}/tags"' in home  # in the workspace links
-    tags = client.get(f"{ws_url}/tags").text
-    assert "Onboarding" in tags and "New workspace tag" in tags and "Delete tag" in tags
+    assert "New workspace tag" not in home and "<h2>Tags</h2>" not in home and "Onboarding" not in home
+    page = client.get(p_url).text
+    assert "Edit tags" in page and 'value="Onboarding"' in page and "/delete?next=" in page
+    assert client.get(f"{ws_url}/tags").status_code in (404, 405)

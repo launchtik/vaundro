@@ -39,7 +39,7 @@
     {% if back %}<a class="back" href="{{ back[0] }}" title="Back to {{ back[1] }}"><span aria-hidden="true">←</span> Back</a>{% endif %}
     {% if ws %}
     <span class="ws-links">
-      {%- set wl = [('/w/' ~ ws.slug, 'Projects'), ('/w/' ~ ws.slug ~ '/tags', 'Tags'), ('/w/' ~ ws.slug ~ '/members', 'Members')] -%}
+      {%- set wl = [('/w/' ~ ws.slug, 'Projects'), ('/w/' ~ ws.slug ~ '/members', 'Members')] -%}
       {%- if is_owner -%}{%- set wl = wl + [('/w/' ~ ws.slug ~ '/audit', 'Activity log'), ('/w/' ~ ws.slug ~ '/access', 'Transcript access'), ('/w/' ~ ws.slug ~ '/settings', 'Settings')] -%}{%- endif -%}
       {% for href, label in wl %}<a href="{{ href }}"{% if path == href or (project and loop.first) %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
     </span>
