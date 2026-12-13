@@ -1,0 +1,34 @@
+/* Eased scroll for links to sections on this page (#pricing, #waitlist, #top).
+   Lands below the sticky top bar, updates the address, and moves focus for keyboard
+   and screen-reader users. With "reduce motion" on, it jumps as before. */
+(function () {
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+  function ease(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+  function offset() { var top = document.querySelector(".top"); return (top ? top.offsetHeight : 0) + 16; }
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest('a[href^="#"]');
+    if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var id = a.getAttribute("href").slice(1), el = id ? document.getElementById(id) : null;
+    if (!el) return;
+    e.preventDefault();
+    var start = window.scrollY;
+    var end = id === "top" ? 0 : Math.max(0, el.getBoundingClientRect().top + start - offset());
+    end = Math.min(end, document.documentElement.scrollHeight - window.innerHeight);
+    var done = function () {
+      history.pushState(null, "", "#" + id);
+      if (!el.hasAttribute("tabindex")) el.setAttribute("tabindex", "-1");
+      el.focus({ preventScroll: true });
+    };
+    if (reduce.matches || Math.abs(end - start) < 2) { window.scrollTo({ top: end, behavior: "instant" }); done(); return; }
+    var dur = Math.min(1100, Math.max(550, Math.abs(end - start) * 0.35)), t0 = null;
+    document.documentElement.style.scrollBehavior = "auto";
+    function step(now) {
+      if (t0 === null) t0 = now;
+      var t = Math.min(1, (now - t0) / dur);
+      window.scrollTo(0, start + (end - start) * ease(t));
+      if (t < 1) requestAnimationFrame(step);
+      else { document.documentElement.style.scrollBehavior = ""; done(); }
+    }
+    requestAnimationFrame(step);
+  });
+})();
