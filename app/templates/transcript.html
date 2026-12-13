@@ -94,4 +94,4 @@
 </div>
 <script id="tags-data" type="application/json">{{ tags_json|safe }}</script>
 {% endblock %}
-{% block scripts %}<script src="/static/highlight-focus.js"></script>{% if can_edit %}<script src="/static/transcript.js"></script>{% endif %}{% endblock %}
+{% block scripts %}<script src="{{ asset('highlight-focus.js') }}"></script>{% if can_edit %}<script src="{{ asset('transcript.js') }}"></script>{% endif %}{% endblock %}
