@@ -419,6 +419,9 @@ def test_whisper_repetition_loops_are_removed():
     looped = ("Did anyone in your company push back? Did anyone in your company push back? "
               "Did anyone in your")
     assert drop_repeats(looped) == ("Did anyone in your company push back?", True)
+    restarted = ("Did anyone push back on storing audio with a vendor? Did anyone push back on your company? "
+                 "Did anyone push back on your company? Did anyone")
+    assert drop_repeats(restarted) == ("Did anyone push back on storing audio with a vendor?", True)
     # people repeat short phrases; those stay
     for said in ("No, no, no, that's fine.", "I think, I think we should go.", "Thanks for making time today."):
         assert drop_repeats(said) == (said, False)

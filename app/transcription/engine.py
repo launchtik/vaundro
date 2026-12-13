@@ -518,7 +518,8 @@ def _word_key(w: str) -> str:
 def drop_repeats(text: str, min_words: int = 3) -> tuple[str, bool]:
     """Remove a run of words that Whisper repeats back to back ("did anyone push back did anyone
     push back did anyone"), a known failure of greedy decoding that ends only at the token limit.
-    Keeps the first copy, drops the copies after it and a cut-off copy at the very end.
+    Keeps the first copy, drops the copies after it and a cut-off copy at the very end; when the
+    loop starts over words said earlier in the piece, drops the first copy too.
     Repeats shorter than min_words are left alone, since people do say "no, no, no"."""
     words = text.split()
     keys = [_word_key(w) for w in words]
@@ -535,8 +536,13 @@ def drop_repeats(text: str, min_words: int = 3) -> tuple[str, bool]:
             tail = keys[j:]
             if tail and len(tail) < k and unit[:len(tail)] == tail:
                 j = len(words)  # the loop was cut off by the token limit mid-copy
-            del words[i + k:j]
-            del keys[i + k:j]
+            # A loop that starts over a sentence already said ("Did anyone push back on storing
+            # audio? Did anyone push back on your company? Did anyone push back on your company?")
+            # is invented from the first copy on; otherwise the first copy is what was said.
+            restart = any(keys[p:p + min_words] == unit[:min_words] for p in range(i))
+            keep = i if restart else i + k
+            del words[keep:j]
+            del keys[keep:j]
             changed = True
             break
         i += 1
