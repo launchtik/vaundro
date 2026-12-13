@@ -4,16 +4,13 @@
 {% block title %}{{ t.title }}{% endblock %}
 {% block crumbs %}<span>/</span><span>{{ t.title }}</span>{% endblock %}
 {% block content %}
-<div class="cols transcript-page">
-<section class="main-col">
+<div class="interview">
+<section class="hl-col">
   <h1>{{ t.title }}</h1>
   <p class="muted">{% if t.participant %}{{ t.participant }} · {% endif %}{% if t.interview_date %}{{ t.interview_date }} · {% endif %}{{ t.source }}{% if t.source_ref %} ({{ t.source_ref }}){% endif %}{% if is_owner %} · <a href="/w/{{ ws.slug }}/access?transcript={{ t.id }}">Who opened this</a>{% endif %}</p>
-  {% if can_edit %}<p class="hint">Select any passage to highlight it.</p>{% endif %}
-  <div id="body" tabindex="0" class="body{% if t.segments %} has-segs{% endif %}"{% if not can_edit %} data-readonly="1"{% endif %} data-project="{{ project.id }}" data-transcript="{{ t.id }}">{{ body_html }}</div>
-</section>
-<aside class="side-col">
-  <section id="summary" class="summary">
-    <h2>Summary</h2>
+  {% if summary or can_edit %}
+  <details id="summary" class="summary panel">
+    <summary>AI summary{% if summary %} <small class="muted">{{ summary.result.key_points|length }} key point{{ 's' if summary.result.key_points|length != 1 }}</small>{% endif %}</summary>
     {% if summary %}
     <p>{{ summary.result.summary }}</p>
     {% for kp in summary.result.key_points %}
@@ -23,28 +20,34 @@
     </div>
     {% endfor %}
     <p class="muted small">{{ summary.created_at.strftime('%Y-%m-%d %H:%M') }} · {{ summary.model }}</p>
-    {% endif %}
+    {% else %}<p class="muted small">No summary yet.</p>{% endif %}
     {% if can_edit %}
     <form method="post" action="/p/{{ project.id }}/t/{{ t.id }}/ai/summary" class="inline small">
       <button class="secondary">{{ 'Summarise again' if summary else 'Summarise with AI' }}</button>
     </form>
-    {% elif not summary %}<p class="muted small">No summary yet.</p>{% endif %}
-  </section>
+    {% endif %}
+  </details>
+  {% endif %}
   <h2>Highlights <small class="muted">{{ items|length }}</small></h2>
+  {% if can_edit %}<p class="hint">Select any passage in the transcript to add a highlight. Click a highlight to find it in the transcript.</p>
+  {% elif items %}<p class="hint">Click a highlight to find it in the transcript.</p>{% endif %}
+  <div class="hl-list">
   {% for h in items %}
   <article class="hl-card" id="h-{{ h.id }}" data-h="{{ h.id }}">
-    <blockquote>{% if h.start_ms is not none %}<span class="ts">{{ h.start_ms|ms }}</span> {% endif %}{{ h.text }}</blockquote>
+    <blockquote title="Show in the transcript">{% if h.start_ms is not none %}<span class="ts">{{ h.start_ms|ms }}</span> {% endif %}{{ h.text }}</blockquote>
     <div class="chips">
       {% for tag in h.tags %}
       {% if can_edit %}<form method="post" action="/p/{{ project.id }}/h/{{ h.id }}/untag/{{ tag.id }}" class="chip-form">{{ chip(tag) }}<button class="x" title="Remove tag" aria-label="Remove tag {{ tag.name }}">×</button></form>
       {% else %}{{ chip(tag) }}{% endif %}
       {% endfor %}
+      {% if can_edit %}<details class="add-tag"><summary>+ Tag</summary>
+        <form method="post" action="/p/{{ project.id }}/h/{{ h.id }}/tag" class="inline small">
+          <input name="name" list="taglist" placeholder="Tag name" aria-label="Add tag" required>
+          <button>Add</button>
+        </form>
+      </details>{% endif %}
     </div>
     {% if not can_edit %}{% if h.note %}<p class="note">{{ h.note }}</p>{% endif %}{% else %}
-    <form method="post" action="/p/{{ project.id }}/h/{{ h.id }}/tag" class="inline small">
-      <input name="name" list="taglist" placeholder="Add tag" aria-label="Add tag">
-      <button>Tag</button>
-    </form>
     <details><summary class="muted">{{ 'Note' if h.note else 'Add note' }}{% if h.note %}: {{ h.note|truncate(60) }}{% endif %}</summary>
       <form method="post" action="/p/{{ project.id }}/h/{{ h.id }}/note" class="stack small">
         <textarea name="note" rows="2" aria-label="Note">{{ h.note or '' }}</textarea>
@@ -57,8 +60,9 @@
     {% endif %}
   </article>
   {% else %}
-  <p class="muted">No highlights yet.</p>
+  <p class="lead">No highlights yet.</p>
   {% endfor %}
+  </div>
   {% if can_edit %}
   <details class="settings">
     <summary class="muted">Transcript details</summary>
@@ -73,6 +77,10 @@
     </form>
   </details>
   {% endif %}
+</section>
+<aside class="reader" aria-label="Transcript">
+  <h2>Transcript</h2>
+  <div id="body" tabindex="0" class="body{% if t.segments %} has-segs{% endif %}"{% if not can_edit %} data-readonly="1"{% endif %} data-project="{{ project.id }}" data-transcript="{{ t.id }}">{{ body_html }}</div>
 </aside>
 </div>
 <datalist id="taglist">{% for tag in tags %}<option value="{{ tag.name }}">{% endfor %}</datalist>
@@ -86,4 +94,4 @@
 </div>
 <script id="tags-data" type="application/json">{{ tags_json|safe }}</script>
 {% endblock %}
-{% block scripts %}{% if can_edit %}<script src="/static/transcript.js"></script>{% endif %}{% endblock %}
+{% block scripts %}<script src="/static/highlight-focus.js"></script>{% if can_edit %}<script src="/static/transcript.js"></script>{% endif %}{% endblock %}

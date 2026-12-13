@@ -9,7 +9,7 @@ import base64
 import json
 import re
 import uuid
-from datetime import date
+from datetime import date, datetime, timezone
 from urllib.parse import quote
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile
@@ -28,7 +28,7 @@ from app.api.deps import SessionDep
 from app import demo_mode
 from app.config import get_settings
 from app.importers.dovetail_csv import FIELDS, CsvImportError, import_dovetail_csv
-from app.models import AIResult, Highlight, Project, Tag, Transcript, User, Workspace
+from app.models import AIResult, Highlight, Project, Tag, Transcript, User, Workspace, WorkspaceMember
 
 router = APIRouter(include_in_schema=False)
 templates = Jinja2Templates(directory=str(__import__("pathlib").Path(__file__).parent / "templates"))
@@ -115,7 +115,64 @@ def index(request: Request, user: User = WebUser, db: Session = SessionDep):
     memberships = auth.workspaces_for(db, user)
     if len(memberships) == 1 and not request.query_params.get("all"):
         return _redirect(f"/w/{memberships[0][0].slug}")
-    return _render(request, "index.html", memberships=memberships)
+    return _render(request, "index.html", memberships=memberships,
+                   overview=_workspace_overview(db, [w.id for w, _ in memberships]))
+
+
+def _ago(when: datetime | None) -> str:
+    if when is None:
+        return ""
+    days = (datetime.now(timezone.utc).date() - when.astimezone(timezone.utc).date()).days
+    if days <= 0:
+        return "today"
+    if days == 1:
+        return "yesterday"
+    if days < 14:
+        return f"{days} days ago"
+    if days < 60:
+        return f"{days // 7} weeks ago"
+    return when.strftime("%-d %b %Y")
+
+
+templates.env.filters["ago"] = _ago
+
+
+def _workspace_overview(db: Session, ws_ids: list[uuid.UUID]) -> dict[uuid.UUID, dict]:
+    """What the workspaces page shows about each workspace. A team has only a few, so a handful of grouped
+    queries covers all of them."""
+    if not ws_ids:
+        return {}
+    out = {i: {"projects": 0, "transcripts": 0, "highlights": 0, "tags": 0, "recent": [], "top_tags": [],
+               "members": [], "last": None} for i in ws_ids}
+
+    def later(i, when):
+        if when is not None and (out[i]["last"] is None or when > out[i]["last"]):
+            out[i]["last"] = when
+
+    for p in db.scalars(select(Project).where(Project.workspace_id.in_(ws_ids)).order_by(Project.updated_at.desc())):
+        o = out[p.workspace_id]
+        o["projects"] += 1
+        if len(o["recent"]) < 3:
+            o["recent"].append(p)
+        later(p.workspace_id, p.updated_at)
+    for model, key in ((Transcript, "transcripts"), (Highlight, "highlights")):
+        rows = db.execute(select(Project.workspace_id, func.count(), func.max(model.created_at))
+                          .join(Project, Project.id == model.project_id)
+                          .where(Project.workspace_id.in_(ws_ids)).group_by(Project.workspace_id))
+        for i, n, last in rows:
+            out[i][key] = n
+            later(i, last)
+    for i, n in db.execute(select(Tag.workspace_id, func.count()).where(Tag.workspace_id.in_(ws_ids)).group_by(Tag.workspace_id)):
+        out[i]["tags"] = n
+    for i in ws_ids:
+        counts = services.tag_counts(db, i)
+        top = sorted(((n, t) for t, n in counts.items() if n), key=lambda x: -x[0])[:5]
+        tags = {t.id: t for t in db.scalars(select(Tag).where(Tag.id.in_([t for _, t in top])))} if top else {}
+        out[i]["top_tags"] = [(tags[t], n) for n, t in top if t in tags]
+    for m in db.scalars(select(WorkspaceMember).where(WorkspaceMember.workspace_id.in_(ws_ids))
+                        .order_by(WorkspaceMember.created_at)):
+        out[m.workspace_id]["members"].append(m)
+    return out
 
 
 @router.post("/workspaces")
