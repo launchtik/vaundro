@@ -87,11 +87,18 @@ def login_required(request: Request, exc: web.LoginRequired):
     params = []
     if request.method == "GET":
         nxt = request.url.path + (f"?{request.url.query}" if request.url.query else "")
-        if nxt != "/":
-            params.append(f"next={quote(nxt)}")
+    else:  # a form sent after the session ended: come back to the page it was sent from
+        ref = urlsplit(request.headers.get("referer") or "")
+        nxt = (ref.path or "/") + (f"?{ref.query}" if ref.query else "")
+        if not nxt.startswith("/") or nxt.startswith("//") or "\\" in nxt:
+            nxt = "/"
+    if nxt != "/":
+        params.append(f"next={quote(nxt)}")
     if getattr(request.state, "session_ended", False):
-        params.append("msg=" + quote("You were signed out because your session expired or was idle too long. "
-                                     "Log in again."))
+        msg = "You were signed out because your session expired or was idle too long. Log in again."
+        if request.method != "GET":
+            msg += " What you just sent was not saved."
+        params.append("msg=" + quote(msg))
     resp = RedirectResponse("/login" + ("?" + "&".join(params) if params else ""), status_code=303)
     if getattr(request.state, "session_ended", False):
         auth.clear_session_cookie(resp)

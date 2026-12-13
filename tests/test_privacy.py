@@ -84,6 +84,39 @@ def test_active_session_stays_and_lifetime_does_not_slide(app, client):
     assert c.get("/api/v1/me").status_code == 401
 
 
+def test_form_sent_after_idle_comes_back_to_its_page(app, client):
+    c = signed_in_client(app)
+    ws = c.post("/workspaces", data={"name": "Idle form"}, follow_redirects=False).headers["location"]
+    shift_session(c.email, idle=timedelta(minutes=get_settings().session_idle_minutes + 5))
+    r = c.post(f"{ws}/tags", data={"name": "lost"}, headers={"referer": f"http://testserver{ws}?x=1"},
+               follow_redirects=False)
+    loc = r.headers["location"]
+    assert r.status_code == 303 and loc.startswith(f"/login?next={ws}%3Fx%3D1&msg=")
+    assert "not%20saved" in loc
+
+
+def test_form_after_idle_ignores_odd_referer(app, client):
+    c = signed_in_client(app)
+    shift_session(c.email, idle=timedelta(minutes=get_settings().session_idle_minutes + 5))
+    r = c.post("/workspaces", data={"name": "x"}, headers={"referer": "http://testserver//evil.example/"},
+               follow_redirects=False)
+    assert r.headers["location"].startswith("/login?msg=")
+
+
+def test_account_page_counts_only_live_sessions(app, client):
+    c = signed_in_client(app)
+    other = TestClient(app, headers=ORIGIN)  # same account, a second device
+    assert other.post("/login", data={"email": c.email, "password": "another long password"},
+                      follow_redirects=False).status_code == 303
+    assert "Logged in on 2 devices" in c.get("/account").text
+    with SessionLocal() as db:  # the second device went idle long ago and never came back
+        s = db.get(UserSession, auth.sha256(other.cookies["vaundro_session"]))
+        s.last_seen_at = auth.now() - timedelta(minutes=get_settings().session_idle_minutes + 5)
+        db.commit()
+    assert "Logged in on 1 device." in c.get("/account").text
+    other.close()
+
+
 def test_idle_sign_out_can_be_turned_off(app, client, monkeypatch):
     monkeypatch.setattr(get_settings(), "session_idle_minutes", 0)
     c = signed_in_client(app)

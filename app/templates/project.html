@@ -31,7 +31,6 @@
   {% if unlinked %}<p class="muted"><a href="/p/{{ project.id }}/highlights">{{ unlinked }} imported highlight{{ 's' if unlinked != 1 }}</a> {{ 'are' if unlinked != 1 else 'is' }} not linked to a transcript.</p>{% endif %}
   {% else %}
   <p class="lead">No interviews here yet.</p>
-  {% if can_edit %}{% call empty(3, 'Next: add interviews.') %}Upload transcript files or paste the text with the Upload and Paste boxes. Then select any passage to highlight and tag it.{% endcall %}{% endif %}
   {% endif %}
 
   {% if can_edit and demo %}
@@ -71,6 +70,9 @@
       </form>
     </details>
   </div>
+  {% endif %}
+  {% if not transcripts %}
+  {% if can_edit %}{% call empty(3, 'Next: add interviews.') %}Upload transcript files or paste the text with the Upload and Paste boxes. Then select any passage to highlight and tag it.{% endcall %}{% endif %}
   {% endif %}
 </section>
 <aside class="side-col">
