@@ -7,7 +7,7 @@ Drafted 11 Dec 2026 from the PIPA checklist made the same day.
 
 | File | What it is | Needed by |
 |---|---|---|
-| `../../site/privacy.html` | Short waitlist privacy notice (EN + KO summary) | Waitlist goes live (early Jan) |
+| `../../site/privacy.html` | Short waitlist privacy notice (English only; Korean text in `waitlist-korean-text.md`) | Waitlist goes live (early Jan) |
 | `../../site/index.html` | Required consent box under the waitlist form | Waitlist goes live |
 | `privacy-policy.en.md` / `privacy-policy.ko.md` | Full privacy policy (개인정보 처리방침) for the hosted service | Hosted plan takes money (by 15 Feb) |
 | `terms-of-service.md` | Terms of service for hosted workspaces | Hosted plan |
@@ -43,6 +43,10 @@ URLs, retention numbers in brackets.
     privacy officer's name (or a responsible department) and contact; confirm what must be shown,
     and whether a trade name alone is enough before registration. Business number and address
     stay blank until registration.
+12. Korean on the waitlist page. The site is English only since 13 Dec 2026 (Donghwa's request);
+    the Korean consent sentence and notice summary are kept in `waitlist-korean-text.md`. Do
+    Korean visitors need the consent and the privacy notice in Korean (or a Korean version
+    of the page)?
 
 ## Product gaps the drafts depend on
 
