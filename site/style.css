@@ -97,6 +97,7 @@ h3 { font-size: 1rem; font-weight: 700; margin: 0 0 .4rem; }
 
 /* Pricing */
 .pricing, .waitlist { padding-top: var(--under-line); padding-bottom: 80px; }
+.pricing { padding-bottom: 40px; }
 .plans { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
 .plan { position: relative; display: flex; flex-direction: column; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px 22px; }
 .plan.featured { border-color: var(--accent); box-shadow: 8px 8px 0 color-mix(in srgb, var(--accent) 16%, transparent); }
@@ -191,7 +192,7 @@ footer { padding: 36px 24px 48px; color: var(--muted); font-size: .85rem; }
 .qcard small { color: var(--muted); font-size: .7rem; }
 
 /* Quote cards section */
-.quotes-sec { padding-bottom: 96px; }
+.quotes-sec { padding-bottom: 48px; }
 .quotes-sec .sub { margin-bottom: 1.6rem; }
 .stage.wide { height: clamp(420px, 52vh, 500px); }
 
