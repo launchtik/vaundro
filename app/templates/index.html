@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% block title %}Workspaces{% endblock %}
+{% from "_empty.html" import empty %}
 {% block content %}
 <h1>Workspaces</h1>
 {% if memberships %}
@@ -7,8 +8,7 @@
   {% for w, r in memberships %}<li><a href="/w/{{ w.slug }}"><strong>{{ w.name }}</strong></a> <span class="badge">{{ r }}</span></li>{% endfor %}
 </ul>
 {% else %}
-<p class="lead">Start by making a workspace for your team. Projects, transcripts and tags live inside it.
-  If a teammate already has one, ask them for an invite link.</p>
+{% call empty(1, 'Nothing drawn yet. Start with a workspace.') %}Projects, transcripts and tags live inside a workspace. If a teammate already has one, ask them for an invite link.{% endcall %}
 {% endif %}
 <form method="post" action="/workspaces" class="inline">
   <input name="name" placeholder="Workspace name, e.g. Acme product team" required aria-label="Workspace name">

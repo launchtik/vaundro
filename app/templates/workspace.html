@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% from "_tag.html" import chip %}
+{% from "_empty.html" import empty %}
 {% block title %}{{ ws.name }}{% endblock %}
 {% block content %}
 <div class="cols">
@@ -16,7 +17,7 @@
     {% endfor %}
   </ul>
   {% else %}
-  <p class="lead">No projects yet. A project is one study, like “Onboarding interviews, Q1”.</p>
+  {% call empty(2, 'No projects yet.') %}A project is one study, like “Onboarding interviews, Q1”.{% endcall %}
   {% endif %}
   {% if can_edit %}
   <details {% if not projects %}open{% endif %}>

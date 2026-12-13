@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% from "_tag.html" import chip %}
+{% from "_empty.html" import empty %}
 {% block title %}{{ project.name }}{% endblock %}
 {% block content %}
 <div class="cols">
@@ -28,7 +29,7 @@
   </table>
   {% if unlinked %}<p class="muted"><a href="/p/{{ project.id }}/highlights">{{ unlinked }} imported highlight{{ 's' if unlinked != 1 }}</a> {{ 'are' if unlinked != 1 else 'is' }} not linked to a transcript.</p>{% endif %}
   {% else %}
-  <p class="lead">{% if can_edit %}Add your first interview: upload transcript files or paste the text.{% else %}No interviews here yet.{% endif %}</p>
+  {% if can_edit %}{% call empty(3, 'No interviews yet.') %}Upload transcript files or paste the text below. Then select any passage to highlight and tag it.{% endcall %}{% else %}<p class="lead">No interviews here yet.</p>{% endif %}
   {% endif %}
 
   {% if can_edit %}

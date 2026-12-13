@@ -58,3 +58,87 @@ h2::before { content: ""; width: .5rem; height: .5rem; background: var(--accent)
 .body { background: var(--card); padding: 1.2rem 1.4rem; border: 1px solid var(--line); }
 table.list th { font-family: var(--font-mono); font-size: .8rem; }
 h2 small.muted { font-family: var(--font-mono); font-size: .8rem; }
+
+/* Spacing: roomy (Donghwa's pick). */
+body { font-size: 15.5px; }
+main { padding: 2.4rem 2rem; }
+.cols { gap: 2.4rem; }
+.body { font-size: 1.2rem; line-height: 1.95; padding: 1.8rem 2.2rem; }
+.body.has-segs { padding-left: 5rem; }
+.hl-card { padding: 1rem 1.1rem; margin-bottom: 1rem; }
+
+/* Logo: the V-in-a-box mark next to the name. */
+.brand { display: inline-flex; align-items: center; gap: .5rem; letter-spacing: .02em; }
+.brand::before { content: none; }
+.brand .mark { width: 1.35rem; height: 1.35rem; flex: none; }
+.brand:hover { text-decoration: none; }
+
+/* Buttons and fields: square, mono, with a hard printed shadow. */
+button, .button { font-family: var(--font-ui); box-shadow: 3px 3px 0 color-mix(in srgb, var(--accent) 30%, transparent); transition: transform .06s, box-shadow .06s; }
+button:active, .button:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 color-mix(in srgb, var(--accent) 30%, transparent); }
+button.secondary { background: transparent; color: var(--fg); border: 1px solid var(--fg); box-shadow: none; }
+button.danger { box-shadow: none; }
+button.link { box-shadow: none; transform: none; }
+.actions { display: flex; flex-wrap: wrap; gap: .6rem; }
+input:not([type=checkbox]):not([type=color]):not([type=file]), textarea, select { background: var(--card); border-color: var(--line); }
+input:focus, textarea:focus, select:focus { border-color: var(--accent); }
+input[type=color] { width: 2.2rem; height: 2rem; padding: 0; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
+label { font-family: var(--font-ui); }
+
+/* Lists of things: cards with a cobalt edge on hover, mono role badges. */
+.cards { gap: .8rem; }
+.cards li { border-color: var(--line); padding: 1rem 1.1rem; transition: border-color .1s; }
+.cards li:hover { border-color: var(--accent); }
+.cards li strong { font-family: var(--font-body); font-weight: 600; font-size: 1.12rem; }
+.badge { background: transparent; color: var(--muted); border: 1px solid currentColor; text-transform: uppercase; letter-spacing: .06em; font-size: .66rem; padding: .05rem .4rem; }
+table.list td { border-bottom-color: var(--line); }
+table.list tbody tr:hover td { background: color-mix(in srgb, var(--accent) 5%, transparent); }
+.hit, .answer, .panel { border-color: var(--line); }
+.hit p, .answer-text { line-height: 1.7; }
+mark { background: linear-gradient(104deg, transparent .2em, var(--hl2) .3em, var(--hl2) calc(100% - .3em), transparent calc(100% - .1em)); padding: 0 .15em; }
+
+/* Disclosure rows: a cobalt square that fills when open. */
+details > summary { list-style: none; font-family: var(--font-ui); }
+details > summary::-webkit-details-marker { display: none; }
+details > summary::before { content: ""; display: inline-block; width: .55rem; height: .55rem; border: 1.5px solid var(--accent); margin-right: .5rem; vertical-align: .05rem; }
+details[open] > summary::before { background: var(--accent); }
+.tag-list details > summary::before { display: none; }
+
+/* Messages. */
+.flash { background: var(--accent-soft); border-left: 3px solid var(--accent); }
+.hint { font-family: var(--font-ui); font-size: .85rem; }
+
+/* Popovers and sign-in cards sit on the drawing like pinned sheets, with corner marks. */
+.popover { box-shadow: 6px 6px 0 color-mix(in srgb, var(--accent) 22%, transparent); border-color: var(--accent); }
+.auth-card { position: relative; border: 1px solid var(--accent); box-shadow: 8px 8px 0 color-mix(in srgb, var(--accent) 16%, transparent); padding: 2rem 2.1rem; }
+.auth-card::before, .auth-card::after, .empty::before, .empty::after { content: ""; position: absolute; width: .6rem; height: .6rem; background: var(--accent); }
+.auth-card::before, .empty::before { top: -.3rem; left: -.3rem; }
+.auth-card::after, .empty::after { bottom: -.3rem; right: -.3rem; }
+.auth-card h1 { font-size: 2.4rem; }
+
+/* First screens: a sheet from a set of plans that shows where you are. */
+.empty { position: relative; border: 1px dashed var(--accent); background: var(--card); padding: 1.6rem 1.8rem 1.4rem; margin: 1rem 0 1.6rem; max-width: 44rem; }
+.empty-cap { margin: 0; font-family: var(--font-mono); font-size: .72rem; text-transform: uppercase; letter-spacing: .12em; color: var(--accent); }
+.empty-title { margin: .4rem 0 1rem; font-family: var(--font-body); font-size: 1.7rem; line-height: 1.2; }
+.empty-steps { list-style: none; counter-reset: step; padding: 0; margin: 0 0 1rem; display: grid; gap: .45rem; }
+.empty-steps li { counter-increment: step; display: flex; gap: .7rem; align-items: baseline; color: var(--muted); }
+.empty-steps li::before { content: counter(step, decimal-leading-zero); font-family: var(--font-mono); font-size: .8rem; width: 1.9rem; flex: none; }
+.empty-steps li.done { text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--muted) 60%, transparent); }
+.empty-steps li.now { color: var(--fg); font-weight: 500; }
+.empty-steps li.now::before { color: var(--accent-ink); background: var(--accent); text-align: center; }
+.empty-more { font-family: var(--font-body); font-style: italic; color: var(--muted); border-top: 1px solid var(--line); padding-top: .8rem; }
+
+/* Phone width: less air, same look. */
+@media (max-width: 640px) {
+  body { font-size: 15px; }
+  main { padding: 1.2rem 1rem; }
+  h1 { font-size: clamp(2rem, 9vw, 2.6rem); }
+  .body { font-size: 1.08rem; line-height: 1.85; padding: 1.1rem 1rem; }
+  .body.has-segs { padding-left: 3.3rem; }
+  .body .seg[data-ts]::before { margin-left: -2.9rem; width: 2.5rem; font-size: .7rem; }
+  .side-col { padding: .2rem .9rem 1.4rem; }
+  .empty { padding: 1.2rem 1.1rem 1rem; }
+  .empty-title { font-size: 1.4rem; }
+  .auth-card { margin: 1.5rem auto; padding: 1.4rem 1.2rem; box-shadow: 5px 5px 0 color-mix(in srgb, var(--accent) 16%, transparent); }
+  .cards li strong { font-size: 1.05rem; }
+}
