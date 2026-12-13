@@ -158,10 +158,20 @@ details[open] > summary::before { background: var(--accent); }
 .ws-links a[aria-current=page] { color: var(--fg); border-bottom-color: var(--accent); }
 body:has(.subbar) .side-col { top: 6.6rem; max-height: calc(100vh - 7.4rem); }
 
-/* The "sheet N of 4" note sits in the side column, so the page's own sections keep their place. */
-.side-col .empty { margin: .8rem 0 1.6rem; padding: 1.1rem 1.1rem 1rem; max-width: none; }
-.side-col .empty-title { font-size: 1.3rem; }
-.side-col .empty-steps li { font-size: .9rem; }
+/* The "sheet N of 4" guide floats in the bottom corner, outside the page layout, so every section and the
+   side column stay exactly where they are. It can be closed. */
+.empty.floating { position: fixed; z-index: 8; right: 1.2rem; bottom: 1.2rem; width: 19rem; max-width: calc(100vw - 2.4rem); max-height: calc(100vh - 8rem); overflow: auto; margin: 0; padding: 1rem 1.1rem .9rem; box-shadow: 6px 6px 0 color-mix(in srgb, var(--accent) 18%, transparent); }
+.empty.floating::before, .empty.floating::after { display: none; }
+.empty.floating .empty-title { font-size: 1.15rem; margin: .3rem 0 .7rem; padding-right: 1.4rem; }
+.empty.floating .empty-steps { gap: .3rem; margin-bottom: .7rem; }
+.empty.floating .empty-steps li { font-size: .84rem; }
+.empty.floating .empty-more { font-size: .88rem; padding-top: .6rem; }
+.sheet-close { position: absolute; top: .35rem; right: .5rem; font-size: 1.3rem; line-height: 1; color: var(--muted); padding: .2rem .35rem; }
+.sheet-close:hover { color: var(--accent); }
+@media (max-width: 640px) {
+  .empty.floating { left: .75rem; right: .75rem; bottom: .75rem; width: auto; max-width: none; max-height: 45vh; }
+}
+@media print { .empty.floating { display: none; } }
 
 /* File pickers: a dashed drop area; the real file input covers it, so a click opens the file browser. */
 .drop { position: relative; border: 1.5px dashed color-mix(in srgb, var(--accent) 60%, transparent); border-radius: var(--radius); background: var(--card); padding: 1.6rem 1rem 1.3rem; text-align: center; transition: background .1s, border-color .1s; }
@@ -186,3 +196,4 @@ body:has(.subbar) .side-col { top: 6.6rem; max-height: calc(100vh - 7.4rem); }
   .back + .ws-links { padding-left: .8rem; }
   .drop { padding: 1.2rem .8rem 1rem; }
 }
+.sheet-close[hidden] { display: none; }
