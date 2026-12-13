@@ -36,9 +36,8 @@ button, .button { font-weight: 500; }
 .hl-card, .summary { background: var(--card); border: 0; box-shadow: 0 1px 0 var(--line); }
 .hl-card.focus { box-shadow: inset 3px 0 0 var(--accent); }
 .hl-card blockquote { font-size: 1rem; line-height: 1.55; }
-.chip { background: transparent; color: var(--accent); padding: 0; font-weight: 500; }
-.chip::before { content: ""; width: .45rem; height: .45rem; background: currentColor; }
-.chips { gap: .3rem .9rem; }
+.chip { background: transparent; color: var(--accent); border: 1px solid var(--accent); padding: .05rem .45rem; border-radius: var(--radius); font-weight: 500; }
+.chips { gap: .35rem; }
 table.list { border: 0; background: transparent; } table.list th { font-weight: 500; border-bottom: 2px solid var(--fg); color: var(--fg); }
 table.list td:first-child a { font-family: var(--font-body); font-size: 1.05rem; }
 .panel { background: transparent; }
