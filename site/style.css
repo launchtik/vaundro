@@ -279,3 +279,9 @@ main, footer { position: relative; z-index: 1; }
 .hero > div:first-child { container-type: inline-size; min-width: 0; }
 .hero-title span { display: block; white-space: nowrap; }
 .hero-title { font-size: min(4.4rem, 7.7cqi); }
+
+/* In-page links (Pricing, Waitlist, the waitlist buttons) glide down instead of jumping.
+   site.js runs an eased scroll; this is the fallback if scripts are off. */
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+[tabindex="-1"]:focus { outline: none; }
