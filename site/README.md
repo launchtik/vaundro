@@ -1,7 +1,7 @@
 # Waitlist page
 
 A static page for the hosted Vaundro waitlist: `index.html` and `style.css`,
-no build step and no external scripts, fonts or trackers.
+no build step and no external scripts, fonts or trackers (`objects.js` and the fonts are local files).
 
 Not deployed and not connected to anything yet.
 
@@ -20,3 +20,11 @@ Before publishing:
 
 Preview locally with `python -m http.server -d site 8080` and open
 http://localhost:8080.
+
+## Look and moving objects
+
+The page uses the app's "Blueprint" look (cobalt grid, IBM Plex Mono, Literata).
+Fonts are self-hosted in `fonts/` (see `fonts/README.md`). The moving objects in
+the first screen are drawn by `objects.js`; the stage's `data-objects` attribute
+picks the set. They are decorative, hidden from screen readers, and drawn still
+when the visitor has "reduce motion" turned on.
