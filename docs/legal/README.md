@@ -17,8 +17,8 @@ Drafted 11 Dec 2026 from the PIPA checklist made the same day.
 ## Placeholders to fill in
 
 Business name, business registration number, business address, owner's full name, contact /
-privacy / security / support emails, phone (optional), effective dates, waitlist form
-service (name, country, privacy contact), hosting provider and region, Polar's legal entity and
+privacy / security / support emails, phone (optional), effective dates (the waitlist
+service is Kit, Inc., filled in 13 Dec 2026 from kit.com/privacy), hosting provider and region, Polar's legal entity and
 URLs, retention numbers in brackets.
 
 ## Open points for the lawyer

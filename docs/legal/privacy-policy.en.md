@@ -82,7 +82,7 @@ in an emergency affecting someone's life or safety (PIPA Art. 17–18).
 | Processor | Task | Data |
 |---|---|---|
 | Railway Corporation ([LEGAL NAME, verify]) | Servers, database and backups | All data in §2 and Customer Content |
-| [WAITLIST FORM / EMAIL SERVICE] | Waitlist storage and launch emails | Waitlist data |
+| Kit, Inc. | Waitlist storage and launch emails | Waitlist data |
 | [TRANSACTIONAL EMAIL SERVICE, if added] | Account and security emails | Email address, message content |
 
 **Polar** ([POLAR LEGAL NAME, verify]) is the merchant of record for hosted plans: it is the legal
@@ -103,7 +103,7 @@ because storing it there is necessary to provide the service under our contract 
 |---|---|---|---|---|
 | Railway Corporation ([PRIVACY CONTACT, verify]) | United States (Railway's US East region) | All data in §2, Customer Content | Continuously while you use the service, over encrypted connections | Hosting; retention as in §3 |
 | Polar ([CONTACT, verify]) | [United States, verify] | Billing data in §2 | At checkout, over HTTPS | Payment and tax; per Polar's policy |
-| [WAITLIST / EMAIL SERVICE] ([CONTACT]) | [COUNTRY] | Waitlist or email data | On sign-up or when an email is sent | Sending email; as in §3 |
+| Kit, Inc. (legal@kit.com) | United States (and other countries, per Kit's privacy policy) | Waitlist or email data | On sign-up or when an email is sent | Sending email; as in §3 |
 | Customer's chosen AI provider, e.g. Anthropic PBC (privacy@anthropic.com, verify) | United States | Transcript text and prompts the customer chooses to analyze | Only when a workspace member runs an AI action, over HTTPS | AI analysis under the customer's own agreement with the provider (§7) |
 
 **How to refuse and what happens:** you can refuse the transfer by not signing up or by deleting
