@@ -21,12 +21,12 @@
   </div>
   {% endif %}
   {% if tokens %}
-  <table class="list">
+  <table class="list stack-sm">
     <thead><tr><th>Name</th><th>Scope</th><th>Starts with</th><th>Last used</th><th></th></tr></thead>
     <tbody>
     {% for t in tokens %}
-      <tr><td>{{ t.name }}</td><td>{{ t.scope }}</td><td><code>{{ t.prefix }}…</code></td>
-        <td>{{ t.last_used_at.strftime('%Y-%m-%d') if t.last_used_at else 'never' }}</td>
+      <tr><td class="who">{{ t.name }}</td><td data-label="Scope">{{ t.scope }}</td><td data-label="Starts with"><code>{{ t.prefix }}…</code></td>
+        <td data-label="Last used">{{ t.last_used_at.strftime('%Y-%m-%d') if t.last_used_at else 'never' }}</td>
         <td><form method="post" action="/account/tokens/{{ t.id }}/delete" onsubmit="return confirm('Revoke this token?')"><button class="danger small">Revoke</button></form></td></tr>
     {% endfor %}
     </tbody>

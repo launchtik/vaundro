@@ -11,13 +11,13 @@
   <code class="copy">{{ invite_link }}</code>
 </div>
 {% endif %}
-<table class="list">
+<table class="list stack-sm">
   <thead><tr><th>Person</th><th>Role</th><th></th></tr></thead>
   <tbody>
   {% for m in members %}
   <tr>
-    <td>{{ m.user.display_name }}{% if m.user.name %} <span class="muted">{{ m.user.email }}</span>{% endif %}{% if m.user_id == user.id %} <span class="badge">you</span>{% endif %}</td>
-    <td>
+    <td class="who">{{ m.user.display_name }}{% if m.user.name %} <span class="muted">{{ m.user.email }}</span>{% endif %}{% if m.user_id == user.id %} <span class="badge">you</span>{% endif %}</td>
+    <td data-label="Role">
       {% if is_owner %}
       <form method="post" action="/w/{{ ws.slug }}/members/{{ m.user_id }}/role" class="inline small">
         <select name="role" aria-label="Role for {{ m.user.email }}">{% for r in roles %}<option {% if r == m.role %}selected{% endif %}>{{ r }}</option>{% endfor %}</select>
@@ -46,11 +46,11 @@
 <p class="muted small">People who already have an account here are added straight away. Others get a link to send them; {{ app_name }} does not send email.</p>
 {% if invites %}
 <h2>Open invite links</h2>
-<table class="list">
+<table class="list stack-sm">
   <thead><tr><th>For</th><th>Role</th><th>Expires</th><th></th></tr></thead>
   <tbody>
   {% for i in invites %}
-  <tr><td>{{ i.email or 'anyone with the link' }}</td><td>{{ i.role }}</td><td>{{ i.expires_at.strftime('%Y-%m-%d') }}</td>
+  <tr><td class="who">{{ i.email or 'anyone with the link' }}</td><td data-label="Role">{{ i.role }}</td><td data-label="Expires">{{ i.expires_at.strftime('%Y-%m-%d') }}</td>
     <td><form method="post" action="/w/{{ ws.slug }}/invites/{{ i.id }}/revoke"><button class="danger small">Revoke</button></form></td></tr>
   {% endfor %}
   </tbody>
