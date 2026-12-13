@@ -31,7 +31,10 @@ button, .button { font-weight: 500; }
 .body { border: 0; background: transparent; font-size: 1.12rem; line-height: 1.8; padding-top: .4rem; }
 .body .spk { font-family: var(--font-ui); font-size: .85em; font-weight: 500; color: var(--accent); }
 .body .seg[data-ts]::before { margin-top: .25rem; }
-.body .hl { background: linear-gradient(104deg, transparent .3em, var(--hl) .4em, var(--hl) calc(100% - .4em), transparent calc(100% - .2em)); }
+/* Highlights: a straight marker band that sits a little low, so whole letters stay inside it and pieces of one highlight join without a seam. Deeper where highlights overlap. */
+.body .hl { --m: var(--hl); background: linear-gradient(to bottom, transparent .14em, var(--m) .14em, var(--m) calc(100% - .02em), transparent calc(100% - .02em)); }
+.body .hl2 { --m: var(--hl2); }
+.body .hl3 { --m: var(--hl3); }
 .side-col { background: var(--rail); padding: .2rem 1rem 2rem; border-left: 2px solid var(--accent); }
 .hl-card, .summary { background: var(--card); border: 0; box-shadow: 0 1px 0 var(--line); }
 .hl-card.focus { box-shadow: inset 3px 0 0 var(--accent); }
@@ -95,7 +98,7 @@ table.list td { border-bottom-color: var(--line); }
 table.list tbody tr:hover td { background: color-mix(in srgb, var(--accent) 5%, transparent); }
 .hit, .answer, .panel { border-color: var(--line); }
 .hit p, .answer-text { line-height: 1.7; }
-mark { background: linear-gradient(104deg, transparent .2em, var(--hl2) .3em, var(--hl2) calc(100% - .3em), transparent calc(100% - .1em)); padding: 0 .15em; }
+mark { background: linear-gradient(to bottom, transparent .14em, var(--hl2) .14em); padding: 0 .1em; }
 
 /* Disclosure rows: a cobalt square that fills when open. */
 details > summary { list-style: none; font-family: var(--font-ui); }
