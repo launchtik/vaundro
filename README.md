@@ -102,6 +102,15 @@ To turn on AI analysis for every workspace, also add `AI_API_KEY=` (an
 Anthropic key) to `.env` before `docker compose up`, or paste a key per workspace under
 **AI settings**. Without a key everything except AI analysis works.
 
+<!-- IMAGE: restore once v0.1.0 is tagged and .github/workflows/docker-image.yml has published
+it (check the package is public under the repository's Packages).
+### Ready-made image
+
+Release images for amd64 and arm64 are at `ghcr.io/launchtik/vaundro`. To use one instead
+of building, replace `build: .` under `api` in `docker-compose.yml` with
+`image: ghcr.io/launchtik/vaundro:0.1` and run `docker compose up -d`.
+-->
+
 <!-- RAILWAY-BUTTON: restore with the button at the top.
 ### One click on Railway
 
@@ -423,6 +432,13 @@ uvicorn app.main:app --reload
 python -m app.demo              # sample data from examples/sample-interviews
 TEST_DATABASE_URL=postgresql+psycopg://app:app@localhost:5432/app_test pytest
 ```
+
+## Contributing and security
+
+Bug reports, importer fixes and small pull requests are welcome: see
+[CONTRIBUTING.md](CONTRIBUTING.md). Please report security problems privately,
+as [SECURITY.md](SECURITY.md) describes; it also lists what Vaundro sends off
+your server and when. Release notes are in [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 
