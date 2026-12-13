@@ -25,7 +25,7 @@ services:
       SESSION_IDLE_MINUTES: ${SESSION_IDLE_MINUTES:-120}
       FORWARDED_ALLOW_IPS: ${FORWARDED_ALLOW_IPS:-127.0.0.1}
     ports:
-      - "8000:8000"
+      - "${BIND_ADDRESS:-0.0.0.0}:8000:8000"
     depends_on:
       db:
         condition: service_healthy
