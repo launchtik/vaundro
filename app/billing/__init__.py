@@ -7,11 +7,14 @@ banners, no billing pages.
 When hosted, each workspace is paid for by one subscription (``workspaces.billing_subscription_id``).
 The limits match the pricing on vaundro.com:
 
-    Starter   $19/month   1 workspace, 2 members
-    Team      $59/month   1 workspace, up to 10 members
-    Business  $129/month  up to 5 workspaces, any number of members
+    Starter   $24/month   1 workspace, 3 editors
+    Team      $69/month   1 workspace, any number of editors
+    Business  $149/month  up to 5 workspaces, any number of editors
 
-A workspace that has no working plan, or has more members than its plan allows,
+"Editors" means everyone who can change research: owners and editors. Viewers (read-only
+members) are free on every plan and never count toward a limit (FREE_VIEWERS below).
+
+A workspace that has no working plan, or has more editors than its plan allows,
 becomes read-only: people can still sign in, read, search, export and delete,
 and owners can still manage members and billing. Nothing is ever deleted because
 of billing.
@@ -34,23 +37,24 @@ class Plan:
     key: str
     name: str
     price_usd: int
-    max_members: int | None   # None = any number
+    max_members: int | None   # editors (owners + editors) allowed; None = any number. Viewers never count.
     max_workspaces: int
     blurb: str
 
 
 PLANS: dict[str, Plan] = {
-    "starter": Plan("starter", "Starter", 19, 2, 1, "For a founder or solo researcher"),
-    "team": Plan("team", "Team", 59, 10, 1, "For a product team sharing research"),
-    "business": Plan("business", "Business", 129, None, 5, "For research across several products"),
+    "starter": Plan("starter", "Starter", 24, 3, 1, "For a founder or a small research team"),
+    "team": Plan("team", "Team", 69, None, 1, "For a product team sharing research"),
+    "business": Plan("business", "Business", 149, None, 5, "For research across several products"),
 }
 # Plan limits live only here and in the site's pricing table (site/index.html); change both together.
 # FREE_VIEWERS: when True, read-only members (role "viewer") and viewer invite links don't count toward
-# a plan's member limit. Off for now so the limits match the site as written.
-FREE_VIEWERS = False
+# a plan's limit, so stakeholders can read research without a paid seat. On since 13 Dec 2026 (Donghwa's
+# decision); the site's pricing table says "unlimited free viewers" on every plan.
+FREE_VIEWERS = True
 
 # What a new workspace can do during HOSTED_TRIAL_DAYS (0 by default, so no trial).
-TRIAL = Plan("trial", "Trial", 0, 10, 1, "Free trial")
+TRIAL = Plan("trial", "Trial", 0, None, 1, "Free trial")  # Team limits
 
 # Polar subscription statuses that pay for the workspace. past_due is a failed payment that
 # Polar is still retrying: the workspace keeps working, with a warning, until Polar gives up
@@ -168,8 +172,9 @@ def state(db: Session, ws: Workspace) -> PlanState:
 
     if st.writable and st.plan and st.plan.max_members is not None and members > st.plan.max_members:
         st.status, st.writable = "over_members", False
-        st.message = (f"This workspace is read-only: it has {members} members and the {st.plan.name} plan "
-                      f"includes {st.plan.max_members}. An owner can remove members or change the plan under Billing.")
+        st.message = (f"This workspace is read-only: it has {members} editors and the {st.plan.name} plan "
+                      f"includes {st.plan.max_members}. An owner can make someone a viewer (viewers are free), "
+                      "remove someone, or change the plan under Billing.")
     return st
 
 
@@ -184,8 +189,8 @@ def check_writable(db: Session, ws: Workspace, st: PlanState | None = None) -> N
 
 def member_limit_problem(db: Session, ws: Workspace, *, counting_invites: bool = False,
                          role: str | None = None) -> str | None:
-    """Why one more member with this role can't join (None if they can). With counting_invites, open invite
-    links count too."""
+    """Why one more member with this role can't join (None if they can). Owners and editors count; viewers
+    don't while FREE_VIEWERS is on. With counting_invites, open invite links count too."""
     if not enabled() or (FREE_VIEWERS and role == "viewer"):
         return None
     st = state(db, ws)
@@ -197,8 +202,9 @@ def member_limit_problem(db: Session, ws: Workspace, *, counting_invites: bool =
     taken = st.members + (open_invite_count(db, ws.id) if counting_invites else 0)
     if taken >= limit:
         extra = " (counting open invite links)" if counting_invites and st.members < limit else ""
-        return (f"The {st.plan.name} plan includes {limit} members and this workspace has {taken}{extra}. "
-                "Remove someone, revoke an invite link, or change the plan under Billing.")
+        return (f"The {st.plan.name} plan includes {limit} editors and this workspace has {taken}{extra}. "
+                "Add them as a viewer (viewers are free), make someone a viewer, revoke an invite link, "
+                "or change the plan under Billing.")
     return None
 
 

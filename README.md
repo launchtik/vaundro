@@ -1,6 +1,6 @@
 # Vaundro
 
-**Open-source research repository. Tag interviews, find insights, use your own AI key. Self-host free, no per-seat credits.**
+**The open-source research repository. Self-host it free, keep interviews on your own server, and bring your own AI key. No AI credits.**
 
 <!-- RAILWAY-BUTTON: restore once the repository is public and the Railway template exists
 (see docs/railway-template.md); replace TEMPLATE_CODE with the template's code.
@@ -11,6 +11,7 @@ Upload interview transcripts, highlight and tag the quotes that matter, search
 across every interview, and ask AI questions on your own API key. Claude can
 read it all through the built-in MCP server. Self-host it for free under
 AGPL-3.0; a hosted version is on the way. Website: [vaundro.com](https://vaundro.com).
+Try it without installing anything: [demo.vaundro.com](https://demo.vaundro.com).
 
 <p align="center"><img src="docs/demo.gif" width="960" alt="Vaundro demo: upload a transcript, highlight and tag a quote, search across interviews, add your own AI key"></p>
 <p align="center"><sub>Made-up sample interviews (<code>python -m app.demo</code>). The AI step shows where your own key goes; no AI output is shown.</sub></p>
@@ -31,7 +32,7 @@ Competitors as of December 2026:
 
 | | **Vaundro** | Dovetail | Condens | Marvin |
 |---|---|---|---|---|
-| **Price** | Free to self-host. Hosted: $19 / $59 / $129 per workspace per month (planned) | No free plan (30-day trial). Bronze: $4,800/year for 5 users, plus AI credits at 15¢ each (the Bronze plan is marked "coming soon"). Silver and Gold: talk to sales | Lite: from €15/month (€165/year) for 1 contributor, €15/month per extra one. Business: from €500/month billed yearly for 5 contributors, €85/month per extra one. Enterprise: contact sales | Free plan with core features. Starter, Pro and Enterprise: no prices published |
+| **Price** | Free to self-host. Hosted: $24 / $69 / $149 a month, flat, viewers free (planned) | No free plan (30-day trial). Bronze: $4,800/year for 5 users, plus AI credits at 15¢ each (the Bronze plan is marked "coming soon"). Silver and Gold: talk to sales | Lite: from €15/month (€165/year) for 1 contributor, €15/month per extra one. Business: from €500/month billed yearly for 5 contributors, €85/month per extra one. Enterprise: contact sales | Free plan with core features. Starter, Pro and Enterprise: no prices published |
 | **Self-hosting** | Yes, one `docker compose up` | Not listed¹ | Not listed¹ (cloud in the EU or US) | Not listed¹ |
 | **Your own AI key** | Yes (Anthropic today; OpenAI-compatible providers planned) | Not listed¹ (Gold lets you choose which models process your data) | Not listed¹ (Enterprise can connect a company LLM through a custom MCP connection) | Not listed¹ |
 | **Open source** | Yes, AGPL-3.0 | No | No | No |
@@ -39,7 +40,7 @@ Competitors as of December 2026:
 
 For scale: Dovetail's cheapest listed plan is $4,800 a year for 5 users before
 AI credits. Self-hosted Vaundro is free, and the largest planned hosted plan is
-$129 a month ($1,548 a year) per workspace, with AI billed by your own provider.
+$149 a month ($1,788 a year) for up to 5 workspaces, with AI billed by your own provider.
 
 Checked on each company's own pricing page, help centre and developer docs on
 11 and 12 December 2026 (Dovetail's pricing rechecked on 13 December 2026);
@@ -100,6 +101,15 @@ each time. Other settings from the table below go in the same file.
 To turn on AI analysis for every workspace, also add `AI_API_KEY=` (an
 Anthropic key) to `.env` before `docker compose up`, or paste a key per workspace under
 **AI settings**. Without a key everything except AI analysis works.
+
+<!-- IMAGE: restore once v0.1.0 is tagged and .github/workflows/docker-image.yml has published
+it (check the package is public under the repository's Packages).
+### Ready-made image
+
+Release images for amd64 and arm64 are at `ghcr.io/launchtik/vaundro`. To use one instead
+of building, replace `build: .` under `api` in `docker-compose.yml` with
+`image: ghcr.io/launchtik/vaundro:0.1` and run `docker compose up -d`.
+-->
 
 <!-- RAILWAY-BUTTON: restore with the button at the top.
 ### One click on Railway
@@ -402,8 +412,9 @@ instance with its own empty database, never on one with real data.
 
 ## Hosted version
 
-Don't want to run a server? A hosted Vaundro is planned at $19, $59 and $129
-a month, priced by workspace and never per seat, still using your own AI key.
+Don't want to run a server? A hosted Vaundro is planned at $24, $69 and $149
+a month: one flat price per plan, never per seat, with viewers free on every
+plan, still using your own AI key.
 Join the waitlist at [vaundro.com](https://vaundro.com#waitlist); the page's
 source lives in [`site/`](site/).
 
@@ -421,6 +432,13 @@ uvicorn app.main:app --reload
 python -m app.demo              # sample data from examples/sample-interviews
 TEST_DATABASE_URL=postgresql+psycopg://app:app@localhost:5432/app_test pytest
 ```
+
+## Contributing and security
+
+Bug reports, importer fixes and small pull requests are welcome: see
+[CONTRIBUTING.md](CONTRIBUTING.md). Please report security problems privately,
+as [SECURITY.md](SECURITY.md) describes; it also lists what Vaundro sends off
+your server and when. Release notes are in [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 

@@ -135,7 +135,7 @@ def test_web_create_workspace_goes_to_billing(client, hosted):
     assert r.status_code == 303 and r.headers["location"].endswith("/billing")
     page = client.get(r.headers["location"])
     assert page.status_code == 200
-    for name in ("Choose Starter", "Choose Team", "Choose Business", "$19 a month", "$59 a month", "$129 a month"):
+    for name in ("Choose Starter", "Choose Team", "Choose Business", "$24 a month", "$69 a month", "$149 a month"):
         assert name in page.text
 
 
@@ -271,41 +271,63 @@ def test_past_due_keeps_working(client, hosted):
 
 # --- member limits ---------------------------------------------------------------------------------
 
-def test_starter_member_limit(client, hosted, new_client):
+def test_starter_editor_limit(client, hosted, new_client):
     ws = new_ws(client)
     put_on_plan(client, ws["id"], plan="starter")
-    a, b = new_client(), new_client()
-    r = client.post(f"/w/{ws['slug']}/members/invite", data={"email": a.email, "role": "editor"}, follow_redirects=False)
-    assert "Added" in r.headers["location"].replace("%20", " ")
-    r = client.post(f"/w/{ws['slug']}/members/invite", data={"email": b.email, "role": "editor"}, follow_redirects=False)
-    assert "includes 2 members" in r.headers["location"].replace("%20", " ")
+    a, b, c = new_client(), new_client(), new_client()
+    for x in (a, b):
+        r = client.post(f"/w/{ws['slug']}/members/invite", data={"email": x.email, "role": "editor"}, follow_redirects=False)
+        assert "Added" in r.headers["location"].replace("%20", " ")
+    r = client.post(f"/w/{ws['slug']}/members/invite", data={"email": c.email, "role": "editor"}, follow_redirects=False)
+    assert "includes 3 editors" in r.headers["location"].replace("%20", " ")
     r = client.post(f"/w/{ws['slug']}/members/invite", data={"email": "", "role": "editor"}, follow_redirects=False)
-    assert r.status_code == 303 and "includes 2 members" in r.headers["location"].replace("%20", " ")
+    assert r.status_code == 303 and "includes 3 editors" in r.headers["location"].replace("%20", " ")
+    # a viewer still gets in: viewers are free
+    r = client.post(f"/w/{ws['slug']}/members/invite", data={"email": c.email, "role": "viewer"}, follow_redirects=False)
+    assert "Added" in r.headers["location"].replace("%20", " ")
+
+
+def test_team_has_no_editor_limit(client, hosted, new_client):
+    ws = new_ws(client)
+    put_on_plan(client, ws["id"], plan="team")
+    for _ in range(11):
+        r = client.post(f"/w/{ws['slug']}/members/invite", data={"email": new_client().email, "role": "editor"},
+                        follow_redirects=False)
+        assert "Added" in r.headers["location"].replace("%20", " ")
+    assert client.post(f"/api/v1/workspaces/{ws['id']}/projects", json={"name": "p"}).status_code == 201
+
+
+def test_billing_page_says_viewers_are_free(client, hosted):
+    ws = new_ws(client)
+    put_on_plan(client, ws["id"], plan="starter")
+    page = client.get(f"/w/{ws['slug']}/billing").text
+    assert "1 of 3, viewers are free" in page and "Editors" in page
 
 
 def test_invite_link_refused_when_full(client, hosted, new_client):
     ws = new_ws(client)
     sid = put_on_plan(client, ws["id"], plan="team")
-    page = client.post(f"/w/{ws['slug']}/members/invite", data={"email": "", "role": "viewer"})
+    page = client.post(f"/w/{ws['slug']}/members/invite", data={"email": "", "role": "editor"})
     token = page.text.split("/invite/")[1].split("<")[0].strip()
-    # downgrade to Starter, then fill the second seat directly
+    # downgrade to Starter, then fill the other two editor seats directly
     send_webhook(client, sub_event(ws["id"], sid=sid, plan="starter"))
-    joiner, late = new_client(), new_client()
-    client.post(f"/w/{ws['slug']}/members/invite", data={"email": joiner.email, "role": "editor"})
+    late = new_client()
+    for _ in range(2):
+        client.post(f"/w/{ws['slug']}/members/invite", data={"email": new_client().email, "role": "editor"})
     r = late.post(f"/invite/{token}", follow_redirects=False)
     assert r.status_code == 303 and r.headers["location"].startswith(f"/invite/{token}")
-    assert "take another member on its current plan" in late.get(r.headers["location"]).text
+    assert "take another editor on its current plan" in late.get(r.headers["location"]).text
 
 
 def test_downgrade_over_member_limit_is_read_only_until_fixed(client, hosted, new_client):
     ws = new_ws(client)
     sid = put_on_plan(client, ws["id"], plan="team")
-    a, b = new_client(), new_client()
-    for x in (a, b):
+    a, b, c = new_client(), new_client(), new_client()
+    for x in (a, b, c):
         client.post(f"/w/{ws['slug']}/members/invite", data={"email": x.email, "role": "editor"})
     send_webhook(client, sub_event(ws["id"], sid=sid, plan="starter"))
     r = client.post(f"/api/v1/workspaces/{ws['id']}/projects", json={"name": "p"})
-    assert r.status_code == 402 and "has 3 members" in r.json()["detail"]
+    assert r.status_code == 402 and "has 4 editors" in r.json()["detail"]
     # owners can still remove people, which makes it writable again
     from app.models import User
     with SessionLocal() as db:
@@ -375,20 +397,24 @@ def test_account_with_a_renewing_plan_cannot_be_deleted(hosted, new_client):
     assert r.status_code == 303 and r.headers["location"].startswith("/login")
 
 
-def test_free_viewers_switch(client, hosted, new_client, monkeypatch):
-    """FREE_VIEWERS (off by default) lets viewers join a full workspace without counting toward the limit."""
-    monkeypatch.setattr(billing, "FREE_VIEWERS", True)
+def test_free_viewers(client, hosted, new_client):
+    """Viewers join a full workspace without counting toward the plan's editor limit."""
+    assert billing.FREE_VIEWERS
     ws = new_ws(client)
     put_on_plan(client, ws["id"], plan="starter")
-    a, v, e = new_client(), new_client(), new_client()
-    client.post(f"/w/{ws['slug']}/members/invite", data={"email": a.email, "role": "editor"})
+    a, b, v, e = new_client(), new_client(), new_client(), new_client()
+    for x in (a, b):
+        client.post(f"/w/{ws['slug']}/members/invite", data={"email": x.email, "role": "editor"})
     r = client.post(f"/w/{ws['slug']}/members/invite", data={"email": v.email, "role": "viewer"}, follow_redirects=False)
     assert "Added" in r.headers["location"].replace("%20", " ")
+    page = client.post(f"/w/{ws['slug']}/members/invite", data={"email": "", "role": "viewer"})
+    assert "/invite/" in page.text  # viewer links don't count either
     r = client.post(f"/w/{ws['slug']}/members/invite", data={"email": e.email, "role": "editor"}, follow_redirects=False)
-    assert "includes 2 members" in r.headers["location"].replace("%20", " ")
+    assert "includes 3 editors" in r.headers["location"].replace("%20", " ")
     assert v.get(f"/w/{ws['slug']}").status_code == 200
+    assert client.post(f"/api/v1/workspaces/{ws['id']}/projects", json={"name": "p"}).status_code == 201
     # turning the free viewer into an editor would go over the limit, so it's refused
     with SessionLocal() as db:
         vid = db.scalar(select(User.id).where(User.email == v.email))
     r = client.post(f"/w/{ws['slug']}/members/{vid}/role", data={"role": "editor"}, follow_redirects=False)
-    assert "includes 2 members" in r.headers["location"].replace("%20", " ")
+    assert "includes 3 editors" in r.headers["location"].replace("%20", " ")

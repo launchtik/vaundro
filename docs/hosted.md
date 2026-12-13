@@ -14,21 +14,21 @@ if `HOSTED=true` is set.
   AI key, and delete the workspace.
 - Plans match the pricing on the site:
 
-  | Plan | Price | Workspaces | Members |
-  |---|---|---|---|
-  | Starter | $19 a month | 1 | 2 |
-  | Team | $59 a month | 1 | 10 |
-  | Business | $129 a month | up to 5 | any number |
+  | Plan | Price | Workspaces | Editors | Viewers |
+  |---|---|---|---|---|
+  | Starter | $24 a month | 1 | 3 | free, any number |
+  | Team | $69 a month | 1 | any number | free, any number |
+  | Business | $149 a month | up to 5 | any number | free, any number |
 
-  Members count every role, viewers included. Limits live in `PLANS` in
-  `app/billing/__init__.py` (keep them in step with `site/index.html`).
-  Setting `FREE_VIEWERS = True` there stops viewers and viewer invite links
-  counting toward the limit; turning a free viewer into an editor is then
-  checked against it. A Business plan covers the
+  Editors are owners and editors. Viewers and viewer invite links don't count
+  (`FREE_VIEWERS = True`); turning a viewer into an editor is checked against
+  the limit. Limits live in `PLANS` in `app/billing/__init__.py` (keep them in
+  step with `site/index.html`). A Business plan covers the
   five oldest workspaces linked to it; the owner adds more from Billing.
-- Over the member limit (after a downgrade, say) the workspace is read-only
-  until someone is removed or the plan changes. New invites and invite links
-  are refused while the workspace is full.
+- Over the editor limit (after a downgrade, say) the workspace is read-only
+  until someone is made a viewer or removed, or the plan changes. New editor
+  invites and invite links are refused while the workspace is full; viewers
+  can still join.
 - A failed renewal (`past_due`) keeps the workspace working, with a notice,
   while Polar retries. A cancelled plan keeps working until its period ends.
 - `HOSTED_TRIAL_DAYS` (default `0`) gives new workspaces a trial with Team
@@ -51,7 +51,7 @@ events that arrive out of order are ignored by `modified_at`.
 ### Setting it up
 
 1. In Polar (start in the sandbox, `POLAR_SERVER=sandbox`), create three
-   monthly products: Starter $19, Team $59, Business $129.
+   monthly products: Starter $24, Team $69, Business $149.
 2. Create an organization access token with `checkouts:write` and
    `customer_sessions:write`.
 3. Add a webhook endpoint `https://YOUR_HOST/billing/polar/webhook`, format
