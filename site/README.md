@@ -3,7 +3,14 @@
 A static page for the hosted Vaundro waitlist: `index.html` and `style.css`,
 no build step and no external scripts, fonts or trackers (`objects.js` and the fonts are local files).
 
-Not deployed and not connected to anything yet.
+Meant to be served at https://vaundro.com from Cloudflare Pages (the domain's DNS is on
+Cloudflare). The hosted app itself runs on Railway at https://app.vaundro.com. Not live yet.
+
+Cloudflare Pages settings, if the project is connected to this repository: no framework,
+no build command, build output directory `site`, production branch `main`. Every push to
+`main` then republishes the page. With a direct upload instead, upload this folder again
+after each change. Add `vaundro.com` (and `www.vaundro.com`, redirected to it) under the
+Pages project's Custom domains.
 
 Before publishing:
 

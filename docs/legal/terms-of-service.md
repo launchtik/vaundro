@@ -11,7 +11,7 @@ Republic of Korea under business registration no. [BUSINESS REGISTRATION NUMBER]
 ADDRESS] ("we", "us"), and the business or organization that creates a hosted Vaundro workspace
 ("Customer", "you"). The person accepting these terms confirms they may bind the Customer.
 
-These terms cover the **hosted service** at [SERVICE URL]. The open-source Vaundro software is
+These terms cover the **hosted service** at https://app.vaundro.com. The open-source Vaundro software is
 licensed separately under the GNU Affero General Public License v3.0; nothing here limits your
 rights under that license.
 
