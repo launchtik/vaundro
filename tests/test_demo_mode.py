@@ -73,6 +73,10 @@ def test_start_page_and_sandbox(demo):
         assert [o.name for o in others] == ["Invoicing onboarding study"]
         inv = db.scalars(select(AIResult).where(AIResult.project_id == others[0].id)).all()
         assert [r.kind for r in inv] == ["themes"] and len(inv[0].result["themes"]) == 4
+        # No made-up source links: demo highlights carry no "Dovetail: <url>" line.
+        notes = db.scalars(select(Highlight.note).join(Project)
+                           .where(Project.workspace_id == project.workspace_id)).all()
+        assert notes and not any(n and ("Dovetail:" in n or "http" in n) for n in notes)
     ai = c.get(url + "/ai")
     assert "prepared in advance" in ai.text and "Would people have stayed if pausing was easier?" in ai.text
 
