@@ -2,8 +2,6 @@
 {% block title %}Workspaces{% endblock %}
 {% from "_empty.html" import empty %}
 {% block content %}
-<div class="{{ 'cols' if not memberships else '' }}">
-<section class="main-col">
 <h1>Workspaces</h1>
 {% if memberships %}
 <ul class="cards">
@@ -11,16 +9,10 @@
 </ul>
 {% else %}
 <p class="lead">No workspaces yet.</p>
+{% call empty(1, 'Next: make a workspace.') %}Projects, transcripts and tags live inside a workspace. If a teammate already has one, ask them for an invite link.{% endcall %}
 {% endif %}
 <form method="post" action="/workspaces" class="inline">
   <input name="name" placeholder="Workspace name, e.g. Acme product team" required aria-label="Workspace name">
   <button>Create workspace</button>
 </form>
-</section>
-{% if not memberships %}
-<aside class="side-col">
-{% call empty(1, 'Next: make a workspace.') %}Projects, transcripts and tags live inside a workspace. If a teammate already has one, ask them for an invite link.{% endcall %}
-</aside>
-{% endif %}
-</div>
 {% endblock %}
