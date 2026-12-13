@@ -19,7 +19,8 @@
   }
 
   /* ---------- Hero: a transcript that highlights and tags itself ----------
-     Lines are from examples/sample-interviews/05-priya-nair-agency.docx. */
+     Lines are from examples/sample-interviews/05-priya-nair-agency.docx.
+     Pace: data-pace on #stage (1 = about three seconds per quote). */
   var LINES = [
     ["Priya Nair", "Project invoices are painful because <mark>we pull hours from our time tracker by hand</mark>.", "Integrations", "--c1"],
     ["Interviewer", "And pricing?"],
@@ -49,7 +50,8 @@
     stage.appendChild(count);
     stage.appendChild(el("p", "stage-cap", "Sample interview"));
     var n = 0, timers = [];
-    function later(fn, ms) { timers.push(setTimeout(fn, ms)); }
+    // data-pace on #stage stretches (above 1) or shortens (below 1) every step
+    function later(fn, ms) { timers.push(setTimeout(fn, ms * (parseFloat(stage.getAttribute("data-pace")) || 1))); }
     function file(m) {
       var card = el("div", "card", '<span class="stamp" style="--t:var(' + m.c + ')">' + m.tag + "</span>“" + m.text.replace(/\.$/, "") + "”");
       card.style.transform = still ? "none" : "translateY(-140px)";
