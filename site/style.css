@@ -154,7 +154,6 @@ form .btn { margin-top: 14px; justify-self: start; }
 .form-message { color: var(--muted); min-height: 1.6em; margin: 4px 0 0; font-size: .9rem; }
 label.consent { display: flex; gap: 10px; align-items: flex-start; font-weight: 400; font-size: .8rem; line-height: 1.6; color: var(--muted); }
 label.consent input { margin-top: 3px; width: auto; flex: none; accent-color: var(--accent); }
-label.consent span[lang="ko"] { display: inline-block; margin-top: 6px; }
 
 footer { padding: 36px 24px 48px; color: var(--muted); font-size: .85rem; }
 
