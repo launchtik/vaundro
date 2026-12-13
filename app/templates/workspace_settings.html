@@ -12,6 +12,10 @@
   The export is recorded in the activity log.</p>
 <p><a class="button" href="/w/{{ ws.slug }}/export" download>Download export</a></p>
 
+{% if demo %}
+<h2>Delete this workspace</h2>
+<p>The demo workspace deletes itself {{ demo_ttl_hours }} hours after it was made.</p>
+{% else %}
 <h2>Delete this workspace</h2>
 <p>This deletes <strong>{{ ws.name }}</strong> and everything in it straight away:
   {{ counts.projects }} project{{ 's' if counts.projects != 1 }}, {{ counts.transcripts }} transcript{{ 's' if counts.transcripts != 1 }},
@@ -22,4 +26,5 @@
   <label>Type <code>{{ ws.slug }}</code> to confirm <input name="confirm" required autocomplete="off" aria-label="Workspace short name"></label>
   <button class="danger">Delete workspace</button>
 </form>
+{% endif %}
 {% endblock %}

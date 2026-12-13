@@ -49,6 +49,10 @@ Product name: Vaundro (picked by Donghwa on 11 Dec 2026). The name appears in
 - `app/deletion.py` workspace deletion (DB cascade) and account deletion (only-member workspaces go with it;
   only owner of a shared workspace blocks it). Pages: `/w/{slug}/settings`, `/account#delete`
 - `app/mcp_server.py` read-only MCP tools (`python -m app.mcp_server`, or `vaundro-mcp`; `--http` for HTTP)
+- `app/demo_mode.py` public demo (`DEMO_MODE=true`): per-visitor throwaway account + copy of
+  `examples/demo-workspace/*/project.json` (transcripts, highlights CSV, prepared AI results), `ScriptedProvider`
+  instead of any real AI provider, `BLOCKED` routes (checked in `main.same_origin_writes`), cleanup thread,
+  no IPs in logs. Templates get `demo`; hide forms for blocked routes behind `{% if not demo %}`.
 - `app/demo.py` loads `examples/sample-interviews/` (`python -m app.demo`); safe to rerun (reuses the project, skips loaded files)
 - `app/models.py` ORM; `migrations/versions/` is the schema source of truth
   (plain SQL via `op.execute`; add new numbered revisions, never edit 0001 after release)

@@ -55,6 +55,14 @@ class Settings(BaseSettings):
     railway_audit_interval_minutes: int = 360  # 0 = no background copying (use `vaundro railway-audit copy`)
     railway_api_url: str = "https://backboard.railway.com/graphql/v2"
 
+    # Public demo (see app/demo_mode.py). Only on a separate instance with its own, empty
+    # database: each visitor gets a throwaway copy of the sample workspace, AI answers come
+    # from prepared results, and uploads, invites, tokens and passwords are off.
+    demo_mode: bool = False
+    demo_ttl_hours: int = 24          # each visitor's copy is deleted this long after it was made
+    demo_starts_per_hour: int = 5     # new demos per IP address per hour
+    demo_max_active: int = 500        # refuse new demos above this many live copies
+
     @field_validator("secret_key", "ai_api_key", "ai_model", "setup_token", "base_url", "cookie_secure",
                      "railway_audit_token", "railway_audit_workspace_id", "railway_audit_project_id",
                      "railway_project_id", mode="before")

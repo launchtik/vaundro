@@ -188,6 +188,9 @@ def get_provider(db: Session, workspace_id: uuid.UUID) -> AIProvider:
     """The provider for a workspace: its saved settings first, then the server's env settings."""
     if _override is not None:
         return _override(db, workspace_id)
+    if get_settings().demo_mode:  # prepared answers only: never a real provider, never a key
+        from app.demo_mode import ScriptedProvider
+        return ScriptedProvider()
     from app.models import WorkspaceAISettings
 
     s = get_settings()

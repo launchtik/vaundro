@@ -62,7 +62,12 @@
     <button>Add</button>
   </form>
   {% endif %}
-  {% if is_owner %}
+  {% if is_owner and demo %}
+  <details class="settings" id="ai">
+    <summary>AI settings</summary>
+    <p class="small">In the demo, AI shows results prepared in advance and never calls a model. On your own copy, it runs on your own Anthropic API key.</p>
+  </details>
+  {% elif is_owner %}
   <details class="settings" id="ai" {% if ai.source == 'none' %}open{% endif %}>
     <summary>AI settings</summary>
     <p class="small">
