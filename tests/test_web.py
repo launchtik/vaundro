@@ -83,3 +83,29 @@ def test_open_redirect_blocked(client):
 def test_static_and_404(client):
     assert client.get("/static/transcript.js").status_code == 200
     assert client.get("/w/does-not-exist").status_code == 404
+
+
+def test_interview_page_leads_with_highlights(client):
+    ws_url = client.post("/workspaces", data={"name": "Lead Team"}, follow_redirects=False).headers["location"]
+    p_url = client.post(f"{ws_url}/projects", data={"name": "Study"}, follow_redirects=False).headers["location"]
+    pid = p_url.rsplit("/", 1)[1]
+    t_url = client.post(f"{p_url}/transcripts/paste", follow_redirects=False,
+                        data={"title": "Call", "body": "Ana: The export is slow every Monday."}).headers["location"]
+    body = client.get(f"/api/v1/projects/{pid}/transcripts/{t_url.rsplit('/', 1)[1]}").json()["body"]
+    s = body.index("The export")
+    client.post(f"{t_url}/highlights", json={"start": s, "end": len(body), "new_tags": ["Speed"]})
+    page = client.get(t_url).text
+    # highlights come first in the page, the transcript after them in its own panel
+    assert page.index('class="hl-card"') < page.index('id="body"')
+    assert '<aside class="reader"' in page and "highlight-focus.js" in page
+    assert client.get("/static/highlight-focus.js").status_code == 200
+
+
+def test_workspaces_page_shows_each_workspace(client):
+    for name in ("Alpha Team", "Beta Team"):
+        ws_url = client.post("/workspaces", data={"name": name}, follow_redirects=False).headers["location"]
+    p_url = client.post(f"{ws_url}/projects", data={"name": "Onboarding study"}, follow_redirects=False).headers["location"]
+    client.post(f"{p_url}/transcripts/paste", data={"title": "Call", "body": "Bo: Hi"})
+    page = client.get("/?all=1").text
+    assert page.count('class="ws-sheet"') >= 2 and "Alpha Team" in page and "Beta Team" in page
+    assert "Onboarding study" in page and "Interviews" in page and "Last activity" in page and "(you)" in page

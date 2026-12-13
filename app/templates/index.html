@@ -1,11 +1,33 @@
 {% extends "base.html" %}
 {% block title %}Workspaces{% endblock %}
 {% from "_empty.html" import empty %}
+{% from "_tag.html" import chip %}
 {% block content %}
 <h1>Workspaces</h1>
 {% if memberships %}
-<ul class="cards">
-  {% for w, r in memberships %}<li><a href="/w/{{ w.slug }}"><strong>{{ w.name }}</strong></a> <span class="badge">{{ r }}</span></li>{% endfor %}
+<ul class="ws-sheets">
+  {% for w, r in memberships %}{% set o = overview[w.id] %}
+  <li class="ws-sheet">
+    <div class="ws-head">
+      <a href="/w/{{ w.slug }}" class="ws-name">{{ w.name }}</a>
+      <span class="badge">{{ r }}</span>
+      <span class="ws-when">{% if o.last %}Last activity <time datetime="{{ o.last.isoformat() }}" title="{{ o.last.strftime('%Y-%m-%d %H:%M') }} UTC">{{ o.last|ago }}</time>{% else %}Started {{ w.created_at|ago }}{% endif %}</span>
+    </div>
+    <dl class="ws-stats">
+      {% for label, n in [('Projects', o.projects), ('Interviews', o.transcripts), ('Highlights', o.highlights), ('Tags', o.tags), ('Members', o.members|length)] %}
+      <div><dt>{{ label }}</dt><dd>{{ n }}</dd></div>
+      {% endfor %}
+    </dl>
+    <div class="ws-more">
+      <p><span class="ws-label">Recent projects</span>
+        {% for p in o.recent %}<a href="/p/{{ p.id }}">{{ p.name }}</a>{% if not loop.last %}<span class="sep" aria-hidden="true"> / </span>{% endif %}{% else %}<span class="muted">No projects yet</span>{% endfor %}</p>
+      {% if o.top_tags %}<div class="ws-tags"><span class="ws-label">Most used tags</span>
+        <span class="chips">{% for t, n in o.top_tags %}{{ chip(t, n) }}{% endfor %}</span></div>{% endif %}
+      <p><span class="ws-label">Members</span>
+        {% for m in o.members[:4] %}{{ m.user.name or m.user.email }}{% if m.user_id == user.id %} (you){% endif %}{% if not loop.last %}, {% endif %}{% endfor %}{% if o.members|length > 4 %} and {{ o.members|length - 4 }} more{% endif %}</p>
+    </div>
+  </li>
+  {% endfor %}
 </ul>
 {% else %}
 <p class="lead">No workspaces yet.</p>
