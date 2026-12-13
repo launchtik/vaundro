@@ -204,3 +204,8 @@ body:has(.subbar) .side-col { top: 6.6rem; max-height: calc(100vh - 7.4rem); }
 .guide-tab[hidden] { display: none; }
 @media (max-width: 640px) { .guide-tab { right: .75rem; bottom: .75rem; } }
 @media print { .guide-tab { display: none; } }
+
+/* Public demo: one quiet line under the header, in the drafting style */
+.demo-bar { margin: 0; padding: .35rem 1.25rem; font-family: var(--font-mono); font-size: .78rem; color: var(--muted);
+  border-bottom: 1px dashed var(--line); background: var(--bg); }
+.demo-bar a { white-space: nowrap; }

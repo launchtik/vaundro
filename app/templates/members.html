@@ -36,7 +36,9 @@
   {% endfor %}
   </tbody>
 </table>
-{% if is_owner %}
+{% if is_owner and demo %}
+<p class="muted small">Inviting people is off in the demo.</p>
+{% elif is_owner %}
 <h2>Invite someone</h2>
 <form method="post" action="/w/{{ ws.slug }}/members/invite" class="inline">
   <input type="email" name="email" placeholder="Email (optional: leave empty for a link anyone can use once)" aria-label="Email">

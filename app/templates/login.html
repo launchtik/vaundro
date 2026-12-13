@@ -1,6 +1,13 @@
 {% extends "_auth_base.html" %}
 {% block title %}Log in{% endblock %}
 {% block card %}
+{% if demo %}
+<h1>Try {{ app_name }}</h1>
+<p>You get your own copy of a sample research workspace: five made-up exit interviews for a meal-kit service, with highlights, tags and AI themes already in place.</p>
+<p>Highlight passages, tag them, search, and read the AI summaries. Nobody else sees your changes, and your copy is deleted after {{ demo_ttl_hours }} hours. No sign-up, no email.</p>
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+<form method="post" action="/demo/start" class="stack"><button>Start the demo</button></form>
+{% else %}
 <h1>Log in</h1>
 {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
 <form method="post" action="/login" class="stack">
@@ -11,4 +18,5 @@
 </form>
 <p class="muted small">{% if allow_signup %}New here? <a href="/signup">Create an account</a>.{% else %}New here? Ask a workspace owner for an invite link.{% endif %}
   Forgot your password? Ask whoever runs this server to reset it (<code>vaundro reset-password</code>).</p>
+{% endif %}
 {% endblock %}

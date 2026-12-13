@@ -34,7 +34,9 @@
   {% if can_edit %}{% call empty(3, 'Next: add interviews.') %}Upload transcript files or paste the text with the Upload and Paste boxes. Then select any passage to highlight and tag it.{% endcall %}{% endif %}
   {% endif %}
 
-  {% if can_edit %}
+  {% if can_edit and demo %}
+  <p class="muted small">Adding interviews is off in the demo. Try selecting a passage in a transcript to highlight and tag it.</p>
+  {% elif can_edit %}
   <div class="panels">
     <details class="panel" {% if not transcripts %}open{% endif %}>
       <summary>Upload transcripts</summary>

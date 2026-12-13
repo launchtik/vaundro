@@ -1,0 +1,24 @@
+{
+  "name": "Invoicing onboarding study",
+  "description": "Six made-up interviews with small-business owners about an invoicing app, each in a different export format (Zoom VTT, SRT, Otter, Fathom, Google Meet .docx, pasted notes).",
+  "folder": "../../sample-interviews",
+  "transcripts": {},
+  "ai": {
+    "themes": [
+      {"name": "Bank sync fails without saying why",
+       "description": "Hana gave up on setup twice and saw only a vague error, and Aisha's clients didn't notice when the sync stopped.",
+       "quotes": ["The setup took me almost two weeks. I gave up twice because the bank connection kept failing", "It just said \"something went wrong\". No reason.", "the bank sync silently stopped weeks ago"]},
+      {"name": "Invoicing away from a desk",
+       "description": "Bakers, plumbers and café owners want to send invoices and take payment from a phone, where the work happens.",
+       "quotes": ["Let me do invoices from my phone in the bakery.", "The lads should send the invoice from the van when the job is done.", "you can't take a card payment on the spot"]},
+      {"name": "Per-seat pricing feels unfair to small teams",
+       "description": "Sole traders and small studios pay the same per seat as large agencies, and an accountant counts as a seat.",
+       "quotes": ["I pay the same per seat as an agency with fifty people.", "Per-seat pricing makes no sense when there's one seat and an accountant."]},
+      {"name": "Accountants need direct access and full exports",
+       "description": "Exports lose the VAT column and accountants want read-only access instead of asking for files.",
+       "quotes": ["The export loses the VAT column, so she rebuilds it by hand.", "Accountant access. Let me log in to a client's account read-only instead of asking for exports."]}
+    ],
+    "summaries": {},
+    "questions": []
+  }
+}

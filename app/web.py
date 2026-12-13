@@ -25,6 +25,7 @@ from app.ai import analysis
 from app.ai import settings as ai_settings
 from app.ai.providers import AIError
 from app.api.deps import SessionDep
+from app import demo_mode
 from app.config import get_settings
 from app.importers.dovetail_csv import FIELDS, CsvImportError, import_dovetail_csv
 from app.models import AIResult, Highlight, Project, Tag, Transcript, User, Workspace
@@ -62,6 +63,8 @@ def _render(request: Request, name: str, status_code: int = 200, **ctx) -> HTMLR
     role = getattr(request.state, "role", None)
     ctx.setdefault("user", user)
     ctx.update(role=role, can_edit=auth.has_role(role, "editor"), is_owner=auth.has_role(role, "owner"))
+    s = get_settings()
+    ctx.update(demo=s.demo_mode, demo_ttl_hours=s.demo_ttl_hours)
     return templates.TemplateResponse(request, name, ctx, status_code=status_code)
 
 
@@ -577,7 +580,8 @@ def ai_page(project_id: uuid.UUID, request: Request, user: User = WebUser, db: S
     if selected:  # show the answer that was just asked first
         answers.sort(key=lambda a: str(a.id) != selected)
     return _render(request, "ai.html", ws=ws, project=p, themes=themes[0] if themes else None, answers=answers,
-                   ai=ai_settings.read(db, ws.id))
+                   ai=ai_settings.read(db, ws.id),
+                   sample_questions=demo_mode.sample_questions(p.name) if demo_mode.enabled() else [])
 
 
 @router.post("/p/{project_id}/ai/themes")

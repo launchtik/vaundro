@@ -1,13 +1,13 @@
 from contextlib import asynccontextmanager
 from pathlib import Path
-from urllib.parse import quote
+from urllib.parse import quote, urlsplit
 
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse, PlainTextResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import text
 
-from app import auth, railway_audit, web, web_auth
+from app import auth, demo_mode, railway_audit, web, web_auth
 from app.ai.providers import AIError
 from app.api import account, ai, projects, workspaces
 from app.config import get_settings
@@ -18,7 +18,9 @@ from app.db import SessionLocal, engine
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     railway_audit.start_background()  # only when RAILWAY_AUDIT_TOKEN is set
+    demo_mode.start_background()      # only when DEMO_MODE=true
     yield
+    demo_mode.stop_background()
     railway_audit.stop_background()
 
 
@@ -38,7 +40,18 @@ async def same_origin_writes(request: Request, call_next):
     if not auth.check_origin(request):
         return PlainTextResponse("Cross-site request refused: the Origin of this request is not this site. "
                                  "If Vaundro runs behind a proxy, set BASE_URL.", status_code=403)
+    demo = demo_mode.enabled()
+    if demo and demo_mode.blocked(request.method, request.url.path):
+        if request.url.path.startswith("/api/"):
+            return JSONResponse({"detail": demo_mode.BLOCKED_MESSAGE}, status_code=403)
+        if request.method == "GET":
+            return RedirectResponse("/", status_code=303)
+        back = urlsplit(request.headers.get("referer") or "")
+        to = back.path if back.netloc == request.url.netloc and back.path.startswith("/") else "/"
+        return RedirectResponse(to + "?msg=" + quote(demo_mode.BLOCKED_MESSAGE), status_code=303)
     response = await call_next(request)
+    if demo:
+        response.headers.setdefault("X-Robots-Tag", "noindex")
     response.headers.setdefault("X-Frame-Options", "DENY")
     response.headers.setdefault("X-Content-Type-Options", "nosniff")
     response.headers.setdefault("Referrer-Policy", "same-origin")
@@ -69,7 +82,7 @@ def ai_error(request: Request, exc: AIError):
 @app.exception_handler(web.LoginRequired)
 def login_required(request: Request, exc: web.LoginRequired):
     with SessionLocal() as db:
-        if not auth.user_count(db):
+        if not demo_mode.enabled() and not auth.user_count(db):
             return RedirectResponse("/setup", status_code=303)
     params = []
     if request.method == "GET":
