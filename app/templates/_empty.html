@@ -1,0 +1,13 @@
+{# A first screen drawn like a sheet from a set of plans: where you are in the four steps from nothing to insights. #}
+{% macro empty(now, title) -%}
+<div class="empty" role="note">
+  <p class="empty-cap">Sheet {{ now }} of 4</p>
+  <p class="empty-title">{{ title }}</p>
+  <ol class="empty-steps">
+    {% for s in ['Make a workspace for your team', 'Start a project for one study', 'Add interviews: upload or paste transcripts', 'Highlight and tag what people said'] %}
+    <li class="{{ 'done' if loop.index < now else ('now' if loop.index == now else '') }}">{{ s }}</li>
+    {% endfor %}
+  </ol>
+  {% if caller %}<div class="empty-more">{{ caller() }}</div>{% endif %}
+</div>
+{%- endmacro %}
