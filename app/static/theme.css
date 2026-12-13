@@ -276,3 +276,23 @@ details.summary > p:first-of-type { font-family: var(--font-body); font-size: 1.
 .add-tag form { margin: 0; }
 .add-tag input:not([type=checkbox]) { width: 11rem; padding: .25rem .5rem; font-size: .9rem; }
 .add-tag button { padding: .25rem .7rem; font-size: .85rem; }
+/* Project page: editing tags, folded away under the tag chips. */
+.tag-edit { margin: .8rem 0 .4rem; }
+.tag-edit > summary { font-size: .85rem; color: var(--muted); }
+.tag-edit .tag-list li { padding: .5rem 0; border-bottom: 1px solid var(--line); }
+.tag-edit .tag-list form { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; margin: 0; }
+.tag-edit .tag-list input[name=name] { flex: 1 1 8rem; min-width: 0; padding: .25rem .5rem; font-size: .9rem; }
+.tag-edit .tag-list button { padding: .25rem .6rem; font-size: .82rem; }
+.tag-edit .tag-row { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; }
+.tag-edit .scope { flex-basis: 100%; font-size: .75rem; color: var(--muted); }
+.tag-edit .tag-row { flex-wrap: nowrap; }
+.tag-edit .tag-row > form:first-child { flex: 1 1 0; min-width: 0; flex-wrap: nowrap; }
+.tag-edit .tag-list input[name=name] { flex: 1 1 0; }
+.tag-edit .tag-list input[type=color] { width: 1.9rem; height: 1.9rem; flex: none; }
+.tag-edit .tag-list button.danger { background: transparent; color: var(--danger, #b42318); border: 0; padding: .25rem .3rem; text-decoration: underline; }
+.tag-edit li.tag-row:has(.scope) { flex-wrap: wrap; }
+
+/* Workspace page: tag overview, shared tags first */
+.ws-tags { margin-bottom: 1rem; }
+.ws-tags .tag-group { font-family: var(--font-mono, inherit); font-size: .7rem; font-weight: 500; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); margin: 1rem 0 .2rem; overflow-wrap: anywhere; }
+.ws-tags .tag-group:first-child { margin-top: .3rem; }
