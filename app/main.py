@@ -12,6 +12,8 @@ from app.billing import web as billing_web
 from app.ai.providers import AIError
 from app.api import account, ai, projects, workspaces
 from app.config import get_settings
+from app.transcription import jobs as transcription_jobs
+from app.transcription import routes as transcription_routes
 from app.db import SessionLocal, engine
 
 
@@ -20,7 +22,9 @@ from app.db import SessionLocal, engine
 async def lifespan(app: FastAPI):
     railway_audit.start_background()  # only when RAILWAY_AUDIT_TOKEN is set
     demo_mode.start_background()      # only when DEMO_MODE=true
+    transcription_jobs.start_background()  # only when TRANSCRIBE=app
     yield
+    transcription_jobs.stop_background()
     demo_mode.stop_background()
     railway_audit.stop_background()
 
@@ -30,8 +34,10 @@ app.include_router(account.router, prefix="/api/v1")
 app.include_router(workspaces.router, prefix="/api/v1")
 app.include_router(projects.router, prefix="/api/v1")
 app.include_router(ai.router, prefix="/api/v1")
+app.include_router(transcription_routes.api_router, prefix="/api/v1")
 app.include_router(web_auth.router)
 app.include_router(web.router)
+app.include_router(transcription_routes.router)
 app.include_router(billing_web.router)
 app.mount("/static", StaticFiles(directory=Path(__file__).parent / "static"), name="static")
 

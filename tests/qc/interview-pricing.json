@@ -1,0 +1,43 @@
+{
+ "id": "interview-pricing",
+ "language": "en",
+ "turns": [
+  {
+   "speaker": "A",
+   "start": 0.0,
+   "end": 5.39,
+   "text": "Let's talk about pricing. When you compared research tools last year, what made you hesitate?"
+  },
+  {
+   "speaker": "B",
+   "start": 5.99,
+   "end": 14.2,
+   "text": "Mostly the per seat model. We have three research leads, but about forty people who want to read the findings, and paying for every viewer felt wrong."
+  },
+  {
+   "speaker": "A",
+   "start": 14.8,
+   "end": 19.23,
+   "text": "Did anyone in your company push back on storing audio files with an outside vendor?"
+  },
+  {
+   "speaker": "B",
+   "start": 19.83,
+   "end": 29.76,
+   "text": "Our security team did. They asked where the audio lives, who can open it, and whether it's used to train anything. We couldn't get clear answers, so the project stalled for three months."
+  },
+  {
+   "speaker": "A",
+   "start": 30.36,
+   "end": 33.98,
+   "text": "If you could host it yourselves, would that change the decision?"
+  },
+  {
+   "speaker": "B",
+   "start": 34.58,
+   "end": 40.59,
+   "text": "It would make the security review much shorter. I would still want a hosted option for smaller teams, though."
+  }
+ ],
+ "text": "Let's talk about pricing. When you compared research tools last year, what made you hesitate? Mostly the per seat model. We have three research leads, but about forty people who want to read the findings, and paying for every viewer felt wrong. Did anyone in your company push back on storing audio files with an outside vendor? Our security team did. They asked where the audio lives, who can open it, and whether it's used to train anything. We couldn't get clear answers, so the project stalled for three months. If you could host it yourselves, would that change the decision? It would make the security review much shorter. I would still want a hosted option for smaller teams, though."
+}

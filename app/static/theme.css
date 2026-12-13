@@ -307,3 +307,29 @@ details.summary > p:first-of-type { font-family: var(--font-body); font-size: 1.
 .ws-taglist .tag-group { font-family: var(--font-mono, inherit); font-size: .7rem; font-weight: 500; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); margin: 1rem 0 .2rem; overflow-wrap: anywhere; }
 .ws-taglist .tag-group:first-child { margin-top: .3rem; }
 .ws-taglist .muted { margin: .2rem 0 0; }
+
+/* Recordings transcribed on the server: progress on the project page, unsure words, correcting. */
+.jobs { list-style: none; padding: 0; margin: .5rem 0 1rem; border-top: var(--border); }
+.job { display: grid; grid-template-columns: 1fr auto; gap: .2rem .8rem; align-items: center; padding: .55rem 0; border-bottom: var(--border); }
+.job-title { font-weight: 600; }
+.job-state { grid-column: 1; color: var(--muted); font-size: .85rem; }
+.job progress { grid-column: 1; width: 100%; height: .35rem; accent-color: var(--accent); }
+.job form { grid-column: 2; grid-row: 1 / span 3; }
+.job-failed .job-state { color: var(--danger); }
+.body .unsure { text-decoration: underline dotted var(--muted); text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
+.body .check { background: var(--rail); box-shadow: inset 2px 0 0 var(--warn); }
+.check-note { color: var(--muted); }
+.check-note .unsure-key { text-decoration: underline dotted var(--muted); text-underline-offset: 3px; }
+.check-note .check-key { background: var(--rail); box-shadow: inset 2px 0 0 var(--warn); padding: 0 .2rem; }
+.h-link { font-weight: normal; margin-left: .5rem; }
+.correct { max-width: 52rem; }
+.lines { list-style: none; padding: 0; margin: 1rem 0; }
+.line { padding: .7rem 0; border-bottom: var(--border); }
+.line.needs-check { box-shadow: inset 2px 0 0 var(--warn); padding-left: .7rem; }
+.line-head { display: flex; gap: .6rem; align-items: center; }
+.line-head .ts { font-family: var(--font-mono); color: var(--muted); font-size: .8rem; min-width: 3.2rem; }
+.line-head input { max-width: 14rem; }
+.line textarea { font-family: var(--font-body); width: 100%; }
+.line .why { color: var(--muted); margin: 0; }
+.line .why mark { background: var(--rail); color: var(--fg); padding: 0 .15rem; }
+.speakers-panel form { margin: .3rem 0; }

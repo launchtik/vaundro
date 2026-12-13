@@ -41,6 +41,14 @@ Product name: Vaundro (picked by Donghwa on 11 Dec 2026). The name appears in
 - `app/audit.py` audit log: `record()` adds an `audit_events` row in the caller's transaction (sign-ins, account,
   token, member/invite/role, AI key changes, deletions; never secrets). Owners read it at `/w/{slug}/audit` and
   `GET /api/v1/workspaces/{id}/audit`; `vaundro audit` for the server. New owner/admin actions must call it.
+- `app/transcription/` speech-to-text on the server (TRANSCRIBE=off|worker|app, docs/transcription.md):
+  `models.py` model files (pinned SHA-256, downloaded once), `engine.py` audio -> speaker turns -> words
+  (sherpa-onnx, imported lazily: the base install has no speech libraries), `jobs.py` Postgres queue + worker
+  (recording kept in `transcription_audio` only until its job ends), `build.py` parts -> body/segments
+  (segments carry `parts` with times, confidence, unsure words, flags), `correct.py` line edits and speaker
+  renames that carry highlight offsets along, `routes.py` pages + API, `qc.py` word error rate.
+  `tests/test_transcription_quality.py` is the accuracy gate (CI sets VAUNDRO_REQUIRE_QC=1); a drop below its
+  limits fails the build. Don't loosen the limits to get green; find what got worse.
 - `app/access_log.py` transcript access log: `record_view()` adds a `transcript_views` row whenever a transcript's
   full text is opened (web page, `GET .../transcripts/{id}`, MCP `get_transcript`, export). Owners read it at
   `/w/{slug}/access` and `GET /api/v1/workspaces/{id}/access-log`. New routes that return a transcript's body must call it.
@@ -87,7 +95,7 @@ AI themes/summaries/Q&A on the user's own key, MCP server, Docker self-host,
 README with comparison table.
 
 Accounts (added 2026-12-11): email + password, workspace roles, invite links, API tokens.
-Out: storing audio/video, running transcription, billing (hosted plan comes in Feb),
+Out: keeping audio/video after transcription, billing (hosted plan comes in Feb),
 SSO, sending email, AI "digital twins".
 
 ## Dovetail import (decided 2026-12-11)
