@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 from app import access_log, audit, auth, deletion, demo_mode, export
 from app.api.deps import SessionDep
 from app.config import get_settings
-from app.models import ApiToken, User, UserSession, Workspace, WorkspaceInvite, WorkspaceMember
+from app.models import ApiToken, User, Workspace, WorkspaceInvite, WorkspaceMember
 from app.web import WebUser, _redirect, _render, _ws
 
 router = APIRouter(include_in_schema=False)
@@ -214,7 +214,7 @@ def accept_invite(token: str, request: Request, user: User = WebUser, db: Sessio
 
 def _account(request: Request, db: Session, user: User, **extra):
     tokens = db.scalars(select(ApiToken).where(ApiToken.user_id == user.id).order_by(ApiToken.created_at.desc())).all()
-    n_sessions = len(db.scalars(select(UserSession.token_hash).where(UserSession.user_id == user.id)).all())
+    n_sessions = auth.live_session_count(db, user.id)
     return _render(request, "account.html", tokens=tokens, n_sessions=n_sessions,
                    memberships=auth.workspaces_for(db, user), base=auth.base_url(request),
                    plan=deletion.account_plan(db, user), **extra)

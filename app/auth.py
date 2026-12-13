@@ -181,6 +181,18 @@ def _idle_limit() -> timedelta | None:
     return timedelta(minutes=minutes) if minutes > 0 else None
 
 
+def live_session_count(db: Session, user_id: uuid.UUID) -> int:
+    """Sessions that would still be accepted: not past their lifetime and not idle too long.
+
+    Ended sessions stay in the table until their next request removes them, so a plain count
+    shows devices that are already signed out."""
+    t = now()
+    q = select(func.count()).select_from(UserSession).where(UserSession.user_id == user_id, UserSession.expires_at > t)
+    if (idle := _idle_limit()) is not None:
+        q = q.where(UserSession.last_seen_at >= t - idle)
+    return db.scalar(q) or 0
+
+
 def user_for_session(db: Session, token: str) -> User | None:
     """The user behind a session cookie, or None if it is unknown, past its lifetime or idle too long.
 

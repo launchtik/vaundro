@@ -158,6 +158,12 @@ details[open] > summary::before { background: var(--accent); }
 .ws-links a[aria-current=page] { color: var(--fg); border-bottom-color: var(--accent); }
 body:has(.subbar) .side-col { top: 6.6rem; max-height: calc(100vh - 7.4rem); }
 body:has(.subbar) .reader { top: 7.4rem; max-height: calc(100vh - 8.2rem); }
+/* phones: the workspace links wrap onto a second line instead of scrolling sideways, where
+   Transcript access and Settings were out of sight with no sign that they were there */
+@media (max-width: 640px) {
+  .ws-links { flex-wrap: wrap; column-gap: 1rem; row-gap: .1rem; overflow: visible; white-space: normal; }
+  .ws-links a { white-space: nowrap; }
+}
 
 /* The "sheet N of 4" guide floats in the bottom corner, outside the page layout, so every section and the
    side column stay exactly where they are. It can be closed. */
