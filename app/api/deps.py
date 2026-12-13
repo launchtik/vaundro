@@ -8,7 +8,7 @@ import uuid
 from fastapi import Depends, HTTPException, Request
 from sqlalchemy.orm import Session
 
-from app import auth
+from app import auth, billing
 from app.db import get_session
 from app.models import Project, User, Workspace
 
@@ -34,12 +34,27 @@ def _need(request: Request) -> str:
 
 
 def get_workspace(workspace_id: uuid.UUID, request: Request, user: User = UserDep, db: Session = SessionDep) -> Workspace:
+    """The workspace, for a member. On a hosted server, writes are refused (402) while the
+    workspace is read-only because of its plan."""
+    request.state.role = auth.check_role(db, user, workspace_id, _need(request))
+    ws = db.get(Workspace, workspace_id)
+    if _need(request) == "editor":
+        billing.check_writable(db, ws)
+    return ws
+
+
+def get_workspace_owner_action(workspace_id: uuid.UUID, request: Request, user: User = UserDep,
+                               db: Session = SessionDep) -> Workspace:
+    """Like get_workspace, for owner-only changes (AI key, deleting the workspace) that stay allowed
+    while the workspace is read-only because of its plan. The route still calls require_role(owner)."""
     request.state.role = auth.check_role(db, user, workspace_id, _need(request))
     return db.get(Workspace, workspace_id)
 
 
 def get_project(project_id: uuid.UUID, request: Request, user: User = UserDep, db: Session = SessionDep) -> Project:
     project, request.state.role = auth.project_workspace_role(db, user, project_id, _need(request))
+    if _need(request) == "editor":
+        billing.check_writable(db, db.get(Workspace, project.workspace_id))
     return project
 
 

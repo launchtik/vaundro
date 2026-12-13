@@ -6,7 +6,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app import access_log, audit, auth, deletion, export, services
-from app.api.deps import SessionDep, UserDep, get_workspace, require_role
+from app.api.deps import SessionDep, UserDep, get_workspace, get_workspace_owner_action, require_role
 from app.models import Project, Tag, User, Workspace
 from app.schemas import AuditEventOut, TranscriptViewOut, ProjectIn, ProjectOut, SearchHit, TagIn, TagUpdate, TagWithCount, WorkspaceIn, WorkspaceOut
 
@@ -43,7 +43,7 @@ def get_workspace_(ws: Workspace = Depends(get_workspace)):
 
 @router.delete("/{workspace_id}", status_code=204)
 def delete_workspace(request: Request, confirm: str = Query(..., description="the workspace's slug, to confirm"),
-                     ws: Workspace = Depends(get_workspace), db: Session = SessionDep):
+                     ws: Workspace = Depends(get_workspace_owner_action), db: Session = SessionDep):
     """Delete the workspace and everything in it (projects, transcripts, highlights, tags, AI results and key,
     members, invites). Owners only, with a write token; pass the workspace's slug as `confirm`. Cannot be undone."""
     require_role(request, "owner")

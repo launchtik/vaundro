@@ -17,8 +17,8 @@ from fastapi import Request
 from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
-from app import audit, auth
-from app.models import Highlight, Project, Tag, Transcript, User, Workspace, WorkspaceMember
+from app import audit, auth, billing
+from app.models import BillingSubscription, Highlight, Project, Tag, Transcript, User, Workspace, WorkspaceMember
 
 
 def workspace_counts(db: Session, ws: Workspace) -> dict:
@@ -68,9 +68,21 @@ def account_plan(db: Session, user: User) -> AccountPlan:
     return plan
 
 
+def renewing_plans(db: Session, user: User) -> list[BillingSubscription]:
+    """Hosted plans only: subscriptions this person pays for that Polar will charge again."""
+    if not billing.enabled():
+        return []
+    return [s for s in db.scalars(select(BillingSubscription).where(BillingSubscription.user_id == user.id))
+            if billing.subscription_pays(s) and not s.cancel_at_period_end]
+
+
 def delete_account(db: Session, user: User, *, request: Request | None = None) -> AccountPlan:
     """Delete ``user``. Raises ValueError if a workspace still depends on them. The caller commits."""
     plan = account_plan(db, user)
+    if renewing := renewing_plans(db, user):
+        raise ValueError(f"You pay for {len(renewing)} plan{'s' if len(renewing) != 1 else ''} that will keep renewing. "
+                         "Cancel under Billing (Manage billing) in each workspace first, so you aren't charged "
+                         "after your account is gone.")
     if not plan.can_delete:
         names = ", ".join(ws.name for ws in plan.blocking)
         raise ValueError(f"You are the only owner of {names}, which other people use. Make someone else owner "

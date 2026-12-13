@@ -1,0 +1,118 @@
+"""Billing pages for workspace owners, and Polar's webhook. Every route here is 404 unless HOSTED=true."""
+import uuid
+
+from fastapi import APIRouter, Form, HTTPException, Request
+from fastapi.responses import HTMLResponse, JSONResponse
+from sqlalchemy import func, select
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
+
+from app import audit, auth, billing
+from app.api.deps import SessionDep
+from app.billing import polar
+from app.db import SessionLocal
+from app.models import BillingSubscription, User, Workspace
+from app.web import WebUser, _redirect, _render, _ws
+
+router = APIRouter()
+WEBHOOK_PATH = "/billing/polar/webhook"
+
+
+def _enabled() -> None:
+    if not billing.enabled():
+        raise HTTPException(404, "not found")
+
+
+def _billing_ws(request: Request, db: Session, slug: str) -> Workspace:
+    _enabled()
+    return _ws(request, db, slug, "owner")
+
+
+@router.get("/w/{slug}/billing", response_class=HTMLResponse)
+def billing_page(slug: str, request: Request, user: User = WebUser, db: Session = SessionDep):
+    ws = _billing_ws(request, db, slug)
+    st = request.state.plan_state
+    sub = st.subscription
+    covered = linked = None
+    if sub is not None:
+        linked = db.scalar(select(func.count()).select_from(Workspace)
+                           .where(Workspace.billing_subscription_id == sub.id)) or 0
+        covered = len(billing.covered_workspace_ids(db, sub))
+    # A Business plan this owner already pays for, with room for this workspace too.
+    room = [] if billing.subscription_pays(sub) and st.status != "over_workspaces" else [
+        s for s in billing.subscriptions_with_room(db, user.id) if s.id != ws.billing_subscription_id]
+    return _render(request, "billing.html", ws=ws, st=st, sub=sub, plans=list(billing.PLANS.values()), plans_by_key=billing.PLANS,
+                   linked=linked, covered=covered, room=room, ready=billing.configured(),
+                   pays_here=sub is not None and sub.user_id == user.id)
+
+
+@router.post("/w/{slug}/billing/checkout")
+def billing_checkout(slug: str, request: Request, plan: str = Form(""), user: User = WebUser, db: Session = SessionDep):
+    ws = _billing_ws(request, db, slug)
+    if plan not in billing.PLANS:
+        return _redirect(f"/w/{slug}/billing", "Pick one of the plans.")
+    if not billing.configured():
+        return _redirect(f"/w/{slug}/billing", "Payments aren't set up on this server yet.")
+    if billing.subscription_pays(request.state.plan_state.subscription) and request.state.plan_state.status != "over_workspaces":
+        return _redirect(f"/w/{slug}/billing", "This workspace already has a plan. Change it with Manage billing.")
+    base = auth.base_url(request)
+    try:
+        url = polar.create_checkout(plan, ws, user, success_url=f"{base}/w/{ws.slug}/billing?paid=1",
+                                    return_url=f"{base}/w/{ws.slug}/billing")
+    except polar.PolarError:
+        return _redirect(f"/w/{slug}/billing", "Couldn't start the checkout. Nothing was charged; try again in a minute.")
+    audit.record(db, "billing.checkout_started", request=request, actor=user, workspace_id=ws.id,
+                 target=billing.PLANS[plan].name)
+    db.commit()
+    return _redirect(url)
+
+
+@router.post("/w/{slug}/billing/portal")
+def billing_portal(slug: str, request: Request, user: User = WebUser, db: Session = SessionDep):
+    ws = _billing_ws(request, db, slug)
+    sub = request.state.plan_state.subscription
+    if sub is None:
+        return _redirect(f"/w/{slug}/billing", "This workspace has no plan to manage yet.")
+    if sub.user_id != user.id:
+        # Polar's portal shows the payer's card and invoices, so only the payer can open it.
+        return _redirect(f"/w/{slug}/billing", "Only the person who pays for this plan can manage it.")
+    try:
+        url = polar.portal_url(sub)
+    except polar.PolarError:
+        return _redirect(f"/w/{slug}/billing", "Couldn't open billing at Polar. Try again in a minute.")
+    return _redirect(url)
+
+
+@router.post("/w/{slug}/billing/use/{sub_id}")
+def billing_use(slug: str, sub_id: uuid.UUID, request: Request, user: User = WebUser, db: Session = SessionDep):
+    """Put this workspace on a Business plan the owner already pays for (up to five workspaces)."""
+    ws = _billing_ws(request, db, slug)
+    sub = db.get(BillingSubscription, sub_id)
+    if sub is None or sub.user_id != user.id:
+        raise HTTPException(404, "plan not found")
+    if sub not in billing.subscriptions_with_room(db, user.id):
+        return _redirect(f"/w/{slug}/billing", "That plan has no room for another workspace.")
+    current = request.state.plan_state.subscription
+    if billing.subscription_pays(current) and request.state.plan_state.status != "over_workspaces":
+        return _redirect(f"/w/{slug}/billing", "This workspace already has a plan.")
+    ws.billing_subscription_id = sub.id
+    audit.record(db, "billing.workspace_added", request=request, actor=user, workspace_id=ws.id,
+                 target=billing.PLANS[sub.plan].name)
+    db.commit()
+    return _redirect(f"/w/{slug}/billing", f"{ws.name} is now on your {billing.PLANS[sub.plan].name} plan.")
+
+
+@router.post(WEBHOOK_PATH)
+async def polar_webhook(request: Request):
+    """Polar's webhook endpoint. Answers within Polar's 10 seconds; anything not from Polar gets 400."""
+    _enabled()
+    body = await request.body()
+    with SessionLocal() as db:
+        try:
+            outcome = polar.handle_webhook(db, body, request.headers)
+        except polar.WebhookError as e:
+            return JSONResponse({"detail": str(e)}, status_code=400)
+        except IntegrityError:  # the same delivery arrived twice at once
+            db.rollback()
+            outcome = "duplicate"
+    return JSONResponse({"ok": True, "outcome": outcome}, status_code=202)

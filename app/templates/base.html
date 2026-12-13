@@ -41,6 +41,7 @@
     <span class="ws-links">
       {%- set wl = [('/w/' ~ ws.slug, 'Projects'), ('/w/' ~ ws.slug ~ '/members', 'Members')] -%}
       {%- if is_owner -%}{%- set wl = wl + [('/w/' ~ ws.slug ~ '/audit', 'Activity log'), ('/w/' ~ ws.slug ~ '/access', 'Transcript access'), ('/w/' ~ ws.slug ~ '/settings', 'Settings')] -%}{%- endif -%}
+      {%- if is_owner and plan_state and plan_state.hosted -%}{%- set wl = wl + [('/w/' ~ ws.slug ~ '/billing', 'Billing')] -%}{%- endif -%}
       {% for href, label in wl %}<a href="{{ href }}"{% if path == href or (project and loop.first) %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
     </span>
     {% endif %}
@@ -50,6 +51,9 @@
 </header>
 {% if demo %}
 <p class="demo-bar" role="note">This is the {{ app_name }} demo. The interviews are made up, and your copy is deleted {{ demo_ttl_hours }} hours after you opened it. <a href="https://vaundro.com">Get {{ app_name }}</a></p>
+{% endif %}
+{% if plan_state and plan_state.message %}
+<p class="plan-bar{% if not plan_state.writable %} locked{% endif %}" role="note">{{ plan_state.message }}{% if is_owner and ws %} <a href="/w/{{ ws.slug }}/billing">Open billing</a>{% endif %}</p>
 {% endif %}
 <main>
 {% if msg %}<p class="flash" role="status">{{ msg }}</p>{% endif %}

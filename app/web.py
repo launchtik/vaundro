@@ -20,7 +20,7 @@ from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app import access_log, audit, auth, services
+from app import access_log, audit, auth, billing, services
 from app.ai import analysis
 from app.ai import settings as ai_settings
 from app.ai.providers import AIError
@@ -81,7 +81,9 @@ def _render(request: Request, name: str, status_code: int = 200, **ctx) -> HTMLR
     user = getattr(request.state, "user", None)
     role = getattr(request.state, "role", None)
     ctx.setdefault("user", user)
-    ctx.update(role=role, can_edit=auth.has_role(role, "editor"), is_owner=auth.has_role(role, "owner"))
+    plan_state = getattr(request.state, "plan_state", None)
+    ctx.update(role=role, can_edit=auth.has_role(role, "editor") and (plan_state is None or plan_state.writable),
+               is_owner=auth.has_role(role, "owner"), plan_state=plan_state)
     s = get_settings()
     ctx.update(demo=s.demo_mode, demo_ttl_hours=s.demo_ttl_hours)
     return templates.TemplateResponse(request, name, ctx, status_code=status_code)
@@ -111,12 +113,25 @@ def _ws(request: Request, db: Session, slug: str, need: str = "viewer") -> Works
     if ws is None:
         raise HTTPException(404, "workspace not found")
     request.state.role = auth.check_role(db, request.state.user, ws.id, need)
+    _plan(request, db, ws, need)
     return ws
 
 
 def _project(request: Request, db: Session, project_id: uuid.UUID, need: str = "viewer") -> tuple[Project, Workspace]:
     p, request.state.role = auth.project_workspace_role(db, request.state.user, project_id, need)
-    return p, db.get(Workspace, p.workspace_id)
+    ws = db.get(Workspace, p.workspace_id)
+    _plan(request, db, ws, need)
+    return p, ws
+
+
+def _plan(request: Request, db: Session, ws: Workspace, need: str) -> None:
+    """Hosted plans only: note the workspace's plan for the page, and refuse research changes when it is
+    read-only. Owner pages (members, billing, settings, delete) need "owner" and are never refused."""
+    if not billing.enabled():
+        return
+    request.state.plan_state = st = billing.state(db, ws)
+    if need == "editor":
+        billing.check_writable(db, ws, st)
 
 
 def _slugify(db: Session, name: str) -> str:
@@ -205,6 +220,8 @@ def create_workspace(request: Request, name: str = Form(...), user: User = WebUs
     auth.add_member(db, ws.id, user.id, "owner")
     audit.record(db, "workspace.created", request=request, actor=user, workspace_id=ws.id, target=ws.name)
     db.commit()
+    if billing.enabled() and not billing.state(db, ws).writable:  # hosted, no trial: pick a plan first
+        return _redirect(f"/w/{ws.slug}/billing")
     return _redirect(f"/w/{ws.slug}")
 
 

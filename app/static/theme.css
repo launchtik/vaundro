@@ -215,6 +215,12 @@ body:has(.subbar) .reader { top: 7.4rem; max-height: calc(100vh - 8.2rem); }
   border-bottom: 1px dashed var(--line); background: var(--bg); }
 .demo-bar a { white-space: nowrap; }
 
+/* Hosted plans: the same quiet line for plan notices; a read-only workspace gets the warning colour */
+.plan-bar { margin: 0; padding: .35rem 1.25rem; font-family: var(--font-mono); font-size: .78rem; color: var(--muted);
+  border-bottom: 1px dashed var(--line); background: var(--bg); }
+.plan-bar.locked { color: var(--warn); border-bottom-style: solid; }
+.plan-bar a { white-space: nowrap; }
+
 /* Interview page: highlights are the main view, set larger; the transcript sits beside them in a quieter, smaller
    reading panel with the cobalt rule on its left. The summary is one closed line above the highlights. */
 .interview { gap: 2.4rem; }
