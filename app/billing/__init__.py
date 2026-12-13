@@ -7,9 +7,9 @@ banners, no billing pages.
 When hosted, each workspace is paid for by one subscription (``workspaces.billing_subscription_id``).
 The limits match the pricing on vaundro.com:
 
-    Starter   $19/month   1 workspace, 3 editors
-    Team      $59/month   1 workspace, any number of editors
-    Business  $129/month  up to 5 workspaces, any number of editors
+    Starter   $24/month   1 workspace, 3 editors
+    Team      $69/month   1 workspace, any number of editors
+    Business  $149/month  up to 5 workspaces, any number of editors
 
 "Editors" means everyone who can change research: owners and editors. Viewers (read-only
 members) are free on every plan and never count toward a limit (FREE_VIEWERS below).
@@ -43,9 +43,9 @@ class Plan:
 
 
 PLANS: dict[str, Plan] = {
-    "starter": Plan("starter", "Starter", 19, 3, 1, "For a founder or a small research team"),
-    "team": Plan("team", "Team", 59, None, 1, "For a product team sharing research"),
-    "business": Plan("business", "Business", 129, None, 5, "For research across several products"),
+    "starter": Plan("starter", "Starter", 24, 3, 1, "For a founder or a small research team"),
+    "team": Plan("team", "Team", 69, None, 1, "For a product team sharing research"),
+    "business": Plan("business", "Business", 149, None, 5, "For research across several products"),
 }
 # Plan limits live only here and in the site's pricing table (site/index.html); change both together.
 # FREE_VIEWERS: when True, read-only members (role "viewer") and viewer invite links don't count toward
@@ -54,7 +54,7 @@ PLANS: dict[str, Plan] = {
 FREE_VIEWERS = True
 
 # What a new workspace can do during HOSTED_TRIAL_DAYS (0 by default, so no trial).
-TRIAL = Plan("trial", "Trial", 0, 10, 1, "Free trial")
+TRIAL = Plan("trial", "Trial", 0, None, 1, "Free trial")  # Team limits
 
 # Polar subscription statuses that pay for the workspace. past_due is a failed payment that
 # Polar is still retrying: the workspace keeps working, with a warning, until Polar gives up

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Vaundro: the open-source customer interview repository</title>
-  <meta name="description" content="Upload interview transcripts, tag the quotes that matter, search every interview and ask AI on your own key. Self-host free, or join the waitlist for hosted Vaundro.">
+  <meta name="description" content="The open-source research repository. Self-host it free, keep interviews on your own server, and bring your own AI key. No AI credits.">
   <link rel="canonical" href="https://vaundro.com/">
   <link rel="stylesheet" href="style.css?v=dfcd6f28">
 </head>
@@ -33,9 +33,8 @@
       <div>
         <p class="label">Open source · AGPL-3.0</p>
         <h1 class="hero-title"><span>Every customer interview,</span><br><span>in one place you own</span></h1>
-        <p class="lead">Vaundro is the open-source interview repository for product teams.
-          Upload transcripts, highlight and tag what customers said, search across every
-          interview, and ask AI questions on your own API key.</p>
+        <p class="lead">The open-source research repository. Self-host it free, keep
+          interviews on your own server, and bring your own AI key. No AI credits.</p>
         <div class="cta">
           <a class="btn primary" href="#waitlist">Join the hosted waitlist</a>
           <a class="btn" href="https://demo.vaundro.com/">Try the demo</a>
@@ -87,32 +86,33 @@
       <p class="label">Pricing</p>
       <h2 class="big">No per-seat pricing.</h2>
       <p class="sub">Self-hosting is free forever. Hosted plans are one flat price a month,
-        not a price per person. Every plan includes AI on your own key, the MCP server,
+        not a price per person, and viewers are free on every plan: anyone who only needs to
+        read the research doesn't take up a place. Every plan includes AI on your own key, the MCP server,
         the Dovetail importer, and export and deletion of your data whenever you want.
         AI usage is billed by your own provider.</p>
 
-      <!-- Limits are drafts (members and workspaces per plan); confirm them before launch. -->
+      <!-- Limits match PLANS in app/billing/__init__.py (Donghwa, 13 Dec 2026): viewers free, Starter 3 editors, Team and Business unlimited editors. Change both together. -->
       <div class="plans">
         <div class="plan">
           <h3>Self-hosted</h3>
           <p class="price">$0</p>
           <p class="per">run it yourself</p>
-          <p class="limits">Unlimited members and workspaces</p>
+          <p class="limits">Unlimited people and workspaces</p>
           <ul>
             <li>Everything in the open-source app</li>
             <li>Docker setup in one command</li>
-            <li>Your data never leaves your server</li>
+            <li>Interviews stored on your own server</li>
           </ul>
           <!-- REPO-PUBLIC: restore when the repository is public.
           <a class="btn" href="https://github.com/launchtik/vaundro">Get the code</a> -->
         </div>
         <div class="plan">
           <h3>Starter</h3>
-          <p class="price">$19</p>
+          <p class="price">$24</p>
           <p class="per">per month</p>
-          <p class="limits">1 workspace, 2 members</p>
+          <p class="limits">1 workspace, 3 editors, free viewers</p>
           <ul>
-            <li>For a founder or solo researcher</li>
+            <li>For a founder or a small research team</li>
             <li>Hosting, updates and backups done for you</li>
             <li>Standard DPA and email support</li>
           </ul>
@@ -120,9 +120,9 @@
         </div>
         <div class="plan featured">
           <h3>Team</h3>
-          <p class="price">$59</p>
+          <p class="price">$69</p>
           <p class="per">per month</p>
-          <p class="limits">1 workspace, up to 10 members</p>
+          <p class="limits">1 workspace, unlimited editors and viewers</p>
           <ul>
             <li>For a product team sharing research</li>
             <li>Everything in Starter</li>
@@ -132,9 +132,9 @@
         </div>
         <div class="plan">
           <h3>Business</h3>
-          <p class="price">$129</p>
+          <p class="price">$149</p>
           <p class="per">per month</p>
-          <p class="limits">Up to 5 workspaces, unlimited members</p>
+          <p class="limits">Up to 5 workspaces, unlimited editors and viewers</p>
           <ul>
             <li>For research across several products</li>
             <li>Custom DPA if you need one</li>
@@ -151,12 +151,13 @@
           <thead>
             <tr><th scope="col"><span class="sr">Feature</span></th>
               <th scope="col">Self-hosted <span>$0</span></th>
-              <th scope="col">Starter <span>$19</span></th>
-              <th scope="col" class="hot">Team <span>$59</span></th>
-              <th scope="col">Business <span>$129</span></th></tr>
+              <th scope="col">Starter <span>$24</span></th>
+              <th scope="col" class="hot">Team <span>$69</span></th>
+              <th scope="col">Business <span>$149</span></th></tr>
           </thead>
           <tbody>
-            <tr><th scope="row">Members</th><td>Unlimited</td><td>2</td><td class="hot">Up to 10</td><td>Unlimited</td></tr>
+            <tr><th scope="row">Editors</th><td>Unlimited</td><td>3</td><td class="hot">Unlimited</td><td>Unlimited</td></tr>
+            <tr><th scope="row">Viewers (read-only)</th><td>Unlimited</td><td>Unlimited, free</td><td class="hot">Unlimited, free</td><td>Unlimited, free</td></tr>
             <tr><th scope="row">Workspaces</th><td>Unlimited</td><td>1</td><td class="hot">1</td><td>Up to 5</td></tr>
             <tr><th scope="row">Hosting, updates, backups</th><td>You run it</td><td><span class="yes"><span class="sr">Included</span></span></td><td class="hot"><span class="yes"><span class="sr">Included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td></tr>
             <tr><th scope="row">AI on your own key, MCP server</th><td><span class="yes"><span class="sr">Included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td><td class="hot"><span class="yes"><span class="sr">Included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td></tr>
@@ -170,8 +171,8 @@
           </tbody>
         </table>
       </div>
-      <p class="note">Hosted plans are planned to open in February 2027. Until then, limits
-        and features may still change.</p>
+      <p class="note">Hosted plans aren't open yet. Until they open, prices, limits and
+        features may still change.</p>
 
       <div class="faq">
         <h3 class="table-title">Questions</h3>
@@ -180,6 +181,12 @@
           <p>A workspace is one shared space with its own members, projects, tags, AI key and
             settings. Most teams keep all their research in one; some use one per product or
             client. Starter and Team include one workspace, Business includes up to five.</p>
+        </details>
+        <details>
+          <summary>Who counts toward a plan's editors?</summary>
+          <p>Owners and editors, the people who can add interviews, highlight, tag and change
+            settings. Viewers can open and search the research but can't change anything, and
+            they're free and unlimited on every plan, so stakeholders never need a paid place.</p>
         </details>
         <details>
           <summary>Where is my data hosted?</summary>
@@ -208,7 +215,8 @@
         <div>
           <p class="label">Waitlist</p>
           <h2 class="big">Join the hosted waitlist</h2>
-          <p class="sub">We'll email you once when hosted Vaundro opens. No other mail.</p>
+          <p class="sub">We'll email you once when hosted Vaundro opens. Plans start at
+            $24 a month. No other mail.</p>
         </div>
 
       <!--

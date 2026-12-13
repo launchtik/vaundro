@@ -135,7 +135,7 @@ def test_web_create_workspace_goes_to_billing(client, hosted):
     assert r.status_code == 303 and r.headers["location"].endswith("/billing")
     page = client.get(r.headers["location"])
     assert page.status_code == 200
-    for name in ("Choose Starter", "Choose Team", "Choose Business", "$19 a month", "$59 a month", "$129 a month"):
+    for name in ("Choose Starter", "Choose Team", "Choose Business", "$24 a month", "$69 a month", "$149 a month"):
         assert name in page.text
 
 
