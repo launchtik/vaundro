@@ -22,6 +22,10 @@
   {{ counts.highlights }} highlight{{ 's' if counts.highlights != 1 }}, {{ counts.tags }} tag{{ 's' if counts.tags != 1 }},
   saved AI results, the saved AI key, members and invite links. It cannot be undone, so download an export first if
   you may need any of it. The activity log and transcript access log keep their entries for at least a year.</p>
+{% if plan_state and plan_state.subscription and plan_state.status in ('active', 'past_due') %}
+<p class="warn">Deleting the workspace doesn't cancel its {{ plan_state.plan.name }} plan. Cancel it first under
+  <a href="/w/{{ ws.slug }}/billing">Billing</a> if you don't want to be charged again.</p>
+{% endif %}
 <form method="post" action="/w/{{ ws.slug }}/delete" class="stack small" onsubmit="return confirm('Delete {{ ws.name|e }} and everything in it? This cannot be undone.')">
   <label>Type <code>{{ ws.slug }}</code> to confirm <input name="confirm" required autocomplete="off" aria-label="Workspace short name"></label>
   <button class="danger">Delete workspace</button>

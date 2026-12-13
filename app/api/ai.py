@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 from app import audit
 from app.ai import analysis
 from app.ai import settings as ai_settings
-from app.api.deps import SessionDep, get_project, get_workspace, require_role
+from app.api.deps import SessionDep, get_project, get_workspace, get_workspace_owner_action, require_role
 from app.models import AIResult, Project, Transcript, Workspace
 from app.schemas import AIResultOut, AISettingsIn, AISettingsOut, AskIn, ThemeTagOut
 
@@ -22,7 +22,7 @@ def get_ai_settings(ws: Workspace = Depends(get_workspace), db: Session = Sessio
 
 
 @router.put("/workspaces/{workspace_id}/ai-settings", response_model=AISettingsOut)
-def put_ai_settings(body: AISettingsIn, request: Request, ws: Workspace = Depends(get_workspace), db: Session = SessionDep):
+def put_ai_settings(body: AISettingsIn, request: Request, ws: Workspace = Depends(get_workspace_owner_action), db: Session = SessionDep):
     """Save the provider, model and API key. Leave `api_key` out to keep the saved one. Owners only."""
     require_role(request, "owner")
     saved = ai_settings.save(db, ws.id, body.provider, body.model, body.api_key)
@@ -33,7 +33,7 @@ def put_ai_settings(body: AISettingsIn, request: Request, ws: Workspace = Depend
 
 
 @router.delete("/workspaces/{workspace_id}/ai-settings", status_code=204)
-def delete_ai_settings(request: Request, ws: Workspace = Depends(get_workspace), db: Session = SessionDep):
+def delete_ai_settings(request: Request, ws: Workspace = Depends(get_workspace_owner_action), db: Session = SessionDep):
     """Forget this workspace's key and settings (server defaults apply again). Owners only."""
     require_role(request, "owner")
     ai_settings.clear(db, ws.id)

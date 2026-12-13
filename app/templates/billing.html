@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Billing · {{ ws.name }}{% endblock %}
+{% block crumbs %}<span>/</span><span>Billing</span>{% endblock %}
+{% block content %}
+<h1>Billing</h1>
+{% if request.query_params.get('paid') and st.status in ('none', 'lapsed', 'trial', 'over_workspaces') %}
+<p class="flash" role="status">Thanks. The plan starts as soon as Polar confirms the payment, usually within a minute. Reload this page to check.</p>
+{% endif %}
+
+<h2>This workspace</h2>
+<table class="list stack-sm">
+  <tbody>
+  <tr><th scope="row">Plan</th>
+    <td>{% if st.plan %}{{ st.plan.name }}{% if st.plan.price_usd %} · ${{ st.plan.price_usd }} a month{% endif %}{% else %}None yet{% endif %}</td></tr>
+  <tr><th scope="row">Status</th>
+    <td>
+      {%- if st.status == 'active' %}Active{% if sub.current_period_end %}, renews {{ sub.current_period_end.strftime('%Y-%m-%d') }}{% endif %}
+      {%- elif st.status == 'ending' %}Cancelled, ends {{ sub.current_period_end.strftime('%Y-%m-%d') if sub.current_period_end else 'at the end of the period' }}
+      {%- elif st.status == 'past_due' %}<span class="warn">Payment failed, Polar is retrying</span>
+      {%- elif st.status == 'trial' %}Free trial until {{ st.trial_ends.strftime('%Y-%m-%d') }}
+      {%- elif st.status == 'over_members' %}<span class="warn">Read-only: more members than the plan includes</span>
+      {%- elif st.status == 'over_workspaces' %}<span class="warn">Read-only: the plan's workspaces are used by older ones</span>
+      {%- elif st.status == 'lapsed' %}<span class="warn">Read-only: the plan has ended</span>
+      {%- else %}<span class="warn">Read-only until it has a plan</span>{% endif %}
+    </td></tr>
+  <tr><th scope="row">Members</th>
+    <td>{{ st.members }}{% if st.plan and st.plan.max_members %} of {{ st.plan.max_members }}{% endif %} · <a href="/w/{{ ws.slug }}/members">Manage members</a></td></tr>
+  {% if sub and st.plan and st.plan.max_workspaces > 1 %}
+  <tr><th scope="row">Workspaces on this plan</th><td>{{ linked }} of {{ st.plan.max_workspaces }}</td></tr>
+  {% endif %}
+  </tbody>
+</table>
+
+{% if sub and st.status not in ('lapsed', 'none') %}
+{% if pays_here %}
+<form method="post" action="/w/{{ ws.slug }}/billing/portal" class="inline">
+  <button class="secondary">Manage billing</button>
+  <span class="muted small">Opens Polar, where you can change the plan or card, cancel, and download invoices.</span>
+</form>
+{% else %}
+<p class="muted small">Another owner pays for this plan. They can change or cancel it.</p>
+{% endif %}
+{% endif %}
+
+{% if room %}
+<h2>Use a plan you already have</h2>
+{% for r in room %}
+<form method="post" action="/w/{{ ws.slug }}/billing/use/{{ r.id }}" class="inline">
+  <button>Add to my {{ plans_by_key[r.plan].name }} plan</button>
+  <span class="muted small">No extra charge: it covers up to {{ plans_by_key[r.plan].max_workspaces }} workspaces.</span>
+</form>
+{% endfor %}
+{% endif %}
+
+{% if not sub or st.status in ('lapsed', 'none', 'over_workspaces') %}
+<h2>Pick a plan</h2>
+<p class="muted">One flat price a month, not per person. Every plan includes AI on your own key, the MCP server, the
+  Dovetail importer, and export and deletion whenever you want.</p>
+<table class="list stack-sm">
+  <thead><tr><th>Plan</th><th>Price</th><th>Workspaces</th><th>Members</th><th></th></tr></thead>
+  <tbody>
+  {% for p in plans %}
+  <tr>
+    <td class="who">{{ p.name }} <span class="muted small">{{ p.blurb }}</span></td>
+    <td data-label="Price">${{ p.price_usd }} a month</td>
+    <td data-label="Workspaces">{{ 'Up to ' ~ p.max_workspaces if p.max_workspaces > 1 else '1' }}</td>
+    <td data-label="Members">{{ p.max_members if p.max_members else 'Any number' }}</td>
+    <td>
+      {% if ready %}
+      <form method="post" action="/w/{{ ws.slug }}/billing/checkout"><input type="hidden" name="plan" value="{{ p.key }}"><button>Choose {{ p.name }}</button></form>
+      {% endif %}
+    </td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% if ready %}
+<p class="muted small">Prices are in US dollars. Checkout is at Polar, the reseller of record: it takes the payment,
+  adds any sales tax and sends the receipts.</p>
+{% else %}
+<p class="warn small">Payments aren't set up on this server yet, so plans can't be bought here.</p>
+{% endif %}
+{% endif %}
+
+{% if st.status in ('lapsed', 'none', 'over_members', 'over_workspaces') %}
+<p class="muted small">While the workspace is read-only, everyone can still sign in, read, search and
+  <a href="/w/{{ ws.slug }}/settings">export</a> it. Nothing is deleted.</p>
+{% endif %}
+{% endblock %}

@@ -7,7 +7,8 @@ from fastapi.responses import JSONResponse, PlainTextResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import text
 
-from app import auth, demo_mode, railway_audit, web, web_auth
+from app import auth, billing, demo_mode, railway_audit, web, web_auth
+from app.billing import web as billing_web
 from app.ai.providers import AIError
 from app.api import account, ai, projects, workspaces
 from app.config import get_settings
@@ -31,13 +32,15 @@ app.include_router(projects.router, prefix="/api/v1")
 app.include_router(ai.router, prefix="/api/v1")
 app.include_router(web_auth.router)
 app.include_router(web.router)
+app.include_router(billing_web.router)
 app.mount("/static", StaticFiles(directory=Path(__file__).parent / "static"), name="static")
 
 
 @app.middleware("http")
 async def same_origin_writes(request: Request, call_next):
     """Refuse state-changing browser requests that come from another site (CSRF)."""
-    if not auth.check_origin(request):
+    # Polar's webhook is a server-to-server post with no Origin; its signature is checked instead.
+    if not (request.url.path == billing_web.WEBHOOK_PATH or auth.check_origin(request)):
         return PlainTextResponse("Cross-site request refused: the Origin of this request is not this site. "
                                  "If Vaundro runs behind a proxy, set BASE_URL.", status_code=403)
     demo = demo_mode.enabled()
@@ -77,6 +80,16 @@ def healthz_railway_audit():
 @app.exception_handler(AIError)
 def ai_error(request: Request, exc: AIError):
     return JSONResponse({"detail": exc.message}, status_code=exc.status)
+
+
+@app.exception_handler(billing.PlanLocked)
+def plan_locked(request: Request, exc: billing.PlanLocked):
+    """A change to a workspace that is read-only because of its plan (hosted servers only)."""
+    if request.url.path.startswith("/api/"):
+        return JSONResponse({"detail": exc.message}, status_code=402)
+    back = urlsplit(request.headers.get("referer") or "")
+    to = back.path if back.netloc == request.url.netloc and back.path.startswith("/") else f"/w/{exc.ws.slug}"
+    return RedirectResponse(to + "?msg=" + quote("Not saved. " + exc.message), status_code=303)
 
 
 @app.exception_handler(web.LoginRequired)

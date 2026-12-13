@@ -407,6 +407,9 @@ a month, priced by workspace and never per seat, still using your own AI key.
 Join the waitlist at [vaundro.com](https://vaundro.com#waitlist); the page's
 source lives in [`site/`](site/).
 
+The plan and billing code for that service is in this repository and switched
+off unless `HOSTED=true`; see [docs/hosted.md](docs/hosted.md).
+
 ## Develop
 
 ```sh

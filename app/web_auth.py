@@ -8,7 +8,7 @@ from fastapi.responses import HTMLResponse
 from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
-from app import access_log, audit, auth, deletion, demo_mode, export
+from app import access_log, audit, auth, billing, deletion, demo_mode, export
 from app.api.deps import SessionDep
 from app.config import get_settings
 from app.models import ApiToken, User, Workspace, WorkspaceInvite, WorkspaceMember
@@ -351,11 +351,15 @@ def invite(slug: str, request: Request, email: str = Form(""), role: str = Form(
         if existing is not None:  # already has an account here: add them straight away
             if auth.role_in(db, existing, ws.id):
                 return _redirect(f"/w/{slug}/members", f"{existing.email} is already a member.")
+            if problem := billing.member_limit_problem(db, ws):
+                return _redirect(f"/w/{slug}/members", problem)
             auth.add_member(db, ws.id, existing.id, role)
             audit.record(db, "member.added", request=request, actor=user, workspace_id=ws.id,
                          target=existing.email, role=role)
             db.commit()
             return _redirect(f"/w/{slug}/members", f"Added {existing.email} as {role}.")
+        if problem := billing.member_limit_problem(db, ws, counting_invites=True):
+            return _redirect(f"/w/{slug}/members", problem)
         inv, raw = auth.create_invite(db, ws.id, role, user, email_n or None)
         audit.record(db, "invite.created", request=request, actor=user, workspace_id=ws.id,
                      target=inv.email or "anyone with the link", role=role)

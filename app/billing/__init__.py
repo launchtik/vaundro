@@ -1,0 +1,217 @@
+"""Hosted plans: what each workspace may do, from its Polar subscription.
+
+Everything here is switched off unless HOSTED=true. Self-hosted installs (and the
+public demo) get ``PlanState.unlimited()`` for every workspace: no limits, no
+banners, no billing pages.
+
+When hosted, each workspace is paid for by one subscription (``workspaces.billing_subscription_id``).
+The limits match the pricing on vaundro.com:
+
+    Starter   $19/month   1 workspace, 2 members
+    Team      $59/month   1 workspace, up to 10 members
+    Business  $129/month  up to 5 workspaces, any number of members
+
+A workspace that has no working plan, or has more members than its plan allows,
+becomes read-only: people can still sign in, read, search, export and delete,
+and owners can still manage members and billing. Nothing is ever deleted because
+of billing.
+"""
+from __future__ import annotations
+
+import uuid
+from dataclasses import dataclass
+from datetime import datetime, timedelta, timezone
+
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session
+
+from app.config import get_settings
+from app.models import BillingSubscription, Workspace, WorkspaceInvite, WorkspaceMember
+
+
+@dataclass(frozen=True)
+class Plan:
+    key: str
+    name: str
+    price_usd: int
+    max_members: int | None   # None = any number
+    max_workspaces: int
+    blurb: str
+
+
+PLANS: dict[str, Plan] = {
+    "starter": Plan("starter", "Starter", 19, 2, 1, "For a founder or solo researcher"),
+    "team": Plan("team", "Team", 59, 10, 1, "For a product team sharing research"),
+    "business": Plan("business", "Business", 129, None, 5, "For research across several products"),
+}
+# What a new workspace can do during HOSTED_TRIAL_DAYS (0 by default, so no trial).
+TRIAL = Plan("trial", "Trial", 0, 10, 1, "Free trial")
+
+# Polar subscription statuses that pay for the workspace. past_due is a failed payment that
+# Polar is still retrying: the workspace keeps working, with a warning, until Polar gives up
+# (the subscription then becomes canceled or unpaid).
+PAID_STATUSES = {"active", "trialing"}
+GRACE_STATUSES = {"past_due"}
+
+
+class PlanLocked(Exception):
+    """A write to a workspace that is read-only because of its plan. main.py turns it into a 402 or a redirect."""
+
+    def __init__(self, ws: Workspace, message: str):
+        super().__init__(message)
+        self.ws, self.message = ws, message
+
+
+def enabled() -> bool:
+    s = get_settings()
+    return s.hosted and not s.demo_mode
+
+
+def now() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+@dataclass
+class PlanState:
+    status: str  # unlimited | active | ending | past_due | trial | none | lapsed | over_members | over_workspaces
+    writable: bool
+    plan: Plan | None = None
+    subscription: BillingSubscription | None = None
+    members: int = 0
+    trial_ends: datetime | None = None
+    message: str | None = None   # shown on every page of the workspace when set
+
+    @classmethod
+    def unlimited(cls) -> "PlanState":
+        return cls("unlimited", True)
+
+    @property
+    def hosted(self) -> bool:
+        return self.status != "unlimited"
+
+
+def member_count(db: Session, workspace_id: uuid.UUID) -> int:
+    return db.scalar(select(func.count()).select_from(WorkspaceMember)
+                     .where(WorkspaceMember.workspace_id == workspace_id)) or 0
+
+
+def open_invite_count(db: Session, workspace_id: uuid.UUID) -> int:
+    return db.scalar(select(func.count()).select_from(WorkspaceInvite).where(
+        WorkspaceInvite.workspace_id == workspace_id, WorkspaceInvite.accepted_at.is_(None),
+        WorkspaceInvite.expires_at > now())) or 0
+
+
+def covered_workspace_ids(db: Session, sub: BillingSubscription) -> list[uuid.UUID]:
+    """The workspaces a subscription pays for: the oldest ones linked to it, up to the plan's limit."""
+    plan = PLANS.get(sub.plan)
+    if plan is None:
+        return []
+    return list(db.scalars(select(Workspace.id).where(Workspace.billing_subscription_id == sub.id)
+                           .order_by(Workspace.created_at, Workspace.id).limit(plan.max_workspaces)))
+
+
+def subscription_pays(sub: BillingSubscription | None) -> bool:
+    return sub is not None and sub.plan in PLANS and (sub.status in PAID_STATUSES or sub.status in GRACE_STATUSES)
+
+
+def _date(d: datetime | None) -> str:
+    return d.strftime("%-d %B %Y") if d else ""
+
+
+def state(db: Session, ws: Workspace) -> PlanState:
+    """What this workspace may do right now."""
+    if not enabled():
+        return PlanState.unlimited()
+    members = member_count(db, ws.id)
+    sub = db.get(BillingSubscription, ws.billing_subscription_id) if ws.billing_subscription_id else None
+
+    if subscription_pays(sub):
+        plan = PLANS[sub.plan]
+        if ws.id not in covered_workspace_ids(db, sub):
+            st = PlanState("over_workspaces", False, plan, sub, members, message=(
+                f"This workspace is read-only: the {plan.name} plan that pays for it covers "
+                f"{plan.max_workspaces} workspace{'s' if plan.max_workspaces != 1 else ''}, and older ones use them. "
+                "An owner can pick a plan for it under Billing."))
+        elif sub.status in GRACE_STATUSES:
+            st = PlanState("past_due", True, plan, sub, members, message=(
+                "The last payment for this workspace's plan didn't go through. Everything still works while "
+                "Polar retries it; an owner can update the card under Billing."))
+        elif sub.cancel_at_period_end:
+            st = PlanState("ending", True, plan, sub, members, message=(
+                f"This workspace's {plan.name} plan is cancelled and ends on {_date(sub.current_period_end)}. "
+                "After that it becomes read-only; nothing is deleted."))
+        else:
+            st = PlanState("active", True, plan, sub, members)
+    elif sub is not None:
+        st = PlanState("lapsed", False, PLANS.get(sub.plan), sub, members, message=(
+            "This workspace is read-only because its plan has ended. Everything is still here, and you can "
+            "export it. An owner can pick a plan under Billing to make changes again."))
+    else:
+        days = get_settings().hosted_trial_days
+        ends = ws.created_at + timedelta(days=days) if days > 0 and ws.created_at else None
+        if ends and now() < ends:
+            st = PlanState("trial", True, TRIAL, None, members, trial_ends=ends, message=(
+                f"Free trial until {_date(ends)}. An owner can pick a plan under Billing."))
+        else:
+            st = PlanState("none", False, None, None, members, message=(
+                "This workspace doesn't have a plan yet, so it is read-only. An owner can pick one under Billing."))
+
+    if st.writable and st.plan and st.plan.max_members is not None and members > st.plan.max_members:
+        st.status, st.writable = "over_members", False
+        st.message = (f"This workspace is read-only: it has {members} members and the {st.plan.name} plan "
+                      f"includes {st.plan.max_members}. An owner can remove members or change the plan under Billing.")
+    return st
+
+
+def check_writable(db: Session, ws: Workspace, st: PlanState | None = None) -> None:
+    """Raise PlanLocked if research in this workspace can't be changed right now."""
+    if not enabled():
+        return
+    st = st or state(db, ws)
+    if not st.writable:
+        raise PlanLocked(ws, st.message or "This workspace is read-only.")
+
+
+def member_limit_problem(db: Session, ws: Workspace, *, counting_invites: bool = False) -> str | None:
+    """Why one more member can't join (None if they can). With counting_invites, open invite links count too."""
+    if not enabled():
+        return None
+    st = state(db, ws)
+    if st.plan is None or st.status in ("lapsed", "none", "over_workspaces"):
+        return "Pick a plan for this workspace before adding members."
+    limit = st.plan.max_members
+    if limit is None:
+        return None
+    taken = st.members + (open_invite_count(db, ws.id) if counting_invites else 0)
+    if taken >= limit:
+        extra = " (counting open invite links)" if counting_invites and st.members < limit else ""
+        return (f"The {st.plan.name} plan includes {limit} members and this workspace has {taken}{extra}. "
+                "Remove someone, revoke an invite link, or change the plan under Billing.")
+    return None
+
+
+def product_ids() -> dict[str, str]:
+    """Polar product id -> plan key, for the products that are configured."""
+    s = get_settings()
+    pairs = [(s.polar_product_starter, "starter"), (s.polar_product_team, "team"), (s.polar_product_business, "business")]
+    return {pid: key for pid, key in pairs if pid}
+
+
+def configured() -> bool:
+    """Whether this server can take payments (Polar token, webhook secret and all three products set)."""
+    s = get_settings()
+    return bool(s.polar_access_token and s.polar_webhook_secret and len(product_ids()) == 3)
+
+
+def subscriptions_with_room(db: Session, user_id: uuid.UUID) -> list[BillingSubscription]:
+    """This person's paying subscriptions that cover fewer workspaces than their plan allows."""
+    out = []
+    for sub in db.scalars(select(BillingSubscription).where(BillingSubscription.user_id == user_id)
+                          .order_by(BillingSubscription.created_at)):
+        if not subscription_pays(sub):
+            continue
+        linked = db.scalar(select(func.count()).select_from(Workspace)
+                           .where(Workspace.billing_subscription_id == sub.id)) or 0
+        if linked < PLANS[sub.plan].max_workspaces:
+            out.append(sub)
+    return out

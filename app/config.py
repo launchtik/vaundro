@@ -63,6 +63,19 @@ class Settings(BaseSettings):
     demo_starts_per_hour: int = 5     # new demos per IP address per hour
     demo_max_active: int = 500        # refuse new demos above this many live copies
 
+    # Hosted plans (app.vaundro.com). Off by default: self-hosted installs have no plans,
+    # limits or billing pages, and none of the settings below are read. See docs/hosted.md.
+    hosted: bool = False
+    # Days a new workspace can be used before it needs a plan (0 = it needs a plan straight away).
+    hosted_trial_days: int = 0
+    # Polar (merchant of record). "sandbox" talks to sandbox-api.polar.sh, "production" to api.polar.sh.
+    polar_server: str = "sandbox"
+    polar_access_token: SecretStr | None = None     # organization access token, scopes checkouts:write, customer_sessions:write
+    polar_webhook_secret: SecretStr | None = None   # the endpoint's whsec_... secret
+    polar_product_starter: str | None = None        # Polar product ids of the three monthly plans
+    polar_product_team: str | None = None
+    polar_product_business: str | None = None
+
     @field_validator("database_url", mode="before")
     @classmethod
     def _psycopg_driver(cls, v):
@@ -77,7 +90,8 @@ class Settings(BaseSettings):
 
     @field_validator("secret_key", "ai_api_key", "ai_model", "setup_token", "base_url", "cookie_secure",
                      "railway_audit_token", "railway_audit_workspace_id", "railway_audit_project_id",
-                     "railway_project_id", mode="before")
+                     "railway_project_id", "polar_access_token", "polar_webhook_secret", "polar_product_starter",
+                     "polar_product_team", "polar_product_business", mode="before")
     @classmethod
     def _blank_is_unset(cls, v):
         # docker-compose passes unset variables as empty strings.

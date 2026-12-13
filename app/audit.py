@@ -51,6 +51,9 @@ LABELS = {
     "transcript.deleted": "Transcript deleted",
     "highlight.deleted": "Highlight deleted",
     "tag.deleted": "Tag deleted",
+    "billing.checkout_started": "Checkout started",
+    "billing.changed": "Plan or payment status changed",
+    "billing.workspace_added": "Workspace added to a plan",
 }
 
 
