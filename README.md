@@ -10,9 +10,11 @@ AGPL-3.0; a hosted version is on the way.
 <p align="center"><img src="docs/demo.gif" width="960" alt="Vaundro demo: upload a transcript, highlight and tag a quote, search across interviews, add your own AI key"></p>
 <p align="center"><sub>Made-up sample interviews (<code>python -m app.demo</code>). The AI step shows where your own key goes; no AI output is shown.</sub></p>
 
-> Status: pre-alpha. Accounts, transcripts, highlights, tags, search, AI
-> analysis and the MCP server work. Put it behind HTTPS before you open it to
-> the internet (see [Accounts and access](#accounts-and-access)).
+> Status: v0.1, first release. Accounts, transcripts, highlights, tags,
+> search, AI analysis and the MCP server work. Not yet: AI providers other
+> than Anthropic, SSO, sending email, audio or transcription. Put it behind
+> HTTPS before you open it to the internet (see
+> [Running it on a server](#running-it-on-a-server)).
 
 ## Why Vaundro
 
@@ -84,6 +86,82 @@ To turn on AI analysis for every workspace, also add `AI_API_KEY=` (an
 Anthropic key) to `.env` before `docker compose up`, or paste a key per workspace under
 **AI settings**. Without a key everything except AI analysis works.
 
+## Running it on a server
+
+### HTTPS
+
+Vaundro speaks plain HTTP on port 8000. On a server, put a reverse proxy that
+handles HTTPS in front of it and keep port 8000 off the internet. With
+[Caddy](https://caddyserver.com) on the same machine (it gets the certificate
+for you; point your domain's DNS at the server and open ports 80 and 443):
+
+```
+# /etc/caddy/Caddyfile
+research.example.com {
+    reverse_proxy 127.0.0.1:8000
+}
+```
+
+Then add these lines to `.env` and run `docker compose up -d` again:
+
+```sh
+BIND_ADDRESS=127.0.0.1                    # publish port 8000 on localhost only
+BASE_URL=https://research.example.com     # invite links, Secure cookies, same-site check
+FORWARDED_ALLOW_IPS=*                     # trust Caddy's X-Forwarded-* (only localhost can reach the app now)
+SETUP_TOKEN=some-long-random-value        # until you have created the first account
+```
+
+nginx, Traefik or a cloud load balancer work the same way, as long as they
+pass `X-Forwarded-Proto` and `X-Forwarded-For`. Managed hosts such as Railway
+already end HTTPS for you; set `BASE_URL` and `FORWARDED_ALLOW_IPS=*` there.
+
+Postgres is not published on any host port; only the app container can reach
+it.
+
+### Backups
+
+Everything lives in the Postgres volume. Back it up with:
+
+```sh
+docker compose exec -T db pg_dump -U app -Fc app > vaundro-$(date +%F).dump
+```
+
+Keep a copy of `.env` too, somewhere safe and separate: without the same
+`SECRET_KEY`, AI keys saved in workspaces can't be decrypted after a restore
+(everything else still restores; owners would paste their keys again). The
+dump holds your interview transcripts, so store it encrypted. To run it
+nightly, put the line above in cron (with `cd /path/to/vaundro &&` in front).
+
+Owners can also download one workspace at a time as a zip (see
+[Export](#accounts-and-access)); that is a copy for people, not a backup you
+can restore.
+
+### Restoring
+
+Restore into an empty database, with the same or a newer Vaundro version:
+
+```sh
+# On a new machine: clone the repo and put your saved .env back first.
+# On the same machine: `docker compose down -v` first. This DELETES the current database.
+docker compose up -d --wait db
+docker compose exec -T db pg_restore -U app -d app --no-owner < vaundro-2027-01-12.dump
+docker compose up -d --build
+```
+
+The app applies any newer database migrations when it starts.
+
+### Upgrading
+
+```sh
+docker compose exec -T db pg_dump -U app -Fc app > before-upgrade.dump
+git pull
+docker compose up -d --build
+docker compose logs api        # check it started without errors
+```
+
+Migrations run automatically on start and only move forward. To go back to an
+older version, restore the dump you made before upgrading.
+
 ## Accounts and access
 
 - **First run**: the first visit opens `/setup`, where you create the first
@@ -154,6 +232,7 @@ docker compose exec api vaundro prune-logs          # drop log entries older tha
 | `SESSION_DAYS` | `30` | Longest a login lasts, counted from signing in |
 | `SESSION_IDLE_MINUTES` | `120` | Sign out after this long without any request (`0` = never) |
 | `FORWARDED_ALLOW_IPS` | `127.0.0.1` | Proxies whose `X-Forwarded-Proto`/`X-Forwarded-For` are trusted (read by uvicorn) |
+| `BIND_ADDRESS` | `0.0.0.0` | Docker Compose only: the host address port 8000 is published on (`127.0.0.1` behind a proxy on the same machine) |
 
 Behind a reverse proxy that ends HTTPS (Caddy, nginx, Railway, a Hetzner load
 balancer), set `BASE_URL` to the https address so cookies get the Secure flag
