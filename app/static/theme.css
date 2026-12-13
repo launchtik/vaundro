@@ -1,9 +1,7 @@
-/* Vaundro theme, "Blueprint": a faint drawing grid with square markers, a plain sans for the frame, a bookish serif for what people said, mono only for small details. */
+/* Vaundro theme, "Blueprint": a faint drawing grid with square markers, IBM Plex Mono for the frame, a bookish serif for what people said. */
 @font-face { font-family: "IBM Plex Mono"; src: url("fonts/ibm-plex-mono-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
-@font-face { font-family: "Geist"; src: url("fonts/geist-sans-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
-@font-face { font-family: "Geist"; src: url("fonts/geist-sans-latin-500-normal.woff2") format("woff2"); font-weight: 500; font-display: swap; }
-@font-face { font-family: "Geist"; src: url("fonts/geist-sans-latin-600-normal.woff2") format("woff2"); font-weight: 600; font-display: swap; }
-@font-face { font-family: "Geist"; src: url("fonts/geist-sans-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "IBM Plex Mono"; src: url("fonts/ibm-plex-mono-latin-500-normal.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "IBM Plex Mono"; src: url("fonts/ibm-plex-mono-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-display: swap; }
 @font-face { font-family: "Literata"; src: url("fonts/literata-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
 @font-face { font-family: "Literata"; src: url("fonts/literata-latin-600-normal.woff2") format("woff2"); font-weight: 600; font-display: swap; }
 @font-face { font-family: "Literata"; src: url("fonts/literata-latin-400-italic.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
@@ -11,7 +9,7 @@
   --bg: #fbfbf9; --fg: #1a1b22; --muted: #63656f; --line: #dcdde3; --card: #ffffff; --field: #ffffff; --soft: #eff1f7;
   --accent: #1a43d4; --accent-ink: #ffffff; --accent-soft: #e8edfd; --rail: #eef2fd;
   --hl: #d9e1fd; --hl2: #c2cffb; --hl3: #a7bbf8; --hl-mark: #1a43d4;
-  --font-ui: "Geist", system-ui, sans-serif; --font-body: "Literata", Georgia, serif; --font-head: var(--font-ui); --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --font-ui: "IBM Plex Mono", ui-monospace, monospace; --font-body: "Literata", Georgia, serif; --font-head: var(--font-ui); --font-mono: "IBM Plex Mono", ui-monospace, monospace;
   --radius: 3px; --border: 1px solid var(--line);
 }
 @media (prefers-color-scheme: dark) { :root:not([data-mode=light]) {
@@ -22,7 +20,7 @@
   --bg: #0f1116; --fg: #e6e7ec; --muted: #9093a0; --line: #2b2e39; --card: #161921; --field: #0f1116; --soft: #1d2130;
   --accent: #86a0ff; --accent-ink: #0b0d14; --accent-soft: #1c2650; --rail: #131a33;
   --hl: #24346f; --hl2: #2e4290; --hl3: #3b53b0; --hl-mark: #86a0ff; color-scheme: dark; }
-body { font-size: 15px; }
+body { font-size: 14.5px; }
 .top { background: var(--bg); }
 .brand { font-weight: 700; font-size: 1.05rem; color: var(--accent); }
 .brand::before { content: ""; display: inline-block; width: .7rem; height: .7rem; background: var(--accent); margin-right: .45rem; vertical-align: -.05rem; }
