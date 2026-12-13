@@ -120,3 +120,14 @@ def test_static_files_carry_a_content_version(client):
         v = hashlib.sha1((pathlib.Path("app/static") / name).read_bytes()).hexdigest()[:10]
         assert f"/static/{name}?v={v}" in html
     assert not re.search(r'(href|src)="/static/[\w.-]+"', html)
+
+
+def test_workspace_tags_live_on_their_own_page(client):
+    ws_url = client.post("/workspaces", data={"name": "Tag Team"}, follow_redirects=False).headers["location"]
+    r = client.post(f"{ws_url}/tags?next={ws_url}/tags", data={"name": "Onboarding"}, follow_redirects=False)
+    assert r.headers["location"].startswith(f"{ws_url}/tags")
+    home = client.get(ws_url).text
+    assert "New workspace tag" not in home and "<h2>Tags</h2>" not in home
+    assert f'href="{ws_url}/tags"' in home  # in the workspace links
+    tags = client.get(f"{ws_url}/tags").text
+    assert "Onboarding" in tags and "New workspace tag" in tags and "Delete tag" in tags

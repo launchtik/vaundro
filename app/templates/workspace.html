@@ -1,9 +1,8 @@
 {% extends "base.html" %}
-{% from "_tag.html" import chip %}
 {% from "_empty.html" import empty %}
 {% block title %}{{ ws.name }}{% endblock %}
 {% block content %}
-<div class="cols">
+<div class="{{ 'cols' if is_owner else 'one-col' }}">
 <section class="main-col">
   <h1>{{ ws.name }}</h1>
   <p class="muted small">You are {{ role }} here.</p>
@@ -31,37 +30,8 @@
   </details>
   {% endif %}
 </section>
+{% if is_owner %}
 <aside class="side-col">
-  <h2>Tags</h2>
-  {% if tags %}
-  <ul class="tag-list">
-    {% for t in tags %}
-    <li>
-      <details>
-        <summary>{{ chip(t, tag_counts.get(t.id, 0)) }} <span class="muted">{{ project_names.get(t.project_id, 'all projects') if t.project_id else 'all projects' }}</span></summary>
-        {% if can_edit %}
-        <form method="post" action="/w/{{ ws.slug }}/tags/{{ t.id }}/edit" class="inline small">
-          <input name="name" value="{{ t.name }}" aria-label="Tag name">
-          <input type="color" name="color" value="{{ t.color or '#7c6cf2' }}" aria-label="Colour">
-          <button>Save</button>
-        </form>
-        <form method="post" action="/w/{{ ws.slug }}/tags/{{ t.id }}/delete" class="inline small" onsubmit="return confirm('Delete this tag? Highlights stay.')">
-          <button class="danger">Delete tag</button>
-        </form>
-        {% endif %}
-      </details>
-    </li>
-    {% endfor %}
-  </ul>
-  {% else %}
-  <p class="muted">Tags you create here work in every project. Tags made inside a project stay there.</p>
-  {% endif %}
-  {% if can_edit %}
-  <form method="post" action="/w/{{ ws.slug }}/tags" class="inline small">
-    <input name="name" placeholder="New workspace tag" required aria-label="New workspace tag">
-    <button>Add</button>
-  </form>
-  {% endif %}
   {% if is_owner and demo %}
   <details class="settings" id="ai">
     <summary>AI settings</summary>
@@ -89,5 +59,6 @@
   </details>
   {% endif %}
 </aside>
+{% endif %}
 </div>
 {% endblock %}

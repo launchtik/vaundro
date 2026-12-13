@@ -216,10 +216,16 @@ def workspace(slug: str, request: Request, user: User = WebUser, db: Session = S
                                .where(Project.workspace_id == ws.id).group_by(Transcript.project_id)).all())
     h_counts = dict(db.execute(select(Highlight.project_id, func.count()).join(Project)
                                .where(Project.workspace_id == ws.id).group_by(Highlight.project_id)).all())
-    tags = db.scalars(select(Tag).where(Tag.workspace_id == ws.id).order_by(func.lower(Tag.name))).all()
     return _render(request, "workspace.html", ws=ws, projects=projects, t_counts=t_counts, h_counts=h_counts,
-                   tags=tags, tag_counts=services.tag_counts(db, ws.id), project_names={p.id: p.name for p in projects},
                    ai=ai_settings.read(db, ws.id))
+
+
+@router.get("/w/{slug}/tags", response_class=HTMLResponse)
+def workspace_tags(slug: str, request: Request, user: User = WebUser, db: Session = SessionDep):
+    ws = _ws(request, db, slug, "viewer")
+    tags = db.scalars(select(Tag).where(Tag.workspace_id == ws.id).order_by(func.lower(Tag.name))).all()
+    names = dict(db.execute(select(Project.id, Project.name).where(Project.workspace_id == ws.id)).all())
+    return _render(request, "tags.html", ws=ws, tags=tags, tag_counts=services.tag_counts(db, ws.id), project_names=names)
 
 
 @router.post("/w/{slug}/projects")
