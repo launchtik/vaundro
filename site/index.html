@@ -10,7 +10,10 @@
 <body>
   <header class="top">
     <div class="wrap row">
-      <span class="logo">Vaundro</span>
+      <a class="logo" href="#top" aria-label="Vaundro home">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>
+        Vaundro
+      </a>
       <nav>
         <a href="#pricing">Pricing</a>
         <a href="#waitlist">Waitlist</a>
@@ -20,37 +23,45 @@
     </div>
   </header>
 
-  <main>
+  <main id="top">
     <section class="hero wrap">
-      <p class="eyebrow">Open source · AGPL-3.0</p>
-      <h1>Every customer interview, in one place you own.</h1>
-      <p class="lead">Vaundro is the open-source interview repository for product teams.
-        Upload transcripts, highlight and tag what customers said, search across every
-        interview, and ask AI questions on your own API key.</p>
-      <div class="cta">
-        <a class="btn primary" href="#waitlist">Join the hosted waitlist</a>
-        <a class="btn" href="https://github.com/launchtik/vaundro">Self-host for free</a>
+      <div>
+        <p class="label">Open source · AGPL-3.0</p>
+        <h1>Every customer interview, in one place you own.</h1>
+        <p class="lead">Vaundro is the open-source interview repository for product teams.
+          Upload transcripts, highlight and tag what customers said, search across every
+          interview, and ask AI questions on your own API key.</p>
+        <div class="cta">
+          <a class="btn primary" href="#waitlist">Join the hosted waitlist</a>
+          <a class="btn" href="https://github.com/launchtik/vaundro">Self-host for free</a>
+        </div>
+        <!-- DEMO GIF: add <img src="demo.gif" alt="..."> once recorded (here or below the hero). -->
       </div>
-      <!-- DEMO GIF: add <img src="demo.gif" alt="..."> here once recorded. -->
+      <!-- Moving objects: drawn by objects.js. Decorative, so hidden from screen readers. -->
+      <div class="stage" id="stage" data-objects="sheet" aria-hidden="true"></div>
     </section>
 
-    <section class="features wrap">
+    <section class="features wrap" aria-label="What Vaundro does">
       <div class="feature">
+        <p class="label">Import</p>
         <h3>Bring your interviews</h3>
         <p>Upload VTT, SRT, DOCX, TXT or Markdown from Zoom, Meet, Teams, Otter, Fathom
           or Granola. Import Dovetail highlights and tags from its CSV export.</p>
       </div>
       <div class="feature">
+        <p class="label">Highlight</p>
         <h3>Highlight, tag, search</h3>
         <p>Select a passage to save it as a highlight, tag it, and search across every
           transcript and highlight in a project or the whole workspace.</p>
       </div>
       <div class="feature">
+        <p class="label">Ask</p>
         <h3>AI on your own key</h3>
         <p>Themes, interview summaries and answers with cited quotes. Your provider
           bills you directly, and every quote is checked against the transcript.</p>
       </div>
       <div class="feature">
+        <p class="label">Connect</p>
         <h3>Works with Claude</h3>
         <p>A built-in MCP server lets Claude and other assistants search and quote
           your interviews.</p>
@@ -58,7 +69,8 @@
     </section>
 
     <section id="pricing" class="pricing wrap">
-      <h2>Pricing</h2>
+      <p class="label">Pricing</p>
+      <h2 class="big">Free to run yourself.</h2>
       <p class="sub">Self-hosting is free forever. The hosted plan is for teams that
         don't want to run a server. Prices are per workspace per month, with annual
         plans available. AI usage is billed by your own provider.</p>
@@ -114,8 +126,12 @@
     </section>
 
     <section id="waitlist" class="waitlist wrap">
-      <h2>Join the hosted waitlist</h2>
-      <p class="sub">We'll email you once when hosted Vaundro opens. No other mail.</p>
+      <div class="waitlist-grid">
+        <div>
+          <p class="label">Waitlist</p>
+          <h2 class="big">Join the hosted waitlist</h2>
+          <p class="sub">We'll email you once when hosted Vaundro opens. No other mail.</p>
+        </div>
 
       <!--
         Placeholder endpoint. Replace data-endpoint and action with your form
@@ -155,6 +171,7 @@
         <button class="btn primary" type="submit">Join the waitlist</button>
         <p id="form-message" class="form-message" role="status" aria-live="polite"></p>
       </form>
+      </div>
     </section>
   </main>
 
@@ -163,6 +180,7 @@
       <a href="privacy.html">Waitlist privacy notice / 개인정보 처리방침</a></p>
   </footer>
 
+  <script src="objects.js" defer></script>
   <script>
     (function () {
       var form = document.getElementById("waitlist-form");
