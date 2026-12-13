@@ -203,7 +203,9 @@ def _load_project(db: Session, ws: Workspace, folder: Path, spec: dict, provider
     db.commit()
     meta = spec.get("transcripts", {})
     for f in sorted(folder.iterdir()):
-        if f.suffix.lower() not in SUPPORTED_EXTENSIONS or f.name.lower() == "readme.md":
+        # .csv is the Dovetail highlights file and .json the project spec, both loaded separately.
+        if f.suffix.lower() not in SUPPORTED_EXTENSIONS or f.suffix.lower() in (".csv", ".json") \
+                or f.name.lower() == "readme.md":
             continue
         m = meta.get(f.name, {})
         t, _ = services.transcript_from_upload(db, project, f.name, f.read_bytes(), title=m.get("title"),

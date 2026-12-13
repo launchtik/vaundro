@@ -61,7 +61,9 @@ def load(folder: Path, workspace_name: str = "Demo team", project_name: str = "I
         loaded = set(db.scalars(select(Transcript.source_ref).where(
             Transcript.project_id == project.id, Transcript.source == "upload")).all())
         for f in sorted(folder.iterdir()):
-            if f.suffix.lower() in SUPPORTED_EXTENSIONS and f.name.lower() != "readme.md":
+            # .csv files here are Dovetail highlights, imported below.
+            if f.suffix.lower() in SUPPORTED_EXTENSIONS and f.suffix.lower() not in (".csv", ".json") \
+                    and f.name.lower() != "readme.md":
                 if f.name in loaded:
                     print(f"  transcript  {f.name:40} already loaded, skipped")
                     continue

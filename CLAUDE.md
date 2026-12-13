@@ -29,8 +29,10 @@ Product name: Vaundro (picked by Donghwa on 11 Dec 2026). The name appears in
 - `app/api/projects.py` project, transcripts (paste/upload/batch), highlights, project search, Dovetail import
 - `app/services.py` logic shared by the API and the web UI (uploads, highlights, search)
 - `app/web.py` + `app/templates/` web UI; `render_body` must emit text nodes that add up to exactly `transcripts.body`
-- `app/importers/` parsers: `transcripts.py` (format detection, txt/docx recorder layouts), `vtt.py` (VTT/SRT),
-  `dovetail_csv.py` (header aliases in `HEADER_ALIASES`)
+- `app/importers/` parsers: `transcripts.py` (format detection, txt/md/docx recorder layouts, header title/date),
+  `vtt.py` (VTT/SRT, unpadded Teams cue times, speaker-on-its-own-line cues), `structured.py` (JSON/CSV transcripts,
+  key aliases in `JSON_KEYS`/`CSV_HEADERS`), `dovetail_csv.py` (header aliases in `HEADER_ALIASES`).
+  Recorder formats and which are unverified: docs/recorder-formats.md; tests in `tests/test_recorders.py`
 - `app/textmatch.py` tolerant quote matching (whitespace, case, curly quotes)
 - `app/ai/` AI analysis: `providers.py` (AIProvider protocol, AnthropicProvider, FakeProvider for tests,
   `get_provider` key resolution: workspace key > `AI_API_KEY` > `ANTHROPIC_API_KEY`), `analysis.py`

@@ -54,7 +54,8 @@ async def upload_transcript(
     project: Project = Depends(get_project),
     db: Session = SessionDep,
 ):
-    """Upload one transcript: .vtt, .srt, .txt, .md or .docx (UTF-8 for text files)."""
+    """Upload one transcript: .vtt, .srt, .txt, .md, .docx, .json or .csv (UTF-8 for text files).
+    Without a title, the meeting title in the file is used, then the file name."""
     data = await file.read(services.MAX_UPLOAD_BYTES + 1)
     t, _ = services.transcript_from_upload(db, project, file.filename or "transcript", data, title, participant)
     return t
