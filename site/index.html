@@ -146,23 +146,23 @@
         </div>
 
       <!--
-        Placeholder endpoint. Replace REPLACE_WITH_FORM_ENDPOINT (both action and
-        data-endpoint) with your form service's URL before deploying:
+        Kit form "Vaundro waitlist" (new Kit account, 13 Dec 2026). To switch
+        services, put the new URL in both action and data-endpoint:
           Kit:        https://app.kit.com/forms/FORM_ID/subscriptions
           Buttondown: https://buttondown.com/api/emails/embed-subscribe/USERNAME
           Formspree:  https://formspree.io/f/FORM_ID
         The script below works out the service from the URL and renames the
-        fields to what that service expects (see site/README.md). Until the
-        placeholder is replaced it shows a notice and sends nothing.
+        fields to what that service expects (see site/README.md). An unknown
+        URL shows a "not open yet" notice and sends nothing.
       -->
       <form id="waitlist-form" method="post"
-            action="https://example.invalid/REPLACE_WITH_FORM_ENDPOINT"
-            data-endpoint="https://example.invalid/REPLACE_WITH_FORM_ENDPOINT">
+            action="https://app.kit.com/forms/10326813/subscriptions"
+            data-endpoint="https://app.kit.com/forms/10326813/subscriptions">
         <label for="email">Work email</label>
-        <input id="email" name="email" type="email" required autocomplete="email" placeholder="you@company.com">
+        <input id="email" name="email_address" type="email" required autocomplete="email" placeholder="you@company.com">
 
         <label for="team_size">Team size</label>
-        <select id="team_size" name="team_size">
+        <select id="team_size" name="fields[team_size]">
           <option value="">Choose one (optional)</option>
           <option>Just me</option>
           <option>2–5</option>
@@ -171,11 +171,11 @@
         </select>
 
         <label for="current_tool">What do you use for interviews today?</label>
-        <input id="current_tool" name="current_tool" type="text" placeholder="Dovetail, Notion, spreadsheets… (optional)">
+        <input id="current_tool" name="fields[current_tool]" type="text" placeholder="Dovetail, Notion, spreadsheets… (optional)">
 
         <!-- DRAFT consent wording: not legal advice, needs lawyer review before the page goes live. -->
         <label class="consent">
-          <input id="consent" name="consent" type="checkbox" value="yes" required>
+          <input id="consent" name="fields[waitlist_consent]" type="checkbox" value="yes" required>
           <span>I agree that Vaundro may use my email address (and the optional answers above)
             only to send me news about the hosted Vaundro launch. Every email has an unsubscribe
             link, and the list is deleted after launch. You can refuse, but then we can't add you
@@ -203,18 +203,20 @@
       var form = document.getElementById("waitlist-form");
       var message = document.getElementById("form-message");
 
-      // Field names each service expects. Our names are email, team_size,
-      // current_tool and consent. Kit needs custom fields named team_size,
+      // Field names each service expects, keyed by the inputs' ids (email,
+      // team_size, current_tool, consent). The HTML already uses Kit's names so
+      // the form also works without JavaScript. Kit needs custom fields named team_size,
       // current_tool and waitlist_consent made in Kit first (unknown ones are
       // dropped); Buttondown stores metadata__* as subscriber metadata.
       var SERVICES = {
         kit: { submit: "native", rename: { email: "email_address",
           team_size: "fields[team_size]", current_tool: "fields[current_tool]",
           consent: "fields[waitlist_consent]" } },
-        buttondown: { submit: "native", hidden: { embed: "1" }, rename: {
+        buttondown: { submit: "native", hidden: { embed: "1" }, rename: { email: "email",
           team_size: "metadata__team_size", current_tool: "metadata__current_tool",
           consent: "metadata__waitlist_consent" } },
-        formspree: { submit: "fetch", rename: {} }
+        formspree: { submit: "fetch", rename: { email: "email", team_size: "team_size",
+          current_tool: "current_tool", consent: "consent" } }
       };
 
       function serviceFor(endpoint) {
@@ -240,7 +242,7 @@
           // check page), so rename the fields and let the browser send it.
           form.setAttribute("action", endpoint);
           Object.keys(service.rename).forEach(function (from) {
-            var field = form.elements[from];
+            var field = document.getElementById(from);
             if (field) { field.name = service.rename[from]; }
           });
           Object.keys(service.hidden || {}).forEach(function (key) {
@@ -253,6 +255,10 @@
           return;
         }
         event.preventDefault();
+        Object.keys(service.rename).forEach(function (from) {
+          var field = document.getElementById(from);
+          if (field) { field.name = service.rename[from]; }
+        });
         message.textContent = "Sending…";
         fetch(endpoint, { method: "POST", body: new FormData(form), headers: { "Accept": "application/json" } })
           .then(function (res) {

@@ -14,8 +14,9 @@ Pages project's Custom domains.
 
 Before publishing:
 
-1. Pick a form or email service and replace `https://example.invalid/REPLACE_WITH_FORM_ENDPOINT`
-   (in both `action` and `data-endpoint` on the form in `index.html`) with its URL.
+1. Done 13 Dec 2026: the form posts to Kit (`https://app.kit.com/forms/10326813/subscriptions`,
+   in both `action` and `data-endpoint` on the form in `index.html`). To switch services, put
+   the new URL in both places.
    The script recognises three services from the URL and sends each the field names it
    expects; any other URL keeps the "The waitlist isn't open yet" notice and sends nothing.
 
@@ -27,7 +28,7 @@ Before publishing:
 
    Kit and Buttondown open their own confirmation page after sending (Buttondown may
    ask for a check first, so it can't be sent with `fetch`). Without JavaScript the
-   form posts our own field names, which only Formspree accepts.
+   form posts the names written in the HTML, which are Kit's.
 2. Confirm the hosted plan names and what each one includes (marked as drafts
    in the HTML comment above the plans).
 3. Fill in the placeholders in `privacy.html` (draft waitlist privacy notice) and get the
