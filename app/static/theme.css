@@ -42,7 +42,7 @@ button, .button { font-weight: 500; }
 .chips > :nth-child(odd) { transform: rotate(-1.4deg); }
 .chips > :nth-child(even) { transform: rotate(.9deg); }
 .chip.active, .popover .pick .chip.on { outline: none; background: var(--t); color: #fff; box-shadow: inset 0 0 0 2px var(--t), inset 0 0 0 3px #fff; }
-.chips { gap: .35rem; }
+.chips { gap: .45rem .55rem; }
 table.list { border: 0; background: transparent; } table.list th { font-weight: 500; border-bottom: 2px solid var(--fg); color: var(--fg); }
 table.list td:first-child a { font-family: var(--font-body); font-size: 1.05rem; }
 .panel { background: transparent; }
