@@ -360,8 +360,9 @@ transcript. Others are kept as unlinked highlights with their source noted.
 ## Hosted version
 
 Don't want to run a server? A hosted Vaundro is planned at $19, $59 and $129
-per workspace per month, still using your own AI key. Join the waitlist at
-[vaundro.com](https://vaundro.com#waitlist); the page's source lives in [`site/`](site/).
+a month, priced by workspace and never per seat, still using your own AI key.
+Join the waitlist at [vaundro.com](https://vaundro.com#waitlist); the page's
+source lives in [`site/`](site/).
 
 ## Develop
 
