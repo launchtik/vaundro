@@ -157,6 +157,7 @@ details[open] > summary::before { background: var(--accent); }
 .ws-links a:hover { color: var(--accent); }
 .ws-links a[aria-current=page] { color: var(--fg); border-bottom-color: var(--accent); }
 body:has(.subbar) .side-col { top: 6.6rem; max-height: calc(100vh - 7.4rem); }
+body:has(.subbar) .reader { top: 7.4rem; max-height: calc(100vh - 8.2rem); }
 
 /* The "sheet N of 4" guide floats in the bottom corner, outside the page layout, so every section and the
    side column stay exactly where they are. It can be closed. */
@@ -209,3 +210,59 @@ body:has(.subbar) .side-col { top: 6.6rem; max-height: calc(100vh - 7.4rem); }
 .demo-bar { margin: 0; padding: .35rem 1.25rem; font-family: var(--font-mono); font-size: .78rem; color: var(--muted);
   border-bottom: 1px dashed var(--line); background: var(--bg); }
 .demo-bar a { white-space: nowrap; }
+
+/* Interview page: highlights are the main view, set larger; the transcript sits beside them in a quieter, smaller
+   reading panel with the cobalt rule on its left. The summary is one closed line above the highlights. */
+.interview { gap: 2.4rem; }
+.hl-col .hl-card { padding: 1.15rem 1.3rem 1rem; margin-bottom: 1.1rem; }
+.hl-col .hl-card blockquote { font-size: 1.2rem; line-height: 1.6; padding-left: .9rem; border-left-width: 3px; }
+.hl-col .hl-card blockquote:hover { border-left-color: var(--fg); }
+.hl-col .hl-card.focus { box-shadow: inset 4px 0 0 var(--accent), 0 0 0 1px var(--accent); }
+.hl-col .hint { margin-top: -.2rem; }
+/* room under the last highlight, so a click on a late passage can still bring its card to the middle */
+@media (min-width: 861px) { .hl-col { padding-bottom: 38vh; } }
+.reader { background: var(--rail); border-left: 2px solid var(--accent); padding: .2rem 1rem 1rem; }
+.reader .body { font-size: 1.04rem; line-height: 1.85; padding: 1.2rem 1.4rem; }
+.reader .body.has-segs { padding-left: 4.4rem; }
+.reader .body .seg[data-ts]::before { margin-top: .15rem; }
+details.summary { padding: .7rem 1rem; margin: 0 0 1.2rem; box-shadow: none; border: 1px solid var(--line); }
+details.summary > summary { font-weight: 500; }
+details.summary[open] { padding-bottom: .9rem; }
+details.summary > p:first-of-type { font-family: var(--font-body); font-size: 1.05rem; line-height: 1.7; }
+@media (max-width: 860px) { .reader { border-left: 0; border-top: 2px solid var(--accent); padding: .2rem .9rem 1rem; margin: 0 -.2rem; } }
+@media (max-width: 640px) {
+  .hl-col .hl-card blockquote { font-size: 1.08rem; }
+  .reader .body { font-size: 1.02rem; padding: 1rem .9rem; }
+  .reader .body.has-segs { padding-left: 3.3rem; }
+}
+
+/* Workspaces page: a team has only a few, so each one gets a full sheet with a drawing's title block of counts. */
+.ws-sheets { list-style: none; padding: 0; margin: 0 0 2rem; display: grid; gap: 1.4rem; }
+.ws-sheet { background: var(--card); border: 1px solid var(--line); padding: 1.3rem 1.5rem 1.1rem; transition: border-color .1s; overflow-wrap: anywhere; }
+.ws-sheet:hover { border-color: var(--accent); }
+.ws-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: .4rem .8rem; }
+.ws-name { font-family: var(--font-body); font-weight: 600; font-size: 1.7rem; line-height: 1.15; color: var(--fg); }
+.ws-name:hover { color: var(--accent); text-decoration: none; }
+.ws-when { margin-left: auto; color: var(--muted); font-size: .82rem; }
+.ws-stats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin: 1rem 0 .9rem; border: 1px solid var(--fg); }
+.ws-stats > div { padding: .45rem .7rem .5rem; border-left: 1px solid var(--line); }
+.ws-stats > div:first-child { border-left: 0; }
+.ws-stats dt { font-size: .66rem; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
+.ws-stats dd { margin: 0; font-size: 1.5rem; font-weight: 500; font-variant-numeric: tabular-nums; line-height: 1.3; }
+.ws-more { display: grid; gap: .45rem; font-size: .9rem; }
+.ws-more p { margin: 0; }
+.ws-label { display: inline-block; min-width: 9.5rem; color: var(--muted); font-size: .7rem; text-transform: uppercase; letter-spacing: .08em; }
+.ws-more .sep { color: var(--muted); }
+.ws-tags { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem 0; }
+.ws-tags .chips { margin: 0; display: inline-flex; }
+@media (max-width: 640px) {
+  .ws-sheet { padding: 1.1rem 1rem 1rem; }
+  .ws-name { font-size: 1.4rem; }
+  .ws-when { margin-left: 0; flex-basis: 100%; }
+  .ws-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ws-stats > div { border-top: 1px solid var(--line); }
+  .ws-stats > div:nth-child(-n+3) { border-top: 0; }
+  .ws-stats > div:nth-child(3n+1) { border-left: 0; }
+  .ws-stats > div:last-child { grid-column: span 2; }
+  .ws-label { display: block; min-width: 0; margin-bottom: .1rem; }
+}

@@ -80,22 +80,4 @@
     }
   });
 
-  // Click a highlighted passage to jump to its card, and the reverse.
-  function focus(id) {
-    document.querySelectorAll(".focus").forEach(e => e.classList.remove("focus"));
-    const card = document.getElementById("h-" + id);
-    if (card) { card.classList.add("focus"); card.scrollIntoView({ block: "nearest", behavior: "smooth" }); }
-    body.querySelectorAll(".hl").forEach(s => { if (s.dataset.h.split(" ").includes(id)) s.classList.add("focus"); });
-  }
-  body.addEventListener("click", e => {
-    const span = e.target.closest(".hl");
-    if (span && window.getSelection().isCollapsed) focus(span.dataset.h.split(" ")[0]);
-  });
-  document.querySelectorAll(".hl-card blockquote").forEach(q => q.addEventListener("click", () => {
-    const id = q.closest(".hl-card").dataset.h;
-    focus(id);
-    const span = [...body.querySelectorAll(".hl")].find(s => s.dataset.h.split(" ").includes(id));
-    if (span) span.scrollIntoView({ block: "center", behavior: "smooth" });
-  }));
-  if (location.hash.startsWith("#h-")) focus(location.hash.slice(3));
 })();

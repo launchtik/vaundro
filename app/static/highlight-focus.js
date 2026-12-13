@@ -1,0 +1,71 @@
+// Interview page: click a highlighted passage in the transcript to bring its highlight card to the middle of the
+// screen, or click a card's quote to bring its passage to the middle of the transcript. Loaded for every role
+// (transcript.js, which turns selections into highlights, is for editors only).
+(function () {
+  "use strict";
+  const body = document.getElementById("body");
+  if (!body) return;
+  const motion = () => (window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth");
+
+  // The nearest ancestor that scrolls on its own (the transcript panel on wide screens), or null for the page.
+  function scroller(el) {
+    for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+      if (/(auto|scroll)/.test(getComputedStyle(p).overflowY) && p.scrollHeight > p.clientHeight) return p;
+    }
+    return null;
+  }
+
+  // Scroll only what has to move so `el` sits in the middle of what you can see. A thing taller than the
+  // view lines up with the top instead, so its start is never cut off. The sticky header is left out.
+  function center(el, behavior) {
+    const r = el.getBoundingClientRect(), box = scroller(el);
+    if (box) {
+      const b = box.getBoundingClientRect();
+      box.scrollTo({ top: box.scrollTop + r.top - b.top - Math.max(0, (b.height - r.height) / 2), behavior });
+      return;
+    }
+    const head = document.querySelector("header.top");
+    const top = head && getComputedStyle(head).position === "sticky" ? head.getBoundingClientRect().bottom : 0;
+    const room = window.innerHeight - top;
+    window.scrollTo({ top: window.scrollY + r.top - top - Math.max(16, (room - r.height) / 2), behavior });
+  }
+
+  const ids = span => span.dataset.h.split(" ");
+  const passage = id => [...body.querySelectorAll(".hl")].find(s => ids(s).includes(id));
+
+  function mark(id) {
+    document.querySelectorAll(".focus").forEach(e => e.classList.remove("focus"));
+    const card = document.getElementById("h-" + id);
+    if (card) card.classList.add("focus");
+    body.querySelectorAll(".hl").forEach(s => { if (ids(s).includes(id)) s.classList.add("focus"); });
+    return card;
+  }
+
+  // Passage -> card. Clicking the same overlapping passage again moves on to the next highlight under it.
+  body.addEventListener("click", e => {
+    const span = e.target.closest(".hl");
+    if (!span || !window.getSelection().isCollapsed) return;
+    const under = ids(span), now = under.indexOf((document.querySelector(".hl-card.focus") || {}).dataset?.h);
+    const id = under[(now + 1) % under.length];
+    const card = mark(id);
+    if (card) center(card, motion());
+  });
+
+  // Card -> passage.
+  document.querySelectorAll(".hl-card blockquote").forEach(q => q.addEventListener("click", () => {
+    if (!window.getSelection().isCollapsed) return;
+    const id = q.closest(".hl-card").dataset.h;
+    mark(id);
+    const span = passage(id);
+    if (span) center(span, motion());
+  }));
+
+  // Arriving with #h-<id> (after saving a highlight, or from a link): the card and its passage both in the middle.
+  if (location.hash.startsWith("#h-")) {
+    const id = location.hash.slice(3), card = mark(id), span = passage(id);
+    requestAnimationFrame(() => {
+      if (span && scroller(span)) center(span, "auto");
+      if (card) center(card, "auto");
+    });
+  }
+})();
