@@ -35,6 +35,25 @@ templates = Jinja2Templates(directory=str(__import__("pathlib").Path(__file__).p
 templates.env.globals["app_name"] = get_settings().app_name
 
 
+_STATIC = __import__("pathlib").Path(__file__).parent / "static"
+_asset_versions: dict[str, str] = {}
+
+
+def asset(path: str) -> str:
+    """Address of a file in app/static with a short hash of its contents, so a browser or a caching proxy
+    (Cloudflare in front of the hosted app) fetches the new file after every deploy instead of an old copy."""
+    if path not in _asset_versions:
+        try:
+            _asset_versions[path] = __import__("hashlib").sha1((_STATIC / path).read_bytes()).hexdigest()[:10]
+        except OSError:
+            _asset_versions[path] = ""
+    v = _asset_versions[path]
+    return f"/static/{path}?v={v}" if v else f"/static/{path}"
+
+
+templates.env.globals["asset"] = asset
+
+
 def fmt_ms(ms: int | None) -> str:
     if ms is None:
         return ""
