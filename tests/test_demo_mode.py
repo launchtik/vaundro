@@ -1,0 +1,171 @@
+"""Public demo mode (DEMO_MODE=true): throwaway copies, blocked actions, prepared AI, cleanup."""
+import re
+from datetime import timedelta
+
+import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy import select
+
+from app import demo_mode
+from app.config import get_settings
+from app.db import SessionLocal
+from app.models import AIResult, AuditEvent, Highlight, Project, Transcript, TranscriptView, User, Workspace
+from tests.conftest import MAIN_EMAIL, ORIGIN
+
+
+@pytest.fixture
+def demo(monkeypatch, client):
+    """Demo mode on for one test. `client` runs first so the main account exists."""
+    s = get_settings()
+    monkeypatch.setattr(s, "demo_mode", True)
+    monkeypatch.setattr(demo_mode, "limiter", demo_mode.StartLimiter())
+    made = []
+
+    def visitor():
+        c = TestClient(client.app, headers=ORIGIN)
+        made.append(c)
+        return c
+
+    yield visitor
+    for c in made:
+        c.close()
+
+
+def start(c) -> str:
+    r = c.post("/demo/start", follow_redirects=False)
+    assert r.status_code == 303, r.text
+    assert re.fullmatch(r"/p/[0-9a-f-]{36}", r.headers["location"])
+    return r.headers["location"]
+
+
+def test_off_by_default(client):
+    assert client.post("/demo/start", follow_redirects=False).status_code == 404
+
+
+def test_start_page_and_sandbox(demo):
+    c = demo()
+    page = c.get("/")  # signed out: lands on the start page
+    assert "Start the demo" in page.text and "Password" not in page.text
+    url = start(c)
+    p = c.get(url)
+    assert p.status_code == 200
+    assert "Why customers cancel" in p.text and "Mina Okafor, nurse on shifts" in p.text
+    assert "This is the Vaundro demo" in p.text
+    assert "Upload transcripts" not in p.text
+    pid = url.rsplit("/", 1)[1]
+    with SessionLocal() as db:
+        project = db.get(Project, pid)
+        assert db.query(Transcript).filter_by(project_id=project.id).count() == 5
+        hl = db.scalars(select(Highlight).where(Highlight.project_id == project.id)).all()
+        assert len(hl) == 25 and all(h.transcript_id and h.tags for h in hl)  # every quote found and tagged
+        results = db.scalars(select(AIResult).where(AIResult.project_id == project.id)).all()
+        assert sorted(r.kind for r in results) == ["answer"] * 3 + ["summary"] * 5 + ["themes"]
+        themes = next(r for r in results if r.kind == "themes").result["themes"]
+        assert len(themes) == 6 and all(len(t["highlights"]) >= 2 for t in themes)
+        for r in results:  # every prepared quote is really in the interviews
+            if r.kind == "summary":
+                assert all(kp["verified"] for kp in r.result["key_points"]), r.result
+            if r.kind == "answer":
+                assert r.result["citations"] and all(ct["verified"] for ct in r.result["citations"]), r.result
+        assert {r.provider for r in results} == {"demo"}
+        others = db.scalars(select(Project).where(Project.workspace_id == project.workspace_id,
+                                                  Project.id != project.id)).all()
+        assert [o.name for o in others] == ["Invoicing onboarding study"]
+        inv = db.scalars(select(AIResult).where(AIResult.project_id == others[0].id)).all()
+        assert [r.kind for r in inv] == ["themes"] and len(inv[0].result["themes"]) == 4
+    ai = c.get(url + "/ai")
+    assert "prepared in advance" in ai.text and "Would people have stayed if pausing was easier?" in ai.text
+
+
+def test_visitors_edit_only_their_own_copy(demo):
+    a, b = demo(), demo()
+    url_a, url_b = start(a), start(b)
+    assert url_a != url_b
+    assert b.get(url_a).status_code == 404
+    with SessionLocal() as db:
+        t = db.scalars(select(Transcript).where(Transcript.project_id == url_a.rsplit("/", 1)[1])).first()
+        h = db.scalars(select(Highlight).where(Highlight.transcript_id == t.id)).first()
+    r = a.post(f"{url_a}/t/{t.id}/highlights", json={"start": 0, "end": 20, "new_tags": ["My tag"]})
+    assert r.status_code == 201
+    r = a.post(f"{url_a}/h/{h.id}/note", data={"note": "Worth a follow-up"}, follow_redirects=False)
+    assert r.status_code == 303
+    assert b.post(f"{url_a}/h/{h.id}/note", data={"note": "x"}).status_code == 404
+
+
+@pytest.mark.parametrize("path", ["/p/{pid}/transcripts/paste", "/p/{pid}/import", "/account/tokens",
+                                  "/account/password", "/account/delete", "/workspaces", "/w/{slug}/members/invite",
+                                  "/w/{slug}/ai-settings", "/w/{slug}/delete", "/login", "/signup", "/setup"])
+def test_blocked_posts(demo, path):
+    c = demo()
+    url = start(c)
+    pid = url.rsplit("/", 1)[1]
+    with SessionLocal() as db:
+        slug = db.get(Workspace, db.get(Project, pid).workspace_id).slug
+    r = c.post(path.format(pid=pid, slug=slug), data={"name": "x", "email": "a@b.co", "title": "t", "body": "b"},
+               headers={"referer": f"http://testserver{url}"}, follow_redirects=False)
+    assert r.status_code == 303
+    assert r.headers["location"].startswith(url + "?msg=")
+
+
+def test_blocked_uploads_and_api_writes(demo):
+    c = demo()
+    url = start(c)
+    pid = url.rsplit("/", 1)[1]
+    r = c.post(f"{url}/transcripts/upload", files={"files": ("a.txt", b"Me: hi")}, follow_redirects=False)
+    assert r.status_code == 303 and "msg=" in r.headers["location"]
+    with SessionLocal() as db:
+        assert db.query(Transcript).filter_by(project_id=pid).count() == 5
+    assert c.get(f"/api/v1/projects/{pid}/transcripts").status_code == 200  # reading still works
+    r = c.post(f"/api/v1/projects/{pid}/transcripts", json={"title": "x", "body": "y"})
+    assert r.status_code == 403 and "demo" in r.json()["detail"]
+    assert c.get("/setup", follow_redirects=False).headers["location"] == "/"
+    assert c.get("/signup", follow_redirects=False).status_code == 303
+
+
+def test_ai_uses_prepared_answers_never_a_key(demo, monkeypatch):
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-ant-should-never-be-used")
+    c = demo()
+    url = start(c)
+    pid = url.rsplit("/", 1)[1]
+    r = c.post(f"{url}/ai/ask", data={"question": "how much did PRICE matter"}, follow_redirects=False)
+    assert r.status_code == 303 and "msg=" not in r.headers["location"]
+    r = c.post(f"{url}/ai/ask", data={"question": "What colour are the boxes?"}, follow_redirects=False)
+    assert "msg=" in r.headers["location"] and "sample%20questions" in r.headers["location"]
+    assert "msg=" not in c.post(f"{url}/ai/themes", follow_redirects=False).headers["location"]
+    from app.ai.providers import get_provider
+    with SessionLocal() as db:
+        ws_id = db.get(Project, pid).workspace_id
+        assert isinstance(get_provider(db, ws_id), demo_mode.ScriptedProvider)
+        assert {r.provider for r in db.scalars(select(AIResult).where(AIResult.project_id == pid))} == {"demo"}
+
+
+def test_cleanup_deletes_copies_and_keeps_no_ips(demo):
+    c = demo()
+    url = start(c)
+    pid = url.rsplit("/", 1)[1]
+    with SessionLocal() as db:
+        t = db.scalars(select(Transcript).where(Transcript.project_id == pid)).first()
+    assert c.get(f"{url}/t/{t.id}").status_code == 200
+    with SessionLocal() as db:
+        ws_id = db.get(Project, pid).workspace_id
+        views = db.scalars(select(TranscriptView).where(TranscriptView.workspace_id == ws_id)).all()
+        assert views and all(v.ip is None for v in views)
+        assert demo_mode.cleanup(db, timedelta(hours=1)) == 0  # too young
+        assert demo_mode.cleanup(db, timedelta(0)) >= 1
+        assert db.get(Workspace, ws_id) is None
+        assert not db.scalars(select(User).where(User.email.like("%@demo.invalid"))).all()
+        events = db.scalars(select(AuditEvent).where(AuditEvent.workspace_id == ws_id)).all()
+        assert events and all(e.ip is None for e in events)
+        assert db.scalars(select(User).where(User.email == MAIN_EMAIL)).first() is not None  # real accounts stay
+    assert c.get(url, follow_redirects=False).status_code == 303  # the session went with the account
+
+
+def test_start_limits(demo, monkeypatch):
+    monkeypatch.setattr(get_settings(), "demo_starts_per_hour", 1)
+    start(demo())
+    r = demo().post("/demo/start")
+    assert r.status_code == 429 and "Try again later" in r.text
+    monkeypatch.setattr(get_settings(), "demo_starts_per_hour", 100)
+    with SessionLocal() as db:
+        monkeypatch.setattr(get_settings(), "demo_max_active", demo_mode.active_count(db))
+    assert demo().post("/demo/start").status_code == 503

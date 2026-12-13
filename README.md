@@ -375,6 +375,29 @@ A highlight is placed in a transcript when the CSV row names that transcript
 (matching its title or file name) or when its quote appears in exactly one
 transcript. Others are kept as unlinked highlights with their source noted.
 
+## Running a public demo
+
+`DEMO_MODE=true` turns an instance into a try-it-now demo. Run it as its own
+instance with its own empty database, never on one with real data.
+
+- The log-in page becomes a "Start the demo" button. Each visitor gets a
+  throwaway account (no email, no password) with a fresh copy of the sample
+  workspace in `examples/demo-workspace/`, so nobody sees anybody else's edits.
+- Each copy is deleted `DEMO_TTL_HOURS` after it was made.
+- Visitors can highlight, tag, note, search, delete and export. Uploading or
+  pasting transcripts, imports, invites, API tokens, passwords and AI keys are off,
+  and the JSON API only reads.
+- AI shows results prepared in `project.json` and never calls a model, so no API
+  key is needed or used, even if the server has one.
+- No IP addresses go into the activity and access logs.
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `DEMO_MODE` | `false` | Turn the demo on |
+| `DEMO_TTL_HOURS` | `24` | How long a visitor's copy lasts |
+| `DEMO_STARTS_PER_HOUR` | `5` | New demos per IP address per hour (needs `FORWARDED_ALLOW_IPS` behind a proxy) |
+| `DEMO_MAX_ACTIVE` | `500` | Refuse new demos above this many live copies |
+
 ## Hosted version
 
 Don't want to run a server? A hosted Vaundro is planned at $19, $59 and $129

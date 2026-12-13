@@ -8,7 +8,7 @@ from fastapi.responses import HTMLResponse
 from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
-from app import access_log, audit, auth, deletion, export
+from app import access_log, audit, auth, deletion, demo_mode, export
 from app.api.deps import SessionDep
 from app.config import get_settings
 from app.models import ApiToken, User, UserSession, Workspace, WorkspaceInvite, WorkspaceMember
@@ -74,6 +74,10 @@ def setup(request: Request, email: str = Form(""), name: str = Form(""), passwor
 
 @router.get("/login", response_class=HTMLResponse)
 def login_page(request: Request, next: str = "", db: Session = SessionDep):
+    if demo_mode.enabled():  # the log-in page is the demo's start page
+        if _signed_in(request, db):
+            return _redirect(_safe_next(next))
+        return _render(request, "login.html", user=None)
     if not auth.user_count(db):
         return _redirect("/setup")
     if _signed_in(request, db):
@@ -111,9 +115,33 @@ def logout(request: Request, db: Session = SessionDep):
         audit.record(db, "logout", request=request, actor=who, target=who.email)
         db.commit()
     auth.end_session(db, request.cookies.get(auth.SESSION_COOKIE))
-    resp = _redirect("/login", "You are logged out.")
+    resp = _redirect("/login", "You left the demo. Your copy is deleted within a day." if demo_mode.enabled()
+                     else "You are logged out.")
     auth.clear_session_cookie(resp)
     return resp
+
+
+# --- public demo (DEMO_MODE=true only) --------------------------------------------------------
+
+@router.post("/demo/start", response_class=HTMLResponse)
+def demo_start(request: Request, db: Session = SessionDep):
+    """A throwaway account with its own copy of the sample workspace, signed in straight away."""
+    if not demo_mode.enabled():
+        raise HTTPException(404)
+    if (who := _signed_in(request, db)) is not None and demo_mode.is_demo_user(who):
+        return _redirect("/")
+    s = get_settings()
+
+    def refuse(error: str, status: int):
+        return _render(request, "login.html", status_code=status, error=error, user=None)
+
+    demo_mode.cleanup(db)
+    if demo_mode.active_count(db) >= s.demo_max_active:
+        return refuse("The demo is very busy right now. Try again in a little while.", 503)
+    if not demo_mode.limiter.allow(auth.client_ip(request)):
+        return refuse("You have started several demos in the last hour. Try again later.", 429)
+    user, ws, project = demo_mode.create_sandbox(db)
+    return _login_response(request, db, user, f"/p/{project.id}")
 
 
 # --- sign up and invites -----------------------------------------------------------------------

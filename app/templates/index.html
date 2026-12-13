@@ -11,8 +11,10 @@
 <p class="lead">No workspaces yet.</p>
 {% call empty(1, 'Next: make a workspace.') %}Projects, transcripts and tags live inside a workspace. If a teammate already has one, ask them for an invite link.{% endcall %}
 {% endif %}
+{% if not demo %}
 <form method="post" action="/workspaces" class="inline">
   <input name="name" placeholder="Workspace name, e.g. Acme product team" required aria-label="Workspace name">
   <button>Create workspace</button>
 </form>
+{% endif %}
 {% endblock %}

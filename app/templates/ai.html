@@ -4,9 +4,13 @@
 {% block crumbs %}<span>/</span><span>AI analysis</span>{% endblock %}
 {% block content %}
 <h1>AI analysis</h1>
+{% if demo %}
+<p class="muted">In the demo, these results were prepared in advance and nothing is sent to a model. On your own copy, each run is one call to Anthropic on your own API key, and results are saved here.</p>
+{% else %}
 <p class="muted">{% if ai.source == 'workspace' %}Uses this workspace's API key{% elif ai.source == 'server' %}Uses the server's API key{% else %}No API key yet{% endif %}
   · model {{ ai.model }}. Each run is one paid call to {{ 'Anthropic' if ai.provider == 'anthropic' else ai.provider }}; results are saved here.
   {% if ai.source == 'none' %}{% if is_owner %}<a href="/w/{{ ws.slug }}#ai">Add a key in the workspace's AI settings.</a>{% else %}A workspace owner can add a key in the workspace's AI settings.{% endif %}{% endif %}</p>
+{% endif %}
 
 <section id="answers">
   <h2>Ask your interviews</h2>
@@ -15,6 +19,7 @@
     <textarea name="question" rows="2" maxlength="2000" required placeholder="e.g. Why do people give up during setup?" aria-label="Question"></textarea>
     <button>Ask</button>
   </form>
+  {% if demo and sample_questions %}<p class="muted small">The demo can answer these: {% for q in sample_questions %}<q>{{ q }}</q>{% if not loop.last %}, {% endif %}{% endfor %}</p>{% elif demo %}<p class="muted small">The demo has no prepared answers for this project.</p>{% endif %}
   {% else %}<p class="muted small">Viewers can read saved answers. Ask an editor to run new ones.</p>{% endif %}
   {% for a in answers %}
   {% set r = a.result %}{% set pre = 'a' ~ loop.index %}
