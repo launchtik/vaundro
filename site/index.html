@@ -81,17 +81,19 @@
 
     <section id="pricing" class="pricing wrap">
       <p class="label">Pricing</p>
-      <h2 class="big">Free to run yourself.</h2>
-      <p class="sub">Self-hosting is free forever. The hosted plan is for teams that
-        don't want to run a server. Prices are per workspace per month, with annual
-        plans available. AI usage is billed by your own provider.</p>
+      <h2 class="big">No per-seat pricing.</h2>
+      <p class="sub">Self-hosting is free forever. Hosted plans are one flat price a month,
+        not a price per person. Every plan includes AI on your own key, the MCP server,
+        the Dovetail importer, and export and deletion of your data whenever you want.
+        AI usage is billed by your own provider.</p>
 
-      <!-- Plan names and limits are drafts; confirm them before launch. -->
+      <!-- Limits are drafts (members and workspaces per plan); confirm them before launch. -->
       <div class="plans">
         <div class="plan">
           <h3>Self-hosted</h3>
           <p class="price">$0</p>
           <p class="per">run it yourself</p>
+          <p class="limits">Unlimited members and workspaces</p>
           <ul>
             <li>Everything in the open-source app</li>
             <li>Docker setup in one command</li>
@@ -102,38 +104,98 @@
         <div class="plan">
           <h3>Starter</h3>
           <p class="price">$19</p>
-          <p class="per">per workspace / month</p>
+          <p class="per">per month</p>
+          <p class="limits">1 workspace, 2 members</p>
           <ul>
             <li>For a founder or solo researcher</li>
-            <li>Hosted for you, with updates</li>
-            <li>AI on your own key, MCP access</li>
+            <li>Hosting, updates and backups done for you</li>
+            <li>Standard DPA and email support</li>
           </ul>
           <a class="btn" href="#waitlist">Join the waitlist</a>
         </div>
         <div class="plan featured">
           <h3>Team</h3>
           <p class="price">$59</p>
-          <p class="per">per workspace / month</p>
+          <p class="per">per month</p>
+          <p class="limits">1 workspace, up to 10 members</p>
           <ul>
             <li>For a product team sharing research</li>
-            <li>Team members in one workspace</li>
-            <li>Importers for notes and meeting recorders</li>
+            <li>Everything in Starter</li>
+            <li>Notes and meeting recorder importers, as they arrive</li>
           </ul>
           <a class="btn primary" href="#waitlist">Join the waitlist</a>
         </div>
         <div class="plan">
           <h3>Business</h3>
           <p class="price">$129</p>
-          <p class="per">per workspace / month</p>
+          <p class="per">per month</p>
+          <p class="limits">Up to 5 workspaces, unlimited members</p>
           <ul>
             <li>For research across several products</li>
-            <li>Data processing agreement (DPA)</li>
-            <li>Data export and deletion on request</li>
+            <li>Custom DPA if you need one</li>
+            <li>Priority support</li>
           </ul>
           <a class="btn" href="#waitlist">Join the waitlist</a>
         </div>
       </div>
-      <p class="note">Plan limits will be published before the hosted plan opens.</p>
+
+      <h3 class="table-title" id="compare-title">Compare plans</h3>
+      <p class="scroll-hint">Swipe the table sideways to see every plan.</p>
+      <div class="compare-wrap" role="region" aria-labelledby="compare-title" tabindex="0">
+        <table class="compare">
+          <thead>
+            <tr><th scope="col"><span class="sr">Feature</span></th>
+              <th scope="col">Self-hosted <span>$0</span></th>
+              <th scope="col">Starter <span>$19</span></th>
+              <th scope="col" class="hot">Team <span>$59</span></th>
+              <th scope="col">Business <span>$129</span></th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Members</th><td>Unlimited</td><td>2</td><td class="hot">Up to 10</td><td>Unlimited</td></tr>
+            <tr><th scope="row">Workspaces</th><td>Unlimited</td><td>1</td><td class="hot">1</td><td>Up to 5</td></tr>
+            <tr><th scope="row">Hosting, updates, backups</th><td>You run it</td><td><span class="yes"><span class="sr">Included</span></span></td><td class="hot"><span class="yes"><span class="sr">Included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td></tr>
+            <tr><th scope="row">AI on your own key, MCP server</th><td><span class="yes"><span class="sr">Included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td><td class="hot"><span class="yes"><span class="sr">Included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td></tr>
+            <tr><th scope="row">Transcript upload, Dovetail importer</th><td><span class="yes"><span class="sr">Included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td><td class="hot"><span class="yes"><span class="sr">Included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td></tr>
+            <tr><th scope="row">Export and deletion, any time</th><td><span class="yes"><span class="sr">Included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td><td class="hot"><span class="yes"><span class="sr">Included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td></tr>
+            <tr><th scope="row">Roles, audit log, access log</th><td><span class="yes"><span class="sr">Included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td><td class="hot"><span class="yes"><span class="sr">Included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td></tr>
+            <tr><th scope="row">Data processing agreement</th><td>Not needed</td><td>Standard</td><td class="hot">Standard</td><td>Standard or custom</td></tr>
+            <tr><th scope="row">Notes and recorder importers <em>(coming)</em></th><td><span class="yes"><span class="sr">Included</span></span></td><td><span class="no"><span class="sr">Not included</span></span></td><td class="hot"><span class="yes"><span class="sr">Included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td></tr>
+            <tr><th scope="row">Single sign-on <em>(planned)</em></th><td><span class="no"><span class="sr">Not included</span></span></td><td><span class="no"><span class="sr">Not included</span></span></td><td class="hot"><span class="no"><span class="sr">Not included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td></tr>
+            <tr><th scope="row">Support</th><td>Community</td><td>Email</td><td class="hot">Email</td><td>Priority</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">Hosted plans are planned to open in February 2027. Until then, limits
+        and features may still change.</p>
+
+      <div class="faq">
+        <h3 class="table-title">Questions</h3>
+        <details>
+          <summary>What counts as a workspace?</summary>
+          <p>A workspace is one shared space with its own members, projects, tags, AI key and
+            settings. Most teams keep all their research in one; some use one per product or
+            client. Starter and Team include one workspace, Business includes up to five.</p>
+        </details>
+        <details>
+          <summary>Where is my data hosted?</summary>
+          <p>Hosted Vaundro runs on Railway in the United States (US East). Vaundro stores
+            transcripts, highlights and tags, not audio or video recordings. To keep everything
+            on a server you choose, self-host it.</p>
+        </details>
+        <details>
+          <summary>Can I move between self-hosted and hosted?</summary>
+          <p>Both run the same open-source code. On every plan you can export a whole workspace
+            as a zip file at any time, and delete your workspace or account yourself. A one-step
+            import of that export into another Vaundro is planned.</p>
+        </details>
+        <details>
+          <summary>Why bring my own AI key?</summary>
+          <p>You pay your AI provider directly at their own rates, with no credits or markup from
+            us, and your interview text goes to them under your own account's terms. Today that
+            means an Anthropic key; more providers are planned. Without a key, everything except
+            the AI features still works.</p>
+        </details>
+      </div>
     </section>
 
     <section id="waitlist" class="waitlist wrap">
