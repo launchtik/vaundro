@@ -44,6 +44,11 @@ PLANS: dict[str, Plan] = {
     "team": Plan("team", "Team", 59, 10, 1, "For a product team sharing research"),
     "business": Plan("business", "Business", 129, None, 5, "For research across several products"),
 }
+# Plan limits live only here and in the site's pricing table (site/index.html); change both together.
+# FREE_VIEWERS: when True, read-only members (role "viewer") and viewer invite links don't count toward
+# a plan's member limit. Off for now so the limits match the site as written.
+FREE_VIEWERS = False
+
 # What a new workspace can do during HOSTED_TRIAL_DAYS (0 by default, so no trial).
 TRIAL = Plan("trial", "Trial", 0, 10, 1, "Free trial")
 
@@ -91,14 +96,19 @@ class PlanState:
 
 
 def member_count(db: Session, workspace_id: uuid.UUID) -> int:
-    return db.scalar(select(func.count()).select_from(WorkspaceMember)
-                     .where(WorkspaceMember.workspace_id == workspace_id)) or 0
+    q = select(func.count()).select_from(WorkspaceMember).where(WorkspaceMember.workspace_id == workspace_id)
+    if FREE_VIEWERS:
+        q = q.where(WorkspaceMember.role != "viewer")
+    return db.scalar(q) or 0
 
 
 def open_invite_count(db: Session, workspace_id: uuid.UUID) -> int:
-    return db.scalar(select(func.count()).select_from(WorkspaceInvite).where(
+    q = select(func.count()).select_from(WorkspaceInvite).where(
         WorkspaceInvite.workspace_id == workspace_id, WorkspaceInvite.accepted_at.is_(None),
-        WorkspaceInvite.expires_at > now())) or 0
+        WorkspaceInvite.expires_at > now())
+    if FREE_VIEWERS:
+        q = q.where(WorkspaceInvite.role != "viewer")
+    return db.scalar(q) or 0
 
 
 def covered_workspace_ids(db: Session, sub: BillingSubscription) -> list[uuid.UUID]:
@@ -172,9 +182,11 @@ def check_writable(db: Session, ws: Workspace, st: PlanState | None = None) -> N
         raise PlanLocked(ws, st.message or "This workspace is read-only.")
 
 
-def member_limit_problem(db: Session, ws: Workspace, *, counting_invites: bool = False) -> str | None:
-    """Why one more member can't join (None if they can). With counting_invites, open invite links count too."""
-    if not enabled():
+def member_limit_problem(db: Session, ws: Workspace, *, counting_invites: bool = False,
+                         role: str | None = None) -> str | None:
+    """Why one more member with this role can't join (None if they can). With counting_invites, open invite
+    links count too."""
+    if not enabled() or (FREE_VIEWERS and role == "viewer"):
         return None
     st = state(db, ws)
     if st.plan is None or st.status in ("lapsed", "none", "over_workspaces"):

@@ -18,7 +18,7 @@ from app import billing
 from app.billing import polar
 from app.config import get_settings
 from app.db import SessionLocal
-from app.models import AuditEvent, BillingSubscription, Workspace
+from app.models import AuditEvent, BillingSubscription, User, Workspace
 from tests.conftest import MAIN_EMAIL
 
 SECRET = "whsec_" + base64.b64encode(b"a test secret for the webhook endpoint").decode()
@@ -373,3 +373,22 @@ def test_account_with_a_renewing_plan_cannot_be_deleted(hosted, new_client):
     r = c.post("/account/delete", data={"password": "another long password", "confirm": "delete my account"},
                follow_redirects=False)
     assert r.status_code == 303 and r.headers["location"].startswith("/login")
+
+
+def test_free_viewers_switch(client, hosted, new_client, monkeypatch):
+    """FREE_VIEWERS (off by default) lets viewers join a full workspace without counting toward the limit."""
+    monkeypatch.setattr(billing, "FREE_VIEWERS", True)
+    ws = new_ws(client)
+    put_on_plan(client, ws["id"], plan="starter")
+    a, v, e = new_client(), new_client(), new_client()
+    client.post(f"/w/{ws['slug']}/members/invite", data={"email": a.email, "role": "editor"})
+    r = client.post(f"/w/{ws['slug']}/members/invite", data={"email": v.email, "role": "viewer"}, follow_redirects=False)
+    assert "Added" in r.headers["location"].replace("%20", " ")
+    r = client.post(f"/w/{ws['slug']}/members/invite", data={"email": e.email, "role": "editor"}, follow_redirects=False)
+    assert "includes 2 members" in r.headers["location"].replace("%20", " ")
+    assert v.get(f"/w/{ws['slug']}").status_code == 200
+    # turning the free viewer into an editor would go over the limit, so it's refused
+    with SessionLocal() as db:
+        vid = db.scalar(select(User.id).where(User.email == v.email))
+    r = client.post(f"/w/{ws['slug']}/members/{vid}/role", data={"role": "editor"}, follow_redirects=False)
+    assert "includes 2 members" in r.headers["location"].replace("%20", " ")

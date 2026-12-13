@@ -351,14 +351,14 @@ def invite(slug: str, request: Request, email: str = Form(""), role: str = Form(
         if existing is not None:  # already has an account here: add them straight away
             if auth.role_in(db, existing, ws.id):
                 return _redirect(f"/w/{slug}/members", f"{existing.email} is already a member.")
-            if problem := billing.member_limit_problem(db, ws):
+            if problem := billing.member_limit_problem(db, ws, role=role):
                 return _redirect(f"/w/{slug}/members", problem)
             auth.add_member(db, ws.id, existing.id, role)
             audit.record(db, "member.added", request=request, actor=user, workspace_id=ws.id,
                          target=existing.email, role=role)
             db.commit()
             return _redirect(f"/w/{slug}/members", f"Added {existing.email} as {role}.")
-        if problem := billing.member_limit_problem(db, ws, counting_invites=True):
+        if problem := billing.member_limit_problem(db, ws, counting_invites=True, role=role):
             return _redirect(f"/w/{slug}/members", problem)
         inv, raw = auth.create_invite(db, ws.id, role, user, email_n or None)
         audit.record(db, "invite.created", request=request, actor=user, workspace_id=ws.id,
@@ -378,6 +378,9 @@ def change_role(slug: str, user_id: uuid.UUID, request: Request, role: str = For
         raise HTTPException(404, "member not found")
     if m.role == "owner" and role != "owner" and auth.owner_count(db, ws.id) <= 1:
         return _redirect(f"/w/{slug}/members", "A workspace needs at least one owner. Make someone else owner first.")
+    if (m.role == "viewer" and role != "viewer" and billing.FREE_VIEWERS
+            and (problem := billing.member_limit_problem(db, ws, role=role))):
+        return _redirect(f"/w/{slug}/members", problem)
     old = m.role
     m.role = role
     if old != role:

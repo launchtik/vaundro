@@ -20,7 +20,11 @@ if `HOSTED=true` is set.
   | Team | $59 a month | 1 | 10 |
   | Business | $129 a month | up to 5 | any number |
 
-  Members count every role, viewers included. A Business plan covers the
+  Members count every role, viewers included. Limits live in `PLANS` in
+  `app/billing/__init__.py` (keep them in step with `site/index.html`).
+  Setting `FREE_VIEWERS = True` there stops viewers and viewer invite links
+  counting toward the limit; turning a free viewer into an editor is then
+  checked against it. A Business plan covers the
   five oldest workspaces linked to it; the owner adds more from Billing.
 - Over the member limit (after a downgrade, say) the workspace is read-only
   until someone is removed or the plan changes. New invites and invite links
