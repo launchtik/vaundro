@@ -293,6 +293,7 @@ details.summary > p:first-of-type { font-family: var(--font-body); font-size: 1.
 .tag-edit li.tag-row:has(.scope) { flex-wrap: wrap; }
 
 /* Workspace page: tag overview, shared tags first */
-.ws-tags { margin-bottom: 1rem; }
-.ws-tags .tag-group { font-family: var(--font-mono, inherit); font-size: .7rem; font-weight: 500; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); margin: 1rem 0 .2rem; overflow-wrap: anywhere; }
-.ws-tags .tag-group:first-child { margin-top: .3rem; }
+.ws-taglist { margin-bottom: 1rem; }
+.ws-taglist .tag-group { font-family: var(--font-mono, inherit); font-size: .7rem; font-weight: 500; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); margin: 1rem 0 .2rem; overflow-wrap: anywhere; }
+.ws-taglist .tag-group:first-child { margin-top: .3rem; }
+.ws-taglist .muted { margin: .2rem 0 0; }
