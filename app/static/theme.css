@@ -160,16 +160,16 @@ body:has(.subbar) .side-col { top: 6.6rem; max-height: calc(100vh - 7.4rem); }
 
 /* The "sheet N of 4" guide floats in the bottom corner, outside the page layout, so every section and the
    side column stay exactly where they are. It can be closed. */
-.empty.floating { position: fixed; z-index: 8; right: 1.2rem; bottom: 1.2rem; width: 19rem; max-width: calc(100vw - 2.4rem); max-height: calc(100vh - 8rem); overflow: auto; margin: 0; padding: 1rem 1.1rem .9rem; box-shadow: 6px 6px 0 color-mix(in srgb, var(--accent) 18%, transparent); }
+.empty.floating { position: fixed; z-index: 8; right: 1.4rem; bottom: 1.4rem; width: 24rem; max-width: calc(100vw - 2.4rem); max-height: calc(100vh - 8rem); overflow: auto; margin: 0; padding: 1.3rem 1.4rem 1.1rem; box-shadow: 7px 7px 0 color-mix(in srgb, var(--accent) 18%, transparent); }
 .empty.floating::before, .empty.floating::after { display: none; }
-.empty.floating .empty-title { font-size: 1.15rem; margin: .3rem 0 .7rem; padding-right: 1.4rem; }
-.empty.floating .empty-steps { gap: .3rem; margin-bottom: .7rem; }
-.empty.floating .empty-steps li { font-size: .84rem; }
-.empty.floating .empty-more { font-size: .88rem; padding-top: .6rem; }
+.empty.floating .empty-title { font-size: 1.4rem; margin: .4rem 0 .9rem; padding-right: 1.4rem; }
+.empty.floating .empty-steps { gap: .4rem; margin-bottom: .9rem; }
+.empty.floating .empty-steps li { font-size: .95rem; }
+.empty.floating .empty-more { font-size: .98rem; padding-top: .7rem; }
 .sheet-close { position: absolute; top: .35rem; right: .5rem; font-size: 1.3rem; line-height: 1; color: var(--muted); padding: .2rem .35rem; }
 .sheet-close:hover { color: var(--accent); }
 @media (max-width: 640px) {
-  .empty.floating { left: .75rem; right: .75rem; bottom: .75rem; width: auto; max-width: none; max-height: 45vh; }
+  .empty.floating { left: .75rem; right: .75rem; bottom: .75rem; width: auto; max-width: none; max-height: 55vh; }
 }
 @media print { .empty.floating { display: none; } }
 
@@ -197,3 +197,10 @@ body:has(.subbar) .side-col { top: 6.6rem; max-height: calc(100vh - 7.4rem); }
   .drop { padding: 1.2rem .8rem 1rem; }
 }
 .sheet-close[hidden] { display: none; }
+.guide-tab { position: fixed; z-index: 8; right: 1.4rem; bottom: 1.4rem; display: inline-flex; align-items: center; gap: .45rem; background: var(--card); color: var(--accent); border: 1px solid var(--accent); font-size: .82rem; padding: .45rem .8rem; box-shadow: 4px 4px 0 color-mix(in srgb, var(--accent) 18%, transparent); }
+.guide-tab span { width: .55rem; height: .55rem; background: var(--accent); }
+.guide-tab:hover { background: var(--accent); color: var(--accent-ink); }
+.guide-tab:hover span { background: var(--accent-ink); }
+.guide-tab[hidden] { display: none; }
+@media (max-width: 640px) { .guide-tab { right: .75rem; bottom: .75rem; } }
+@media print { .guide-tab { display: none; } }
