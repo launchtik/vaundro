@@ -54,9 +54,11 @@ Vaundro doesn't do yet: [vaundro.com/dovetail-alternative](https://vaundro.com/d
 ## What it does
 
 - **Workspaces and projects**, one project per study.
-- **Transcripts**: upload one or many `.vtt`, `.srt`, `.docx`, `.txt` or `.md`
-  files, or paste text. Exports from Zoom, Teams, Google Meet, Otter, Fathom,
-  Granola and Dovetail keep their speakers and timestamps.
+- **Transcripts**: upload one or many `.vtt`, `.srt`, `.docx`, `.txt`, `.md`,
+  `.json` or `.csv` files, or paste text. Exports from Zoom, Teams, Google
+  Meet, Otter, Fireflies, Grain, Granola and Dovetail keep their speakers and
+  timestamps, and the call's title and date when the file has them. Transcripts
+  copied from Fathom or tl;dv can be pasted.
 - **Highlights**: select any passage in a transcript, tag it, add a note.
 - **Tags**: workspace-wide or per project, with colours and counts.
 - **Search** across transcripts and highlights, in one project or the whole

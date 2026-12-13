@@ -1,11 +1,12 @@
 """Helpers shared by the transcript parsers."""
 import re
 
-_TIME = re.compile(r"^(?:(\d+):)?(\d{1,2}):(\d{2})(?:[.,](\d{1,3}))?$")
+# Teams writes unpadded times such as 0:0:5.270, so minutes and seconds may be one digit.
+_TIME = re.compile(r"^(?:(\d+):)?(\d{1,2}):(\d{1,2})(?:[.,](\d{1,3}))?$")
 
 
 def time_to_ms(value: str) -> int | None:
-    """'1:02', '01:02:03', '00:00:01.500' or '00:00:01,500' -> milliseconds."""
+    """'1:02', '01:02:03', '00:00:01.500', '00:00:01,500' or '0:0:1.5' -> milliseconds."""
     m = _TIME.match(value.strip())
     if not m:
         return None
@@ -52,3 +53,22 @@ def merge_same_speaker(cues: list[dict]) -> list[dict]:
         else:
             merged.append(dict(cue))
     return merged
+
+
+# Lines the meeting tool adds itself, not something anyone said (Teams, Meet).
+# "Jane Doe started transcription": the name is at most five words, each starting with a capital or a
+# non-Latin letter (particles like "van" allowed), so a sentence that ends the same way stays speech.
+_NAME_WORD = r"(?:(?![a-z])\w[^\s.?!]*|van|von|de|da|di|del|der|du|le|la|bin|al)"
+_NOTICE = re.compile(rf"^(?:(?![a-z])\w[^\s.?!]*(?:\s+{_NAME_WORD}){{0,4}}\s(?:started|stopped) transcription\.?"
+                     r"|AI-generated content may be incorrect\.?)$")
+
+
+def is_notice(line: str) -> bool:
+    return bool(_NOTICE.match(line.strip()))
+
+
+def looks_like_name(text: str) -> bool:
+    """A speaker name on a line of its own: short, no sentence ending, no digits."""
+    text = text.strip()
+    return bool(text) and len(text) <= 60 and len(text.split()) <= 5 and not any(ch.isdigit() for ch in text) \
+        and not text.endswith((".", "?", "!", ",", "…", ":")) and not text.lower().startswith(("http", "www"))

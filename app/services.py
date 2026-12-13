@@ -54,8 +54,8 @@ def transcript_from_upload(db: Session, project: Project, filename: str, data: b
         parsed = parse_file(filename, data)
     except TranscriptFormatError as e:
         raise HTTPException(415, f"{filename}: {e}")
-    t = add_transcript(db, project, title or title_from_filename(filename), parsed, source="upload",
-                       source_ref=filename, participant=participant)
+    t = add_transcript(db, project, title or parsed.title or title_from_filename(filename), parsed, source="upload",
+                       source_ref=filename, participant=participant, interview_date=parsed.interview_date)
     return t, parsed.fmt
 
 

@@ -1,18 +1,24 @@
 """Turn an uploaded file or pasted text into (body, segments).
 
-Formats: WebVTT, SRT, DOCX and plain text, including the speaker/timestamp
-layouts that Otter, Fathom, Google Meet, Zoom and Granola use in their .txt and
-.docx exports ("Name  0:03" headers, "[00:01:02] Name: text" lines, or plain
-"Name: text" turns). Anything we cannot structure is kept as plain text.
+Formats: WebVTT, SRT, DOCX, JSON, CSV and plain text or Markdown, including the
+speaker/timestamp layouts that Otter, Fathom, Google Meet, Zoom, Teams, tl;dv,
+Grain, Fireflies and Granola use ("Name  0:03" headers, "[00:01:02] Name: text"
+lines, "**Name** (00:01:02): text" in Markdown, plain "Name: text" turns, the
+Teams copy-and-paste layout). Anything we cannot structure is kept as plain text.
+
+Where the file carries them, the meeting's title and date come back too, so an
+upload is named and dated without retyping.
 """
 import io
 import re
 from dataclasses import dataclass
+from datetime import date
 
-from app.importers.common import cues_to_body, merge_same_speaker, time_to_ms
-from app.importers.vtt import looks_like_srt, parse_srt, parse_vtt
+from app.importers import structured
+from app.importers.common import cues_to_body, is_notice, merge_same_speaker, time_to_ms
+from app.importers.vtt import looks_like_cues, looks_like_srt, parse_srt, parse_vtt
 
-SUPPORTED_EXTENSIONS = (".vtt", ".srt", ".txt", ".md", ".docx")
+SUPPORTED_EXTENSIONS = (".vtt", ".srt", ".txt", ".md", ".docx", ".json", ".csv")
 
 
 class TranscriptFormatError(ValueError):
@@ -23,7 +29,9 @@ class TranscriptFormatError(ValueError):
 class ParsedTranscript:
     body: str
     segments: list[dict] | None
-    fmt: str  # vtt | srt | docx | text | text+speakers
+    fmt: str  # vtt | srt | docx | json | csv | text | text+speakers
+    title: str | None = None  # the meeting's own title, when the file has one
+    interview_date: date | None = None
 
 
 _T = r"\d{1,2}:\d{2}(?::\d{2})?"
@@ -35,6 +43,13 @@ _HDR_NAME_TIME = re.compile(rf"^([^\d\s\[\(][^\t:]{{0,40}}?)\s+[\(\[]?({_T})[\)\
 # "0:03 - Priya" (Fathom), "[00:01:02] Priya"
 _HDR_TIME_NAME = re.compile(rf"^[\(\[]?({_T})[\)\]]?\s*(?:[-–—|]\s*)?([^\d\s:][^:]{{0,40}}?)$")
 _NAME_COLON = re.compile(r"^([^\d\s:][^:\n]{0,40}?):\s+(.+)$")
+# "Priya (00:01:02): text", "Priya 0:03 - text" (Markdown exports, once the bold is gone)
+_NAME_TIME_INLINE = re.compile(rf"^([^\d\s\[\(][^:\n]{{0,40}}?)\s+[\(\[]?({_T})[\)\]]?\s*(?::|[-–—|])\s+(.+)$")
+# Header lines that describe the call rather than someone speaking.
+_META_NAMES = {"title", "meeting", "meeting title", "date", "time", "when", "duration", "length", "recorded",
+               "recorded on", "participants", "attendees", "speakers", "link", "url", "recording", "source",
+               "location", "organizer", "organiser", "host", "created", "created at", "language"}
+_SECTION = re.compile(r"^(?:full\s+)?transcript:?$", re.I)
 
 
 def _ok_name(name: str) -> bool:
@@ -49,7 +64,8 @@ def parse_plain(text: str) -> ParsedTranscript:
     cues: list[dict] = []
     current: dict | None = None
     pending_ms: int | None = None
-    orphans = 0
+    orphans = 0  # unlabelled lines after the first turn
+    header = 0  # unlabelled lines before it
 
     def flush():
         nonlocal current
@@ -73,6 +89,14 @@ def parse_plain(text: str) -> ParsedTranscript:
             current = {"start_ms": time_to_ms(m.group(1)), "speaker": m.group(2).strip(), "lines": []}
         elif current is not None:
             current["lines"].append(ln)
+        elif (m := _NAME_TIME_INLINE.match(ln)) and _ok_name(m.group(1)) and m.group(1).strip().lower() not in _META_NAMES:
+            flush()
+            cues.append({"start_ms": time_to_ms(m.group(2)), "end_ms": None, "speaker": m.group(1).strip(), "text": m.group(3).strip()})
+        elif (m := _NAME_COLON.match(ln)) and not any(c.get("speaker") for c in cues) \
+                and m.group(1).strip().lower() in _META_NAMES:
+            # "Date: 2 Dec 2026" above the first turn is about the call, not a speaker.
+            cues.append({"start_ms": None, "end_ms": None, "speaker": None, "text": ln})
+            header += 1
         elif (m := _NAME_COLON.match(ln)) and _ok_name(m.group(1)) and len(m.group(1).split()) <= 4:
             cues.append({"start_ms": pending_ms, "end_ms": None, "speaker": m.group(1).strip(), "text": m.group(2).strip()})
             pending_ms = None
@@ -83,17 +107,133 @@ def parse_plain(text: str) -> ParsedTranscript:
         else:
             # Text before the first turn (a title, a date). Keep it as its own line.
             cues.append({"start_ms": None, "end_ms": None, "speaker": None, "text": ln})
-            orphans += 1
+            if any(c.get("speaker") for c in cues):
+                orphans += 1
+            else:
+                header += 1
     flush()
 
-    speakers = {c["speaker"] for c in cues if c.get("speaker")}
-    if sum(1 for c in cues if c.get("speaker")) >= 2 and speakers and orphans <= 0.3 * max(len(content), 1):
+    # Exports open with a few header lines (title, date, length); prose has many lines and few "Name:" turns.
+    turns = sum(1 for c in cues if c.get("speaker"))
+    if turns >= 2 and header <= 12 and orphans <= 0.3 * max(len(content) - header, 1):
         for a, b in zip(cues, cues[1:]):
             if a["end_ms"] is None and b["start_ms"] is not None:
                 a["end_ms"] = b["start_ms"]
         body, segments = cues_to_body(cues)
         return ParsedTranscript(body, segments, "text+speakers")
     return ParsedTranscript(text.strip(), None, "text")
+
+
+_MONTHS = "jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec"
+_DATE_PATTERNS = [
+    (re.compile(r"\b(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})\b"), lambda m: (int(m[1]), int(m[2]), int(m[3]))),
+    (re.compile(rf"\b({_MONTHS})[a-z]*\.?\s+(\d{{1,2}})(?:st|nd|rd|th)?,?\s+(\d{{4}})\b", re.I),
+     lambda m: (int(m[3]), _month(m[1]), int(m[2]))),
+    (re.compile(rf"\b(\d{{1,2}})(?:st|nd|rd|th)?\s+({_MONTHS})[a-z]*\.?,?\s+(\d{{4}})\b", re.I),
+     lambda m: (int(m[3]), _month(m[2]), int(m[1]))),
+]
+
+
+def _month(name: str) -> int:
+    return ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"].index(name[:3].lower()) + 1
+
+
+def find_date(text: str) -> date | None:
+    for rx, parts in _DATE_PATTERNS:
+        if m := rx.search(text):
+            try:
+                return date(*parts(m))
+            except ValueError:
+                continue
+    return None
+
+
+# Markdown, so "**Ana Lima** (00:01:02): text" and "- **Date:** 2 Dec" read like plain text.
+_MD_PREFIX = re.compile(r"^(?:#{1,6}\s+|>\s?|(?:[-*+]|\d{1,3}\.)\s+)+")
+_MD_LINK = re.compile(r"\[([^\]]*)\]\([^)]*\)")
+_MD_EMPHASIS = re.compile(r"(\*\*|__)(.+?)\1|(?<![\w*])[*_](?![\s*_])([^*_\n]+?)(?<!\s)[*_](?![\w*])")
+_FRONT_MATTER = re.compile(r"^---\n(.*?)\n---\n", re.S)
+
+
+def _clean_md(line: str) -> str:
+    line = _MD_PREFIX.sub("", line.strip())
+    line = _MD_LINK.sub(r"\1", line)
+    line = _MD_EMPHASIS.sub(lambda m: m.group(2) or m.group(3), line)
+    return line.strip()
+
+
+# Teams "copy transcript": a name, "0 minutes 29 seconds0:29", "Name 0 minutes 29 seconds", what they said,
+# then the next speaker's initials. We turn each turn into an Otter-style "Name  0:29" header.
+_TEAMS_SPOKEN_TIME = re.compile(
+    r"^(?=.*(?:hours?|minutes?|seconds?))(?:\d+ hours? ?)?(?:\d+ minutes? ?)?(?:\d+ seconds?)?\s*(\d{1,2}:\d{2}(?::\d{2})?)$")
+_TEAMS_SPOKEN_HEADER = re.compile(r"\d+ (?:hours?|minutes?|seconds?)$")
+
+
+def _teams_copy_paste(lines: list[str]) -> list[str]:
+    hits = [i for i, ln in enumerate(lines) if i > 0 and _TEAMS_SPOKEN_TIME.match(ln)]
+    if len(hits) < 2:
+        return lines
+    drop: set[int] = set()
+    replace: dict[int, str] = {}
+    for i in hits:
+        name = lines[i - 1]
+        drop.add(i - 1)
+        replace[i] = f"{name}  {_TEAMS_SPOKEN_TIME.match(lines[i]).group(1)}"
+        if i + 1 < len(lines) and lines[i + 1].startswith(name) and _TEAMS_SPOKEN_HEADER.search(lines[i + 1]):
+            drop.add(i + 1)
+        if i >= 2 and re.fullmatch(r"[A-Z]{1,3}", lines[i - 2]):
+            drop.add(i - 2)  # avatar initials
+    return [replace.get(i, ln) for i, ln in enumerate(lines) if i not in drop]
+
+
+def _meta_from(lines: list[str], heading: str | None = None) -> tuple[str | None, date | None]:
+    """Title and date from header lines ("Title: ...", "Date: ...", a "# Heading", "Weekly sync - Transcript").
+    A plain first line is not taken as the title: it is too often a sentence."""
+    title = when = None
+    for ln in lines:
+        key, sep, value = ln.partition(":")
+        key = key.strip().lower()
+        if sep and key in ("title", "meeting", "meeting title") and value.strip() and not title:
+            title = value.strip()
+        elif sep and key in ("date", "when", "recorded", "recorded on", "created", "created at") and not when:
+            when = find_date(value)
+    if not title and heading:
+        title = heading
+    if not title and lines:
+        named = re.sub(r"\s*[-–—|]\s*transcript$", "", lines[0], flags=re.I).strip()  # Meet: "Weekly sync - Transcript"
+        if named != lines[0]:
+            title = re.sub(r"\s*\([^)]*\d{4}[^)]*\)$", "", named).strip() or None  # drop "(2026-12-01 10:00 GMT)"
+    if not when:
+        when = next((d for d in (find_date(ln) for ln in lines[:6]) if d), None)
+    return (title[:300] if title else None), when
+
+
+def _parse_prose(text: str) -> ParsedTranscript:
+    """Plain text or Markdown, with an optional header (front matter, title, date, attendees) above a
+    "Transcript" heading."""
+    title = when = None
+    if fm := _FRONT_MATTER.match(text):
+        title, when = _meta_from([ln.strip() for ln in fm.group(1).split("\n") if ln.strip()])
+        text = text[fm.end():]
+    heading = next((_clean_md(ln) for ln in text.split("\n") if re.match(r"#\s+\S", ln.strip())), None)
+    lines = [_clean_md(ln) for ln in text.split("\n")]
+    lines = [ln for ln in lines if ln and not is_notice(ln) and not re.fullmatch(r"[-*_=]{3,}", ln)]
+    lines = _teams_copy_paste(lines)
+    section = next((i for i, ln in enumerate(lines) if _SECTION.match(ln)), None)
+    if section is not None and section + 1 < len(lines):
+        parsed = parse_plain("\n".join(lines[section + 1:]))
+        if parsed.fmt == "text+speakers":
+            t, d = _meta_from(lines[:section], heading if heading in lines[:section] else None)
+            parsed.title, parsed.interview_date = title or t, when or d
+            return parsed
+    parsed = parse_plain("\n".join(lines))
+    if parsed.fmt != "text+speakers":
+        return ParsedTranscript(text.strip(), None, "text", title, when)
+    first_turn = next((s["offset"] for s in parsed.segments if s.get("speaker")), 0)
+    header = parsed.body[:first_turn].split("\n") if first_turn else []
+    t, d = _meta_from([ln for ln in header if ln.strip()], heading if heading in header else None)
+    parsed.title, parsed.interview_date = title or (t if header else None), when or d
+    return parsed
 
 
 def parse_text(text: str) -> ParsedTranscript:
@@ -104,7 +244,20 @@ def parse_text(text: str) -> ParsedTranscript:
     if looks_like_srt(text):
         body, segments = parse_srt(text, merge=True)
         return ParsedTranscript(body, segments, "srt")
-    return parse_plain(text)
+    if looks_like_cues(text):  # Teams/Stream: "0:0:0.0 --> 0:0:5.270", often inside a .docx
+        body, segments = parse_vtt(text, merge=True)
+        if body.strip():
+            return ParsedTranscript(body, segments, "vtt")
+    return _parse_prose(text)
+
+
+def parse_structured(kind: str, raw: str) -> ParsedTranscript:
+    try:
+        out = structured.parse_json(raw) if kind == "json" else structured.parse_csv(raw)
+    except structured.StructuredFormatError as e:
+        raise TranscriptFormatError(str(e))
+    body, segments = structured.to_body(out["cues"])
+    return ParsedTranscript(body, segments, kind, out["title"], out["date"])
 
 
 def decode(data: bytes) -> str:
@@ -141,7 +294,9 @@ def parse_file(filename: str, data: bytes) -> ParsedTranscript:
         if parsed.fmt == "text":
             parsed.fmt = "docx"
     elif name.endswith((".doc", ".pdf", ".rtf", ".pages")):
-        raise TranscriptFormatError(f"{name.rsplit('.', 1)[-1]} files are not supported; save as .docx, .txt, .vtt or .srt")
+        raise TranscriptFormatError(f"{name.rsplit('.', 1)[-1]} files are not supported; save as .docx, .txt, .vtt, .srt, .json or .csv")
+    elif name.endswith((".json", ".csv")):
+        parsed = parse_structured(name.rsplit(".", 1)[-1], decode(data).replace("\r\n", "\n"))
     elif name.endswith(SUPPORTED_EXTENSIONS) or "." not in name:
         parsed = parse_text(decode(data))
     else:
