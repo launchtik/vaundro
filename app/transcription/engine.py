@@ -190,10 +190,13 @@ class Transcriber:
     def recognize(self, samples) -> dict:
         stream = self.recognizer.create_stream()
         if self.spec.kind == "whisper":
-            # Whisper allows 6 tokens a second, so a piece under half a second gets only 2 tokens and
-            # "Let's" comes out as "Let". Give every piece at least 3. More than that lets Whisper
-            # invent words after a short piece ("Let's do it."), measured on the phone-call clips.
-            stream.set_option("max_tokens_per_second", str(max(6, math.ceil(3 * SAMPLE_RATE / max(len(samples), 1)))))
+            # sherpa-onnx stops Whisper at 6 tokens a second, which cuts off quick talkers mid-sentence
+            # (seen on CI). Allow 10 a second for a piece of a second or more. A shorter piece gets
+            # just 3 tokens: enough for "Let's", while more lets Whisper invent words after it
+            # ("Let's do it."), measured on the phone-call clips.
+            seconds = len(samples) / SAMPLE_RATE
+            rate = 10 if seconds >= 1 else max(6, math.ceil(3 / max(seconds, 0.01)))
+            stream.set_option("max_tokens_per_second", str(rate))
         stream.accept_waveform(SAMPLE_RATE, samples)
         self.recognizer.decode_stream(stream)
         r = stream.result

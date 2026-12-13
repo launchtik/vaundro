@@ -73,6 +73,22 @@ def wer(reference: str, hypothesis: str) -> float:
     return (s + d + n) / len(ref)
 
 
+def word_changes(reference: str, hypothesis: str, context: int = 2) -> list[str]:
+    """The places where the transcript differs from the reference, as short readable lines
+    ('... the pricing [page -> paid] ...'), so a failed check shows what went wrong."""
+    import difflib
+
+    ref, hyp = normalize(reference), normalize(hypothesis)
+    out = []
+    for tag, i1, i2, j1, j2 in difflib.SequenceMatcher(a=ref, b=hyp, autojunk=False).get_opcodes():
+        if tag == "equal":
+            continue
+        before = " ".join(ref[max(0, i1 - context):i1])
+        after = " ".join(ref[i2:i2 + context])
+        out.append(f"... {before} [{' '.join(ref[i1:i2]) or '-'} -> {' '.join(hyp[j1:j2]) or '-'}] {after} ...")
+    return out
+
+
 def corpus_wer(pairs: list[tuple[str, str]]) -> float:
     """Errors over all reference words (long clips weigh more than short ones)."""
     errors = words = 0

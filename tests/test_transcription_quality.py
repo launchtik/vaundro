@@ -153,6 +153,8 @@ def test_transcription_quality(model, clips):
         clip_wer = qc.wer(ref["text"], hyp)
         pairs.append((ref["text"], hyp))
         row = {"clip": name, "wer": round(clip_wer, 4), "words": len(qc.normalize(ref["text"]))}
+        if clip_wer > 0.02:
+            row["changes"] = qc.word_changes(ref["text"], hyp)
         if clip_wer > MAX_CLIP_WER:
             problems.append(f"{name}: {clip_wer:.1%} of words wrong (limit {MAX_CLIP_WER:.0%})")
         if "turns" in ref:
@@ -178,6 +180,10 @@ def _report(model: str, total: float, rows: list[dict]) -> None:
              f"(limit {MAX_CORPUS_WER:.0%})", "", "| Clip | Words wrong | Right speaker |", "|---|---|---|"]
     lines += [f"| {r['clip']} | {r['wer']:.1%} | {'' if 'speakers' not in r else format(r['speakers'], '.0%')} |"
               for r in rows]
+    for r in rows:
+        if r.get("changes"):
+            lines += ["", f"{r['clip']} (reference -> transcript):", ""]
+            lines += [f"    {c}" for c in r["changes"][:15]]
     text = "\n".join(lines) + "\n"
     print("\n" + text)
     summary = os.environ.get("GITHUB_STEP_SUMMARY")
