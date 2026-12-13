@@ -411,3 +411,14 @@ def test_correcting_is_recorded_in_the_access_log(client, monkeypatch):
     with SessionLocal() as db:
         after = db.scalar(select(func.count()).select_from(TranscriptView).where(TranscriptView.transcript_id == tid))
     assert after == before + 1
+
+
+def test_whisper_repetition_loops_are_removed():
+    from app.transcription.engine import drop_repeats
+
+    looped = ("Did anyone in your company push back? Did anyone in your company push back? "
+              "Did anyone in your")
+    assert drop_repeats(looped) == ("Did anyone in your company push back?", True)
+    # people repeat short phrases; those stay
+    for said in ("No, no, no, that's fine.", "I think, I think we should go.", "Thanks for making time today."):
+        assert drop_repeats(said) == (said, False)

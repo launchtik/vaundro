@@ -200,10 +200,16 @@ class Transcriber:
         stream.accept_waveform(SAMPLE_RATE, samples)
         self.recognizer.decode_stream(stream)
         r = stream.result
-        return {"text": r.text.strip(), "tokens": list(r.tokens), "timestamps": list(r.timestamps),
-                "log_probs": list(r.ys_log_probs), "lang": getattr(r, "lang", "") or None,
-                "seg_starts": list(getattr(r, "segment_timestamps", []) or []),
-                "seg_texts": list(getattr(r, "segment_texts", []) or [])}
+        out = {"text": r.text.strip(), "tokens": list(r.tokens), "timestamps": list(r.timestamps),
+               "log_probs": list(r.ys_log_probs), "lang": getattr(r, "lang", "") or None,
+               "seg_starts": list(getattr(r, "segment_timestamps", []) or []),
+               "seg_texts": list(getattr(r, "segment_texts", []) or []), "repeats_removed": False}
+        if self.spec.kind == "whisper":
+            text, changed = drop_repeats(out["text"])
+            if changed:
+                # the sentence times no longer match the text: keep one sentence for the piece
+                out.update(text=text, seg_starts=[0.0], seg_texts=[text], repeats_removed=True)
+        return out
 
     def transcribe(self, audio, on_progress: Progress | None = None, num_speakers: int | None = None) -> Result:
         duration = len(audio) / SAMPLE_RATE
@@ -452,6 +458,8 @@ def to_parts(r: dict, start: float, end: float, speaker: str | None) -> list[Par
         e = starts[i + 1] if i + 1 < len(starts) else end - start
         p = Part(int((start + s) * 1000), int((start + e) * 1000), speaker, t)
         p.flags = heuristic_flags(t, (e - s))
+        if r.get("repeats_removed") and "repeated" not in p.flags:
+            p.flags.insert(0, "repeated")
         parts.append(p)
     return parts
 
@@ -501,6 +509,38 @@ def _parts_from_tokens(r: dict, start: float, end: float, speaker: str | None) -
             close(words[i + 1]["t"] if i + 1 < len(words) else None)
     close(None)
     return parts
+
+
+def _word_key(w: str) -> str:
+    return "".join(ch for ch in w.lower() if ch.isalnum())
+
+
+def drop_repeats(text: str, min_words: int = 3) -> tuple[str, bool]:
+    """Remove a run of words that Whisper repeats back to back ("did anyone push back did anyone
+    push back did anyone"), a known failure of greedy decoding that ends only at the token limit.
+    Keeps the first copy, drops the copies after it and a cut-off copy at the very end.
+    Repeats shorter than min_words are left alone, since people do say "no, no, no"."""
+    words = text.split()
+    keys = [_word_key(w) for w in words]
+    changed = False
+    i = 0
+    while i < len(words):
+        for k in range(min(len(words) - i, len(words)) // 2, min_words - 1, -1):
+            unit = keys[i:i + k]
+            if not all(unit) or keys[i + k:i + 2 * k] != unit:
+                continue
+            j = i + k
+            while keys[j:j + k] == unit:
+                j += k
+            tail = keys[j:]
+            if tail and len(tail) < k and unit[:len(tail)] == tail:
+                j = len(words)  # the loop was cut off by the token limit mid-copy
+            del words[i + k:j]
+            del keys[i + k:j]
+            changed = True
+            break
+        i += 1
+    return " ".join(words), changed
 
 
 def heuristic_flags(text: str, seconds: float) -> list[str]:

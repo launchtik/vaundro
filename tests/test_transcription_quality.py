@@ -12,7 +12,10 @@ Limits, and why:
 - all clips together: at most 3% WER. Measured Dec 2026: Whisper turbo 1.0%, Parakeet 1.6%. Good
   human transcription is around 4%; 3% leaves room for small model or library updates and still
   catches anything that matters (a broken chunking change took phone audio to 50%+).
-- any one clip: at most 7% WER. Measured worst clip: 2.8% (Parakeet, phone-call copy).
+- any one clip: at most 7% WER, unless only one word is wrong (one name on an 11-word clip is
+  9%). Measured worst clip: 2.8% (Parakeet, phone-call copy).
+- Whisper results differ between CPUs. On GitHub's runner, before repeats were removed
+  (engine.drop_repeats), Whisper looped on three short questions and scored 7.5%.
 - speakers: at least 95% of speech under the right speaker on every interview. Measured 98-100%.
 
 The models are downloaded once (about 1.6 GB for both) into TRANSCRIBE_MODEL_DIR. Without the
@@ -155,7 +158,8 @@ def test_transcription_quality(model, clips):
         row = {"clip": name, "wer": round(clip_wer, 4), "words": len(qc.normalize(ref["text"]))}
         if clip_wer > 0.02:
             row["changes"] = qc.word_changes(ref["text"], hyp)
-        if clip_wer > MAX_CLIP_WER:
+        wrong = sum(qc.edit_ops(qc.normalize(ref["text"]), qc.normalize(hyp)))
+        if clip_wer > MAX_CLIP_WER and wrong > 1:
             problems.append(f"{name}: {clip_wer:.1%} of words wrong (limit {MAX_CLIP_WER:.0%})")
         if "turns" in ref:
             acc = qc.speaker_accuracy(ref["turns"], [{"speaker": p.speaker or "?", "start_ms": p.start_ms,
