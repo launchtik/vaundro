@@ -36,7 +36,11 @@ button, .button { font-weight: 500; }
 .hl-card, .summary { background: var(--card); border: 0; box-shadow: 0 1px 0 var(--line); }
 .hl-card.focus { box-shadow: inset 3px 0 0 var(--accent); }
 .hl-card blockquote { font-size: 1rem; line-height: 1.55; }
-.chip { background: transparent; color: var(--accent); border: 1px solid var(--accent); padding: .05rem .45rem; border-radius: var(--radius); font-weight: 500; }
+/* Tags: a luggage tag with a cut corner and a punched hole, tinted with the tag's own colour (cobalt if it has none). */
+.chip { --t: var(--c, var(--accent)); position: relative; border: 0; border-radius: 0; background: color-mix(in srgb, var(--t) 18%, var(--card)); color: var(--fg); padding: .12rem .55rem .12rem 1.15rem; clip-path: polygon(.6rem 0, 100% 0, 100% 100%, .6rem 100%, 0 50%); font-weight: 500; }
+.chip::before { content: ""; position: absolute; left: .5rem; top: 50%; width: .28rem; height: .28rem; margin-top: -.14rem; background: var(--bg); }
+.chip small { opacity: .75; font-family: var(--font-mono); }
+.chip.active, .popover .pick .chip.on { outline: none; background: var(--t); color: #fff; }
 .chips { gap: .35rem; }
 table.list { border: 0; background: transparent; } table.list th { font-weight: 500; border-bottom: 2px solid var(--fg); color: var(--fg); }
 table.list td:first-child a { font-family: var(--font-body); font-size: 1.05rem; }
