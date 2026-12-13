@@ -8,6 +8,9 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <!-- Faint drafting tools and grid points behind the page, drawn by objects.js. -->
+  <div class="backdrop" id="backdrop" aria-hidden="true"></div>
+
   <header class="top">
     <div class="wrap row">
       <a class="logo" href="#top" aria-label="Vaundro home">
@@ -38,7 +41,7 @@
         <!-- DEMO GIF: add <img src="demo.gif" alt="..."> once recorded (here or below the hero). -->
       </div>
       <!-- Moving objects: drawn by objects.js. Decorative, so hidden from screen readers. -->
-      <div class="stage" id="stage" data-objects="sheet" aria-hidden="true"></div>
+      <div class="stage hero-stage" id="stage" aria-hidden="true"></div>
     </section>
 
     <section class="features wrap" aria-label="What Vaundro does">
@@ -66,6 +69,14 @@
         <p>A built-in MCP server lets Claude and other assistants search and quote
           your interviews.</p>
       </div>
+    </section>
+
+    <section class="quotes-sec wrap">
+      <p class="label">Highlights</p>
+      <h2 class="big">Every quote, where you can find it.</h2>
+      <p class="sub">Tag a quote once and it turns up in search, in AI answers and in Claude.
+        These cards are lines from the sample interviews that come with Vaundro.</p>
+      <div class="stage wide" id="quotes" aria-hidden="true"></div>
     </section>
 
     <section id="pricing" class="pricing wrap">

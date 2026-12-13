@@ -156,10 +156,9 @@ footer { border-top: 1px solid var(--accent); padding: 26px 24px 44px; color: va
 }
 
 /* ---------- Moving objects (see objects.js) ---------- */
-.stage svg.tool { position: absolute; color: var(--accent); overflow: visible; will-change: transform; }
 
-/* B: live transcript */
-.stage[data-objects=sheet] { height: auto; min-height: clamp(400px, 58vh, 580px); display: flex; flex-direction: column; justify-content: center; gap: 34px; padding: 28px 28px 40px; }
+/* Hero: live transcript */
+.stage.hero-stage { height: auto; min-height: clamp(400px, 58vh, 580px); display: flex; flex-direction: column; justify-content: center; gap: 34px; padding: 28px 28px 40px; }
 .sheet { position: relative; background: var(--card); border: 1px solid var(--line); padding: 18px 20px 14px; box-shadow: 6px 6px 0 color-mix(in srgb, var(--accent) 14%, transparent); }
 .sheet-head { display: flex; justify-content: space-between; font-size: .72rem; color: var(--muted); border-bottom: 1px solid var(--line); padding-bottom: 8px; margin-bottom: 10px; }
 .sheet p { position: relative; margin: 0 0 .5rem; font-family: var(--serif); font-size: .98rem; line-height: 1.7; }
@@ -180,17 +179,29 @@ footer { border-top: 1px solid var(--accent); padding: 26px 24px 44px; color: va
 .count { position: absolute; right: 12px; bottom: 8px; z-index: 4; font-size: .7rem; color: var(--muted); }
 .count b { color: var(--accent); font-weight: 700; }
 
-/* C: quote cards you can throw around */
+/* Quote cards you can throw around */
 .qcard { position: absolute; width: min(230px, 62%); background: var(--card); border: 1px solid var(--line); padding: 12px 14px 12px; cursor: grab; user-select: none; touch-action: none; box-shadow: 4px 4px 0 color-mix(in srgb, var(--accent) 16%, transparent); }
 .qcard:hover { border-color: var(--accent); }
 .qcard.held { cursor: grabbing; border-color: var(--accent); box-shadow: 10px 12px 0 color-mix(in srgb, var(--accent) 20%, transparent); }
 .qcard q { display: block; font-family: var(--serif); font-size: .95rem; line-height: 1.5; margin: 8px 0 6px; quotes: "\201C" "\201D"; }
 .qcard small { color: var(--muted); font-size: .7rem; }
 
-/* D: grid nodes */
-.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* Quote cards section */
+.quotes-sec { padding-bottom: 96px; }
+.quotes-sec .sub { margin-bottom: 1.6rem; }
+.stage.wide { height: clamp(420px, 52vh, 500px); }
+
+/* Backdrop: faint tools and grid points behind the whole page.
+   --backdrop sets how strong it is (0 hides it). */
+:root { --backdrop: .5; }
+.backdrop { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; opacity: var(--backdrop); }
+.backdrop svg.tool { position: absolute; left: 0; top: 0; color: var(--accent); opacity: .55; will-change: transform; }
+.backdrop canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+main, footer { position: relative; z-index: 1; }
 
 @media (prefers-reduced-motion: reduce) {
   .sheet mark, .pile .card { transition: none; }
   .sheet .stamp.down { animation: none; opacity: 1; transform: rotate(-3deg); }
 }
+/* On touch screens, a vertical swipe over the cards still scrolls the page; sideways throws them. */
+@media (pointer: coarse) { .qcard { touch-action: pan-y; } }

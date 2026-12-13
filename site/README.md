@@ -24,7 +24,9 @@ http://localhost:8080.
 ## Look and moving objects
 
 The page uses the app's "Blueprint" look (cobalt grid, IBM Plex Mono, Literata).
-Fonts are self-hosted in `fonts/` (see `fonts/README.md`). The moving objects in
-the first screen are drawn by `objects.js`; the stage's `data-objects` attribute
-picks the set. They are decorative, hidden from screen readers, and drawn still
-when the visitor has "reduce motion" turned on.
+Fonts are self-hosted in `fonts/` (see `fonts/README.md`). `objects.js` draws the
+moving parts: the self-highlighting sample interview in the first screen (`#stage`),
+the quote cards visitors can throw (`#quotes`), and the faint drafting tools and grid
+points behind the page (`#backdrop`, strength set by `--backdrop` in `style.css`).
+Quotes come from `examples/sample-interviews/`. All of it is decorative, hidden from
+screen readers, and drawn still when the visitor has "reduce motion" turned on.
