@@ -291,3 +291,8 @@ details.summary > p:first-of-type { font-family: var(--font-body); font-size: 1.
 .tag-edit .tag-list input[type=color] { width: 1.9rem; height: 1.9rem; flex: none; }
 .tag-edit .tag-list button.danger { background: transparent; color: var(--danger, #b42318); border: 0; padding: .25rem .3rem; text-decoration: underline; }
 .tag-edit li.tag-row:has(.scope) { flex-wrap: wrap; }
+
+/* Workspace page: tag overview, shared tags first */
+.ws-tags { margin-bottom: 1rem; }
+.ws-tags .tag-group { font-family: var(--font-mono, inherit); font-size: .7rem; font-weight: 500; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); margin: 1rem 0 .2rem; overflow-wrap: anywhere; }
+.ws-tags .tag-group:first-child { margin-top: .3rem; }

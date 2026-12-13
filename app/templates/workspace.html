@@ -1,8 +1,9 @@
 {% extends "base.html" %}
+{% from "_tag.html" import chip %}
 {% from "_empty.html" import empty %}
 {% block title %}{{ ws.name }}{% endblock %}
 {% block content %}
-<div class="{{ 'cols' if is_owner else 'one-col' }}">
+<div class="cols">
 <section class="main-col">
   <h1>{{ ws.name }}</h1>
   <p class="muted small">You are {{ role }} here.</p>
@@ -30,8 +31,28 @@
   </details>
   {% endif %}
 </section>
-{% if is_owner %}
 <aside class="side-col">
+  <h2>Tags</h2>
+  {% if shared_tags or project_tags %}
+  <div class="ws-tags">
+    <h3 class="tag-group">Shared with every project</h3>
+    {% if shared_tags %}
+    <div class="chips">{% for t in shared_tags %}{{ chip(t, tag_counts.get(t.id, 0), '/w/' ~ ws.slug ~ '/highlights?tag=' ~ t.id) }} {% endfor %}</div>
+    {% else %}<p class="muted small">None yet.</p>{% endif %}
+    {% for p in projects if project_tags.get(p.id) %}
+    <h3 class="tag-group">{{ p.name }}</h3>
+    <div class="chips">{% for t in project_tags[p.id] %}{{ chip(t, tag_counts.get(t.id, 0), '/p/' ~ p.id ~ '/highlights?tag=' ~ t.id) }} {% endfor %}</div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="muted small">No tags yet. Shared tags work in every project; tags made inside a project stay there.</p>
+  {% endif %}
+  {% if can_edit %}
+  <form method="post" action="/w/{{ ws.slug }}/tags" class="inline small">
+    <input name="name" placeholder="New shared tag" required aria-label="New shared tag">
+    <button>Add</button>
+  </form>
+  {% endif %}
   {% if is_owner and demo %}
   <details class="settings" id="ai">
     <summary>AI settings</summary>
@@ -59,6 +80,5 @@
   </details>
   {% endif %}
 </aside>
-{% endif %}
 </div>
 {% endblock %}

@@ -122,13 +122,39 @@ def test_static_files_carry_a_content_version(client):
     assert not re.search(r'(href|src)="/static/[\w.-]+"', html)
 
 
-def test_tags_are_edited_on_the_project_page_not_the_workspace_page(client):
+def test_workspace_lists_shared_tags_first_and_links_to_their_highlights(client):
     ws_url = client.post("/workspaces", data={"name": "Tag Team"}, follow_redirects=False).headers["location"]
-    p_url = client.post(f"{ws_url}/projects", data={"name": "Study"}, follow_redirects=False).headers["location"]
-    pid = p_url.rsplit("/", 1)[1]
-    client.post(f"{ws_url}/tags?next={p_url}", data={"name": "Onboarding", "project_id": pid})
+    slug = ws_url.rsplit("/", 1)[1]
+    urls = []
+    for name, quote in (("Study A", "Ana: Exports are slow."), ("Study B", "Bo: Exports time out.")):
+        p_url = client.post(f"{ws_url}/projects", data={"name": name}, follow_redirects=False).headers["location"]
+        t_url = client.post(f"{p_url}/transcripts/paste", follow_redirects=False,
+                            data={"title": f"Call {name}", "body": quote}).headers["location"]
+        urls.append((p_url, t_url))
+    client.post(f"{ws_url}/tags", data={"name": "Zeta shared"})
+    pa = urls[0][0]
+    client.post(f"{ws_url}/tags?next={pa}", data={"name": "Alpha local", "project_id": pa.rsplit("/", 1)[1]})
+    for p_url, t_url in urls:
+        pid, tid = p_url.rsplit("/", 1)[1], t_url.rsplit("/", 1)[1]
+        body = client.get(f"/api/v1/projects/{pid}/transcripts/{tid}").json()["body"]
+        r = client.post(f"{t_url}/highlights", json={"start": body.index("Exports"), "end": len(body), "new_tags": ["Zeta shared"]})
+        assert r.status_code == 201, r.text
+
     home = client.get(ws_url).text
-    assert "New workspace tag" not in home and "<h2>Tags</h2>" not in home and "Onboarding" not in home
-    page = client.get(p_url).text
-    assert "Edit tags" in page and 'value="Onboarding"' in page and "/delete?next=" in page
-    assert client.get(f"{ws_url}/tags").status_code in (404, 405)
+    assert "<h2>Tags</h2>" in home and "New shared tag" in home
+    # shared tags come before project tags, even when a project tag sorts first by name
+    assert home.index("Zeta shared") < home.index("Alpha local")
+    shared_link = home[home.rindex("href=", 0, home.index("Zeta shared")):home.index("Zeta shared")]
+    assert f"/w/{slug}/highlights?tag=" in shared_link
+    assert f"{pa}/highlights?tag=" in home  # a project tag goes to its project's highlights
+
+    tag_id = shared_link.split("tag=")[1].split('"')[0]
+    page = client.get(f"/w/{slug}/highlights?tag={tag_id}").text
+    assert "Exports are slow." in page and "Exports time out." in page
+    assert "Study A" in page and "Study B" in page
+    # project page: shared tag first there too, and tags are still edited there
+    proj = client.get(pa).text
+    assert proj.index("Zeta shared") < proj.index("Alpha local")
+    assert "Edit tags" in proj and "/delete?next=" in proj
+    assert client.get(f"/w/{slug}/highlights?tag=00000000-0000-0000-0000-000000000000").status_code == 404
+    assert client.get(f"/w/{slug}/highlights?tag=nope").status_code == 404
