@@ -117,3 +117,16 @@ def test_helpers():
     assert headers == ["Highlight", "Tags"] and rows[0]["Tags"] == "x"
     with pytest.raises(CsvImportError, match="empty"):
         read_csv(b"")
+
+
+def test_dovetail_link_kept_only_when_the_row_has_one(client):
+    ws, proj = make_project(client)
+    pid = proj["id"]
+    data = ("Highlight,Title,Highlight URL\n"
+            "With a link,Linked,https://dovetail.com/data/abc\n"
+            "Without a link,Unlinked,\n").encode()
+    r = _import(client, pid, data)
+    assert r.status_code == 200, r.text
+    notes = {h["text"]: h["note"] for h in client.get(f"/api/v1/projects/{pid}/highlights").json()}
+    assert notes["With a link"] == "Linked\nDovetail: https://dovetail.com/data/abc"
+    assert notes["Without a link"] == "Unlinked"
