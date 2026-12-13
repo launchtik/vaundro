@@ -22,7 +22,7 @@ async def lifespan(app: FastAPI):
     railway_audit.stop_background()
 
 
-app = FastAPI(title=get_settings().app_name, version="0.0.1", lifespan=lifespan)
+app = FastAPI(title=get_settings().app_name, version="0.1.0", lifespan=lifespan)
 app.include_router(account.router, prefix="/api/v1")
 app.include_router(workspaces.router, prefix="/api/v1")
 app.include_router(projects.router, prefix="/api/v1")
