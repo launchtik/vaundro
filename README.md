@@ -1,6 +1,11 @@
 # Vaundro
 
-**The open-source customer interview repository for product teams.**
+**Open-source research repository. Tag interviews, find insights, use your own AI key. Self-host free, no per-seat credits.**
+
+<!-- RAILWAY-BUTTON: restore once the repository is public and the Railway template exists
+(see docs/railway-template.md); replace TEMPLATE_CODE with the template's code.
+[![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/new/template/TEMPLATE_CODE?utm_medium=integration&utm_source=button&utm_campaign=vaundro)
+-->
 
 Upload interview transcripts, highlight and tag the quotes that matter, search
 across every interview, and ask AI questions on your own API key. Claude can
@@ -43,7 +48,8 @@ prices and plans may have changed since. Pricing pages:
 [Marvin](https://heymarvin.com/pricing).
 ¹ Not mentioned on the pages we checked. ² Marvin's pricing page lists MCP on
 Pro; its help centre says Enterprise only. If any of this is wrong, open
-an issue and we'll fix it.
+an issue and we'll fix it. A longer comparison with Dovetail, including what
+Vaundro doesn't do yet: [vaundro.com/dovetail-alternative](https://vaundro.com/dovetail-alternative).
 
 ## What it does
 
@@ -92,6 +98,18 @@ each time. Other settings from the table below go in the same file.
 To turn on AI analysis for every workspace, also add `AI_API_KEY=` (an
 Anthropic key) to `.env` before `docker compose up`, or paste a key per workspace under
 **AI settings**. Without a key everything except AI analysis works.
+
+<!-- RAILWAY-BUTTON: restore with the button at the top.
+### One click on Railway
+
+Press **Deploy on Railway** at the top of this page. Railway sets up Vaundro and a
+Postgres database, generates `SECRET_KEY` and `SETUP_TOKEN`, and gives the app an
+https address. When the deploy finishes, open that address, copy `SETUP_TOKEN` from
+the Vaundro service's **Variables** tab into the setup page, and create the first
+account. Railway bills your own Railway account for what the two services use.
+To turn on AI for every workspace, add `AI_API_KEY` under **Variables**, or paste
+a key per workspace under **AI settings**.
+-->
 
 ## Running it on a server
 
