@@ -158,12 +158,6 @@ details[open] > summary::before { background: var(--accent); }
 .ws-links a[aria-current=page] { color: var(--fg); border-bottom-color: var(--accent); }
 body:has(.subbar) .side-col { top: 6.6rem; max-height: calc(100vh - 7.4rem); }
 body:has(.subbar) .reader { top: 7.4rem; max-height: calc(100vh - 8.2rem); }
-/* phones: the workspace links wrap onto a second line instead of scrolling sideways, where
-   Transcript access and Settings were out of sight with no sign that they were there */
-@media (max-width: 640px) {
-  .ws-links { flex-wrap: wrap; column-gap: 1rem; row-gap: .1rem; overflow: visible; white-space: normal; }
-  .ws-links a { white-space: nowrap; }
-}
 
 /* The "sheet N of 4" guide floats in the bottom corner, outside the page layout, so every section and the
    side column stay exactly where they are. It can be closed. */
@@ -175,8 +169,9 @@ body:has(.subbar) .reader { top: 7.4rem; max-height: calc(100vh - 8.2rem); }
 .empty.floating .empty-more { font-size: .98rem; padding-top: .7rem; }
 .sheet-close { position: absolute; top: .35rem; right: .5rem; font-size: 1.3rem; line-height: 1; color: var(--muted); padding: .2rem .35rem; }
 .sheet-close:hover { color: var(--accent); }
+/* phones: no floating, the guide sits in the page under the form it points to, so it never covers that form */
 @media (max-width: 640px) {
-  .empty.floating { left: .75rem; right: .75rem; bottom: .75rem; width: auto; max-width: none; max-height: 55vh; }
+  .empty.floating { position: relative; inset: auto; width: auto; max-width: none; max-height: none; overflow: visible; margin: 1.4rem 0 0; }
 }
 @media print { .empty.floating { display: none; } }
 
@@ -199,7 +194,10 @@ body:has(.subbar) .reader { top: 7.4rem; max-height: calc(100vh - 8.2rem); }
 
 @media (max-width: 640px) {
   .subbar { margin: .1rem -1rem -.6rem; padding: .4rem 1rem; gap: .8rem; }
-  .ws-links { gap: 1rem; }
+  /* the workspace links wrap onto a second line instead of scrolling sideways, where
+     Transcript access and Settings were out of sight with no sign that they were there */
+  .ws-links { flex-wrap: wrap; column-gap: 1rem; row-gap: .1rem; overflow: visible; white-space: normal; }
+  .ws-links a { white-space: nowrap; }
   .back + .ws-links { padding-left: .8rem; }
   .drop { padding: 1.2rem .8rem 1rem; }
 }

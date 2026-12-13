@@ -18,7 +18,6 @@
   </ul>
   {% else %}
   <p class="lead">No projects yet.</p>
-  {% call empty(2, 'Next: start a project.') %}A project is one study, like “Onboarding interviews, Q1”.{% endcall %}
   {% endif %}
   {% if can_edit %}
   <details {% if not projects %}open{% endif %}>
@@ -29,6 +28,9 @@
       <button>Create project</button>
     </form>
   </details>
+  {% endif %}
+  {% if not projects %}
+  {% call empty(2, 'Next: start a project.') %}A project is one study, like “Onboarding interviews, Q1”.{% endcall %}
   {% endif %}
 </section>
 <aside class="side-col">

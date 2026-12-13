@@ -1,4 +1,5 @@
-{# A small sheet from a set of plans that floats in the corner, outside the page layout: where you are in the four
+{# A small sheet from a set of plans that floats in the corner, outside the page layout (on phones it sits in the
+   page after the form it points to, so templates call it after that form): where you are in the four
    steps from nothing to insights. It can be closed (sheet.js remembers that per step). #}
 {% macro empty(now, title) -%}
 <aside class="empty floating" role="note" aria-label="Getting started" data-step="{{ now }}">
