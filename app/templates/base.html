@@ -27,11 +27,32 @@
     <form method="post" action="/logout"><button class="link">Log out</button></form>
   </nav>
   {% endif %}
+  {% if user %}
+  {%- set path = request.url.path if request else '' -%}
+  {%- if project and path != '/p/' ~ project.id -%}{%- set back = ('/p/' ~ project.id, project.name) -%}
+  {%- elif project and ws -%}{%- set back = ('/w/' ~ ws.slug, ws.name) -%}
+  {%- elif ws and path != '/w/' ~ ws.slug -%}{%- set back = ('/w/' ~ ws.slug, ws.name) -%}
+  {%- elif path != '/' -%}{%- set back = ('/?all=1', 'Workspaces') -%}
+  {%- else -%}{%- set back = none -%}{%- endif %}
+  {% if back or ws %}
+  <nav class="subbar" aria-label="Workspace">
+    {% if back %}<a class="back" href="{{ back[0] }}" title="Back to {{ back[1] }}"><span aria-hidden="true">←</span> Back</a>{% endif %}
+    {% if ws %}
+    <span class="ws-links">
+      {%- set wl = [('/w/' ~ ws.slug, 'Projects'), ('/w/' ~ ws.slug ~ '/members', 'Members')] -%}
+      {%- if is_owner -%}{%- set wl = wl + [('/w/' ~ ws.slug ~ '/audit', 'Activity log'), ('/w/' ~ ws.slug ~ '/access', 'Transcript access'), ('/w/' ~ ws.slug ~ '/settings', 'Settings')] -%}{%- endif -%}
+      {% for href, label in wl %}<a href="{{ href }}"{% if path == href or (project and loop.first) %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
+    </span>
+    {% endif %}
+  </nav>
+  {% endif %}
+  {% endif %}
 </header>
 <main>
 {% if msg %}<p class="flash" role="status">{{ msg }}</p>{% endif %}
 {% block content %}{% endblock %}
 </main>
+<script src="/static/drop.js" defer></script>
 {% block scripts %}{% endblock %}
 </body>
 </html>

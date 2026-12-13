@@ -6,7 +6,7 @@
 <div class="cols">
 <section class="main-col">
   <h1>{{ ws.name }}</h1>
-  <p class="muted small"><a href="/w/{{ ws.slug }}/members">Members</a>{% if is_owner %} · <a href="/w/{{ ws.slug }}/audit">Activity log</a> · <a href="/w/{{ ws.slug }}/access">Transcript access</a> · <a href="/w/{{ ws.slug }}/settings">Settings, export and delete</a>{% endif %} · you are {{ role }}</p>
+  <p class="muted small">You are {{ role }} here.</p>
   <h2>Projects</h2>
   {% if projects %}
   <ul class="cards">
@@ -17,7 +17,7 @@
     {% endfor %}
   </ul>
   {% else %}
-  {% call empty(2, 'No projects yet.') %}A project is one study, like “Onboarding interviews, Q1”.{% endcall %}
+  <p class="lead">No projects yet.</p>
   {% endif %}
   {% if can_edit %}
   <details {% if not projects %}open{% endif %}>
@@ -31,6 +31,7 @@
   {% endif %}
 </section>
 <aside class="side-col">
+  {% if not projects %}{% call empty(2, 'Next: start a project.') %}A project is one study, like “Onboarding interviews, Q1”.{% endcall %}{% endif %}
   <h2>Tags</h2>
   {% if tags %}
   <ul class="tag-list">
