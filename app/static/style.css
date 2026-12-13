@@ -20,7 +20,12 @@ h2 { font-size: 1.1rem; margin: 1.6rem 0 .6rem; }
 .lead { color: var(--muted); font-size: 1.05rem; }
 .top { display: flex; align-items: center; gap: 1rem; padding: .7rem 1.4rem; border-bottom: var(--border); background: var(--card); position: sticky; top: 0; z-index: 5; }
 .brand { font-weight: 700; color: var(--fg); }
-.crumbs { display: flex; gap: .4rem; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--muted); }
+.crumbs { display: flex; gap: .4rem; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; color: var(--muted); }
+/* each name can shrink to "Invoicing onb…"; the slashes never do */
+.crumbs > * { flex: none; }
+.crumbs > a, .crumbs > :last-child { flex: 0 1 auto; min-width: 2.5rem; overflow: hidden; text-overflow: ellipsis; }
+/* the workspace and the page you're on keep their names (up to 16rem); the project name in between shrinks first */
+.crumbs > a:first-child, .crumbs > :last-child { flex-shrink: 0; max-width: 16rem; }
 .search input { width: 18rem; max-width: 40vw; }
 main { max-width: 1200px; margin: 0 auto; padding: 1.4rem; }
 .flash { background: var(--accent-soft); border-radius: var(--radius); padding: .5rem .8rem; margin: 0 0 1rem; }
@@ -44,7 +49,7 @@ button.danger { background: transparent; color: var(--danger); border: 1px solid
 details > summary { cursor: pointer; }
 .cols { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 2rem; align-items: start; }
 .side-col { position: sticky; top: 4.2rem; max-height: calc(100vh - 5rem); overflow: auto; padding-bottom: 2rem; }
-@media (max-width: 860px) { .cols { grid-template-columns: 1fr; } .side-col { position: static; max-height: none; } .search input { width: 10rem; } }
+@media (max-width: 860px) { .cols { grid-template-columns: minmax(0, 1fr); } .side-col { position: static; max-height: none; } .search input { width: 10rem; } }
 .cards { list-style: none; padding: 0; display: grid; gap: .6rem; }
 .cards li { background: var(--card); border: var(--border); border-radius: var(--radius); padding: .7rem .9rem; }
 .cards li p { margin: .3rem 0 0; color: var(--muted); }
@@ -80,10 +85,12 @@ a.chip:hover { text-decoration: none; filter: brightness(.97); }
 .hl-card.focus { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
 .hl-card blockquote { margin: 0 0 .4rem; border-left: 3px solid var(--hl-mark); padding-left: .6rem; font-family: var(--font-body); }
 .hl-card .note { background: var(--soft); padding: .3rem .5rem; white-space: pre-wrap; font-size: .9rem; }
+/* long words and links (Dovetail URLs in notes) wrap instead of running out of their box */
+.hl-card, .hit, .cards li, .answer, .theme, .summary, .panel, .flash, .citations, td.who { overflow-wrap: anywhere; }
 .ts { color: var(--muted); font-family: var(--font-mono); font-size: .8rem; font-variant-numeric: tabular-nums; }
-.hl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: .8rem; }
+.hl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); gap: .8rem; }
 .filters { margin-bottom: 1rem; }
-.popover { position: absolute; z-index: 10; width: 320px; background: var(--card); border: var(--border); border-radius: var(--radius); box-shadow: 0 10px 30px rgba(0,0,0,.15); padding: .8rem; display: flex; flex-direction: column; gap: .5rem; }
+.popover { position: absolute; z-index: 10; width: 320px; max-width: calc(100vw - 1.5rem); background: var(--card); border: var(--border); border-radius: var(--radius); box-shadow: 0 10px 30px rgba(0,0,0,.15); padding: .8rem; display: flex; flex-direction: column; gap: .5rem; }
 .popover[hidden] { display: none; }
 .popover .quote { margin: 0; font-size: .9rem; color: var(--muted); max-height: 5.5em; overflow: hidden; }
 .popover .pick .chip { cursor: pointer; user-select: none; }
@@ -107,7 +114,7 @@ mark { background: var(--hl2); color: inherit; padding: 0 1px; }
 .citations li { margin-bottom: .6rem; }
 .citations li:target, .key-point:target { background: var(--accent-soft); }
 .citations blockquote, .key-point blockquote { margin: 0; border-left: 3px solid var(--hl-mark); padding-left: .6rem; font-family: var(--font-body); }
-.themes { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: .8rem; }
+.themes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); gap: .8rem; }
 .theme-quotes { padding-left: 1.1rem; font-size: .92rem; }
 .summary { background: var(--card); border: var(--border); border-radius: var(--radius); padding: .2rem .9rem .4rem; margin-bottom: 1rem; }
 .summary h2 { margin-top: .6rem; }
@@ -125,13 +132,40 @@ ul.plain { list-style: none; padding: 0; }
 ul.plain li { padding: .15rem 0; }
 code { font-size: .88em; }
 
-/* narrow screens: the header search gets its own row; selects in rows and tables size to their text */
+/* wide log tables scroll inside their own box, not the whole page */
+.table-scroll { overflow-x: auto; max-width: 100%; }
+.table-scroll table.list { min-width: 40rem; }
+.table-scroll td:first-child, .table-scroll td.small { white-space: nowrap; }
+.table-scroll:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* narrow screens: name and log-out on the first row, where you are on the second, search on the third;
+   selects in rows and tables size to their text */
 @media (max-width: 640px) {
-  header.top { flex-wrap: wrap; row-gap: .5rem; }
+  header.top { flex-wrap: wrap; row-gap: .45rem; column-gap: .8rem; padding: .6rem 1rem; position: static; }
+  header.top .brand { flex: 1; }
+  header.top .crumbs { order: 5; flex: 1 1 100%; flex-wrap: wrap; white-space: normal; row-gap: 0; font-size: .9em; line-height: 1.45; }
+  header.top .crumbs > a, header.top .crumbs > :last-child { overflow: visible; min-width: 0; max-width: none; flex-shrink: 1; overflow-wrap: anywhere; }
+  header.top .crumbs:not(:has(*)) { display: none; }
+  header.top .user { margin-left: auto; }
   header.top .search { order: 10; flex-basis: 100%; }
   header.top .search input { width: 100%; max-width: none; }
   .grid2 { grid-template-columns: 1fr; }
   main { padding: 1rem; }
+  .inline, .search-form .row { flex-wrap: wrap; }
+  .inline input:not([type=checkbox]), .search-form .row input { flex: 1 1 12rem; min-width: 0; width: auto; }
+  .search-form select { flex: 1 1 10rem; max-width: none; }
+  /* short tables become one block per row: the first cell as a heading, the rest as labelled lines */
+  table.stack-sm, table.stack-sm tbody, table.stack-sm tr, table.stack-sm td { display: block; }
+  table.stack-sm thead { display: none; }
+  table.stack-sm tr { padding: .6rem 0; border-bottom: 1px solid var(--line); }
+  table.stack-sm td { padding: .1rem 0; border: 0; overflow-wrap: anywhere; }
+  table.stack-sm td:first-child { padding-bottom: .25rem; }
+  table.stack-sm td[data-label] { display: inline-flex; gap: .45rem; align-items: baseline; margin-right: 1.3rem; font-size: .92rem; }
+  table.stack-sm td[data-label]::before { content: attr(data-label); flex: none; color: var(--muted); font-family: var(--font-mono); font-size: .72rem; text-transform: uppercase; letter-spacing: .05em; }
+  table.stack-sm td:empty { display: none; }
+  table.stack-sm td[data-label] form { margin: 0; }
+  table.stack-sm td:last-child:not([data-label]) form { margin-top: .35rem; }
+  table.stack-sm tbody tr:hover td { background: none; }
 }
 td select, .row select, .inline select { width: auto; }
 .note-text { white-space: pre-line; }
