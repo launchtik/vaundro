@@ -55,6 +55,18 @@ class Settings(BaseSettings):
     railway_audit_interval_minutes: int = 360  # 0 = no background copying (use `vaundro railway-audit copy`)
     railway_api_url: str = "https://backboard.railway.com/graphql/v2"
 
+    @field_validator("database_url", mode="before")
+    @classmethod
+    def _psycopg_driver(cls, v):
+        # Railway, Heroku-style hosts and most managed Postgres hand out
+        # postgres:// or postgresql:// URLs. SQLAlchemy reads those as psycopg2,
+        # which isn't installed, so point them at psycopg 3.
+        if isinstance(v, str):
+            for prefix in ("postgres://", "postgresql://"):
+                if v.startswith(prefix):
+                    return "postgresql+psycopg://" + v[len(prefix):]
+        return v
+
     @field_validator("secret_key", "ai_api_key", "ai_model", "setup_token", "base_url", "cookie_secure",
                      "railway_audit_token", "railway_audit_workspace_id", "railway_audit_project_id",
                      "railway_project_id", mode="before")

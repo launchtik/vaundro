@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vaundro vs Dovetail: an open-source alternative, compared honestly</title>
+  <meta name="description" content="How Vaundro, an open-source interview repository, compares with Dovetail on price, AI costs, self-hosting and features, including what Vaundro doesn't do yet. Checked 13 December 2026.">
+  <link rel="canonical" href="https://vaundro.com/dovetail-alternative">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap row">
+      <a class="logo" href="index.html" aria-label="Vaundro home">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>
+        Vaundro
+      </a>
+      <nav>
+        <a href="index.html#pricing">Pricing</a>
+        <a href="index.html#waitlist">Waitlist</a>
+        <!-- REPO-PUBLIC: the repository is still private. Restore this link when it goes public.
+        <a href="https://github.com/launchtik/vaundro">GitHub</a> -->
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="wrap vs-intro">
+      <p class="label">Dovetail alternative</p>
+      <h1>Vaundro and Dovetail, side by side.</h1>
+      <p class="lead">Vaundro does the core of an interview repository: transcripts, highlights,
+        tags, search and AI on your own key, free to run yourself. Dovetail does a lot more, at a
+        much higher price. This page shows both sides, including what Vaundro can't do yet.</p>
+      <p class="checked">Dovetail details come from its own pricing and product pages, checked on
+        13 December 2026. Prices change, so check <a href="https://dovetail.com/pricing/">their pricing page</a>
+        before you decide.</p>
+    </section>
+
+    <section class="wrap vs-sec" aria-labelledby="glance-title">
+      <h2 class="big" id="glance-title">At a glance</h2>
+      <p class="scroll-hint">Swipe the table sideways to see both columns.</p>
+      <div class="compare-wrap" role="region" aria-labelledby="glance-title" tabindex="0">
+        <table class="compare vs-table">
+          <thead>
+            <tr><th scope="col"><span class="sr">Topic</span></th>
+              <th scope="col" class="hot">Vaundro</th>
+              <th scope="col">Dovetail</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Price</th>
+              <td class="hot">Free to self-host. Hosted plans planned from February 2027 at $19, $59 and $129 a month, never per seat.</td>
+              <td>Bronze: $4,800 a year for 5 users, plus credits (the plan is marked "coming soon"). Silver and Gold: talk to sales. No free plan listed.</td></tr>
+            <tr><th scope="row">AI costs</th>
+              <td class="hot">You use your own Anthropic key and Anthropic bills you. No credits from us.</td>
+              <td>Credits at 15¢ each on every plan. Overages are on by default and billed monthly. Workspaces on older plans get a credit grant on 11 January 2027; to add credits after that, they move to Dovetail One.</td></tr>
+            <tr><th scope="row">Self-hosting</th>
+              <td class="hot">Yes, with Docker Compose.</td>
+              <td>Not offered on the pricing page. Dovetail Deploy is an enterprise setup service, not self-hosting.</td></tr>
+            <tr><th scope="row">Source code</th>
+              <td class="hot">Open source, AGPL-3.0.</td>
+              <td>Closed source.</td></tr>
+            <tr><th scope="row">Recording and transcription</th>
+              <td class="hot">Not built. You upload transcript files; Vaundro doesn't store audio or video.</td>
+              <td>Transcription on every plan.</td></tr>
+            <tr><th scope="row">Integrations</th>
+              <td class="hot">Transcript files from Zoom, Meet, Teams, Otter, Fathom and Granola, a Dovetail importer, a JSON API and an MCP server.</td>
+              <td>40+ integrations, a public API, a CLI and MCP on every plan.</td></tr>
+            <tr><th scope="row">AI features</th>
+              <td class="hot">Themes, interview summaries, and answers with quotes checked against the transcript.</td>
+              <td>Chat, Agents, Digital Twins and Channels.</td></tr>
+            <tr><th scope="row">Choice of AI model</th>
+              <td class="hot">Anthropic today; more providers planned.</td>
+              <td>"Choice of LLM provider" on Gold.</td></tr>
+            <tr><th scope="row">Single sign-on</th>
+              <td class="hot">Not yet.</td>
+              <td>Silver and Gold, with SCIM on Gold.</td></tr>
+            <tr><th scope="row">Audit log</th>
+              <td class="hot">Included, plus a log of who opened each transcript.</td>
+              <td>Silver and Gold.</td></tr>
+            <tr><th scope="row">Where data lives</th>
+              <td class="hot">Self-hosted: your own server. Hosted: Railway, US East.</td>
+              <td>Dovetail's cloud. Choice of US, Europe or Australia on Silver and Gold.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">For a team of five over a year: Dovetail Bronze is $4,800 before credits.
+        Hosted Vaundro Team is planned at $708 ($59 a month) plus what your AI provider charges.
+        Self-hosted Vaundro costs only your server.</p>
+    </section>
+
+    <section class="wrap vs-sec vs-sides" aria-label="Strengths of each">
+      <div class="side">
+        <p class="label">Vaundro</p>
+        <h2 class="big">Where Vaundro is ahead</h2>
+        <ul>
+          <li><strong>Cost.</strong> Running it yourself is free, and hosted plans are priced per
+            workspace, so adding a colleague doesn't add a seat.</li>
+          <li><strong>AI without credits.</strong> Your key, your provider's rates, your
+            provider's terms. Without a key, everything except AI still works.</li>
+          <li><strong>Your data where you put it.</strong> Self-hosted, transcripts leave your
+            server only when you send them to your AI provider or connect an assistant. Owners can export a whole
+            workspace as a zip or delete it at any time.</li>
+          <li><strong>Open code.</strong> Read it, change it, run it on your own terms.</li>
+          <li><strong>Logs in the free version.</strong> Roles, an activity log and a
+            transcript access log come with every install.</li>
+        </ul>
+      </div>
+      <div class="side">
+        <p class="label">Dovetail</p>
+        <h2 class="big">Where Dovetail is ahead</h2>
+        <ul>
+          <li><strong>Recordings.</strong> Dovetail transcribes for you. Vaundro needs a
+            transcript from your recorder or meeting tool.</li>
+          <li><strong>Breadth.</strong> More integrations and more AI features, such as agents
+            and digital twins.</li>
+          <li><strong>Enterprise needs.</strong> Single sign-on, SCIM, a choice of data region,
+            and dedicated support on its higher plans.</li>
+          <li><strong>Maturity.</strong> Vaundro is a new project at version 0.1, and hosted
+            Vaundro opens in February 2027.</li>
+          <li><strong>Assistants that write.</strong> Vaundro's MCP server lets assistants read
+            and search your interviews, but not change them.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="wrap vs-sec" aria-labelledby="move-title">
+      <h2 class="big" id="move-title">Moving from Dovetail</h2>
+      <ol class="steps">
+        <li>In Dovetail, export each project's transcripts as <code>.vtt</code> files and its
+          highlights as a CSV.</li>
+        <li>In Vaundro, create a project and upload the transcripts.</li>
+        <li>Use <strong>Import from Dovetail</strong> with the CSV. A preview shows what will
+          happen before anything is saved. Highlights land on their passage with their tags.</li>
+      </ol>
+      <p class="sub">The importer has been tested on sample files, not yet on a large real
+        export. If it can't find a column in your file, you can name the columns by hand, and
+        running the same import twice adds nothing new.</p>
+    </section>
+
+    <section class="wrap vs-sec" aria-labelledby="fit-title">
+      <h2 class="big" id="fit-title">Which one fits</h2>
+      <div class="vs-sides">
+        <div class="side">
+          <h3>Vaundro is a good fit if</h3>
+          <ul>
+            <li>you already have transcripts from your meeting tool,</li>
+            <li>per-seat prices or AI credits are the problem,</li>
+            <li>you want research on a server you control.</li>
+          </ul>
+        </div>
+        <div class="side">
+          <h3>Dovetail is a better fit if</h3>
+          <ul>
+            <li>you want recording and transcription in the same tool,</li>
+            <li>you need single sign-on or a data region choice today,</li>
+            <li>you rely on its AI agents and integrations.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="cta vs-cta">
+        <a class="btn primary" href="index.html#waitlist">Join the hosted waitlist</a>
+        <!-- REPO-PUBLIC: restore when the repository is public.
+        <a class="btn" href="https://github.com/launchtik/vaundro">Self-host for free</a> -->
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap">
+    <p>Sources: Dovetail's <a href="https://dovetail.com/pricing/">pricing page</a>,
+      <a href="https://dovetail.com/deploy/">Dovetail Deploy page</a> and
+      <a href="https://dovetail.com/blog/introducing-dovetail-one/">Dovetail One announcement</a>,
+      checked 13 December 2026. Spotted something wrong or out of date? Email
+      hello@vaundro.com and we'll fix it.</p>
+    <p>Dovetail is a trademark of its owner. Vaundro is an independent project and is not
+      affiliated with or endorsed by Dovetail.</p>
+    <p><a href="index.html">Back to Vaundro</a> · <a href="privacy.html">Waitlist privacy notice</a></p>
+  </footer>
+</body>
+</html>
