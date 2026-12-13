@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block title %}Transcript access log · {{ ws.name }}{% endblock %}
-{% block crumbs %}<span>/</span><a href="/w/{{ ws.slug }}">{{ ws.name }}</a><span>/</span><span>Transcript access log</span>{% endblock %}
+{% block crumbs %}<span>/</span><span>Transcript access log</span>{% endblock %}
 {% block content %}
 <h1>Transcript access log</h1>
 <p class="muted">Who opened each transcript's full text: on the web page, through the API or the MCP server, or in a
@@ -9,6 +9,7 @@
   See also the <a href="/w/{{ ws.slug }}/audit">activity log</a>.</p>
 {% if transcript %}<p><a href="/w/{{ ws.slug }}/access">Show all transcripts</a></p>{% endif %}
 {% if views %}
+<div class="table-scroll" tabindex="0" role="region" aria-label="Transcript access entries">
 <table class="list">
   <thead><tr><th>When (UTC)</th><th>Transcript</th><th>Who</th><th>How</th><th>IP</th></tr></thead>
   <tbody>
@@ -23,6 +24,7 @@
   {% endfor %}
   </tbody>
 </table>
+</div>
 {% if older %}<p><a href="/w/{{ ws.slug }}/access?before={{ older }}{% if transcript %}&amp;transcript={{ transcript }}{% endif %}">Older entries</a></p>{% endif %}
 {% else %}
 <p>Nothing recorded yet.</p>
