@@ -81,7 +81,7 @@ def usable_tags(db: Session, project: Project, tag_ids: list[uuid.UUID]) -> list
 def tags_for_project(db: Session, project: Project) -> list[Tag]:
     return db.scalars(select(Tag).where(Tag.workspace_id == project.workspace_id,
                                         (Tag.project_id.is_(None)) | (Tag.project_id == project.id))
-                      .order_by(func.lower(Tag.name))).all()
+                      .order_by(Tag.project_id.is_not(None), func.lower(Tag.name))).all()
 
 
 def get_or_create_tag(db: Session, project: Project, name: str) -> Tag:

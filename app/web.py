@@ -217,9 +217,38 @@ def workspace(slug: str, request: Request, user: User = WebUser, db: Session = S
     h_counts = dict(db.execute(select(Highlight.project_id, func.count()).join(Project)
                                .where(Project.workspace_id == ws.id).group_by(Highlight.project_id)).all())
     tags = db.scalars(select(Tag).where(Tag.workspace_id == ws.id).order_by(func.lower(Tag.name))).all()
+    shared = [t for t in tags if t.project_id is None]
+    by_project: dict[uuid.UUID, list[Tag]] = {}
+    for t in tags:
+        if t.project_id is not None:
+            by_project.setdefault(t.project_id, []).append(t)
     return _render(request, "workspace.html", ws=ws, projects=projects, t_counts=t_counts, h_counts=h_counts,
-                   tags=tags, tag_counts=services.tag_counts(db, ws.id), project_names={p.id: p.name for p in projects},
+                   shared_tags=shared, project_tags=by_project, tag_counts=services.tag_counts(db, ws.id),
                    ai=ai_settings.read(db, ws.id))
+
+
+@router.get("/w/{slug}/highlights", response_class=HTMLResponse)
+def workspace_highlights(slug: str, request: Request, tag: str = "", user: User = WebUser, db: Session = SessionDep):
+    """Highlights across every project in the workspace, for a shared tag."""
+    ws = _ws(request, db, slug, "viewer")
+    try:
+        tag_id = uuid.UUID(tag) if tag else None
+    except ValueError:
+        raise HTTPException(404)
+    current = db.get(Tag, tag_id) if tag_id else None
+    if tag_id and (current is None or current.workspace_id != ws.id):
+        raise HTTPException(404)
+    q = select(Highlight).join(Project).where(Project.workspace_id == ws.id)
+    if tag_id:
+        q = q.where(Highlight.tags.any(Tag.id == tag_id))
+    items = db.scalars(q.order_by(Highlight.created_at.desc()).limit(500)).all()
+    projects = dict(db.execute(select(Project.id, Project.name).where(Project.workspace_id == ws.id)).all())
+    titles = dict(db.execute(select(Transcript.id, Transcript.title).join(Project)
+                             .where(Project.workspace_id == ws.id)).all())
+    shared = db.scalars(select(Tag).where(Tag.workspace_id == ws.id, Tag.project_id.is_(None))
+                        .order_by(func.lower(Tag.name))).all()
+    return _render(request, "ws_highlights.html", ws=ws, items=items, titles=titles, project_names=projects,
+                   tags=shared, current=current, tag_id=tag_id, tag_counts=services.tag_counts(db, ws.id))
 
 
 @router.post("/w/{slug}/projects")
