@@ -109,3 +109,14 @@ def test_workspaces_page_shows_each_workspace(client):
     page = client.get("/?all=1").text
     assert page.count('class="ws-sheet"') >= 2 and "Alpha Team" in page and "Beta Team" in page
     assert "Onboarding study" in page and "Interviews" in page and "Last activity" in page and "(you)" in page
+
+
+def test_static_files_carry_a_content_version(client):
+    # Each deploy must change the stylesheet and script addresses, or a cache (Cloudflare, the browser) keeps
+    # serving the old files and new pages show up unstyled.
+    import hashlib, pathlib, re
+    html = client.get("/login").text
+    for name in ("style.css", "theme.css", "drop.js", "sheet.js"):
+        v = hashlib.sha1((pathlib.Path("app/static") / name).read_bytes()).hexdigest()[:10]
+        assert f"/static/{name}?v={v}" in html
+    assert not re.search(r'(href|src)="/static/[\w.-]+"', html)
