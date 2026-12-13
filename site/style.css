@@ -167,6 +167,28 @@ footer { padding: 36px 24px 48px; color: var(--muted); font-size: .85rem; }
 .legal th { border-bottom: 2px solid var(--fg); font-weight: 500; }
 .draft-banner { background: #fff4d6; color: #3d2f00; border: 1px solid #e6c46a; padding: 10px 12px; border-radius: var(--radius); font-size: .9rem; }
 
+/* Dovetail alternative page */
+.vs-intro { padding-top: 44px; padding-bottom: 24px; }
+.vs-intro .lead { max-width: 46rem; }
+.vs-intro h1 { font-size: clamp(2.2rem, 4.6vw, 3.6rem); }
+.checked { color: var(--muted); font-size: .85rem; max-width: 46rem; }
+.vs-sec { padding-top: 56px; padding-bottom: 24px; }
+.vs-table { min-width: 680px; }
+.vs-table tbody th { width: 12rem; }
+.vs-table td { vertical-align: top; line-height: 1.55; }
+.vs-table thead th { font-size: 1rem; }
+.vs-sides { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.side { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 26px 26px 20px; }
+.vs-sides > .side:first-child { border-color: var(--accent); box-shadow: 8px 8px 0 color-mix(in srgb, var(--accent) 16%, transparent); }
+.side h2.big { font-size: clamp(1.5rem, 2.6vw, 2rem); }
+.side h3 { font-family: var(--serif); font-weight: 600; font-size: 1.25rem; }
+.side ul, .steps { margin: 0; padding-left: 1.2rem; display: grid; gap: .7rem; color: var(--muted); font-size: .92rem; }
+.side li strong, .steps strong { color: var(--fg); font-weight: 500; }
+.steps { max-width: 46rem; margin-bottom: 1.4rem; font-size: .95rem; }
+code { font-family: var(--mono); font-size: .9em; background: var(--soft); padding: 0 .25rem; border-radius: 2px; }
+.vs-cta { margin-top: 32px; }
+footer p { max-width: 52rem; }
+
 /* Laptops: four plan cards get too narrow, so show them two by two */
 @media (max-width: 1100px) {
   .plans { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -187,7 +209,7 @@ footer { padding: 36px 24px 48px; color: var(--muted); font-size: .85rem; }
   .wrap { padding: 0 16px; }
   :root { --under-line: 128px; }
   footer { padding-top: 52px; }
-  .features, .plans { grid-template-columns: minmax(0, 1fr); }
+  .features, .plans, .vs-sides { grid-template-columns: minmax(0, 1fr); }
   .feature { border-left: 0; }
   .feature + .feature { border-top: 1px solid var(--line); }
   .plans { gap: 26px; }
