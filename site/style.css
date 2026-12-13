@@ -77,7 +77,7 @@ h3 { font-size: 1rem; font-weight: 700; margin: 0 0 .4rem; }
 .cta { display: flex; gap: 14px; flex-wrap: wrap; }
 
 /* Hero: words on the left, the moving objects on the right */
-.hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 40px; align-items: center; padding-top: var(--under-line); padding-bottom: 72px; }
+.hero { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .9fr); gap: 40px; align-items: center; padding-top: var(--under-line); padding-bottom: 72px; }
 .stage {
   position: relative; height: clamp(400px, 58vh, 580px); border: 1px dashed color-mix(in srgb, var(--accent) 55%, transparent);
   background: color-mix(in srgb, var(--card) 55%, transparent); overflow: hidden; touch-action: pan-y;
@@ -273,3 +273,9 @@ main, footer { position: relative; z-index: 1; }
 }
 /* On touch screens, a vertical swipe over the cards still scrolls the page; sideways throws them. */
 @media (pointer: coarse) { .qcard { touch-action: pan-y; } }
+
+/* Hero headline: always exactly two lines. Each line keeps to one row and the size
+   follows the column width, so neither line wraps again on a narrow screen. */
+.hero > div:first-child { container-type: inline-size; min-width: 0; }
+.hero-title span { display: block; white-space: nowrap; }
+.hero-title { font-size: min(4.4rem, 7.7cqi); }
