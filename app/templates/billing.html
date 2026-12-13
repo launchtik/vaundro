@@ -18,13 +18,13 @@
       {%- elif st.status == 'ending' %}Cancelled, ends {{ sub.current_period_end.strftime('%Y-%m-%d') if sub.current_period_end else 'at the end of the period' }}
       {%- elif st.status == 'past_due' %}<span class="warn">Payment failed, Polar is retrying</span>
       {%- elif st.status == 'trial' %}Free trial until {{ st.trial_ends.strftime('%Y-%m-%d') }}
-      {%- elif st.status == 'over_members' %}<span class="warn">Read-only: more members than the plan includes</span>
+      {%- elif st.status == 'over_members' %}<span class="warn">Read-only: more editors than the plan includes</span>
       {%- elif st.status == 'over_workspaces' %}<span class="warn">Read-only: the plan's workspaces are used by older ones</span>
       {%- elif st.status == 'lapsed' %}<span class="warn">Read-only: the plan has ended</span>
       {%- else %}<span class="warn">Read-only until it has a plan</span>{% endif %}
     </td></tr>
-  <tr><th scope="row">Members</th>
-    <td>{{ st.members }}{% if st.plan and st.plan.max_members %} of {{ st.plan.max_members }}{% endif %} · <a href="/w/{{ ws.slug }}/members">Manage members</a></td></tr>
+  <tr><th scope="row">{{ 'Editors' if free_viewers else 'Members' }}</th>
+    <td>{{ st.members }}{% if st.plan and st.plan.max_members %} of {{ st.plan.max_members }}{% endif %}{% if free_viewers %}, viewers are free{% endif %} · <a href="/w/{{ ws.slug }}/members">Manage members</a></td></tr>
   {% if sub and st.plan and st.plan.max_workspaces > 1 %}
   <tr><th scope="row">Workspaces on this plan</th><td>{{ linked }} of {{ st.plan.max_workspaces }}</td></tr>
   {% endif %}
@@ -54,17 +54,17 @@
 
 {% if not sub or st.status in ('lapsed', 'none', 'over_workspaces') %}
 <h2>Pick a plan</h2>
-<p class="muted">One flat price a month, not per person. Every plan includes AI on your own key, the MCP server, the
+<p class="muted">One flat price a month, not per person.{% if free_viewers %} Viewers, who can read and search but not change anything, are free on every plan.{% endif %} Every plan includes AI on your own key, the MCP server, the
   Dovetail importer, and export and deletion whenever you want.</p>
 <table class="list stack-sm">
-  <thead><tr><th>Plan</th><th>Price</th><th>Workspaces</th><th>Members</th><th></th></tr></thead>
+  <thead><tr><th>Plan</th><th>Price</th><th>Workspaces</th><th>{{ 'Editors' if free_viewers else 'Members' }}</th><th></th></tr></thead>
   <tbody>
   {% for p in plans %}
   <tr>
     <td class="who">{{ p.name }} <span class="muted small">{{ p.blurb }}</span></td>
     <td data-label="Price">${{ p.price_usd }} a month</td>
     <td data-label="Workspaces">{{ 'Up to ' ~ p.max_workspaces if p.max_workspaces > 1 else '1' }}</td>
-    <td data-label="Members">{{ p.max_members if p.max_members else 'Any number' }}</td>
+    <td data-label="{{ 'Editors' if free_viewers else 'Members' }}">{{ p.max_members if p.max_members else 'Any number' }}</td>
     <td>
       {% if ready %}
       <form method="post" action="/w/{{ ws.slug }}/billing/checkout"><input type="hidden" name="plan" value="{{ p.key }}"><button>Choose {{ p.name }}</button></form>

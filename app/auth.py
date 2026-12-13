@@ -379,7 +379,7 @@ def accept_invite(db: Session, inv: WorkspaceInvite, user: User) -> None:
     from app import billing  # hosted plans: the member limit (does nothing on self-hosted installs)
     if role_in(db, user, inv.workspace_id) is None and billing.member_limit_problem(
             db, db.get(Workspace, inv.workspace_id), role=inv.role):
-        raise ValueError("This workspace can't take another member on its current plan, so the invite can't be "
+        raise ValueError("This workspace can't take another editor on its current plan, so the invite can't be "
                          "used right now. Ask the workspace owner.")
     add_member(db, inv.workspace_id, user.id, inv.role)
     inv.accepted_at, inv.accepted_by = now(), user.id
