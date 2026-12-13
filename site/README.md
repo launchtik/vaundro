@@ -22,7 +22,7 @@ Before publishing:
 
    | Service | URL to paste | How it sends | Set up in the service |
    |---|---|---|---|
-   | Kit | `https://app.kit.com/forms/FORM_ID/subscriptions` | Normal form post; `email` becomes `email_address`, the rest `fields[...]` | Make a form; turn on double opt-in (incentive email); add custom fields `team_size`, `current_tool`, `waitlist_consent`; check where Kit sends people after they sign up |
+   | Kit | `https://app.kit.com/forms/FORM_ID/subscriptions` | Normal form post with the names in the HTML (`email_address`, `fields[...]`) | Make a form; turn on double opt-in (incentive email); add custom fields `team_size`, `current_tool`, `waitlist_consent`; check where Kit sends people after they sign up |
    | Buttondown | `https://buttondown.com/api/emails/embed-subscribe/USERNAME` | Normal form post with `embed=1`; extra answers as `metadata__...` | Double opt-in is on by default; keep it on |
    | Formspree | `https://formspree.io/f/FORM_ID` | `fetch` with `Accept: application/json`, names unchanged | Collects sign-ups only; the launch email and unsubscribe link need another tool |
 
