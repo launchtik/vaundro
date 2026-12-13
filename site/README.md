@@ -49,3 +49,14 @@ the quote cards visitors can throw (`#quotes`), and the faint drafting tools and
 points behind the page (`#backdrop`, strength set by `--backdrop` in `style.css`).
 Quotes come from `examples/sample-interviews/`. All of it is decorative, hidden from
 screen readers, and drawn still when the visitor has "reduce motion" turned on.
+
+## Cache busting
+
+The pages load `style.css`, `objects.js` and `smooth-scroll.js` with a `?v=` version. After changing any of those files, update the version in every HTML page so browsers that saved the old file fetch the new one:
+
+```sh
+v=$(cat style.css objects.js smooth-scroll.js | sha256sum | cut -c1-8)
+sed -i -E "s/\?v=[0-9a-f]+/?v=$v/g" *.html
+```
+
+`_headers` tells browsers to check with Cloudflare before reusing a saved copy.
