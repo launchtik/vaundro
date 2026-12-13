@@ -146,9 +146,14 @@
         </div>
 
       <!--
-        Placeholder endpoint. Replace data-endpoint and action with your form
-        service's URL before deploying. Until then the script below shows a
-        notice instead of sending anything.
+        Placeholder endpoint. Replace REPLACE_WITH_FORM_ENDPOINT (both action and
+        data-endpoint) with your form service's URL before deploying:
+          Kit:        https://app.kit.com/forms/FORM_ID/subscriptions
+          Buttondown: https://buttondown.com/api/emails/embed-subscribe/USERNAME
+          Formspree:  https://formspree.io/f/FORM_ID
+        The script below works out the service from the URL and renames the
+        fields to what that service expects (see site/README.md). Until the
+        placeholder is replaced it shows a notice and sends nothing.
       -->
       <form id="waitlist-form" method="post"
             action="https://example.invalid/REPLACE_WITH_FORM_ENDPOINT"
@@ -197,11 +202,54 @@
     (function () {
       var form = document.getElementById("waitlist-form");
       var message = document.getElementById("form-message");
+
+      // Field names each service expects. Our names are email, team_size,
+      // current_tool and consent. Kit needs custom fields named team_size,
+      // current_tool and waitlist_consent made in Kit first (unknown ones are
+      // dropped); Buttondown stores metadata__* as subscriber metadata.
+      var SERVICES = {
+        kit: { submit: "native", rename: { email: "email_address",
+          team_size: "fields[team_size]", current_tool: "fields[current_tool]",
+          consent: "fields[waitlist_consent]" } },
+        buttondown: { submit: "native", hidden: { embed: "1" }, rename: {
+          team_size: "metadata__team_size", current_tool: "metadata__current_tool",
+          consent: "metadata__waitlist_consent" } },
+        formspree: { submit: "fetch", rename: {} }
+      };
+
+      function serviceFor(endpoint) {
+        var host;
+        try { host = new URL(endpoint).hostname; } catch (e) { return null; }
+        if (/(^|\.)(kit|convertkit)\.com$/.test(host)) { return "kit"; }
+        if (/(^|\.)buttondown\.(com|email)$/.test(host)) { return "buttondown"; }
+        if (/(^|\.)formspree\.io$/.test(host)) { return "formspree"; }
+        return null;
+      }
+
       form.addEventListener("submit", function (event) {
         var endpoint = form.getAttribute("data-endpoint") || "";
-        if (endpoint.indexOf("REPLACE_WITH_FORM_ENDPOINT") !== -1) {
+        var name = serviceFor(endpoint);
+        if (endpoint.indexOf("REPLACE_WITH_FORM_ENDPOINT") !== -1 || !name) {
           event.preventDefault();
           message.textContent = "The waitlist isn't open yet. Please check back soon.";
+          return;
+        }
+        var service = SERVICES[name];
+        if (service.submit === "native") {
+          // Kit and Buttondown want a normal form post (Buttondown may show a
+          // check page), so rename the fields and let the browser send it.
+          form.setAttribute("action", endpoint);
+          Object.keys(service.rename).forEach(function (from) {
+            var field = form.elements[from];
+            if (field) { field.name = service.rename[from]; }
+          });
+          Object.keys(service.hidden || {}).forEach(function (key) {
+            if (form.elements[key]) { return; }
+            var input = document.createElement("input");
+            input.type = "hidden"; input.name = key; input.value = service.hidden[key];
+            form.appendChild(input);
+          });
+          message.textContent = "Sending…";
           return;
         }
         event.preventDefault();

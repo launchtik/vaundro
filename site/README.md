@@ -14,11 +14,20 @@ Pages project's Custom domains.
 
 Before publishing:
 
-1. Pick a form or email service and replace both `action` and `data-endpoint`
-   on the form in `index.html` (search for `REPLACE_WITH_FORM_ENDPOINT`). The
-   script posts the form as `FormData` with `Accept: application/json`; adjust
-   it if the service expects something else. Until the placeholder is replaced,
-   the form shows "The waitlist isn't open yet" and sends nothing.
+1. Pick a form or email service and replace `https://example.invalid/REPLACE_WITH_FORM_ENDPOINT`
+   (in both `action` and `data-endpoint` on the form in `index.html`) with its URL.
+   The script recognises three services from the URL and sends each the field names it
+   expects; any other URL keeps the "The waitlist isn't open yet" notice and sends nothing.
+
+   | Service | URL to paste | How it sends | Set up in the service |
+   |---|---|---|---|
+   | Kit | `https://app.kit.com/forms/FORM_ID/subscriptions` | Normal form post; `email` becomes `email_address`, the rest `fields[...]` | Make a form; turn on double opt-in (incentive email); add custom fields `team_size`, `current_tool`, `waitlist_consent`; check where Kit sends people after they sign up |
+   | Buttondown | `https://buttondown.com/api/emails/embed-subscribe/USERNAME` | Normal form post with `embed=1`; extra answers as `metadata__...` | Double opt-in is on by default; keep it on |
+   | Formspree | `https://formspree.io/f/FORM_ID` | `fetch` with `Accept: application/json`, names unchanged | Collects sign-ups only; the launch email and unsubscribe link need another tool |
+
+   Kit and Buttondown open their own confirmation page after sending (Buttondown may
+   ask for a check first, so it can't be sent with `fetch`). Without JavaScript the
+   form posts our own field names, which only Formspree accepts.
 2. Confirm the hosted plan names and what each one includes (marked as drafts
    in the HTML comment above the plans).
 3. Fill in the placeholders in `privacy.html` (draft waitlist privacy notice) and get the
