@@ -7,7 +7,7 @@ Drafted 11 Dec 2026 from the PIPA checklist made the same day.
 
 | File | What it is | Needed by |
 |---|---|---|
-| `../../site/privacy.html` | Short waitlist privacy notice (EN + KO summary) | Waitlist goes live (early Jan) |
+| `../../site/privacy.html` | Short waitlist privacy notice (English only; Korean text in `waitlist-korean-text.md`) | Waitlist goes live (early Jan) |
 | `../../site/index.html` | Required consent box under the waitlist form | Waitlist goes live |
 | `privacy-policy.en.md` / `privacy-policy.ko.md` | Full privacy policy (개인정보 처리방침) for the hosted service | Hosted plan takes money (by 15 Feb) |
 | `terms-of-service.md` | Terms of service for hosted workspaces | Hosted plan |
@@ -17,8 +17,8 @@ Drafted 11 Dec 2026 from the PIPA checklist made the same day.
 ## Placeholders to fill in
 
 Business name, business registration number, business address, owner's full name, contact /
-privacy / security / support emails, phone (optional), effective dates, waitlist form
-service (name, country, privacy contact), hosting provider and region, Polar's legal entity and
+privacy / security / support emails, phone (optional), effective dates (the waitlist
+service is Kit, Inc., filled in 13 Dec 2026 from kit.com/privacy), hosting provider and region, Polar's legal entity and
 URLs, retention numbers in brackets.
 
 ## Open points for the lawyer
@@ -38,6 +38,15 @@ URLs, retention numbers in brackets.
 9. Whether a Korean version of the terms is needed.
 10. Verify helpline numbers and URLs (KISA 118, kopico, police, prosecutors) and sub-processor
     contact details.
+11. Privacy officer and operator details. Donghwa asked (13 Dec 2026) to show the operator as
+    "Vaundro" with contact welcome@vaundro.com until the 개인사업자 is registered. PIPA asks for the
+    privacy officer's name (or a responsible department) and contact; confirm what must be shown,
+    and whether a trade name alone is enough before registration. Business number and address
+    stay blank until registration.
+12. Korean on the waitlist page. The site is English only since 13 Dec 2026 (Donghwa's request);
+    the Korean consent sentence and notice summary are kept in `waitlist-korean-text.md`. Do
+    Korean visitors need the consent and the privacy notice in Korean (or a Korean version
+    of the page)?
 
 ## Product gaps the drafts depend on
 

@@ -26,14 +26,21 @@ Competitors as of December 2026:
 
 | | **Vaundro** | Dovetail | Condens | Marvin |
 |---|---|---|---|---|
-| **Price** | Free to self-host. Hosted: $19 / $59 / $129 per workspace per month (planned) | No free plan (30-day trial). Bronze: $4,800/year for 5 users, plus AI credits at 15¢ each (marked "coming soon"). Silver and Gold: talk to sales | Lite: from €15/month (€165/year) for 1 contributor, €15/month per extra one. Business: from €500/month billed yearly for 5 contributors, €85/month per extra one. Enterprise: contact sales | Free plan with core features. Starter, Pro and Enterprise: no prices published |
+| **Price** | Free to self-host. Hosted: $19 / $59 / $129 per workspace per month (planned) | No free plan (30-day trial). Bronze: $4,800/year for 5 users, plus AI credits at 15¢ each (the Bronze plan is marked "coming soon"). Silver and Gold: talk to sales | Lite: from €15/month (€165/year) for 1 contributor, €15/month per extra one. Business: from €500/month billed yearly for 5 contributors, €85/month per extra one. Enterprise: contact sales | Free plan with core features. Starter, Pro and Enterprise: no prices published |
 | **Self-hosting** | Yes, one `docker compose up` | Not listed¹ | Not listed¹ (cloud in the EU or US) | Not listed¹ |
 | **Your own AI key** | Yes (Anthropic today; OpenAI-compatible providers planned) | Not listed¹ (Gold lets you choose which models process your data) | Not listed¹ (Enterprise can connect a company LLM through a custom MCP connection) | Not listed¹ |
 | **Open source** | Yes, AGPL-3.0 | No | No | No |
 | **MCP server** | Yes, read-only, next to your own data | Yes, all plans, read and write; your data stays in Dovetail's cloud | Business and Enterprise, read and write | Pro and Enterprise², read and write |
 
+For scale: Dovetail's cheapest listed plan is $4,800 a year for 5 users before
+AI credits. Self-hosted Vaundro is free, and the largest planned hosted plan is
+$129 a month ($1,548 a year) per workspace, with AI billed by your own provider.
+
 Checked on each company's own pricing page, help centre and developer docs on
-11 and 12 December 2026; prices and plans may have changed since.
+11 and 12 December 2026 (Dovetail's pricing rechecked on 13 December 2026);
+prices and plans may have changed since. Pricing pages:
+[Dovetail](https://dovetail.com/pricing/), [Condens](https://condens.io/pricing/),
+[Marvin](https://heymarvin.com/pricing).
 ¹ Not mentioned on the pages we checked. ² Marvin's pricing page lists MCP on
 Pro; its help centre says Enterprise only. If any of this is wrong, open
 an issue and we'll fix it.

@@ -7,7 +7,7 @@
 Effective date: [EFFECTIVE DATE]
 Last updated: [DATE]
 
-[BUSINESS NAME] ("we", "us") runs the hosted Vaundro service at https://app.vaundro.com and the
+Vaundro ("we", "us") runs the hosted Vaundro service at https://app.vaundro.com and the
 Vaundro website at https://vaundro.com. This policy explains what personal information we process, why, for how long,
 who helps us, where it is stored, and what rights you have, as required by the Personal
 Information Protection Act of Korea (PIPA) Art. 30 and its Enforcement Decree Art. 31.
@@ -69,7 +69,7 @@ you are the only member are deleted with it; if you are the only owner of a work
 people use, make someone else owner or delete the workspace first. A workspace owner can download a
 full export of the workspace and delete the workspace and everything in it (workspace Settings
 page). Deletion takes effect immediately in the live database; copies in backups are overwritten as
-set out above. You can also ask us to delete data at [CONTACT EMAIL]; we act within [N] days.
+set out above. You can also ask us to delete data at welcome@vaundro.com; we act within [N] days.
 
 ## 4. Providing data to third parties
 
@@ -82,7 +82,7 @@ in an emergency affecting someone's life or safety (PIPA Art. 17–18).
 | Processor | Task | Data |
 |---|---|---|
 | Railway Corporation ([LEGAL NAME, verify]) | Servers, database and backups | All data in §2 and Customer Content |
-| [WAITLIST FORM / EMAIL SERVICE] | Waitlist storage and launch emails | Waitlist data |
+| Kit, Inc. | Waitlist storage and launch emails | Waitlist data |
 | [TRANSACTIONAL EMAIL SERVICE, if added] | Account and security emails | Email address, message content |
 
 **Polar** ([POLAR LEGAL NAME, verify]) is the merchant of record for hosted plans: it is the legal
@@ -103,7 +103,7 @@ because storing it there is necessary to provide the service under our contract 
 |---|---|---|---|---|
 | Railway Corporation ([PRIVACY CONTACT, verify]) | United States (Railway's US East region) | All data in §2, Customer Content | Continuously while you use the service, over encrypted connections | Hosting; retention as in §3 |
 | Polar ([CONTACT, verify]) | [United States, verify] | Billing data in §2 | At checkout, over HTTPS | Payment and tax; per Polar's policy |
-| [WAITLIST / EMAIL SERVICE] ([CONTACT]) | [COUNTRY] | Waitlist or email data | On sign-up or when an email is sent | Sending email; as in §3 |
+| Kit, Inc. (legal@kit.com) | United States (and other countries, per Kit's privacy policy) | Waitlist or email data | On sign-up or when an email is sent | Sending email; as in §3 |
 | Customer's chosen AI provider, e.g. Anthropic PBC (privacy@anthropic.com, verify) | United States | Transcript text and prompts the customer chooses to analyze | Only when a workspace member runs an AI action, over HTTPS | AI analysis under the customer's own agreement with the provider (§7) |
 
 **How to refuse and what happens:** you can refuse the transfer by not signing up or by deleting
@@ -132,7 +132,7 @@ currently name it in both places so customers are informed either way.
 
 You can ask us to let you see your personal information, correct or delete it, stop processing
 it, or withdraw consent (PIPA Art. 35–37), and you can refuse or ask for an explanation of
-automated decisions (Art. 37-2; we make none). Email [CONTACT EMAIL] or use the account settings
+automated decisions (Art. 37-2; we make none). Email welcome@vaundro.com or use the account settings
 page. We answer within 10 days. A legal representative or someone you authorize can make a
 request for you with proof of authority. We may refuse or limit a request where the law allows,
 and will tell you why.
@@ -176,8 +176,8 @@ before the hosted plan opens, or adjust this section.
 
 | | |
 |---|---|
-| Name and title | [OWNER FULL NAME], owner |
-| Email | [PRIVACY OFFICER EMAIL] |
+| Name and title | [PRIVACY OFFICER: name and title, to confirm in lawyer review; Vaundro for now] |
+| Email | welcome@vaundro.com |
 | Phone | [PHONE, optional] |
 
 You can contact the privacy officer about any privacy question, complaint or request.
