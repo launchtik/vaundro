@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "vaundro"
-version = "0.0.1"
+version = "0.1.0"
 description = "Open-source customer interview repository for product teams"
 license = "AGPL-3.0-or-later"
 requires-python = ">=3.12"
