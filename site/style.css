@@ -149,7 +149,7 @@ footer { border-top: 1px solid var(--accent); padding: 36px 24px 48px; color: va
 @media (max-width: 600px) {
   body { font-size: 15px; }
   .wrap { padding: 0 16px; }
-  :root { --under-line: 128px; }
+  :root { --under-line: 112px; }
   footer { padding-top: 52px; }
   .features, .plans { grid-template-columns: minmax(0, 1fr); }
   .feature { border-left: 0; }
