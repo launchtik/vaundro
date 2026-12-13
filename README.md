@@ -10,9 +10,11 @@ AGPL-3.0; a hosted version is on the way.
 <p align="center"><img src="docs/demo.gif" width="960" alt="Vaundro demo: upload a transcript, highlight and tag a quote, search across interviews, add your own AI key"></p>
 <p align="center"><sub>Made-up sample interviews (<code>python -m app.demo</code>). The AI step shows where your own key goes; no AI output is shown.</sub></p>
 
-> Status: pre-alpha. Accounts, transcripts, highlights, tags, search, AI
-> analysis and the MCP server work. Put it behind HTTPS before you open it to
-> the internet (see [Running it on a server](#running-it-on-a-server)).
+> Status: v0.1, first release. Accounts, transcripts, highlights, tags,
+> search, AI analysis and the MCP server work. Not yet: AI providers other
+> than Anthropic, SSO, sending email, audio or transcription. Put it behind
+> HTTPS before you open it to the internet (see
+> [Running it on a server](#running-it-on-a-server)).
 
 ## Why Vaundro
 
