@@ -121,6 +121,10 @@ that makes transcripts worse fails the build. Measured in December 2026:
 | Whisper turbo | 1.0% | 1.9% (clinic interview) | 99-100% |
 | Parakeet v3 | 1.6% | 2.8% (phone call) | 98-100% |
 
+Results differ a little from one CPU to another. On GitHub's test machines Whisper sometimes
+repeats a short question over and over, which it doesn't do on others; Vaundro removes such
+repeats and marks the line as one to check.
+
 The interviews in the test set are synthetic voices, which are cleaner and more even than real
 calls, and all clips are English. Expect more mistakes on real recordings with crosstalk, accents,
 names and jargon, which is why unsure parts are marked and every line can be corrected.
