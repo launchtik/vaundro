@@ -1,0 +1,15 @@
+{# A file picker drawn as a drop area: drag files (or a folder) onto it, or click it to open the file browser.
+   The real <input type=file> covers the whole area, so it works without JavaScript too; drop.js adds folders,
+   filters out file types the form can't take, and lists what was picked. #}
+{% macro drop(name, accept, label, multiple=False, folder=False) -%}
+<div class="drop" data-accept="{{ accept }}">
+  <input type="file" class="drop-input" name="{{ name }}" accept="{{ accept }}"{% if multiple %} multiple{% endif %} required aria-label="{{ label }}">
+  <div class="drop-face" aria-hidden="true">
+    <span class="drop-icon"></span>
+    <strong>{{ 'Drop files or a folder here' if folder else ('Drop files here' if multiple else 'Drop the file here') }}</strong>
+    <span class="drop-or">or click to choose {{ 'files' if multiple else 'a file' }}</span>
+  </div>
+  <p class="drop-picked" aria-live="polite"></p>
+</div>
+{% if folder %}<p class="drop-folder small"><button type="button" class="link">Choose a whole folder instead</button><input type="file" class="folder-input" webkitdirectory multiple hidden aria-label="{{ label }} (folder)"></p>{% endif %}
+{%- endmacro %}

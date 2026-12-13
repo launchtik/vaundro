@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_drop.html" import drop %}
 {% block title %}Dovetail import{% endblock %}
 {% block content %}
 <h1>{% if report and report.dry_run %}Import preview{% elif report %}Import done{% else %}Import problem{% endif %}</h1>
@@ -31,7 +32,7 @@
 {% elif not carry %}<p>Choose the file again to import it.</p>{% endif %}
 <form method="post" action="/p/{{ project.id }}/import" enctype="multipart/form-data" class="stack">
   {% if carry %}<input type="hidden" name="carried" value="{{ carry }}"><input type="hidden" name="filename" value="{{ filename }}">
-  {% else %}<input type="file" name="file" accept=".csv,text/csv" required aria-label="Highlights CSV">{% endif %}
+  {% else %}{{ drop('file', '.csv,text/csv', 'Highlights CSV') }}{% endif %}
   {% if error %}<div class="grid2">{% for f in fields %}<label>{{ field_labels.get(f, f) }} <input name="map_{{ f }}" value="{{ mapping.get(f, '') }}" placeholder="column name"></label>{% endfor %}</div>
   <label class="check"><input type="checkbox" name="dry_run" value="1" checked> Preview first</label>
   {% else %}{% for f, h in report.mapping.items() %}<input type="hidden" name="map_{{ f }}" value="{{ h }}">{% endfor %}{% endif %}

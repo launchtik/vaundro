@@ -145,3 +145,44 @@ details[open] > summary::before { background: var(--accent); }
   .auth-card { margin: 1.5rem auto; padding: 1.4rem 1.2rem; box-shadow: 5px 5px 0 color-mix(in srgb, var(--accent) 16%, transparent); }
   .cards li strong { font-size: 1.05rem; }
 }
+
+/* Top bar, second row: a back link to the page above, then the workspace's own pages. */
+.top { flex-wrap: wrap; }
+.subbar { order: 20; flex: 1 1 100%; display: flex; align-items: center; gap: 1.1rem; min-width: 0; margin: .1rem -1.4rem -.7rem; padding: .4rem 1.4rem; border-top: 1px solid var(--line); font-size: .86rem; }
+.subbar .back { flex: none; display: inline-flex; align-items: center; gap: .35rem; color: var(--accent); border: 1px solid var(--accent); border-radius: var(--radius); padding: .12rem .55rem; text-decoration: none; }
+.subbar .back:hover { background: var(--accent); color: var(--accent-ink); }
+.ws-links { display: flex; gap: 1.2rem; min-width: 0; overflow-x: auto; white-space: nowrap; scrollbar-width: none; }
+.back + .ws-links { border-left: 1px solid var(--line); padding-left: 1.1rem; }
+.ws-links a { color: var(--muted); padding: .2rem 0; border-bottom: 2px solid transparent; text-decoration: none; }
+.ws-links a:hover { color: var(--accent); }
+.ws-links a[aria-current=page] { color: var(--fg); border-bottom-color: var(--accent); }
+body:has(.subbar) .side-col { top: 6.6rem; max-height: calc(100vh - 7.4rem); }
+
+/* The "sheet N of 4" note sits in the side column, so the page's own sections keep their place. */
+.side-col .empty { margin: .8rem 0 1.6rem; padding: 1.1rem 1.1rem 1rem; max-width: none; }
+.side-col .empty-title { font-size: 1.3rem; }
+.side-col .empty-steps li { font-size: .9rem; }
+
+/* File pickers: a dashed drop area; the real file input covers it, so a click opens the file browser. */
+.drop { position: relative; border: 1.5px dashed color-mix(in srgb, var(--accent) 60%, transparent); border-radius: var(--radius); background: var(--card); padding: 1.6rem 1rem 1.3rem; text-align: center; transition: background .1s, border-color .1s; }
+.drop .drop-input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 0; }
+.drop-face { display: flex; flex-direction: column; align-items: center; gap: .25rem; pointer-events: none; }
+.drop-face strong { font-family: var(--font-ui); font-weight: 500; }
+.drop-or { color: var(--muted); font-size: .88rem; }
+.drop-icon { width: 1.6rem; height: 1.6rem; margin-bottom: .35rem; border: 1.5px solid var(--accent); position: relative; }
+.drop-icon::before { content: ""; position: absolute; left: 50%; top: 18%; width: 1.5px; height: 52%; background: var(--accent); transform: translateX(-50%); }
+.drop-icon::after { content: ""; position: absolute; left: 50%; top: 16%; width: .45rem; height: .45rem; border-left: 1.5px solid var(--accent); border-top: 1.5px solid var(--accent); transform: translateX(-50%) rotate(45deg); }
+.drop:hover, .drop.over { border-color: var(--accent); background: var(--accent-soft); }
+.drop.over { border-style: solid; }
+.drop:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+.drop-picked { margin: .6rem 0 0; font-family: var(--font-mono); font-size: .8rem; color: var(--fg); overflow-wrap: anywhere; position: relative; }
+.drop-picked:empty { display: none; }
+.drop.has-files { border-style: solid; }
+.drop-folder { margin: -.2rem 0 0; }
+
+@media (max-width: 640px) {
+  .subbar { margin: .1rem -1rem -.6rem; padding: .4rem 1rem; gap: .8rem; }
+  .ws-links { gap: 1rem; }
+  .back + .ws-links { padding-left: .8rem; }
+  .drop { padding: 1.2rem .8rem 1rem; }
+}
