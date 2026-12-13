@@ -80,6 +80,7 @@
         return;
       }
       var m = marks[i];
+      m.mark.style.transitionDuration = (.9 * (parseFloat(stage.getAttribute("data-pace")) || 1)) + "s";
       m.mark.classList.add("on");
       later(function () { m.stamp.classList.add("down"); }, 950);
       later(function () { file(m); }, 1500);
