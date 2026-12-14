@@ -158,3 +158,16 @@ def test_workspace_lists_shared_tags_first_and_links_to_their_highlights(client)
     assert "Edit tags" in proj and "/delete?next=" in proj
     assert client.get(f"/w/{slug}/highlights?tag=00000000-0000-0000-0000-000000000000").status_code == 404
     assert client.get(f"/w/{slug}/highlights?tag=nope").status_code == 404
+
+
+def test_cards_open_from_anywhere(client):
+    """Workspace cards on the home page and project cards on a workspace page open from anywhere on the card:
+    their main link carries .card-link, which the stylesheet stretches over the card."""
+    ws_url = client.post("/workspaces", data={"name": "Card Team"}, follow_redirects=False).headers["location"]
+    p_url = client.post(f"{ws_url}/projects", data={"name": "Card study"}, follow_redirects=False).headers["location"]
+    home = client.get("/").text
+    assert re.search(rf'<a href="{ws_url}" class="ws-name card-link">Card Team</a>', home)
+    page = client.get(ws_url).text
+    assert re.search(rf'<a href="{p_url}" class="card-link"><strong>Card study</strong></a>', page)
+    css = client.get("/static/style.css").text
+    assert ".card-link::after" in css and "inset: 0" in css

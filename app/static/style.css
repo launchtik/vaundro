@@ -60,6 +60,11 @@ details > summary { cursor: pointer; }
 .cards li { background: var(--card); border: var(--border); border-radius: var(--radius); padding: .7rem .9rem; }
 .cards li p { margin: .3rem 0 0; color: var(--muted); }
 .cards li .muted { margin-left: .5rem; font-size: .9rem; }
+/* A card opens from anywhere on it: its main link (.card-link) stretches over the whole card. Other links
+   on the card sit above that layer, so they still go where they point. */
+.cards li, .ws-sheet { position: relative; }
+.card-link::after { content: ""; position: absolute; inset: 0; }
+.cards li a:not(.card-link), .ws-sheet a:not(.card-link), .ws-sheet button { position: relative; z-index: 1; }
 table.list { width: 100%; border-collapse: collapse; background: var(--card); border: var(--border); }
 table.list th, table.list td { text-align: left; padding: .5rem .7rem; border-bottom: 1px solid var(--line); }
 table.list th { font-size: .85rem; color: var(--muted); font-weight: 600; }
