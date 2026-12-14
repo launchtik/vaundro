@@ -17,11 +17,17 @@ if `HOSTED=true` is set.
   setting can't be used to reach the server's own network.
 - Plans match the pricing on the site:
 
-  | Plan | Price | Workspaces | Editors | Viewers |
-  |---|---|---|---|---|
-  | Starter | $24 a month | 1 | 3 | free, any number |
-  | Team | $69 a month | 1 | any number | free, any number |
-  | Business | $149 a month | up to 5 | any number | free, any number |
+  | Plan | Monthly | Launch price | Yearly | Workspaces | Editors | Viewers |
+  |---|---|---|---|---|---|---|
+  | Starter | $29 | $19 a month | $290 | 1 | 3 | free, any number |
+  | Team | $89 | $59 a month | $890 | 1 | any number | free, any number |
+  | Business | $199 | $149 a month | $1,990 | up to 5 | any number | free, any number |
+
+  The launch price is for founding customers on a monthly plan: they pay it
+  for their first 12 months (`LAUNCH_MONTHS`), then the monthly price. Yearly
+  plans don't get it. Billing marks those subscriptions "Founding customer"
+  (`billing_subscriptions.founding`, migration 0012); the mark stays after the
+  12 months and after cancelling.
 
   Editors are owners and editors. Viewers and viewer invite links don't count
   (`FREE_VIEWERS = True`); turning a viewer into an editor is checked against
@@ -34,8 +40,10 @@ if `HOSTED=true` is set.
   can still join.
 - A failed renewal (`past_due`) keeps the workspace working, with a notice,
   while Polar retries. A cancelled plan keeps working until its period ends.
-- `HOSTED_TRIAL_DAYS` (default `0`) gives new workspaces a trial with Team
-  limits.
+- `HOSTED_TRIAL_DAYS` (default `14`) gives each new workspace a free trial
+  with Team limits and no card. When it ends without a plan, the workspace is
+  read-only; nothing is deleted. The trial happens in Vaundro, so checkouts
+  send `allow_trial: false` and a trial set on a Polar product is ignored.
 - An account that pays for a plan that will keep renewing can't be deleted
   until the plan is cancelled. Deleting a workspace does not cancel its plan;
   the settings page says so.
@@ -54,18 +62,36 @@ events that arrive out of order are ignored by `modified_at`.
 ### Setting it up
 
 1. In Polar (start in the sandbox, `POLAR_SERVER=sandbox`), create three
-   monthly products: Starter $24, Team $69, Business $149.
+   monthly products (Starter $29, Team $89, Business $199) and three yearly
+   products (Starter $290, Team $890, Business $1,990). Don't give them a trial.
+   The yearly ones are optional: Billing offers yearly plans only when all
+   three are set.
+   For the launch offer, create three discounts without a code: fixed amount,
+   USD, duration "several months", 12 months, each limited to one monthly
+   product: Starter $10 off, Team $30 off, Business $50 off. Set each one's
+   maximum redemptions to the number of founding places.
 2. Create an organization access token with `checkouts:write` and
    `customer_sessions:write`.
 3. Add a webhook endpoint `https://YOUR_HOST/billing/polar/webhook`, format
    Raw, subscribed to all `subscription.*` events. Copy its secret.
 4. Set on the server: `HOSTED=true`, `ALLOW_SIGNUP=true`, `BASE_URL`,
    `POLAR_SERVER`, `POLAR_ACCESS_TOKEN`, `POLAR_WEBHOOK_SECRET`,
-   `POLAR_PRODUCT_STARTER`, `POLAR_PRODUCT_TEAM`, `POLAR_PRODUCT_BUSINESS`.
-   Until all of the Polar values are set, Billing says payments aren't set up
-   and offers no checkout.
+   `POLAR_PRODUCT_STARTER`, `POLAR_PRODUCT_TEAM`, `POLAR_PRODUCT_BUSINESS`,
+   and for yearly plans `POLAR_PRODUCT_STARTER_YEARLY`, `POLAR_PRODUCT_TEAM_YEARLY`,
+   `POLAR_PRODUCT_BUSINESS_YEARLY`. For the launch offer set
+   `POLAR_LAUNCH_DISCOUNT_STARTER`, `POLAR_LAUNCH_DISCOUNT_TEAM`,
+   `POLAR_LAUNCH_DISCOUNT_BUSINESS` and `LAUNCH_OFFER_LIMIT` (the number of
+   founding places, the same as the discounts' maximum redemptions). Keep the
+   limit in the server's settings only. Once that many subscriptions have used
+   the offer, Billing stops showing and applying it. To end the offer, unset the
+   three discount ids.
+   Until the token, webhook secret and monthly products are set, Billing says
+   payments aren't set up and offers no checkout.
 5. Run a test purchase in the sandbox and check the plan shows on Billing.
 
 Built from Polar's public documentation and not yet tested against a real
 Polar account: whether checkout metadata reaches the subscription, the
-customer-session response field, and the exact webhook envelope.
+customer-session response field, the exact webhook envelope, whether the
+subscription's `discount_id` arrives in webhooks (it marks founding customers),
+and what Polar does with a launch discount when a customer changes plan in the
+portal.

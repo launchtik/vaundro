@@ -81,23 +81,30 @@ def _call(method: str, path: str, payload: dict) -> dict:
     return send(method, base + path, s.polar_access_token.get_secret_value(), payload)
 
 
-def product_for(plan_key: str) -> str | None:
-    return {v: k for k, v in billing.product_ids().items()}.get(plan_key)
+def create_checkout(plan_key: str, ws: Workspace, user: User, success_url: str, return_url: str, *,
+                    interval: str = "month", launch_offer: bool = False) -> str:
+    """Start a Polar checkout for one plan and return the URL to send the customer to.
 
-
-def create_checkout(plan_key: str, ws: Workspace, user: User, success_url: str, return_url: str) -> str:
-    """Start a Polar checkout for one plan and return the URL to send the customer to."""
-    product = product_for(plan_key)
+    With ``launch_offer`` (monthly only), the plan's launch discount is applied and the customer
+    can't swap it for a code. The free trial happens in Vaundro before checkout (HOSTED_TRIAL_DAYS),
+    so a trial set on the Polar product is switched off here: nobody gets two."""
+    product = billing.product_for(plan_key, interval)
     if product is None:
-        raise PolarError(f"no Polar product is set for the {plan_key} plan")
-    out = _call("POST", "/v1/checkouts/", {
+        raise PolarError(f"no Polar product is set for the {plan_key} plan ({interval})")
+    payload: dict[str, Any] = {
         "products": [product],
         "success_url": success_url,
         "return_url": return_url,
         "external_customer_id": str(user.id),
         "customer_email": user.email,
+        "allow_trial": False,
         "metadata": {"vaundro_workspace_id": str(ws.id), "vaundro_user_id": str(user.id)},
-    })
+    }
+    discount = billing.launch_discounts().get(plan_key) if launch_offer and interval == "month" else None
+    if discount:
+        payload["discount_id"] = discount
+        payload["allow_discount_codes"] = False
+    out = _call("POST", "/v1/checkouts/", payload)
     url = out.get("url")
     if not isinstance(url, str) or not url.startswith("https://"):
         raise PolarError("Polar's checkout had no link")
@@ -175,6 +182,9 @@ def apply_subscription(db: Session, data: dict) -> str:
         return "ignored: no subscription id"
     product_id = data.get("product_id") or (data.get("product") or {}).get("id")
     plan = billing.product_ids().get(product_id)
+    interval = billing.product_interval(product_id)
+    discount_id = data.get("discount_id") or (data.get("discount") or {}).get("id")
+    founding = bool(discount_id) and discount_id in billing.launch_discounts().values()
     modified = _when(data.get("modified_at")) or _when(data.get("created_at"))
     metadata = data.get("metadata") or {}
     customer = data.get("customer") or {}
@@ -196,6 +206,10 @@ def apply_subscription(db: Session, data: dict) -> str:
     elif plan is not None:
         sub.plan = plan  # changed plan in Polar's customer portal
 
+    if interval is not None:
+        sub.billing_interval = interval
+    if founding:
+        sub.founding = True  # never unset: it took one of the launch offer's places
     sub.status = str(data.get("status") or sub.status)
     sub.polar_customer_id = data.get("customer_id") or customer.get("id") or sub.polar_customer_id
     sub.current_period_end = _when(data.get("current_period_end"))

@@ -44,26 +44,30 @@ def billing_page(slug: str, request: Request, user: User = WebUser, db: Session 
     return _render(request, "billing.html", ws=ws, st=st, sub=sub, plans=list(billing.PLANS.values()), plans_by_key=billing.PLANS,
                    free_viewers=billing.FREE_VIEWERS,
                    linked=linked, covered=covered, room=room, ready=billing.configured(),
+                   yearly=billing.yearly_ready(), launch_keys=set(billing.launch_discounts()) if billing.launch_offer_open(db) else set(),
+                   launch_months=billing.LAUNCH_MONTHS,
                    pays_here=sub is not None and sub.user_id == user.id)
 
 
 @router.post("/w/{slug}/billing/checkout")
-def billing_checkout(slug: str, request: Request, plan: str = Form(""), user: User = WebUser, db: Session = SessionDep):
+def billing_checkout(slug: str, request: Request, plan: str = Form(""), interval: str = Form("month"),
+                     user: User = WebUser, db: Session = SessionDep):
     ws = _billing_ws(request, db, slug)
-    if plan not in billing.PLANS:
+    if plan not in billing.PLANS or interval not in billing.INTERVALS:
         return _redirect(f"/w/{slug}/billing", "Pick one of the plans.")
-    if not billing.configured():
+    if not billing.configured() or (interval == "year" and not billing.yearly_ready()):
         return _redirect(f"/w/{slug}/billing", "Payments aren't set up on this server yet.")
     if billing.subscription_pays(request.state.plan_state.subscription) and request.state.plan_state.status != "over_workspaces":
         return _redirect(f"/w/{slug}/billing", "This workspace already has a plan. Change it with Manage billing.")
     base = auth.base_url(request)
     try:
         url = polar.create_checkout(plan, ws, user, success_url=f"{base}/w/{ws.slug}/billing?paid=1",
-                                    return_url=f"{base}/w/{ws.slug}/billing")
+                                    return_url=f"{base}/w/{ws.slug}/billing", interval=interval,
+                                    launch_offer=interval == "month" and billing.launch_offer_open(db, plan))
     except polar.PolarError:
         return _redirect(f"/w/{slug}/billing", "Couldn't start the checkout. Nothing was charged; try again in a minute.")
     audit.record(db, "billing.checkout_started", request=request, actor=user, workspace_id=ws.id,
-                 target=billing.PLANS[plan].name)
+                 target=billing.PLANS[plan].name, interval=interval)
     db.commit()
     return _redirect(url)
 

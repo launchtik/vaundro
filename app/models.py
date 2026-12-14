@@ -257,6 +257,8 @@ class BillingSubscription(Base):
     polar_customer_id: Mapped[str | None] = mapped_column(Text)
     user_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
     plan: Mapped[str] = mapped_column(Text)  # starter | team | business
+    billing_interval: Mapped[str] = mapped_column(Text, server_default="month")  # month | year (migration 0012)
+    founding: Mapped[bool] = mapped_column(Boolean, server_default="false")  # used the launch offer (0012)
     status: Mapped[str] = mapped_column(Text)  # Polar's status: active, trialing, past_due, canceled, unpaid, ...
     current_period_end: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     cancel_at_period_end: Mapped[bool] = mapped_column(Boolean, server_default="false")
