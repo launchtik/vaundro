@@ -20,6 +20,16 @@ the README under [Upgrading](README.md#upgrading); migrations run on start.
 - Changing a workspace's AI provider or server removes its saved key unless a
   new one is entered, so a key is never sent somewhere new.
 
+### Interviews
+
+- Recording links: an interview can link to the team's own copy of its
+  recording, and highlights and AI quotes show "Play at 12:34". YouTube,
+  Vimeo, Loom and direct media file links open at that moment; other hosts
+  open the recording with the time shown. Only http and https links are
+  accepted. The link is in the API (`recording_url` on transcripts,
+  `recording_link` on highlights), the MCP tools and the workspace export.
+  Vaundro stores only the link. Migration 0011.
+
 ## 0.1.0 (not yet released)
 
 The first public release.

@@ -99,6 +99,8 @@ a.chip:hover { text-decoration: none; filter: brightness(.97); }
 /* long words and links (Dovetail URLs in notes) wrap instead of running out of their box */
 .hl-card, .hit, .cards li, .answer, .theme, .summary, .panel, .flash, .citations, td.who { overflow-wrap: anywhere; }
 .ts { color: var(--muted); font-family: var(--font-mono); font-size: .8rem; font-variant-numeric: tabular-nums; }
+.play { font-family: var(--font-mono); font-size: .8rem; font-variant-numeric: tabular-nums; }
+.hl-card > p.small:has(> .play) { margin: 0 0 .4rem; }
 .hl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); gap: .8rem; }
 .filters { margin-bottom: 1rem; }
 .popover { position: absolute; z-index: 10; width: 320px; max-width: calc(100vw - 1.5rem); background: var(--card); border: var(--border); border-radius: var(--radius); box-shadow: 0 10px 30px rgba(0,0,0,.15); padding: .8rem; display: flex; flex-direction: column; gap: .5rem; }

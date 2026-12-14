@@ -27,6 +27,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app import access_log, audit
+from app.recording import play_link
 from app.models import (AIResult, Highlight, HighlightTag, Project, Tag, Transcript, User, Workspace,
                         WorkspaceAISettings, WorkspaceMember)
 
@@ -50,6 +51,10 @@ projects/        One folder per project:
 
 Highlight offsets (start_offset, end_offset) are character positions in the transcript
 text. Times (start_ms, end_ms) are milliseconds from the start of the recording.
+
+recording_url is the link a team saved to its own copy of an interview's recording.
+recording_link opens that recording at the highlight's time where the host allows it.
+Vaundro never kept the recordings themselves, so they are not in this export.
 """
 
 
@@ -119,6 +124,11 @@ def build_export(db: Session, ws: Workspace, who: User) -> tuple[bytes, list[Tra
                                     .order_by(Highlight.transcript_id, Highlight.start_offset, Highlight.created_at)).all()
             results = db.scalars(select(AIResult).where(AIResult.project_id == p.id).order_by(AIResult.created_at)).all()
             titles = {t.id: t for t in transcripts}
+
+            def rec_link(h: Highlight) -> str | None:
+                t = titles.get(h.transcript_id)
+                link = play_link(t.recording_url if t else None, h.start_ms)
+                return link.href if link else None
             t_files = {}
             for tn, t in enumerate(transcripts, 1):
                 t_files[t.id] = f"transcripts/{_safe(t.title, tn)}.txt"
@@ -128,11 +138,11 @@ def build_export(db: Session, ws: Workspace, who: User) -> tuple[bytes, list[Tra
                 "id": p.id, "name": p.name, "description": p.description, "created_at": p.created_at,
                 "transcripts": [{"id": t.id, "title": t.title, "participant": t.participant,
                                  "interview_date": t.interview_date, "source": t.source, "source_ref": t.source_ref,
-                                 "created_at": t.created_at, "file": t_files[t.id], "body": t.body,
+                                 "recording_url": t.recording_url, "created_at": t.created_at, "file": t_files[t.id], "body": t.body,
                                  "segments": t.segments} for t in transcripts],
                 "highlights": [{"id": h.id, "transcript_id": h.transcript_id, "text": h.text, "note": h.note,
                                 "start_offset": h.start_offset, "end_offset": h.end_offset, "start_ms": h.start_ms,
-                                "end_ms": h.end_ms, "source": h.source, "source_ref": h.source_ref,
+                                "end_ms": h.end_ms, "recording_link": rec_link(h), "source": h.source, "source_ref": h.source_ref,
                                 "created_at": h.created_at, "tags": [t.name for t in h.tags]} for h in highlights],
                 "ai_results": [{"id": r.id, "kind": r.kind, "transcript_id": r.transcript_id, "question": r.question,
                                 "result": r.result, "provider": r.provider, "model": r.model,
@@ -142,9 +152,9 @@ def build_export(db: Session, ws: Workspace, who: User) -> tuple[bytes, list[Tra
                 [[h.id, titles[h.transcript_id].title if h.transcript_id in titles else "",
                   titles[h.transcript_id].participant if h.transcript_id in titles else "", h.text, h.note,
                   ", ".join(t.name for t in h.tags), h.start_offset, h.end_offset, h.start_ms, h.end_ms, h.source,
-                  h.created_at] for h in highlights],
+                  h.created_at, rec_link(h)] for h in highlights],
                 ["id", "transcript", "participant", "text", "note", "tags", "start_offset", "end_offset",
-                 "start_ms", "end_ms", "source", "created_at"]))
+                 "start_ms", "end_ms", "source", "created_at", "recording_link"]))
             index_projects.append({"id": p.id, "name": p.name, "folder": pdir,
                                    "transcripts": [{"id": t.id, "title": t.title, "file": f"{pdir}/{t_files[t.id]}"}
                                                    for t in transcripts],

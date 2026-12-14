@@ -33,6 +33,7 @@ from sqlalchemy.orm import Session
 from app import access_log, auth, services
 from app.db import SessionLocal
 from app.models import Highlight, HighlightTag, Project, Tag, Transcript, User, Workspace
+from app.recording import play_link
 
 INSTRUCTIONS = """Vaundro is a customer interview repository. Workspaces hold projects (one per study);
 projects hold interview transcripts, highlights (quoted passages) and tags.
@@ -135,7 +136,12 @@ def _highlight_dict(h: Highlight, titles: dict) -> dict:
     return {"id": str(h.id), "text": h.text, "note": h.note, "tags": [x.name for x in h.tags],
             "transcript_id": str(h.transcript_id) if h.transcript_id else None,
             "transcript_title": t.title if t else None, "participant": t.participant if t else None,
-            "start_ms": h.start_ms}
+            "start_ms": h.start_ms, "recording_link": _play(t, h)}
+
+
+def _play(t: Transcript | None, h: Highlight) -> str | None:
+    link = play_link(t.recording_url if t else None, h.start_ms)
+    return link.href if link else None
 
 
 @mcp.tool(annotations=READ_ONLY)
@@ -231,6 +237,7 @@ def get_transcript(transcript_id: str, offset: int = 0, max_chars: int = 40_000)
         hs = db.scalars(select(Highlight).where(Highlight.transcript_id == t.id).order_by(Highlight.start_offset)).all()
         return {"id": str(t.id), "project_id": str(t.project_id), "title": t.title, "participant": t.participant,
                 "interview_date": str(t.interview_date) if t.interview_date else None,
+                "recording_url": t.recording_url,
                 "offset": offset, "next_offset": end if end < len(t.body) else None, "total_characters": len(t.body),
                 "text": t.body[offset:end],
                 "highlights": [_highlight_dict(h, {t.id: t}) for h in hs

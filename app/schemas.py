@@ -1,7 +1,9 @@
 import uuid
 from datetime import date, datetime
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+from app.recording import clean_url
 
 
 class ORM(BaseModel):
@@ -45,12 +47,25 @@ class TranscriptIn(BaseModel):
     interview_date: date | None = None
     # Detect VTT/SRT/"Name: text" structure in pasted text. Set false to keep it verbatim.
     parse: bool = True
+    # Link to the team's own copy of the recording (http/https). Vaundro stores only the link.
+    recording_url: str | None = None
+
+    @field_validator("recording_url")
+    @classmethod
+    def check_recording_url(cls, v: str | None) -> str | None:
+        return clean_url(v)
 
 
 class TranscriptUpdate(BaseModel):
     title: str | None = Field(default=None, min_length=1, max_length=300)
     participant: str | None = Field(default=None, max_length=200)
     interview_date: date | None = None
+    recording_url: str | None = None  # null or "" removes the link
+
+    @field_validator("recording_url")
+    @classmethod
+    def check_recording_url(cls, v: str | None) -> str | None:
+        return clean_url(v)
 
 
 class TranscriptOut(ORM):
@@ -61,6 +76,7 @@ class TranscriptOut(ORM):
     interview_date: date | None
     source: str
     source_ref: str | None
+    recording_url: str | None = None
     body: str
     segments: list | None
     created_at: datetime
@@ -72,6 +88,7 @@ class TranscriptSummary(ORM):
     participant: str | None
     interview_date: date | None
     source: str
+    recording_url: str | None = None
     created_at: datetime
 
 
@@ -129,6 +146,8 @@ class HighlightOut(ORM):
     start_offset: int | None
     end_offset: int | None
     start_ms: int | None = None
+    # Opens the team's own recording at this quote (where its host allows a start time); null without one.
+    recording_link: str | None = None
     text: str
     note: str | None
     source: str

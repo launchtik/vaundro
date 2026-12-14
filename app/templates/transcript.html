@@ -1,13 +1,14 @@
 {% extends "base.html" %}
 {% from "_tag.html" import chip %}
 {% from "_ai.html" import quote_block with context %}
+{% from "_recording.html" import play with context %}
 {% block title %}{{ t.title }}{% endblock %}
 {% block crumbs %}<span>/</span><span>{{ t.title }}</span>{% endblock %}
 {% block content %}
 <div class="interview">
 <section class="hl-col">
   <h1>{{ t.title }}</h1>
-  <p class="muted">{% if t.participant %}{{ t.participant }} · {% endif %}{% if t.interview_date %}{{ t.interview_date }} · {% endif %}{{ t.source }}{% if t.source_ref %} ({{ t.source_ref }}){% endif %}{% if is_owner %} · <a href="/w/{{ ws.slug }}/access?transcript={{ t.id }}">Who opened this</a>{% endif %}</p>
+  <p class="muted">{% if t.participant %}{{ t.participant }} · {% endif %}{% if t.interview_date %}{{ t.interview_date }} · {% endif %}{{ t.source }}{% if t.source_ref %} ({{ t.source_ref }}){% endif %}{% if t.recording_url %} · <a href="{{ t.recording_url }}" target="_blank" rel="noopener noreferrer">Recording on {{ host_label(t.recording_url) }}</a>{% endif %}{% if is_owner %} · <a href="/w/{{ ws.slug }}/access?transcript={{ t.id }}">Who opened this</a>{% endif %}</p>
   {% if summary or can_edit %}
   <details id="summary" class="summary panel">
     <summary>AI summary{% if summary %} <small class="muted">{{ summary.result.key_points|length }} key point{{ 's' if summary.result.key_points|length != 1 }}</small>{% endif %}</summary>
@@ -17,7 +18,7 @@
     {% for kp in summary.result.key_points %}
     <div class="key-point">
       <p><strong>{{ kp.point }}</strong></p>
-      {{ quote_block(project, kp, t.id, '/p/' ~ project.id ~ '/t/' ~ t.id) }}
+      {{ quote_block(project, kp, t.id, '/p/' ~ project.id ~ '/t/' ~ t.id, t.recording_url) }}
     </div>
     {% endfor %}
     <p class="muted small">{{ summary.created_at.strftime('%Y-%m-%d %H:%M') }} · {{ summary.model }}</p>
@@ -36,6 +37,7 @@
   {% for h in items %}
   <article class="hl-card" id="h-{{ h.id }}" data-h="{{ h.id }}">
     <blockquote title="Show in the transcript">{% if h.start_ms is not none %}<span class="ts">{{ h.start_ms|ms }}</span> {% endif %}{{ h.text }}</blockquote>
+    {% if t.recording_url and h.start_ms is not none %}<p class="small">{{ play(t.recording_url, h.start_ms) }}</p>{% endif %}
     <div class="chips">
       {% for tag in h.tags %}
       {% if can_edit %}<form method="post" action="/p/{{ project.id }}/h/{{ h.id }}/untag/{{ tag.id }}" class="chip-form">{{ chip(tag) }}<button class="x" title="Remove tag" aria-label="Remove tag {{ tag.name }}">×</button></form>
@@ -65,12 +67,14 @@
   {% endfor %}
   </div>
   {% if can_edit %}
-  <details class="settings">
+  <details class="settings" id="details">
     <summary class="muted">Transcript details</summary>
     <form method="post" action="/p/{{ project.id }}/t/{{ t.id }}/edit" class="stack small">
       <input name="title" value="{{ t.title }}" aria-label="Title">
       <input name="participant" value="{{ t.participant or '' }}" placeholder="Participant" aria-label="Participant">
       <input type="date" name="interview_date" value="{{ t.interview_date or '' }}" aria-label="Interview date">
+      <input type="url" name="recording_url" value="{{ t.recording_url or '' }}" placeholder="Recording link (optional)" aria-label="Recording link" maxlength="2000">
+      <p class="muted">A link to your own copy of the recording: YouTube, Vimeo, Loom, a video file, Drive, Zoom. Highlights get a “Play at” link that opens it. Vaundro keeps only the link, not the recording.</p>
       <button>Save</button>
     </form>
     <form method="post" action="/p/{{ project.id }}/t/{{ t.id }}/delete" class="inline small" onsubmit="return confirm('Delete this transcript and its highlights?')">

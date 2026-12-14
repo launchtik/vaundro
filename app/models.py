@@ -49,6 +49,8 @@ class Transcript(Base):
     source_ref: Mapped[str | None] = mapped_column(Text)
     body: Mapped[str] = mapped_column(Text)
     segments: Mapped[list | None] = mapped_column(JSONB)
+    # Link to the team's own copy of the recording (migration 0011); see app/recording.py.
+    recording_url: Mapped[str | None] = mapped_column(Text)
     # Expression lives in the migration; Computed() keeps it out of INSERT/UPDATE.
     search: Mapped[str | None] = mapped_column(TSVECTOR, Computed("see migration", persisted=True), deferred=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
@@ -75,6 +77,13 @@ class Highlight(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
     transcript: Mapped[Transcript | None] = relationship(back_populates="highlights")
+
+    @property
+    def recording_link(self) -> str | None:
+        """Address that plays this quote in the team's own recording (at its time where the host allows)."""
+        from app.recording import play_link
+        link = play_link(self.transcript.recording_url if self.transcript else None, self.start_ms)
+        return link.href if link else None
     tags: Mapped[list["Tag"]] = relationship(secondary="highlight_tags", lazy="selectin")
 
 
