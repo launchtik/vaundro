@@ -17,7 +17,7 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Vaundro: every customer interview, in one place you own. The open-source research repository.">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="stylesheet" href="style.css?v=d3dfc4a1">
+  <link rel="stylesheet" href="style.css?v=a3209e63">
   <!-- release:if analytics | counter_url=https://demo.vaundro.com/e
   <meta name="vaundro-counter" content="{{counter_url}}">
   <script src="/count.js" defer></script>
@@ -60,9 +60,8 @@
 
     <section class="wrap vs-sec" aria-labelledby="glance-title">
       <h2 class="big" id="glance-title">At a glance</h2>
-      <p class="scroll-hint">Swipe the table sideways to see both columns.</p>
       <div class="compare-wrap" role="region" aria-label="At a glance, comparison table" tabindex="0">
-        <table class="compare vs-table">
+        <table class="compare vs-table stack">
           <thead>
             <tr><th scope="col"><span class="sr">Topic</span></th>
               <th scope="col" class="hot">Vaundro</th>
@@ -70,38 +69,38 @@
           </thead>
           <tbody>
             <tr><th scope="row">Price</th>
-              <td class="hot">Free to self-host. Hosted plans planned at $29, $89 and $199 a month or $290, $890 and $1,990 a year, never per seat, with free viewers and a 14-day free trial. Launch price for founding customers: $19, $59 and $149 a month for the first 12 months.</td>
-              <td>Bronze: $4,800 a year for 5 users, plus credits (the plan is marked "coming soon"). Silver and Gold: talk to sales. No free plan listed.</td></tr>
+              <td data-label="Vaundro" class="hot">Free to self-host. Hosted plans planned at $29, $89 and $199 a month or $290, $890 and $1,990 a year, never per seat, with free viewers and a 14-day free trial. Launch price for founding customers: $19, $59 and $149 a month for the first 12 months.</td>
+              <td data-label="Dovetail">Bronze: $4,800 a year for 5 users, plus credits (the plan is marked "coming soon"). Silver and Gold: talk to sales. No free plan listed.</td></tr>
             <tr><th scope="row">AI costs</th>
-              <td class="hot">You use your own key (Anthropic, Azure OpenAI or any OpenAI-compatible service) and that provider bills you, or a local model at no cost per use. No credits from us.</td>
-              <td>Credits at 15¢ each on every plan. Overages are on by default and billed monthly. Workspaces on older plans get a credit grant on 11 January 2027; to add credits after that, they move to Dovetail One.</td></tr>
+              <td data-label="Vaundro" class="hot">You use your own key (Anthropic, Azure OpenAI or any OpenAI-compatible service) and that provider bills you, or a local model at no cost per use. No credits from us.</td>
+              <td data-label="Dovetail">Credits at 15¢ each on every plan. Overages are on by default and billed monthly. Workspaces on older plans get a credit grant on 11 January 2027; to add credits after that, they move to Dovetail One.</td></tr>
             <tr><th scope="row">Self-hosting</th>
-              <td class="hot">Yes, with Docker Compose.</td>
-              <td>Not offered on the pricing page. Dovetail Deploy is an enterprise setup service, not self-hosting.</td></tr>
+              <td data-label="Vaundro" class="hot">Yes, with Docker Compose.</td>
+              <td data-label="Dovetail">Not offered on the pricing page. Dovetail Deploy is an enterprise setup service, not self-hosting.</td></tr>
             <tr><th scope="row">Source code</th>
-              <td class="hot">Open source, AGPL-3.0.</td>
-              <td>Closed source.</td></tr>
+              <td data-label="Vaundro" class="hot">Open source, AGPL-3.0.</td>
+              <td data-label="Dovetail">Closed source.</td></tr>
             <tr><th scope="row">Recording and transcription</th>
-              <td class="hot">Optional, on your own server: upload audio or video and get a transcript with speakers, made by open speech models on the CPU. Off by default. The recording is deleted once its transcript is made. Accuracy is measured on English only so far.</td>
-              <td>Transcription on every plan.</td></tr>
+              <td data-label="Vaundro" class="hot">Optional, on your own server: upload audio or video and get a transcript with speakers, made by open speech models on the CPU. Off by default. The recording is deleted once its transcript is made. Accuracy is measured on English only so far.</td>
+              <td data-label="Dovetail">Transcription on every plan.</td></tr>
             <tr><th scope="row">Integrations</th>
-              <td class="hot">No direct integrations yet. You upload transcript files from Zoom, Meet, Teams, Otter, Fireflies, Grain, Granola and Tactiq, or paste transcripts from Fathom and tl;dv. Plus a Dovetail importer, a JSON API and a read-only MCP server.</td>
-              <td>40+ integrations, a public API, a CLI and MCP on every plan.</td></tr>
+              <td data-label="Vaundro" class="hot">No direct integrations yet. You upload transcript files from Zoom, Meet, Teams, Otter, Fireflies, Grain, Granola and Tactiq, or paste transcripts from Fathom and tl;dv. Plus a Dovetail importer, a JSON API and a read-only MCP server.</td>
+              <td data-label="Dovetail">40+ integrations, a public API, a CLI and MCP on every plan.</td></tr>
             <tr><th scope="row">AI features</th>
-              <td class="hot">Themes, interview summaries, and answers with quotes checked against the transcript.</td>
-              <td>Chat, Agents, Digital Twins and Channels.</td></tr>
+              <td data-label="Vaundro" class="hot">Themes, interview summaries, and answers with quotes checked against the transcript.</td>
+              <td data-label="Dovetail">Chat, Agents, Digital Twins and Channels.</td></tr>
             <tr><th scope="row">Choice of AI model</th>
-              <td class="hot">Your choice: Anthropic, Azure OpenAI, any OpenAI-compatible service, or a local model (Ollama, vLLM, LM Studio) when self-hosted. Bedrock and Vertex AI through a LiteLLM proxy.</td>
-              <td>"Choice of LLM provider" on Gold.</td></tr>
+              <td data-label="Vaundro" class="hot">Your choice: Anthropic, Azure OpenAI, any OpenAI-compatible service, or a local model (Ollama, vLLM, LM Studio) when self-hosted. Bedrock and Vertex AI through a LiteLLM proxy.</td>
+              <td data-label="Dovetail">"Choice of LLM provider" on Gold.</td></tr>
             <tr><th scope="row">Single sign-on</th>
-              <td class="hot">Not yet.</td>
-              <td>Silver and Gold, with SCIM on Gold.</td></tr>
+              <td data-label="Vaundro" class="hot">Not yet.</td>
+              <td data-label="Dovetail">Silver and Gold, with SCIM on Gold.</td></tr>
             <tr><th scope="row">Audit log</th>
-              <td class="hot">Included, plus a log of who opened each transcript.</td>
-              <td>Silver and Gold.</td></tr>
+              <td data-label="Vaundro" class="hot">Included, plus a log of who opened each transcript.</td>
+              <td data-label="Dovetail">Silver and Gold.</td></tr>
             <tr><th scope="row">Where data lives</th>
-              <td class="hot">Self-hosted: your own server. Hosted: Railway, US East.</td>
-              <td>Dovetail's cloud. Choice of US, Europe or Australia on Silver and Gold.</td></tr>
+              <td data-label="Vaundro" class="hot">Self-hosted: your own server. Hosted: Railway, US East.</td>
+              <td data-label="Dovetail">Dovetail's cloud. Choice of US, Europe or Australia on Silver and Gold.</td></tr>
           </tbody>
         </table>
       </div>

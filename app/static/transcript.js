@@ -31,6 +31,35 @@
     c.addEventListener("click", () => c.setAttribute("aria-pressed", String(c.classList.toggle("on"))));
     pick.appendChild(c);
   });
+  // Many tags: a field above them narrows the list as you type. Tags already picked stay in view.
+  let filterTags = null;
+  if (tags.length > 12) {
+    const filter = document.createElement("input");
+    filter.type = "search"; filter.className = "pick-filter"; filter.placeholder = "Filter tags";
+    filter.autocomplete = "off"; filter.setAttribute("aria-label", "Filter tags");
+    const none = document.createElement("p");
+    none.className = "pick-none small muted"; none.hidden = true; none.setAttribute("aria-live", "polite");
+    pick.before(filter); pick.after(none);
+    filterTags = () => {
+      const q = filter.value.trim().toLowerCase();
+      let shown = 0;
+      pick.querySelectorAll(".chip").forEach(c => {
+        c.hidden = !(!q || c.textContent.toLowerCase().includes(q) || c.classList.contains("on"));
+        if (!c.hidden) shown++;
+      });
+      none.hidden = shown > 0;
+      none.textContent = shown ? "" : "No tag has that name. Add it as a new tag below.";
+    };
+    filter.addEventListener("input", filterTags);
+    // Enter goes to the first tag left, ready to pick with Space; it never saves the highlight.
+    filter.addEventListener("keydown", e => {
+      if (e.key !== "Enter") return;
+      e.preventDefault();
+      const first = pick.querySelector(".chip:not([hidden])");
+      if (first) first.focus();
+    });
+    filterTags.reset = () => { if (filter.value) { filter.value = ""; filterTags(); } };
+  }
 
   // Where focus was before the popover opened, to go back there when it closes.
   let returnTo = null;
@@ -72,7 +101,7 @@
       pop.querySelector(".quote").textContent = "“" + text.slice(start, end).slice(0, 240) + "”";
       pop.querySelector(".error").hidden = true;
       range = r.cloneRange();
-      if (pop.hidden) returnTo = document.activeElement;
+      if (pop.hidden) { returnTo = document.activeElement; if (filterTags) filterTags.reset(); }
       pop.hidden = false;
       place();
       // On touch screens the keyboard would open over the text, so focus only with a mouse or keyboard.

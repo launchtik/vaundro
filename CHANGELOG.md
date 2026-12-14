@@ -86,6 +86,15 @@ The first public release.
   the left with a Menu button.
 - Drop-downs that work from the keyboard, light and dark themes, and layouts
   checked down to 320 px wide.
+- Deleting asks in a Vaundro box, not the browser's own. Tag suggestions,
+  dates (a small calendar with a mouse; phones keep their own picker) and tag
+  colours (ten swatches and Default) match the rest of the app.
+- Edit tags saves every row with one Save tags button and warns before you
+  leave with changes not saved.
+- Long lists show 100 at a time with Show more; a project with many tags shows
+  the first ten and a More tags list.
+- Phones: activity and access logs as stacked entries, one search box on the
+  search page, and a wider reading column.
 
 ### Running it
 

@@ -8,6 +8,7 @@ every page works with the same services the JSON API uses.
 import base64
 import re
 import uuid
+from urllib.parse import urlencode
 from datetime import date, datetime, timezone
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile
@@ -16,7 +17,7 @@ from fastapi.templating import Jinja2Templates
 from markupsafe import Markup, escape
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, defer
 
 from app.importers.common import clean_text
 from app import textmatch
@@ -28,6 +29,7 @@ from app.api.deps import SessionDep
 from app import demo_mode, flash
 from app.config import get_settings
 from app.importers.dovetail_csv import FIELDS, CsvImportError, import_dovetail_csv
+from app.importers.dovetail_csv import read_csv as read_dovetail_csv
 from app.models import AIResult, Highlight, Project, Tag, Transcript, User, Workspace, WorkspaceMember
 from app.transcription import correct
 from app.transcription import jobs as transcription_jobs
@@ -195,6 +197,35 @@ def _slugify(db: Session, name: str) -> str:
     return slug
 
 
+# --- long lists -------------------------------------------------------------------
+# Highlights and transcripts come 100 to a page. "Show more" is a plain link to the next page (?page=N, with the
+# page's filters kept), so it works without a script; more.js loads that page and adds its items in place.
+
+PAGE_SIZE = 100
+
+
+def _page_of(request: Request, total: int, per: int = PAGE_SIZE) -> int:
+    """The page asked for in the address (1 if none or not a number), at most the last page."""
+    raw = request.query_params.get("page") or ""
+    page = int(raw) if raw.isdigit() and len(raw) < 7 else 1
+    return max(1, min(page, -(-total // per) or 1))
+
+
+def _pager(request: Request, page: int, total: int, shown: int, per: int = PAGE_SIZE) -> dict:
+    """What the page says about where it is in a long list, and the links to the next and the first page."""
+    keep = [(k, v) for k, v in request.query_params.multi_items() if k not in ("page", "msg", "ms")]
+    def href(n: int) -> str:
+        q = urlencode(keep + ([("page", str(n))] if n > 1 else []))
+        return request.url.path + ("?" + q if q else "")
+    first = (page - 1) * per + 1 if shown else 0
+    return {"page": page, "per": per, "total": total, "first": first, "last": first + shown - 1 if shown else 0,
+            "next": href(page + 1) if page * per < total else None, "newest": href(1) if page > 1 else None}
+
+
+def _paged(db: Session, q, page: int, per: int = PAGE_SIZE) -> list:
+    return db.scalars(q.limit(per).offset((page - 1) * per)).all()
+
+
 # --- workspaces ------------------------------------------------------------------
 
 @router.get("/", response_class=HTMLResponse)
@@ -304,9 +335,6 @@ def workspace(slug: str, request: Request, user: User = WebUser, db: Session = S
                    ai=ai_settings.read(db, ws.id))
 
 
-WS_HIGHLIGHTS_SHOWN = 500
-
-
 @router.get("/w/{slug}/highlights", response_class=HTMLResponse)
 def workspace_highlights(slug: str, request: Request, tag: str = "", user: User = WebUser, db: Session = SessionDep):
     """Highlights across every project in the workspace, for a shared tag."""
@@ -321,16 +349,16 @@ def workspace_highlights(slug: str, request: Request, tag: str = "", user: User 
     q = select(Highlight).join(Project).where(Project.workspace_id == ws.id)
     if tag_id:
         q = q.where(Highlight.tags.any(Tag.id == tag_id))
-    items = db.scalars(q.order_by(Highlight.created_at.desc()).limit(WS_HIGHLIGHTS_SHOWN)).all()
-    # the page shows the newest ones only, so the heading gives the real count and says so
-    total = len(items) if len(items) < WS_HIGHLIGHTS_SHOWN else db.scalar(select(func.count()).select_from(q.subquery()))
+    total = db.scalar(select(func.count()).select_from(q.subquery()))
+    page = _page_of(request, total)
+    items = _paged(db, q.order_by(Highlight.created_at.desc(), Highlight.id.desc()), page)
     projects = dict(db.execute(select(Project.id, Project.name).where(Project.workspace_id == ws.id)).all())
     rows = db.execute(select(Transcript.id, Transcript.title, Transcript.recording_url).join(Project)
                       .where(Project.workspace_id == ws.id)).all()
     titles, recordings = {r.id: r.title for r in rows}, {r.id: r.recording_url for r in rows if r.recording_url}
     shared = services.sort_tags(db.scalars(select(Tag).where(Tag.workspace_id == ws.id, Tag.project_id.is_(None))).all())
     return _render(request, "ws_highlights.html", ws=ws, items=items, total=total, titles=titles, recordings=recordings,
-                   project_names=projects,
+                   project_names=projects, pager=_pager(request, page, total, len(items)),
                    tags=shared, current=current, tag_id=tag_id, tag_counts=services.tag_counts(db, ws.id))
 
 
@@ -372,8 +400,13 @@ def _tag(db: Session, ws: Workspace, tag_id: uuid.UUID) -> Tag:
     return tag
 
 
-DEFAULT_TAG_COLOR = "#1a43d4"  # what Edit tags shows for a tag with no colour of its own (theme.css --accent)
+DEFAULT_TAG_COLOR = "#1a43d4"  # the theme's cobalt (theme.css --accent), which a tag with no colour of its own follows
 templates.env.globals["default_tag_color"] = DEFAULT_TAG_COLOR
+# The colours Edit tags offers. Each reads on the light and the dark theme: a chip writes in 80% of the colour mixed
+# with the text colour, which is at least 4.5:1 on both cards.
+TAG_COLORS = [("#e03131", "Red"), ("#d9480f", "Orange"), ("#a16207", "Ochre"), ("#15803d", "Green"), ("#0d7f74", "Teal"),
+              ("#1c7ed6", "Sky blue"), ("#7950f2", "Violet"), ("#ae3ec9", "Purple"), ("#d6336c", "Pink"), ("#64748b", "Slate")]
+templates.env.globals["tag_colors"] = TAG_COLORS
 
 
 @router.post("/w/{slug}/tags/{tag_id}/edit")
@@ -384,9 +417,12 @@ def edit_tag(slug: str, tag_id: uuid.UUID, request: Request, name: str = Form(..
     back = _back(request, f"/w/{slug}")
     if name.strip():
         tag.name = name.strip()[:120]
-    # The colour well always sends a colour; for a tag without one it shows the theme's cobalt. Saving that
-    # unchanged would pin the tag to it, so it no longer follows the theme (the lighter cobalt in dark mode).
-    if re.fullmatch(r"#[0-9a-fA-F]{6}", color or "") and not (tag.color is None and color.lower() == DEFAULT_TAG_COLOR):
+    # "default" takes the tag's own colour off, so it follows the theme again (the lighter cobalt in dark mode).
+    # An older colour well always sent a colour, showing the theme's cobalt for a tag without one: saving that
+    # unchanged must not pin the tag to it. No colour sent leaves it as it is.
+    if color == "default":
+        tag.color = None
+    elif re.fullmatch(r"#[0-9a-fA-F]{6}", color or "") and not (tag.color is None and color.lower() == DEFAULT_TAG_COLOR):
         tag.color = color
     try:
         db.commit()
@@ -394,6 +430,73 @@ def edit_tag(slug: str, tag_id: uuid.UUID, request: Request, name: str = Form(..
         db.rollback()
         return _redirect(back, "Another tag in that scope already has this name.")
     return _redirect(back)
+
+
+@router.post("/p/{project_id}/tags")
+async def save_tags(project_id: uuid.UUID, request: Request, user: User = WebUser, db: Session = SessionDep):
+    """Edit tags on a project page: every row's name and colour, saved together. When a row can't be saved, none is,
+    and the page comes back with each problem next to its row and everything as it was typed."""
+    p, ws = _project(request, db, project_id, "editor")
+    form = await request.form()
+    ids, names = form.getlist("tag_id"), form.getlist("name")
+    if len(ids) != len(names):
+        raise HTTPException(422, "each tag needs its id and name")
+    # Each row's colour is a radio group of its own ("color-<id>"); "default" follows the theme, none sent keeps it.
+    colors = [str(form.get(f"color-{raw}", "")) for raw in ids]
+    by_id = {t.id: t for t in services.tags_for_project(db, p)}
+    rows = []
+    for raw, name, color in zip(ids, names, colors):
+        tag = by_id.get(_uuid(raw))
+        if tag is None:
+            raise HTTPException(404, "tag not found")
+        name, color = str(name), str(color)
+        new_name = name.strip()[:120]
+        # Saving the theme's cobalt for a tag without a colour would pin it, so it no longer follows the theme.
+        if color == "default":
+            new_color = None
+        elif re.fullmatch(r"#[0-9a-fA-F]{6}", color) and not (tag.color is None and color.lower() == DEFAULT_TAG_COLOR):
+            new_color = color.lower() if color.lower() != (tag.color or "").lower() else tag.color
+        else:
+            new_color = tag.color
+        rows.append((tag, name, color, new_name, new_color))
+    errors: dict[uuid.UUID, str] = {}
+    final = {tag.id: (new_name or tag.name) for tag, _, _, new_name, _ in rows}
+    for tag, _, _, new_name, _ in rows:
+        if not new_name:
+            errors[tag.id] = "Give the tag a name."
+    # Names are unique within a scope (the project's own tags, or the shared ones), whatever the case.
+    others = db.scalars(select(Tag).where(Tag.workspace_id == ws.id)).all()
+    for tag, _, _, new_name, _ in rows:
+        if tag.id in errors or new_name == tag.name:  # a row left as it was is never the one to fix
+            continue
+        clash = next((o for o in others if o.id != tag.id and o.project_id == tag.project_id
+                      and final.get(o.id, o.name).lower() == new_name.lower()), None)
+        if clash is not None:
+            errors[tag.id] = ("Another row has this name too." if final.get(clash.id, clash.name) != clash.name
+                              else f"There is already a tag called “{clash.name}”"
+                                   + (" shared with every project." if tag.project_id is None else " in this project."))
+    if errors:
+        n = len(errors)
+        return _project_page(request, db, p, ws, status_code=422,
+                             msg=f"Tags not saved: {n} {'row needs' if n == 1 else 'rows need'} fixing. Your changes are still in the list.",
+                             tag_errors=errors, tag_typed={str(tag.id): (name, color) for tag, name, color, _, _ in rows})
+    changed = [(tag, new_name, new_color) for tag, _, _, new_name, new_color in rows
+               if new_name != tag.name or new_color != tag.color]
+    # Two tags can swap names: free the old names first, so no step in between has two tags with one name.
+    renamed = [tag for tag, new_name, _ in changed if new_name != tag.name]
+    for tag in renamed:
+        tag.name = f"~renaming {tag.id}"
+    if renamed:
+        db.flush()
+    for tag, new_name, new_color in changed:
+        tag.name, tag.color = new_name, new_color
+    try:
+        db.commit()
+    except IntegrityError:  # a tag added in another tab meanwhile
+        db.rollback()
+        return _redirect(f"/p/{p.id}", "Tags not saved: another tag already has one of these names. Reload and try again.")
+    n = len(changed)
+    return _redirect(f"/p/{p.id}#tags", f"Saved {n} tag{'s' if n != 1 else ''}." if n else "No changes to save.")
 
 
 @router.post("/w/{slug}/tags/{tag_id}/delete")
@@ -432,17 +535,30 @@ def _uuid_or_none(value: str) -> uuid.UUID | None:
 @router.get("/p/{project_id}", response_class=HTMLResponse)
 def project(project_id: uuid.UUID, request: Request, user: User = WebUser, db: Session = SessionDep):
     p, ws = _project(request, db, project_id, "viewer")
-    transcripts = db.scalars(select(Transcript).where(Transcript.project_id == p.id)
-                             .order_by(Transcript.interview_date.desc().nulls_last(), Transcript.created_at.desc())).all()
+    return _project_page(request, db, p, ws)
+
+
+def _project_page(request: Request, db: Session, p: Project, ws: Workspace, status_code: int = 200, **extra) -> HTMLResponse:
+    n_transcripts = db.scalar(select(func.count()).select_from(Transcript).where(Transcript.project_id == p.id))
+    page = _page_of(request, n_transcripts)
+    # The list needs no transcript text: leaving it out keeps a page of long interviews quick to load.
+    transcripts = _paged(db, select(Transcript).options(defer(Transcript.body), defer(Transcript.segments))
+                         .where(Transcript.project_id == p.id)
+                         .order_by(Transcript.interview_date.desc().nulls_last(), Transcript.created_at.desc(),
+                                   Transcript.id.desc()), page)
     h_counts = dict(db.execute(select(Highlight.transcript_id, func.count()).where(Highlight.project_id == p.id)
                                .group_by(Highlight.transcript_id)).all())
     tags = services.tags_for_project(db, p)
     demo = demo_mode.enabled()
     samples = demo_mode.sample_questions(p.name) if demo else []
     # The demo's "start here" sheet points at the first interview in the sample project (Mina's).
-    tour_first = min(transcripts, key=lambda t: t.title) if demo and samples and transcripts else None
-    return _render(request, "project.html", ws=ws, project=p, transcripts=transcripts, h_counts=h_counts,
-                   sample_questions=samples, tour_first=tour_first,
+    tour_first = None
+    if demo and samples and n_transcripts:
+        tour_first = min(db.scalars(select(Transcript).options(defer(Transcript.body), defer(Transcript.segments))
+                                    .where(Transcript.project_id == p.id)).all(), key=lambda t: t.title)
+    return _render(request, "project.html", status_code=status_code, ws=ws, project=p, transcripts=transcripts,
+                   n_transcripts=n_transcripts, pager=_pager(request, page, n_transcripts, len(transcripts)),
+                   h_counts=h_counts, sample_questions=samples, tour_first=tour_first, **extra,
                    unlinked=h_counts.get(None, 0), tags=tags, tag_counts=services.tag_counts(db, ws.id, p.id),
                    fields=FIELDS, field_labels=FIELD_LABELS, jobs=transcription_jobs.jobs_for(db, p.id),
                    tx=transcription_jobs.info(), tx_worker=transcription_jobs.worker_running(db),
@@ -545,7 +661,17 @@ async def import_csv(project_id: uuid.UUID, request: Request, file: UploadFile |
         report, error = None, msg[:1].upper() + msg[1:] + ("" if msg.endswith(".") else ".")
     carry = base64.b64encode(data).decode() if len(data) <= CARRY_LIMIT else ""
     return _render(request, "import_report.html", ws=ws, project=p, report=report, error=error,
-                   filename=filename, fields=FIELDS, mapping=mapping, carry=carry, field_labels=FIELD_LABELS)
+                   filename=filename, fields=FIELDS, mapping=mapping, carry=carry, field_labels=FIELD_LABELS,
+                   columns=_csv_columns(data) if error else [])
+
+
+def _csv_columns(data: bytes) -> list[str]:
+    """The file's column names, to choose from when the import couldn't find a column; none if it can't be read."""
+    try:
+        headers, _ = read_dovetail_csv(data)
+    except CsvImportError:
+        return []
+    return list(dict.fromkeys(h for h in headers if h))
 
 
 def _tag_param(value: str) -> uuid.UUID | None:
@@ -565,11 +691,13 @@ def highlights(project_id: uuid.UUID, request: Request, tag: str = "", untagged:
         q = q.where(Highlight.tags.any(Tag.id == tag_id))
     if untagged:
         q = q.where(~Highlight.tags.any())
-    items = db.scalars(q.order_by(Highlight.created_at.desc())).all()
+    total = db.scalar(select(func.count()).select_from(q.subquery()))
+    page = _page_of(request, total)
+    items = _paged(db, q.order_by(Highlight.created_at.desc(), Highlight.id.desc()), page)
     titles, recordings = _transcript_names(db, p.id)
     tags = services.tags_for_project(db, p)
     return _render(request, "highlights.html", ws=ws, project=p, items=items, titles=titles, recordings=recordings,
-                   tags=tags,
+                   tags=tags, total=total, pager=_pager(request, page, total, len(items)),
                    tag_id=tag_id, untagged=bool(untagged), tag_counts=services.tag_counts(db, ws.id, p.id))
 
 
