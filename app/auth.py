@@ -25,6 +25,7 @@ from urllib.parse import urlsplit
 from argon2 import PasswordHasher
 from argon2.exceptions import InvalidHashError, VerificationError
 from fastapi import HTTPException, Request
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
@@ -101,8 +102,12 @@ def create_user(db: Session, email: str, password: str, name: str | None = None)
     if db.scalar(select(User.id).where(User.email == email)):
         raise ValueError("An account with this email already exists. Log in instead.")
     user = User(email=email, name=(name or "").strip()[:200] or None, password_hash=hash_password(password))
-    db.add(user)
-    db.flush()
+    try:
+        with db.begin_nested():  # two sign-ups with one address at once: the unique index decides
+            db.add(user)
+            db.flush()
+    except IntegrityError:
+        raise ValueError("An account with this email already exists. Log in instead.")
     return user
 
 
@@ -216,10 +221,32 @@ def user_for_session(db: Session, token: str) -> User | None:
     return db.get(User, s.user_id)
 
 
-def set_session_cookie(response, request: Request, token: str) -> None:
+def _cookie_secure(request: Request) -> bool:
     secure = get_settings().cookie_secure
     if secure is None:  # https directly, or behind a proxy whose public address is https
         secure = request.url.scheme == "https" or (get_settings().base_url or "").startswith("https://")
+    return secure
+
+
+ONCE_COOKIE = "vaundro_once"
+
+
+def set_once_cookie(response, request: Request, path: str, value: str) -> None:
+    """Carries a just-made secret (new API token, invite link) across the redirect after the form
+    post, so refreshing the page can't make another one. Read once, then cleared; lives 2 minutes."""
+    response.set_cookie(ONCE_COOKIE, value, max_age=120, httponly=True, samesite="strict",
+                        secure=_cookie_secure(request), path=path)
+
+
+def take_once_cookie(request: Request, response, path: str) -> str | None:
+    value = request.cookies.get(ONCE_COOKIE)
+    if value:
+        response.delete_cookie(ONCE_COOKIE, path=path)
+    return value
+
+
+def set_session_cookie(response, request: Request, token: str) -> None:
+    secure = _cookie_secure(request)
     response.set_cookie(SESSION_COOKIE, token, max_age=get_settings().session_days * 86400, httponly=True,
                         samesite="lax", secure=secure, path="/")
 
@@ -328,6 +355,11 @@ def add_member(db: Session, workspace_id: uuid.UUID, user_id: uuid.UUID, role: s
     return m
 
 
+def lock_workspace(db: Session, workspace_id: uuid.UUID) -> None:
+    """Row lock so concurrent role changes in one workspace run one after another (Postgres)."""
+    db.execute(select(Workspace.id).where(Workspace.id == workspace_id).with_for_update())
+
+
 def owner_count(db: Session, workspace_id: uuid.UUID) -> int:
     return db.scalar(select(func.count()).select_from(WorkspaceMember).where(
         WorkspaceMember.workspace_id == workspace_id, WorkspaceMember.role == "owner")) or 0
@@ -373,9 +405,15 @@ def find_invite(db: Session, raw: str) -> WorkspaceInvite | None:
     return inv
 
 
+class AlreadyMember(ValueError):
+    """The invite was not used: this account is already in the workspace."""
+
+
 def accept_invite(db: Session, inv: WorkspaceInvite, user: User) -> None:
     if inv.email and inv.email != user.email:
         raise ValueError(f"This invite is for {inv.email}. Log in with that address to accept it.")
+    if role_in(db, user, inv.workspace_id) is not None:  # members change roles on the Members page, not with a link
+        raise AlreadyMember()
     from app import billing  # hosted plans: the member limit (does nothing on self-hosted installs)
     if role_in(db, user, inv.workspace_id) is None and billing.member_limit_problem(
             db, db.get(Workspace, inv.workspace_id), role=inv.role):

@@ -64,7 +64,11 @@ async def invalid_form_page(request: Request, exc: RequestValidationError):
     """A browser form with a missing or malformed field gets a page; the API keeps its 422 JSON."""
     if "text/html" in request.headers.get("accept", "") and not request.url.path.startswith("/api/"):
         return web.render_error(request, 422, None)
-    return await request_validation_exception_handler(request, exc)
+    try:
+        return await request_validation_exception_handler(request, exc)
+    except UnicodeEncodeError:  # the input it echoes back holds a lone surrogate, which JSON can't carry as UTF-8
+        errors = [{k: v for k, v in e.items() if k not in ("input", "ctx")} for e in exc.errors()]
+        return JSONResponse({"detail": errors}, status_code=422)
 
 
 @app.middleware("http")

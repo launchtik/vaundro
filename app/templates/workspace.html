@@ -86,7 +86,7 @@
       <label>API key <span class="muted" data-ai-for="openai">(optional for a local server)</span>
         <input type="password" name="api_key" placeholder="{{ 'Leave empty to keep the saved key' if ai.has_key and ai.source == 'workspace' else 'Paste a key' }}" autocomplete="new-password" aria-label="API key"></label>
       <label><span data-ai-for="anthropic openai">Model</span><span data-ai-for="azure">Deployment name</span>
-        <input name="model" value="{{ ai.model }}" aria-label="Model"></label>
+        <input name="model" value="{{ ai.model if ai.source == 'workspace' else '' }}" placeholder="Empty uses the provider's default where it has one" data-ai-model aria-label="Model"></label>
       <p class="muted" data-ai-for="openai azure">Changing the provider or the server removes the saved key, so a key is never sent to a new server.</p>
       {% if not ai.can_save_keys %}<p class="warn">The server has no SECRET_KEY, so keys cannot be saved here yet. Set SECRET_KEY (or AI_API_KEY) and restart.</p>{% endif %}
       <button>Save</button>
