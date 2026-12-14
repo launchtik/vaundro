@@ -83,6 +83,14 @@ def test_open_redirect_blocked(client):
 def test_static_and_404(client):
     assert client.get("/static/transcript.js").status_code == 200
     assert client.get("/w/does-not-exist").status_code == 404
+    # a browser gets a page; the API keeps its JSON answer
+    r = client.get("/no-such-page", headers={"accept": "text/html,application/xhtml+xml"})
+    assert r.status_code == 404 and "text/html" in r.headers["content-type"] and "Page not found" in r.text
+    r = client.get("/w/does-not-exist", headers={"accept": "text/html"})
+    assert r.status_code == 404 and "Page not found" in r.text
+    r = client.get("/api/v1/workspaces/00000000-0000-0000-0000-000000000000", headers={"accept": "text/html"})
+    assert r.status_code == 404 and r.json()["detail"]
+    assert client.get("/no-such-page").json() == {"detail": "Not Found"}
 
 
 def test_interview_page_leads_with_highlights(client):

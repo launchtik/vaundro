@@ -123,7 +123,7 @@ h3 { font-size: 1rem; font-weight: 700; margin: 0 0 .4rem; }
 /* Plan comparison table: scrolls sideways inside its own box on narrow screens */
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .table-title { font-family: var(--serif); font-weight: 600; font-size: 1.45rem; margin: 3.5rem 0 1rem; }
-.compare-wrap { overflow-x: auto; border: 1px solid var(--accent); background: var(--card); }
+.compare-wrap { position: relative; overflow-x: auto; border: 1px solid var(--accent); background: var(--card); }
 .compare { width: 100%; min-width: 640px; border-collapse: collapse; font-size: .86rem; }
 .compare th, .compare td { padding: 11px 14px; text-align: left; vertical-align: middle; border-bottom: 1px solid var(--line); }
 .compare tbody tr:last-child th, .compare tbody tr:last-child td { border-bottom: 0; }
@@ -171,7 +171,7 @@ footer { padding: 36px 24px 48px; color: var(--muted); font-size: .85rem; }
 .legal h2 { font-size: 1rem; margin-top: 30px; }
 .legal p, .legal li { font-family: var(--serif); font-size: 1.02rem; }
 .legal table { border-collapse: collapse; width: 100%; font-size: .85rem; background: var(--card); }
-.legal th, .legal td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+.legal th, .legal td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
 .legal th { border-bottom: 2px solid var(--fg); font-weight: 500; }
 .draft-banner { background: #fff4d6; color: #3d2f00; border: 1px solid #e6c46a; padding: 10px 12px; border-radius: var(--radius); font-size: .9rem; }
 
@@ -230,7 +230,11 @@ footer p { max-width: 52rem; }
   .vs-table-3 { min-width: 720px; }
   .compare thead th span { font-size: 1.15rem; }
   form { padding: 22px 18px 20px; box-shadow: 5px 5px 0 color-mix(in srgb, var(--accent) 16%, transparent); }
-  nav a[href="#pricing"] { display: none; }
+}
+/* Small phones: logo and all three links on one line */
+@media (max-width: 380px) {
+  .top .row { gap: 12px; }
+  nav { column-gap: 10px; flex-shrink: 0; }
 }
 
 /* ---------- Moving objects (see objects.js) ---------- */
