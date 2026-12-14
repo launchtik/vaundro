@@ -167,10 +167,13 @@
       if (!(k >= 0.5)) { s.innerHTML = ""; s.style.display = "none"; continue; }
       s.style.display = "";
       // The drawing sits in the section, not in the label, so it doesn't fade in with the
-      // section's content: placed at the label's square, measured from its own offsetParent.
-      var box = s.offsetParent || document.body;
-      s.style.left = n(absLeft(label) + sq - absLeft(box)) + "px";
-      s.style.top = n(absTop(label) + mid - absTop(box)) + "px";
+      // section's content. Placed at the label's square: where 0,0 puts it is the origin
+      // it's positioned from (an SVG has no offsetParent to ask).
+      s.style.left = "0px";
+      s.style.top = "0px";
+      var o = s.getBoundingClientRect(), r = sec.getBoundingClientRect();
+      s.style.left = n(r.left - o.left + absLeft(label) - absLeft(sec) + sq) + "px";
+      s.style.top = n(r.top - o.top + absTop(label) - absTop(sec) + mid) + "px";
       var top = -Math.min(avail / k, 360), bot = -(mid + 18) / k;
       s.innerHTML = '<g transform="scale(' + n(k * 100) / 100 + ')">' + a.draw(top, bot) + "</g>";
     }
@@ -227,7 +230,9 @@
   // FAQ answers opening, images arriving, the full-screen layout switching on: redraw.
   if ("ResizeObserver" in window) {
     var ro = new ResizeObserver(soon);
-    Array.prototype.forEach.call(document.querySelectorAll("main > section"), function (s) { ro.observe(s); });
+    // The sections' content too: a section centres its content, so content that grows
+    // (the AI answer's quotes being checked) moves the label without resizing the section.
+    Array.prototype.forEach.call(document.querySelectorAll("main > section, main > section > :not(svg)"), function (s) { ro.observe(s); });
     if (walk) ro.observe(walk);
   }
 })();
