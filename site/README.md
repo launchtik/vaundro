@@ -70,14 +70,18 @@ answer, each in light and dark, at 1x and 2x, plus a phone-width version for scr
 describes what's shown.
 
 `home.js` (home page only):
-- Each section fills the screen below the top bar. With a mouse, trackpad or keys the page
-  moves one section at a time: the wheel has to push past a threshold first (the page gives
-  a little), then it eases slowly, speeds up and settles on the next section. Sections
+- Each section fills the screen below the top bar. With a mouse or trackpad the page moves
+  toward the next section only as far as you keep scrolling: slowly at first, faster
+  through the middle, and near the end it snaps the rest of the way. Stop early and it
+  eases back. One section takes about 1.3 screens of scrolling (`SCRUB` in home.js). Keys
+  move a whole section at once. Sections
   taller than the screen, like pricing, scroll as usual inside. Touch screens keep their own
   scrolling, with the browser's snapping. Content slides in from below as its section
   arrives and out upwards as it leaves.
-- After the hero, short gray lines slide in on the middle of the left edge, one per section;
-  the one in view is longer and darker. Each is a link to its section.
+- After the hero, short round-ended gray lines slide in on the middle of the left edge, one
+  per section, with the section names beside them; the one in view is longer, thicker and
+  darker. Each is a link to its section. Below 1480px wide the names would cover the text,
+  so they show only while the pointer is over the lines; phones get thin lines only.
 - On a wide screen each "How it works" step gets its own screen and the app screen beside it
   changes with it; on a phone the steps are cards to swipe.
 - The AI answer's quotes are checked off one by one, the privacy diagram's packets move, and

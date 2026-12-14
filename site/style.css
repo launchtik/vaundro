@@ -507,8 +507,8 @@ dialog.zoom form .btn { padding: 8px 14px; box-shadow: none; }
 /* ---------- Full-screen sections and the side bar (home page) ----------
    home.js adds .fp to <html> unless "reduce motion" is on. Each section then fills the
    screen below the top bar. With a mouse or trackpad, home.js moves the page one section
-   at a time: the wheel has to push past a threshold first (the page gives a little as you
-   push, --pull), then the page eases slowly, speeds up and settles on the next section.
+   at a time, only as far as the wheel goes: slowly at first, faster through the middle,
+   then it snaps the last stretch (or eases back if you stop early).
    Sections taller than the screen (pricing, FAQ) scroll as usual inside. On touch screens
    the browser's own snapping does the settling. Content swooshes in from below, and out
    upwards, as its section enters and leaves the middle of the screen (.in / .fp-above).
@@ -518,8 +518,6 @@ dialog.zoom form .btn { padding: 8px 14px; box-shadow: none; }
 html.fp { scroll-padding-top: var(--topH); }
 @media (hover: none) and (pointer: coarse) { html.fp { scroll-snap-type: y proximity; } }
 html.fp.snap-off, html.fp.gliding { scroll-snap-type: none; scroll-behavior: auto; }
-html.fp main { transition: transform .35s cubic-bezier(.2, .7, .2, 1); }
-html.fp.pulling main { transform: translateY(var(--pull, 0px)); transition-duration: .12s; }
 html.fp main > section {
   min-height: calc(100vh - var(--topH)); min-height: calc(100svh - var(--topH));
   scroll-snap-align: start; display: flex; flex-direction: column; justify-content: center;
@@ -556,39 +554,61 @@ html.fp main > section.in > :nth-child(n+5) { transition-delay: .24s; }
   html.fp .walk-cta { padding-bottom: 28px; }
 }
 
-/* The side bar: a column of short gray lines in the middle of the left edge, one per
-   section, see-through and without words. The section in view gets a longer, thicker,
-   darker line. Each line is a link with the section's name for screen readers (and as a
-   tooltip). It slides in once the hero has gone. */
+/* The side bar: a column of short, round-ended gray lines in the middle of the left edge,
+   one per section, each with the section's name beside it in small gray type. The section
+   in view gets a longer, thicker line and a darker name; no blue. It slides in once the
+   hero has gone. Where the page has room beside the text (1480px and wider) every name
+   shows. On narrower screens the names would sit on top of the text, so only the lines
+   show, and the names appear on a see-through gray panel while the pointer is over the
+   bar (or a line has keyboard focus). Phones get thin lines only. */
 .rail { display: none; }
 .js .rail {
-  position: fixed; z-index: 15; left: 18px; top: 50%; display: flex; flex-direction: column;
-  transform: translate(-80px, -50%); opacity: 0; transition: transform .6s cubic-bezier(.2, .7, .2, 1), opacity .6s;
+  position: fixed; z-index: 15; left: 20px; top: 50%; display: flex; flex-direction: column;
+  padding: 6px 0; border-radius: 14px;
+  transform: translate(-80px, -50%); opacity: 0;
+  transition: transform .6s cubic-bezier(.2, .7, .2, 1), opacity .6s, background .25s, box-shadow .25s;
 }
 .js .rail.show { transform: translate(0, -50%); opacity: 1; }
-.rail a { display: flex; align-items: center; height: 22px; width: 56px; padding: 0 6px; text-decoration: none; }
+.rail a {
+  display: flex; align-items: center; gap: 10px; height: 26px; padding: 0 8px 0 0;
+  text-decoration: none; color: color-mix(in srgb, var(--fg) 45%, transparent);
+  font: 500 11px/1 "IBM Plex Mono", ui-monospace, monospace; letter-spacing: .02em; white-space: nowrap;
+}
 .rail a::before {
-  content: ""; display: block; width: 16px; height: 2px; background: color-mix(in srgb, var(--fg) 26%, transparent);
-  transition: width .45s cubic-bezier(.2, .7, .2, 1), height .3s, background .3s;
+  content: ""; flex: none; display: block; width: 16px; height: 6px; border-radius: 999px;
+  margin-right: 18px; /* keeps the names in one column whatever the line's length */
+  background: color-mix(in srgb, var(--fg) 24%, transparent);
+  transition: width .45s cubic-bezier(.2, .7, .2, 1), height .3s, margin .45s cubic-bezier(.2, .7, .2, 1), background .3s;
 }
-.rail a.done::before { background: color-mix(in srgb, var(--fg) 40%, transparent); }
-.rail a:hover::before { width: 24px; background: color-mix(in srgb, var(--fg) 55%, transparent); }
-.rail a[aria-current]::before { width: 40px; height: 4px; background: color-mix(in srgb, var(--fg) 72%, transparent); }
-.rail a:focus-visible { outline: 2px solid color-mix(in srgb, var(--fg) 60%, transparent); outline-offset: 0; }
-.rail .n, .rail .t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-/* Narrower screens, where the text starts closer to the edge: shorter lines. */
-@media (max-width: 1239px) {
-  .js .rail { left: 2px; }
-  .rail a { width: 30px; padding: 0 4px; }
-  .rail a::before { width: 8px; }
-  .rail a:hover::before { width: 12px; }
-  .rail a[aria-current]::before { width: 18px; height: 3px; }
+.rail a.done::before { background: color-mix(in srgb, var(--fg) 38%, transparent); }
+.rail a, .rail a:hover { border-bottom: 0; }
+.rail a:hover { color: color-mix(in srgb, var(--fg) 75%, transparent); }
+.rail a:hover::before { width: 22px; margin-right: 12px; background: color-mix(in srgb, var(--fg) 52%, transparent); }
+.rail a[aria-current] { color: color-mix(in srgb, var(--fg) 88%, transparent); }
+.rail a[aria-current]::before { width: 34px; height: 9px; margin-right: 0; background: color-mix(in srgb, var(--fg) 70%, transparent); }
+.rail a:focus-visible { outline: 2px solid color-mix(in srgb, var(--fg) 60%, transparent); outline-offset: 2px; border-radius: 6px; }
+.rail .n { display: none; }
+.rail .t { transition: opacity .3s; }
+/* Not enough room beside the text: names only on hover or focus, on a gray panel. */
+@media (max-width: 1479px) {
+  .js .rail { left: 8px; }
+  .rail a::before { width: 10px; height: 5px; margin-right: 12px; }
+  .rail a:hover::before { width: 14px; margin-right: 8px; }
+  .rail a[aria-current]::before { width: 22px; height: 7px; margin-right: 0; }
+  .rail .t { opacity: 0; pointer-events: none; }
+  .js .rail:hover, .js .rail:focus-within {
+    background: color-mix(in srgb, var(--bg) 82%, #808080 18%); box-shadow: 0 8px 28px rgba(0, 0, 0, .14);
+    padding-right: 6px; padding-left: 6px; margin-left: -6px;
+  }
+  .rail:hover .t, .rail:focus-within .t { opacity: 1; }
 }
+/* Phones: thin lines along the edge, no names, out of the way of the text. */
 @media (max-width: 600px) {
-  .js .rail { left: 0; }
-  .rail a { height: 16px; width: 14px; padding: 0 2px; }
-  .rail a::before { width: 5px; }
-  .rail a[aria-current]::before { width: 10px; }
+  .js .rail { left: 0; pointer-events: none; }
+  .rail a { height: 16px; padding: 0 2px; gap: 0; }
+  .rail a::before { width: 6px; height: 4px; margin-right: 6px; }
+  .rail a[aria-current]::before { width: 12px; height: 5px; margin-right: 0; }
+  .rail .t { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .js .rail, .rail a::before { transition: none; }

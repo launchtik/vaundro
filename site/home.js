@@ -134,13 +134,14 @@
 
 /* Full-screen sections and the side bar (style.css, "Full-screen sections").
    - With "reduce motion" off, <html> gets .fp: each section fills the screen.
-   - Mouse wheel, trackpad and keys move the page one section at a time. The wheel has to
-     push past THRESHOLD pixels in one direction first (the page gives a little, --pull,
-     and springs back if you stop), then the page eases slowly, speeds up and settles on
-     the next section. While it glides, and until the wheel has been still for a moment
-     (so a trackpad's momentum doesn't carry on), more wheel is ignored. Sections taller
-     than the screen scroll as usual inside, and resist at their edges. If the page is left
-     between sections (scrollbar, find in page), it settles on the nearest one. Touch
+   - The mouse wheel and trackpad move the page toward the next section only as far as you
+     keep scrolling: slowly at first, faster through the middle (curve). Moving one section
+     takes SCRUB screen heights of wheel, a bit more than plain scrolling would. Past SNAP
+     the page finishes the move by itself; if you stop before that, it eases back. After a
+     move, more wheel is ignored until the wheel has been still for a moment (so a
+     trackpad's momentum doesn't carry on). Keys move a whole section at once. Sections
+     taller than the screen scroll as usual inside, and stop at their edges. If the page is
+     left between sections (scrollbar, find in page), it settles on the nearest one. Touch
      screens keep their own scrolling, with the browser's snapping (style.css).
    - Each section gets .in while it covers the middle of the screen, and .fp-above once
      it has gone up past it, so its content swooshes in from below and out upwards.
@@ -201,10 +202,12 @@
 
   if (still) return;
 
-  /* ---------- One section at a time ---------- */
-  var THRESHOLD = 320;          // pixels of wheel in one direction before the page moves
-  var PULL = 26;                // how far the page gives while you push (px)
-  var gliding = false, quiet = true, quietT = 0, acc = 0, accDir = 0, accT = 0, idleT = 0, pressed = false;
+  /* ---------- One section at a time, driven by the wheel ---------- */
+  var SCRUB = 1.3;   // wheel distance to move one section, in screen heights (native scrolling is 1)
+  var SNAP = 0.72;   // how far through the move the wheel has to go before the page snaps the rest
+  var BACK = 240;    // ms without wheel before an unfinished move eases back
+  var gliding = false, quiet = true, quietT = 0, idleT = 0, pressed = false;
+  var scrub = null, pT = 0, pD = 0, raf = 0, backT = 0;
 
   // Stops: [start, end] scroll positions. Equal for a section that fits the screen; a
   // range for one taller than the screen, which scrolls freely between the two.
@@ -247,29 +250,29 @@
     });
     return best;
   }
-  // Slow at first, fast in the middle, then a quick settle.
+  // Slow at first, fast in the middle, then a quick settle (keys, the side bar, settling).
   function ease(t) { return t < 0.5 ? 8 * t * t * t * t : 1 - Math.pow(-2 * t + 2, 4) / 2; }
-  function glide(to) {
+  // The wheel's curve: heavy at first, fast through the middle.
+  function curve(x) { return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; }
+  function outCubic(t) { return 1 - Math.pow(1 - t, 3); }
+  function glide(to, dur, fn) {
     var from = window.scrollY, dist = to - from;
-    if (Math.abs(dist) < 2) return;
-    var dur = Math.min(1250, Math.max(900, Math.abs(dist) * 0.9)), t0 = null;
-    gliding = true; quiet = false; release();
+    if (Math.abs(dist) < 2) { window.scrollTo(0, to); return; }
+    dur = dur || Math.min(1250, Math.max(900, Math.abs(dist) * 0.9)); fn = fn || ease;
+    var t0 = null;
+    stopScrub();
+    gliding = true; quiet = false;
     root.classList.add("gliding");
     function step(now) {
       if (t0 === null) t0 = now;
       var t = Math.min(1, (now - t0) / dur);
-      window.scrollTo(0, from + dist * ease(t));
+      window.scrollTo(0, from + dist * fn(t));
       if (t < 1) requestAnimationFrame(step);
       else { root.classList.remove("gliding"); gliding = false; waitQuiet(); }
     }
     requestAnimationFrame(step);
   }
   function waitQuiet() { clearTimeout(quietT); quietT = setTimeout(function () { quiet = true; }, 180); }
-  function pull(px) {
-    root.style.setProperty("--pull", px + "px");
-    root.classList.toggle("pulling", px !== 0);
-  }
-  function release() { acc = 0; accDir = 0; clearTimeout(accT); pull(0); }
   function blocked(target) {
     if (document.querySelector("dialog[open]")) return true;
     for (var el = target; el && el !== document.body && el.nodeType === 1; el = el.parentElement) {
@@ -285,32 +288,61 @@
     if (j >= 0 && j < list.length) glide(dir > 0 ? list[j][0] : list[j][1]);
   }
 
+  // The wheel moves the page a share of the way to the next section, pT (0 to 1), and the
+  // page follows it smoothly (pD). Past SNAP it finishes the move by itself; if the wheel
+  // stops before that, the page eases back to where it started.
+  function stopScrub() {
+    scrub = null; pT = pD = 0; clearTimeout(backT);
+    if (raf) { cancelAnimationFrame(raf); raf = 0; }
+    root.classList.remove("gliding");
+  }
+  function kick() { if (!raf) raf = requestAnimationFrame(render); }
+  function render() {
+    raf = 0;
+    if (!scrub) return;
+    pD += (pT - pD) * (pT === 0 ? 0.12 : 0.22);
+    if (Math.abs(pT - pD) < 0.0008) pD = pT;
+    window.scrollTo(0, scrub.from + (scrub.to - scrub.from) * curve(pD));
+    if (pD >= SNAP) {
+      var to = scrub.to;
+      glide(to, 260 + 220 * (1 - curve(pD)), outCubic);
+      return;
+    }
+    if (pD === 0 && pT === 0) { stopScrub(); return; }
+    kick();
+  }
+
   window.addEventListener("wheel", function (e) {
     if (e.ctrlKey || e.defaultPrevented || Math.abs(e.deltaX) > Math.abs(e.deltaY) || blocked(e.target)) return;
     if (gliding || !quiet) { e.preventDefault(); waitQuiet(); return; }
     var dy = e.deltaY * (e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? window.innerHeight : 1);
     if (!dy) return;
-    var dir = dy > 0 ? 1 : -1, list = stops(), y = window.scrollY, i = where(list, y);
-    if (i >= 0 && list[i][1] > list[i][0]) {
-      // Inside a tall section: scroll as usual, but stop at its edge.
-      if (dir > 0 && y < list[i][1] - 1) {
-        if (y + dy > list[i][1]) { e.preventDefault(); window.scrollTo({ top: list[i][1], behavior: "smooth" }); }
-        release(); return;
+    var dir = dy > 0 ? 1 : -1;
+    if (!scrub) {
+      var list = stops(), y = window.scrollY, i = where(list, y);
+      if (i >= 0 && list[i][1] > list[i][0]) {
+        // Inside a tall section: scroll as usual, but stop at its edge.
+        if (dir > 0 && y < list[i][1] - 1) {
+          if (y + dy > list[i][1]) { e.preventDefault(); window.scrollTo({ top: list[i][1], behavior: "smooth" }); }
+          return;
+        }
+        if (dir < 0 && y > list[i][0] + 1) {
+          if (y + dy < list[i][0]) { e.preventDefault(); window.scrollTo({ top: list[i][0], behavior: "smooth" }); }
+          return;
+        }
       }
-      if (dir < 0 && y > list[i][0] + 1) {
-        if (y + dy < list[i][0]) { e.preventDefault(); window.scrollTo({ top: list[i][0], behavior: "smooth" }); }
-        release(); return;
-      }
+      e.preventDefault();
+      if (i < 0) { move(dir); return; }
+      var j = i + dir;
+      if (j < 0 || j >= list.length) return;
+      scrub = { dir: dir, from: y, to: dir > 0 ? list[j][0] : list[j][1] };
+      root.classList.add("gliding");
     }
     e.preventDefault();
-    if (i < 0) { move(dir); return; }
-    if ((dir > 0 && i === list.length - 1) || (dir < 0 && i === 0)) { release(); return; }
-    if (dir !== accDir) { release(); accDir = dir; }
-    acc += Math.abs(dy);
-    clearTimeout(accT);
-    accT = setTimeout(release, 260);
-    if (acc >= THRESHOLD) { move(dir); return; }
-    pull(-dir * PULL * Math.min(1, acc / THRESHOLD));
+    pT = Math.max(0, Math.min(1, pT + dy * scrub.dir / (SCRUB * window.innerHeight)));
+    clearTimeout(backT);
+    backT = setTimeout(function () { if (scrub) { pT = 0; kick(); } }, BACK);
+    kick();
   }, { passive: false });
 
   window.addEventListener("keydown", function (e) {
@@ -338,7 +370,7 @@
     idleT = setTimeout(settle, 220);
   }, { passive: true });
   function settle() {
-    if (gliding || pressed || root.classList.contains("snap-off")) return;
+    if (gliding || scrub || pressed || root.classList.contains("snap-off")) return;
     if (window.matchMedia("(hover: none) and (pointer: coarse)").matches) return;
     var list = stops(), y = window.scrollY;
     if (where(list, y) >= 0) return;
