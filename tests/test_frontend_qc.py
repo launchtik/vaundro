@@ -72,7 +72,7 @@ def test_guide_sheet_never_hides_forms(client):
     assert "main { padding-bottom: calc(2.4rem + var(--sheet-room, 0px)); }" in css[flow:]
     assert ".side-col { padding-bottom: calc(2rem + var(--sheet-room, 0px)); }" in css[flow:]
     js = client.get("/static/sheet.js").text
-    assert 'style.setProperty("--sheet-room"' in js and 'getComputedStyle(sheet).position === "fixed"' in js
+    assert 'style.setProperty("--sheet-room"' in js and 'getComputedStyle(el).position === "fixed"' in js
 
 
 def _contrast(a, b):
@@ -107,7 +107,8 @@ def test_long_unbroken_text_wraps(client):
         assert sel in rule, sel
     assert re.search(r"\.chip \{[^}]*max-width: 100%; overflow-wrap: anywhere;", css)
     assert ".popover .pick { max-height: min(12rem, 32vh); overflow-y: auto;" in css
-    assert ".crumbs > a:first-child, .crumbs > :last-child { flex-shrink: 1; max-width: 16rem; }" in css
+    assert ".crumbs > a:first-child { flex-shrink: 1e6; max-width: 16rem; }" in css
+    assert ".crumbs > :last-child { flex-shrink: 1; max-width: 32rem; }" in css
     long = "Supercalifragilisticexpialidocious" * 4
     _, p_url, t_url = _transcript(client, body=f"Ana: see https://example.com/{'a/b' * 80} and {long}.", name="W" + long[:100])
     page = client.get(p_url).text
@@ -126,3 +127,17 @@ def test_tagging_on_a_filtered_highlights_page_keeps_the_filter(client):
     assert r.status_code == 303 and r.headers["location"] == f"{p_url}/highlights?untagged=1&x=a%26b"
     page = client.get(f"{p_url}/highlights?tag=nope").text
     assert re.search(rf'/h/{hid}/untag/[0-9a-f-]+\?next={p_url}/highlights%3Ftag%3Dnope"', page)
+
+
+def test_typed_highlight_moves_between_repeated_matches(client):
+    """Highlight by typing: when the words are said more than once, the popover shows which match it is
+    on, with Previous and Next, and Find again moves on. The popover slides under the sticky header."""
+    _, _, t_url = _transcript(client, body="Ana: okay. Sam: okay, okay.", name="Matches Team")
+    page = client.get(t_url).text
+    assert 'class="match-nav" hidden' in page and 'class="prev secondary"' in page and 'class="next secondary"' in page
+    js = client.get("/static/transcript.js").text
+    assert "this is the first" not in js
+    assert "found.i + 1" in js and "found.i - 1" in js
+    assert 'pop.style.visibility = "hidden"' in js   # out of sight while its words are scrolled away
+    css = client.get("/static/theme.css").text
+    assert ".top { z-index: 12; }" in css

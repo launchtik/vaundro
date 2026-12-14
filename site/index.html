@@ -17,7 +17,7 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Vaundro: every customer interview, in one place you own. The open-source research repository.">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="stylesheet" href="style.css?v=ef4f6130">
+  <link rel="stylesheet" href="style.css?v=d3dfc4a1">
   <script>document.documentElement.classList.add("js")</script>
   <style>
     /* Price cards: monthly/yearly switch and the launch-offer ticket. Kept here, not in
@@ -105,14 +105,14 @@
   <!-- Where you are on the page: gray lines that slide in on the left after the hero, one per
        section. home.js marks the section in view; hidden without JavaScript. -->
   <nav class="rail" data-rail aria-label="Sections of this page">
-    <a href="#workflow" title="How it works"><span class="n">01 </span><span class="t">How it works</span></a>
-    <a href="#ai" title="AI answers"><span class="n">02 </span><span class="t">AI answers</span></a>
-    <a href="#privacy" title="Privacy"><span class="n">03 </span><span class="t">Privacy</span></a>
-    <a href="#migrate" title="Migration"><span class="n">04 </span><span class="t">Migration</span></a>
-    <a href="#developers" title="Developers"><span class="n">05 </span><span class="t">Developers</span></a>
-    <a href="#pricing" title="Pricing"><span class="n">06 </span><span class="t">Pricing</span></a>
-    <a href="#faq" title="FAQ"><span class="n">07 </span><span class="t">FAQ</span></a>
-    <a href="#waitlist" title="Waitlist"><span class="n">08 </span><span class="t">Waitlist</span></a>
+    <a href="#workflow" aria-label="How it works"><span class="n">01 </span><span class="t">How it works</span></a>
+    <a href="#ai" aria-label="AI answers"><span class="n">02 </span><span class="t">AI answers</span></a>
+    <a href="#privacy" aria-label="Privacy"><span class="n">03 </span><span class="t">Privacy</span></a>
+    <a href="#migrate" aria-label="Migration"><span class="n">04 </span><span class="t">Migration</span></a>
+    <a href="#developers" aria-label="Developers"><span class="n">05 </span><span class="t">Developers</span></a>
+    <a href="#pricing" aria-label="Pricing"><span class="n">06 </span><span class="t">Pricing</span></a>
+    <a href="#faq" aria-label="FAQ"><span class="n">07 </span><span class="t">FAQ</span></a>
+    <a href="#waitlist" aria-label="Waitlist"><span class="n">08 </span><span class="t">Waitlist</span></a>
   </nav>
 
   <main id="top">
@@ -239,9 +239,9 @@
           <p class="answer-q">What should Larder fix first?</p>
           <p class="answer-a">Self-service skipping and pausing on the website has the most
             support here, because two people who might have stayed or come back raised it.
-            Mina would have skipped instead of cancelling <a class="cite" href="#cite-1">1</a>, and Grace
-            wants to pause herself next time <a class="cite" href="#cite-2">2</a>. It wouldn't have kept
-            Kenji, who paused and still left over the menu <a class="cite" href="#cite-3">3</a>. Five
+            Mina would have skipped instead of <span class="cite-with">cancelling <a class="cite" href="#cite-1">1</a>,</span> and Grace
+            wants to pause herself next <span class="cite-with">time <a class="cite" href="#cite-2">2</a>.</span> It wouldn't have kept
+            Kenji, who paused and still left over the <span class="cite-with">menu <a class="cite" href="#cite-3">3</a>.</span> Five
             interviews are enough to pick what to look at next, not to rank fixes, so check this
             with more customers before building it.</p>
           <ol class="answer-cites">
@@ -630,17 +630,19 @@
         <label for="email">Work email</label>
         <input id="email" name="email_address" type="email" required autocomplete="email" placeholder="you@company.com">
 
-        <label for="team_size">Team size</label>
-        <select id="team_size" name="fields[team_size]">
-          <option value="">Choose one (optional)</option>
-          <option>Just me</option>
-          <option>2–5</option>
-          <option>6–20</option>
-          <option>More than 20</option>
-        </select>
+        <label for="team_size">Team size <span class="opt">(optional)</span></label>
+        <span class="select">
+          <select id="team_size" name="fields[team_size]">
+            <option value="">Choose one</option>
+            <option>Just me</option>
+            <option>2–5</option>
+            <option>6–20</option>
+            <option>More than 20</option>
+          </select>
+        </span>
 
-        <label for="current_tool">What do you use for interviews today?</label>
-        <input id="current_tool" name="fields[current_tool]" type="text" maxlength="200" placeholder="Dovetail, Notion, spreadsheets… (optional)">
+        <label for="current_tool">What do you use for interviews today? <span class="opt">(optional)</span></label>
+        <input id="current_tool" name="fields[current_tool]" type="text" maxlength="200" placeholder="Dovetail, Notion, spreadsheets…">
 
         <!-- DRAFT consent wording: not legal advice, needs lawyer review before the page goes live. -->
         <label class="consent">
@@ -677,10 +679,10 @@
     <p>Vaundro is open source under the AGPL-3.0 license.</p>
   </footer>
 
-  <script src="objects.js?v=ef4f6130" defer></script>
-  <script src="smooth-scroll.js?v=ef4f6130" defer></script>
-  <script src="home.js?v=ef4f6130" defer></script>
-  <script src="connectors.js?v=ef4f6130" defer></script>
+  <script src="objects.js?v=d3dfc4a1" defer></script>
+  <script src="smooth-scroll.js?v=d3dfc4a1" defer></script>
+  <script src="home.js?v=d3dfc4a1" defer></script>
+  <script src="connectors.js?v=d3dfc4a1" defer></script>
   <script>
     // Monthly / yearly switch on the price cards. Without JavaScript the cards show monthly prices.
     (function () {
@@ -712,6 +714,45 @@
       var form = document.getElementById("waitlist-form");
       var message = document.getElementById("form-message");
 
+      // Check the fields here and say what's missing in the form's own message line,
+      // instead of the browser's bubble. Without JavaScript the browser still checks.
+      form.noValidate = true;
+      var SAY = {
+        email: function (f) {
+          return f.validity.valueMissing ? "Please enter your work email."
+            : "Please check your email address. It should look like you@company.com.";
+        },
+        consent: function () { return "Please tick the box to agree, so we can add you to the waitlist."; }
+      };
+      var complaint = null; // the field the message is about
+      function mark(field, bad) {
+        if (bad) {
+          field.setAttribute("aria-invalid", "true");
+          field.setAttribute("aria-describedby", "form-message");
+        } else {
+          field.removeAttribute("aria-invalid");
+          field.removeAttribute("aria-describedby");
+        }
+      }
+      function firstProblem() {
+        var first = null;
+        Array.prototype.forEach.call(form.elements, function (field) {
+          if (!field.willValidate) { return; }
+          var bad = !field.validity.valid;
+          mark(field, bad);
+          if (bad && !first) { first = field; }
+        });
+        return first;
+      }
+      function recheck(event) {
+        var field = event.target;
+        if (!field.hasAttribute("aria-invalid") || !field.validity.valid) { return; }
+        mark(field, false);
+        if (field === complaint) { message.textContent = ""; complaint = null; }
+      }
+      form.addEventListener("input", recheck);
+      form.addEventListener("change", recheck);
+
       // Field names each service expects, keyed by the inputs' ids (email,
       // team_size, current_tool, consent). The HTML already uses Kit's names so
       // the form also works without JavaScript. Kit needs custom fields named team_size,
@@ -738,6 +779,15 @@
       }
 
       form.addEventListener("submit", function (event) {
+        var bad = firstProblem();
+        if (bad) {
+          event.preventDefault();
+          message.textContent = SAY[bad.id] ? SAY[bad.id](bad) : "Please fill in the marked field.";
+          complaint = bad;
+          bad.focus();
+          return;
+        }
+        complaint = null;
         var endpoint = form.getAttribute("data-endpoint") || "";
         var name = serviceFor(endpoint);
         if (endpoint.indexOf("REPLACE_WITH_FORM_ENDPOINT") !== -1 || !name) {

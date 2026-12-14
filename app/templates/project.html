@@ -53,7 +53,7 @@
     <tbody>
     {% for t in transcripts %}
       <tr><td><a href="/p/{{ project.id }}/t/{{ t.id }}">{{ t.title }}</a></td>
-          <td data-label="Participant">{{ t.participant or '' }}</td><td data-label="Date">{{ t.interview_date or '' }}</td><td data-label="Highlights">{{ h_counts.get(t.id, 0) }}</td></tr>
+          <td data-label="Participant">{{ t.participant or '' }}</td><td data-label="Date" class="nowrap">{{ t.interview_date or '' }}</td><td data-label="Highlights" class="nowrap">{{ h_counts.get(t.id, 0) }}</td></tr>
     {% endfor %}
     </tbody>
   </table>
@@ -82,8 +82,8 @@
         <p class="muted">Audio or video, up to {{ tx.max_mb }} MB and {{ tx.max_minutes }} minutes. It's transcribed on this server with {{ tx.label }}, so the recording never goes to another company, and it's deleted once the transcript is made.</p>
         {% if not tx_worker %}<p class="warn small">Nothing is transcribing on this server right now, so the recording will wait until the transcription worker starts.</p>{% endif %}
         <input name="title" placeholder="Title (optional, else the file name)" aria-label="Title">
-        <div class="row"><input name="participant" placeholder="Participant (optional)" aria-label="Participant">
-          <input type="date" name="interview_date" aria-label="Interview date"></div>
+        <div class="grid2"><label>Participant (optional) <input name="participant"></label>
+          <label>Interview date <input type="date" name="interview_date"></label></div>
         <div class="row">
           {% if tx.speakers %}<label class="small">Speakers <select name="speakers"><option value="">Work it out</option>{% for n in range(1, 11) %}<option value="{{ n }}">{{ n }}</option>{% endfor %}</select></label>{% endif %}
           {% if tx.language_choice %}<label class="small">Language <select name="language"><option value="">Work it out</option>{% for code, name in languages.items() %}<option value="{{ code }}">{{ name }}</option>{% endfor %}</select></label>{% endif %}
@@ -96,8 +96,8 @@
       <summary>Paste a transcript</summary>
       <form method="post" action="/p/{{ project.id }}/transcripts/paste" class="stack">
         <input name="title" placeholder="Title, e.g. Call with Dana (Acme)" required aria-label="Title">
-        <div class="row"><input name="participant" placeholder="Participant (optional)" aria-label="Participant">
-          <input type="date" name="interview_date" aria-label="Interview date"></div>
+        <div class="grid2"><label>Participant (optional) <input name="participant"></label>
+          <label>Interview date <input type="date" name="interview_date"></label></div>
         <textarea name="body" rows="10" placeholder="Paste the transcript. Lines like “Dana: …” keep the speaker." required aria-label="Transcript text"></textarea>
         <button>Add transcript</button>
       </form>
@@ -136,7 +136,7 @@
       <li class="tag-row">
         <form method="post" action="/w/{{ ws.slug }}/tags/{{ t.id }}/edit?next=/p/{{ project.id }}">
           <input name="name" value="{{ t.name }}" aria-label="Rename {{ t.name }}">
-          <input type="color" name="color" value="{{ t.color or '#1a43d4' }}" aria-label="Colour of {{ t.name }}">
+          <input type="color" name="color" value="{{ t.color or default_tag_color }}" aria-label="Colour of {{ t.name }}">
           <button>Save</button>
         </form>
         <form method="post" action="/w/{{ ws.slug }}/tags/{{ t.id }}/delete?next=/p/{{ project.id }}" data-confirm="Delete the tag {{ t.name }}? Its highlights stay." onsubmit="return window.confirm(this.dataset.confirm)">
@@ -157,8 +157,8 @@
   <details class="settings">
     <summary class="muted">Project settings</summary>
     <form method="post" action="/p/{{ project.id }}/edit" class="stack small">
-      <input name="name" value="{{ project.name }}" aria-label="Project name">
-      <textarea name="description" rows="2" aria-label="Description">{{ project.description or '' }}</textarea>
+      <label>Project name <input name="name" value="{{ project.name }}"></label>
+      <label>Description <textarea name="description" rows="2" placeholder="What is this study about? (optional)">{{ project.description or '' }}</textarea></label>
       <button>Save</button>
     </form>
     <form method="post" action="/p/{{ project.id }}/delete" class="stack small">

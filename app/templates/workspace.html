@@ -12,8 +12,9 @@
   <ul class="cards">
     {% for p in projects %}
     <li><a href="/p/{{ p.id }}" class="card-link"><strong>{{ p.name }}</strong></a>
-      <span class="muted">{{ t_counts.get(p.id, 0) }} transcripts · {{ h_counts.get(p.id, 0) }} highlights</span>
-      {% if p.description %}<p>{{ p.description }}</p>{% endif %}</li>
+      {%- set nt, nh = t_counts.get(p.id, 0), h_counts.get(p.id, 0) %}
+      <span class="muted">{{ nt }} transcript{{ 's' if nt != 1 }} · {{ nh }} highlight{{ 's' if nh != 1 }}</span>
+      {% if p.description %}<p>{{ p.description|truncate(200, killwords=False, end='…') if p.description|length > 220 else p.description }}</p>{% endif %}</li>
     {% endfor %}
   </ul>
   {% else %}
@@ -86,7 +87,8 @@
       <label>API key <span class="muted" data-ai-for="openai">(optional for a local server)</span>
         <input type="password" name="api_key" placeholder="{{ 'Leave empty to keep the saved key' if ai.has_key and ai.source == 'workspace' else 'Paste a key' }}" autocomplete="new-password" aria-label="API key"></label>
       <label><span data-ai-for="anthropic openai">Model</span><span data-ai-for="azure">Deployment name</span>
-        <input name="model" value="{{ ai.model if ai.source == 'workspace' else '' }}" placeholder="Empty uses the provider's default where it has one" data-ai-model aria-label="Model"></label>
+        <span class="muted" data-ai-for="anthropic openai">(empty uses the provider's default, where it has one)</span>
+        <input name="model" value="{{ ai.model if ai.source == 'workspace' else '' }}" data-ai-model aria-label="Model"></label>
       <p class="muted" data-ai-for="openai azure">Changing the provider or the server removes the saved key, so a key is never sent to a new server.</p>
       {% if not ai.can_save_keys %}<p class="warn">The server has no SECRET_KEY, so keys cannot be saved here yet. Set SECRET_KEY (or AI_API_KEY) and restart.</p>{% endif %}
       <button>Save</button>

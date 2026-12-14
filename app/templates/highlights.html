@@ -26,7 +26,7 @@
     <div class="chips">
       {% for tag in h.tags %}
       {% if not can_edit %}{{ chip(tag) }}{% else %}
-      <form method="post" action="/p/{{ project.id }}/h/{{ h.id }}/untag/{{ tag.id }}?next={{ here }}" class="chip-form">{{ chip(tag) }}<button class="x" title="Remove tag" aria-label="Remove tag {{ tag.name }}">×</button></form>
+      <form method="post" action="/p/{{ project.id }}/h/{{ h.id }}/untag/{{ tag.id }}?next={{ here }}" class="chip-form">{{ chip(tag) }}<button class="x" aria-label="Remove tag {{ tag.name }}">×</button></form>
       {% endif %}
       {% endfor %}
       {% if can_edit %}

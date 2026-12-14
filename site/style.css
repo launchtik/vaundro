@@ -160,8 +160,20 @@ input, select { font: 16px/1.4 var(--mono); padding: 11px 12px; border-radius: v
 input:focus, select:focus { border-color: var(--accent); }
 form .btn { margin-top: 14px; justify-self: start; }
 .form-message { color: var(--muted); min-height: 1.6em; margin: 4px 0 0; font-size: .9rem; }
+label .opt { font-weight: 400; color: var(--muted); }
+/* Team size: the site's field with a small arrowhead drawn like the privacy diagram's */
+.select { position: relative; display: block; }
+.select select { appearance: none; padding-right: 36px; cursor: pointer; }
+.select::after { content: ""; position: absolute; right: 15px; top: calc(50% - 2px); border: 5px solid transparent; border-top-color: var(--muted); border-bottom: 0; pointer-events: none; }
+.select:focus-within::after { border-top-color: var(--accent); }
 label.consent { display: flex; gap: 10px; align-items: flex-start; font-weight: 400; font-size: .8rem; line-height: 1.6; color: var(--muted); }
-label.consent input { margin-top: 3px; width: auto; flex: none; accent-color: var(--accent); }
+/* Consent box: a square with the form's blue line; ticked, it holds the square marker */
+label.consent input {
+  appearance: none; margin: 2px 0 0; padding: 0; width: 1rem; height: 1rem; flex: none; cursor: pointer;
+  border: 1px solid var(--accent); border-radius: 0; background: var(--bg); accent-color: var(--accent);
+}
+label.consent input:checked { background: var(--accent); box-shadow: inset 0 0 0 3px var(--bg); }
+@media (forced-colors: active) { label.consent input { appearance: auto; } }
 
 footer { padding: 36px 24px 48px; color: var(--muted); font-size: .85rem; }
 
@@ -171,7 +183,7 @@ footer { padding: 36px 24px 48px; color: var(--muted); font-size: .85rem; }
 .legal h2 { font-size: 1rem; margin-top: 30px; }
 .legal p, .legal li { font-family: var(--serif); font-size: 1.02rem; }
 .legal table { border-collapse: collapse; width: 100%; font-size: .85rem; background: var(--card); }
-.legal th, .legal td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+.legal th, .legal td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; overflow-wrap: break-word; hyphens: auto; }
 .legal th { border-bottom: 2px solid var(--fg); font-weight: 500; }
 .draft-banner { background: #fff4d6; color: #3d2f00; border: 1px solid #e6c46a; padding: 10px 12px; border-radius: var(--radius); font-size: .9rem; }
 
@@ -357,11 +369,14 @@ html { scroll-behavior: smooth; }
   /* Full-screen layout: home.js ties the fades to the scroll, so nothing slides or eases. */
   .js .walk.tied .walk-screen, .js .walk.tied .walk-step { transform: none; transition: none; }
 }
-dialog.zoom { width: min(1600px, 96vw); max-height: 94vh; padding: 0; border: 1px solid var(--accent); background: var(--card); overflow: auto; }
+dialog.zoom { width: min(1600px, 96vw); max-height: 94vh; padding: 0; border: 1px solid var(--accent); background: var(--card); overflow: auto; overscroll-behavior: contain; }
+/* While a screenshot is open the page behind it stays put (home.js adds the class) */
+html.zoom-open { overflow: hidden; scrollbar-gutter: stable; }
 dialog.zoom::backdrop { background: color-mix(in srgb, var(--bg) 82%, transparent); }
 dialog.zoom img { display: block; width: 100%; height: auto; cursor: default; }
-dialog.zoom form { position: sticky; top: 0; display: flex; justify-content: flex-end; padding: 10px; background: var(--card); border-bottom: 1px solid var(--line); }
-dialog.zoom form .btn { padding: 8px 14px; box-shadow: none; }
+dialog.zoom form { position: sticky; top: 0; display: flex; justify-content: flex-end; padding: 10px; background: var(--card); border: 0; border-bottom: 1px solid var(--line); box-shadow: none; }
+dialog.zoom form::before, dialog.zoom form::after { content: none; }
+dialog.zoom form .btn { margin-top: 0; padding: 8px 14px; box-shadow: none; }
 
 /* AI: one real answer whose quotes get checked one by one, beside four short points */
 .ai-grid, .devs-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 56px; align-items: start; margin-top: 1.4rem; }
@@ -373,6 +388,7 @@ dialog.zoom form .btn { padding: 8px 14px; box-shadow: none; }
 .answer-q { font-weight: 700; margin: 0 0 .7rem; }
 .answer-a { font-family: var(--serif); font-size: 1.02rem; line-height: 1.7; margin: 0 0 1.1rem; }
 .cite { display: inline-block; min-width: 1.15rem; padding: 0 .2rem; margin: 0 .1rem; border: 1px solid var(--accent); font: 700 .66rem/1.35 var(--mono); text-align: center; text-decoration: none; vertical-align: .3rem; color: var(--accent); }
+.cite-with { white-space: nowrap; }
 .cite:hover, .cite:focus-visible, .cite.lit { background: var(--accent); color: var(--accent-ink); }
 .answer-cites { margin: 0 0 1rem; padding: 0; list-style: none; counter-reset: cite; display: grid; gap: 4px; font-family: var(--serif); font-size: .95rem; }
 .answer-cites li { counter-increment: cite; position: relative; padding: 8px 10px 8px 2.2rem; transition: background .25s; }
@@ -518,8 +534,9 @@ dialog.zoom form .btn { padding: 8px 14px; box-shadow: none; }
 }
 
 /* ---------- Hand-drawn touches between sections (home page, connectors.js) ----------
-   Decoration only. Each drawing sits inside its section's label, so it moves and fades with
-   it; the How it works thread sits inside the steps. The SVGs are 1px boxes that draw outside
+   Decoration only. Each drawing sits in its section, placed at the label's square, and is
+   left out of the section's fade-in, so it's already showing before you scroll to it; the
+   How it works thread sits inside the steps. The SVGs are 1px boxes that draw outside
    themselves, so they never change the layout or add scrolling. */
 main > section .label, .walk { position: relative; }
 .gap-art, .walk-thread { position: absolute; width: 1px; height: 1px; overflow: visible; pointer-events: none; color: var(--accent); }
@@ -582,6 +599,8 @@ html.fp main > section + section { margin-top: var(--gap); }
     animation-timeline: view(), view();
     animation-range: entry 0% entry 25vh, exit 0% exit 100%;
   }
+  /* The drawings between sections stay put and showing, to lead the eye on. */
+  html.fp main > section > .gap-art { animation: none; }
 }
 @media (min-width: 961px) {
   html.fp #workflow { display: block; padding-bottom: 0; }

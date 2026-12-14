@@ -89,6 +89,7 @@ button.link { box-shadow: none; transform: none; }
 .actions { display: flex; flex-wrap: wrap; gap: .6rem; }
 input:not([type=checkbox]):not([type=color]):not([type=file]), textarea, select { background: var(--card); border-color: var(--line); }
 input:focus, textarea:focus, select:focus { border-color: var(--accent); }
+input[type=checkbox], input[type=radio] { accent-color: var(--accent); }
 input[type=color] { width: 2.2rem; height: 2rem; padding: 0; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
 label { font-family: var(--font-ui); }
 
@@ -97,7 +98,7 @@ label { font-family: var(--font-ui); }
 .cards li { border-color: var(--line); padding: 1rem 1.1rem; transition: border-color .1s; }
 .cards li:hover { border-color: var(--accent); }
 .cards li strong { font-family: var(--font-body); font-weight: 600; font-size: 1.12rem; }
-.badge { background: transparent; color: var(--muted); border: 1px solid currentColor; text-transform: uppercase; letter-spacing: .06em; font-size: .66rem; padding: .05rem .4rem; }
+.badge { background: transparent; color: var(--muted); border: 1px solid currentColor; text-transform: uppercase; letter-spacing: .06em; font-size: .66rem; padding: .05rem .4rem; white-space: nowrap; }
 table.list td { border-bottom-color: var(--line); }
 table.list tbody tr:hover td { background: color-mix(in srgb, var(--accent) 5%, transparent); }
 .hit, .answer, .panel { border-color: var(--line); }
@@ -160,8 +161,11 @@ details[open] > summary::before { background: var(--accent); }
 .ws-links a { color: var(--muted); padding: .2rem 0; border-bottom: 2px solid transparent; text-decoration: none; }
 .ws-links a:hover { color: var(--accent); }
 .ws-links a[aria-current=page] { color: var(--fg); border-bottom-color: var(--accent); }
-body:has(.subbar) .side-col { top: 6.6rem; max-height: calc(100vh - 7.4rem); }
-body:has(.subbar) .reader { top: 7.4rem; max-height: calc(100vh - 8.2rem); }
+/* only where they are sticky: below 861px they flow with the page (style.css), with no scroll box of their own */
+@media (min-width: 861px) {
+  body:has(.subbar) .side-col { top: 6.6rem; max-height: calc(100vh - 7.4rem); }
+  body:has(.subbar) .reader { top: 7.4rem; max-height: calc(100vh - 8.2rem); }
+}
 
 /* The "sheet N of 4" guide floats in the bottom corner, outside the page layout, so every section and the
    side column stay exactly where they are. It can be closed. */
@@ -177,11 +181,15 @@ body:has(.subbar) .reader { top: 7.4rem; max-height: calc(100vh - 8.2rem); }
 @media (max-width: 1100px) {
   .empty.floating { position: relative; inset: auto; width: auto; max-width: none; max-height: none; overflow: visible; margin: 1.4rem 0 0; }
 }
-/* wider screens: while the guide floats, the page and the side column get room under their last control, so
-   scrolling to the end always brings every form out from under it (sheet.js sets --sheet-room) */
+/* while the guide or its closed tab floats, the page and the side column get room under their last control, so
+   scrolling to the end always brings every row and form out from under it (sheet.js sets --sheet-room) */
+main { padding-bottom: calc(2.4rem + var(--sheet-room, 0px)); }
+@media (max-width: 640px) { main { padding-bottom: calc(1.2rem + var(--sheet-room, 0px)); } }
+@media (min-width: 861px) { .side-col { padding-bottom: calc(2rem + var(--sheet-room, 0px)); } }
+/* wider screens: on a page with a side column the open guide floats beside it, over the end of the main column,
+   so it never covers the tags and forms in the side column */
 @media (min-width: 1101px) {
-  main { padding-bottom: calc(2.4rem + var(--sheet-room, 0px)); }
-  .side-col { padding-bottom: calc(2rem + var(--sheet-room, 0px)); }
+  body:has(.cols > .side-col) .empty.floating { right: calc((100vw - min(100vw, 1200px)) / 2 + 2rem + 340px + 1.2rem); }
 }
 @media print { .empty.floating { display: none; } }
 
@@ -422,6 +430,14 @@ main p a:not([class]), main li a:not([class]), .demo-bar a, .plan-bar a { text-d
 .type-hl-form .row { display: flex; gap: .4rem; }
 .type-hl-form input { flex: 1; min-width: 0; }
 .type-hl-msg:empty { display: none; }
+/* Typed words found more than once: which one the popover shows, and buttons to move between them. */
+.popover .match-nav:not([hidden]) { display: flex; align-items: center; gap: .4rem; }
+.popover .match-nav .match-count { margin-right: auto; }
+.popover .match-nav button { padding: .25rem .6rem; font-size: .85rem; }
+/* The highlight popover slides under the sticky header and the phone's view switch, like the
+   transcript text it belongs to, but stays over the floating "Start here" tab. */
+.top { z-index: 12; }
+@media (max-width: 640px) { .view-switch:not([hidden]) { z-index: 12; } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0s !important; animation-duration: 0s !important; scroll-behavior: auto !important; }
 }
@@ -450,6 +466,25 @@ body:has(.subbar) { --grid: rgba(26, 67, 212, .035); }
 .admin-menu li a[aria-current=page] { box-shadow: inset 3px 0 0 var(--accent); }
 .ws-links { overflow: visible; align-items: center; }
 @media (max-width: 640px) { .admin-menu ul { left: auto; right: -.4rem; max-width: calc(100vw - 1.5rem); } }
+/* Drop-downs (select.js): a field-like button that shows the chosen option in full, and a list in the Admin
+   menu's style. The real <select> stays in the form, hidden; without the script it shows as it is. */
+select.vd-select-native { position: absolute !important; width: 1px !important; height: 1px !important; min-width: 0 !important; padding: 0 !important; margin: -1px; border: 0 !important; opacity: 0; overflow: hidden; clip-path: inset(50%); pointer-events: none; }
+.vd-select-btn { display: inline-flex; align-items: center; justify-content: space-between; gap: .7rem; max-width: 100%; padding: .45rem .6rem; text-align: left; white-space: normal; overflow-wrap: break-word;
+  font-family: var(--font-ui); font-weight: 400; color: var(--fg); background: var(--card); border: var(--border); border-radius: var(--radius); box-shadow: none; transition: none; }
+.vd-select-btn:hover { filter: none; border-color: var(--accent); }
+.vd-select-btn:active { transform: none; box-shadow: none; }
+.vd-select-btn[aria-expanded=true] { border-color: var(--accent); }
+.vd-select-btn:disabled { color: var(--muted); cursor: default; border-color: var(--line); }
+.vd-select-btn::after { content: ""; flex: none; width: .32rem; height: .32rem; border-right: 1.5px solid var(--muted); border-bottom: 1.5px solid var(--muted); transform: translateY(-.15rem) rotate(45deg); }
+.vd-select-btn[aria-expanded=true]::after { border-color: var(--accent); transform: translateY(.1rem) rotate(-135deg); }
+.vd-select-list { position: fixed; z-index: 30; box-sizing: border-box; margin: 0; padding: .35rem 0; list-style: none; overflow-y: auto; overscroll-behavior: contain;
+  font-family: var(--font-ui); line-height: 1.4; color: var(--fg); background: var(--card); border: 1px solid var(--fg); box-shadow: 4px 4px 0 color-mix(in srgb, var(--accent) 22%, transparent); }
+.vd-select-list[hidden] { display: none; }
+.vd-select-list li { padding: .4rem .8rem; cursor: pointer; overflow-wrap: anywhere; }
+.vd-select-list li.active { background: var(--accent-soft); color: var(--accent); }
+.vd-select-list li[aria-selected=true] { box-shadow: inset 3px 0 0 var(--accent); }
+.vd-select-list li[aria-disabled=true] { color: var(--muted); cursor: default; }
+@media print { .vd-select-list { display: none; } }
 /* One main action per project: All highlights stays filled, AI analysis is the outline button beside it */
 .button.secondary { background: transparent; color: var(--fg); border: 1px solid var(--fg); box-shadow: none; }
 .button.secondary:hover { color: var(--accent); border-color: var(--accent); text-decoration: none; }
