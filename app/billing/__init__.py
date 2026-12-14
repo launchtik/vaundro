@@ -63,7 +63,7 @@ INTERVALS = ("month", "year")
 # decision); the site's pricing table says "unlimited free viewers" on every plan.
 FREE_VIEWERS = True
 
-# What a new workspace can do during HOSTED_TRIAL_DAYS (0 by default, so no trial).
+# What a new workspace can do during HOSTED_TRIAL_DAYS (14 by default; 0 turns the trial off).
 TRIAL = Plan("trial", "Trial", 0, 0, 0, None, 1, "Free trial")  # Team limits
 
 # Polar subscription statuses that pay for the workspace. past_due is a failed payment that

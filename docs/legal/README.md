@@ -58,7 +58,7 @@ The documents describe these as "to be completed"; build them or change the text
   the app copies them every 6 hours into `railway_audit_events` (append-only, ≥1 year;
   `app/railway_audit.py`, needs `RAILWAY_AUDIT_TOKEN`). Still open: the copies share the main
   database's backups, and direct Postgres connections with the password are not in Railway's log.
-- Encrypted backups with a set roll-off period. Railway's Trial plan cannot make backups;
+- Encrypted backups with a set roll-off period. Railway's Trial and Hobby plans make no backups (the service is on Hobby today);
   scheduled backups come on by default on Pro, and Railway's docs don't say they are encrypted.
 
 Done on 12 Dec 2026: the hosted service runs on Railway in the United States (US East region)
