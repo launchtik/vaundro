@@ -369,3 +369,27 @@ main h1 { font-size: clamp(1.9rem, 3.4vw, 2.7rem); line-height: 1.08; margin: .2
   header.top:has(.subbar .back) .crumbs { display: none; }
   header.top { row-gap: .35rem; padding: .45rem 1rem; }
 }
+
+/* Search results: one block per interview, its matches in reading order. */
+.results .count { font-family: var(--font-mono); font-size: .9rem; margin: 1.4rem 0 .8rem; }
+.groups, .matches { list-style: none; padding: 0; margin: 0; }
+.group { background: var(--card); border: 1px solid var(--line); margin-bottom: 1rem; overflow-wrap: anywhere; }
+.g-head { padding: .75rem 1rem .6rem; border-bottom: 1px solid var(--line); }
+.g-head h2 { margin: 0; font-family: var(--font-body); font-size: 1.2rem; font-weight: 600; }
+.g-head h2::before { display: none; }
+.g-head p { margin: .15rem 0 0; }
+.match { padding: .7rem 1rem .6rem; border-top: 1px dashed var(--line); }
+.matches > .match:first-child { border-top: 0; }
+.match .where { display: flex; gap: .6rem; align-items: center; margin: 0 0 .25rem; }
+.match .quote { font-family: var(--font-body); line-height: 1.65; margin: 0 0 .35rem; }
+.match .chips { margin: .3rem 0; }
+.match .note { background: var(--soft); padding: .3rem .5rem; font-size: .9rem; white-space: pre-wrap; margin: .3rem 0; }
+.note-label { font-family: var(--font-mono); font-size: .68rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-right: .3rem; }
+.match p.small { margin: .2rem 0 0; }
+.group > .more { padding: 0 1rem .7rem; }
+.group > .more > summary { color: var(--accent); cursor: pointer; }
+.search-help { margin-top: .3rem; }
+.search-help ul { margin: .4rem 0 0; padding-left: 1.2rem; color: var(--muted); max-width: 46rem; }
+.search-help li { margin: .15rem 0; }
+.body .found { background: color-mix(in srgb, var(--accent) 14%, transparent); box-shadow: inset 0 -2px 0 var(--accent); }
+.body .found:focus { outline: none; }

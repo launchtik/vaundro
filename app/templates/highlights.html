@@ -12,7 +12,7 @@
 </div>
 <div class="hl-grid">
 {% for h in items %}
-  <article class="hl-card">
+  <article class="hl-card" id="h-{{ h.id }}">
     <blockquote>{{ h.text }}</blockquote>
     <p class="muted">
       {% if h.transcript_id %}<a href="/p/{{ project.id }}/t/{{ h.transcript_id }}#h-{{ h.id }}">{{ titles.get(h.transcript_id, 'Transcript') }}{% if h.start_ms is not none %} · {{ h.start_ms|ms }}{% endif %}</a>

@@ -80,6 +80,12 @@
     if (span) center(span, motion());
   }));
 
+  // Arriving from a search result (?at=START-END#found): the matched passage in the middle of the transcript.
+  const found = document.getElementById("found");
+  if (found && location.hash === "#found") {
+    requestAnimationFrame(() => { center(found, "auto"); found.focus({ preventScroll: true }); });
+  }
+
   // Arriving with #h-<id> (after saving a highlight, or from a link): the card and its passage both in the middle.
   if (location.hash.startsWith("#h-")) {
     const id = location.hash.slice(3), card = mark(id), span = passage(id);
