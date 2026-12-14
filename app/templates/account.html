@@ -62,7 +62,7 @@
   </ul>
   {% if demo %}
   <h2 id="delete">Delete account</h2>
-  <p class="small">Demo accounts delete themselves, with everything in them, {{ demo_ttl_hours }} hours after they were made.</p>
+  <p class="small">Demo accounts delete themselves, with everything in them, {{ demo_ttl_hours }} hour{{ '' if demo_ttl_hours == 1 else 's' }} after they were made.</p>
   {% else %}
   <h2 id="delete">Delete account</h2>
   {% if del_error %}<p class="error" role="alert">{{ del_error }}</p>{% endif %}

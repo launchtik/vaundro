@@ -18,9 +18,18 @@ In the app's Jinja templates (app/templates/) the same blocks use {# ... #} inst
 <!-- ... -->, so nothing shows in the page source. A condition is a key of release.toml
 (on when true or a non-empty string) or `not KEY`.
 
-Inside a block, {{KEY}} is replaced by that value when the block is shown. The value is
-written into the block's first line (`| KEY=value`), so hiding the block again restores
-{{KEY}} exactly.
+Inside a block, {{KEY}} is replaced by that value when the block is shown. A shown block
+with {{KEY}}s keeps its hidden text (the template) in its opening comment, with the values
+it was filled with, so hiding it again gives back exactly the text it had:
+
+    <!-- release:if repo_public | repo_url=https://github.com/x
+    <a href="{{repo_url}}">GitHub</a>
+    release:then -->
+    <a href="https://github.com/x">GitHub</a>
+    <!-- release:end -->
+
+Edit the template (above `release:then`), not the filled-in lines below it: `check` and
+`apply` refuse a shown block whose lines no longer match its template.
 
 Anything that isn't a block (version numbers in pyproject.toml, the CHANGELOG heading)
 is checked, not rewritten: `check` says what to change by hand.
@@ -68,30 +77,43 @@ class Block:
     start: int  # character offsets of the whole block in the file
     end: int
     body: str   # the block's lines, as written in its hidden form (with {{KEY}} placeholders)
+    drift: str = ""  # set when a shown block's lines were changed by hand (no longer match its template)
 
 
 def _patterns(open_: str, close: str):
     o, c = re.escape(open_), re.escape(close)
-    # Shown: <!-- release:if COND | k=v --> BODY <!-- release:end -->
-    shown = re.compile(rf"{o} release:if (?P<cond>[a-z_ ]+?)(?P<vals>(?: \| [a-z_]+=[^\s]*)*) {c}\n"
+    # Shown, no placeholders: <!-- release:if COND --> BODY <!-- release:end -->
+    shown = re.compile(rf"{o} release:if (?P<cond>[a-z_ ]+?) {c}\n"
                        rf"(?P<body>.*?)^[ \t]*{o} release:end {c}", re.S | re.M)
+    # Shown, filled in: <!-- release:if COND | k=v TEMPLATE release:then --> BODY <!-- release:end -->
+    filled = re.compile(rf"{o} release:if (?P<cond>[a-z_ ]+?)(?P<vals>(?: \| [a-z_]+=\S+)+)\n"
+                        rf"(?P<tmpl>.*?)^[ \t]*release:then {c}\n"
+                        rf"(?P<body>.*?)^[ \t]*{o} release:end {c}", re.S | re.M)
     # Hidden: <!-- release:if COND (off) BODY release:end -->
     hidden = re.compile(rf"{o} release:if (?P<cond>[a-z_ ]+?) \(off\)\n(?P<body>.*?)^[ \t]*release:end {c}",
                         re.S | re.M)
-    return shown, hidden
+    return shown, filled, hidden
+
+
+def fill(template: str, vals: dict[str, str]) -> str:
+    return re.sub(r"\{\{([a-z_]+)\}\}", lambda m: vals.get(m[1], m[0]), template)
 
 
 def blocks(path: Path, text: str) -> list[Block]:
     open_, close = syntax(path)
-    shown, hidden = _patterns(open_, close)
+    shown, filled, hidden = _patterns(open_, close)
     out = []
     for m in shown.finditer(text):
-        body = m["body"]
-        for kv in filter(None, m["vals"].split(" | ")):
-            k, _, v = kv.partition("=")
-            if v:
-                body = body.replace(v, "{{" + k + "}}")
-        out.append(Block(path, text.count("\n", 0, m.start()) + 1, m["cond"], True, m.start(), m.end(), body))
+        out.append(Block(path, text.count("\n", 0, m.start()) + 1, m["cond"], True, m.start(), m.end(), m["body"]))
+    for m in filled.finditer(text):
+        line = text.count("\n", 0, m.start()) + 1
+        vals = dict(kv.partition("=")[::2] for kv in m["vals"].split(" | ")[1:])
+        drift = ""
+        if fill(m["tmpl"], vals) != m["body"]:
+            drift = (f"{path.relative_to(ROOT) if path.is_relative_to(ROOT) else path}:{line}: the shown lines "
+                     "were changed by hand and no longer match the template above 'release:then'. Make the "
+                     "change in the template (or copy it there), then run: python scripts/release.py apply")
+        out.append(Block(path, line, m["cond"], True, m.start(), m.end(), m["tmpl"], drift))
     for m in hidden.finditer(text):
         out.append(Block(path, text.count("\n", 0, m.start()) + 1, m["cond"], False, m.start(), m.end(), m["body"]))
     out.sort(key=lambda b: b.start)
@@ -112,15 +134,19 @@ def render(block: Block, cfg: dict, on: bool, indent: str) -> str:
             raise ValueError(f"{block.path}:{block.line}: a hidden block can't contain {close!r}")
         return f"{open_} release:if {block.cond} (off)\n{block.body}{indent}release:end {close}"
     keys = sorted(set(re.findall(r"\{\{([a-z_]+)\}\}", block.body)))
-    body = block.body
-    vals = ""
+    if not keys:
+        return f"{open_} release:if {block.cond} {close}\n{block.body}{indent}{open_} release:end {close}"
+    if close in block.body:
+        raise ValueError(f"{block.path}:{block.line}: a block with {{{{KEY}}}}s can't contain {close!r}")
+    vals = {}
     for k in keys:
         v = str(cfg.get(k, ""))
-        if not v or re.search(r"\s", v):
+        if not v or re.search(r"\s", v) or close in v:
             raise ValueError(f"{block.path}:{block.line}: {{{{{k}}}}} needs a value without spaces in release.toml")
-        body = body.replace("{{" + k + "}}", v)
-        vals += f" | {k}={v}"
-    return f"{open_} release:if {block.cond}{vals} {close}\n{body}{indent}{open_} release:end {close}"
+        vals[k] = v
+    marks = "".join(f" | {k}={v}" for k, v in vals.items())
+    return (f"{open_} release:if {block.cond}{marks}\n{block.body}{indent}release:then {close}\n"
+            f"{fill(block.body, vals)}{indent}{open_} release:end {close}")
 
 
 def files() -> list[Path]:
@@ -186,7 +212,13 @@ def main(argv: list[str]) -> int:
             for b in bs:
                 print(f"{path.relative_to(ROOT)}:{b.line}  {'shown ' if b.on else 'hidden'}  if {b.cond}")
         return 0
+    drift = [b.drift for _, _, bs in p.values() for b in bs if b.drift]
     stale = [path for path, (old, new, _) in p.items() if old != new]
+    if drift and cmd in ("apply", "check"):
+        # apply would overwrite the hand edit with the template, so it changes nothing until it is resolved
+        for problem in drift:
+            print(problem)
+        return 1
     if cmd == "apply":
         for path in stale:
             path.write_text(p[path][1], encoding="utf-8")

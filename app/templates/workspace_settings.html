@@ -14,7 +14,7 @@
 
 {% if demo %}
 <h2>Delete this workspace</h2>
-<p>The demo workspace deletes itself {{ demo_ttl_hours }} hours after it was made.</p>
+<p>The demo workspace deletes itself {{ demo_ttl_hours }} hour{{ '' if demo_ttl_hours == 1 else 's' }} after it was made.</p>
 {% else %}
 <h2>Delete this workspace</h2>
 <p>This deletes <strong>{{ ws.name }}</strong> and everything in it straight away:

@@ -379,6 +379,9 @@ def change_role(slug: str, user_id: uuid.UUID, request: Request, role: str = For
         raise HTTPException(404, "member not found")
     if m.role == "owner" and role != "owner" and auth.owner_count(db, ws.id) <= 1:
         return _redirect(f"/w/{slug}/members", "A workspace needs at least one owner. Make someone else owner first.")
+    if m.role == "owner" and role != "owner" and (problem := billing.payer_leaving_problem(
+            db, ws, m.user, self_=user_id == user.id, demoting=True)):
+        return _redirect(f"/w/{slug}/members", problem)
     if (m.role == "viewer" and role != "viewer" and billing.FREE_VIEWERS
             and (problem := billing.member_limit_problem(db, ws, role=role))):
         return _redirect(f"/w/{slug}/members", problem)
@@ -400,6 +403,8 @@ def remove_member(slug: str, user_id: uuid.UUID, request: Request, user: User = 
         raise HTTPException(404, "member not found")
     if m.role == "owner" and auth.owner_count(db, ws.id) <= 1:
         return _redirect(f"/w/{slug}/members", "A workspace needs at least one owner. Make someone else owner first.")
+    if problem := billing.payer_leaving_problem(db, ws, m.user, self_=leaving_self):
+        return _redirect(f"/w/{slug}/members", problem)
     email = m.user.email
     audit.record(db, "member.left" if leaving_self else "member.removed", request=request, actor=user,
                  workspace_id=ws.id, target=email, role=m.role)
