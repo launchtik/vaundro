@@ -15,11 +15,14 @@ Turned on with DEMO_MODE=true. Meant for a separate instance with its own databa
 - AI never calls a provider. ``ScriptedProvider`` answers from the prepared results in
   each ``project.json`` (themes, summaries, a few questions), so no API key is needed
   or used, whatever keys the server has.
-- No IP addresses are written to the audit and access logs.
+- No IP addresses are written to the audit and access logs, and none to the server's log:
+  ``hide_visitors_in_server_log`` drops the address and the query string (search words)
+  from uvicorn's access log lines, whatever command starts the server.
 """
 from __future__ import annotations
 
 import json
+import logging
 import re
 import secrets
 import threading
@@ -378,9 +381,32 @@ def _loop():
         _stop.wait(600)
 
 
+class _NoVisitorDetails(logging.Filter):
+    """uvicorn's access line is '%s - "%s %s HTTP/%s" %d' with (client, method, path?query, version,
+    status). Keep the method, path and status; drop the client address and the query string. A line
+    in any other shape (a future uvicorn) is dropped rather than risk writing an address."""
+
+    def filter(self, record: logging.LogRecord) -> bool:
+        args = record.args
+        if not (isinstance(args, tuple) and len(args) == 5):
+            return False
+        _client, method, path, version, status = args
+        record.args = ("-", method, str(path).split("?", 1)[0], version, status)
+        return True
+
+
+def hide_visitors_in_server_log() -> None:
+    access = logging.getLogger("uvicorn.access")
+    if not any(isinstance(f, _NoVisitorDetails) for f in access.filters):
+        access.addFilter(_NoVisitorDetails())
+
+
 def start_background() -> None:
     global _thread
-    if not enabled() or _thread is not None:
+    if not enabled():
+        return
+    hide_visitors_in_server_log()  # main.lifespan calls this after uvicorn has set up its logging
+    if _thread is not None:
         return
     _stop.clear()
     _thread = threading.Thread(target=_loop, name="demo-cleanup", daemon=True)
