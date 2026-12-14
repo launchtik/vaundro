@@ -19,6 +19,12 @@ services:
       AI_PROVIDER: ${AI_PROVIDER:-anthropic}
       AI_API_KEY: ${AI_API_KEY:-}
       AI_MODEL: ${AI_MODEL:-}
+      # Local or OpenAI-compatible AI, or Azure OpenAI (docs/ai-providers.md). For Ollama on this
+      # machine: AI_PROVIDER=openai, AI_BASE_URL=http://host.docker.internal:11434/v1
+      AI_BASE_URL: ${AI_BASE_URL:-}
+      AI_API_VERSION: ${AI_API_VERSION:-}
+      AI_TIMEOUT_SECONDS: ${AI_TIMEOUT_SECONDS:-600}
+      AI_ALLOW_PRIVATE_URLS: ${AI_ALLOW_PRIVATE_URLS:-}
       SETUP_TOKEN: ${SETUP_TOKEN:-}
       ALLOW_SIGNUP: ${ALLOW_SIGNUP:-false}
       BASE_URL: ${BASE_URL:-}
@@ -30,6 +36,10 @@ services:
       TRANSCRIBE_MAX_UPLOAD_MB: ${TRANSCRIBE_MAX_UPLOAD_MB:-500}
       TRANSCRIBE_MAX_MINUTES: ${TRANSCRIBE_MAX_MINUTES:-120}
       TRANSCRIBE_MODEL: ${TRANSCRIBE_MODEL:-whisper-turbo}
+    # Lets the container reach a model server on this machine as host.docker.internal (Linux;
+    # Docker Desktop has it already).
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     ports:
       - "${BIND_ADDRESS:-0.0.0.0}:8000:8000"
     depends_on:

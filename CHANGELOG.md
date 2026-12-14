@@ -5,6 +5,21 @@ the README under [Upgrading](README.md#upgrading); migrations run on start.
 
 ## Unreleased
 
+### AI
+
+- AI on a model of your choice: besides Anthropic, any OpenAI-compatible server
+  (Ollama, vLLM, LM Studio, llama.cpp, LiteLLM, OpenAI, OpenRouter …) and Azure
+  OpenAI, per workspace or server-wide. With a local model and transcription on
+  your own server, no interview text leaves your network. AWS Bedrock and Google
+  Vertex AI work through a LiteLLM proxy. See
+  [docs/ai-providers.md](docs/ai-providers.md).
+- Stricter with weaker models: an answer in the wrong shape is an error and
+  nothing is saved; a quote cited under the wrong passage is still found; answers
+  and summaries say how many quotes weren't found in the transcripts; themes that
+  point at no highlight are left out.
+- Changing a workspace's AI provider or server removes its saved key unless a
+  new one is entered, so a key is never sent somewhere new.
+
 ## 0.1.0 (not yet released)
 
 The first public release.

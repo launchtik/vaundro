@@ -12,6 +12,9 @@ if `HOSTED=true` is set.
   ended, is **read-only**: everyone can still sign in, read, search and
   export. Nothing is deleted. Owners can still manage members, billing, the
   AI key, and delete the workspace.
+- Workspaces can't point AI at private or local addresses (see
+  [ai-providers.md](ai-providers.md), `AI_ALLOW_PRIVATE_URLS`), so a workspace's AI
+  setting can't be used to reach the server's own network.
 - Plans match the pricing on the site:
 
   | Plan | Price | Workspaces | Editors | Viewers |

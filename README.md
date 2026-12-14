@@ -18,7 +18,8 @@ Try it without installing anything: [demo.vaundro.com](https://demo.vaundro.com)
 
 > Status: v0.1, first release. Accounts, transcripts, highlights, tags,
 > search, AI analysis, the MCP server and transcribing recordings on your own
-> server work. Not yet: AI providers other than Anthropic, SSO, sending email. Put it behind
+> server work. AI runs on Anthropic, on a local model (Ollama, vLLM, LM Studio) or any
+> OpenAI-compatible server, or on Azure OpenAI. Not yet: SSO, sending email. Put it behind
 > HTTPS before you open it to the internet (see
 > [Running it on a server](#running-it-on-a-server)).
 
@@ -34,7 +35,7 @@ Competitors as of December 2026:
 |---|---|---|---|---|
 | **Price** | Free to self-host. Hosted: $24 / $69 / $149 a month, flat, viewers free (planned) | No free plan (30-day trial). Bronze: $4,800/year for 5 users, plus AI credits at 15¢ each (the Bronze plan is marked "coming soon"). Silver and Gold: talk to sales | Lite: from €15/month (€165/year) for 1 contributor, €15/month per extra one. Business: from €500/month billed yearly for 5 contributors, €85/month per extra one. Enterprise: contact sales | Free plan with core features. Starter, Pro and Enterprise: no prices published |
 | **Self-hosting** | Yes, one `docker compose up` | Not listed¹ | Not listed¹ (cloud in the EU or US) | Not listed¹ |
-| **Your own AI key** | Yes (Anthropic today; OpenAI-compatible providers planned) | Not listed¹ (Gold lets you choose which models process your data) | Not listed¹ (Enterprise can connect a company LLM through a custom MCP connection) | Not listed¹ |
+| **Your own AI key** | Yes: Anthropic, Azure OpenAI, or any OpenAI-compatible server, including a local model (Ollama, vLLM) | Not listed¹ (Gold lets you choose which models process your data) | Not listed¹ (Enterprise can connect a company LLM through a custom MCP connection) | Not listed¹ |
 | **Open source** | Yes, AGPL-3.0 | No | No | No |
 | **MCP server** | Yes, read-only, next to your own data | Yes, all plans, read and write; your data stays in Dovetail's cloud | Business and Enterprise, read and write | Pro and Enterprise², read and write |
 
@@ -105,8 +106,9 @@ Docker Compose reads `.env` on every start, so the same `SECRET_KEY` is used
 each time. Other settings from the table below go in the same file.
 
 To turn on AI analysis for every workspace, also add `AI_API_KEY=` (an
-Anthropic key) to `.env` before `docker compose up`, or paste a key per workspace under
-**AI settings**. Without a key everything except AI analysis works.
+Anthropic key) to `.env` before `docker compose up`, or set it up per workspace under
+**AI settings**. To use a local model instead, see
+[docs/ai-providers.md](docs/ai-providers.md). Without AI set up, everything except AI analysis works.
 
 <!-- IMAGE: restore once v0.1.0 is tagged and .github/workflows/docker-image.yml has published
 it (check the package is public under the repository's Packages).
@@ -352,10 +354,17 @@ only the `-transcribe` one can transcribe. The public demo doesn't take uploads.
 
 ## AI analysis
 
-Vaundro calls the AI provider with **your** API key; nothing goes through us.
-Anthropic's Claude is supported today (default model `claude-opus-5-5`); the
-provider sits behind a small interface (`app/ai/providers.py`) so
-OpenAI-compatible endpoints can be added.
+Vaundro calls the AI provider you choose, with **your** key; nothing goes through us.
+
+- **Anthropic** (default model `claude-opus-5-5`).
+- **A local model or any OpenAI-compatible server**: Ollama, vLLM, LM Studio,
+  llama.cpp, LiteLLM, or hosted ones such as OpenAI or OpenRouter. With a model
+  on your own machine and transcription on your own server, no interview text
+  leaves your network.
+- **Azure OpenAI**, with your resource's deployment.
+- AWS Bedrock, Google Vertex AI and others through a LiteLLM proxy.
+
+Setup for each, including Ollama in Docker: [docs/ai-providers.md](docs/ai-providers.md).
 
 - **Themes**: groups a project's highlights into themes. Save a theme as a tag
   in one click.
@@ -365,24 +374,31 @@ OpenAI-compatible endpoints can be added.
   citations to the exact passages.
 
 Quotes are checked against the transcript; one the model got wrong is shown
-with a warning instead of being linked. Transcript text is sent to the model as
-data, never as instructions.
+with a warning instead of being linked. An answer in the wrong shape (more common
+with small local models) is an error, and nothing is saved. Transcript text is
+sent to the model as data, never as instructions.
 
 Set it up either way:
 
-1. **Per workspace**: open the workspace page, **AI settings**, and paste a key.
+1. **Per workspace**: open the workspace page, **AI settings**, choose the
+   provider and paste a key (or, for a local server, its address and model).
    Keys are encrypted at rest with `SECRET_KEY` (required for this), never shown
-   again (only the last four characters) and never logged.
-2. **Server-wide**: set `AI_API_KEY` (or `ANTHROPIC_API_KEY`) in the environment.
-   A workspace key wins over the server key.
+   again (only the last four characters) and never logged. Changing the server
+   removes the saved key, so a key is never sent somewhere new.
+2. **Server-wide**: environment variables below. A workspace's own settings win,
+   and the server's key is never sent to a server a workspace chose.
 
 | Variable | Default | Meaning |
 |---|---|---|
 | `SECRET_KEY` | none | Encrypts saved workspace keys. Set a long random value and keep it. |
-| `AI_PROVIDER` | `anthropic` | `anthropic`, or `fake` for offline demos and tests |
-| `AI_API_KEY` | none | Server-wide key (falls back to `ANTHROPIC_API_KEY`) |
-| `AI_MODEL` | `claude-opus-5-5` | Model id |
-| `AI_EFFORT` | `medium` | `low`, `medium`, `high`, `xhigh` or `max` |
+| `AI_PROVIDER` | `anthropic` | `anthropic`, `openai` (any OpenAI-compatible server), `azure`, or `fake` for offline demos and tests |
+| `AI_API_KEY` | none | Server-wide key (falls back to `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` or `AZURE_OPENAI_API_KEY`) |
+| `AI_MODEL` | `claude-opus-5-5` | Model id (Azure: the deployment name). Required for `openai` and `azure` |
+| `AI_BASE_URL` | none | `openai`: server address, e.g. `http://localhost:11434/v1`; `azure`: resource endpoint |
+| `AI_API_VERSION` | none | `azure` only, for the older deployment URLs |
+| `AI_TIMEOUT_SECONDS` | `600` | How long to wait for one answer from an `openai` or `azure` server |
+| `AI_ALLOW_PRIVATE_URLS` | on when self-hosted | Whether workspaces may use private or local AI addresses (off when `HOSTED=true`) |
+| `AI_EFFORT` | `medium` | `anthropic` only: `low`, `medium`, `high`, `xhigh` or `max` |
 | `AI_MAX_INPUT_CHARS` | `400000` | Largest amount of text sent in one request |
 
 For the Opus and Sonnet 5 family models, requests the model declines are
