@@ -15,16 +15,24 @@ The first public release.
 - Upload one or many transcripts (`.vtt`, `.srt`, `.docx`, `.txt`, `.md`,
   `.json`, `.csv`) or paste text. Exports from Zoom, Teams, Google Meet,
   Otter, Fireflies, Grain, Granola and Dovetail keep speakers, timestamps,
-  and the call's title and date when the file has them.
+  and the call's title and date when the file has them. Fathom and tl;dv
+  transcripts can be pasted. The Fireflies and Grain layouts were built from
+  their documentation and not yet checked against real exports
+  ([docs/recorder-formats.md](docs/recorder-formats.md)).
 - Highlights on any passage, with tags and notes; workspace and project tags
   with colours and counts.
 - Search across transcripts and highlights, with phrases, exclusions and `or`.
-- Dovetail import from its transcripts and highlights CSV, with column
-  mapping and no duplicates on a second run.
-- Optional transcription of audio and video on your own server (Whisper turbo
-  or Parakeet, on the CPU), with speakers, marks on words to check, and a page
-  to correct lines and rename speakers. The recording is deleted once the
-  transcript is made. A quality check on reference recordings runs in CI.
+- Dovetail import from its transcripts (`.vtt`) and highlights CSV, with
+  column mapping, highlights placed on their passage where the transcript is
+  known, and no duplicates on a second run.
+- Optional transcription of audio and video on your own server (Whisper
+  large-v3-turbo or Parakeet v3, on the CPU, no GPU), with speakers told apart,
+  marks on words to check, and a page to correct lines and rename speakers
+  while highlights stay on their words. The recording is deleted once the
+  transcript is made. Off by default; runs as a separate worker
+  (`TRANSCRIBE=worker`, Compose profile `transcribe`). Also in the JSON API
+  (`/api/v1/projects/{id}/recordings`). A quality check on 12 reference
+  recordings runs in CI. See [docs/transcription.md](docs/transcription.md).
 
 ### AI and Claude
 
@@ -36,13 +44,20 @@ The first public release.
 ### Accounts and data
 
 - Email and password accounts, owner / editor / viewer roles, invite links,
-  API tokens.
-- Activity log and a log of who opened each transcript.
+  read or write API tokens, and `vaundro` admin commands on the server.
+- Activity log and a log of who opened each transcript, both append-only and
+  kept at least a year. On Railway, the platform's own audit log can be copied
+  in too (`RAILWAY_AUDIT_TOKEN`).
 - Export a whole workspace as a zip; delete a workspace or your own account.
 - Idle sign-out.
 
 ### Running it
 
 - Docker Compose setup; migrations run on start.
+- Ready-made images for amd64 and arm64 at `ghcr.io/launchtik/vaundro`,
+  published when a release is tagged, after the tests pass: a basic image
+  (`0.1`) and one with transcription built in (`0.1-transcribe`). Speech models
+  download on first use.
 - Public demo mode (`DEMO_MODE=true`).
-- Hosted plans and Polar billing code, off unless `HOSTED=true`.
+- Hosted plans ($24 / $69 / $149 a month) and Polar billing code, off unless
+  `HOSTED=true`. Plans count editors only; viewers are free on every plan.

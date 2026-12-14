@@ -1,0 +1,98 @@
+# Release checklist: v0.1.0
+
+Everything needed to make the first public release, in order. Steps marked
+**Maintainer** are for the maintainer (Donghwa) alone: anything that makes something
+public, changes an account or setting, or posts in his name. Steps marked **Claude**
+can be prepared by Claude Code on a branch; every merge to `main` redeploys the live
+app, the demo and the site (vaundro.com), so each merge waits for the maintainer's yes.
+
+Written 14 December 2026, after transcription (#22) was merged; decisions updated the same day.
+
+## Before release day
+
+1. **Claude**: confirm the `tests` workflow is green on `main`, including the
+   transcription quality gate. A red `main` blocks the release (and Railway's "Wait for
+   CI" keeps it from deploying).
+2. **Maintainer**: make sure any open GitHub Support request about old pull request
+   pages is closed before the repository goes public. Once it is public, every
+   pull request page, commit and past Actions log can be read by anyone.
+3. **Claude**: scan the full history and the Actions logs for secrets and personal
+   details (email addresses, keys, tokens). A first pass on 14 December 2026 found only
+   the made-up test keys in `tests/` and GitHub no-reply addresses as authors; repeat it
+   on release day.
+4. Decided 14 December 2026 (maintainer, "all as suggested"), done in #23:
+   - **Ready-made images**: two per release, the basic one and one with transcription
+     built in (`-transcribe` tags), from a matrix in `.github/workflows/docker-image.yml`.
+     Neither contains the speech models. The workflow change runs for the first time on
+     the release tag, so watch that run (release day, step 3).
+   - **Hosted transcription**: yes (maintainer, 14 December). The FAQ answer "Where is my
+     data hosted?" in `site/index.html` now says a recording is kept only until its
+     transcript is made, then deleted, which is what `app/transcription/jobs.py` does
+     (also on failure or cancel). It also says an uploaded transcript file isn't kept, only
+     its text and file name: `services.transcript_from_upload` and the Dovetail importer
+     read the file in memory and store only what they parse (Starlette spools uploads over
+     1 MB to a temporary file that is removed when the request ends). Any future feature
+     that keeps original files must change this sentence. The privacy policy drafts (`docs/legal/`, English and
+     Korean) and the DPA now list recordings and that rule, with one **OPEN** item for the
+     lawyer: whether a database backup can hold a recording that was waiting. Before hosted
+     opens, the Railway app needs a worker service and `TRANSCRIBE=worker`
+     ([transcription.md](transcription.md#railway)).
+   - **Dovetail comparison page** (`site/dovetail-alternative.html`): transcription row,
+     strengths lists and "Which one fits" updated; English-only accuracy stated.
+   - **Waitlist consent wording** in `site/index.html`: stays as it is for launch, since
+     the waitlist takes no payments.
+5. **Maintainer**: get the lawyer's review of the waitlist consent wording and the
+   `docs/legal/` drafts (including the privacy officer's name) **before paid plans open
+   in February**.
+6. **Maintainer**, decide: the demo blocks uploads, so it can't show transcription.
+   Either leave it so, or add a transcript that was made from a recording to
+   `examples/demo-workspace/` so visitors see speakers and checked lines.
+
+## Release day
+
+1. **Claude**: on a branch, change `## 0.1.0 (not yet released)` in `CHANGELOG.md` to
+   `## 0.1.0 (YYYY-MM-DD)` with the day's date, and move anything under "Unreleased"
+   that is going out. `pyproject.toml` already says `0.1.0`. **Maintainer** merges.
+2. **Maintainer**: make the repository public (Settings, General, Danger Zone, Change
+   visibility).
+3. **Claude**, on the maintainer's yes: tag the release on `main`.
+   ```sh
+   git tag -a v0.1.0 -m "Vaundro 0.1.0"
+   git push origin v0.1.0
+   ```
+   The Docker image workflow runs the full tests (10 to 15 minutes with the quality
+   gate) and then publishes `ghcr.io/launchtik/vaundro` as `0.1.0`, `0.1` and `latest`
+   for amd64 and arm64, and the transcription image as `0.1.0-transcribe`, `0.1-transcribe`
+   and `latest-transcribe`. If the tests fail, nothing is published: fix, delete the tag,
+   tag again.
+4. **Maintainer**: make the image public. A package from a private repository starts
+   private: on GitHub, Packages, `vaundro`, Package settings, Change visibility, Public.
+   Both images are in the same package. Check they pull without signing in:
+   `docker pull ghcr.io/launchtik/vaundro:0.1.0` and `...:0.1.0-transcribe`.
+5. **Claude**, then **Maintainer** to merge: restore the hidden pieces.
+   - `README.md`: the "Ready-made image" section (the comment marked `IMAGE`), which
+     already names the `-transcribe` image for the worker.
+   - `site/index.html` (three places) and `site/dovetail-alternative.html` (two
+     places): the GitHub links in the comments marked `REPO-PUBLIC`.
+6. **Maintainer**: create the Railway template, following
+   [railway-template.md](railway-template.md) (build it from scratch, never from the
+   live project, whose variables hold real secrets). Then **Claude** restores the two
+   `RAILWAY-BUTTON` comments in `README.md` with the template's code, and the
+   **Maintainer** merges. Try the button once from a signed-out browser.
+7. **Maintainer**: on GitHub, create a release from the `v0.1.0` tag; its notes can be
+   the 0.1.0 section of `CHANGELOG.md`. Fill in the repository's About box (description,
+   website `https://vaundro.com`, topics).
+8. **Claude**: smoke test from the public repository on a clean machine: clone,
+   `docker compose up -d --build`, create the first account, upload a transcript,
+   highlight, search, export. Then `TRANSCRIBE=worker` with `--profile transcribe` and
+   one short recording, once built locally and once with the worker on the
+   `0.1-transcribe` image. Check `https://app.vaundro.com/healthz` and the demo after the
+   merges have deployed.
+9. **Maintainer**: announcement posts. The maintainer writes these himself.
+
+## After the release
+
+- Start a new "Unreleased" section in `CHANGELOG.md`.
+- Watch the first issues and the Railway template's deploys for setup problems.
+- Recheck the Fireflies and Grain formats against the first real exports people send
+  ([recorder-formats.md](recorder-formats.md)).

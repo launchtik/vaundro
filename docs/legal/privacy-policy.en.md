@@ -17,7 +17,7 @@ Information Protection Act of Korea (PIPA) Art. 30 and its Enforcement Decree Ar
 | Data | Our role | Who to contact |
 |---|---|---|
 | Your account, billing contact, support emails, waitlist emails, security logs | **Controller** (개인정보처리자). This policy applies. | Us |
-| Interview transcripts, notes, highlights and other content that customers upload, including the personal information of interview participants ("Customer Content") | **Processor** (수탁자) acting on the customer's instructions under our Data Processing Agreement | The customer (the team that ran the interview). We pass requests on to them. |
+| Interview transcripts, recordings uploaded for transcription, notes, highlights and other content that customers upload, including the personal information of interview participants ("Customer Content") | **Processor** (수탁자) acting on the customer's instructions under our Data Processing Agreement | The customer (the team that ran the interview). We pass requests on to them. |
 
 If you took part in an interview that a Vaundro customer stored in Vaundro, that customer
 decides how your information is used. Please contact them; if you contact us, we will forward
@@ -55,6 +55,8 @@ and professionals.
 | Security and audit log, transcript access log | At least 1 year from the event (the database refuses deletion before then), then deleted. **OPEN:** 2 years if the 50,000-person or sensitive-data threshold applies |
 | AI key | Removed by the workspace owner, or the workspace is deleted |
 | Customer Content | Deleted by the customer, or within [30] days after the workspace or subscription ends, as set out in the DPA |
+| Uploaded transcript files and import CSVs | Not kept. The file is read while it is uploaded (a file over 1 MB passes through a temporary file that is removed when the upload ends), its text, file name and highlights become Customer Content, and the file itself is discarded |
+| Recordings uploaded for transcription (part of Customer Content) | Until the transcript is made, or the transcription fails or is cancelled, then deleted from the database. Only the transcript is kept. **OPEN:** whether backups can hold a recording that was waiting when they were taken |
 | Backups | Overwritten on a rolling cycle of [N] days |
 | Billing records (held by Polar) | As Polar's own policy and tax law require. Records we keep for tax purposes: 5 years (Framework Act on National Taxes Art. 85-3) **OPEN: confirm** |
 | Support emails | [3] years after the last message |

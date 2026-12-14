@@ -2,6 +2,9 @@
 # (ghcr.io/launchtik/vaundro) when a release tag such as v0.1.0 is pushed.
 # Nothing runs on ordinary pushes or merges, so publishing an image is always a deliberate tag.
 # The tests, including the transcription quality gate, run first; if they fail nothing is published.
+# Two images per release: the basic one (no speech-to-text, kept small) as 0.1.0 / 0.1 / latest, and
+# one with transcription built in (EXTRAS=transcribe) as 0.1.0-transcribe / 0.1-transcribe /
+# latest-transcribe. Neither contains the speech models; those download into /models on first use.
 name: Docker image
 
 on:
@@ -19,6 +22,18 @@ jobs:
   image:
     needs: tests
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - variant: basic
+            extras: ""
+            suffix: ""
+            description: Open-source research repository
+          - variant: transcribe
+            extras: transcribe
+            suffix: "-transcribe"
+            description: Open-source research repository, with speech-to-text on the CPU
     steps:
       - uses: actions/checkout@v4
       - uses: docker/setup-qemu-action@v3
@@ -32,20 +47,25 @@ jobs:
         uses: docker/metadata-action@v5
         with:
           images: ghcr.io/${{ github.repository }}
+          flavor: |
+            latest=false
+            suffix=${{ matrix.suffix }},onlatest=true
           tags: |
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}
             type=raw,value=latest
           labels: |
             org.opencontainers.image.title=Vaundro
-            org.opencontainers.image.description=Open-source research repository
+            org.opencontainers.image.description=${{ matrix.description }}
             org.opencontainers.image.licenses=AGPL-3.0-or-later
       - uses: docker/build-push-action@v6
         with:
           context: .
           platforms: linux/amd64,linux/arm64
+          build-args: |
+            EXTRAS=${{ matrix.extras }}
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          cache-from: type=gha,scope=${{ matrix.variant }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.variant }}

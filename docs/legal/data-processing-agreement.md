@@ -133,9 +133,9 @@ This DPA lasts as long as we process Customer personal information.
 | | |
 |---|---|
 | Data subjects | Customer's interview participants; people mentioned in interviews; Customer's users |
-| Personal information | Whatever appears in transcripts, notes, highlights and tags the Customer uploads: typically names, job titles, company names, contact details, opinions and quotes, voice-derived text. Customer users' names and emails as authors |
+| Personal information | Whatever appears in transcripts, notes, highlights and tags the Customer uploads: typically names, job titles, company names, contact details, opinions and quotes, voice-derived text. Audio and video recordings the Customer uploads for transcription, including participants' voices, kept only until the transcript is made (or the transcription fails or is cancelled) and then deleted. Customer users' names and emails as authors |
 | Sensitive data | Not intended. The Customer should not upload special categories (health, beliefs, ID numbers, etc.) unless agreed in writing |
-| Operations | Storage, indexing and full-text search, display, editing, deletion, backup, and transmission to the Customer's AI provider on request |
+| Operations | Storage, indexing and full-text search, display, editing, deletion, backup, and transmission to the Customer's AI provider on request. Uploaded transcript files and CSVs are read and discarded; only the text, file name and highlights taken from them are stored. Speech-to-text of uploaded recordings on the Processor's own servers, where enabled; voice fingerprints used to tell speakers apart are computed in memory and not stored |
 | Duration | The subscription, plus the export and deletion periods in §11 |
 
 ## Annex 2: Security measures
