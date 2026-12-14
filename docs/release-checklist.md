@@ -1,8 +1,8 @@
 # Release checklist: v0.1.0
 
 Everything needed to make the first public release, in order. Steps marked
-**Maintainer** are for the maintainer (Donghwa) alone: anything that makes something
-public, changes an account or setting, or posts in his name. Steps marked **Claude**
+**Maintainer** are for the maintainer alone: anything that makes something
+public, changes an account or setting, or posts in the maintainer's name. Steps marked **Claude**
 can be prepared by Claude Code on a branch; every merge to `main` redeploys the live
 app, the demo and the site (vaundro.com), so each merge waits for the maintainer's yes.
 
