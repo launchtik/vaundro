@@ -69,3 +69,17 @@
     }
   });
 })();
+
+/* Boxes that share a name (<details name="...">) open one at a time. Current browsers do this on their
+   own; this does the same in older ones. */
+(function () {
+  "use strict";
+  if ("name" in HTMLDetailsElement.prototype) return;
+  document.addEventListener("toggle", function (e) {
+    var d = e.target, name = d.getAttribute && d.getAttribute("name");
+    if (!d.open || !name || d.tagName !== "DETAILS") return;
+    document.querySelectorAll("details[name]").forEach(function (o) {
+      if (o !== d && o.open && o.getAttribute("name") === name) o.open = false;
+    });
+  }, true);
+})();
