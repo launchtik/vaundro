@@ -139,8 +139,9 @@
      scrolling would: the section goes up and off, the empty gap passes, and the next
      section comes up. Past SNAP the page
      finishes the move by itself; if you stop before that, it settles back, or on to the
-     next section if it was more than half way. After a move, more wheel is ignored until
-     the wheel has been still for a moment (so a trackpad's momentum doesn't carry on).
+     next section if it was more than half way. After a move, a trackpad's fading momentum
+     is ignored for a moment (so it doesn't carry on), but a new push of the wheel counts
+     straight away, whatever the cursor is resting on.
      Keys move a whole section at once. Sections taller than the screen scroll as usual
      inside, and stop at their edges. If the page is left between sections (scrollbar,
      find in page), it settles on the nearest one. Touch screens keep their own scrolling,
@@ -210,7 +211,7 @@
   var SCRUB = 1;     // wheel distance per pixel the page moves (1 = like plain scrolling)
   var SNAP = 0.86;   // how far through the move the wheel has to go before the page snaps the rest
   var BACK = 240;    // ms without wheel before an unfinished move settles (back, or on if past half)
-  var gliding = false, quiet = true, quietT = 0, idleT = 0, pressed = false;
+  var gliding = false, quiet = true, quietT = 0, idleT = 0, pressed = false, tailEnd = 0, lastTail = 0;
   var scrub = null, pT = 0, pD = 0, raf = 0, backT = 0;
 
   // Stops: [start, end] scroll positions. Equal for a section that fits the screen; a
@@ -275,11 +276,23 @@
       if (aim) dist = aim() - from;
       window.scrollTo(0, from + dist * fn(t));
       if (t < 1) requestAnimationFrame(step);
-      else { root.classList.remove("gliding"); gliding = false; waitQuiet(); }
+      else { root.classList.remove("gliding"); gliding = false; tailEnd = performance.now() + 450; lastTail = 0; waitQuiet(); }
     }
     requestAnimationFrame(step);
   }
   function waitQuiet() { clearTimeout(quietT); quietT = setTimeout(function () { quiet = true; }, 180); }
+  // After a move, a trackpad keeps sending its fading momentum. Ignore only that fading
+  // tail, and never for long: a wheel push that grows again is a new scroll and counts at
+  // once, so the page never stops answering while the cursor sits still.
+  function tail(dy) {
+    if (gliding) return true;
+    if (quiet) return false;
+    var a = Math.abs(dy), now = performance.now();
+    if (now > tailEnd || (lastTail && a > lastTail * 1.25 + 2)) { clearTimeout(quietT); quiet = true; return false; }
+    lastTail = a;
+    waitQuiet();
+    return true;
+  }
   function blocked(target) {
     if (document.querySelector("dialog[open]")) return true;
     for (var el = target; el && el !== document.body && el.nodeType === 1; el = el.parentElement) {
@@ -326,8 +339,8 @@
 
   window.addEventListener("wheel", function (e) {
     if (e.ctrlKey || e.defaultPrevented || Math.abs(e.deltaX) > Math.abs(e.deltaY) || blocked(e.target)) return;
-    if (gliding || !quiet) { e.preventDefault(); waitQuiet(); return; }
     var dy = e.deltaY * (e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? window.innerHeight : 1);
+    if (tail(dy)) { e.preventDefault(); return; }
     if (!dy) return;
     var dir = dy > 0 ? 1 : -1;
     if (!scrub) {
