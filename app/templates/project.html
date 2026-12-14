@@ -14,10 +14,12 @@
   <p class="actions"><a class="button" href="/p/{{ project.id }}/highlights">All highlights</a>
     <a class="button secondary" href="/p/{{ project.id }}/ai">AI analysis</a></p>
   {% if transcripts and can_edit and demo and sample_questions %}
-  <form method="post" action="/p/{{ project.id }}/ai/ask" class="q-choices" aria-label="Ask a prepared question">
-    <span class="muted small q-label">Ask the interviews, or see <a href="/p/{{ project.id }}/ai#answers">more questions</a>:</span>
-    {% for q in sample_questions[:3] %}<button name="question" value="{{ q }}" class="secondary q-choice">{{ q }}</button>
-    {% endfor %}
+  <form method="post" action="/p/{{ project.id }}/ai/ask" class="q-list" aria-labelledby="q-list-label">
+    <p class="q-label" id="q-list-label">Ask the interviews</p>
+    <ul>
+      {% for q in sample_questions[:3] %}<li><button name="question" value="{{ q }}" class="q-row q-choice">{{ q }}<span aria-hidden="true">→</span></button></li>
+      {% endfor %}<li><a class="q-row q-more" href="/p/{{ project.id }}/ai#answers">More questions<span aria-hidden="true">→</span></a></li>
+    </ul>
   </form>
   {% elif transcripts and can_edit %}
   <form method="post" action="/p/{{ project.id }}/ai/ask" class="inline ask-inline">

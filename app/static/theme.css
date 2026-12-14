@@ -424,7 +424,6 @@ body:has(.subbar) { --grid: rgba(26, 67, 212, .035); }
 .lead-more[open] > summary { display: none; }
 .lead-more > p { margin: 0; }
 .main-col > .actions { margin: 0 0 .7rem; }
-.main-col > .q-choices { margin: 0 0 1.4rem; }
 .admin-menu { position: relative; }
 .admin-menu > summary { color: var(--muted); padding: .2rem 0; border-bottom: 2px solid transparent; white-space: nowrap; }
 .admin-menu > summary::before { display: none; }
@@ -441,10 +440,19 @@ body:has(.subbar) { --grid: rgba(26, 67, 212, .035); }
 /* One main action per project: All highlights stays filled, AI analysis is the outline button beside it */
 .button.secondary { background: transparent; color: var(--fg); border: 1px solid var(--fg); box-shadow: none; }
 .button.secondary:hover { color: var(--accent); border-color: var(--accent); text-decoration: none; }
-/* Prepared demo questions: small and on one line with their label; they wrap only when the line runs out */
-.main-col > .q-choices { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .45rem; }
-.main-col > .q-choices .q-choice { font-size: .8rem; padding: .22rem .55rem; line-height: 1.35; }
-.main-col > .q-choices .q-label { flex-basis: 100%; }
+/* Prepared demo questions: one small bordered list, a row per question, the same width on desktop and phone */
+.main-col > .q-list { margin: 0 0 1.4rem; max-width: 34rem; }
+.q-list .q-label { margin: 0 0 .3rem; font-family: var(--font-mono); font-size: .72rem; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
+.q-list ul { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); background: var(--card); }
+.q-list li + li { border-top: 1px solid var(--line); }
+.q-list .q-row { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; width: 100%; margin: 0; padding: .5rem .8rem;
+  text-align: left; font-family: var(--font-ui); font-size: .88rem; font-weight: 400; line-height: 1.4; color: var(--fg);
+  background: transparent; border: 0; border-radius: 0; box-shadow: none; transform: none; }
+.q-list .q-row:active { transform: none; box-shadow: none; }
+.q-list .q-row > span { color: var(--muted); flex: none; }
+.q-list .q-row:hover, .q-list .q-row:focus-visible { background: var(--accent-soft); color: var(--accent); text-decoration: none; }
+.q-list .q-row:hover > span, .q-list .q-row:focus-visible > span { color: var(--accent); }
+.q-list .q-more { color: var(--accent); font-size: .82rem; }
 /* Transcript table: the whole row opens the interview (the title link stretches over the row) */
 table.rows-link tbody tr { position: relative; cursor: pointer; }
 table.rows-link td:first-child a::after { content: ""; position: absolute; inset: 0; }
