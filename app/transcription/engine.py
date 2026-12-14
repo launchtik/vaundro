@@ -289,49 +289,124 @@ class Transcriber:
         return renumber(out)
 
 
-# Shortest speech that gets its own voice fingerprint, and how alike two groups of speech must
-# sound (cosine similarity of their average fingerprints) to count as one person.
+# Shortest speech that gets its own voice fingerprint.
 MIN_EMBED_S = 0.8
-SAME_SPEAKER_SIMILARITY = 0.6
+# How alike two groups of speech must sound (cosine similarity of their duration-weighted average
+# fingerprints) to count as one person, for a recording whose pieces are on average 0.25 alike.
+# Fingerprints of real voices on 1-3 s of speech are noisy: the same person scores about 0.5 against
+# themselves and different people about 0.15 (titanet-small, measured Dec 2026). Synthetic voices
+# score 0.9 against themselves, which is why an older bar of 0.6 (average linkage) passed the test set
+# but split a real 3-person recording into 10 speakers.
+SAME_SPEAKER_SIMILARITY = 0.5
+# Raise the bar by 0.75 x how far the recording's pieces are, on average, more alike than 0.25.
+# On a phone line or a heavily compressed file every voice sounds more alike, and a fixed bar joins
+# everyone into one speaker.
+SIMILARITY_ADAPT = 0.75
+SIMILARITY_BAR_RANGE = (0.35, 0.75)
+# ...but never above this share of sqrt(average similarity), roughly how alike one piece is to the
+# rest of its own speaker's speech, so a one-person recording stays one speaker.
+ONE_VOICE_SHARE = 0.87
+# A group with less speech than this is almost always one person's voice that came out different
+# for a moment (a laugh, a cough, a turn away from the microphone), so it joins the group it sounds
+# most like: under 10% of all speech, with at least 3 s and at most 60 s as the cut-off. The same
+# goes for a group of a single piece, however long: real speakers come back.
+SMALL_GROUP_SHARE = 0.10
+SMALL_GROUP_MIN_S = 3.0
+SMALL_GROUP_MAX_S = 60.0
+SMALL_GROUP_MIN_PIECES = 2
 
 
-def cluster(vecs, weights, *, num_speakers: int | None = None, threshold: float = SAME_SPEAKER_SIMILARITY):
-    """Average-linkage grouping of unit vectors. Stops at num_speakers groups if given, otherwise
-    when no two groups are at least `threshold` alike."""
+def cluster(vecs, weights, *, num_speakers: int | None = None, threshold: float | None = None):
+    """Group unit vectors (voice fingerprints) into speakers. Returns one label per vector,
+    0 for the group with the most speech.
+
+    Centroid linkage: the two groups whose duration-weighted average fingerprints are most alike
+    are joined first. A group's average gets steadier as it grows, so one person's noisy short
+    pieces end up together even when they are not much alike two by two (average linkage keeps
+    them apart). With num_speakers, joining stops at that many groups. Without it, joining stops
+    when no two groups are alike enough (`similarity_bar`) and small groups are then folded in
+    (`SMALL_GROUP_*`)."""
     import numpy as np
 
+    vecs = np.asarray(vecs, dtype=np.float32)
+    weights = np.asarray(weights, dtype=np.float64)
     n = len(vecs)
-    sim = vecs @ vecs.T
-    np.fill_diagonal(sim, -np.inf)
-    size = np.ones(n)
+    if n == 0:
+        return np.zeros(0, dtype=int)
+    if threshold is None:
+        threshold = similarity_bar(vecs)
+    sums = vecs * weights[:, None].astype(np.float32)        # unnormalised group centroids
+    size = weights.copy()
     alive = np.ones(n, dtype=bool)
     members = [[i] for i in range(n)]
-    groups = n
-    while groups > 1:
-        flat = np.argmax(np.where(alive[:, None] & alive[None, :], sim, -np.inf))
-        i, j = divmod(int(flat), n)
-        best = sim[i, j]
-        if num_speakers:
-            if groups <= num_speakers:
-                break
-        elif best < threshold:
-            break
-        # merge j into i (average linkage update)
-        new = (sim[i] * size[i] + sim[j] * size[j]) / (size[i] + size[j])
-        sim[i, :] = new
-        sim[:, i] = new
-        sim[i, i] = -np.inf
+
+    def unit(v):
+        return v / (np.linalg.norm(v) or 1.0)
+
+    sim = vecs @ vecs.T
+    np.fill_diagonal(sim, -np.inf)
+
+    def join(i, j):
+        sums[i] += sums[j]
+        size[i] += size[j]
+        members[i] += members[j]
+        members[j] = []
         alive[j] = False
         sim[j, :] = -np.inf
         sim[:, j] = -np.inf
-        size[i] += size[j]
-        members[i] += members[j]
+        live = sums[alive]
+        row = ((live @ unit(sums[i])) / np.maximum(np.linalg.norm(live, axis=1), 1e-12)).astype(np.float32)
+        sim[i, alive] = row
+        sim[alive, i] = row
+        sim[i, i] = -np.inf
+
+    groups = n
+    while groups > 1:
+        flat = int(np.argmax(sim))
+        i, j = divmod(flat, n)
+        if num_speakers:
+            if groups <= num_speakers:
+                break
+        elif sim[i, j] < threshold:
+            break
+        join(i, j)
         groups -= 1
+
+    if not num_speakers:
+        small = max(SMALL_GROUP_MIN_S, min(SMALL_GROUP_SHARE * float(weights.sum()), SMALL_GROUP_MAX_S))
+        while groups > 1:
+            live = np.flatnonzero(alive)
+            lone = [i for i in live if len(members[i]) < SMALL_GROUP_MIN_PIECES]
+            k = int(lone[0]) if lone else int(live[np.argmin(size[live])])
+            if not lone and size[k] >= small:
+                break
+            others = live[live != k]
+            j = int(others[np.argmax(sim[k, others])])
+            join(j, k)
+            groups -= 1
+
     labels = np.zeros(n, dtype=int)
-    order = sorted((k for k in range(n) if alive[k]), key=lambda k: -sum(weights[m] for m in members[k]))
+    order = sorted(np.flatnonzero(alive), key=lambda k: -size[k])
     for lab, k in enumerate(order):
         labels[members[k]] = lab
     return labels
+
+
+def similarity_bar(vecs) -> float:
+    """The similarity two groups need to count as one person, raised for recordings where every
+    piece sounds alike (phone lines, heavy compression)."""
+    import numpy as np
+
+    n = len(vecs)
+    if n < 2:
+        return SAME_SPEAKER_SIMILARITY
+    s = np.asarray(vecs, dtype=np.float32).sum(axis=0)
+    # mean of the off-diagonal cosine similarities, without building the n x n matrix again
+    mean = (float(s @ s) - n) / (n * (n - 1))
+    lo, hi = SIMILARITY_BAR_RANGE
+    bar = min(hi, max(lo, SAME_SPEAKER_SIMILARITY + SIMILARITY_ADAPT * (mean - 0.25)))
+    # Everything sounding alike can also mean one person talking the whole time (ONE_VOICE_SHARE).
+    return min(bar, ONE_VOICE_SHARE * max(mean, 0.0) ** 0.5)
 
 
 def renumber(pieces: list[tuple[float, float, int | None]]) -> list[tuple[float, float, int | None]]:

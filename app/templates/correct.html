@@ -13,7 +13,7 @@
   {% if speakers %}
   <details class="panel speakers-panel"{% if unnamed %} open{% endif %}>
     <summary>Speakers <small class="muted">{{ speakers|length }}</small></summary>
-    <p class="muted small">Give each voice a name. It changes on every line.</p>
+    <p class="muted small">Give each voice a name. It changes on every line. If one person shows up as two speakers, give both the same name to join them.</p>
     {% for s in speakers %}
     <form method="post" action="/p/{{ project.id }}/t/{{ t.id }}/speakers" class="inline small">
       <input type="hidden" name="old" value="{{ s }}">

@@ -423,6 +423,107 @@ def test_rename_speaker_everywhere(client, monkeypatch):
     assert "colon" in bad.headers["location"]
 
 
+def test_renaming_a_speaker_to_another_speakers_name_joins_them(client, monkeypatch):
+    """When one person comes out as two speakers, giving both the same name makes them one."""
+    monkeypatch.setattr(engine, "decode_audio", lambda path, max_seconds=None: [0.0])
+    pid, tid = _transcribed(client)
+    client.post(f"/p/{pid}/t/{tid}/speakers", data={"old": "Speaker 2", "new": "Speaker 1"})
+    with SessionLocal() as db:
+        t = db.get(Transcript, tid)
+        assert {s["speaker"] for s in t.segments} == {"Speaker 1"}
+    assert "same name" in client.get(f"/p/{pid}/t/{tid}/correct").text
+
+
+# --- telling speakers apart (no speech models needed) ----------------------------------------
+
+def _voices(per_speaker, *, noise=1.0, channel=0.0, seed=0, dim=192):
+    """Fake voice fingerprints (unit vectors) for pieces of speech, as noisy as real ones: with
+    noise=1.0 two pieces of one person are about 0.5 alike and two people about 0.1, like
+    titanet-small on 1-6 s of real speech. `channel` adds what every piece shares on a phone line
+    or a heavily compressed file, which makes everyone sound more alike."""
+    np = pytest.importorskip("numpy")
+    rng = np.random.default_rng(seed)
+    base = rng.standard_normal((len(per_speaker), dim))
+    shared = rng.standard_normal(dim)
+    truth = np.repeat(np.arange(len(per_speaker)), per_speaker)
+    rng.shuffle(truth)
+    v = (base[truth] + noise * rng.standard_normal((len(truth), dim)) + channel * shared) / np.sqrt(dim)
+    v /= np.linalg.norm(v, axis=1, keepdims=True)
+    seconds = rng.uniform(0.8, 6.0, len(truth))
+    return v.astype(np.float32), seconds, truth
+
+
+def _agrees(labels, truth) -> float:
+    """Share of pieces whose group is the one most of their speaker's pieces are in."""
+    hits = 0
+    for spk in set(truth.tolist()):
+        mine = labels[truth == spk]
+        hits += max((mine == g).sum() for g in set(mine.tolist()))
+    return hits / len(truth)
+
+
+@pytest.mark.parametrize("people", [1, 2, 3, 4])
+def test_noisy_real_voices_are_not_split(people):
+    """A real 3-person recording came out as 10 speakers: the old bar (0.6, average linkage) was set
+    on synthetic voices and split these fingerprints into 39 groups."""
+    v, seconds, truth = _voices([15] * people, channel=0.4, seed=people)
+    labels = engine.cluster(v, seconds)
+    assert len(set(labels.tolist())) == people
+    assert _agrees(labels, truth) >= 0.9
+
+
+def test_one_person_on_a_phone_line_stays_one_speaker():
+    from app.transcription import engine
+
+    for seed in range(5):
+        v, seconds, _ = _voices([30], channel=1.0, seed=seed)
+        assert len(set(engine.cluster(v, seconds).tolist())) == 1
+
+
+def test_voices_on_a_phone_line_are_not_joined():
+    """On a phone line everyone sounds more alike (here 0.33 between people, 0.66 within): a fixed
+    bar would join them into one speaker, so the bar rises with how alike the recording sounds."""
+    v, seconds, truth = _voices([15, 15, 15], channel=1.0)
+    assert engine.similarity_bar(v) > engine.SAME_SPEAKER_SIMILARITY
+    labels = engine.cluster(v, seconds)
+    assert len(set(labels.tolist())) == 3
+    assert _agrees(labels, truth) >= 0.9
+
+
+def test_a_short_odd_piece_joins_the_nearest_voice():
+    """A cough or a laugh can sound like nobody else in the recording. Less than 10% of the speech
+    (at least 3 s) is not counted as a speaker of its own."""
+    np = pytest.importorskip("numpy")
+    v, seconds, truth = _voices([12, 12])
+    odd = np.random.default_rng(9).standard_normal((1, v.shape[1])).astype(np.float32)
+    v = np.vstack([v, odd / np.linalg.norm(odd)])
+    seconds = np.append(seconds, 2.5)
+    assert len(set(engine.cluster(v, seconds).tolist())) == 2
+
+
+def test_a_voice_heard_only_once_joins_the_nearest_voice():
+    from app.transcription import engine
+
+    v, seconds, truth = _voices([15, 15, 1], seed=4)
+    seconds[truth == 2] = 20.0  # long, but a real third speaker would speak more than once
+    labels = engine.cluster(v, seconds)
+    assert len(set(labels.tolist())) == 2
+
+
+def test_a_given_number_of_speakers_is_kept():
+    v, seconds, _ = _voices([10, 10, 10])
+    assert len(set(engine.cluster(v, seconds, num_speakers=4).tolist())) == 4
+    assert len(set(engine.cluster(v, seconds, num_speakers=2).tolist())) == 2
+
+
+def test_the_speaker_with_the_most_speech_is_group_0():
+    v, seconds, truth = _voices([20, 5], seed=3)
+    seconds[truth == 0] = 5.0
+    seconds[truth == 1] = 1.0
+    labels = engine.cluster(v, seconds)
+    assert (labels[truth == 0] == 0).all()
+
+
 def test_correcting_needs_editor_and_a_line_structure(client, new_client, monkeypatch):
     monkeypatch.setattr(engine, "decode_audio", lambda path, max_seconds=None: [0.0])
     pid, tid = _transcribed(client)
