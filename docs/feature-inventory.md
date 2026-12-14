@@ -47,7 +47,7 @@ Four different ways to get an interview in. They are not the same thing:
 | **File upload**: `.vtt`, `.srt`, `.docx`, `.txt`, `.md`, `.json`, `.csv`, one or many at once, up to 5 MB each | Available | `app/importers/transcripts.py` `SUPPORTED_EXTENSIONS`, `services.MAX_UPLOAD_BYTES`, `tests/test_formats.py`, `tests/test_e2e_sample_set.py` |
 | **Pasted transcript** (text box on the project page, or `POST .../transcripts`) | Available | `app/api/projects.py`, `tests/test_transcripts_api.py` |
 | **Recording transcription** (upload audio or video, get a transcript) | Available with configuration | See [Transcription](#transcription) |
-| **Direct integrations** (connect an account and pull transcripts automatically) | Not supported | None in the code. `docs/recorder-formats.md` says API/OAuth connections were left out on purpose; the pricing table lists "recorder importers" as coming (see open decisions in the Phase 1 pull request) |
+| **Direct integrations** (connect an account and pull transcripts automatically) | Not supported | None in the code, and none promised: `docs/recorder-formats.md` says API/OAuth connections were left out on purpose (pricing table no longer lists them, 14 Dec 2026) |
 | PDF transcripts | Not supported | `docs/recorder-formats.md` |
 | Speakers, timestamps, title and date kept from the file | Available when the file has them | `transcripts.py`, `vtt.py`, `structured.py` |
 | Anything unrecognised kept as plain text | Available | `transcripts.py` |
@@ -85,7 +85,8 @@ is a direct integration.
 | Recording links ("Play at 12:34") to the team's own copy | Available | `app/recording.py`, `tests/test_recording_links.py`, migration 0011. Vaundro stores only the link |
 | Video clips and highlight reels | Not supported | No code |
 | Transcription on the public demo | Not supported | Demo blocks uploads (`app/demo_mode.py`) |
-| Transcription on hosted plans, and any monthly hour limit | Planned, undecided | Worker runs on app.vaundro.com (set up 14 Dec); no plan limits in `app/billing/__init__.py`; not listed on the pricing table |
+| Transcription on hosted plans | Planned, included on every hosted plan (pricing table, 14 Dec 2026) | Worker runs on app.vaundro.com (set up 14 Dec) |
+| Monthly transcription hour limit per hosted plan | Planned, to be set before hosted opens | No plan limits in `app/billing/__init__.py` yet |
 
 ## AI providers
 
@@ -142,7 +143,7 @@ Checked by running `services.search` on the sample interviews (Postgres 16, 14 D
 | Tools | `list_projects`, `list_transcripts`, `search`, `get_transcript`, `list_tags`, `get_highlights` | `app/mcp_server.py` |
 | Permissions | Acts as one account through its API token; sees exactly that account's workspaces; never writes; never calls an AI provider; `get_transcript` is logged in the access log | `_allowed()`, `READ_ONLY` annotations, `app/access_log.py` |
 | Writing through MCP (create highlights, tags) | Not supported | |
-| MCP for the hosted service (app.vaundro.com) | Planned, not built | No MCP endpoint is deployed or documented for hosted; the pricing table lists "the MCP server" in every hosted plan (see open decisions) |
+| MCP for the hosted service (app.vaundro.com) | Planned, with the hosted launch | No MCP endpoint is deployed or documented for hosted yet; the pricing table says "With hosted launch" |
 
 ## API
 
@@ -187,7 +188,7 @@ Checked by running `services.search` on the sample interviews (Postgres 16, 14 D
 |---|---|---|
 | Hosted plans with payments | Planned, February 2027. Plan and billing code is built and off (`HOSTED=false`); not tested against a real Polar account | `app/billing/`, `docs/hosted.md` |
 | Hosting region | Railway, United States (US East) | Pricing FAQ, comparison pages |
-| Backups on the hosted service | Planned. The pricing table says "backups"; Railway Hobby has none today | Pricing table |
+| Nightly backups on the hosted service | Planned, to be set up before hosted opens. Railway Hobby has none today | Pricing table and its note |
 | Waitlist | Available | Kit form on vaundro.com |
 | Public demo | Available | demo.vaundro.com, `DEMO_MODE=true`, prepared AI answers, no uploads |
 
@@ -212,9 +213,9 @@ Limits live in `PLANS` in `app/billing/__init__.py` and in `site/index.html`.
 |---|---|---|
 | Hosted plans | Planned, February 2027 | Site, README, comparison pages |
 | Single sign-on | Planned (Business) | Pricing table, comparison pages |
-| Direct connections to note-takers and meeting recorders | Planned on the pricing table; "not built, on purpose" in `docs/recorder-formats.md` | Needs a decision |
+| Direct connections to note-takers and meeting recorders | Not planned | Dropped from the pricing table 14 Dec 2026; `docs/recorder-formats.md` |
 | One-step import of a workspace export | Planned | Pricing FAQ |
-| Hosted MCP | Planned, not yet mentioned anywhere | Needed for the pricing claim |
+| Hosted MCP | Planned, with the hosted launch | Pricing table |
 | Video clips and highlight reels | Not supported | Comparison pages say "not yet" |
 | Writing through MCP | Not supported | Dovetail page says Vaundro's MCP is read-only |
 | Research reports, evidence-aware AI, semantic search, cross-project analysis | Not supported (Phase 8 ideas, not promised publicly) | Pre-launch plan |

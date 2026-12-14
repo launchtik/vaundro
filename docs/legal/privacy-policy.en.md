@@ -71,7 +71,7 @@ you are the only member are deleted with it; if you are the only owner of a work
 people use, make someone else owner or delete the workspace first. A workspace owner can download a
 full export of the workspace and delete the workspace and everything in it (workspace Settings
 page). Deletion takes effect immediately in the live database; copies in backups are overwritten as
-set out above. You can also ask us to delete data at welcome@vaundro.com; we act within [N] days.
+set out above. You can also ask us to delete data at hello@vaundro.com; we act within [N] days.
 
 ## 4. Providing data to third parties
 
@@ -134,7 +134,7 @@ currently name it in both places so customers are informed either way.
 
 You can ask us to let you see your personal information, correct or delete it, stop processing
 it, or withdraw consent (PIPA Art. 35–37), and you can refuse or ask for an explanation of
-automated decisions (Art. 37-2; we make none). Email welcome@vaundro.com or use the account settings
+automated decisions (Art. 37-2; we make none). Email hello@vaundro.com or use the account settings
 page. We answer within 10 days. A legal representative or someone you authorize can make a
 request for you with proof of authority. We may refuse or limit a request where the law allows,
 and will tell you why.
@@ -179,7 +179,7 @@ before the hosted plan opens, or adjust this section.
 | | |
 |---|---|
 | Name and title | [PRIVACY OFFICER: name and title, to confirm in lawyer review; Vaundro for now] |
-| Email | welcome@vaundro.com |
+| Email | hello@vaundro.com |
 | Phone | [PHONE, optional] |
 
 You can contact the privacy officer about any privacy question, complaint or request.
