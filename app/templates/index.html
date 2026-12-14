@@ -3,7 +3,9 @@
 {% from "_empty.html" import empty %}
 {% from "_tag.html" import chip %}
 {% block content %}
-<h1>Workspaces</h1>
+{% if not memberships %}<div class="page-head"><h1>Workspaces</h1><span class="guide-slot" data-guide-slot></span></div>
+{% call empty(1, 'Next: make a workspace.') %}Projects, transcripts and tags live inside a workspace. Name one below. If a teammate already has one, ask them for an invite link.{% endcall %}
+{% else %}<h1>Workspaces</h1>{% endif %}
 {% if memberships %}
 <ul class="ws-sheets">
   {% for w, r in memberships %}{% set o = overview[w.id] %}
@@ -37,8 +39,5 @@
   <input name="name" placeholder="Workspace name, e.g. Acme product team" required aria-label="Workspace name">
   <button>Create workspace</button>
 </form>
-{% endif %}
-{% if not memberships %}
-{% call empty(1, 'Next: make a workspace.') %}Projects, transcripts and tags live inside a workspace. If a teammate already has one, ask them for an invite link.{% endcall %}
 {% endif %}
 {% endblock %}

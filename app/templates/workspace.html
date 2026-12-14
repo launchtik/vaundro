@@ -5,8 +5,12 @@
 {% block content %}
 <div class="cols">
 <section class="main-col">
-  <h1>{{ ws.name }}</h1>
+  {% if not projects %}<div class="page-head"><h1>{{ ws.name }}</h1><span class="guide-slot" data-guide-slot></span></div>
+  {% else %}<h1>{{ ws.name }}</h1>{% endif %}
   <p class="muted small">You are {{ role }} here.</p>
+  {% if not projects %}
+  {% call empty(2, 'Next: start a project.') %}A project is one study, like “Onboarding interviews, Q1”. Name it under New project below.{% endcall %}
+  {% endif %}
   <h2>Projects</h2>
   {% if projects %}
   <ul class="cards">
@@ -29,9 +33,6 @@
       <button>Create project</button>
     </form>
   </details>
-  {% endif %}
-  {% if not projects %}
-  {% call empty(2, 'Next: start a project.') %}A project is one study, like “Onboarding interviews, Q1”.{% endcall %}
   {% endif %}
 </section>
 <aside class="side-col">

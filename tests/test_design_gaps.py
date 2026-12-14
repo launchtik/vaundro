@@ -115,7 +115,7 @@ def test_tags_sort_with_numbers_in_number_order(client):
     assert names == ["Shared 3", "Tag number 1", "Tag number 2", "Tag number 10", "Tag number 11"]
 
 
-def test_workspace_highlights_say_when_only_the_newest_show(client):
+def test_workspace_highlights_say_how_many_show(client):
     ws_url, p_url = _ws_project(client, "Many team")
     pid = p_url.rsplit("/", 1)[1]
     with SessionLocal() as db:
@@ -124,11 +124,13 @@ def test_workspace_highlights_say_when_only_the_newest_show(client):
         db.commit()
     page = client.get(f"{ws_url}/highlights").text
     assert '<small class="muted">503</small>' in page
-    assert "Showing the newest 500 of 503." in page
-    assert page.count('<article class="hl-card">') == 500
+    # 100 to a page, with Show more (design calls B); the last page has the rest
+    assert "Showing 100 of 503 highlights" in page
+    assert page.count('<article class="hl-card">') == 100
+    assert client.get(f"{ws_url}/highlights?page=6").text.count('<article class="hl-card">') == 3
     few_ws, _ = _ws_project(client, "Few team")
     few = client.get(f"{few_ws}/highlights").text
-    assert '<small class="muted">0</small>' in few and "Showing the newest" not in few
+    assert '<small class="muted">0</small>' in few and "data-more-count" not in few
 
 
 def test_ai_answer_opens_at_the_answer(client):
