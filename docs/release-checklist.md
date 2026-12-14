@@ -50,9 +50,13 @@ Written 14 December 2026, after transcription (#22) was merged; decisions update
 
 ## Release day
 
-1. **Claude**: on a branch, change `## 0.1.0 (not yet released)` in `CHANGELOG.md` to
-   `## 0.1.0 (YYYY-MM-DD)` with the day's date, and move anything under "Unreleased"
-   that is going out. `pyproject.toml` already says `0.1.0`. **Maintainer** merges.
+1. **Claude**: on a branch, in `release.toml` set `released = true` and
+   `release_date = "YYYY-MM-DD"` (the day's date), run `python scripts/release.py apply`,
+   and move anything under "Unreleased" in `CHANGELOG.md` that is going out. That
+   switches the CHANGELOG heading, the maturity sentences on `site/about.html` and
+   `site/security.html`, and the "Until 0.1.0 is released" line in `SECURITY.md`.
+   `pyproject.toml` already says `0.1.0`; `python scripts/release.py check` fails if the
+   two versions differ. **Maintainer** merges.
 2. **Maintainer**: make the repository public (Settings, General, Danger Zone, Change
    visibility).
 3. **Claude**, on the maintainer's yes: tag the release on `main`.
@@ -69,17 +73,24 @@ Written 14 December 2026, after transcription (#22) was merged; decisions update
    private: on GitHub, Packages, `vaundro`, Package settings, Change visibility, Public.
    Both images are in the same package. Check they pull without signing in:
    `docker pull ghcr.io/launchtik/vaundro:0.1.0` and `...:0.1.0-transcribe`.
-5. **Claude**, then **Maintainer** to merge: restore the hidden pieces.
-   - `README.md`: the "Ready-made image" section (the comment marked `IMAGE`), which
-     already names the `-transcribe` image for the worker.
-   - Every page in `site/`: the GitHub links in the comments marked `REPO-PUBLIC`
-     (16 places on 7 pages; `grep -rn REPO-PUBLIC site` lists them all).
-   - The "Until 0.1.0 is released" line under Supported versions in `SECURITY.md`.
+5. **Claude**, then **Maintainer** to merge: switch on the hidden pieces. Everything
+   that may only appear once the repository and image are public sits in marked blocks
+   (`release:if`), switched from one file, `release.toml`:
+   - `repo_public = true`: the GitHub links in the nav and footer of every page in
+     `site/`, the "Self-host for free" buttons (homepage hero and both comparison pages),
+     the homepage install guide, the final "View on GitHub", the issues paragraphs on
+     `about.html` and `roadmap.html`, and "Install Vaundro on your own server" in the
+     demo bar (`app/templates/base.html`).
+   - `image_public = true`: the "Ready-made image" section of `README.md`, which already
+     names the `-transcribe` image for the worker.
+   Then `python scripts/release.py apply` and `python scripts/release.py check`.
+   `python scripts/release.py list` shows every block and whether it is on.
 6. **Maintainer**: create the Railway template, following
    [railway-template.md](railway-template.md) (build it from scratch, never from the
-   live project, whose variables hold real secrets). Then **Claude** restores the two
-   `RAILWAY-BUTTON` comments in `README.md` with the template's code, and the
-   **Maintainer** merges. Try the button once from a signed-out browser.
+   live project, whose variables hold real secrets). Then **Claude** sets
+   `railway_template = "CODE"` in `release.toml`, runs `apply` (this shows the button
+   in `README.md` and on the homepage pricing section), and the **Maintainer** merges.
+   Try the button once from a signed-out browser.
 7. **Maintainer**: on GitHub, create a release from the `v0.1.0` tag; its notes can be
    the 0.1.0 section of `CHANGELOG.md`. Fill in the repository's About box (description,
    website `https://vaundro.com`, topics).
@@ -94,6 +105,7 @@ Written 14 December 2026, after transcription (#22) was merged; decisions update
 ## After the release
 
 - Start a new "Unreleased" section in `CHANGELOG.md`.
+- Launch counts, if the maintainer said yes to them: see [analytics.md](analytics.md).
 - Before `site/.well-known/security.txt` expires (its `Expires` line, 14 Dec 2027), set a
   new date up to a year ahead.
 - Watch the first issues and the Railway template's deploys for setup problems.

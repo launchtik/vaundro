@@ -44,9 +44,12 @@ Before publishing:
    in the HTML comment above the plans).
 3. Fill in the placeholders in `privacy.html` (draft waitlist privacy notice) and get the
    notice and the consent box under the form reviewed. See `docs/legal/`.
-4. Links that wait for something are kept in HTML comments: `REPO-PUBLIC` (GitHub and
-   install links, for when the repository is public; see `docs/release-checklist.md`) and
-   `RAILWAY-BUTTON`.
+4. Everything that changes on release day (GitHub and install links, the Railway button,
+   "before its first public release" wording, the analytics script) sits in marked blocks
+   switched from one file, `release.toml` at the top of the repository. Change a value there
+   and run `python scripts/release.py apply`; `python scripts/release.py list` shows every
+   block. Don't edit a block's comment markers by hand: the tests fail if a page doesn't match
+   `release.toml`. See `docs/release-checklist.md`.
 
 Preview locally with `python -m http.server -d site 8080` and open
 http://localhost:8080.

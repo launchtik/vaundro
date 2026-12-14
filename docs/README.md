@@ -34,6 +34,8 @@ is protected, is explained on the website: [security](https://vaundro.com/securi
 - [Feature inventory](feature-inventory.md): what exists, with evidence, for the website and
   docs to agree with
 - [Release checklist](release-checklist.md)
+- [Launch counts](analytics.md): what the public demo and vaundro.com may count (off when
+  self-hosting)
 - [Contributing](../CONTRIBUTING.md) and [security policy](../SECURITY.md)
 
 ## Keeping these pages right

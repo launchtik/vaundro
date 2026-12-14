@@ -7,6 +7,10 @@
   <meta name="robots" content="noindex">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css?v=e5def657">
+  <!-- release:if analytics (off)
+  <meta name="vaundro-counter" content="{{counter_url}}">
+  <script src="/count.js" defer></script>
+  release:end -->
 </head>
 <body>
   <header class="top">
@@ -74,8 +78,15 @@
       Information Infringement Report Center (privacy.kisa.or.kr, call 118) or the Personal
       Information Dispute Mediation Committee (www.kopico.go.kr). <!-- Verify both before publishing. --></p>
 
-    <h2>Cookies</h2>
+    <h2>Cookies and analytics</h2>
+    <!-- release:if not analytics -->
     <p>This page sets no cookies and loads no trackers or analytics.</p>
+    <!-- release:end -->
+    <!-- release:if analytics (off)
+    <p>This site sets no cookies. It uses Cloudflare Web Analytics, which counts page views
+      without cookies and without keeping your IP address. It also counts a few clicks, such as
+      on the demo link, as totals per day, with nothing that identifies you.</p>
+    release:end -->
 
   </main>
 
