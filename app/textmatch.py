@@ -1,5 +1,6 @@
 """Find a quote inside a transcript body, tolerant of whitespace, case and curly quotes."""
 import re
+from array import array
 
 _TRANS = str.maketrans({"‘": "'", "’": "'", "“": '"', "”": '"', "–": "-", "—": "-",
                         "…": "...", " ": " "})
@@ -31,15 +32,23 @@ def _normalize_with_map(s: str) -> tuple[str, list[int]]:
     return "".join(out), idx
 
 
-def find_span(body: str, quote: str) -> tuple[int, int] | None:
-    """Character span [start, end) of `quote` in `body`, or None if it is not there."""
+def find_span(body: str, quote: str, cache: dict | None = None) -> tuple[int, int] | None:
+    """Character span [start, end) of `quote` in `body`, or None if it is not there.
+    Pass the same `cache` dict when looking for many quotes in the same bodies (an import), so each body is
+    normalized once instead of once per quote."""
     quote = quote.strip().strip('"“”').strip()
     if not quote:
         return None
     i = body.find(quote)
     if i >= 0:
         return i, i + len(quote)
-    nbody, bmap = _normalize_with_map(body)
+    if cache is None:
+        nbody, bmap = _normalize_with_map(body)
+    else:
+        if body not in cache:
+            nb, m = _normalize_with_map(body)
+            cache[body] = (nb, array("I", m))   # a compact map: 4 bytes a character
+        nbody, bmap = cache[body]
     nquote, _ = _normalize_with_map(quote)
     j = nbody.find(nquote)
     if j < 0 or not nquote:
