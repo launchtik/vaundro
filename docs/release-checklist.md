@@ -85,27 +85,41 @@ Written 14 December 2026, after transcription (#22) was merged; decisions update
      names the `-transcribe` image for the worker.
    Then `python scripts/release.py apply` and `python scripts/release.py check`.
    `python scripts/release.py list` shows every block and whether it is on.
-6. **Maintainer**: create the Railway template, following
+6. Launch counts (decided 14 December 2026, maintainer: switch them on at release).
+   - **Maintainer**: in Cloudflare, Workers & Pages, the Pages project for vaundro.com,
+     Metrics, Web Analytics, Enable.
+   - **Claude**, on the maintainer's yes, in the demo service's variables on Railway:
+     `USAGE_COUNTS=true` and `USAGE_VIEW_PASSWORD` set to a long random value (given to
+     the maintainer outside the chat). The demo's start page then says that a few
+     actions are counted.
+   - **Claude**, then **Maintainer** to merge: `analytics = true` in `release.toml` and
+     `python scripts/release.py apply`. This adds the counter script to every site page
+     and changes the "Cookies and analytics" section of `site/privacy.html` to describe
+     Cloudflare Web Analytics and the counts. Can go in the same merge as step 5.
+   - **Claude**: after the deploy, check that `https://demo.vaundro.com/usage` shows the
+     day's `home_visit` and `demo_created`. Details: [analytics.md](analytics.md).
+7. **Maintainer**: create the Railway template, following
    [railway-template.md](railway-template.md) (build it from scratch, never from the
    live project, whose variables hold real secrets). Then **Claude** sets
    `railway_template = "CODE"` in `release.toml`, runs `apply` (this shows the button
    in `README.md` and on the homepage pricing section), and the **Maintainer** merges.
    Try the button once from a signed-out browser.
-7. **Maintainer**: on GitHub, create a release from the `v0.1.0` tag; its notes can be
+8. **Maintainer**: on GitHub, create a release from the `v0.1.0` tag; its notes can be
    the 0.1.0 section of `CHANGELOG.md`. Fill in the repository's About box (description,
    website `https://vaundro.com`, topics).
-8. **Claude**: smoke test from the public repository on a clean machine: clone,
+9. **Claude**: smoke test from the public repository on a clean machine: clone,
    `docker compose up -d --build`, create the first account, upload a transcript,
    highlight, search, export. Then `TRANSCRIBE=worker` with `--profile transcribe` and
    one short recording, once built locally and once with the worker on the
    `0.1-transcribe` image. Check `https://app.vaundro.com/healthz` and the demo after the
    merges have deployed.
-9. **Maintainer**: announcement posts. The maintainer writes these himself.
+10. **Maintainer**: announcement posts. The maintainer writes these himself.
 
 ## After the release
 
 - Start a new "Unreleased" section in `CHANGELOG.md`.
-- Launch counts, if the maintainer said yes to them: see [analytics.md](analytics.md).
+- Launch counts: read them at `https://demo.vaundro.com/usage`; what they mean is in
+  [analytics.md](analytics.md).
 - Before `site/.well-known/security.txt` expires (its `Expires` line, 14 Dec 2027), set a
   new date up to a year ahead.
 - Watch the first issues and the Railway template's deploys for setup problems.
