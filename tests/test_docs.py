@@ -52,6 +52,16 @@ def test_links_between_docs_resolve():
 SITE = ROOT / "site"
 
 
+def test_site_pages_load_the_current_styles_and_scripts():
+    """Each page's ?v= is the hash from site/README.md, so browsers fetch changed files."""
+    import hashlib
+    names = ["style.css", "pages.css", "objects.js", "smooth-scroll.js", "home.js"]
+    v = hashlib.sha256(b"".join((SITE / n).read_bytes() for n in names)).hexdigest()[:8]
+    stale = [p.name for p in SITE.glob("*.html")
+             if set(re.findall(r"\?v=([0-9a-f]+)", p.read_text())) - {v}]
+    assert not stale, f"update ?v= to {v} (recipe in site/README.md) in: {stale}"
+
+
 def test_site_landmarks_have_their_own_names():
     """Two landmarks or regions named by the same heading read the same to a screen reader."""
     dupes = []
