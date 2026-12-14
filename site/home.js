@@ -141,7 +141,7 @@
   }
 
   /* ---------- Full-size screenshots ---------- */
-  var dialog = null;
+  var dialog = null, opener = null;
   function zoom(link) {
     var img = link.querySelector("img");
     var src = img.currentSrc || img.src;
@@ -152,11 +152,18 @@
       dialog.className = "zoom";
       dialog.innerHTML = '<form method="dialog"><button class="btn zoom-close">Close</button></form><img alt="">';
       dialog.addEventListener("click", function (e) { if (e.target === dialog || e.target.tagName === "IMG") dialog.close(); });
+      // Close, Escape or a tap outside: let the page scroll again and go back to the screenshot
+      dialog.addEventListener("close", function () {
+        document.documentElement.classList.remove("zoom-open");
+        if (opener) { opener.focus({ preventScroll: true }); opener = null; }
+      });
       document.body.appendChild(dialog);
     }
     var big = dialog.querySelector("img");
     big.src = src;
     big.alt = img.alt;
+    opener = link;
+    document.documentElement.classList.add("zoom-open");
     dialog.showModal();
   }
   Array.prototype.forEach.call(document.querySelectorAll("[data-zoom]"), function (a) {
