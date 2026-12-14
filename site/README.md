@@ -1,8 +1,9 @@
 # Waitlist page
 
 A static page for the hosted Vaundro waitlist: `index.html` and `style.css`,
-plus `dovetail-alternative.html` (an honest comparison with Dovetail; recheck its
-Dovetail facts against dovetail.com before each launch post, and update the date on it),
+plus `dovetail-alternative.html` and `vs-condens-aurelius.html` (honest comparisons with
+Dovetail, Condens and Aurelius; recheck their facts against each company's own pages before
+each launch post, and update the date on each),
 no build step and no external scripts, fonts or trackers (`objects.js` and the fonts are local files).
 
 Meant to be served at https://vaundro.com from Cloudflare Pages (the domain's DNS is on
