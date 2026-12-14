@@ -8,6 +8,9 @@
     vaundro audit [--workspace SLUG] [--limit N]    # the audit log, newest first
     vaundro prune-logs [--days N]                   # delete audit/access log entries older than N days (min 365)
     vaundro railway-audit copy|status|list [--limit N]   # Railway's audit log copies (RAILWAY_AUDIT_TOKEN)
+    vaundro transcribe worker                        # transcribe uploaded recordings (TRANSCRIBE=worker)
+    vaundro transcribe download [--model NAME]       # fetch the speech model files ahead of time
+    vaundro transcribe file RECORDING [--speakers N] # transcribe one file and print it (a quick test)
 
 In Docker: docker compose exec api vaundro reset-password you@example.com
 (``python -m app.cli`` works too.)
@@ -68,7 +71,15 @@ def main(argv: list[str] | None = None) -> None:
     ra = sub.add_parser("railway-audit", help="copies of Railway's audit log (who opened the server or database)")
     ra.add_argument("action", choices=("copy", "status", "list"))
     ra.add_argument("--limit", type=int, default=50)
+    tr = sub.add_parser("transcribe", help="speech-to-text on this server (docs/transcription.md)")
+    tr.add_argument("action", choices=("worker", "download", "file"))
+    tr.add_argument("path", nargs="?", help="recording, for 'file'")
+    tr.add_argument("--model", help="speech model (default: TRANSCRIBE_MODEL)")
+    tr.add_argument("--speakers", type=int, help="number of speakers, for 'file' (default: work it out)")
+    tr.add_argument("--language", default="", help="language code, for 'file' with Whisper (default: detect)")
     args = ap.parse_args(argv)
+    if args.cmd == "transcribe":
+        return _transcribe(args)
 
     with SessionLocal() as db:
         if args.cmd == "create-user":
@@ -154,6 +165,52 @@ def main(argv: list[str] | None = None) -> None:
         elif args.cmd == "list-users":
             for u in db.scalars(select(User).order_by(User.created_at)):
                 print(u.email, u.name or "", sep="\t")
+
+
+def _transcribe(args) -> None:
+    import logging
+    import signal
+    import threading
+
+    from app.config import get_settings
+    from app.transcription import jobs, models as mdl
+
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+    s = get_settings()
+    model = args.model or s.transcribe_model
+    if model not in mdl.MODELS or mdl.MODELS[model].kind == "file":
+        sys.exit(f"Unknown speech model {model!r}. Choose one of: " +
+                 ", ".join(k for k, v in mdl.MODELS.items() if v.kind != "file"))
+    if args.action == "download":
+        needed = [model, "silero-vad"] + (["pyannote-seg-3.0", "speaker-embedding"] if s.transcribe_speakers else [])
+        for name in needed:
+            print(f"{name}: {mdl.ensure_model(name, jobs.model_dir())}")
+        return
+    try:
+        jobs.check_installed()
+    except RuntimeError as e:
+        sys.exit(str(e))
+    if args.action == "file":
+        if not args.path:
+            sys.exit("Give the recording: vaundro transcribe file interview.m4a")
+        from app.transcription import engine
+        from app.transcription.build import to_parsed
+        tr = engine.Transcriber(model, jobs.model_dir(), threads=s.transcribe_threads,
+                                diarize=s.transcribe_speakers, language=args.language)
+        try:
+            audio = engine.decode_audio(args.path, s.transcribe_max_minutes * 60)
+        except engine.TranscriptionError as e:
+            sys.exit(str(e))
+        result = tr.transcribe(audio, num_speakers=args.speakers)
+        print(to_parsed(result.parts).body)
+        return
+    if jobs.mode() != "worker":
+        print("Note: TRANSCRIBE is not 'worker'; the web app won't accept recordings unless it is "
+              "'worker' (or 'app') there.", file=sys.stderr)
+    stop = threading.Event()
+    for sig in (signal.SIGINT, signal.SIGTERM):
+        signal.signal(sig, lambda *_: stop.set())
+    jobs.Worker().run_forever(stop)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,43 @@
+{
+ "id": "interview-onboarding",
+ "language": "en",
+ "turns": [
+  {
+   "speaker": "A",
+   "start": 0.0,
+   "end": 5.78,
+   "text": "Thanks for making time today. Could you start by telling me how your team keeps track of customer feedback right now?"
+  },
+  {
+   "speaker": "B",
+   "start": 6.38,
+   "end": 15.5,
+   "text": "Sure. Honestly it's a bit of a mess. We have a shared spreadsheet, a Slack channel, and a folder full of call notes that nobody really reads after the first week."
+  },
+  {
+   "speaker": "A",
+   "start": 16.1,
+   "end": 19.27,
+   "text": "What happens when someone needs to find an old conversation?"
+  },
+  {
+   "speaker": "B",
+   "start": 19.87,
+   "end": 29.91,
+   "text": "Usually they ask me, because I ran most of the calls. Last month our designer spent almost two days looking for a quote about the checkout page, and she never found it."
+  },
+  {
+   "speaker": "A",
+   "start": 30.51,
+   "end": 33.48,
+   "text": "That sounds frustrating. What would a good week look like for you?"
+  },
+  {
+   "speaker": "B",
+   "start": 34.08,
+   "end": 42.23,
+   "text": "I'd like to tag the important parts while the call is still fresh, and then be able to search across every interview when we plan the next release."
+  }
+ ],
+ "text": "Thanks for making time today. Could you start by telling me how your team keeps track of customer feedback right now? Sure. Honestly it's a bit of a mess. We have a shared spreadsheet, a Slack channel, and a folder full of call notes that nobody really reads after the first week. What happens when someone needs to find an old conversation? Usually they ask me, because I ran most of the calls. Last month our designer spent almost two days looking for a quote about the checkout page, and she never found it. That sounds frustrating. What would a good week look like for you? I'd like to tag the important parts while the call is still fresh, and then be able to search across every interview when we plan the next release."
+}

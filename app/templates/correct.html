@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Correct {{ t.title }}{% endblock %}
+{% block crumbs %}<span>/</span><a href="/p/{{ project.id }}/t/{{ t.id }}">{{ t.title }}</a><span>/</span><span>Correct</span>{% endblock %}
+{% block content %}
+<section class="correct">
+  <h1>Correct the transcript</h1>
+  <p class="lead">Fix any line the speech model got wrong, then save it. Highlights stay on the same words.{% if to_check %} Saving a line also marks it as checked.{% endif %}</p>
+  <p class="actions">
+    {% if to_check %}{% if only_check %}<a class="button secondary" href="/p/{{ project.id }}/t/{{ t.id }}/correct">Show all {{ lines|length }} lines</a>
+    {% else %}<a class="button secondary" href="/p/{{ project.id }}/t/{{ t.id }}/correct?check=1">Show only the {{ to_check }} to check</a>{% endif %}{% endif %}
+    <a class="button secondary" href="/p/{{ project.id }}/t/{{ t.id }}">Back to the interview</a>
+  </p>
+  {% if speakers %}
+  <details class="panel speakers-panel"{% if unnamed %} open{% endif %}>
+    <summary>Speakers <small class="muted">{{ speakers|length }}</small></summary>
+    <p class="muted small">Give each voice a name. It changes on every line.</p>
+    {% for s in speakers %}
+    <form method="post" action="/p/{{ project.id }}/t/{{ t.id }}/speakers" class="inline small">
+      <input type="hidden" name="old" value="{{ s }}">
+      <input name="new" value="{{ s }}" maxlength="60" required aria-label="New name for {{ s }}">
+      <button>Rename</button>
+    </form>
+    {% endfor %}
+  </details>
+  {% endif %}
+  <datalist id="speaker-names">{% for s in speakers %}<option value="{{ s }}">{% endfor %}</datalist>
+  <ol class="lines">
+    {% for line in lines if not only_check or line.needs_check %}
+    <li id="line-{{ line.i }}" class="line{% if line.needs_check %} needs-check{% endif %}">
+      <form method="post" action="/p/{{ project.id }}/t/{{ t.id }}/lines/{{ line.i }}" class="stack small">
+        {% if only_check %}<input type="hidden" name="check" value="1">{% endif %}
+        <div class="line-head">
+          {% if line.start_ms is not none %}<span class="ts">{{ line.start_ms|ms }}</span>{% endif %}
+          <input name="speaker" value="{{ line.speaker }}" list="speaker-names" maxlength="60" placeholder="Speaker" aria-label="Speaker of line {{ loop.index }}">
+          {% if line.edited %}<span class="badge">corrected</span>{% endif %}
+        </div>
+        <textarea name="text" rows="{{ [2, (line.text|length // 90) + 1]|max }}" required aria-label="Words of line {{ loop.index }}">{{ line.text }}</textarea>
+        {% if line.needs_check %}
+        <p class="why">{% for f in line.flags %}{{ f }} {% endfor %}{% if line.unsure %}Hard to make out: {% for w in line.unsure %}<mark>{{ w }}</mark>{{ ', ' if not loop.last }}{% endfor %}.{% endif %}</p>
+        {% endif %}
+        <div><button>{{ 'Save as checked' if line.needs_check else 'Save' }}</button></div>
+      </form>
+    </li>
+    {% endfor %}
+  </ol>
+</section>
+{% endblock %}

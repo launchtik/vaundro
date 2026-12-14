@@ -1,0 +1,169 @@
+"""Pages and API for uploading recordings and correcting transcripts.
+
+Web:  POST /p/{project}/recordings                 upload a recording (editor)
+      GET  /p/{project}/recordings.json            progress of this project's recordings (viewer)
+      POST /p/{project}/recordings/{job}/remove    cancel, or dismiss a failed one (editor)
+      GET  /p/{project}/t/{transcript}/correct     correct a transcript line by line (editor)
+      POST /p/{project}/t/{transcript}/lines/{i}   save one line (editor)
+      POST /p/{project}/t/{transcript}/speakers    rename a speaker everywhere (editor)
+API:  /api/v1/projects/{project}/recordings[/{job}]  the same queue, as JSON
+"""
+from __future__ import annotations
+
+import re
+import uuid
+from datetime import date
+
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile
+from fastapi.responses import HTMLResponse, JSONResponse
+from sqlalchemy.orm import Session
+
+from app import access_log
+from app.api.deps import SessionDep, get_project
+from app.models import Project, User
+from app.transcription import correct, jobs
+from app.transcription.build import FLAG_TEXT
+from app.web import WebUser, _project, _redirect, _render, _transcript
+
+router = APIRouter(include_in_schema=False)
+api_router = APIRouter(prefix="/projects/{project_id}/recordings", tags=["recordings"])
+
+
+def _int_or_none(v: str) -> int | None:
+    try:
+        return int(v) if v.strip() else None
+    except ValueError:
+        raise HTTPException(422, "number of speakers must be a number")
+
+
+def _date_or_none(v: str) -> date | None:
+    try:
+        return date.fromisoformat(v) if v.strip() else None
+    except ValueError:
+        return None
+
+
+# --- web: recordings ----------------------------------------------------------------------
+
+@router.post("/p/{project_id}/recordings")
+async def upload_recording(project_id: uuid.UUID, request: Request, file: UploadFile = File(...),
+                           title: str = Form(""), participant: str = Form(""), interview_date: str = Form(""),
+                           speakers: str = Form(""), language: str = Form(""),
+                           user: User = WebUser, db: Session = SessionDep):
+    p, _ = _project(request, db, project_id, "editor")
+    if not jobs.enabled():
+        return _redirect(f"/p/{p.id}", "Transcribing recordings is off on this server.")
+    if not file.filename:
+        return _redirect(f"/p/{p.id}", "Choose a recording.")
+    try:
+        job = await jobs.create_job(db, p, user, file, title=title, participant=participant,
+                                    interview_date=_date_or_none(interview_date), num_speakers=_int_or_none(speakers),
+                                    language=language)
+    except HTTPException as e:
+        return _redirect(f"/p/{p.id}#recordings", str(e.detail)[:1].upper() + str(e.detail)[1:] + ".")
+    return _redirect(f"/p/{p.id}#recordings", f"Uploaded {job.filename}. It's being transcribed on this server.")
+
+
+@router.get("/p/{project_id}/recordings.json")
+def recordings_json(project_id: uuid.UUID, request: Request, user: User = WebUser, db: Session = SessionDep):
+    p, _ = _project(request, db, project_id, "viewer")
+    return JSONResponse({"jobs": [jobs.as_dict(j) for j in jobs.jobs_for(db, p.id)]},
+                        headers={"Cache-Control": "no-store"})
+
+
+@router.post("/p/{project_id}/recordings/{job_id}/remove")
+def remove_recording(project_id: uuid.UUID, job_id: uuid.UUID, request: Request, user: User = WebUser,
+                     db: Session = SessionDep):
+    p, _ = _project(request, db, project_id, "editor")
+    job = jobs.get_job(db, p, job_id)
+    was = job.status
+    jobs.cancel(db, job)
+    return _redirect(f"/p/{p.id}#recordings", "Removed." if was == "failed" else "Stopped and removed the recording.")
+
+
+# --- web: correcting ----------------------------------------------------------------------
+
+@router.get("/p/{project_id}/t/{transcript_id}/correct", response_class=HTMLResponse)
+def correct_page(project_id: uuid.UUID, transcript_id: uuid.UUID, request: Request, check: str = "",
+                 user: User = WebUser, db: Session = SessionDep):
+    p, ws = _project(request, db, project_id, "editor")
+    t = _transcript(db, p, transcript_id)
+    if not correct.correctable(t):
+        return _redirect(f"/p/{p.id}/t/{t.id}", "This transcript can't be corrected line by line.")
+    access_log.record_request_view(db, request, t, ws.id)
+    db.commit()
+    lines = []
+    for i, seg in enumerate(t.segments):
+        flags = sorted({f for part in seg.get("parts") or [] for f in part.get("flags") or []})
+        unsure = [(part.get("at", 0) + s, part.get("at", 0) + e)
+                  for part in seg.get("parts") or [] for s, e in part.get("low") or []]
+        lines.append({"i": i, "speaker": seg.get("speaker") or "", "text": seg["text"], "start_ms": seg.get("start_ms"),
+                      "flags": [FLAG_TEXT.get(f, f) for f in flags],
+                      "unsure": list(dict.fromkeys(w for s, e in sorted(unsure) if (w := seg["text"][s:e].strip()))),
+                      "edited": bool(seg.get("edited")), "needs_check": bool(flags or unsure)})
+    only = bool(check) and any(x["needs_check"] for x in lines)
+    return _render(request, "correct.html", ws=ws, project=p, t=t, lines=lines, only_check=only,
+                   speakers=correct.speakers(t), to_check=sum(x["needs_check"] for x in lines),
+                   unnamed=any(re.fullmatch(r"Speaker \d+", s) for s in correct.speakers(t)))
+
+
+@router.post("/p/{project_id}/t/{transcript_id}/lines/{index}")
+def save_line(project_id: uuid.UUID, transcript_id: uuid.UUID, index: int, request: Request,
+              text: str = Form(...), speaker: str = Form(""), check: str = Form(""),
+              user: User = WebUser, db: Session = SessionDep):
+    p, _ = _project(request, db, project_id, "editor")
+    t = _transcript(db, p, transcript_id)
+    back = f"/p/{p.id}/t/{t.id}/correct" + ("?check=1" if check else "")
+    try:
+        correct.edit_line(db, t, index, text, speaker)
+    except HTTPException as e:
+        db.rollback()
+        return _redirect(back + f"#line-{index}", str(e.detail)[:1].upper() + str(e.detail)[1:] + ".")
+    db.commit()
+    return _redirect(back + f"#line-{index}")
+
+
+@router.post("/p/{project_id}/t/{transcript_id}/speakers")
+def rename_speaker(project_id: uuid.UUID, transcript_id: uuid.UUID, request: Request, old: str = Form(...),
+                   new: str = Form(...), user: User = WebUser, db: Session = SessionDep):
+    p, _ = _project(request, db, project_id, "editor")
+    t = _transcript(db, p, transcript_id)
+    try:
+        n = correct.rename_speaker(db, t, old, new)
+    except HTTPException as e:
+        db.rollback()
+        return _redirect(f"/p/{p.id}/t/{t.id}/correct", str(e.detail)[:1].upper() + str(e.detail)[1:] + ".")
+    db.commit()
+    return _redirect(f"/p/{p.id}/t/{t.id}/correct", f"Renamed {old} on {n} line{'s' if n != 1 else ''}.")
+
+
+# --- API ----------------------------------------------------------------------------------
+
+@api_router.post("", status_code=202)
+async def api_upload(request: Request, file: UploadFile = File(...), title: str = Form(""), participant: str = Form(""),
+                     interview_date: str = Form(""), speakers: str = Form(""), language: str = Form(""),
+                     project: Project = Depends(get_project), db: Session = SessionDep):
+    """Upload an audio or video recording to be transcribed on this server. Returns the job; poll it until
+    `status` is `done` (then `transcript_id` is set) or `failed` (then `error` says why)."""
+    if not jobs.enabled():
+        raise HTTPException(403, "transcribing recordings is off on this server (TRANSCRIBE=off)")
+    job = await jobs.create_job(db, project, request.state.user, file, title=title, participant=participant,
+                                interview_date=_date_or_none(interview_date), num_speakers=_int_or_none(speakers),
+                                language=language)
+    return jobs.as_dict(job)
+
+
+@api_router.get("")
+def api_list(project: Project = Depends(get_project), db: Session = SessionDep):
+    """Recordings waiting, being transcribed, or failed."""
+    return [jobs.as_dict(j) for j in jobs.jobs_for(db, project.id)]
+
+
+@api_router.get("/{job_id}")
+def api_get(job_id: uuid.UUID, project: Project = Depends(get_project), db: Session = SessionDep):
+    return jobs.as_dict(jobs.get_job(db, project, job_id))
+
+
+@api_router.delete("/{job_id}", status_code=204)
+def api_delete(job_id: uuid.UUID, project: Project = Depends(get_project), db: Session = SessionDep):
+    jobs.cancel(db, jobs.get_job(db, project, job_id))

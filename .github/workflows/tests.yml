@@ -1,0 +1,55 @@
+# Runs every test, including the speech-to-text quality gate (tests/test_transcription_quality.py),
+# on pull requests and on main. A failure stops a release: the Docker image workflow runs these
+# tests first and publishes nothing if they fail, and in Railway "Wait for CI" on the app and demo
+# services keeps a red main from being deployed.
+name: tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_call:
+  workflow_dispatch:
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: app
+          POSTGRES_PASSWORD: app
+          POSTGRES_DB: app_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U app" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgresql+psycopg://app:app@localhost:5432/app_test
+      TRANSCRIBE_MODEL_DIR: ${{ github.workspace }}/.models
+      TRANSCRIBE_THREADS: "4"
+      VAUNDRO_REQUIRE_QC: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install
+        run: pip install ".[dev,transcribe]"
+      - name: Speech models (cached; pinned by SHA-256 in app/transcription/models.py)
+        uses: actions/cache@v4
+        with:
+          path: .models
+          key: speech-models-${{ hashFiles('app/transcription/models.py') }}
+      - name: Download speech models if not cached
+        run: |
+          vaundro transcribe download --model whisper-turbo
+          vaundro transcribe download --model parakeet-v3
+      - name: Tests and transcription quality gate
+        run: pytest -q -rs

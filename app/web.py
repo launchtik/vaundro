@@ -29,6 +29,10 @@ from app import demo_mode
 from app.config import get_settings
 from app.importers.dovetail_csv import FIELDS, CsvImportError, import_dovetail_csv
 from app.models import AIResult, Highlight, Project, Tag, Transcript, User, Workspace, WorkspaceMember
+from app.transcription import correct
+from app.transcription import jobs as transcription_jobs
+from app.transcription.build import to_check
+from app.transcription.marks import transcription_marks
 
 router = APIRouter(include_in_schema=False)
 templates = Jinja2Templates(directory=str(__import__("pathlib").Path(__file__).parent / "templates"))
@@ -356,7 +360,9 @@ def project(project_id: uuid.UUID, request: Request, user: User = WebUser, db: S
     tags = services.tags_for_project(db, p)
     return _render(request, "project.html", ws=ws, project=p, transcripts=transcripts, h_counts=h_counts,
                    unlinked=h_counts.get(None, 0), tags=tags, tag_counts=services.tag_counts(db, ws.id, p.id),
-                   fields=FIELDS, field_labels=FIELD_LABELS)
+                   fields=FIELDS, field_labels=FIELD_LABELS, jobs=transcription_jobs.jobs_for(db, p.id),
+                   tx=transcription_jobs.info(), tx_worker=transcription_jobs.worker_running(db),
+                   languages=transcription_jobs.LANGUAGES)
 
 
 @router.post("/p/{project_id}/edit")
@@ -502,6 +508,9 @@ def render_body(t: Transcript, items: list[Highlight]) -> Markup:
     spans = [(h.start_offset, h.end_offset, h.id) for h in items if h.start_offset is not None]
     for s, e, _ in spans:
         cuts.update((s, e))
+    unsure, check = transcription_marks(t.segments)  # words and parts a recording's speech model was unsure of
+    for s, e, _ in unsure + check:
+        cuts.update((s, e))
     points = sorted(c for c in cuts if 0 <= c <= len(t.body))
     out = []
     for a, b in zip(points, points[1:]):
@@ -519,6 +528,12 @@ def render_body(t: Transcript, items: list[Highlight]) -> Markup:
             cls.append("hl")
             cls.append(f"hl{min(len(ids), 3)}")
             attrs += f' data-h="{" ".join(ids)}"'
+        if any(s <= a and b <= e for s, e, _ in unsure):
+            cls.append("unsure")
+        why = next((w for s, e, w in check if s <= a and b <= e), None)
+        if why:
+            cls.append("check")
+            attrs += f' title="{escape(why)}"'
         if cls or attrs:
             out.append(f'<span class="{" ".join(cls)}"{attrs}>{escape(chunk)}</span>')
         else:
@@ -536,6 +551,7 @@ def transcript(project_id: uuid.UUID, transcript_id: uuid.UUID, request: Request
     tags = services.tags_for_project(db, p)
     summary = _latest(db, p.id, "summary", t.id)
     return _render(request, "transcript.html", ws=ws, project=p, t=t, items=items, body_html=render_body(t, items),
+                   correctable=correct.correctable(t), to_check=to_check(t.segments),
                    summary=summary[0] if summary else None, tags=tags, tags_json=json.dumps([{"id": str(x.id), "name": x.name} for x in tags]))
 
 

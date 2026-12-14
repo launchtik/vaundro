@@ -1,0 +1,26 @@
+[
+ {"id": "interview-onboarding", "voices": {"A": 3, "B": 16},
+  "turns": [
+   ["A", "Thanks for making time today. Could you start by telling me how your team keeps track of customer feedback right now?"],
+   ["B", "Sure. Honestly it's a bit of a mess. We have a shared spreadsheet, a Slack channel, and a folder full of call notes that nobody really reads after the first week."],
+   ["A", "What happens when someone needs to find an old conversation?"],
+   ["B", "Usually they ask me, because I ran most of the calls. Last month our designer spent almost two days looking for a quote about the checkout page, and she never found it."],
+   ["A", "That sounds frustrating. What would a good week look like for you?"],
+   ["B", "I'd like to tag the important parts while the call is still fresh, and then be able to search across every interview when we plan the next release."]]},
+ {"id": "interview-pricing", "voices": {"A": 21, "B": 13},
+  "turns": [
+   ["A", "Let's talk about pricing. When you compared research tools last year, what made you hesitate?"],
+   ["B", "Mostly the per seat model. We have three research leads, but about forty people who want to read the findings, and paying for every viewer felt wrong."],
+   ["A", "Did anyone in your company push back on storing audio files with an outside vendor?"],
+   ["B", "Our security team did. They asked where the audio lives, who can open it, and whether it's used to train anything. We couldn't get clear answers, so the project stalled for three months."],
+   ["A", "If you could host it yourselves, would that change the decision?"],
+   ["B", "It would make the security review much shorter. I would still want a hosted option for smaller teams, though."]]},
+ {"id": "interview-clinic", "voices": {"A": 9, "B": 26},
+  "turns": [
+   ["A", "You said the clinic switched scheduling software in the spring. What was that like for the front desk?"],
+   ["B", "The first fortnight was rough. Patients kept calling because the reminder texts went out at the wrong time, and we had to apologise to quite a few people."],
+   ["A", "How did you find out what was going wrong?"],
+   ["B", "One of the nurses kept a paper log of every complaint. When we read it together on a Friday afternoon, the pattern was obvious within an hour."],
+   ["A", "Is that log still in use?"],
+   ["B", "It is. We scan it every week, but searching through scanned pages is painful, so I'd love something better."]]}
+]

@@ -50,8 +50,14 @@ def find_span(body: str, quote: str) -> tuple[int, int] | None:
 
 
 def ms_at_offset(segments: list | None, offset: int) -> int | None:
-    """Start time of the segment that contains a character offset (VTT/SRT/recorder transcripts)."""
+    """Start time of the segment that contains a character offset (VTT/SRT/recorder transcripts).
+    Recordings transcribed by Vaundro also time each sentence ("parts"), so a quote from the middle
+    of a long turn gets the time of its own sentence."""
     for seg in segments or []:
         if seg.get("offset", 0) <= offset < seg.get("offset", 0) + seg.get("length", 0) + 1:
+            rel = offset - seg.get("offset", 0) - (len(seg["speaker"]) + 2 if seg.get("speaker") else 0)
+            for part in reversed(seg.get("parts") or []):
+                if part.get("at", 0) <= rel and part.get("start_ms") is not None:
+                    return part["start_ms"]
             return seg.get("start_ms")
     return None

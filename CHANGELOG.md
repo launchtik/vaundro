@@ -21,6 +21,10 @@ The first public release.
 - Search across transcripts and highlights, with phrases, exclusions and `or`.
 - Dovetail import from its transcripts and highlights CSV, with column
   mapping and no duplicates on a second run.
+- Optional transcription of audio and video on your own server (Whisper turbo
+  or Parakeet, on the CPU), with speakers, marks on words to check, and a page
+  to correct lines and rename speakers. The recording is deleted once the
+  transcript is made. A quality check on reference recordings runs in CI.
 
 ### AI and Claude
 

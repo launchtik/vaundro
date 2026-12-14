@@ -57,6 +57,8 @@ What the code does today, so you can check it before you trust it:
   and protected against edits in the database.
 - **Your data, your call**: owners can export a whole workspace and delete
   it; anyone can delete their own account.
+- **Recordings** uploaded for transcription are kept in the database only until
+  their transcript is made or the transcription fails, then deleted.
 
 ### What leaves your server
 
@@ -70,5 +72,9 @@ only connects out when you turn something on:
   Railway's audit log every 6 hours.
 - **`HOSTED=true`** (only for the paid hosted service): payments go through
   Polar.
+- **`TRANSCRIBE`** (off by default): the speech model files (about 1 GB) are
+  downloaded once from the sherpa-onnx project's GitHub releases and checked
+  against SHA-256 hashes pinned in the code. Recordings themselves are
+  transcribed on your server and never sent anywhere.
 
 Interviews, highlights and tags stay in your own Postgres database.

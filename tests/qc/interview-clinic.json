@@ -1,0 +1,43 @@
+{
+ "id": "interview-clinic",
+ "language": "en",
+ "turns": [
+  {
+   "speaker": "A",
+   "start": 0.0,
+   "end": 4.99,
+   "text": "You said the clinic switched scheduling software in the spring. What was that like for the front desk?"
+  },
+  {
+   "speaker": "B",
+   "start": 5.59,
+   "end": 14.9,
+   "text": "The first fortnight was rough. Patients kept calling because the reminder texts went out at the wrong time, and we had to apologise to quite a few people."
+  },
+  {
+   "speaker": "A",
+   "start": 15.5,
+   "end": 17.68,
+   "text": "How did you find out what was going wrong?"
+  },
+  {
+   "speaker": "B",
+   "start": 18.28,
+   "end": 27.5,
+   "text": "One of the nurses kept a paper log of every complaint. When we read it together on a Friday afternoon, the pattern was obvious within an hour."
+  },
+  {
+   "speaker": "A",
+   "start": 28.1,
+   "end": 29.73,
+   "text": "Is that log still in use?"
+  },
+  {
+   "speaker": "B",
+   "start": 30.33,
+   "end": 37.23,
+   "text": "It is. We scan it every week, but searching through scanned pages is painful, so I'd love something better."
+  }
+ ],
+ "text": "You said the clinic switched scheduling software in the spring. What was that like for the front desk? The first fortnight was rough. Patients kept calling because the reminder texts went out at the wrong time, and we had to apologise to quite a few people. How did you find out what was going wrong? One of the nurses kept a paper log of every complaint. When we read it together on a Friday afternoon, the pattern was obvious within an hour. Is that log still in use? It is. We scan it every week, but searching through scanned pages is painful, so I'd love something better."
+}

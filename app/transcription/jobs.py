@@ -1,0 +1,402 @@
+"""The transcription queue: uploads become jobs, a worker turns jobs into transcripts.
+
+Everything goes through Postgres, so the worker can be the web app itself (TRANSCRIBE=app) or a
+separate container that shares only the database (TRANSCRIBE=worker). The recording is stored in
+`transcription_audio` while its job waits and deleted as soon as the job is done or has failed.
+
+This module imports no speech libraries; the worker loads app.transcription.engine when it starts.
+"""
+from __future__ import annotations
+
+import logging
+import os
+import socket
+import tempfile
+import threading
+import time
+import uuid
+from datetime import date, timedelta
+
+from fastapi import HTTPException, UploadFile
+from sqlalchemy import delete, func, select, text, update
+from sqlalchemy.orm import Session
+
+from app import services
+from app.config import get_settings
+from app.models import Project, Transcript, TranscriptionJob, User
+from app.transcription import models as mdl
+
+log = logging.getLogger(__name__)
+
+PIECE_BYTES = 4 * 1024 * 1024
+# File types offered in the picker. Anything ffmpeg reads works; the list only guides the picker.
+AUDIO_EXTENSIONS = (".mp3", ".m4a", ".wav", ".ogg", ".oga", ".opus", ".flac", ".aac", ".wma", ".amr", ".webm",
+                    ".mp4", ".m4v", ".mov", ".mkv", ".avi", ".3gp")
+ACCEPT = ",".join(AUDIO_EXTENSIONS) + ",audio/*,video/*"
+STALE_AFTER_S = 10 * 60      # a running job with no heartbeat for this long is handed to another worker
+WORKER_SEEN_S = 120          # a worker that checked in this recently counts as running
+MAX_ATTEMPTS = 2
+ACTIVE = ("uploading", "queued", "running")
+
+STAGES = {  # stage key -> (words shown, share of the progress bar before it, share it takes)
+    "load": ("Getting the speech model ready", 0.0, 0.02),
+    "speech": ("Finding speech", 0.02, 0.03),
+    "speakers": ("Telling speakers apart", 0.05, 0.25),
+    "words": ("Writing down the words", 0.30, 0.68),
+    "save": ("Saving the transcript", 0.98, 0.02),
+}
+
+
+# --- settings -----------------------------------------------------------------------------
+
+def mode() -> str:
+    m = (get_settings().transcribe or "off").strip().lower()
+    return m if m in ("worker", "app") else "off"
+
+
+def enabled() -> bool:
+    return mode() != "off"
+
+
+def model_name() -> str:
+    return get_settings().transcribe_model
+
+
+def model_dir() -> str:
+    return os.path.expanduser(get_settings().transcribe_model_dir)
+
+
+def max_upload_bytes() -> int:
+    return get_settings().transcribe_max_upload_mb * 1024 * 1024
+
+
+def worker_running(db: Session) -> bool:
+    if mode() == "app":
+        return _thread is not None and _thread.is_alive()
+    return bool(db.scalar(text("SELECT 1 FROM transcription_workers WHERE seen_at > now() - make_interval(secs => :s) "
+                               "LIMIT 1"), {"s": WORKER_SEEN_S}))
+
+
+def info() -> dict:
+    """What the upload form says about this server's transcription."""
+    spec = mdl.MODELS.get(model_name())
+    return {"enabled": enabled(), "model": model_name(), "label": spec.label if spec else model_name(),
+            "languages": spec.languages if spec else "", "language_choice": bool(spec and spec.kind == "whisper"),
+            "max_minutes": get_settings().transcribe_max_minutes, "max_mb": get_settings().transcribe_max_upload_mb,
+            "accept": ACCEPT, "speakers": get_settings().transcribe_speakers}
+
+
+# --- jobs ---------------------------------------------------------------------------------
+
+async def create_job(db: Session, project: Project, user: User, file: UploadFile, *, title: str = "",
+                     participant: str = "", interview_date: date | None = None, num_speakers: int | None = None,
+                     language: str = "") -> TranscriptionJob:
+    """Store an uploaded recording, in pieces, and queue it. Reads the upload a piece at a time."""
+    if not enabled():
+        raise HTTPException(403, "transcribing recordings is off on this server")
+    name = (file.filename or "recording").rsplit("/", 1)[-1].rsplit("\\", 1)[-1][:200]
+    if num_speakers is not None and not 1 <= num_speakers <= 10:
+        raise HTTPException(422, "number of speakers must be 1 to 10")
+    language = (language or "").strip().lower()[:8]
+    if language and language not in LANGUAGES:
+        raise HTTPException(422, "unknown language")
+    job = TranscriptionJob(project_id=project.id, created_by=user.id, filename=name, model=model_name(),
+                           title=(title.strip() or services.title_from_filename(name))[:300],
+                           participant=participant.strip()[:200] or None, interview_date=interview_date,
+                           num_speakers=num_speakers, language=language or None, status="uploading")
+    db.add(job)
+    db.commit()
+    limit, size, seq = max_upload_bytes(), 0, 0
+    try:
+        while True:
+            piece = await file.read(PIECE_BYTES)
+            if not piece:
+                break
+            size += len(piece)
+            if size > limit:
+                raise HTTPException(413, f"{name}: the file is larger than {get_settings().transcribe_max_upload_mb} MB")
+            db.execute(text("INSERT INTO transcription_audio (job_id, seq, data) VALUES (:j, :s, :d)"),
+                       {"j": job.id, "s": seq, "d": piece})
+            db.commit()
+            seq += 1
+        if size == 0:
+            raise HTTPException(422, f"{name}: the file is empty")
+    except BaseException:
+        db.rollback()
+        db.execute(delete(TranscriptionJob).where(TranscriptionJob.id == job.id))
+        db.commit()
+        raise
+    job.size_bytes, job.status = size, "queued"
+    db.commit()
+    return job
+
+
+def jobs_for(db: Session, project_id: uuid.UUID) -> list[TranscriptionJob]:
+    """Jobs to show on the project page: waiting, running, and failed ones not yet dismissed."""
+    return list(db.scalars(select(TranscriptionJob).where(TranscriptionJob.project_id == project_id,
+                                                          TranscriptionJob.status.in_(ACTIVE + ("failed",)))
+                           .order_by(TranscriptionJob.created_at)))
+
+
+def get_job(db: Session, project: Project, job_id: uuid.UUID) -> TranscriptionJob:
+    job = db.get(TranscriptionJob, job_id)
+    if job is None or job.project_id != project.id:
+        raise HTTPException(404, "transcription not found")
+    return job
+
+
+def cancel(db: Session, job: TranscriptionJob) -> None:
+    """Remove a job and its recording. A running job notices at its next progress update and stops."""
+    db.execute(delete(TranscriptionJob).where(TranscriptionJob.id == job.id))
+    db.commit()
+
+
+def as_dict(job: TranscriptionJob) -> dict:
+    words, _, _ = STAGES.get(job.stage or "", (None, 0, 0))
+    return {"id": str(job.id), "title": job.title, "filename": job.filename, "status": job.status,
+            "stage": job.stage, "stage_text": words, "progress": round(job.progress or 0, 3), "error": job.error,
+            "model": job.model, "transcript_id": str(job.transcript_id) if job.transcript_id else None,
+            "duration_s": job.duration_s, "created_at": job.created_at.isoformat() if job.created_at else None}
+
+
+# Languages offered for Whisper (it detects the language when none is chosen). Codes are Whisper's.
+LANGUAGES = {"en": "English", "ko": "Korean", "ja": "Japanese", "zh": "Chinese", "es": "Spanish", "fr": "French",
+             "de": "German", "pt": "Portuguese", "it": "Italian", "nl": "Dutch", "sv": "Swedish", "pl": "Polish",
+             "tr": "Turkish", "ru": "Russian", "uk": "Ukrainian", "ar": "Arabic", "hi": "Hindi", "id": "Indonesian",
+             "vi": "Vietnamese", "th": "Thai"}
+
+
+# --- the worker ---------------------------------------------------------------------------
+
+class Cancelled(Exception):
+    pass
+
+
+class Worker:
+    """Takes queued jobs one at a time. Keeps loaded models between jobs."""
+
+    def __init__(self, session_factory=None, *, transcriber_factory=None, worker_id: str | None = None):
+        from app.db import SessionLocal
+        self.session_factory = session_factory or SessionLocal
+        if transcriber_factory is None:
+            check_installed()
+        self.transcriber_factory = transcriber_factory or _real_transcriber
+        self.id = worker_id or f"{socket.gethostname()}-{os.getpid()}"
+        self._transcribers: dict[tuple[str, str], object] = {}
+
+    # one pass of the loop; returns True when it did a job
+    def run_once(self) -> bool:
+        with self.session_factory() as db:
+            self._check_in(db)
+            self._requeue_stale(db)
+            job_id = self._claim(db)
+        if job_id is None:
+            return False
+        self._process(job_id)
+        return True
+
+    def run_forever(self, stop: threading.Event, poll_s: float = 3.0) -> None:
+        log.info("transcription worker %s started (model %s)", self.id, model_name())
+        while not stop.is_set():
+            try:
+                if not self.run_once():
+                    stop.wait(poll_s)
+            except Exception:  # keep the worker alive; the job itself is marked failed in _process
+                log.exception("transcription worker loop error")
+                stop.wait(poll_s * 5)
+
+    def _check_in(self, db: Session) -> None:
+        db.execute(text("INSERT INTO transcription_workers (id, models, seen_at) VALUES (:i, :m, now()) "
+                        "ON CONFLICT (id) DO UPDATE SET models = EXCLUDED.models, seen_at = now()"),
+                   {"i": self.id, "m": [model_name()]})
+        db.execute(text("DELETE FROM transcription_workers WHERE seen_at < now() - interval '1 day'"))
+        db.commit()
+
+    def _requeue_stale(self, db: Session) -> None:
+        stale = db.scalars(select(TranscriptionJob).where(
+            TranscriptionJob.status == "running",
+            TranscriptionJob.heartbeat_at < func.now() - timedelta(seconds=STALE_AFTER_S))
+            .with_for_update(skip_locked=True)).all()
+        for job in stale:
+            if job.attempts >= MAX_ATTEMPTS:
+                self._fail(db, job, "The transcription stopped twice before finishing (the server may have run "
+                                    "out of memory). Try a shorter recording, or ask whoever runs this server.")
+            else:
+                job.status, job.stage, job.progress = "queued", None, 0
+        db.commit()
+
+    def _claim(self, db: Session) -> uuid.UUID | None:
+        row = db.execute(text("""
+            UPDATE transcription_jobs SET status = 'running', started_at = now(), heartbeat_at = now(),
+                   attempts = attempts + 1, stage = 'load', progress = 0
+            WHERE id = (SELECT id FROM transcription_jobs WHERE status = 'queued'
+                        ORDER BY created_at FOR UPDATE SKIP LOCKED LIMIT 1)
+            RETURNING id""")).first()
+        db.commit()
+        return row[0] if row else None
+
+    def _fail(self, db: Session, job: TranscriptionJob, message: str) -> None:
+        job.status, job.error, job.finished_at = "failed", message, _now(db)
+        db.execute(text("DELETE FROM transcription_audio WHERE job_id = :j"), {"j": job.id})
+
+    def _transcriber(self, model: str, language: str):
+        key = (model, language)
+        if key not in self._transcribers:
+            if len(self._transcribers) >= 2:  # keep memory bounded: at most two loaded setups
+                self._transcribers.pop(next(iter(self._transcribers)))
+            self._transcribers[key] = self.transcriber_factory(model, language)
+        return self._transcribers[key]
+
+    def _process(self, job_id: uuid.UUID) -> None:
+        from app.transcription import engine
+        from app.transcription.build import to_parsed
+
+        s = get_settings()
+        stop_beat = threading.Event()
+        beat = threading.Thread(target=self._heartbeat, args=(job_id, stop_beat), daemon=True)
+        beat.start()
+        path = None
+        try:
+            with self.session_factory() as db:
+                job = db.get(TranscriptionJob, job_id)
+                if job is None:
+                    return
+                model, language, speakers = job.model, job.language or "", job.num_speakers
+                path = self._write_recording(db, job_id, job.filename)
+            reporter = _Reporter(self.session_factory, job_id)
+            reporter("load", 0)
+            audio = engine.decode_audio(path, max_seconds=s.transcribe_max_minutes * 60)
+            os.unlink(path)
+            path = None
+            if model not in mdl.MODELS:
+                model = model_name()
+            tr = self._transcriber(model, language)
+            result = tr.transcribe(audio, on_progress=reporter, num_speakers=speakers)
+            del audio
+            reporter("save", 0)
+            if not any(p.text.strip() for p in result.parts):
+                raise engine.TranscriptionError("No speech was found in this recording.")
+            parsed = to_parsed(result.parts)
+            with self.session_factory() as db:
+                job = db.get(TranscriptionJob, job_id, with_for_update=True)
+                if job is None:
+                    raise Cancelled()
+                project = db.get(Project, job.project_id)
+                t = Transcript(project_id=project.id, title=job.title, body=parsed.body, segments=parsed.segments,
+                               participant=job.participant, interview_date=job.interview_date, source="audio",
+                               source_ref=job.filename)
+                db.add(t)
+                db.flush()
+                job.status, job.stage, job.progress, job.transcript_id = "done", None, 1.0, t.id
+                job.duration_s, job.finished_at = result.duration_s, _now(db)
+                db.execute(text("DELETE FROM transcription_audio WHERE job_id = :j"), {"j": job_id})
+                db.commit()
+            log.info("transcribed %s: %.0f s of audio", job_id, result.duration_s)
+        except Cancelled:
+            log.info("transcription %s was cancelled", job_id)
+        except Exception as e:
+            if isinstance(e, engine.TranscriptionError):
+                message = str(e)
+            else:
+                log.exception("transcription %s failed", job_id)
+                message = "Something went wrong while transcribing this recording. The details are in the server log."
+            with self.session_factory() as db:
+                job = db.get(TranscriptionJob, job_id)
+                if job is not None:
+                    self._fail(db, job, message)
+                    db.commit()
+        finally:
+            stop_beat.set()
+            if path and os.path.exists(path):
+                os.unlink(path)
+
+    def _write_recording(self, db: Session, job_id: uuid.UUID, filename: str) -> str:
+        suffix = os.path.splitext(filename)[1][:10]
+        fd, path = tempfile.mkstemp(prefix="vaundro-rec-", suffix=suffix)
+        with os.fdopen(fd, "wb") as f:
+            seqs = db.scalars(text("SELECT seq FROM transcription_audio WHERE job_id = :j ORDER BY seq"),
+                              {"j": job_id}).all()
+            for seq in seqs:  # one piece in memory at a time
+                f.write(db.scalar(text("SELECT data FROM transcription_audio WHERE job_id = :j AND seq = :s"),
+                                  {"j": job_id, "s": seq}))
+        return path
+
+    def _heartbeat(self, job_id: uuid.UUID, stop: threading.Event) -> None:
+        while not stop.wait(30):
+            try:
+                with self.session_factory() as db:
+                    db.execute(update(TranscriptionJob).where(TranscriptionJob.id == job_id,
+                                                              TranscriptionJob.status == "running")
+                               .values(heartbeat_at=func.now()))
+                    db.commit()
+            except Exception:
+                log.warning("transcription heartbeat failed", exc_info=True)
+
+
+class _Reporter:
+    """Progress callback for the engine: writes the stage and overall progress, at most every 2 s.
+    Raises Cancelled when the job has been removed meanwhile."""
+
+    def __init__(self, session_factory, job_id):
+        self.session_factory, self.job_id = session_factory, job_id
+        self.last, self.last_stage = 0.0, None
+
+    def __call__(self, stage: str, fraction: float) -> None:
+        now = time.monotonic()
+        if stage == self.last_stage and now - self.last < 2 and fraction < 1:
+            return
+        self.last, self.last_stage = now, stage
+        _, base, share = STAGES.get(stage, (None, 0, 0))
+        with self.session_factory() as db:
+            n = db.execute(update(TranscriptionJob).where(TranscriptionJob.id == self.job_id)
+                           .values(stage=stage, progress=min(base + share * max(0.0, min(fraction, 1.0)), 0.99),
+                                   heartbeat_at=func.now())).rowcount
+            db.commit()
+        if not n:
+            raise Cancelled()
+
+
+def _now(db: Session):
+    return db.scalar(text("SELECT now()"))
+
+
+def check_installed() -> None:
+    """Raise a clear error when the speech libraries (the "transcribe" extra) aren't installed."""
+    try:
+        import av  # noqa: F401
+        import numpy  # noqa: F401
+        import sherpa_onnx  # noqa: F401
+    except ImportError as e:
+        raise RuntimeError('Transcription needs the "transcribe" extra: pip install "vaundro[transcribe]", '
+                           "or build the Docker image with --build-arg EXTRAS=transcribe") from e
+
+
+def _real_transcriber(model: str, language: str):
+    from app.transcription.engine import Transcriber
+    s = get_settings()
+    return Transcriber(model, model_dir(), threads=s.transcribe_threads, diarize=s.transcribe_speakers,
+                       language=language)
+
+
+# --- TRANSCRIBE=app: a worker thread inside the web app -------------------------------------
+
+_thread: threading.Thread | None = None
+_stop = threading.Event()
+
+
+def start_background() -> None:
+    global _thread
+    if mode() != "app" or (_thread and _thread.is_alive()):
+        return
+    try:
+        worker = Worker()
+    except RuntimeError as e:
+        log.error("TRANSCRIBE=app but transcription can't start: %s", e)
+        return
+    _stop.clear()
+    _thread = threading.Thread(target=worker.run_forever, args=(_stop,), name="transcription", daemon=True)
+    _thread.start()
+
+
+def stop_background() -> None:
+    _stop.set()

@@ -1,0 +1,148 @@
+# Transcribing recordings on your own server
+
+Vaundro can turn an uploaded audio or video recording into a transcript with timestamps and
+speakers. Open speech models run on your server's CPU, so the recording is never sent to another
+company. The recording is kept in the database only until its transcript is made (or the
+transcription fails), then deleted. Only the transcript stays.
+
+It is **off by default**. It needs the speech libraries (about 150 MB), the model files (about 1 GB,
+downloaded once) and a few GB of memory while it works.
+
+## Turning it on
+
+### Docker Compose
+
+```sh
+echo "TRANSCRIBE=worker" >> .env
+docker compose --profile transcribe up -d --build
+```
+
+The `worker` container takes uploaded recordings from the database one at a time; the web app
+stays responsive while it works. The first recording downloads the models into the `models`
+volume, which takes a few minutes. To download them in advance:
+
+```sh
+docker compose --profile transcribe run --rm worker vaundro transcribe download
+```
+
+### Without Docker
+
+```sh
+pip install ".[transcribe]"
+TRANSCRIBE=worker vaundro transcribe worker      # next to the app, which also needs TRANSCRIBE=worker
+```
+
+For a small team on one machine, `TRANSCRIBE=app` runs the worker inside the web app instead of
+in a second process. Transcription then shares the CPU with the web pages, which slow down while
+a recording is being transcribed.
+
+### Railway
+
+Add a second service from the same repository, for the worker:
+
+1. **Variables**: the same `DATABASE_URL` as the app, `TRANSCRIBE=worker`, and
+   `RAILWAY_DOCKERFILE_PATH=Dockerfile`. Under **Build**, add the build argument `EXTRAS=transcribe`
+   (Railway passes service variables as build arguments, so a variable `EXTRAS=transcribe` works too).
+2. **Start command**: `vaundro transcribe worker`.
+3. **Volume**: mount one at `/models`, so the models are downloaded once, not on every deploy.
+4. On the app service, set `TRANSCRIBE=worker` too, so it shows the upload box.
+
+## Settings
+
+| Variable | Default | What it does |
+|---|---|---|
+| `TRANSCRIBE` | `off` | `off`, `worker` (a separate `vaundro transcribe worker` does the work) or `app` (the web app does it) |
+| `TRANSCRIBE_MODEL` | `whisper-turbo` | Speech model, see below |
+| `TRANSCRIBE_MODEL_DIR` | `/models` | Where model files are kept |
+| `TRANSCRIBE_THREADS` | `2` | CPU threads for one transcription |
+| `TRANSCRIBE_SPEAKERS` | `true` | Tell speakers apart ("Speaker 1", "Speaker 2") |
+| `TRANSCRIBE_MAX_MINUTES` | `120` | Longest recording accepted |
+| `TRANSCRIBE_MAX_UPLOAD_MB` | `500` | Largest file accepted. A proxy in front of the app may have its own limit (Cloudflare's free plan: 100 MB) |
+
+## Speech models
+
+| `TRANSCRIBE_MODEL` | Languages | Speed (4 CPU threads) | Words wrong on the test set | Unsure words marked | Download |
+|---|---|---|---|---|---|
+| `whisper-turbo` (default) | 99, including Korean, Japanese, Chinese | about 25 min of CPU per hour of audio | 1.0% | No (only patterns: repeats, too few or too many words) | 564 MB |
+| `parakeet-v3` | English and 24 other European languages | about 9 min per hour | 1.6% | Yes, word by word | 487 MB |
+| `whisper-small` | 99, less accurate, for servers with little memory | about 36 min per hour | not in the gate | No | 639 MB |
+
+Speed includes telling speakers apart, measured on a 4-core cloud machine; with 2 threads expect
+roughly 1.7 times as long. While a recording is being transcribed the worker uses about 2.5 GB of
+memory with `whisper-turbo` and about 1.6 GB with `parakeet-v3` or `whisper-small`, plus about 4 MB
+per minute of recording. Between recordings it keeps the model loaded.
+
+With Whisper, the upload form offers a language; leaving it on "Work it out" lets the model detect it.
+
+## What you get
+
+- One line per speaker turn, with the time it starts, in the same "Speaker: text" form as every
+  other transcript, so highlights, tags, search and AI analysis work as they do for imports.
+- Speakers are numbered in the order they first speak. The upload form takes the number of
+  speakers if you know it, which helps on hard recordings. Rename them on the **Correct** page.
+- Parts to check are marked on the transcript: words the model could hardly make out are underlined
+  with dots (Parakeet), and stretches that look wrong are shaded (any model: the same words
+  repeating, far fewer words than the length of speech, or more words than fit it).
+- **Correct** (on any transcript page, for editors) lists every line, or only the ones to check.
+  Saving a line marks it as checked. Highlights stay on the same words when lines change.
+- Progress shows on the project page while a recording waits or is transcribed. A recording that
+  can't be transcribed (no sound track, too long, no speech found) shows why, and is deleted.
+
+The JSON API has the same queue: `POST /api/v1/projects/{id}/recordings` (multipart: `file`, and
+optional `title`, `participant`, `interview_date`, `speakers`, `language`), then
+`GET /api/v1/projects/{id}/recordings/{job_id}` until `status` is `done` (with `transcript_id`)
+or `failed` (with `error`).
+
+## How it works
+
+`app/transcription/engine.py`, through [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) (ONNX
+Runtime on the CPU; no PyTorch, no GPU):
+
+1. The recording is decoded with ffmpeg (PyAV) to 16 kHz mono.
+2. Silero VAD finds where people speak.
+3. pyannote segmentation 3.0 finds where the speaker changes. Each stretch of speech gets a voice
+   fingerprint (NVIDIA TitaNet small), and stretches that sound alike are grouped into speakers.
+4. The speech model writes down each stretch, at most 28 seconds at a time.
+
+## Quality check
+
+`tests/test_transcription_quality.py` transcribes 12 recordings (3 two-person interviews, each
+also as a noisy copy and a phone-call copy, plus 3 LibriSpeech readings; see `tests/qc/README.md`)
+and fails if, for either offered model:
+
+- more than 3% of all words are wrong, or more than 7% in any one recording, or
+- less than 95% of any interview is put under the right speaker.
+
+It runs in CI on every pull request and on `main` (`.github/workflows/tests.yml`), so a change
+that makes transcripts worse fails the build. Measured in December 2026:
+
+| | Words wrong, all clips | Worst clip | Right speaker |
+|---|---|---|---|
+| Whisper turbo | 1.0% | 1.9% (clinic interview) | 99-100% |
+| Parakeet v3 | 1.6% | 2.8% (phone call) | 98-100% |
+
+Results differ a little from one CPU to another. On GitHub's test machines Whisper sometimes
+repeats a short question over and over, which it doesn't do on others; Vaundro removes such
+repeats and marks the line as one to check.
+
+The interviews in the test set are synthetic voices, which are cleaner and more even than real
+calls, and all clips are English. Expect more mistakes on real recordings with crosstalk, accents,
+names and jargon, which is why unsure parts are marked and every line can be corrected.
+
+## Models and their licences
+
+Model files are downloaded from the sherpa-onnx project's GitHub releases and checked against the
+SHA-256 pinned in `app/transcription/models.py`. They can be copied into images or other servers:
+
+| Model | Made by | Licence |
+|---|---|---|
+| Whisper large-v3-turbo, Whisper small | OpenAI | MIT |
+| Parakeet TDT 0.6B v3 | NVIDIA | CC-BY-4.0 |
+| TitaNet small (speaker fingerprints) | NVIDIA | CC-BY-4.0 |
+| pyannote segmentation 3.0 | CNRS (pyannote.audio) | MIT |
+| Silero VAD | Silero Team | MIT |
+
+CC-BY-4.0 asks for attribution: keep this table (or the same names) wherever you ship the models.
+pyannote's Hugging Face page asks visitors to share contact details before downloading, but the
+model files themselves are MIT-licensed; Vaundro uses the copy in the sherpa-onnx releases, so no
+Hugging Face account or token is needed.

@@ -76,6 +76,22 @@ class Settings(BaseSettings):
     polar_product_team: str | None = None
     polar_product_business: str | None = None
 
+    # Transcribing uploaded recordings on this server (docs/transcription.md). Needs the
+    # "transcribe" extra (pip install "vaundro[transcribe]", or the Docker image built with
+    # EXTRAS=transcribe). The recording never leaves the server and is deleted once its
+    # transcript is made.
+    #   off    - recordings can't be uploaded (the default)
+    #   worker - uploads wait in the database for `vaundro transcribe worker`, run as its own
+    #            container or process (recommended: transcription is heavy on the CPU)
+    #   app    - the web app transcribes in a background thread itself (one container, small teams)
+    transcribe: str = "off"
+    transcribe_model: str = "whisper-turbo"    # whisper-turbo | parakeet-v3 | whisper-small (app/transcription/models.py)
+    transcribe_model_dir: str = "/models"      # model files are downloaded here once (about 1 GB for whisper-turbo)
+    transcribe_threads: int = 2                # CPU threads for one transcription
+    transcribe_speakers: bool = True           # tell speakers apart ("Speaker 1", "Speaker 2")
+    transcribe_max_minutes: int = 120          # longest recording accepted (memory: about 4 MB per minute while it runs)
+    transcribe_max_upload_mb: int = 500        # largest file accepted
+
     @field_validator("database_url", mode="before")
     @classmethod
     def _psycopg_driver(cls, v):

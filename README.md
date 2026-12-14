@@ -17,8 +17,8 @@ Try it without installing anything: [demo.vaundro.com](https://demo.vaundro.com)
 <p align="center"><sub>Made-up sample interviews (<code>python -m app.demo</code>). The AI step shows where your own key goes; no AI output is shown.</sub></p>
 
 > Status: v0.1, first release. Accounts, transcripts, highlights, tags,
-> search, AI analysis and the MCP server work. Not yet: AI providers other
-> than Anthropic, SSO, sending email, audio or transcription. Put it behind
+> search, AI analysis, the MCP server and transcribing recordings on your own
+> server work. Not yet: AI providers other than Anthropic, SSO, sending email. Put it behind
 > HTTPS before you open it to the internet (see
 > [Running it on a server](#running-it-on-a-server)).
 
@@ -60,6 +60,12 @@ Vaundro doesn't do yet: [vaundro.com/dovetail-alternative](https://vaundro.com/d
   Meet, Otter, Fireflies, Grain, Granola and Dovetail keep their speakers and
   timestamps, and the call's title and date when the file has them. Transcripts
   copied from Fathom or tl;dv can be pasted.
+- **Recordings transcribed on your own server** (optional, see
+  [Transcribing recordings](#transcribing-recordings)): upload audio or video and
+  get a transcript with timestamps and speakers. Open speech models run on the
+  server's CPU, so the recording never goes to another company, and it's deleted
+  once the transcript is made. Words the model wasn't sure of are marked, and any
+  line can be corrected.
 - **Highlights**: select any passage in a transcript, tag it, add a note.
 - **Tags**: workspace-wide or per project, with colours and counts.
 - **Search** across transcripts and highlights, in one project or the whole
@@ -287,6 +293,22 @@ year. It reads only the project it runs in (`RAILWAY_PROJECT_ID`, set by
 Railway) plus workspace-level entries; `RAILWAY_AUDIT_PROJECT_ID=all` reads
 every project. Check it with `vaundro railway-audit status`, `list`, or
 `GET /healthz/railway-audit`.
+
+## Transcribing recordings
+
+Off by default, because it needs a few GB of memory and uses the CPU hard while it
+works. To turn it on with Docker:
+
+```sh
+echo "TRANSCRIBE=worker" >> .env
+docker compose --profile transcribe up -d --build
+```
+
+This starts a second container, `worker`, that turns uploaded recordings into
+transcripts one at a time. The first recording downloads the speech models
+(about 1 GB) into the `models` volume. A **Transcribe a recording** box then
+appears on every project page. Speech models, speed, memory, accuracy and the
+other settings are in [docs/transcription.md](docs/transcription.md).
 
 ## AI analysis
 

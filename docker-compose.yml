@@ -24,10 +24,39 @@ services:
       BASE_URL: ${BASE_URL:-}
       SESSION_IDLE_MINUTES: ${SESSION_IDLE_MINUTES:-120}
       FORWARDED_ALLOW_IPS: ${FORWARDED_ALLOW_IPS:-127.0.0.1}
+      # Transcribing recordings: set TRANSCRIBE=worker and start with --profile transcribe
+      # (docs/transcription.md). Off by default.
+      TRANSCRIBE: ${TRANSCRIBE:-off}
+      TRANSCRIBE_MAX_UPLOAD_MB: ${TRANSCRIBE_MAX_UPLOAD_MB:-500}
+      TRANSCRIBE_MAX_MINUTES: ${TRANSCRIBE_MAX_MINUTES:-120}
+      TRANSCRIBE_MODEL: ${TRANSCRIBE_MODEL:-whisper-turbo}
     ports:
       - "${BIND_ADDRESS:-0.0.0.0}:8000:8000"
     depends_on:
       db:
         condition: service_healthy
+  # Speech-to-text worker: TRANSCRIBE=worker docker compose --profile transcribe up -d
+  # Uses the CPU heavily while a recording is being transcribed; the web app stays responsive.
+  worker:
+    profiles: ["transcribe"]
+    build:
+      context: .
+      args:
+        EXTRAS: transcribe
+    command: ["vaundro", "transcribe", "worker"]
+    environment:
+      DATABASE_URL: postgresql+psycopg://app:app@db:5432/app
+      TRANSCRIBE: worker
+      TRANSCRIBE_MODEL: ${TRANSCRIBE_MODEL:-whisper-turbo}
+      TRANSCRIBE_THREADS: ${TRANSCRIBE_THREADS:-2}
+      TRANSCRIBE_MAX_MINUTES: ${TRANSCRIBE_MAX_MINUTES:-120}
+    volumes:
+      - models:/models
+    depends_on:
+      db:
+        condition: service_healthy
+      api:
+        condition: service_started
 volumes:
   pgdata:
+  models:
