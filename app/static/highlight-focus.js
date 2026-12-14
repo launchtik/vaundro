@@ -48,7 +48,12 @@
       view(b.dataset.view);
       if (window.matchMedia("(max-width: 860px)").matches) sw.scrollIntoView({ block: "nearest" });
     }));
-    view(hash.startsWith("#h-") ? "highlights" : "transcript");
+    // The highlights side also when the address points into it (#summary, #details) or a notice from a form
+    // there is showing (place.js puts it under the button), so the notice and what it is about can be seen.
+    const inList = el => !!(el && el.closest(".hl-col") && !el.closest(".t-head, .view-switch"));
+    let target = null;
+    try { target = hash.length > 1 && document.getElementById(decodeURIComponent(hash.slice(1))); } catch (e) { /* bad address */ }
+    view(hash.startsWith("#h-") || inList(target) || inList(document.querySelector(".notice-pop")) ? "highlights" : "transcript");
   }
 
   const ids = span => span.dataset.h.split(" ");
