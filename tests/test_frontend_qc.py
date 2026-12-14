@@ -64,14 +64,14 @@ def test_account_delete_asks_before_it_goes(new_client):
 
 
 def test_guide_sheet_never_hides_forms(client):
-    """The "Sheet N of 4" guide sits in the page up to 1100px; wider, it floats and the page and side column
-    get room under their last control (sheet.js sets --sheet-room), so every form can be scrolled out from under it."""
+    """The "Sheet N of 4" guide is part of the page, under the heading: nothing floats over the content, so it
+    never covers a form or a row. Closed, it is a small button beside the heading, not a tab in a corner."""
     css = client.get("/static/theme.css").text
-    flow = css.index("@media (max-width: 1100px) {\n  .empty.floating { position: relative;")
-    assert "main { padding-bottom: calc(2.4rem + var(--sheet-room, 0px)); }" in css[flow:]
-    assert ".side-col { padding-bottom: calc(2rem + var(--sheet-room, 0px)); }" in css[flow:]
+    assert ".empty.floating" not in css and ".guide-tab" not in css and "--sheet-room" not in css
+    guide = css[css.index(".empty.guide {"):]
+    assert "position: fixed" not in guide.split("\n", 1)[0]
     js = client.get("/static/sheet.js").text
-    assert 'style.setProperty("--sheet-room"' in js and 'getComputedStyle(el).position === "fixed"' in js
+    assert "data-guide-slot" in js and "position" not in js
 
 
 def _contrast(a, b):

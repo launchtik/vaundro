@@ -219,31 +219,12 @@ details[open] > summary::before { background: var(--accent); }
 }
 @media print { .side, .side-menu, .side-shade { display: none !important; } body.has-side { padding-left: 0; } }
 
-/* The "sheet N of 4" guide floats in the bottom corner, outside the page layout, so every section and the
-   side column stay exactly where they are. It can be closed. */
-.empty.floating { position: fixed; z-index: 8; right: 1.4rem; bottom: 1.4rem; width: 24rem; max-width: calc(100vw - 2.4rem); max-height: calc(100vh - 8rem); overflow: auto; margin: 0; padding: 1.3rem 1.4rem 1.1rem; box-shadow: 7px 7px 0 color-mix(in srgb, var(--accent) 18%, transparent); }
-.empty.floating::before, .empty.floating::after { display: none; }
-.empty.floating .empty-title { font-size: 1.4rem; margin: .4rem 0 .9rem; padding-right: 1.4rem; }
-.empty.floating .empty-steps { gap: .4rem; margin-bottom: .9rem; }
-.empty.floating .empty-steps li { font-size: .95rem; }
-.empty.floating .empty-more { font-size: .98rem; padding-top: .7rem; }
+/* The "sheet N of 4" guide sits in the page under the heading (design calls B at the end of this file). It can be closed. */
 .sheet-close { position: absolute; top: .35rem; right: .5rem; font-size: 1.3rem; line-height: 1; color: var(--muted); padding: .2rem .35rem; }
 .sheet-close:hover { color: var(--accent); }
-/* phones and tablets: no floating, the guide sits in the page under the form it points to, so it never covers that form */
-@media (max-width: 1100px) {
-  .empty.floating { position: relative; inset: auto; width: auto; max-width: none; max-height: none; overflow: visible; margin: 1.4rem 0 0; }
-}
-/* while the guide or its closed tab floats, the page and the side column get room under their last control, so
-   scrolling to the end always brings every row and form out from under it (sheet.js sets --sheet-room) */
-main { padding-bottom: calc(2.4rem + var(--sheet-room, 0px)); }
-@media (max-width: 640px) { main { padding-bottom: calc(1.2rem + var(--sheet-room, 0px)); } }
-@media (min-width: 861px) { .side-col { padding-bottom: calc(2rem + var(--sheet-room, 0px)); } }
-/* wider screens: on a page with a side column the open guide floats beside it, over the end of the main column,
-   so it never covers the tags and forms in the side column */
-@media (min-width: 1101px) {
-  body:has(.cols > .side-col) .empty.floating { right: calc((100vw - var(--sw) - min(100vw - var(--sw), 1200px)) / 2 + 2rem + 340px + 1.2rem); }
-}
-@media print { .empty.floating { display: none; } }
+main { padding-bottom: 2.4rem; }
+@media (max-width: 640px) { main { padding-bottom: 1.2rem; } }
+@media (min-width: 861px) { .side-col { padding-bottom: 2rem; } }
 
 /* File pickers: a dashed drop area; the real file input covers it, so a click opens the file browser. */
 .drop { position: relative; border: 1.5px dashed color-mix(in srgb, var(--accent) 60%, transparent); border-radius: var(--radius); background: var(--card); padding: 1.6rem 1rem 1.3rem; text-align: center; transition: background .1s, border-color .1s; }
@@ -268,13 +249,6 @@ main { padding-bottom: calc(2.4rem + var(--sheet-room, 0px)); }
   .drop { padding: 1.2rem .8rem 1rem; }
 }
 .sheet-close[hidden] { display: none; }
-.guide-tab { position: fixed; z-index: 8; right: 1.4rem; bottom: 1.4rem; display: inline-flex; align-items: center; gap: .45rem; background: var(--card); color: var(--accent); border: 1px solid var(--accent); font-size: .82rem; padding: .45rem .8rem; box-shadow: 4px 4px 0 color-mix(in srgb, var(--accent) 18%, transparent); }
-.guide-tab span { width: .55rem; height: .55rem; background: var(--accent); }
-.guide-tab:hover { background: var(--accent); color: var(--accent-ink); }
-.guide-tab:hover span { background: var(--accent-ink); }
-.guide-tab[hidden] { display: none; }
-@media (max-width: 640px) { .guide-tab { right: .75rem; bottom: .75rem; } }
-@media print { .guide-tab { display: none; } }
 
 /* Public demo: one quiet line under the header, in the drafting style */
 .demo-bar { margin: 0; padding: .35rem 1.25rem; font-family: var(--font-mono); font-size: .78rem; color: var(--muted);
@@ -468,7 +442,7 @@ main p a:not([class]), main li a:not([class]), .demo-bar a, .plan-bar a { text-d
 .popover .match-nav .match-count { margin-right: auto; }
 .popover .match-nav button { padding: .25rem .6rem; font-size: .85rem; }
 /* The highlight popover slides under the sticky header and the phone's view switch, like the
-   transcript text it belongs to, but stays over the floating "Start here" tab. */
+   transcript text it belongs to. */
 .top { z-index: 12; }
 @media (max-width: 640px) { .view-switch:not([hidden]) { z-index: 12; } }
 @media (prefers-reduced-motion: reduce) {
@@ -538,3 +512,80 @@ table.rows-link tbody tr:has(a:focus-visible) { outline: 2px solid var(--accent)
 :where(input, textarea, select)[aria-invalid=true] { border-color: var(--danger, #b42318); outline-color: var(--danger, #b42318); }
 @media (prefers-reduced-motion: no-preference) { .notice-pop { animation: notice-in .14s ease-out; } }
 @keyframes notice-in { from { opacity: 0; transform: translateY(-3px); } }
+/* Design calls B */
+/* Activity and transcript access logs on phones: each entry is a block of "label: value" lines, no sideways scroll */
+@media (max-width: 640px) {
+  .table-scroll:has(> table.log-stack) { overflow: visible; }
+  .table-scroll table.log-stack { min-width: 0; border-width: 1px 0 0; background: transparent; }
+  table.log-stack, table.log-stack tbody, table.log-stack tr, table.log-stack td { display: block; }
+  table.log-stack thead { display: none; }
+  table.log-stack tr { padding: .65rem 0 .7rem; border-bottom: 1px solid var(--line); }
+  table.log-stack td { position: relative; padding: .1rem 0 .1rem 6.8rem; border: 0; white-space: normal; overflow-wrap: anywhere; background: none; }
+  table.log-stack td::before { content: attr(data-label); position: absolute; left: 0; top: .32rem; width: 6.2rem; color: var(--muted); font-family: var(--font-mono); font-size: .7rem; line-height: 1.3; text-transform: uppercase; letter-spacing: .05em; }
+  table.log-stack td:empty { display: none; }
+  table.log-stack tbody tr:hover td { background: none; }
+}
+/* Search page on phones: the page has its own search box, so the header's one is left out */
+@media (max-width: 640px) { body:has(form.search-form) header.top form.search { display: none; } }
+/* Reading on phones: the transcript runs the full width of the screen (about 38 characters a line at 390px)
+   with 14px at each side; timestamps sit at the start of their line instead of in a column of their own */
+@media (max-width: 640px) {
+  .reader { margin: 0 -1rem; padding: .2rem .875rem 1rem; }
+  .reader .body, .reader .body.has-segs { padding: .9rem .85rem; }
+  .reader .body .seg[data-ts]::before { position: static; display: inline-block; width: auto; margin: 0 .5rem 0 0; text-align: left; vertical-align: .08em; }
+  .hl-card { padding: .85rem .875rem; }
+  .hl-col .hl-card { padding: .95rem .875rem .85rem; }
+  .hl-col .hl-card blockquote { padding-left: .7rem; }
+}
+/* Many tags: the first ten filters show, the rest open under "More tags (N)", drawn like the "+ Tag" stamp */
+.chips > .more-tags { transform: none; }
+.more-tags > summary { display: inline-block; font-family: var(--font-mono); font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--muted);
+  border: 1.5px dashed currentColor; border-radius: var(--radius); padding: .25rem .55rem; }
+.more-tags > summary::before { display: none; }
+.more-tags > summary:hover, .more-tags > summary:focus-visible { color: var(--accent); }
+.more-tags > summary .more-open, .more-tags[open] > summary .more-closed { display: none; }
+.more-tags[open] > summary .more-open { display: inline; }
+.more-tags[open] { flex-basis: 100%; }
+.more-tags > .chips { margin: .55rem 0 0; }
+/* Long lists: how many show, and "Show more" under the list */
+.pager-count { margin: -.4rem 0 .8rem; }
+.pager { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.2rem; margin: 1.2rem 0 1.6rem; }
+.pager .show-more[aria-busy=true] { cursor: progress; opacity: .7; }
+.hl-card[tabindex="-1"]:focus { outline: 2px solid var(--accent); outline-offset: 2px; }
+table.list + .pager { margin-top: .9rem; }
+/* Highlight popover with many tags: a filter field above the tag list */
+.popover input.pick-filter:not([type=checkbox]) { padding: .28rem .5rem; font-size: .85rem; }
+.popover .pick .chip[hidden], .popover .pick-none[hidden] { display: none; }
+.popover .pick-none { margin: 0; }
+/* Edit tags: one form for every row; Save tags stays at the foot of the list while it scrolls */
+.tag-edit .tag-fields { display: flex; flex: 1 1 0; min-width: 0; align-items: center; gap: .35rem; }
+.tag-edit .tag-row.unsaved .tag-fields input[name=name] { border-color: var(--accent); box-shadow: inset 3px 0 0 var(--accent); }
+.tag-edit .tag-row.has-error { flex-wrap: wrap; }
+.tag-edit .tag-error { flex-basis: 100%; margin: .15rem 0 0; font-size: .8rem; color: var(--danger, #b42318); }
+.tag-edit .tag-save { position: sticky; bottom: 0; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .8rem; margin: 0 -.9rem; padding: .6rem .9rem .6rem;
+  background: var(--rail, var(--bg)); border-top: 1px solid var(--line); }
+/* the side column scrolls on its own here: the bar sits on its very bottom edge, over the column's end padding */
+@media (min-width: 861px) { .tag-edit .tag-save { bottom: -2rem; margin: 0 -1rem; padding: .6rem 1rem 2.6rem; } }
+.tag-edit .tag-save button { padding: .35rem .8rem; font-size: .85rem; }
+.tag-edit .tag-unsaved:empty { display: none; }
+/* Getting-started guides: a sheet in the page under the heading, never over it. Closed, it is a small
+   "Start here" (or "Guide · N of 4") button beside the heading. */
+.page-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .2rem 1.2rem; margin: 0 0 .45rem; }
+.page-head > h1 { margin: 0; min-width: 0; }
+.main-col > .page-head > h1 { font-size: clamp(1.6rem, 2.6vw, 2.15rem); }
+main > .page-head { margin-bottom: 1rem; }
+.guide-slot:empty { display: none; }
+button.guide-open { display: inline-flex; align-items: center; gap: .45rem; flex: none; padding: .15rem 0; background: none; border: 0; border-radius: 0; box-shadow: none; transform: none;
+  font-family: var(--font-ui); font-size: .84rem; font-weight: 400; color: var(--accent); white-space: nowrap; }
+button.guide-open::before { content: ""; width: .5rem; height: .5rem; background: var(--accent); }
+button.guide-open:hover { text-decoration: underline; filter: none; }
+button.guide-open:active { transform: none; box-shadow: none; }
+button.guide-open[hidden] { display: none; }
+.empty.guide { margin: .5rem 0 1.4rem; padding: 1.2rem 1.4rem 1rem; }
+.empty.guide[hidden] { display: none; }
+.empty.guide .empty-title { font-size: 1.4rem; margin: .4rem 0 .9rem; padding-right: 1.4rem; }
+.empty.guide .empty-steps { gap: .4rem; margin-bottom: .9rem; }
+.empty.guide .empty-steps li { font-size: .95rem; }
+.empty.guide .empty-more { font-size: .98rem; padding-top: .7rem; }
+@media (max-width: 640px) { .empty.guide { padding: 1.1rem 1rem .9rem; } .empty.guide .empty-title { font-size: 1.25rem; } }
+@media print { .empty.guide, button.guide-open { display: none; } }
