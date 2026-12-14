@@ -4,6 +4,8 @@
 {% block title %}Highlights · {{ project.name }}{% endblock %}
 {% block crumbs %}<span>/</span><span>Highlights</span>{% endblock %}
 {% block content %}
+{#- this page with its filter, for the tag forms to come back to (encoded, so a "&" in the filter is kept) -#}
+{%- set here = (request.url.path ~ (('?' ~ request.url.query) if request.url.query else ''))|urlencode %}
 <h1>Highlights <small class="muted">{{ items|length }}</small></h1>
 <div class="chips filters">
   {{ chip({'name': 'All', 'color': None}, None, '/p/' ~ project.id ~ '/highlights', not tag_id and not untagged) }}
@@ -24,11 +26,11 @@
     <div class="chips">
       {% for tag in h.tags %}
       {% if not can_edit %}{{ chip(tag) }}{% else %}
-      <form method="post" action="/p/{{ project.id }}/h/{{ h.id }}/untag/{{ tag.id }}?next={{ request.url.path }}{{ ('?' ~ request.url.query) if request.url.query else '' }}" class="chip-form">{{ chip(tag) }}<button class="x" title="Remove tag" aria-label="Remove tag {{ tag.name }}">×</button></form>
+      <form method="post" action="/p/{{ project.id }}/h/{{ h.id }}/untag/{{ tag.id }}?next={{ here }}" class="chip-form">{{ chip(tag) }}<button class="x" title="Remove tag" aria-label="Remove tag {{ tag.name }}">×</button></form>
       {% endif %}
       {% endfor %}
       {% if can_edit %}
-      <form method="post" action="/p/{{ project.id }}/h/{{ h.id }}/tag?next={{ request.url.path }}" class="inline small">
+      <form method="post" action="/p/{{ project.id }}/h/{{ h.id }}/tag?next={{ here }}" class="inline small">
         <input name="name" list="taglist" placeholder="Add tag" aria-label="Add tag"><button>Tag</button>
       </form>
       {% endif %}

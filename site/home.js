@@ -69,6 +69,22 @@
       });
     }
     function tieSoon() { if (!tieRaf) tieRaf = requestAnimationFrame(tie); }
+    // A screen that isn't showing, or a dimmed step's button, can still get keyboard focus
+    // (Tab): bring that step into place first, so what has focus is what's in view.
+    screens.concat(steps).forEach(function (el) {
+      var k = Number(el.getAttribute("data-screen") || el.getAttribute("data-step")) - 1;
+      el.addEventListener("focusin", function () {
+        if (!wideW.matches || el.classList.contains("on")) return;
+        var th = bar ? bar.offsetHeight : 0;
+        var y = k === 0 ? pageY(walk.parentElement) - th : pageY(steps[k]) - th;
+        // after the browser's own scroll to the focused link
+        requestAnimationFrame(function () {
+          window.scrollTo({ top: y, behavior: "instant" });
+          if (walk.classList.contains("tied")) tie();
+          else show(String(k + 1));
+        });
+      });
+    });
     window.addEventListener("scroll", tieSoon, { passive: true });
     window.addEventListener("resize", tieSoon);
     window.addEventListener("load", tieSoon);

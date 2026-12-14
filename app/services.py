@@ -1,4 +1,5 @@
 """Logic shared by the JSON API and the web UI."""
+import logging
 import re
 import uuid
 
@@ -6,19 +7,32 @@ from fastapi import HTTPException
 from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session
 
+from app.importers.common import safe_ms, clean_text
 from app.importers.transcripts import ParsedTranscript, TranscriptFormatError, parse_file, parse_text
 from app.models import Highlight, HighlightTag, Project, Tag, Transcript
 from app.schemas import SearchHit
 from app.textmatch import ms_at_offset
 
-MAX_UPLOAD_BYTES = 5 * 1024 * 1024  # transcripts only; recordings are out of scope
+log = logging.getLogger("vaundro.upload")
+
+MAX_UPLOAD_BYTES = 5 * 1024 * 1024  # transcripts only (uploads and pasted text); recordings are out of scope
+MAX_PARTICIPANT = 200  # transcripts.participant is varchar(200)
+
+
+def clean_participant(participant: str | None) -> str | None:
+    """Spaces and NUL characters dropped, blank -> None, cut to what the column holds (as the web edit form does).
+    The API refuses a longer name with a 422 before it gets here."""
+    return clean_text(participant or "").strip()[:MAX_PARTICIPANT] or None
 
 
 def add_transcript(db: Session, project: Project, title: str, parsed: ParsedTranscript, *, source: str,
                    source_ref: str | None = None, participant: str | None = None, interview_date=None) -> Transcript:
-    t = Transcript(project_id=project.id, title=title.strip()[:300], body=parsed.body, segments=parsed.segments,
-                   participant=(participant or None) or _single_guest(parsed.segments), interview_date=interview_date,
-                   source=source, source_ref=source_ref)
+    guest = _single_guest(parsed.segments)
+    t = Transcript(project_id=project.id, title=clean_text(title).strip()[:300] or "Transcript", body=parsed.body,
+                   segments=parsed.segments,
+                   participant=clean_participant(participant) or clean_participant(guest),
+                   interview_date=interview_date, source=source,
+                   source_ref=clean_text(source_ref) if source_ref else None)
     db.add(t)
     db.commit()
     db.refresh(t)
@@ -36,6 +50,7 @@ def _single_guest(segments: list | None) -> str | None:
 
 def title_from_filename(filename: str) -> str:
     """'01-hana-kim_bakery.vtt' -> 'Hana Kim Bakery'; dashes inside dates like 2026-12-01 stay."""
+    filename = filename.replace("%22", '"')  # browsers send a double quote in a file name as %22
     stem = filename.rsplit("/", 1)[-1].rsplit("\\", 1)[-1]
     stem = stem.rsplit(".", 1)[0] if "." in stem else stem
     stem = re.sub(r"^\d{1,3}[\s._-]+(?=\D)", "", stem)
@@ -48,19 +63,42 @@ def title_from_filename(filename: str) -> str:
 
 def transcript_from_upload(db: Session, project: Project, filename: str, data: bytes, title: str | None = None,
                            participant: str | None = None) -> tuple[Transcript, str]:
+    """Raises HTTPException with a message about the file (without its name: callers show the name)."""
     if len(data) > MAX_UPLOAD_BYTES:
-        raise HTTPException(413, f"{filename}: transcript file is larger than 5 MB")
+        raise HTTPException(413, "transcript file is larger than 5 MB")
     try:
         parsed = parse_file(filename, data)
     except TranscriptFormatError as e:
-        raise HTTPException(415, f"{filename}: {e}")
-    t = add_transcript(db, project, title or parsed.title or title_from_filename(filename), parsed, source="upload",
+        raise HTTPException(415, str(e))
+    except Exception:  # a parser bug must not take the whole request (or a batch) down
+        log.exception("could not parse uploaded transcript %r", filename)
+        raise HTTPException(415, "this file could not be read as a transcript")
+    title = (title or "").strip() or parsed.title or title_from_filename(filename)
+    t = add_transcript(db, project, title, parsed, source="upload",
                        source_ref=filename, participant=participant, interview_date=parsed.interview_date)
     return t, parsed.fmt
 
 
+def upload_one(db: Session, project: Project, filename: str, data: bytes) -> dict:
+    """One file of a batch upload: {"filename", "ok", "format", "transcript"} or {"filename", "ok": False, "error"}.
+    Never raises, so one bad file is reported on its own and the files around it still go in."""
+    try:
+        t, fmt = transcript_from_upload(db, project, filename, data)
+        return {"filename": filename, "ok": True, "format": fmt, "transcript": t}
+    except HTTPException as e:
+        db.rollback()
+        return {"filename": filename, "ok": False, "error": str(e.detail)}
+    except Exception:
+        db.rollback()
+        log.exception("could not save uploaded transcript %r", filename)
+        return {"filename": filename, "ok": False, "error": "this file could not be saved"}
+
+
 def transcript_from_paste(db: Session, project: Project, title: str, body: str, participant: str | None = None,
                           interview_date=None, parse: bool = True) -> Transcript:
+    if len(body.encode("utf-8", "surrogatepass")) > MAX_UPLOAD_BYTES:
+        raise HTTPException(413, "The pasted text is larger than 5 MB. Split it, or save it as a file and upload it.")
+    body = clean_text(body)
     parsed = parse_text(body) if parse else ParsedTranscript(body.strip(), None, "text")
     if not parsed.body.strip():
         raise HTTPException(422, "transcript is empty")
@@ -109,8 +147,8 @@ def create_highlight(db: Session, project: Project, transcript: Transcript, star
     if end <= start:
         raise HTTPException(422, "selection is empty")
     h = Highlight(project_id=project.id, transcript_id=transcript.id, start_offset=start, end_offset=end,
-                  start_ms=ms_at_offset(transcript.segments, start), text=transcript.body[start:end],
-                  note=(note or "").strip() or None, tags=tags or [])
+                  start_ms=safe_ms(ms_at_offset(transcript.segments, start)), text=transcript.body[start:end],
+                  note=clean_text(note or "").strip() or None, tags=tags or [])
     db.add(h)
     db.commit()
     db.refresh(h)

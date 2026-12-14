@@ -1,6 +1,8 @@
 // Turn a text selection in the transcript into a highlight.
 // The transcript's text nodes add up to exactly the stored body, so the
 // character offset of a selection point is the length of the text before it.
+// The browser counts text in UTF-16 units (an emoji is two), the server in characters (an emoji is one),
+// so offsets are worked out in UTF-16 here and changed to characters only when the highlight is sent.
 (function () {
   const body = document.getElementById("body");
   const pop = document.getElementById("popover");
@@ -15,6 +17,9 @@
     r.setEnd(node, off);
     return r.toString().length;
   }
+  // Characters (Unicode code points, as the server counts them) in the first n UTF-16 units of text.
+  const chars = (text, n) => [...text.slice(0, n)].length;
+  const low = c => c >= 0xdc00 && c <= 0xdfff;  // second half of an emoji or other character outside the BMP
 
   const pick = pop.querySelector(".pick");
   // Existing tags are toggle buttons, so they work from the keyboard and say whether they are on.
@@ -49,6 +54,9 @@
       while (end < text.length && word.test(text[end]) && word.test(text[end - 1])) end++;
       while (start < end && /\s/.test(text[start])) start++;
       while (end > start && /\s/.test(text[end - 1])) end--;
+      // Never cut a character in half.
+      if (start > 0 && low(text.charCodeAt(start))) start--;
+      if (end < text.length && low(text.charCodeAt(end))) end++;
       if (end - start < 2) return;
       sel = { start, end };
       pop.querySelector(".quote").textContent = "“" + text.slice(start, end).slice(0, 240) + "”";
@@ -114,26 +122,54 @@
     onSelect();
   });
 
-  pop.querySelector(".save").addEventListener("click", async () => {
-    if (!sel) return;
+  // Save once: the button is off while the highlight is being saved, so a double click saves one highlight.
+  // When saving fails, the popover stays open with the selection, tags and note, and says what to do.
+  const save = pop.querySelector(".save"), err = pop.querySelector(".error");
+  err.setAttribute("role", "alert");
+  function fail(text, link) {
+    err.textContent = text;
+    if (link) {
+      const a = document.createElement("a");
+      a.href = link.href; a.textContent = link.text; a.target = "_blank"; a.rel = "noopener";
+      err.append(" ", a, link.after || "");
+    }
+    err.hidden = false;
+    save.disabled = false; save.removeAttribute("aria-busy");
+  }
+  save.addEventListener("click", async () => {
+    if (!sel || save.disabled) return;
+    const text = body.textContent;
     const payload = {
-      start: sel.start, end: sel.end,
+      start: chars(text, sel.start), end: chars(text, sel.end),
       note: pop.querySelector(".note").value,
       tag_ids: [...pick.querySelectorAll(".chip.on")].map(c => c.dataset.id),
       new_tags: pop.querySelector(".new-tags").value.split(",").map(s => s.trim()).filter(Boolean),
     };
-    const res = await fetch(`/p/${project}/t/${transcript}/highlights`, {
-      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload),
-    });
-    if (res.ok) {
-      const { id } = await res.json();
-      location.href = location.pathname + "#h-" + id;
-      location.reload();
-    } else {
-      const err = pop.querySelector(".error");
-      err.textContent = "Could not save: " + ((await res.json().catch(() => ({}))).detail || res.status);
-      err.hidden = false;
+    save.disabled = true; save.setAttribute("aria-busy", "true"); err.hidden = true;
+    let res;
+    try {
+      res = await fetch(`/p/${project}/t/${transcript}/highlights`, {
+        method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" }, body: JSON.stringify(payload),
+      });
+    } catch (e) {
+      return fail("Could not save: the server could not be reached. Check your connection and press Save highlight again.");
     }
+    // Signed out (the session ended or you signed out in another tab): the server answers 401, or sends
+    // the request on to the sign-in page.
+    if (res.status === 401 || (res.redirected && new URL(res.url).pathname === "/login")) {
+      return fail("Could not save: you were signed out.", {
+        href: "/login?next=" + encodeURIComponent(location.pathname), text: "Sign in again",
+        after: " (opens in a new tab), then press Save highlight again here.",
+      });
+    }
+    const data = await res.json().catch(() => null);
+    if (res.ok && data && data.id) {
+      location.href = location.pathname + "#h-" + data.id;
+      location.reload();
+      return;
+    }
+    const detail = data && typeof data.detail === "string" ? data.detail : "";
+    fail("Could not save: " + (detail || "something went wrong (error " + res.status + "). Press Save highlight to try again."));
   });
 
   // "+ Tag" on a card: open the field ready to type.

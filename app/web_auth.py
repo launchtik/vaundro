@@ -161,7 +161,8 @@ def signup(request: Request, email: str = Form(""), name: str = Form(""), passwo
            invite: str = Form(""), db: Session = SessionDep):
     inv = auth.find_invite(db, invite) if invite else None
     if not get_settings().allow_signup and inv is None:
-        return _redirect("/login", "This invite link has expired or was already used.")
+        return _redirect("/login", "This invite link has expired or was already used." if invite else
+                         "Sign-up is by invite. Ask a workspace owner for an invite link.")
     if inv and inv.email:
         email = inv.email
     try:
@@ -198,16 +199,19 @@ def accept_invite(token: str, request: Request, user: User = WebUser, db: Sessio
     inv = auth.find_invite(db, token)
     if inv is None:
         return _redirect("/", "This invite link has expired or was already used.")
+    ws = db.get(Workspace, inv.workspace_id)
     try:
         if inv.email and inv.email != user.email:
             raise ValueError(f"This invite is for {inv.email}. Log in with that address to accept it.")
         audit.record(db, "invite.accepted", request=request, actor=user, workspace_id=inv.workspace_id,
                      target=user.email, role=inv.role)
         auth.accept_invite(db, inv, user)
+    except auth.AlreadyMember:
+        db.rollback()
+        return _redirect(f"/w/{ws.slug}", f"You are already in {ws.name}. The invite link was not used.")
     except ValueError as e:
         db.rollback()
         return _redirect(f"/invite/{token}", str(e))
-    ws = db.get(Workspace, inv.workspace_id)
     return _redirect(f"/w/{ws.slug}", f"Welcome to {ws.name}.")
 
 
@@ -223,7 +227,22 @@ def _account(request: Request, db: Session, user: User, **extra):
 
 @router.get("/account", response_class=HTMLResponse)
 def account(request: Request, user: User = WebUser, db: Session = SessionDep):
-    return _account(request, db, user)
+    extra = {}
+    if (once := request.cookies.get(auth.ONCE_COOKIE)) and ":" in once:
+        tid, _, raw = once.partition(":")
+        tok = db.get(ApiToken, tid_) if (tid_ := _uuid_or_none(tid)) else None
+        if tok is not None and tok.user_id == user.id and auth.sha256(raw) == tok.token_hash:
+            extra = {"new_token": raw, "new_token_name": tok.name}
+    resp = _account(request, db, user, **extra)
+    auth.take_once_cookie(request, resp, "/account")
+    return resp
+
+
+def _uuid_or_none(value: str):
+    try:
+        return uuid.UUID(value)
+    except ValueError:
+        return None
 
 
 @router.post("/account/profile")
@@ -263,7 +282,9 @@ def account_new_token(request: Request, name: str = Form(""), scope: str = Form(
     tok, raw = auth.create_token(db, user, name or "API token", scope)
     audit.record(db, "token.created", request=request, actor=user, target=tok.name, scope=tok.scope, prefix=tok.prefix)
     db.commit()
-    return _account(request, db, user, new_token=raw, new_token_name=tok.name)
+    resp = _redirect("/account#tokens")
+    auth.set_once_cookie(resp, request, "/account", f"{tok.id}:{raw}")
+    return resp
 
 
 @router.post("/account/tokens/{token_id}/delete")
@@ -339,7 +360,16 @@ def _members_page(request: Request, db: Session, ws: Workspace, **extra):
 
 @router.get("/w/{slug}/members", response_class=HTMLResponse)
 def members(slug: str, request: Request, user: User = WebUser, db: Session = SessionDep):
-    return _members_page(request, db, _ws(request, db, slug, "viewer"))
+    ws = _ws(request, db, slug, "viewer")
+    extra = {}
+    if request.state.role == "owner" and (once := request.cookies.get(auth.ONCE_COOKIE)) and ":" in once:
+        iid, _, raw = once.partition(":")
+        inv = db.get(WorkspaceInvite, iid_) if (iid_ := _uuid_or_none(iid)) else None
+        if inv is not None and inv.workspace_id == ws.id and auth.find_invite(db, raw) is inv:
+            extra = {"invite_link": f"{auth.base_url(request)}/invite/{raw}", "invite_obj": inv}
+    resp = _members_page(request, db, ws, **extra)
+    auth.take_once_cookie(request, resp, f"/w/{slug}/members")
+    return resp
 
 
 @router.post("/w/{slug}/members/invite", response_class=HTMLResponse)
@@ -367,18 +397,24 @@ def invite(slug: str, request: Request, email: str = Form(""), role: str = Form(
         db.commit()
     except ValueError as e:
         return _redirect(f"/w/{slug}/members", str(e))
-    return _members_page(request, db, ws, invite_link=f"{auth.base_url(request)}/invite/{raw}", invite_obj=inv)
+    resp = _redirect(f"/w/{slug}/members")
+    auth.set_once_cookie(resp, request, f"/w/{slug}/members", f"{inv.id}:{raw}")
+    return resp
 
 
 @router.post("/w/{slug}/members/{user_id}/role")
 def change_role(slug: str, user_id: uuid.UUID, request: Request, role: str = Form(...), user: User = WebUser,
                 db: Session = SessionDep):
     ws = _ws(request, db, slug, "owner")
+    auth.lock_workspace(db, ws.id)  # two owners demoting each other at once must not leave none
     m = db.get(WorkspaceMember, (ws.id, user_id))
     if m is None or role not in auth.ROLES:
         raise HTTPException(404, "member not found")
     if m.role == "owner" and role != "owner" and auth.owner_count(db, ws.id) <= 1:
         return _redirect(f"/w/{slug}/members", "A workspace needs at least one owner. Make someone else owner first.")
+    if m.role == "owner" and role != "owner" and (problem := billing.payer_leaving_problem(
+            db, ws, m.user, self_=user_id == user.id, demoting=True)):
+        return _redirect(f"/w/{slug}/members", problem)
     if (m.role == "viewer" and role != "viewer" and billing.FREE_VIEWERS
             and (problem := billing.member_limit_problem(db, ws, role=role))):
         return _redirect(f"/w/{slug}/members", problem)
@@ -395,11 +431,14 @@ def change_role(slug: str, user_id: uuid.UUID, request: Request, role: str = For
 def remove_member(slug: str, user_id: uuid.UUID, request: Request, user: User = WebUser, db: Session = SessionDep):
     leaving_self = user_id == user.id
     ws = _ws(request, db, slug, "viewer" if leaving_self else "owner")
+    auth.lock_workspace(db, ws.id)
     m = db.get(WorkspaceMember, (ws.id, user_id))
     if m is None:
         raise HTTPException(404, "member not found")
     if m.role == "owner" and auth.owner_count(db, ws.id) <= 1:
         return _redirect(f"/w/{slug}/members", "A workspace needs at least one owner. Make someone else owner first.")
+    if problem := billing.payer_leaving_problem(db, ws, m.user, self_=leaving_self):
+        return _redirect(f"/w/{slug}/members", problem)
     email = m.user.email
     audit.record(db, "member.left" if leaving_self else "member.removed", request=request, actor=user,
                  workspace_id=ws.id, target=email, role=m.role)

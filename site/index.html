@@ -17,7 +17,7 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Vaundro: every customer interview, in one place you own. The open-source research repository.">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="stylesheet" href="style.css?v=e5def657">
+  <link rel="stylesheet" href="style.css?v=1c2cd9a0">
   <script>document.documentElement.classList.add("js")</script>
   <style>
     /* Price cards: monthly/yearly switch and the launch-offer ticket. Kept here, not in
@@ -35,9 +35,10 @@
     .period .thumb { position: absolute; z-index: 0; top: 4px; bottom: 4px; left: 0; border-radius: 999px; background: var(--accent);
       transition: transform .45s cubic-bezier(.65, 0, .25, 1.3), width .45s cubic-bezier(.65, 0, .25, 1.3); }
 
-    /* When the cards stack, the switch stays under the header while the cards scroll past. */
+    /* When the cards stack, the switch stays under the header while the cards scroll past.
+       --topH is the header's height, measured by home.js. */
     @media (max-width: 960px) {
-      .plan-switch .period { position: sticky; top: 72px; z-index: 15; box-shadow: 0 6px 18px -8px rgba(0, 0, 0, .25); }
+      .plan-switch .period { position: sticky; top: calc(var(--topH, 64px) + 8px); z-index: 15; box-shadow: 0 6px 18px -8px rgba(0, 0, 0, .25); }
     }
 
     /* Monthly and yearly content share one grid cell, so switching doesn't move the card. */
@@ -134,7 +135,7 @@
         <!-- release:if repo_public (off)
         <div class="cta">
           <a class="btn primary" href="https://demo.vaundro.com/">Try the live demo</a>
-          <a class="btn" href="{{repo_url}}#quick-start">Self-host for free</a>
+          <a class="btn" href="{{repo_url}}#quick-start-docker">Self-host for free</a>
         </div>
         <p class="cta-more"><a href="#waitlist">Or join the hosted waitlist</a></p>
         release:end -->
@@ -398,7 +399,7 @@
             <li>Transcription and local AI, if you switch them on</li>
           </ul>
           <!-- release:if repo_public (off)
-          <a class="btn" href="{{repo_url}}#quick-start">Install guide</a>
+          <a class="btn" href="{{repo_url}}#quick-start-docker">Install guide</a>
           release:end -->
           <!-- release:if railway_template (off)
           <a class="btn" href="https://railway.com/new/template/{{railway_template}}">Deploy on Railway</a>
@@ -639,7 +640,7 @@
         </select>
 
         <label for="current_tool">What do you use for interviews today?</label>
-        <input id="current_tool" name="fields[current_tool]" type="text" placeholder="Dovetail, Notion, spreadsheets… (optional)">
+        <input id="current_tool" name="fields[current_tool]" type="text" maxlength="200" placeholder="Dovetail, Notion, spreadsheets… (optional)">
 
         <!-- DRAFT consent wording: not legal advice, needs lawyer review before the page goes live. -->
         <label class="consent">
@@ -676,9 +677,9 @@
     <p>Vaundro is open source under the AGPL-3.0 license.</p>
   </footer>
 
-  <script src="objects.js?v=e5def657" defer></script>
-  <script src="smooth-scroll.js?v=e5def657" defer></script>
-  <script src="home.js?v=e5def657" defer></script>
+  <script src="objects.js?v=1c2cd9a0" defer></script>
+  <script src="smooth-scroll.js?v=1c2cd9a0" defer></script>
+  <script src="home.js?v=1c2cd9a0" defer></script>
   <script>
     // Monthly / yearly switch on the price cards. Without JavaScript the cards show monthly prices.
     (function () {
