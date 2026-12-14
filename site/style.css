@@ -79,6 +79,7 @@ h3 { font-size: 1rem; font-weight: 700; margin: 0 0 .4rem; }
 /* Hero: the headline across the full width, then words on the left and the moving objects on the right */
 .hero { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .9fr); gap: 40px; align-items: center; padding-top: var(--under-line); padding-bottom: 72px; }
 .hero > .label, .hero > .hero-title { grid-column: 1 / -1; }
+.hero > .hero-text { align-self: start; padding-top: 8px; }
 .hero > .label { margin-bottom: -28px; }
 .stage {
   position: relative; height: clamp(400px, 58vh, 580px); border: 1px dashed color-mix(in srgb, var(--accent) 55%, transparent);
@@ -284,7 +285,7 @@ main, footer { position: relative; z-index: 1; }
    screen and neither line wraps again on a narrow one. */
 .hero { container-type: inline-size; }
 .hero-title span { display: block; white-space: nowrap; }
-.hero-title { font-size: 7.9cqi; line-height: .94; letter-spacing: -.035em; margin: 0; }
+.hero-title { font-size: 8.15cqi; line-height: .94; letter-spacing: -.035em; margin: 0; }
 
 /* In-page links (Pricing, Waitlist, the waitlist buttons) glide down instead of jumping.
    site.js runs an eased scroll; this is the fallback if scripts are off. */
