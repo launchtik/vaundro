@@ -25,15 +25,18 @@ Written 14 December 2026, after transcription (#22) was merged; decisions update
      built in (`-transcribe` tags), from a matrix in `.github/workflows/docker-image.yml`.
      Neither contains the speech models. The workflow change runs for the first time on
      the release tag, so watch that run (release day, step 3).
-   - **Hosted privacy text**, written for hosted customers getting transcription. The FAQ answer "Where is my
+   - **Hosted transcription**: yes (maintainer, 14 December). The FAQ answer "Where is my
      data hosted?" in `site/index.html` now says a recording is kept only until its
      transcript is made, then deleted, which is what `app/transcription/jobs.py` does
-     (also on failure or cancel). The privacy policy drafts (`docs/legal/`, English and
+     (also on failure or cancel). It also says an uploaded transcript file isn't kept, only
+     its text and file name: `services.transcript_from_upload` and the Dovetail importer
+     read the file in memory and store only what they parse (Starlette spools uploads over
+     1 MB to a temporary file that is removed when the request ends). Any future feature
+     that keeps original files must change this sentence. The privacy policy drafts (`docs/legal/`, English and
      Korean) and the DPA now list recordings and that rule, with one **OPEN** item for the
      lawyer: whether a database backup can hold a recording that was waiting. Before hosted
      opens, the Railway app needs a worker service and `TRANSCRIBE=worker`
-     ([transcription.md](transcription.md#railway)); if hosted opens without
-     transcription, take the recording sentence back out of the FAQ.
+     ([transcription.md](transcription.md#railway)).
    - **Dovetail comparison page** (`site/dovetail-alternative.html`): transcription row,
      strengths lists and "Which one fits" updated; English-only accuracy stated.
    - **Waitlist consent wording** in `site/index.html`: stays as it is for launch, since
