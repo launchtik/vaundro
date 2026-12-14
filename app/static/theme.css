@@ -523,6 +523,7 @@ table.rows-link tbody tr:has(a:focus-visible) { outline: 2px solid var(--accent)
   table.log-stack td { position: relative; padding: .1rem 0 .1rem 6.8rem; border: 0; white-space: normal; overflow-wrap: anywhere; background: none; }
   table.log-stack td::before { content: attr(data-label); position: absolute; left: 0; top: .32rem; width: 6.2rem; color: var(--muted); font-family: var(--font-mono); font-size: .7rem; line-height: 1.3; text-transform: uppercase; letter-spacing: .05em; }
   table.log-stack td:empty { display: none; }
+  table.log-stack td * { white-space: normal; overflow-wrap: anywhere; word-break: break-word; }
   table.log-stack tbody tr:hover td { background: none; }
 }
 /* Search page on phones: the page has its own search box, so the header's one is left out */
@@ -558,7 +559,11 @@ table.list + .pager { margin-top: .9rem; }
 .popover .pick .chip[hidden], .popover .pick-none[hidden] { display: none; }
 .popover .pick-none { margin: 0; }
 /* Edit tags: one form for every row; Save tags stays at the foot of the list while it scrolls */
-.tag-edit .tag-fields { display: flex; flex: 1 1 0; min-width: 0; align-items: center; gap: .35rem; }
+.tag-edit .tag-fields { display: flex; flex: 1 1 0; flex-wrap: wrap; min-width: 0; align-items: center; gap: .35rem; }
+/* the name across the row, its colour swatches under it; Delete stays beside the name */
+.tag-edit .tag-fields input[name=name] { flex: 1 1 100%; }
+.tag-edit .tag-row { align-items: flex-start; }
+.tag-edit .tag-row > form { margin-top: .1rem; }
 .tag-edit .tag-row.unsaved .tag-fields input[name=name] { border-color: var(--accent); box-shadow: inset 3px 0 0 var(--accent); }
 .tag-edit .tag-row.has-error { flex-wrap: wrap; }
 .tag-edit .tag-error { flex-basis: 100%; margin: .15rem 0 0; font-size: .8rem; color: var(--danger, #b42318); }
