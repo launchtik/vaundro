@@ -19,7 +19,7 @@ from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app import access_log, audit, auth, billing, recording, search_view, services
+from app import access_log, audit, auth, billing, recording, search_view, services, usage
 from app.ai import analysis
 from app.ai import settings as ai_settings
 from app.ai.providers import AIError
@@ -91,7 +91,7 @@ def _render(request: Request, name: str, /, status_code: int = 200, **ctx) -> HT
     ctx.update(role=role, can_edit=auth.has_role(role, "editor") and (plan_state is None or plan_state.writable),
                is_owner=auth.has_role(role, "owner"), plan_state=plan_state)
     s = get_settings()
-    ctx.update(demo=s.demo_mode, demo_ttl_hours=s.demo_ttl_hours)
+    ctx.update(demo=s.demo_mode, demo_ttl_hours=s.demo_ttl_hours, usage_on=usage.enabled())
     return templates.TemplateResponse(request, name, ctx, status_code=status_code)
 
 
@@ -351,6 +351,8 @@ def workspace_search(slug: str, request: Request, q: str = "", tag: str = "", us
     ws = _ws(request, db, slug, "viewer")
     tag_id = _uuid_or_none(tag)
     results = search_view.search(db, q, workspace_id=ws.id, tag_id=tag_id)
+    if q.strip():
+        usage.record("search", ws.id)  # that a search ran; never what was searched
     projects = {p.id: p.name for p in db.scalars(select(Project).where(Project.workspace_id == ws.id))}
     tags = db.scalars(select(Tag).where(Tag.workspace_id == ws.id).order_by(func.lower(Tag.name))).all()
     return _render(request, "search.html", ws=ws, project=None, q=q, tag_id=tag_id, results=results, projects=projects,
@@ -507,6 +509,8 @@ def project_search(project_id: uuid.UUID, request: Request, q: str = "", tag: st
     p, ws = _project(request, db, project_id, "viewer")
     tag_id = _uuid_or_none(tag)
     results = search_view.search(db, q, project_id=p.id, tag_id=tag_id)
+    if q.strip():
+        usage.record("search", ws.id)  # that a search ran; never what was searched
     return _render(request, "search.html", ws=ws, project=p, q=q, tag_id=tag_id, results=results, projects={p.id: p.name},
                    tags=services.tags_for_project(db, p))
 
@@ -586,7 +590,7 @@ def render_body(t: Transcript, items: list[Highlight], found: tuple[int, int] | 
 
 
 @router.get("/p/{project_id}/t/{transcript_id}", response_class=HTMLResponse)
-def transcript(project_id: uuid.UUID, transcript_id: uuid.UUID, request: Request, at: str = "",
+def transcript(project_id: uuid.UUID, transcript_id: uuid.UUID, request: Request, at: str = "", src: str = "",
                user: User = WebUser, db: Session = SessionDep):
     p, ws = _project(request, db, project_id, "viewer")
     t = _transcript(db, p, transcript_id)
@@ -596,6 +600,9 @@ def transcript(project_id: uuid.UUID, transcript_id: uuid.UUID, request: Request
         found = (s0, e0) if s0 < e0 else None
     access_log.record_request_view(db, request, t, ws.id)
     db.commit()
+    usage.record("transcript_opened", ws.id)
+    if src == "cite":  # the transcript link under an AI answer
+        usage.record("citation_opened", ws.id)
     items = db.scalars(select(Highlight).where(Highlight.transcript_id == t.id).order_by(Highlight.start_offset)).all()
     tags = services.tags_for_project(db, p)
     summary = _latest(db, p.id, "summary", t.id)
@@ -656,6 +663,9 @@ async def add_highlight(project_id: uuid.UUID, transcript_id: uuid.UUID, request
             if tag not in tags:
                 tags.append(tag)
     h = services.create_highlight(db, p, t, start, end, data.get("note"), tags)
+    usage.record("highlight_saved", p.workspace_id)
+    if tags:
+        usage.record("tag_applied", p.workspace_id)
     return JSONResponse({"id": str(h.id)}, status_code=201)
 
 
@@ -687,6 +697,7 @@ def tag_highlight(project_id: uuid.UUID, highlight_id: uuid.UUID, request: Reque
     if tag not in h.tags:
         h.tags.append(tag)
     db.commit()
+    usage.record("tag_applied", p.workspace_id)
     return _redirect(_hl_back(request, p, h))
 
 
@@ -804,8 +815,11 @@ def ai_themes(request: Request, project_id: uuid.UUID, user: User = WebUser, db:
 
 
 @router.post("/p/{project_id}/ai/ask")
-def ai_ask(request: Request, project_id: uuid.UUID, question: str = Form(""), user: User = WebUser, db: Session = SessionDep):
+def ai_ask(request: Request, project_id: uuid.UUID, question: str = Form(""), via: str = Form(""),
+           user: User = WebUser, db: Session = SessionDep):
     p, _ = _project(request, db, project_id, "editor")
+    if via == "sample":  # one of the demo's sample question buttons; typed questions are never counted
+        usage.record("sample_question", p.workspace_id)
     if demo_mode.enabled():
         # Prepared answers never change, so a question already answered here just opens that answer again.
         script = demo_mode.match_question(question, demo_mode.questions(p.name))
@@ -856,4 +870,6 @@ def ai_quote_to_highlight(project_id: uuid.UUID, transcript_id: uuid.UUID, reque
     existing = db.scalar(select(Highlight).where(Highlight.transcript_id == t.id, Highlight.start_offset == start,
                                                  Highlight.end_offset == end))
     h = existing or services.create_highlight(db, p, t, start, end)
+    if not existing:
+        usage.record("highlight_saved", p.workspace_id)
     return _redirect(_back(request, f"/p/{p.id}/t/{t.id}#h-{h.id}"), "Already a highlight." if existing else "Saved as a highlight.")

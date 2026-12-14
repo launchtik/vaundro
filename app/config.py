@@ -76,6 +76,11 @@ class Settings(BaseSettings):
     demo_ttl_hours: int = 24          # each visitor's copy is deleted this long after it was made
     demo_starts_per_hour: int = 5     # new demos per IP address per hour
     demo_max_active: int = 500        # refuse new demos above this many live copies
+    # Launch counts (app/usage.py): daily totals of a fixed list of 12 events, nothing else.
+    # Works only together with DEMO_MODE=true, so a self-hosted install never counts anything.
+    usage_counts: bool = False
+    usage_view_password: str = ""     # unset = no /usage page
+    usage_keep_days: int = 400        # daily totals older than this are deleted
 
     # Hosted plans (app.vaundro.com). Off by default: self-hosted installs have no plans,
     # limits or billing pages, and none of the settings below are read. See docs/hosted.md.

@@ -19,6 +19,7 @@
   {% if demo and sample_questions %}
   <p class="muted small">The demo answers come from questions prepared in advance, so nothing is sent to a model. Pick one, or type it in your own words. On your own copy, you can ask anything.</p>
   <form method="post" action="/p/{{ project.id }}/ai/ask" class="q-choices">
+    <input type="hidden" name="via" value="sample">
     {% for q in sample_questions %}<button name="question" value="{{ q }}" class="secondary q-choice{% if q in closest %} closest{% endif %}">{{ q }}</button>
     {% endfor %}
   </form>
@@ -40,7 +41,7 @@
       {% for c in r.citations %}
       <li id="{{ pre }}-{{ c.n }}">
         {{ quote_block(project, c, c.transcript_id, '/p/' ~ project.id ~ '/ai', recordings.get(c.transcript_id)) }}
-        {% if c.transcript_id %}<p class="muted small"><a href="/p/{{ project.id }}/t/{{ c.transcript_id }}">{{ c.transcript_title }}</a>{% if c.participant %} · {{ c.participant }}{% endif %}</p>{% endif %}
+        {% if c.transcript_id %}<p class="muted small"><a href="/p/{{ project.id }}/t/{{ c.transcript_id }}?src=cite">{{ c.transcript_title }}</a>{% if c.participant %} · {{ c.participant }}{% endif %}</p>{% endif %}
       </li>
       {% endfor %}
     </ol>

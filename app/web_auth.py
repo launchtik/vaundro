@@ -8,7 +8,7 @@ from fastapi.responses import HTMLResponse
 from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
-from app import access_log, audit, auth, billing, deletion, demo_mode, export
+from app import access_log, audit, auth, billing, deletion, demo_mode, export, usage
 from app.api.deps import SessionDep
 from app.config import get_settings
 from app.models import ApiToken, User, Workspace, WorkspaceInvite, WorkspaceMember
@@ -141,6 +141,7 @@ def demo_start(request: Request, db: Session = SessionDep):
     if not demo_mode.limiter.allow(auth.client_ip(request)):
         return refuse("You have started several demos in the last hour. Try again later.", 429)
     user, ws, project = demo_mode.create_sandbox(db)
+    usage.record("demo_created", ws.id)
     return _login_response(request, db, user, f"/p/{project.id}")
 
 
