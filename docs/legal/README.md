@@ -39,7 +39,7 @@ URLs, retention numbers in brackets.
 10. Verify helpline numbers and URLs (KISA 118, kopico, police, prosecutors) and sub-processor
     contact details.
 11. Privacy officer and operator details. Donghwa asked (13 Dec 2026) to show the operator as
-    "Vaundro" with contact welcome@vaundro.com until the 개인사업자 is registered. PIPA asks for the
+    "Vaundro" with contact hello@vaundro.com until the 개인사업자 is registered. PIPA asks for the
     privacy officer's name (or a responsible department) and contact; confirm what must be shown,
     and whether a trade name alone is enough before registration. Business number and address
     stay blank until registration.
