@@ -460,7 +460,7 @@ table.rows-link td:first-child a:focus-visible { outline: none; }
 table.rows-link tbody tr:has(a:focus-visible) { outline: 2px solid var(--accent); outline-offset: -2px; }
 /* Notices next to what they are about (place.js): the same soft blue box with a blue edge as the page notices, under the pressed button or the field */
 .notice-pop { position: absolute; z-index: 40; box-sizing: border-box; min-width: 12rem; margin: 0; padding: .5rem .8rem; font-family: var(--font-ui); font-size: .85rem; line-height: 1.45; color: var(--fg);
-  background: var(--accent-soft); border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent); border-left: 3px solid var(--accent); border-radius: var(--radius); overflow-wrap: anywhere; }
+  background: var(--accent-soft); border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent); border-left: 3px solid var(--accent); border-radius: var(--radius); overflow-wrap: anywhere; scroll-margin: 1rem 0; }
 .notice-pop::before { content: ""; position: absolute; top: -6px; left: var(--arrow, 16px); width: 10px; height: 10px; background: var(--accent-soft);
   border-left: 1px solid color-mix(in srgb, var(--accent) 35%, transparent); border-top: 1px solid color-mix(in srgb, var(--accent) 35%, transparent); transform: rotate(45deg); }
 .notice-pop.inline { border: 0; border-left: 3px solid var(--accent); position: static; display: block; width: fit-content; max-width: min(100%, 38rem); margin: .5rem 0 .6rem; }

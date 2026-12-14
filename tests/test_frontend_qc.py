@@ -36,3 +36,20 @@ def test_save_highlight_runs_once_and_says_when_signed_out(client):
     assert "if (!sel || save.disabled) return;" in js and "save.disabled = true" in js
     assert 'res.status === 401 || (res.redirected && new URL(res.url).pathname === "/login")' in js
     assert '"/login?next=" + encodeURIComponent(location.pathname)' in js
+
+
+def test_notices_open_the_box_they_are_in(client):
+    """A notice for a button inside a <details> (AI settings, AI summary, Transcript details) opens that box
+    after the reload, and an address that points at a box (#summary after Summarise with AI, #ai) opens it."""
+    js = client.get("/static/place.js").text
+    assert 'el.closest("details:not([open])")' in js
+    assert "if (flash && anchor) reveal(anchor);" in js
+    assert 'revealHash(location.hash || root.getAttribute("data-place-hash"))' in js
+    assert "anchor.checkVisibility" in js
+    assert 'current.scrollIntoView({ block: "nearest" })' in js
+    # on phones the transcript page then shows the highlights side, where those boxes are
+    focus = client.get("/static/highlight-focus.js").text
+    assert 'inList(document.querySelector(".notice-pop"))' in focus
+    _, _, t_url = _transcript(client, body="Ana: The export is slow.", name="Notice Team")
+    page = client.get(t_url).text
+    assert '<details id="summary"' in page and '<details class="settings" id="details">' in page
