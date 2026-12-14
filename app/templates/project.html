@@ -139,7 +139,7 @@
           <input type="color" name="color" value="{{ t.color or '#1a43d4' }}" aria-label="Colour of {{ t.name }}">
           <button>Save</button>
         </form>
-        <form method="post" action="/w/{{ ws.slug }}/tags/{{ t.id }}/delete?next=/p/{{ project.id }}" onsubmit="return confirm('Delete the tag {{ t.name|e }}? Its highlights stay.')">
+        <form method="post" action="/w/{{ ws.slug }}/tags/{{ t.id }}/delete?next=/p/{{ project.id }}" data-confirm="Delete the tag {{ t.name }}? Its highlights stay." onsubmit="return window.confirm(this.dataset.confirm)">
           <button class="danger">Delete</button>
         </form>
         {% if not t.project_id %}<span class="scope">Shared with every project in this workspace</span>{% endif %}

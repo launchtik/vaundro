@@ -6,7 +6,6 @@ and one small script for selecting highlight text. No build step, no Node, and
 every page works with the same services the JSON API uses.
 """
 import base64
-import json
 import re
 import uuid
 from datetime import date, datetime, timezone
@@ -99,6 +98,19 @@ def render_not_found(request: Request) -> HTMLResponse:
     return _render(request, "not_found.html", status_code=404)
 
 
+_ERROR_HEADINGS = {403: "You can't open this", 405: "This page can't be opened that way"}
+
+
+def render_error(request: Request, status_code: int, detail) -> HTMLResponse:
+    """A browser gets a page for errors, not the API's {"detail": ...} answer."""
+    if isinstance(detail, str) and detail:
+        message = detail[0].upper() + detail[1:] + ("" if detail.endswith(".") else ".")
+    else:
+        message = "Something in the request was missing or not valid. Go back and try again."
+    return _render(request, "error.html", status_code=status_code,
+                   heading=_ERROR_HEADINGS.get(status_code, "That didn't work"), message=message)
+
+
 # --- who is asking ----------------------------------------------------------------------
 
 class LoginRequired(Exception):
@@ -106,10 +118,12 @@ class LoginRequired(Exception):
 
 
 def web_user(request: Request, db: Session = SessionDep) -> User:
-    try:
-        user = auth.resolve(request, db)
-    except HTTPException:  # a bad Bearer header on a web page: treat as signed out
-        request.state.user, user = None, None
+    """Web pages and forms act only for a browser session. API tokens (even valid ones) are
+    for /api/v1 and MCP: a read token must never reach a web form that writes."""
+    if auth.bearer(request) is not None:
+        request.state.user, request.state.token_scope = None, None
+        raise LoginRequired()
+    user = auth.resolve(request, db)
     if user is None:
         raise LoginRequired()
     return user
@@ -608,7 +622,7 @@ def transcript(project_id: uuid.UUID, transcript_id: uuid.UUID, request: Request
     summary = _latest(db, p.id, "summary", t.id)
     return _render(request, "transcript.html", ws=ws, project=p, t=t, items=items, body_html=render_body(t, items, found),
                    correctable=correct.correctable(t), to_check=to_check(t.segments),
-                   summary=summary[0] if summary else None, tags=tags, tags_json=json.dumps([{"id": str(x.id), "name": x.name} for x in tags]))
+                   summary=summary[0] if summary else None, tags=tags, tags_data=[{"id": str(x.id), "name": x.name} for x in tags])
 
 
 @router.post("/p/{project_id}/t/{transcript_id}/edit")

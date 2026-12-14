@@ -400,7 +400,9 @@ def check_origin(request: Request) -> bool:
     they skip the check. Everything else that is not GET/HEAD/OPTIONS needs a
     matching Origin or Referer; modern browsers send Origin on every form post.
     """
-    if request.method in SAFE_METHODS or bearer(request):
+    if request.method in SAFE_METHODS:
+        return True
+    if bearer(request) and request.url.path.startswith("/api/"):  # web routes never accept tokens
         return True
     source = request.headers.get("origin") or request.headers.get("referer")
     if not source or source == "null":
