@@ -70,13 +70,14 @@ answer, each in light and dark, at 1x and 2x, plus a phone-width version for scr
 describes what's shown.
 
 `home.js` (home page only):
-- Each section fills the screen below the top bar, with an empty stretch of page (`--gap`
-  in style.css, one and a half screens) before the next one. With a mouse or trackpad the
-  page scrolls as usual, straight with the wheel, and can stop anywhere, the gap included.
-  Once scrolling has fully stopped (trackpad momentum too), a section that is close to its
-  place (within about a fifth of the screen) eases the last bit in; otherwise the page stays
-  put. Any new scrolling stops that easing at once. Page Up/Down and Space move a whole
-  section; touch screens use the browser's own snapping. Where the browser
+- Each section fills the screen below the top bar, one straight after the other (`--gap`
+  in style.css is 0 for now). The page stops at every section, going down and going up.
+  With a mouse or trackpad the page follows the wheel, but each scroll goes at most to the
+  next section and stops there; the rest of that swipe (trackpad momentum, more notches
+  without a pause) is ignored, so it lands once and stays still. A new swipe goes on to
+  the next. A scroll that stops part way eases to the nearest section. Page Up/Down,
+  Space and the arrow keys go one section; a section taller than the screen scrolls
+  freely inside. Touch screens use the browser's mandatory snapping. Where the browser
   supports scroll-driven animations, content fades in and out with the scroll position.
 - After the hero, short round-ended gray lines slide in on the middle of the left edge, one
   per section, with the section names beside them; the one in view is longer, thicker and

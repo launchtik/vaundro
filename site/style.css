@@ -506,22 +506,26 @@ dialog.zoom form .btn { padding: 8px 14px; box-shadow: none; }
 
 /* ---------- Full-screen sections and the side bar (home page) ----------
    home.js adds .fp to <html> unless "reduce motion" is on. Each section then fills the
-   screen below the top bar, with an empty stretch of page (--gap) before the next one.
-   With a mouse or trackpad the page scrolls freely; once it stops close to a section,
-   home.js eases it into place; touch screens use the browser's own snapping. Where the
-   browser supports scroll-driven animations, each piece of a section's content fades and
-   slides in as it comes up from the bottom of the screen and out as it leaves at the top,
-   exactly as far as you have scrolled; elsewhere it simply shows.
-   On a wide screen each How it works step gets its own screen; home.js sets --walk-head
-   and --walk-tail so the first and last steps line up. */
+   screen below the top bar, one straight after the other (--gap is 0 for now; set it to
+   put empty space between them again). The page stops at every section, going down and
+   going up: with a mouse or trackpad home.js does it (each scroll goes at most one
+   section, and the rest of that swipe is ignored so the page lands once and stays); touch
+   screens use the browser's mandatory snapping, where scroll-snap-stop: always keeps a
+   fast flick to one section. A section taller than the screen scrolls freely inside.
+   Where the browser supports scroll-driven animations, each piece of a section's content
+   fades and slides in as it comes up from the bottom of the screen and out as it leaves
+   at the top, exactly as far as you have scrolled; elsewhere it simply shows.
+   On a wide screen each How it works step gets its own screen and its own stop; home.js
+   sets --walk-head and --walk-tail so the first and last steps line up. */
 :root { --topH: 64px; }
-html.fp { scroll-padding-top: var(--topH); --gap: 150vh; }
-@media (hover: none) and (pointer: coarse) { html.fp { scroll-snap-type: y proximity; } }
-html.fp.snap-off, html.fp.gliding { scroll-snap-type: none; scroll-behavior: auto; }
+html.fp { scroll-padding-top: var(--topH); --gap: 0px; }
+@media (hover: none) and (pointer: coarse) { html.fp { scroll-snap-type: y mandatory; } }
+html.fp.snap-off { scroll-snap-type: none; scroll-behavior: auto; }
 html.fp footer { scroll-snap-align: end; }
 html.fp main > section {
   min-height: calc(100vh - var(--topH)); min-height: calc(100svh - var(--topH));
-  scroll-snap-align: start; display: flex; flex-direction: column; justify-content: center;
+  scroll-snap-align: start; scroll-snap-stop: always;
+  display: flex; flex-direction: column; justify-content: center;
   padding-top: 40px; padding-bottom: 40px;
 }
 html.fp main > section.hero { display: grid; align-content: center; }
@@ -539,12 +543,13 @@ html.fp main > section + section { margin-top: var(--gap); }
   html.fp #workflow { display: block; padding-bottom: 0; }
   html.fp .walk-step {
     min-height: calc(100vh - var(--topH)); min-height: calc(100svh - var(--topH));
-    padding: 0; display: flex; flex-direction: column; justify-content: center; scroll-snap-align: start;
+    padding: 0; display: flex; flex-direction: column; justify-content: center;
+    scroll-snap-align: start; scroll-snap-stop: always;
   }
   html.fp .walk-step[data-step="1"] {
     min-height: calc(100vh - var(--topH) - var(--walk-head, 260px));
     min-height: calc(100svh - var(--topH) - var(--walk-head, 260px));
-    justify-content: flex-start; padding-top: 6vh; scroll-snap-align: none;
+    justify-content: flex-start; padding-top: 6vh; scroll-snap-align: none; scroll-snap-stop: normal;
   }
   html.fp .walk-step[data-step="4"] {
     min-height: calc(100vh - var(--topH) - var(--walk-tail, 90px));
