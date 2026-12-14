@@ -11,6 +11,8 @@ from app.models import Project, Tag, User, Workspace
 from app.schemas import AuditEventOut, TranscriptViewOut, ProjectIn, ProjectOut, SearchHit, TagIn, TagUpdate, TagWithCount, WorkspaceIn, WorkspaceOut
 
 router = APIRouter(prefix="/workspaces", tags=["workspaces"])
+# Log ids are Postgres bigints; a larger number is refused instead of failing in the database.
+BeforeQuery = Query(None, ge=-(2**63), le=2**63 - 1, description="the smallest `id` you have, for the next page")
 
 
 @router.post("", response_model=WorkspaceOut, status_code=201)
@@ -62,7 +64,7 @@ def export_workspace(request: Request, ws: Workspace = Depends(get_workspace), d
 
 
 @router.get("/{workspace_id}/access-log", response_model=list[TranscriptViewOut])
-def transcript_access_log(request: Request, transcript_id: uuid.UUID | None = None, before: int | None = None,
+def transcript_access_log(request: Request, transcript_id: uuid.UUID | None = None, before: int | None = BeforeQuery,
                           limit: int = Query(100, ge=1, le=500), ws: Workspace = Depends(get_workspace),
                           db: Session = SessionDep):
     """Who opened which transcript (web, API, MCP, export), newest first. Owners only.
@@ -151,7 +153,7 @@ def search_workspace(q: str = Query(min_length=1, max_length=200), tag_id: uuid.
 
 
 @router.get("/{workspace_id}/audit", response_model=list[AuditEventOut])
-def audit_log(request: Request, before: int | None = None, limit: int = Query(100, ge=1, le=500),
+def audit_log(request: Request, before: int | None = BeforeQuery, limit: int = Query(100, ge=1, le=500),
               ws: Workspace = Depends(get_workspace), db: Session = SessionDep):
     """The workspace's audit log, newest first: its members' sign-ins and changes to members, invites,
     the AI key, and deletions. Owners only. Page with `before` (the smallest `id` you have)."""
