@@ -372,8 +372,13 @@ def _tag(db: Session, ws: Workspace, tag_id: uuid.UUID) -> Tag:
     return tag
 
 
-DEFAULT_TAG_COLOR = "#1a43d4"  # what Edit tags shows for a tag with no colour of its own (theme.css --accent)
+DEFAULT_TAG_COLOR = "#1a43d4"  # the theme's cobalt (theme.css --accent), which a tag with no colour of its own follows
 templates.env.globals["default_tag_color"] = DEFAULT_TAG_COLOR
+# The colours Edit tags offers. Each reads on the light and the dark theme: a chip writes in 80% of the colour mixed
+# with the text colour, which is at least 4.5:1 on both cards.
+TAG_COLORS = [("#e03131", "Red"), ("#d9480f", "Orange"), ("#a16207", "Ochre"), ("#15803d", "Green"), ("#0d7f74", "Teal"),
+              ("#1c7ed6", "Sky blue"), ("#7950f2", "Violet"), ("#ae3ec9", "Purple"), ("#d6336c", "Pink"), ("#64748b", "Slate")]
+templates.env.globals["tag_colors"] = TAG_COLORS
 
 
 @router.post("/w/{slug}/tags/{tag_id}/edit")
@@ -384,9 +389,12 @@ def edit_tag(slug: str, tag_id: uuid.UUID, request: Request, name: str = Form(..
     back = _back(request, f"/w/{slug}")
     if name.strip():
         tag.name = name.strip()[:120]
-    # The colour well always sends a colour; for a tag without one it shows the theme's cobalt. Saving that
-    # unchanged would pin the tag to it, so it no longer follows the theme (the lighter cobalt in dark mode).
-    if re.fullmatch(r"#[0-9a-fA-F]{6}", color or "") and not (tag.color is None and color.lower() == DEFAULT_TAG_COLOR):
+    # "default" takes the tag's own colour off, so it follows the theme again (the lighter cobalt in dark mode).
+    # An older colour well always sent a colour, showing the theme's cobalt for a tag without one: saving that
+    # unchanged must not pin the tag to it. No colour sent leaves it as it is.
+    if color == "default":
+        tag.color = None
+    elif re.fullmatch(r"#[0-9a-fA-F]{6}", color or "") and not (tag.color is None and color.lower() == DEFAULT_TAG_COLOR):
         tag.color = color
     try:
         db.commit()

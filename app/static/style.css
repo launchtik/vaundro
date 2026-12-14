@@ -212,3 +212,91 @@ td select, .row select, .inline select { width: auto; }
 .q-choices button.q-choice { white-space: normal; text-align: left; box-shadow: none; }
 .q-choices button.closest { border-width: 2px; }
 .theme form button { white-space: normal; text-align: left; max-width: 100%; }
+
+/* Design calls A */
+/* The confirm box, tag suggestions, the date calendar, tag colour swatches and the quiet
+   Delete on highlight cards (ui.js). theme.css loads after this file, so these rules name their elements fully. */
+/* Confirm box: a small dialog in the drop-down list's style, Cancel first, the action in the danger colour. */
+dialog.vd-confirm { width: min(26rem, calc(100vw - 2rem)); max-width: none; max-height: calc(100vh - 2rem); padding: 0; margin: auto;
+  color: var(--fg); background: var(--card); border: 1px solid var(--fg); border-radius: var(--radius);
+  box-shadow: 4px 4px 0 color-mix(in srgb, var(--accent) 22%, transparent); overflow-wrap: anywhere; }
+dialog.vd-confirm::backdrop { background: rgba(15, 17, 22, .32); }
+.vd-confirm-box { padding: 1.15rem 1.3rem 1.1rem; }
+dialog.vd-confirm h2.vd-confirm-title { display: block; margin: 0 0 .45rem; font-family: var(--font-body); font-size: 1.3rem; font-weight: 600; line-height: 1.25; letter-spacing: 0; color: var(--fg); }
+dialog.vd-confirm h2.vd-confirm-title::before { display: none; }
+.vd-confirm-text { margin: 0; color: var(--muted); font-size: .92rem; }
+.vd-confirm-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .6rem; margin-top: 1.1rem; }
+.vd-confirm-actions button { white-space: normal; text-align: center; }
+.vd-confirm-actions button.vd-confirm-go { color: var(--card); background: var(--danger); border: 1px solid var(--danger);
+  box-shadow: 3px 3px 0 color-mix(in srgb, var(--danger) 28%, transparent); }
+.vd-confirm-actions button.vd-confirm-go:active { box-shadow: 1px 1px 0 color-mix(in srgb, var(--danger) 28%, transparent); }
+@media (prefers-reduced-motion: no-preference) { dialog.vd-confirm[open] { animation: vd-confirm-in .12s ease-out; } }
+@keyframes vd-confirm-in { from { opacity: 0; transform: translateY(-4px); } }
+
+/* Tag suggestions: the drop-down list, with the typed letters in bold. */
+.vd-suggest .vd-match { font-weight: 700; }
+
+/* Date fields with a mouse: the date in words, a calendar button joined to the field, a month grid under it. */
+.vd-date { display: flex; width: 100%; min-width: 0; }
+.vd-date input.vd-date-text { flex: 1 1 auto; min-width: 0; width: auto; }
+.vd-date button.vd-date-btn { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 2.5rem; margin-left: -1px; padding: 0;
+  color: var(--muted); background: var(--field); border: var(--border); border-radius: var(--radius); box-shadow: none; transition: none; }
+.vd-date button.vd-date-btn:hover, .vd-date button.vd-date-btn[aria-expanded=true] { filter: none; color: var(--accent); border-color: var(--accent); position: relative; }
+.vd-date button.vd-date-btn:active { transform: none; box-shadow: none; }
+.vd-date-icon { position: relative; width: .95rem; height: .85rem; border: 1.5px solid currentColor; border-top-width: 3.5px; }
+.vd-date-icon::before, .vd-date-icon::after { content: ""; position: absolute; top: -.32rem; width: 1.5px; height: .3rem; background: currentColor; }
+.vd-date-icon::before { left: .14rem; } .vd-date-icon::after { right: .14rem; }
+.vd-cal { position: fixed; z-index: 30; box-sizing: border-box; padding: .55rem .65rem .45rem; overflow: auto; overscroll-behavior: contain;
+  font-family: var(--font-ui); font-size: .85rem; line-height: 1.3; color: var(--fg); background: var(--card); border: 1px solid var(--fg);
+  box-shadow: 4px 4px 0 color-mix(in srgb, var(--accent) 22%, transparent); }
+.vd-cal[hidden] { display: none; }
+.vd-cal-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: .35rem; }
+.vd-cal h2.vd-cal-month { display: block; margin: 0; font-family: var(--font-body); font-size: 1rem; font-weight: 600; color: var(--fg); }
+.vd-cal h2.vd-cal-month::before { display: none; }
+.vd-cal button { box-shadow: none; transition: none; }
+.vd-cal button:active { transform: none; box-shadow: none; }
+.vd-cal button.vd-cal-nav { width: 1.9rem; height: 1.9rem; padding: 0; font-size: 1.15rem; line-height: 1; color: var(--fg); background: transparent; border: 1px solid var(--line); }
+.vd-cal button.vd-cal-nav:hover { filter: none; color: var(--accent); border-color: var(--accent); }
+.vd-cal-grid { border-collapse: collapse; }
+.vd-cal-grid th { width: 2.25rem; padding: .15rem 0 .25rem; font-size: .66rem; font-weight: 500; text-transform: uppercase; letter-spacing: .06em; text-align: center; color: var(--muted); }
+.vd-cal-grid td { padding: 1px; text-align: center; }
+.vd-cal button.vd-cal-day { width: 2.15rem; height: 1.95rem; padding: 0; font-variant-numeric: tabular-nums; color: var(--fg); background: transparent; border: 1px solid transparent; border-radius: var(--radius); }
+.vd-cal button.vd-cal-day.out { color: var(--muted); }
+.vd-cal button.vd-cal-day.today { box-shadow: inset 0 -2px 0 var(--accent); font-weight: 700; }
+.vd-cal button.vd-cal-day:hover { filter: none; color: var(--accent); border-color: var(--accent); }
+.vd-cal td[aria-selected=true] button.vd-cal-day { color: var(--accent-ink); background: var(--accent); border-color: var(--accent); }
+.vd-cal-foot { display: flex; justify-content: space-between; margin-top: .35rem; padding-top: .4rem; border-top: 1px solid var(--line); }
+.vd-cal-foot button.link { padding: .1rem .15rem; font-size: .82rem; }
+.vd-cal-foot button[hidden] { display: none; }
+/* touch screens keep the phone's own date wheel, in a field like the others */
+@media (pointer: coarse) {
+  input[type=date] { -webkit-appearance: none; appearance: none; display: block; min-height: 2.45rem; text-align: left; background: var(--field); }
+  input[type=date]::-webkit-date-and-time-value { text-align: left; }
+}
+@media print { .vd-cal, dialog.vd-confirm { display: none; } }
+
+/* Tag colours: a row of swatches (radio buttons) under the tag's name. Default is the outlined stamp:
+   the tag then follows the theme's cobalt, in light and dark. */
+/* the name, Save and Delete on one line, the swatches under them across the whole row (the edit form's own
+   box is left out of the layout; it still sends its fields) */
+.tag-edit .tag-list li.tag-row { flex-wrap: wrap; }
+.tag-edit .tag-list li.tag-row > form:first-child { display: contents; }
+.tag-edit .tag-list li.tag-row .swatches { order: 5; }
+.tag-edit .tag-list li.tag-row .scope { order: 6; }
+.swatches { display: flex; flex-wrap: wrap; gap: .35rem; flex-basis: 100%; margin: .2rem 0 .1rem; padding: 3px; border: 0; }
+.swatch { position: relative; display: inline-flex; cursor: pointer; }
+.swatch input[type=radio] { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.swatch-ink { display: block; width: 1.2rem; height: 1.2rem; background: var(--c, var(--accent)); border-radius: var(--radius); }
+.swatch-default { margin-right: .25rem; }
+.swatch-default .swatch-ink { background: transparent; box-shadow: inset 0 0 0 1.5px var(--accent), inset 0 0 0 3px var(--card), inset 0 0 0 4px var(--accent); }
+.swatch:hover .swatch-ink { outline: 1px solid var(--muted); outline-offset: 2px; }
+.swatch input:checked + .swatch-ink { box-shadow: 0 0 0 2px var(--card), 0 0 0 3.5px var(--fg); }
+.swatch-default input:checked + .swatch-ink { box-shadow: inset 0 0 0 1.5px var(--accent), inset 0 0 0 3px var(--card), inset 0 0 0 4px var(--accent), 0 0 0 2px var(--card), 0 0 0 3.5px var(--fg); }
+.swatch input:focus-visible + .swatch-ink { outline: 2px solid var(--accent); outline-offset: 5px; }
+
+/* Highlight cards: Delete sits on the note's line, quiet until pointed at. */
+.hl-actions { display: flex; align-items: baseline; gap: .8rem; }
+.hl-actions > .hl-note { flex: 1 1 auto; min-width: 0; }
+.hl-actions > form.hl-delete { flex: none; margin: 0; }
+.hl-delete button.quiet-danger { padding: 0 .1rem; font-size: .88rem; color: var(--muted); }
+.hl-delete button.quiet-danger:hover, .hl-delete button.quiet-danger:focus-visible { color: var(--danger); text-decoration: underline; }

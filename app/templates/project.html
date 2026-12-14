@@ -41,7 +41,7 @@
       <span class="job-state">{% if j.status == 'running' %}{{ stage_text(j) }}{% elif j.status == 'uploading' %}Uploading{% else %}Waiting for its turn{% endif %}</span>
       <progress max="1"{% if j.stage != 'download' %} value="{{ j.progress or 0 }}"{% endif %} aria-label="Progress of {{ j.title }}"></progress>
       {% endif %}
-      {% if can_edit %}<form method="post" action="/p/{{ project.id }}/recordings/{{ j.id }}/remove" class="inline small"{% if j.status != 'failed' %} onsubmit="return confirm('Stop transcribing this recording and delete it?')"{% endif %}><button class="secondary">{{ 'Dismiss' if j.status == 'failed' else 'Stop' }}</button></form>{% endif %}
+      {% if can_edit %}<form method="post" action="/p/{{ project.id }}/recordings/{{ j.id }}/remove" class="inline small"{% if j.status != 'failed' %} data-confirm="Stop transcribing this recording?" data-confirm-text="The recording is deleted and no transcript is made." data-confirm-action="Stop and delete"{% endif %}><button class="secondary">{{ 'Dismiss' if j.status == 'failed' else 'Stop' }}</button></form>{% endif %}
     </li>
     {% endfor %}
   </ul>
@@ -136,10 +136,19 @@
       <li class="tag-row">
         <form method="post" action="/w/{{ ws.slug }}/tags/{{ t.id }}/edit?next=/p/{{ project.id }}">
           <input name="name" value="{{ t.name }}" aria-label="Rename {{ t.name }}">
-          <input type="color" name="color" value="{{ t.color or default_tag_color }}" aria-label="Colour of {{ t.name }}">
           <button>Save</button>
+          {%- set own = (t.color or '')|lower %}
+          <div class="swatches" role="radiogroup" aria-label="Colour of {{ t.name }}">
+            <label class="swatch swatch-default" title="Default (follows the theme)"><input type="radio" name="color" value="default"{% if not own %} checked{% endif %}><span class="swatch-ink" aria-hidden="true"></span><span class="visually-hidden">Default</span></label>
+            {%- for hex, cname in tag_colors %}
+            <label class="swatch" title="{{ cname }}"><input type="radio" name="color" value="{{ hex }}"{% if own == hex %} checked{% endif %}><span class="swatch-ink" style="--c: {{ hex }}" aria-hidden="true"></span><span class="visually-hidden">{{ cname }}</span></label>
+            {%- endfor %}
+            {%- if own and own not in tag_colors|map('first') %}
+            <label class="swatch" title="Its own colour ({{ own }})"><input type="radio" name="color" value="{{ own }}" checked><span class="swatch-ink" style="--c: {{ own }}" aria-hidden="true"></span><span class="visually-hidden">Its own colour</span></label>
+            {%- endif %}
+          </div>
         </form>
-        <form method="post" action="/w/{{ ws.slug }}/tags/{{ t.id }}/delete?next=/p/{{ project.id }}" data-confirm="Delete the tag {{ t.name }}? Its highlights stay." onsubmit="return window.confirm(this.dataset.confirm)">
+        <form method="post" action="/w/{{ ws.slug }}/tags/{{ t.id }}/delete?next=/p/{{ project.id }}" data-confirm="Delete the tag “{{ t.name }}”?" data-confirm-text="Its highlights stay; only the tag comes off them." data-confirm-action="Delete tag">
           <button class="danger">Delete</button>
         </form>
         {% if not t.project_id %}<span class="scope">Shared with every project in this workspace</span>{% endif %}

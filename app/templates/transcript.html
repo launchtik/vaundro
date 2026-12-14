@@ -57,15 +57,17 @@
       </details>{% endif %}
     </div>
     {% if not can_edit %}{% if h.note %}<p class="note">{{ h.note }}</p>{% endif %}{% else %}
-    <details><summary class="muted">{{ 'Note' if h.note else 'Add note' }}{% if h.note %}: {{ h.note|truncate(60) }}{% endif %}</summary>
+    <div class="hl-actions">
+    <details class="hl-note"><summary class="muted">{{ 'Note' if h.note else 'Add note' }}{% if h.note %}: {{ h.note|truncate(60) }}{% endif %}</summary>
       <form method="post" action="/p/{{ project.id }}/h/{{ h.id }}/note" class="stack small">
         <textarea name="note" rows="2" aria-label="Note">{{ h.note or '' }}</textarea>
         <button>Save note</button>
       </form>
-      <form method="post" action="/p/{{ project.id }}/h/{{ h.id }}/delete" class="inline small" onsubmit="return confirm('Delete this highlight?')">
-        <button class="danger">Delete highlight</button>
-      </form>
     </details>
+    <form method="post" action="/p/{{ project.id }}/h/{{ h.id }}/delete" class="hl-delete" data-confirm="Delete this highlight?" data-confirm-text="{{ 'Its note goes with it. ' if h.note }}The tags and the transcript stay as they are." data-confirm-action="Delete highlight">
+      <button class="link quiet-danger" aria-label="Delete highlight">Delete</button>
+    </form>
+    </div>
     {% endif %}
   </article>
   {% else %}
@@ -83,7 +85,7 @@
       <p class="muted">A link to your own copy of the recording: YouTube, Vimeo, Loom, a video file, Drive, Zoom. Highlights get a “Play at” link that opens it. Vaundro keeps only the link, not the recording.</p>
       <button>Save</button>
     </form>
-    <form method="post" action="/p/{{ project.id }}/t/{{ t.id }}/delete" class="inline small" onsubmit="return confirm('Delete this transcript and its highlights?')">
+    <form method="post" action="/p/{{ project.id }}/t/{{ t.id }}/delete" class="inline small" data-confirm="Delete this transcript?" data-confirm-text="{% if items %}Its {{ items|length }} highlight{{ 's' if items|length != 1 }} {{ 'go' if items|length != 1 else 'goes' }} with it. {% endif %}This cannot be undone." data-confirm-action="Delete transcript">
       <button class="danger">Delete transcript</button>
     </form>
   </details>
@@ -110,7 +112,7 @@
   <p class="quote"></p>
   <div class="match-nav" hidden><span class="match-count small muted" aria-live="polite"></span><button type="button" class="prev secondary" aria-label="Previous match">Previous</button><button type="button" class="next secondary" aria-label="Next match">Next</button></div>
   <div class="chips pick"></div>
-  <input class="new-tags" placeholder="New tags, comma separated" aria-label="New tags, comma separated">
+  <input class="new-tags" data-suggest="taglist" data-multi placeholder="New tags, comma separated" aria-label="New tags, comma separated">
   <textarea class="note" rows="2" placeholder="Note (optional)" aria-label="Note"></textarea>
   <div class="row"><button class="save">Save highlight</button><button class="cancel secondary" type="button">Cancel</button></div>
   <p class="error" hidden></p>
