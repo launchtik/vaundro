@@ -15,9 +15,9 @@
     <a class="button secondary" href="/p/{{ project.id }}/ai">AI analysis</a></p>
   {% if transcripts and can_edit and demo and sample_questions %}
   <form method="post" action="/p/{{ project.id }}/ai/ask" class="q-choices" aria-label="Ask a prepared question">
-    <span class="muted small">Ask the interviews:</span>
+    <span class="muted small q-label">Ask the interviews, or see <a href="/p/{{ project.id }}/ai#answers">more questions</a>:</span>
     {% for q in sample_questions[:3] %}<button name="question" value="{{ q }}" class="secondary q-choice">{{ q }}</button>
-    {% endfor %}<a class="small" href="/p/{{ project.id }}/ai#answers">More questions</a>
+    {% endfor %}
   </form>
   {% elif transcripts and can_edit %}
   <form method="post" action="/p/{{ project.id }}/ai/ask" class="inline ask-inline">

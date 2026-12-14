@@ -444,6 +444,7 @@ body:has(.subbar) { --grid: rgba(26, 67, 212, .035); }
 /* Prepared demo questions: small and on one line with their label; they wrap only when the line runs out */
 .main-col > .q-choices { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .45rem; }
 .main-col > .q-choices .q-choice { font-size: .8rem; padding: .22rem .55rem; line-height: 1.35; }
+.main-col > .q-choices .q-label { flex-basis: 100%; }
 /* Transcript table: the whole row opens the interview (the title link stretches over the row) */
 table.rows-link tbody tr { position: relative; cursor: pointer; }
 table.rows-link td:first-child a::after { content: ""; position: absolute; inset: 0; }
