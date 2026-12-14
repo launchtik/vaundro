@@ -7,7 +7,12 @@ each launch post, and update the date on each), and the trust pages `security.ht
 `data.html`, `about.html` and `roadmap.html` (styled by `pages.css` on top of `style.css`;
 every claim on them comes from `docs/feature-inventory.md` and the code, so update them
 together), and `.well-known/security.txt` (renew its `Expires` date within a year),
-no build step and no external scripts, fonts or trackers (`objects.js` and the fonts are local files).
+no build step and no external scripts, fonts or trackers (`objects.js`, `home.js` and the fonts are local files).
+
+The home page runs in this order: hero, how it works (four steps on the demo's Larder
+interviews, each with a real screen of the app), AI analysis, privacy, imports and Dovetail
+migration, MCP and API, pricing, questions, and the waitlist. Every claim on it should match
+`docs/feature-inventory.md`; change both together.
 
 Meant to be served at https://vaundro.com from Cloudflare Pages (the domain's DNS is on
 Cloudflare). The hosted app itself runs on Railway at https://app.vaundro.com. Not live yet.
@@ -39,7 +44,9 @@ Before publishing:
    in the HTML comment above the plans).
 3. Fill in the placeholders in `privacy.html` (draft waitlist privacy notice) and get the
    notice and the consent box under the form reviewed. See `docs/legal/`.
-4. Add the demo GIF where the `DEMO GIF` comment is.
+4. Links that wait for something are kept in HTML comments: `REPO-PUBLIC` (GitHub and
+   install links, for when the repository is public; see `docs/release-checklist.md`) and
+   `RAILWAY-BUTTON`.
 
 Preview locally with `python -m http.server -d site 8080` and open
 http://localhost:8080.
@@ -49,17 +56,39 @@ http://localhost:8080.
 The page uses the app's "Blueprint" look (cobalt grid, IBM Plex Mono, Literata).
 Fonts are self-hosted in `fonts/` (see `fonts/README.md`). `objects.js` draws the
 moving parts: the self-highlighting sample interview in the first screen (`#stage`),
-the quote cards visitors can throw (`#quotes`), and the faint drafting tools and grid
+the quote cards visitors can throw (`#quotes`, on no page at the moment), and the faint drafting tools and grid
 points behind the page (`#backdrop`, strength set by `--backdrop` in `style.css`).
 Quotes come from `examples/sample-interviews/`. All of it is decorative, hidden from
 screen readers, and drawn still when the visitor has "reduce motion" turned on.
 
+## Screenshots and the home page's moving parts
+
+`img/` holds real screenshots of the app, taken from a demo instance by
+`scripts/site_screenshots.py` (see its docstring): project, transcript, search and an AI
+answer, each in light and dark, at 1x and 2x, plus a phone-width version for screens under
+600px. Retake them whenever the app's pages change, and check each `alt` text still
+describes what's shown.
+
+`home.js` (home page only):
+- Each section fills the screen below the top bar and the page settles on one section at a
+  time (CSS scroll snap; sections taller than the screen, like pricing, scroll as usual
+  inside). Content slides in from below as its section arrives and out upwards as it leaves.
+- After the hero, a gray see-through bar slides in on the left: one segment per section, the
+  one in view marked and named, all named when you point at it or tab into it.
+- On a wide screen each "How it works" step gets its own screen and the app screen beside it
+  changes with it; on a phone the steps are cards to swipe.
+- The AI answer's quotes are checked off one by one, the privacy diagram's packets move, and
+  the MCP conversation plays once. Any screen opens full size when clicked.
+
+Without JavaScript everything shows at once and the page scrolls normally. With "reduce
+motion" on, nothing moves or snaps, and the side bar still shows where you are.
+
 ## Cache busting
 
-The pages load `style.css`, `pages.css`, `objects.js` and `smooth-scroll.js` with a `?v=` version. After changing any of those files, update the version in every HTML page so browsers that saved the old file fetch the new one:
+The pages load `style.css`, `pages.css`, `objects.js`, `smooth-scroll.js` and (home page) `home.js` with a `?v=` version. After changing any of those files, update the version in every HTML page so browsers that saved the old file fetch the new one:
 
 ```sh
-v=$(cat style.css pages.css objects.js smooth-scroll.js | sha256sum | cut -c1-8)
+v=$(cat style.css pages.css objects.js smooth-scroll.js home.js | sha256sum | cut -c1-8)
 sed -i -E "s/\?v=[0-9a-f]+/?v=$v/g" *.html
 ```
 

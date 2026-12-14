@@ -4,7 +4,11 @@
 (function () {
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
   function ease(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
-  function offset() { var top = document.querySelector(".top"); return (top ? top.offsetHeight : 0) + 16; }
+  function offset() {
+    var top = document.querySelector(".top"), h = top ? top.offsetHeight : 0;
+    /* Full-screen sections (home page) start right under the top bar. */
+    return document.documentElement.classList.contains("fp") ? h : h + 16;
+  }
   document.addEventListener("click", function (e) {
     var a = e.target.closest && e.target.closest('a[href^="#"]');
     if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -21,13 +25,15 @@
     };
     if (reduce.matches || Math.abs(end - start) < 2) { window.scrollTo({ top: end, behavior: "instant" }); done(); return; }
     var dur = Math.min(1100, Math.max(550, Math.abs(end - start) * 0.35)), t0 = null;
+    /* Snapping would pull each frame of the eased scroll back; turn it off until it lands. */
     document.documentElement.style.scrollBehavior = "auto";
+    document.documentElement.classList.add("snap-off");
     function step(now) {
       if (t0 === null) t0 = now;
       var t = Math.min(1, (now - t0) / dur);
       window.scrollTo(0, start + (end - start) * ease(t));
       if (t < 1) requestAnimationFrame(step);
-      else { document.documentElement.style.scrollBehavior = ""; done(); }
+      else { document.documentElement.style.scrollBehavior = ""; document.documentElement.classList.remove("snap-off"); done(); }
     }
     requestAnimationFrame(step);
   });

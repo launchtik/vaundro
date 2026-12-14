@@ -17,7 +17,8 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Vaundro: every customer interview, in one place you own. The open-source research repository.">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="stylesheet" href="style.css?v=a2f36cb1">
+  <link rel="stylesheet" href="style.css?v=a5398b91">
+  <script>document.documentElement.classList.add("js")</script>
 </head>
 <body>
   <!-- Faint drafting tools and grid points behind the page, drawn by objects.js. -->
@@ -39,89 +40,277 @@
     </div>
   </header>
 
+  <!-- Where you are on the page: a gray bar that slides in from the left after the hero.
+       home.js marks the section in view; hidden without JavaScript (the page reads the same). -->
+  <nav class="rail" data-rail aria-label="Sections of this page">
+    <a href="#workflow"><span class="n">01</span><span class="t">How it works</span></a>
+    <a href="#ai"><span class="n">02</span><span class="t">AI answers</span></a>
+    <a href="#privacy"><span class="n">03</span><span class="t">Privacy</span></a>
+    <a href="#migrate"><span class="n">04</span><span class="t">Migration</span></a>
+    <a href="#developers"><span class="n">05</span><span class="t">Developers</span></a>
+    <a href="#pricing"><span class="n">06</span><span class="t">Pricing</span></a>
+    <a href="#faq"><span class="n">07</span><span class="t">FAQ</span></a>
+    <a href="#waitlist"><span class="n">08</span><span class="t">Waitlist</span></a>
+  </nav>
+
   <main id="top">
+    <!-- 1. Hero -->
     <section class="hero wrap">
       <div>
         <p class="label">Open source · AGPL-3.0</p>
         <h1 class="hero-title"><span>Every customer interview,</span><br><span>in one place you own</span></h1>
-        <p class="lead">The open-source research repository. Self-host it free, keep
-          interviews on your own server, and bring your own AI key. No AI credits.</p>
+        <p class="lead">Turn scattered interviews into research you can search. Highlight what
+          customers said, find the themes that keep coming up, and get AI answers backed by
+          their exact words.</p>
+        <p class="lead-small">Self-host it for free, bring your own AI key, and keep your
+          interviews on a server you choose.</p>
         <div class="cta">
-          <a class="btn primary" href="https://demo.vaundro.com/">Try the demo</a>
+          <a class="btn primary" href="https://demo.vaundro.com/">Try the live demo</a>
           <a class="btn" href="#waitlist">Join the hosted waitlist</a>
-          <!-- REPO-PUBLIC: restore when the repository is public.
-          <a class="btn" href="https://github.com/launchtik/vaundro">Self-host for free</a> -->
         </div>
-        <!-- DEMO GIF: add <img src="demo.gif" alt="..."> once recorded (here or below the hero). -->
+        <!-- REPO-PUBLIC: on release day, swap the two buttons above for these three.
+        <div class="cta">
+          <a class="btn primary" href="https://demo.vaundro.com/">Try the live demo</a>
+          <a class="btn" href="https://github.com/launchtik/vaundro">View on GitHub</a>
+        </div>
+        <p class="cta-more"><a href="#waitlist">Or join the hosted waitlist</a></p> -->
+        <p class="cta-note">No signup required. You get your own private copy of a sample
+          workspace.</p>
       </div>
       <!-- Moving objects: drawn by objects.js. Decorative, so hidden from screen readers. -->
       <div class="stage hero-stage" id="stage" data-pace="1" aria-hidden="true"></div>
     </section>
 
-    <section class="features wrap" aria-label="What Vaundro does">
-      <div class="feature">
-        <p class="label">Import</p>
-        <h3>Bring your interviews</h3>
-        <p>Upload VTT, SRT, DOCX, TXT or Markdown from Zoom, Meet, Teams, Otter or Granola,
-          or paste a transcript copied from Fathom. Import Dovetail highlights and tags from
-          its CSV export.</p>
+    <!-- 2. Research workflow on the demo's Larder interviews, with real screens of the app.
+         Screenshots come from scripts/site_screenshots.py (demo workspace, no edits). On a wide
+         screen the screens stay in place and change as each step scrolls past (home.js). -->
+    <section id="workflow" class="workflow wrap" aria-labelledby="workflow-title">
+      <p class="label">How it works</p>
+      <h2 class="big" id="workflow-title">Five interviews. One product decision.</h2>
+      <p class="sub">Real screens from the demo: five exit interviews with people who cancelled
+        Larder, a made-up meal-kit service.</p>
+      <p class="walk-swipe" aria-hidden="true">Swipe for the next step →</p>
+      <div class="walk" data-walk>
+        <div class="walk-step" data-step="1">
+          <p class="walk-kicker"><span>01</span> Import</p>
+          <h3>Five interviews go in</h3>
+          <p>Five <code>.vtt</code> transcripts, with speakers and timestamps. In the demo they're already there.</p>
+        </div>
+        <div class="walk-screen" data-screen="1">
+          <p class="screen-path">demo.vaundro.com <span>/ Why customers cancel</span></p>
+          <a class="screen-frame" href="img/app-project@2x.webp" data-zoom>
+            <picture>
+              <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="img/app-project-phone-dark.webp" width="780" height="1520">
+              <source media="(max-width: 600px)" srcset="img/app-project-phone.webp" width="780" height="1520">
+              <source media="(prefers-color-scheme: dark)" srcset="img/app-project-dark.webp 1280w, img/app-project-dark@2x.webp 2560w" sizes="(max-width: 960px) calc(100vw - 32px), 760px">
+              <img src="img/app-project.webp" srcset="img/app-project.webp 1280w, img/app-project@2x.webp 2560w" sizes="(max-width: 960px) calc(100vw - 32px), 760px" width="1280" height="800" loading="lazy" decoding="async"
+                alt="Vaundro's project page for Why customers cancel: five interview transcripts with their dates and highlight counts, suggested questions to ask, and the project's tags such as Pausing, Price and Delivery window.">
+            </picture>
+          </a>
+        </div>
+        <div class="walk-step" data-step="2">
+          <p class="walk-kicker"><span>02</span> Highlight</p>
+          <h3>Mark what keeps coming up</h3>
+          <p>Select a passage and tag it. <em>Pausing</em> ends up on quotes from Mina, Kenji and Grace.</p>
+        </div>
+        <div class="walk-screen" data-screen="2">
+          <p class="screen-path">demo.vaundro.com <span>/ Mina Okafor, nurse on shifts</span></p>
+          <a class="screen-frame" href="img/app-transcript@2x.webp" data-zoom>
+            <picture>
+              <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="img/app-transcript-phone-dark.webp" width="780" height="1520">
+              <source media="(max-width: 600px)" srcset="img/app-transcript-phone.webp" width="780" height="1520">
+              <source media="(prefers-color-scheme: dark)" srcset="img/app-transcript-dark.webp 1280w, img/app-transcript-dark@2x.webp 2560w" sizes="(max-width: 960px) calc(100vw - 32px), 760px">
+              <img src="img/app-transcript.webp" srcset="img/app-transcript.webp 1280w, img/app-transcript@2x.webp 2560w" sizes="(max-width: 960px) calc(100vw - 32px), 760px" width="1280" height="800" loading="lazy" decoding="async"
+                alt="Vaundro's transcript page for an interview with Mina Okafor: six highlights, each with its timestamp, tags such as Delivery window and Food quality, and a note. On a wide screen the transcript sits beside them, with the highlighted passages shaded.">
+            </picture>
+          </a>
+        </div>
+        <div class="walk-step" data-step="3">
+          <p class="walk-kicker"><span>03</span> Search</p>
+          <h3>Find it across all five</h3>
+          <p>One search covers every transcript and highlight in the project.</p>
+        </div>
+        <div class="walk-screen" data-screen="3">
+          <p class="screen-path">demo.vaundro.com <span>/ Search: pause</span></p>
+          <a class="screen-frame" href="img/app-search@2x.webp" data-zoom>
+            <picture>
+              <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="img/app-search-phone-dark.webp" width="780" height="1520">
+              <source media="(max-width: 600px)" srcset="img/app-search-phone.webp" width="780" height="1520">
+              <source media="(prefers-color-scheme: dark)" srcset="img/app-search-dark.webp 1280w, img/app-search-dark@2x.webp 2560w" sizes="(max-width: 960px) calc(100vw - 32px), 760px">
+              <img src="img/app-search.webp" srcset="img/app-search.webp 1280w, img/app-search@2x.webp 2560w" sizes="(max-width: 960px) calc(100vw - 32px), 760px" width="1280" height="740" loading="lazy" decoding="async"
+                alt="Vaundro's search page with the search pause. Four results: two highlights and two transcripts, from Kenji Watanabe and Grace Mbeki, with the words pause and paused marked.">
+            </picture>
+          </a>
+        </div>
+        <div class="walk-step" data-step="4">
+          <p class="walk-kicker"><span>04</span> Ask</p>
+          <h3>Ask, and get the quotes</h3>
+          <p>“Would people have stayed if pausing was easier?” Maybe two of the five, with the three quotes behind it.</p>
+        </div>
+        <div class="walk-screen" data-screen="4">
+          <p class="screen-path">demo.vaundro.com <span>/ AI analysis</span></p>
+          <a class="screen-frame" href="img/app-answer@2x.webp" data-zoom>
+            <picture>
+              <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="img/app-answer-phone-dark.webp" width="780" height="1584">
+              <source media="(max-width: 600px)" srcset="img/app-answer-phone.webp" width="780" height="1584">
+              <source media="(prefers-color-scheme: dark)" srcset="img/app-answer-dark.webp 1072w, img/app-answer-dark@2x.webp 2144w" sizes="(max-width: 960px) calc(100vw - 32px), 760px">
+              <img src="img/app-answer.webp" srcset="img/app-answer.webp 1072w, img/app-answer@2x.webp 2144w" sizes="(max-width: 960px) calc(100vw - 32px), 760px" width="1072" height="630" loading="lazy" decoding="async"
+                alt="An AI answer in Vaundro to the question: Would people have stayed if pausing was easier? The answer says maybe two of the five, and cites three numbered quotes from Mina, Grace and Kenji, each with its timestamp and a link to the interview.">
+            </picture>
+          </a>
+        </div>
       </div>
-      <div class="feature">
-        <p class="label">Highlight</p>
-        <h3>Highlight, tag, search</h3>
-        <p>Select a passage to save it as a highlight, tag it, and search across every
-          transcript and highlight in a project or the whole workspace.</p>
-      </div>
-      <div class="feature">
-        <p class="label">Ask</p>
-        <h3>AI on your own key</h3>
-        <p>Themes, interview summaries and answers with cited quotes, on your own Anthropic,
-          OpenAI or Azure key, or, self-hosted, on a model on your own machine. Every quote is checked
-          against the transcript.</p>
-      </div>
-      <div class="feature">
-        <p class="label">Connect</p>
-        <h3>Works with Claude</h3>
-        <p>A built-in MCP server lets Claude and other assistants search and quote
-          your interviews.</p>
+      <p class="walk-cta"><a class="btn primary" href="https://demo.vaundro.com/">Follow it in the demo</a>
+        <span>Your own private copy, deleted after 24 hours. Click any screen to see it full size.</span></p>
+    </section>
+
+    <!-- 3. AI analysis and evidence. The answer is copied from
+         examples/demo-workspace/01-larder-cancellations/project.json; times from the .vtt files. -->
+    <section id="ai" class="ai wrap" aria-labelledby="ai-title">
+      <p class="label">AI analysis</p>
+      <h2 class="big" id="ai-title">Answers you can check against the transcript</h2>
+      <div class="ai-grid">
+        <figure class="answer-sheet" data-cites>
+          <p class="answer-q">What should Larder fix first?</p>
+          <p class="answer-a">Self-service skipping and pausing on the website has the most
+            support here, because two people who might have stayed or come back raised it.
+            Mina would have skipped instead of cancelling <a class="cite" href="#cite-1">1</a>, and Grace
+            wants to pause herself next time <a class="cite" href="#cite-2">2</a>. It wouldn't have kept
+            Kenji, who paused and still left over the menu <a class="cite" href="#cite-3">3</a>. Five
+            interviews are enough to pick what to look at next, not to rank fixes, so check this
+            with more customers before building it.</p>
+          <ol class="answer-cites">
+            <li id="cite-1">“I would have skipped every other week and stayed.”
+              <small>Mina Okafor <span class="ts">1:38</span><span class="found">found in transcript</span></small></li>
+            <li id="cite-2">“I would want to pause it myself next time, on the computer, without
+              asking anybody.” <small>Grace Mbeki <span class="ts">1:49</span><span class="found">found in transcript</span></small></li>
+            <li id="cite-3">“I paused for three months first, hoping the menu would change.”
+              <small>Kenji Watanabe <span class="ts">1:32</span><span class="found">found in transcript</span></small></li>
+          </ol>
+          <figcaption>A demo answer, word for word. The demo's answers were prepared in advance.</figcaption>
+        </figure>
+        <ul class="points">
+          <li><strong>Every quote is checked.</strong> It's looked up in the transcript, and any
+            that can't be found are flagged on the answer.</li>
+          <li><strong>Your key, your bill.</strong> Anthropic, OpenAI, Azure or any
+            OpenAI-compatible service bills you directly. No AI credits, no markup.</li>
+          <li><strong>Or your own machine.</strong> Self-hosted, point it at Ollama, vLLM, LM
+            Studio or llama.cpp. Tested so far against a stand-in server, not a real local model.</li>
+          <li><strong>Summaries and themes too.</strong> Each interview's key points, and a
+            project's highlights grouped into themes, each with its quotes.</li>
+        </ul>
       </div>
     </section>
 
-    <section class="quotes-sec wrap">
-      <p class="label">Highlights</p>
-      <h2 class="big">Every quote, where you can find it.</h2>
-      <p class="sub">Tag a quote once and it turns up in search, in AI answers and in Claude.
-        These cards are lines from the sample interviews that come with Vaundro.</p>
-      <div class="stage wide" id="quotes" aria-hidden="true"></div>
+    <!-- 4. Privacy, ownership and local processing, as the path an interview takes -->
+    <section id="privacy" class="privacy wrap" aria-labelledby="privacy-title">
+      <p class="label">Privacy and ownership</p>
+      <h2 class="big" id="privacy-title">Your interviews stay where you put them</h2>
+      <ol class="path" data-path>
+        <li class="node">
+          <p class="node-k">Recording</p>
+          <p>Transcribed on your own server, speakers told apart. <span class="chip">Off by default</span></p>
+        </li>
+        <li class="edge"><span>then deleted</span><i></i></li>
+        <li class="node node-main">
+          <p class="node-k">Your server</p>
+          <p>Transcripts, highlights and tags in your own Postgres database.</p>
+        </li>
+        <li class="edge edge-opt"><span>only if you set up AI</span><i></i></li>
+        <li class="node">
+          <p class="node-k">The AI you chose</p>
+          <p>Under your own account's terms, or a model on your own machine.</p>
+        </li>
+      </ol>
+      <ul class="path-notes">
+        <li>Export a workspace as a zip, or delete it, any time</li>
+        <li>No usage data, analytics or update checks</li>
+        <li>Hosted, from February 2027: Railway, US East</li>
+      </ul>
+      <p class="more-links"><a href="security.html">How Vaundro is secured</a> · <a href="data.html">Where your data goes</a></p>
     </section>
 
-    <section id="pricing" class="pricing wrap">
+    <!-- 5. Imports and Dovetail migration -->
+    <section id="migrate" class="migrate wrap" aria-labelledby="migrate-title">
+      <p class="label">Imports and migration</p>
+      <h2 class="big" id="migrate-title">Bring your interviews, and your Dovetail highlights</h2>
+      <ol class="tickets">
+        <li><span>01</span>Export from Dovetail: transcripts as <code>.vtt</code>, highlights as CSV</li>
+        <li><span>02</span>Upload the transcripts to a Vaundro project</li>
+        <li><span>03</span>Run <strong>Import from Dovetail</strong> with the CSV</li>
+        <li><span>04</span>Check the preview, then confirm. Nothing is saved before that.</li>
+      </ol>
+      <p class="stamp-note"><span class="tag-plan">Tested on our sample files</span> not yet on
+        a real Dovetail export. Notes, docs and video don't come across.
+        <a href="dovetail-alternative.html#move-title">Migration in detail</a></p>
+      <div class="recorders">
+        <p class="recorders-k">From your meeting recorder, as a file or pasted text</p>
+        <ul class="chips" aria-label="Checked with sample files">
+          <li>Zoom .vtt</li><li>Teams .vtt</li><li>Otter</li><li>Fathom</li>
+        </ul>
+        <ul class="chips chips-docs" aria-label="Built from each tool's documentation">
+          <li>Google Meet</li><li>Teams .docx</li><li>Fireflies</li><li>Grain</li><li>Granola</li><li>Tactiq</li><li>tl;dv</li>
+        </ul>
+        <p class="recorders-legend"><span class="chip">solid</span> checked with sample files ·
+          <span class="chip chip-dash">dashed</span> built from the tool's documentation · any
+          other <code>.vtt .srt .docx .txt .md .json .csv</code> up to 5 MB</p>
+      </div>
+      <p class="more-links"><a href="dovetail-alternative.html">Vaundro vs Dovetail</a> ·
+        <a href="vs-condens-aurelius.html">vs Condens and Aurelius</a></p>
+    </section>
+
+    <!-- 6. MCP and API. The conversation is an example; the quotes and times are real
+         (Larder demo interviews, start_ms as the MCP tools return it). -->
+    <section id="developers" class="devs wrap" aria-labelledby="devs-title">
+      <p class="label">MCP and API</p>
+      <h2 class="big" id="devs-title">Ask your AI assistant about your interviews</h2>
+      <div class="devs-grid">
+        <figure class="chat" data-chat>
+          <div class="msg user">
+            <p class="who">You</p>
+            <p>Which customers mentioned problems with pausing their subscriptions?</p>
+          </div>
+          <p class="tool-call">Vaundro: search “pause” · get_highlights</p>
+          <div class="msg bot">
+            <p class="who">Assistant</p>
+            <p>Three of the five. Mina wanted to skip every other week, but didn't know skipping
+              existed. Grace wanted to pause it herself on the website while she was away. Kenji
+              had already paused for three months, and left because the menu hadn't changed.</p>
+            <ul class="refs">
+              <li>Mina Okafor · 1:38</li>
+              <li>Grace Mbeki · 1:49</li>
+              <li>Kenji Watanabe · 1:32</li>
+            </ul>
+          </div>
+          <figcaption>An example conversation, written for this page. The interviews,
+            quotes and times are the demo's.</figcaption>
+        </figure>
+        <ul class="points">
+          <li><strong>Read-only.</strong> It searches and reads transcripts and highlights, and
+            never changes anything.</li>
+          <li><strong>One account's view.</strong> It uses a read token, so it sees what that
+            person sees, and every transcript it opens is logged.</li>
+          <li><strong>Your assistant.</strong> Claude Desktop, Claude Code or another MCP client.
+            Self-hosted now; hosted plans get it at the hosted launch.</li>
+          <li><strong>And an API.</strong> JSON under <code>/api/v1</code>, with OpenAPI docs at
+            <code>/docs</code>.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 7. Pricing -->
+    <section id="pricing" class="pricing wrap" aria-labelledby="pricing-title">
       <p class="label">Pricing</p>
-      <h2 class="big">No per-seat pricing.</h2>
-      <p class="sub">Self-hosting is free forever. Hosted plans are one flat price a month,
-        not a price per person, and viewers are free on every plan: anyone who only needs to
-        read the research doesn't take up a place. AI usage is billed by your own provider.</p>
-      <div class="plan-notes">
-        <div>
-          <h3>Included in every plan</h3>
-          <ul>
-            <li>AI on your own key</li>
-            <li>The MCP server for Claude and other assistants (on hosted plans, it comes
-              with the hosted launch)</li>
-            <li>Transcript upload and the Dovetail importer</li>
-            <li>Recording transcription with speakers (hosted plans get a monthly hour
-              limit, set before they open)</li>
-            <li>Roles, audit log and access log</li>
-            <li>Export and deletion of your data, any time</li>
-          </ul>
-        </div>
-        <div>
-          <h3>Coming later</h3>
-          <ul>
-            <li>Single sign-on (Business)</li>
-          </ul>
-        </div>
-      </div>
+      <h2 class="big" id="pricing-title">No per-seat pricing</h2>
+      <p class="sub">Self-hosting is free. Hosted plans are one flat price a month, opening
+        February 2027, and people who only read the research are always free.</p>
+
+      <ul class="plan-notes plan-notes-2">
+        <li><strong>AI is billed by your provider.</strong> No plan includes AI usage and we add
+          nothing on top. Without AI, everything else works.</li>
+        <li><strong>Editors and viewers.</strong> Editors add interviews, highlight and tag.
+          Viewers open and search everything, and don't count toward a plan.</li>
+      </ul>
 
       <!-- Limits match PLANS in app/billing/__init__.py (Donghwa, 13 Dec 2026): viewers free, Starter 3 editors, Team and Business unlimited editors. Change both together. -->
       <div class="plans">
@@ -129,23 +318,27 @@
           <h3>Self-hosted</h3>
           <p class="price">$0</p>
           <p class="per">run it yourself</p>
-          <p class="limits">Unlimited people and workspaces</p>
+          <p class="limits">Unlimited workspaces, editors and viewers</p>
+          <p class="fit">For teams who want the data on their own server.</p>
           <ul>
             <li>Everything in the open-source app</li>
             <li>Docker setup in one command</li>
-            <li>Interviews stored on your own server</li>
+            <li>Transcription and local AI, if you switch them on</li>
           </ul>
           <!-- REPO-PUBLIC: restore when the repository is public.
-          <a class="btn" href="https://github.com/launchtik/vaundro">Get the code</a> -->
+          <a class="btn" href="https://github.com/launchtik/vaundro#quick-start">Install guide</a> -->
+          <!-- RAILWAY-BUTTON: restore once the Railway template exists (docs/railway-template.md).
+          <a class="btn" href="https://railway.com/deploy/TEMPLATE_CODE">Deploy on Railway</a> -->
         </div>
         <div class="plan">
           <h3>Starter</h3>
           <p class="price">$24</p>
-          <p class="per">per month</p>
+          <p class="per">per month · opens February 2027</p>
           <p class="limits">1 workspace, 3 editors, free viewers</p>
+          <p class="fit">For a founder or a small research team.</p>
           <ul>
-            <li>For a founder or a small research team</li>
             <li>Hosting, updates and nightly backups done for you</li>
+            <li>Recording transcription, with a monthly hour limit</li>
             <li>Standard DPA and email support</li>
           </ul>
           <a class="btn" href="#waitlist">Join the waitlist</a>
@@ -153,21 +346,23 @@
         <div class="plan featured">
           <h3>Team</h3>
           <p class="price">$69</p>
-          <p class="per">per month</p>
+          <p class="per">per month · opens February 2027</p>
           <p class="limits">1 workspace, unlimited editors</p>
+          <p class="fit">For a product team that shares its research.</p>
           <ul>
-            <li>For a product team sharing research</li>
             <li>Everything in Starter</li>
+            <li>No limit on editors</li>
           </ul>
           <a class="btn primary" href="#waitlist">Join the waitlist</a>
         </div>
         <div class="plan">
           <h3>Business</h3>
           <p class="price">$149</p>
-          <p class="per">per month</p>
+          <p class="per">per month · opens February 2027</p>
           <p class="limits">Up to 5 workspaces, unlimited editors</p>
+          <p class="fit">For research across several products or clients.</p>
           <ul>
-            <li>For research across several products</li>
+            <li>Everything in Team</li>
             <li>Custom DPA if you need one</li>
             <li>Priority support</li>
           </ul>
@@ -175,7 +370,18 @@
         </div>
       </div>
 
-      <h3 class="table-title" id="compare-title">Compare plans</h3>
+      <details class="compare-more">
+      <summary><h3 class="table-title" id="compare-title">Compare every feature</h3></summary>
+      <p class="legend"><span class="yes"></span> Included ·
+        <span class="tag-soon">With hosted launch</span> ready when hosted plans open ·
+        <span class="tag-plan">Planned</span> not built yet</p>
+      <!-- On phones, plan-pick (made by the script at the end) shows one plan's column at a time. -->
+      <div class="plan-pick" role="group" aria-label="Plan to show in the table" hidden>
+        <button type="button" data-col="1">Self-hosted</button>
+        <button type="button" data-col="2">Starter</button>
+        <button type="button" data-col="3" aria-pressed="true">Team</button>
+        <button type="button" data-col="4">Business</button>
+      </div>
       <p class="scroll-hint">Swipe the table sideways to see every plan.</p>
       <div class="compare-wrap" role="region" aria-labelledby="compare-title" tabindex="0">
         <table class="compare">
@@ -187,18 +393,25 @@
               <th scope="col">Business <span>$149</span></th></tr>
           </thead>
           <tbody>
+            <tr class="group"><th scope="rowgroup" colspan="5">People and workspaces</th></tr>
             <tr><th scope="row">Editors</th><td>Unlimited</td><td>3</td><td class="hot">Unlimited</td><td>Unlimited</td></tr>
             <tr><th scope="row">Viewers (read-only)</th><td>Unlimited</td><td>Unlimited, free</td><td class="hot">Unlimited, free</td><td>Unlimited, free</td></tr>
             <tr><th scope="row">Workspaces</th><td>Unlimited</td><td>1</td><td class="hot">1</td><td>Up to 5</td></tr>
-            <tr><th scope="row">Hosting, updates, nightly backups</th><td>You run it</td><td><span class="yes"><span class="sr">Included</span></span></td><td class="hot"><span class="yes"><span class="sr">Included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td></tr>
-            <tr><th scope="row">AI on your own key</th><td><span class="yes"><span class="sr">Included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td><td class="hot"><span class="yes"><span class="sr">Included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td></tr>
-            <tr><th scope="row">MCP server</th><td><span class="yes"><span class="sr">Included</span></span></td><td>With hosted launch</td><td class="hot">With hosted launch</td><td>With hosted launch</td></tr>
-            <tr><th scope="row">Transcript upload, Dovetail importer</th><td><span class="yes"><span class="sr">Included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td><td class="hot"><span class="yes"><span class="sr">Included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td></tr>
-            <tr><th scope="row">Recording transcription</th><td>You switch it on</td><td><span class="yes"><span class="sr">Included</span></span></td><td class="hot"><span class="yes"><span class="sr">Included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td></tr>
-            <tr><th scope="row">Export and deletion, any time</th><td><span class="yes"><span class="sr">Included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td><td class="hot"><span class="yes"><span class="sr">Included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td></tr>
+            <tr class="group"><th scope="rowgroup" colspan="5">Getting interviews in</th></tr>
+            <tr><th scope="row">Transcript upload and paste <em>(VTT, SRT, DOCX, TXT, MD, JSON, CSV)</em></th><td><span class="yes"><span class="sr">Included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td><td class="hot"><span class="yes"><span class="sr">Included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td></tr>
+            <tr><th scope="row">Dovetail highlights importer <em>(not yet tested on a real export)</em></th><td><span class="yes"><span class="sr">Included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td><td class="hot"><span class="yes"><span class="sr">Included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td></tr>
+            <tr><th scope="row">Recording transcription</th><td>You switch it on</td><td>Monthly hour limit, set before launch</td><td class="hot">Monthly hour limit, set before launch</td><td>Monthly hour limit, set before launch</td></tr>
+            <tr class="group"><th scope="rowgroup" colspan="5">AI and assistants</th></tr>
+            <tr><th scope="row">AI on your own key <em>(billed by your provider)</em></th><td><span class="yes"><span class="sr">Included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td><td class="hot"><span class="yes"><span class="sr">Included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td></tr>
+            <tr><th scope="row">AI on a model on your own machine</th><td><span class="yes"><span class="sr">Included</span></span></td><td>Not on hosted</td><td class="hot">Not on hosted</td><td>Not on hosted</td></tr>
+            <tr><th scope="row">MCP server, read-only</th><td><span class="yes"><span class="sr">Included</span></span></td><td><span class="tag-soon">With hosted launch</span></td><td class="hot"><span class="tag-soon">With hosted launch</span></td><td><span class="tag-soon">With hosted launch</span></td></tr>
+            <tr class="group"><th scope="rowgroup" colspan="5">Running it</th></tr>
+            <tr><th scope="row">Hosting, updates, nightly backups</th><td>You run it</td><td><span class="tag-soon">With hosted launch</span></td><td class="hot"><span class="tag-soon">With hosted launch</span></td><td><span class="tag-soon">With hosted launch</span></td></tr>
             <tr><th scope="row">Roles, audit log, access log</th><td><span class="yes"><span class="sr">Included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td><td class="hot"><span class="yes"><span class="sr">Included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td></tr>
+            <tr><th scope="row">Export and deletion, any time</th><td><span class="yes"><span class="sr">Included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td><td class="hot"><span class="yes"><span class="sr">Included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td></tr>
+            <tr><th scope="row">Import a workspace export</th><td><span class="tag-plan">Planned</span></td><td><span class="tag-plan">Planned</span></td><td class="hot"><span class="tag-plan">Planned</span></td><td><span class="tag-plan">Planned</span></td></tr>
+            <tr><th scope="row">Single sign-on</th><td><span class="no"><span class="sr">Not included</span></span></td><td><span class="no"><span class="sr">Not included</span></span></td><td class="hot"><span class="no"><span class="sr">Not included</span></span></td><td><span class="tag-plan">Planned</span></td></tr>
             <tr><th scope="row">Data processing agreement</th><td>Not needed</td><td>Standard</td><td class="hot">Standard</td><td>Standard or custom</td></tr>
-            <tr><th scope="row">Single sign-on <em>(planned)</em></th><td><span class="no"><span class="sr">Not included</span></span></td><td><span class="no"><span class="sr">Not included</span></span></td><td class="hot"><span class="no"><span class="sr">Not included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td></tr>
             <tr><th scope="row">Support</th><td>Community</td><td>Email</td><td class="hot">Email</td><td>Priority</td></tr>
           </tbody>
         </table>
@@ -207,57 +420,94 @@
         with nightly backups, the MCP server and transcription from the first day. The monthly
         transcription hour limit for each plan is set before they open. Until then, prices,
         limits and features may still change.</p>
+      </details>
+    </section>
 
+    <!-- 8. FAQ -->
+    <section id="faq" class="faq-sec wrap" aria-labelledby="faq-title">
+      <p class="label">Questions</p>
+      <h2 class="big" id="faq-title">Before you choose</h2>
       <div class="faq">
-        <h3 class="table-title">Questions</h3>
         <details>
-          <summary>What counts as a workspace?</summary>
-          <p>A workspace is one shared space with its own members, projects, tags, AI key and
-            settings. Most teams keep all their research in one; some use one per product or
-            client. Starter and Team include one workspace, Business includes up to five.</p>
+          <summary>What do I need to self-host it?</summary>
+          <p>A server with Docker and Docker Compose, or Python 3.12+ and Postgres 15+. Set a
+            <code>SECRET_KEY</code> so AI keys can be saved, and put a reverse proxy in front for
+            HTTPS. Transcription needs about 1.6 to 2.5 GB of memory while it works and downloads
+            about 1 GB of models once. Backups are yours to set up; the README has the steps.</p>
         </details>
         <details>
-          <summary>Who counts toward a plan's editors?</summary>
-          <p>Owners and editors, the people who can add interviews, highlight, tag and change
-            settings. Viewers can open and search the research but can't change anything, and
-            they're free and unlimited on every plan, so stakeholders never need a paid place.</p>
+          <summary>Who owns the data?</summary>
+          <p>You do. Self-hosted, it never reaches us. On every plan, owners can export a whole
+            workspace as a zip file at any time, and delete a workspace or their account
+            themselves.</p>
         </details>
         <details>
-          <summary>Where is my data hosted?</summary>
+          <summary>Where is hosted data kept?</summary>
           <p>Hosted Vaundro runs on Railway in the United States (US East). Vaundro stores
-            transcripts, highlights and tags. When you upload a transcript file, Vaundro reads
-            the text out of it and keeps that text and the file's name, not the file itself.
-            A recording you upload to transcribe is kept only until its transcript is made,
-            then deleted; only the transcript stays. To keep everything on a server you choose,
-            self-host it.</p>
+            transcripts, highlights and tags. When you upload a transcript file, it keeps the
+            text and the file's name, not the file. A recording you upload to transcribe is kept
+            only until its transcript is made, then deleted. To keep everything on a server you
+            choose, self-host it.</p>
+        </details>
+        <details>
+          <summary>What does the AI cost?</summary>
+          <p>Whatever your AI provider charges you for it, at their own rates. There are no
+            credits and no markup from us, and your interview text goes to them under your own
+            account's terms. Answers, themes and summaries are saved, so opening them again costs
+            nothing. Without AI set up, everything except the AI features still works.</p>
+        </details>
+        <details>
+          <summary>Can it run without sending interviews anywhere?</summary>
+          <p>Self-hosted, yes. Transcription can run on your own server, and AI can use a model on
+            your own machine, such as Ollama, so interviews never leave your network. Local models
+            aren't available on the hosted service.</p>
+        </details>
+        <details>
+          <summary>How do I move from Dovetail?</summary>
+          <p>Export your transcripts as <code>.vtt</code> files and your highlights as a CSV,
+            upload the transcripts, then import the CSV with a preview first. The importer hasn't
+            been tested on a real Dovetail export yet. <a href="dovetail-alternative.html#move-title">The steps in detail</a>.</p>
         </details>
         <details>
           <summary>Can I move between self-hosted and hosted?</summary>
-          <p>Both run the same open-source code. On every plan you can export a whole workspace
-            as a zip file at any time, and delete your workspace or account yourself. A one-step
-            import of that export into another Vaundro is planned.</p>
+          <p>Both run the same open-source code. You can export a whole workspace as a zip file
+            at any time. A one-step import of that export into another Vaundro is planned.</p>
         </details>
         <details>
-          <summary>Why bring my own AI key?</summary>
-          <p>You pay your AI provider directly at their own rates, with no credits or markup from
-            us, and your interview text goes to them under your own account's terms. That can be
-            Anthropic, Azure OpenAI or any OpenAI-compatible service. Self-hosted, it can also be a
-            model on your own machine, such as Ollama, so interviews never leave your network.
-            Without AI set up, everything except
-            the AI features still works.</p>
+          <summary>What counts as a workspace, an editor and a viewer?</summary>
+          <p>A workspace is one shared space with its own members, projects, tags, AI key and
+            settings; most teams need one. Editors and owners add interviews, highlight, tag and
+            change settings, and count toward a plan. Viewers open and search but can't change
+            anything, and they're free and unlimited on every plan.</p>
+        </details>
+        <details>
+          <summary>When can I use hosted Vaundro?</summary>
+          <p>Hosted plans are planned to open in February 2027. Join the waitlist and we'll email
+            you once when they open. Until then, the demo shows the same app.</p>
+        </details>
+        <details>
+          <summary>What support is there?</summary>
+          <p>Hosted plans get email support, and Business gets priority. Self-hosted support is
+            through the community. Security problems go privately to
+            <a href="mailto:hello@vaundro.com?subject=Security">hello@vaundro.com</a>; Vaundro
+            is maintained by one person, who replies within 7 days.</p>
         </details>
       </div>
     </section>
 
+    <!-- 9. Final call to action and waitlist -->
     <section id="waitlist" class="waitlist wrap">
       <div class="waitlist-grid">
         <div>
-          <p class="label">Waitlist</p>
-          <h2 class="big">Join the hosted waitlist</h2>
-          <p class="sub">Hosted Vaundro is planned to open in February 2027. We'll email
-            you once when it opens. Plans start at $24 a month. No other mail.</p>
+          <p class="label">Get started</p>
+          <h2 class="big">Try it today, or wait for hosted</h2>
+          <p class="sub">The demo is the whole app on made-up interviews, with no signup.
+            Hosted Vaundro opens in February 2027; join the waitlist and we'll email you when
+            it does.</p>
+          <a class="btn primary" href="https://demo.vaundro.com/">Try the live demo</a>
+          <!-- REPO-PUBLIC: restore when the repository is public.
+          <a class="btn" href="https://github.com/launchtik/vaundro">View on GitHub</a> -->
         </div>
-
       <!--
         Kit form "Vaundro waitlist" (new Kit account, 13 Dec 2026). To switch
         services, put the new URL in both action and data-endpoint:
@@ -303,16 +553,26 @@
   </main>
 
   <footer class="wrap">
-    <p>Vaundro is open source under the AGPL-3.0 license.
-      <a href="security.html">Security</a> · <a href="data.html">Data handling</a> ·
-      <a href="about.html">About</a> · <a href="roadmap.html">Roadmap</a> ·
-      <a href="dovetail-alternative.html">Vaundro vs Dovetail</a> ·
-      <a href="vs-condens-aurelius.html">Vaundro vs Condens and Aurelius</a> ·
-      <a href="privacy.html">Waitlist privacy notice</a></p>
+    <nav class="foot-links" aria-label="More about Vaundro">
+      <a href="https://demo.vaundro.com/">Demo</a>
+      <a href="dovetail-alternative.html">Vaundro vs Dovetail</a>
+      <a href="vs-condens-aurelius.html">Vaundro vs Condens and Aurelius</a>
+      <a href="privacy.html">Waitlist privacy notice</a>
+      <a href="mailto:hello@vaundro.com">Contact</a>
+      <!-- REPO-PUBLIC: restore when the repository is public.
+      <a href="https://github.com/launchtik/vaundro">GitHub</a>
+      <a href="https://github.com/launchtik/vaundro#readme">Documentation</a> -->
+      <a href="security.html">Security</a>
+      <a href="data.html">Data handling</a>
+      <a href="about.html">About</a>
+      <a href="roadmap.html">Roadmap</a>
+    </nav>
+    <p>Vaundro is open source under the AGPL-3.0 license.</p>
   </footer>
 
-  <script src="objects.js?v=a2f36cb1" defer></script>
-  <script src="smooth-scroll.js?v=a2f36cb1" defer></script>
+  <script src="objects.js?v=a5398b91" defer></script>
+  <script src="smooth-scroll.js?v=a5398b91" defer></script>
+  <script src="home.js?v=a5398b91" defer></script>
   <script>
     (function () {
       var form = document.getElementById("waitlist-form");
