@@ -114,7 +114,9 @@ it (check the package is public under the repository's Packages).
 
 Release images for amd64 and arm64 are at `ghcr.io/launchtik/vaundro`. To use one instead
 of building, replace `build: .` under `api` in `docker-compose.yml` with
-`image: ghcr.io/launchtik/vaundro:0.1` and run `docker compose up -d`.
+`image: ghcr.io/launchtik/vaundro:0.1` and run `docker compose up -d`. For
+[transcription](#transcribing-recordings), the `0.1-transcribe` image has the speech
+libraries built in: use it for the `worker` service (in place of its `build:` section).
 -->
 
 <!-- RAILWAY-BUTTON: restore with the button at the top.
@@ -345,8 +347,8 @@ and its interviews are synthetic voices, which are cleaner than real calls.
 Expect more mistakes with crosstalk, accents, names and jargon, and check marked
 lines before you quote them. Other languages, including Korean, have not been
 measured. Recordings over 120 minutes or 500 MB are refused by default
-(`TRANSCRIBE_MAX_MINUTES`, `TRANSCRIBE_MAX_UPLOAD_MB`). The ready-made image
-doesn't include transcription. The public demo doesn't take uploads.
+(`TRANSCRIBE_MAX_MINUTES`, `TRANSCRIBE_MAX_UPLOAD_MB`). Of the ready-made images,
+only the `-transcribe` one can transcribe. The public demo doesn't take uploads.
 
 ## AI analysis
 

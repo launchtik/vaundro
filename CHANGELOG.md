@@ -55,9 +55,9 @@ The first public release.
 
 - Docker Compose setup; migrations run on start.
 - Ready-made images for amd64 and arm64 at `ghcr.io/launchtik/vaundro`,
-  published when a release is tagged, after the tests pass. The image does not
-  include transcription; the Compose `worker` builds it with
-  `EXTRAS=transcribe`.
+  published when a release is tagged, after the tests pass: a basic image
+  (`0.1`) and one with transcription built in (`0.1-transcribe`). Speech models
+  download on first use.
 - Public demo mode (`DEMO_MODE=true`).
 - Hosted plans ($24 / $69 / $149 a month) and Polar billing code, off unless
   `HOSTED=true`. Plans count editors only; viewers are free on every plan.
