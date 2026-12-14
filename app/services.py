@@ -116,10 +116,21 @@ def usable_tags(db: Session, project: Project, tag_ids: list[uuid.UUID]) -> list
     return usable
 
 
+def natural_key(name: str) -> list:
+    """Sort key that reads numbers as numbers, so "Tag 2" comes before "Tag 10" (not "Tag 1, Tag 10, Tag 11, Tag 2")."""
+    return [int(part) if i % 2 else part for i, part in enumerate(re.split(r"(\d+)", name.casefold()))]
+
+
+def sort_tags(tags) -> list[Tag]:
+    """Tags in reading order: by name, case-insensitive, numbers in number order."""
+    return sorted(tags, key=lambda t: natural_key(t.name))
+
+
 def tags_for_project(db: Session, project: Project) -> list[Tag]:
-    return db.scalars(select(Tag).where(Tag.workspace_id == project.workspace_id,
-                                        (Tag.project_id.is_(None)) | (Tag.project_id == project.id))
-                      .order_by(Tag.project_id.is_not(None), func.lower(Tag.name))).all()
+    """Shared tags first, then the project's own, each in natural name order."""
+    tags = db.scalars(select(Tag).where(Tag.workspace_id == project.workspace_id,
+                                        (Tag.project_id.is_(None)) | (Tag.project_id == project.id))).all()
+    return sorted(tags, key=lambda t: (t.project_id is not None, natural_key(t.name)))
 
 
 def get_or_create_tag(db: Session, project: Project, name: str) -> Tag:

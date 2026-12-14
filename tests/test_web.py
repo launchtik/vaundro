@@ -64,7 +64,7 @@ def test_web_flow(client):
                       data={"dry_run": "1"})
     assert "Import preview" in imp.text and "placed in a transcript" in imp.text
     bad = client.post(f"{p_url}/import", files={"file": ("h.csv", b"Zitat\nx\n")})
-    assert "could not find the highlight text column" in bad.text
+    assert "find the highlight text column" in bad.text and "Zitat" in bad.text and '{"text"' not in bad.text
     fixed = client.post(f"{p_url}/import", files={"file": ("h.csv", b"Zitat\nx\n")}, data={"map_text": "Zitat"})
     assert "Import done" in fixed.text
 
