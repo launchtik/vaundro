@@ -38,11 +38,17 @@
       }, { rootMargin: "-45% 0px -50% 0px" });
       steps.forEach(function (s) { io.observe(s); });
     }
-    // Full-screen layout on a wide screen: the screens cross-fade exactly as far as you
-    // have scrolled from one step to the next (and the steps' text with them), with no
-    // movement of their own, so a screen stays still while the page settles.
+    // Full-screen layout on a wide screen: the screens cross-fade as you scroll from one step
+    // to the next (and the steps' text with them), with no movement of their own, so a
+    // screen stays still while the page settles. The fade is short and sits a little past
+    // halfway (FADE_FROM to FADE_TO of the way), so each screen holds for most of its step.
     var wideW = window.matchMedia("(min-width: 961px)"), bar = document.querySelector(".top");
     function pageY(el) { var t = 0; while (el) { t += el.offsetTop; el = el.offsetParent; } return t; }
+    var FADE_FROM = 0.35, FADE_TO = 0.6;
+    function fade(t) {
+      t = Math.min(1, Math.max(0, (t - FADE_FROM) / (FADE_TO - FADE_FROM)));
+      return t * t * (3 - 2 * t);
+    }
     var tieRaf = 0;
     function tie() {
       tieRaf = 0;
@@ -55,9 +61,12 @@
       var th = bar ? bar.offsetHeight : 0, y = window.scrollY;
       // The scroll position where each step sits in place.
       var at = steps.map(function (st, k) { return k === 0 ? pageY(walk.parentElement) - th : pageY(st) - th; });
+      // Between two steps, each screen holds still for the first FADE_FROM of the way, the
+      // two cross-fade quickly until FADE_TO, and the new screen holds for the rest, so it's
+      // fully there well before its step reaches its place.
       var w = at.map(function (p, k) {
-        if (y <= p) return k === 0 ? 1 : Math.max(0, 1 - (p - y) / (p - at[k - 1]));
-        return k === at.length - 1 ? 1 : Math.max(0, 1 - (y - p) / (at[k + 1] - p));
+        if (y <= p) return k === 0 ? 1 : fade((y - at[k - 1]) / (p - at[k - 1]));
+        return k === at.length - 1 ? 1 : 1 - fade((y - p) / (at[k + 1] - p));
       });
       screens.forEach(function (sc, k) {
         sc.style.opacity = w[k].toFixed(3);
@@ -69,6 +78,22 @@
       });
     }
     function tieSoon() { if (!tieRaf) tieRaf = requestAnimationFrame(tie); }
+    // A screen that isn't showing, or a dimmed step's button, can still get keyboard focus
+    // (Tab): bring that step into place first, so what has focus is what's in view.
+    screens.concat(steps).forEach(function (el) {
+      var k = Number(el.getAttribute("data-screen") || el.getAttribute("data-step")) - 1;
+      el.addEventListener("focusin", function () {
+        if (!wideW.matches || el.classList.contains("on")) return;
+        var th = bar ? bar.offsetHeight : 0;
+        var y = k === 0 ? pageY(walk.parentElement) - th : pageY(steps[k]) - th;
+        // after the browser's own scroll to the focused link
+        requestAnimationFrame(function () {
+          window.scrollTo({ top: y, behavior: "instant" });
+          if (walk.classList.contains("tied")) tie();
+          else show(String(k + 1));
+        });
+      });
+    });
     window.addEventListener("scroll", tieSoon, { passive: true });
     window.addEventListener("resize", tieSoon);
     window.addEventListener("load", tieSoon);
@@ -125,7 +150,7 @@
   }
 
   /* ---------- Full-size screenshots ---------- */
-  var dialog = null;
+  var dialog = null, opener = null;
   function zoom(link) {
     var img = link.querySelector("img");
     var src = img.currentSrc || img.src;
@@ -136,11 +161,18 @@
       dialog.className = "zoom";
       dialog.innerHTML = '<form method="dialog"><button class="btn zoom-close">Close</button></form><img alt="">';
       dialog.addEventListener("click", function (e) { if (e.target === dialog || e.target.tagName === "IMG") dialog.close(); });
+      // Close, Escape or a tap outside: let the page scroll again and go back to the screenshot
+      dialog.addEventListener("close", function () {
+        document.documentElement.classList.remove("zoom-open");
+        if (opener) { opener.focus({ preventScroll: true }); opener = null; }
+      });
       document.body.appendChild(dialog);
     }
     var big = dialog.querySelector("img");
     big.src = src;
     big.alt = img.alt;
+    opener = link;
+    document.documentElement.classList.add("zoom-open");
     dialog.showModal();
   }
   Array.prototype.forEach.call(document.querySelectorAll("[data-zoom]"), function (a) {
@@ -242,10 +274,15 @@
   // place and stops there. Going up is plain scrolling, with no stops or snapping. The rest of that swipe (a trackpad's momentum, or more notches without
   // a pause) is ignored, so the page lands once and stays still. A new swipe, the wheel
   // turned the other way, or a short pause lets the next scroll go on to the section after.
-  // If a scroll down stops part way, the page eases to the nearest section's place.
-  // Touch screens use the browser's own snapping (style.css), only while going down.
+  // If a scroll down stops part way close to a section's place (within a fifth of the
+  // screen), the page eases there; further away it stays where it stopped, and the next
+  // scroll down still stops at the next section.
+  // Touch screens use the browser's own snapping (style.css), only while going down and
+  // only near a section's place; a flick down that would carry past the next section is
+  // held there (see "Touch" below).
   var coarse = window.matchMedia("(hover: none) and (pointer: coarse)");
   var QUIET = 200;   // ms without wheel that ends a swipe
+  var NEAR = 0.2;    // eases to a section only from this share of the screen's height away
   var tgt = null, pos = 0, raf = 0, gest = null, quietT = 0, idleT = 0, pressed = false;
   var lastDir = 1, lastY = window.scrollY;
   var gliding = false, glideId = 0;
@@ -393,12 +430,13 @@
   function stopGlide() { if (gliding) { glideId++; gliding = false; } }
 
   // Left part way between two sections (a scroll that stopped short, the scrollbar, find
-  // in page): ease to the nearest section's place.
+  // in page) close to a section's place: ease there. Further away, stay put.
   function settle() {
     if (gliding || gest || tgt !== null || pressed || lastDir < 0 || coarse.matches || root.classList.contains("snap-off")) return;
     var list = stops(), y = window.scrollY;
     if (where(list, y) >= 0) return;
     var i = nearest(list, y), end = Math.abs(y - list[i][0]) < Math.abs(y - list[i][1]) ? 0 : 1;
+    if (Math.abs(list[i][end] - y) > window.innerHeight * NEAR) return;
     glide(list[i][end], 260 + Math.abs(list[i][end] - y) * 0.9, outCubic, aimAt(i, end));
   }
   window.addEventListener("scroll", function () {
@@ -410,6 +448,25 @@
     clearTimeout(idleT);
     idleT = setTimeout(settle, 220);
   }, { passive: true });
+  // Touch: the browser snaps only near a section's place (proximity, style.css), and its
+  // scroll-snap-stop isn't kept by every browser with that, so a flick down is held here
+  // at the next section's place: once the page passes it, it goes back to it and stays
+  // until the flick has run out. A new touch going down can then go on to the next one.
+  var touchHi = null, touchT = 0;
+  window.addEventListener("touchstart", function (e) {
+    if (!coarse.matches || e.touches.length > 1 || blocked(e.target)) { touchHi = null; return; }
+    var y = window.scrollY;
+    touchHi = limits(stops(), y)[1];
+    if (touchHi <= y + 1) touchHi = null;
+  }, { passive: true });
+  window.addEventListener("scroll", function () {
+    if (touchHi === null || !coarse.matches) return;
+    clearTimeout(touchT);
+    touchT = setTimeout(function () { touchHi = null; }, 400);
+    if (lastDir > 0 && window.scrollY > touchHi + 2) { lastY = touchHi; jump(touchHi); }
+  }, { passive: true });
+  // A tap on a link (the side bar, "See pricing") scrolls by itself: don't hold that.
+  document.addEventListener("click", function () { touchHi = null; }, true);
   document.addEventListener("mousedown", function () { pressed = true; stopGlide(); });
   document.addEventListener("mouseup", function () { pressed = false; clearTimeout(idleT); idleT = setTimeout(settle, 220); });
 

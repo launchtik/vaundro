@@ -5,7 +5,7 @@
   {% if not q.verified %}<p class="warn small">This quote was not found word for word in the transcript. Check it before you use it.</p>
   {% elif transcript_id and can_edit %}
   <form method="post" action="/p/{{ project.id }}/t/{{ transcript_id }}/ai/highlight?next={{ back }}" class="inline small">
-    <input type="hidden" name="start" value="{{ q.start_offset }}"><input type="hidden" name="end" value="{{ q.end_offset }}">
+    <input type="hidden" name="start" value="{{ q.start_offset }}"><input type="hidden" name="end" value="{{ q.end_offset }}"><input type="hidden" name="quote" value="{{ q.quote }}">
     <button class="secondary">Save as highlight</button>
   </form>
   {% endif %}

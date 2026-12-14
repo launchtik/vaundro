@@ -198,3 +198,24 @@ def test_cli_commands_are_recorded(client, capsys):
     assert "member.added" in out and "command line" in out and email in out
     ev = find(actions(client, ws), "member.added", email)[0]
     assert ev["actor_email"] == "command line" and ev["details"]["via"] == "command line"
+
+
+def test_cli_add_member_records_what_happened(client, capsys):
+    # QC a1 C10: a lower role left the role unchanged but logged "member.added role=viewer"; re-adding logged again.
+    from app import cli
+    ws, _ = make_project(client)
+    email = f"cli-{uuid.uuid4().hex[:6]}@example.com"
+    signed_in_client(client.app, email=email).close()
+    cli.main(["add-member", ws["slug"], email, "--role", "editor"])
+    assert "Added" in capsys.readouterr().out
+    cli.main(["add-member", ws["slug"], email, "--role", "viewer"])
+    out = capsys.readouterr().out
+    assert "already in" in out and "as editor" in out and "never lowers" in out
+    cli.main(["add-member", ws["slug"], email, "--role", "editor"])
+    assert "Nothing changed" in capsys.readouterr().out
+    cli.main(["add-member", ws["slug"], email, "--role", "owner"])
+    assert "is now owner" in capsys.readouterr().out
+    added = find(actions(client, ws), "member.added", email)
+    assert len(added) == 1 and added[0]["details"]["role"] == "editor"
+    changed = find(actions(client, ws), "member.role_changed", email)
+    assert len(changed) == 1 and changed[0]["details"]["old_role"] == "editor" and changed[0]["details"]["new_role"] == "owner"

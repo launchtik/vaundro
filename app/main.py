@@ -3,7 +3,8 @@ from pathlib import Path
 from urllib.parse import quote, urlsplit
 
 from fastapi import FastAPI, Request
-from fastapi.exception_handlers import http_exception_handler
+from fastapi.exception_handlers import http_exception_handler, request_validation_exception_handler
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, PlainTextResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import text
@@ -43,16 +44,33 @@ app.include_router(transcription_routes.router)
 app.include_router(billing_web.router)
 app.include_router(usage_web.router)
 app.mount("/static", StaticFiles(directory=Path(__file__).parent / "static"), name="static")
+# Added before same_origin_writes, which so wraps it: a cross-site post is refused before its size is looked at.
+app.add_middleware(transcription_routes.UploadLimit)
 
 
 @app.exception_handler(StarletteHTTPException)
 async def not_found_page(request: Request, exc: StarletteHTTPException):
     """A browser that opens a missing address gets a page, not the API's {"detail": ...} answer.
     The API, static files and every other error keep FastAPI's usual response."""
-    if (exc.status_code == 404 and "text/html" in request.headers.get("accept", "")
-            and not request.url.path.startswith(("/api/", "/static/"))):
+    browser_page = ("text/html" in request.headers.get("accept", "")
+                    and not request.url.path.startswith(("/api/", "/static/")))
+    if browser_page and exc.status_code == 404:
         return web.render_not_found(request)
+    if browser_page and exc.status_code in (400, 403, 405, 409, 413, 422):
+        return web.render_error(request, exc.status_code, exc.detail)
     return await http_exception_handler(request, exc)
+
+
+@app.exception_handler(RequestValidationError)
+async def invalid_form_page(request: Request, exc: RequestValidationError):
+    """A browser form with a missing or malformed field gets a page; the API keeps its 422 JSON."""
+    if "text/html" in request.headers.get("accept", "") and not request.url.path.startswith("/api/"):
+        return web.render_error(request, 422, None)
+    try:
+        return await request_validation_exception_handler(request, exc)
+    except UnicodeEncodeError:  # the input it echoes back holds a lone surrogate, which JSON can't carry as UTF-8
+        errors = [{k: v for k, v in e.items() if k not in ("input", "ctx")} for e in exc.errors()]
+        return JSONResponse({"detail": errors}, status_code=422)
 
 
 @app.middleware("http")
@@ -78,6 +96,8 @@ async def same_origin_writes(request: Request, call_next):
     response.headers.setdefault("X-Frame-Options", "DENY")
     response.headers.setdefault("X-Content-Type-Options", "nosniff")
     response.headers.setdefault("Referrer-Policy", "same-origin")
+    if not request.url.path.startswith("/static/"):  # private pages must not come back from the cache after log out
+        response.headers.setdefault("Cache-Control", "no-store")
     if request.url.scheme == "https":  # behind a TLS proxy this needs FORWARDED_ALLOW_IPS (see README)
         response.headers.setdefault("Strict-Transport-Security", "max-age=31536000")
     return response
@@ -128,7 +148,12 @@ def login_required(request: Request, exc: web.LoginRequired):
     if nxt != "/":
         params.append(f"next={quote(nxt)}")
     if getattr(request.state, "session_ended", False):
-        msg = "You were signed out because your session expired or was idle too long. Log in again."
+        if demo_mode.enabled():
+            hours = get_settings().demo_ttl_hours
+            msg = (f"Your demo session ended. Demo copies are deleted {hours} hour{'' if hours == 1 else 's'} "
+                   "after they were opened. Start a new demo below.")
+        else:
+            msg = "You were signed out because your session expired or was idle too long. Log in again."
         if request.method != "GET":
             msg += " What you just sent was not saved."
         params.append(flash.query(msg))

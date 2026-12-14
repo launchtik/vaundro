@@ -1,0 +1,91 @@
+{
+ "id": "interview-team",
+ "language": "en",
+ "turns": [
+  {
+   "speaker": "A",
+   "start": 0.0,
+   "end": 5.35,
+   "text": "Thanks to both of you for joining. To start, how does your team share what you learn from customer calls?"
+  },
+  {
+   "speaker": "B",
+   "start": 5.95,
+   "end": 11.94,
+   "text": "Mostly in a weekly meeting. Whoever ran the calls gives a short summary and we paste the best quotes into a doc."
+  },
+  {
+   "speaker": "C",
+   "start": 12.54,
+   "end": 17.81,
+   "text": "And the doc grows very quickly. By the end of the quarter nobody scrolls back to the start."
+  },
+  {
+   "speaker": "A",
+   "start": 18.41,
+   "end": 20.64,
+   "text": "Has that caused a problem you can remember?"
+  },
+  {
+   "speaker": "C",
+   "start": 21.24,
+   "end": 22.01,
+   "text": "Yes."
+  },
+  {
+   "speaker": "C",
+   "start": 22.61,
+   "end": 27.95,
+   "text": "Last spring we built an export feature that three customers had already told us they would never use."
+  },
+  {
+   "speaker": "B",
+   "start": 28.55,
+   "end": 31.3,
+   "text": "Right, the notes were there. We just couldn't find them in time."
+  },
+  {
+   "speaker": "A",
+   "start": 31.9,
+   "end": 32.86,
+   "text": "What would have helped?"
+  },
+  {
+   "speaker": "B",
+   "start": 33.46,
+   "end": 36.88,
+   "text": "Being able to search across every call by topic, not by date."
+  },
+  {
+   "speaker": "C",
+   "start": 37.48,
+   "end": 41.83,
+   "text": "Same here. And seeing who said it, so we can ask them a follow-up question."
+  },
+  {
+   "speaker": "A",
+   "start": 42.43,
+   "end": 43.1,
+   "text": "Okay."
+  },
+  {
+   "speaker": "A",
+   "start": 43.7,
+   "end": 46.69,
+   "text": "Last question. Who chooses the tools your team uses?"
+  },
+  {
+   "speaker": "B",
+   "start": 47.29,
+   "end": 50.52,
+   "text": "Our head of product, but she usually asks the two of us first."
+  },
+  {
+   "speaker": "C",
+   "start": 51.12,
+   "end": 55.63,
+   "text": "If it's cheap and easy to set up, we can try it without a long approval."
+  }
+ ],
+ "text": "Thanks to both of you for joining. To start, how does your team share what you learn from customer calls? Mostly in a weekly meeting. Whoever ran the calls gives a short summary and we paste the best quotes into a doc. And the doc grows very quickly. By the end of the quarter nobody scrolls back to the start. Has that caused a problem you can remember? Yes. Last spring we built an export feature that three customers had already told us they would never use. Right, the notes were there. We just couldn't find them in time. What would have helped? Being able to search across every call by topic, not by date. Same here. And seeing who said it, so we can ask them a follow-up question. Okay. Last question. Who chooses the tools your team uses? Our head of product, but she usually asks the two of us first. If it's cheap and easy to set up, we can try it without a long approval."
+}

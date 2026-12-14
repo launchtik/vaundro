@@ -6,7 +6,6 @@ and one small script for selecting highlight text. No build step, no Node, and
 every page works with the same services the JSON API uses.
 """
 import base64
-import json
 import re
 import uuid
 from datetime import date, datetime, timezone
@@ -19,6 +18,8 @@ from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.importers.common import clean_text
+from app import textmatch
 from app import access_log, audit, auth, billing, recording, search_view, services, usage
 from app.ai import analysis
 from app.ai import settings as ai_settings
@@ -60,7 +61,7 @@ templates.env.globals["asset"] = asset
 def fmt_ms(ms: int | None) -> str:
     if ms is None:
         return ""
-    s = ms // 1000
+    s = max(ms, 0) // 1000
     return f"{s // 3600}:{s % 3600 // 60:02d}:{s % 60:02d}" if s >= 3600 else f"{s // 60}:{s % 60:02d}"
 
 
@@ -92,11 +93,25 @@ def _render(request: Request, name: str, /, status_code: int = 200, **ctx) -> HT
                is_owner=auth.has_role(role, "owner"), plan_state=plan_state)
     s = get_settings()
     ctx.update(demo=s.demo_mode, demo_ttl_hours=s.demo_ttl_hours, usage_on=usage.enabled())
+    ctx.setdefault("nav_projects", getattr(request.state, "nav_projects", None) or [])
     return templates.TemplateResponse(request, name, ctx, status_code=status_code)
 
 
 def render_not_found(request: Request) -> HTMLResponse:
     return _render(request, "not_found.html", status_code=404)
+
+
+_ERROR_HEADINGS = {403: "You can't open this", 405: "This page can't be opened that way"}
+
+
+def render_error(request: Request, status_code: int, detail) -> HTMLResponse:
+    """A browser gets a page for errors, not the API's {"detail": ...} answer."""
+    if isinstance(detail, str) and detail:
+        message = detail[0].upper() + detail[1:] + ("" if detail.endswith(".") else ".")
+    else:
+        message = "Something in the request was missing or not valid. Go back and try again."
+    return _render(request, "error.html", status_code=status_code,
+                   heading=_ERROR_HEADINGS.get(status_code, "That didn't work"), message=message)
 
 
 # --- who is asking ----------------------------------------------------------------------
@@ -106,10 +121,12 @@ class LoginRequired(Exception):
 
 
 def web_user(request: Request, db: Session = SessionDep) -> User:
-    try:
-        user = auth.resolve(request, db)
-    except HTTPException:  # a bad Bearer header on a web page: treat as signed out
-        request.state.user, user = None, None
+    """Web pages and forms act only for a browser session. API tokens (even valid ones) are
+    for /api/v1 and MCP: a read token must never reach a web form that writes."""
+    if auth.bearer(request) is not None:
+        request.state.user, request.state.token_scope = None, None
+        raise LoginRequired()
+    user = auth.resolve(request, db)
     if user is None:
         raise LoginRequired()
     return user
@@ -124,6 +141,7 @@ def _ws(request: Request, db: Session, slug: str, need: str = "viewer") -> Works
         raise HTTPException(404, "workspace not found")
     request.state.role = auth.check_role(db, request.state.user, ws.id, need)
     _plan(request, db, ws, need)
+    _nav(request, db, ws)
     return ws
 
 
@@ -131,7 +149,15 @@ def _project(request: Request, db: Session, project_id: uuid.UUID, need: str = "
     p, request.state.role = auth.project_workspace_role(db, request.state.user, project_id, need)
     ws = db.get(Workspace, p.workspace_id)
     _plan(request, db, ws, need)
+    _nav(request, db, ws)
     return p, ws
+
+
+def _nav(request: Request, db: Session, ws: Workspace) -> None:
+    """The workspace's projects for the sidebar, by name. Only called once the member's role is checked."""
+    request.state.nav_projects = db.execute(
+        select(Project.id, Project.name).where(Project.workspace_id == ws.id).order_by(func.lower(Project.name), Project.created_at)
+    ).all()
 
 
 def _plan(request: Request, db: Session, ws: Workspace, need: str) -> None:
@@ -142,6 +168,23 @@ def _plan(request: Request, db: Session, ws: Workspace, need: str) -> None:
     request.state.plan_state = st = billing.state(db, ws)
     if need == "editor":
         billing.check_writable(db, ws, st)
+
+
+def _uuid(value: str) -> uuid.UUID:
+    """An id sent in a form or JSON body; a malformed one is a 422, never a 500."""
+    try:
+        return uuid.UUID(str(value))
+    except (ValueError, TypeError, AttributeError):
+        raise HTTPException(422, "that id is not valid")
+
+
+def _text_list(value) -> list[str]:
+    """A JSON field that should be a list of strings (a single string is not split into letters)."""
+    if value is None:
+        return []
+    if not isinstance(value, list) or not all(isinstance(x, (str, int)) for x in value):
+        raise HTTPException(422, "expected a list")
+    return [str(x) for x in value]
 
 
 def _slugify(db: Session, name: str) -> str:
@@ -224,9 +267,16 @@ def create_workspace(request: Request, name: str = Form(...), user: User = WebUs
     name = name.strip()
     if not name:
         return _redirect("/?all=1", "Give the workspace a name.")
-    ws = Workspace(name=name[:200], slug=_slugify(db, name))
-    db.add(ws)
-    db.flush()
+    for attempt in range(5):  # two posts at once can pick the same free slug; the unique index decides
+        ws = Workspace(name=name[:200], slug=_slugify(db, name))
+        try:
+            with db.begin_nested():
+                db.add(ws)
+                db.flush()
+            break
+        except IntegrityError:
+            if attempt == 4:
+                raise
     auth.add_member(db, ws.id, user.id, "owner")
     audit.record(db, "workspace.created", request=request, actor=user, workspace_id=ws.id, target=ws.name)
     db.commit()
@@ -243,7 +293,7 @@ def workspace(slug: str, request: Request, user: User = WebUser, db: Session = S
                                .where(Project.workspace_id == ws.id).group_by(Transcript.project_id)).all())
     h_counts = dict(db.execute(select(Highlight.project_id, func.count()).join(Project)
                                .where(Project.workspace_id == ws.id).group_by(Highlight.project_id)).all())
-    tags = db.scalars(select(Tag).where(Tag.workspace_id == ws.id).order_by(func.lower(Tag.name))).all()
+    tags = services.sort_tags(db.scalars(select(Tag).where(Tag.workspace_id == ws.id)).all())
     shared = [t for t in tags if t.project_id is None]
     by_project: dict[uuid.UUID, list[Tag]] = {}
     for t in tags:
@@ -252,6 +302,9 @@ def workspace(slug: str, request: Request, user: User = WebUser, db: Session = S
     return _render(request, "workspace.html", ws=ws, projects=projects, t_counts=t_counts, h_counts=h_counts,
                    shared_tags=shared, project_tags=by_project, tag_counts=services.tag_counts(db, ws.id),
                    ai=ai_settings.read(db, ws.id))
+
+
+WS_HIGHLIGHTS_SHOWN = 500
 
 
 @router.get("/w/{slug}/highlights", response_class=HTMLResponse)
@@ -268,14 +321,15 @@ def workspace_highlights(slug: str, request: Request, tag: str = "", user: User 
     q = select(Highlight).join(Project).where(Project.workspace_id == ws.id)
     if tag_id:
         q = q.where(Highlight.tags.any(Tag.id == tag_id))
-    items = db.scalars(q.order_by(Highlight.created_at.desc()).limit(500)).all()
+    items = db.scalars(q.order_by(Highlight.created_at.desc()).limit(WS_HIGHLIGHTS_SHOWN)).all()
+    # the page shows the newest ones only, so the heading gives the real count and says so
+    total = len(items) if len(items) < WS_HIGHLIGHTS_SHOWN else db.scalar(select(func.count()).select_from(q.subquery()))
     projects = dict(db.execute(select(Project.id, Project.name).where(Project.workspace_id == ws.id)).all())
     rows = db.execute(select(Transcript.id, Transcript.title, Transcript.recording_url).join(Project)
                       .where(Project.workspace_id == ws.id)).all()
     titles, recordings = {r.id: r.title for r in rows}, {r.id: r.recording_url for r in rows if r.recording_url}
-    shared = db.scalars(select(Tag).where(Tag.workspace_id == ws.id, Tag.project_id.is_(None))
-                        .order_by(func.lower(Tag.name))).all()
-    return _render(request, "ws_highlights.html", ws=ws, items=items, titles=titles, recordings=recordings,
+    shared = services.sort_tags(db.scalars(select(Tag).where(Tag.workspace_id == ws.id, Tag.project_id.is_(None))).all())
+    return _render(request, "ws_highlights.html", ws=ws, items=items, total=total, titles=titles, recordings=recordings,
                    project_names=projects,
                    tags=shared, current=current, tag_id=tag_id, tag_counts=services.tag_counts(db, ws.id))
 
@@ -296,7 +350,7 @@ def create_tag(slug: str, request: Request, name: str = Form(...), color: str = 
                project_id: str = Form(""), user: User = WebUser, db: Session = SessionDep):
     ws = _ws(request, db, slug, "editor")
     back = _back(request, f"/w/{slug}")
-    pid = uuid.UUID(project_id) if project_id else None
+    pid = _uuid(project_id) if project_id else None
     if pid and ((p := db.get(Project, pid)) is None or p.workspace_id != ws.id):
         raise HTTPException(422, "project is not in this workspace")
     if not name.strip():
@@ -318,6 +372,10 @@ def _tag(db: Session, ws: Workspace, tag_id: uuid.UUID) -> Tag:
     return tag
 
 
+DEFAULT_TAG_COLOR = "#1a43d4"  # what Edit tags shows for a tag with no colour of its own (theme.css --accent)
+templates.env.globals["default_tag_color"] = DEFAULT_TAG_COLOR
+
+
 @router.post("/w/{slug}/tags/{tag_id}/edit")
 def edit_tag(slug: str, tag_id: uuid.UUID, request: Request, name: str = Form(...), color: str = Form(""),
              user: User = WebUser, db: Session = SessionDep):
@@ -326,7 +384,10 @@ def edit_tag(slug: str, tag_id: uuid.UUID, request: Request, name: str = Form(..
     back = _back(request, f"/w/{slug}")
     if name.strip():
         tag.name = name.strip()[:120]
-    tag.color = color if re.fullmatch(r"#[0-9a-fA-F]{6}", color or "") else tag.color
+    # The colour well always sends a colour; for a tag without one it shows the theme's cobalt. Saving that
+    # unchanged would pin the tag to it, so it no longer follows the theme (the lighter cobalt in dark mode).
+    if re.fullmatch(r"#[0-9a-fA-F]{6}", color or "") and not (tag.color is None and color.lower() == DEFAULT_TAG_COLOR):
+        tag.color = color
     try:
         db.commit()
     except IntegrityError:
@@ -354,7 +415,7 @@ def workspace_search(slug: str, request: Request, q: str = "", tag: str = "", us
     if q.strip():
         usage.record("search", ws.id)  # that a search ran; never what was searched
     projects = {p.id: p.name for p in db.scalars(select(Project).where(Project.workspace_id == ws.id))}
-    tags = db.scalars(select(Tag).where(Tag.workspace_id == ws.id).order_by(func.lower(Tag.name))).all()
+    tags = services.sort_tags(db.scalars(select(Tag).where(Tag.workspace_id == ws.id)).all())
     return _render(request, "search.html", ws=ws, project=None, q=q, tag_id=tag_id, results=results, projects=projects,
                    tags=tags)
 
@@ -411,16 +472,28 @@ def delete_project(request: Request, project_id: uuid.UUID, confirm: str = Form(
 
 
 @router.post("/p/{project_id}/transcripts/paste")
-def paste_transcript(request: Request, project_id: uuid.UUID, title: str = Form(...), body: str = Form(...),
-                     participant: str = Form(""), interview_date: str = Form(""), user: User = WebUser, db: Session = SessionDep):
+async def paste_transcript(request: Request, project_id: uuid.UUID, user: User = WebUser, db: Session = SessionDep):
     p, _ = _project(request, db, project_id, "editor")
+    # Read the form here: the usual form reading stops at 1 MB a field, below the 5 MB that pasted text may be.
+    try:
+        form = await request.form(max_part_size=services.MAX_UPLOAD_BYTES + 64 * 1024)
+    except Exception:  # a field even larger than that
+        return _redirect(f"/p/{p.id}", "Not added. The pasted text is larger than 5 MB. Split it, or save it as "
+                                       "a file and upload it.")
+    title, body = str(form.get("title") or ""), str(form.get("body") or "")
+    participant, interview_date = str(form.get("participant") or ""), str(form.get("interview_date") or "")
     if not title.strip() or not body.strip():
         return _redirect(f"/p/{p.id}", "A transcript needs a title and some text.")
     try:
-        d = date.fromisoformat(interview_date) if interview_date else None
+        d = date.fromisoformat(interview_date.strip()) if interview_date.strip() else None
     except ValueError:
-        d = None
-    t = services.transcript_from_paste(db, p, title, body, participant.strip() or None, d)
+        return _redirect(f"/p/{p.id}", "Not added: the interview date wasn't understood. Use YYYY-MM-DD.")
+    try:
+        t = services.transcript_from_paste(db, p, title, body, participant.strip() or None, d)
+    except HTTPException as e:
+        db.rollback()
+        detail = str(e.detail)
+        return _redirect(f"/p/{p.id}", f"Not added. {detail[:1].upper() + detail[1:]}")
     return _redirect(f"/p/{p.id}/t/{t.id}")
 
 
@@ -432,12 +505,7 @@ async def upload_transcripts(project_id: uuid.UUID, request: Request, files: lis
     for f in files:
         if not f.filename:
             continue
-        try:
-            t, fmt = services.transcript_from_upload(db, p, f.filename, await f.read(services.MAX_UPLOAD_BYTES + 1))
-            results.append({"filename": f.filename, "ok": True, "format": fmt, "transcript": t})
-        except HTTPException as e:
-            db.rollback()
-            results.append({"filename": f.filename, "ok": False, "error": e.detail})
+        results.append(services.upload_one(db, p, f.filename, await f.read(services.MAX_UPLOAD_BYTES + 1)))
     if not results:
         return _redirect(f"/p/{p.id}", "Choose at least one file.")
     if all(r["ok"] for r in results):
@@ -473,7 +541,8 @@ async def import_csv(project_id: uuid.UUID, request: Request, file: UploadFile |
         error = None
     except CsvImportError as e:
         db.rollback()
-        report, error = None, str(e)
+        msg = e.web or str(e)
+        report, error = None, msg[:1].upper() + msg[1:] + ("" if msg.endswith(".") else ".")
     carry = base64.b64encode(data).decode() if len(data) <= CARRY_LIMIT else ""
     return _render(request, "import_report.html", ws=ws, project=p, report=report, error=error,
                    filename=filename, fields=FIELDS, mapping=mapping, carry=carry, field_labels=FIELD_LABELS)
@@ -556,17 +625,45 @@ def render_body(t: Transcript, items: list[Highlight], found: tuple[int, int] | 
     for s, e, _ in unsure + check:
         cuts.update((s, e))
     points = sorted(c for c in cuts if 0 <= c <= len(t.body))
+    # Every interval starts and ends on a cut point, so a chunk [a, b) lies inside [s, e) exactly when s <= a < e.
+    # One sweep over the points keeps the open intervals, instead of testing every interval for every chunk
+    # (that was quadratic: a long recording with many unsure words took seconds to draw).
+    starts: dict[int, list] = {}
+    ends: dict[int, list] = {}
+    for kind, items_ in (("h", spans), ("u", unsure), ("c", check)):
+        for n, (s, e, v) in enumerate(items_):
+            s, e = max(s, 0), min(e, len(t.body))
+            if s < e:
+                starts.setdefault(s, []).append((kind, n, v))
+                ends.setdefault(e, []).append((kind, n, v))
+    open_h: dict[int, object] = {}
+    open_u: set[int] = set()
+    open_c: dict[int, str] = {}
     out = []
     for a, b in zip(points, points[1:]):
+        for kind, n, _ in ends.get(a, ()):
+            if kind == "h":
+                open_h.pop(n, None)
+            elif kind == "u":
+                open_u.discard(n)
+            else:
+                open_c.pop(n, None)
+        for kind, n, v in starts.get(a, ()):
+            if kind == "h":
+                open_h[n] = v
+            elif kind == "u":
+                open_u.add(n)
+            else:
+                open_c[n] = v
         chunk = t.body[a:b]
-        ids = [str(i) for s, e, i in spans if s <= a and b <= e]
+        ids = [str(open_h[n]) for n in sorted(open_h)]
         cls, attrs = [], ""
         if a in seg_at:
             seg = seg_at[a]
             cls.append("seg")
             if seg.get("start_ms") is not None:
                 attrs += f' data-ts="{fmt_ms(seg["start_ms"])}"'
-        if any(a == o for o in speaker_end):
+        if a in speaker_end:
             cls.append("spk")
         if ids:
             cls.append("hl")
@@ -576,9 +673,9 @@ def render_body(t: Transcript, items: list[Highlight], found: tuple[int, int] | 
             cls.append("found")
             if a == found[0]:
                 attrs = ' id="found" tabindex="-1"' + attrs
-        if any(s <= a and b <= e for s, e, _ in unsure):
+        if open_u:
             cls.append("unsure")
-        why = next((w for s, e, w in check if s <= a and b <= e), None)
+        why = open_c[min(open_c)] if open_c else None
         if why:
             cls.append("check")
             attrs += f' title="{escape(why)}"'
@@ -608,7 +705,7 @@ def transcript(project_id: uuid.UUID, transcript_id: uuid.UUID, request: Request
     summary = _latest(db, p.id, "summary", t.id)
     return _render(request, "transcript.html", ws=ws, project=p, t=t, items=items, body_html=render_body(t, items, found),
                    correctable=correct.correctable(t), to_check=to_check(t.segments),
-                   summary=summary[0] if summary else None, tags=tags, tags_json=json.dumps([{"id": str(x.id), "name": x.name} for x in tags]))
+                   summary=summary[0] if summary else None, tags=tags, tags_data=[{"id": str(x.id), "name": x.name} for x in tags])
 
 
 @router.post("/p/{project_id}/t/{transcript_id}/edit")
@@ -624,13 +721,14 @@ async def edit_transcript(request: Request, project_id: uuid.UUID, transcript_id
         except recording.BadRecordingUrl as e:
             db.rollback()
             return _redirect(f"/p/{p.id}/t/{t.id}#details", f"Not saved. {e}")
-    if title.strip():
-        t.title = title.strip()[:300]
-    t.participant = participant.strip()[:200] or None
+    if clean_text(title).strip():
+        t.title = clean_text(title).strip()[:300]
+    t.participant = clean_text(participant).strip()[:200] or None
     try:
-        t.interview_date = date.fromisoformat(interview_date) if interview_date else None
+        t.interview_date = date.fromisoformat(interview_date.strip()) if interview_date.strip() else None
     except ValueError:
-        pass
+        db.rollback()
+        return _redirect(f"/p/{p.id}/t/{t.id}#details", "Not saved: the date wasn't understood. Use YYYY-MM-DD.")
     db.commit()
     return _redirect(f"/p/{p.id}/t/{t.id}", "Saved.")
 
@@ -656,13 +754,18 @@ async def add_highlight(project_id: uuid.UUID, transcript_id: uuid.UUID, request
         start, end = int(data["start"]), int(data["end"])
     except (ValueError, KeyError, TypeError):
         raise HTTPException(422, "expected JSON with start and end")
-    tags = services.usable_tags(db, p, [uuid.UUID(x) for x in data.get("tag_ids") or []])
-    for name in data.get("new_tags") or []:
+    if not isinstance(data, dict):
+        raise HTTPException(422, "expected JSON with start and end")
+    note = data.get("note")
+    if note is not None and not isinstance(note, str):
+        raise HTTPException(422, "note must be text")
+    tags = services.usable_tags(db, p, [_uuid(x) for x in _text_list(data.get("tag_ids"))])
+    for name in _text_list(data.get("new_tags")):
         if str(name).strip():
             tag = services.get_or_create_tag(db, p, str(name))
             if tag not in tags:
                 tags.append(tag)
-    h = services.create_highlight(db, p, t, start, end, data.get("note"), tags)
+    h = services.create_highlight(db, p, t, start, end, note, tags)
     usage.record("highlight_saved", p.workspace_id)
     if tags:
         usage.record("tag_applied", p.workspace_id)
@@ -689,7 +792,7 @@ def tag_highlight(project_id: uuid.UUID, highlight_id: uuid.UUID, request: Reque
     p, _ = _project(request, db, project_id, "editor")
     h = _highlight(db, p, highlight_id)
     if tag_id:
-        (tag,) = services.usable_tags(db, p, [uuid.UUID(tag_id)])
+        (tag,) = services.usable_tags(db, p, [_uuid(tag_id)])
     elif name.strip():
         tag = services.get_or_create_tag(db, p, name)
     else:
@@ -790,7 +893,11 @@ def ai_page(project_id: uuid.UUID, request: Request, user: User = WebUser, db: S
     samples = demo_mode.sample_questions(p.name) if demo_mode.enabled() else []
     # After a question the demo can't answer, the closest prepared ones (indexes, never the visitor's own text).
     closest = [samples[i] for i in _ints(request.query_params.get("try"), len(samples))]
+    # An empty project can't be asked or grouped yet: the page says what is needed first instead of offering it.
+    n_transcripts = db.scalar(select(func.count()).select_from(Transcript).where(Transcript.project_id == p.id))
+    n_highlights = db.scalar(select(func.count()).select_from(Highlight).where(Highlight.project_id == p.id))
     return _render(request, "ai.html", ws=ws, project=p, themes=themes[0] if themes else None, answers=answers,
+                   n_transcripts=n_transcripts, n_highlights=n_highlights,
                    recordings={str(k): v for k, v in _transcript_names(db, p.id)[1].items()},
                    ai=ai_settings.read(db, ws.id), sample_questions=closest + [q for q in samples if q not in closest],
                    closest=closest)
@@ -826,7 +933,7 @@ def ai_ask(request: Request, project_id: uuid.UUID, question: str = Form(""), vi
         same = script and next((a for a in _latest(db, p.id, "answer", limit=50)
                                 if demo_mode.match_question(a.result.get("question", ""), [script])), None)
         if same:
-            return _redirect(f"/p/{p.id}/ai?r={same.id}#answers")
+            return _redirect(f"/p/{p.id}/ai?r={same.id}#answer-{same.id}")
     try:
         r = analysis.ask(db, p, question)
     except demo_mode.DemoNoAnswer as e:
@@ -834,7 +941,7 @@ def ai_ask(request: Request, project_id: uuid.UUID, question: str = Form(""), vi
         return _redirect(f"/p/{p.id}/ai" + (f"?try={','.join(map(str, near))}" if near else "") + "#answers", e.message)
     except AIError as e:
         return _redirect(f"/p/{p.id}/ai", e.message)
-    return _redirect(f"/p/{p.id}/ai?r={r.id}#answers")
+    return _redirect(f"/p/{p.id}/ai?r={r.id}#answer-{r.id}")  # the new answer itself, not the top of the section
 
 
 @router.post("/p/{project_id}/ai/results/{result_id}/themes/{index}/tag")
@@ -863,13 +970,28 @@ def ai_summary(request: Request, project_id: uuid.UUID, transcript_id: uuid.UUID
 
 @router.post("/p/{project_id}/t/{transcript_id}/ai/highlight")
 def ai_quote_to_highlight(project_id: uuid.UUID, transcript_id: uuid.UUID, request: Request,
-                          start: int = Form(...), end: int = Form(...), user: User = WebUser, db: Session = SessionDep):
+                          start: int = Form(...), end: int = Form(...), quote: str = Form(""), user: User = WebUser,
+                          db: Session = SessionDep):
     """Save a quote that an AI summary or answer cited as a highlight."""
     p, _ = _project(request, db, project_id, "editor")
     t = _transcript(db, p, transcript_id)
+    back = _back(request, f"/p/{p.id}/t/{t.id}")
+    if quote.strip():
+        # The offsets were worked out when the answer was made; a correction since then moves the text, so the
+        # quote itself decides. Where it no longer sits at those offsets, find it again.
+        if textmatch.find_span(t.body[start:end] if 0 <= start < end <= len(t.body) else "", quote) is None:
+            span = textmatch.find_span(t.body, quote)
+            if span is None:
+                return _redirect(back, "Not saved: this quote is no longer in the transcript, which was edited "
+                                       "after the answer was made.")
+            start, end = span
     existing = db.scalar(select(Highlight).where(Highlight.transcript_id == t.id, Highlight.start_offset == start,
                                                  Highlight.end_offset == end))
-    h = existing or services.create_highlight(db, p, t, start, end)
+    try:
+        h = existing or services.create_highlight(db, p, t, start, end)
+    except HTTPException:
+        db.rollback()
+        return _redirect(back, "Not saved: this quote no longer lines up with the transcript.")
     if not existing:
         usage.record("highlight_saved", p.workspace_id)
     return _redirect(_back(request, f"/p/{p.id}/t/{t.id}#h-{h.id}"), "Already a highlight." if existing else "Saved as a highlight.")

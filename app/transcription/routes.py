@@ -15,10 +15,12 @@ import uuid
 from datetime import date
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile
-from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from sqlalchemy.orm import Session
+from starlette.datastructures import Headers
 
-from app import access_log
+from app import access_log, flash
+from app.config import get_settings
 from app.api.deps import SessionDep, get_project
 from app.models import Project, User
 from app.transcription import correct, jobs
@@ -41,6 +43,56 @@ def _date_or_none(v: str) -> date | None:
         return date.fromisoformat(v) if v.strip() else None
     except ValueError:
         return None
+
+
+# --- the size limit, before the upload is read ----------------------------------------------
+
+_UPLOAD_PATH = re.compile(r"^/(?:p|api/v1/projects)/([0-9a-fA-F-]{36})/recordings/?$")
+FORM_SLACK_BYTES = 1024 * 1024  # the form's other fields and multipart headers
+
+
+class UploadLimit:
+    """Refuse a recording larger than TRANSCRIBE_MAX_UPLOAD_MB before its body is read.
+
+    The form parser writes the whole upload to a temporary file before the route runs, so without
+    this a 20 GB upload filled the server's disk first and was refused only afterwards. A request
+    that says its size is refused at once (the web form gets the project page with the reason); one
+    that doesn't is stopped as soon as it has sent more than the limit."""
+
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        m = _UPLOAD_PATH.match(scope.get("path", "")) if scope["type"] == "http" else None
+        if not m or scope.get("method") != "POST":
+            return await self.app(scope, receive, send)
+        limit = jobs.max_upload_bytes() + FORM_SLACK_BYTES
+        mb = get_settings().transcribe_max_upload_mb
+        too_big = f"The file is larger than {mb} MB, the limit on this server"
+        try:
+            length = int(Headers(scope=scope).get("content-length") or -1)
+        except ValueError:
+            length = -1
+        if length > limit:
+            if scope["path"].startswith("/api/"):
+                response = JSONResponse({"detail": too_big[:1].lower() + too_big[1:]}, status_code=413,
+                                        headers={"Connection": "close"})
+            else:
+                response = RedirectResponse(f"/p/{m[1]}?{flash.query(too_big + '.')}#recordings", status_code=303,
+                                            headers={"Connection": "close"})
+            return await response(scope, receive, send)
+        seen = 0
+
+        async def limited():
+            nonlocal seen
+            message = await receive()
+            if message["type"] == "http.request":
+                seen += len(message.get("body", b""))
+                if seen > limit:
+                    raise HTTPException(413, too_big[:1].lower() + too_big[1:])
+            return message
+
+        return await self.app(scope, limited, send)
 
 
 # --- web: recordings ----------------------------------------------------------------------
@@ -115,12 +167,33 @@ def save_line(project_id: uuid.UUID, transcript_id: uuid.UUID, index: int, reque
     t = _transcript(db, p, transcript_id)
     back = f"/p/{p.id}/t/{t.id}/correct" + ("?check=1" if check else "")
     try:
-        correct.edit_line(db, t, index, text, speaker)
+        moved = correct.edit_line(db, t, index, text, speaker)
     except HTTPException as e:
         db.rollback()
         return _redirect(back + f"#line-{index}", str(e.detail)[:1].upper() + str(e.detail)[1:] + ".")
     db.commit()
-    return _redirect(back + f"#line-{index}")
+    return _redirect(back + f"#line-{index}", _moved_notice(moved))
+
+
+def _quote(text: str, limit: int = 80) -> str:
+    text = " ".join(text.split())
+    return "“" + (text if len(text) <= limit else text[:limit - 1].rstrip() + "…") + "”"
+
+
+def _moved_notice(moved: correct.Moved) -> str | None:
+    """Tell the person when a highlight's own words changed with their correction."""
+    notes = []
+    if len(moved.reworded) == 1:
+        notes.append(f"A highlight on these words now reads {_quote(moved.reworded[0])}.")
+    elif moved.reworded:
+        notes.append(f"{len(moved.reworded)} highlights on these words now read as corrected.")
+    if len(moved.unpinned) == 1:
+        notes.append(f"The words of the highlight {_quote(moved.unpinned[0])} were removed, so it no longer "
+                     "points at a place in the transcript. It is still listed with this interview's highlights.")
+    elif moved.unpinned:
+        notes.append(f"The words of {len(moved.unpinned)} highlights were removed, so they no longer point at a "
+                     "place in the transcript. They are still listed with this interview's highlights.")
+    return ("Saved. " + " ".join(notes)) if notes else None
 
 
 @router.post("/p/{project_id}/t/{transcript_id}/speakers")

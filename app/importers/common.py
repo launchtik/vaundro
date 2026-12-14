@@ -1,8 +1,55 @@
 """Helpers shared by the transcript parsers."""
+import csv
+import math
 import re
 
+# Python's csv module refuses cells over 128 KB by default. One long turn can be bigger, so every reader here
+# (transcript CSVs and Dovetail CSVs) gets the same, larger limit. Uploads are capped at 20 MB anyway.
+csv.field_size_limit(20 * 1024 * 1024)
+
+# Times are stored in Postgres integers (highlights.start_ms); anything outside 0 .. 2**31-1 ms (596 hours)
+# is not a real time in an interview, so it is dropped rather than stored.
+MAX_MS = 2**31 - 1
+
+
+def safe_ms(value) -> int | None:
+    """A time in milliseconds that can be stored, or None (negative, too large or not a number)."""
+    if isinstance(value, float) and math.isfinite(value):
+        value = int(value)
+    if isinstance(value, bool) or not isinstance(value, int):
+        return None
+    return value if 0 <= value <= MAX_MS else None
+
+
+def clean_text(text: str) -> str:
+    """Text Postgres can store: NUL characters dropped (never meant to be in a transcript), and a lone
+    surrogate (a broken "\\ud800" escape in a JSON file) replaced with "?"."""
+    text = text.replace("\x00", "")
+    try:
+        text.encode("utf-8")
+    except UnicodeEncodeError:
+        text = text.encode("utf-8", "replace").decode("utf-8")
+    return text
+
+
+def decode_text(data: bytes) -> str:
+    """Bytes of a text file -> str. UTF-8 (with or without BOM) or UTF-16 (with a BOM, or without one when
+    every other byte is NUL, as Windows tools sometimes write it). NUL characters are dropped.
+    Raises UnicodeDecodeError for anything else."""
+    if data.startswith((b"\xff\xfe", b"\xfe\xff")):
+        return clean_text(data.decode("utf-16"))
+    sample = data[:4096]
+    if len(sample) >= 4 and sample.count(0) >= len(sample) // 3:
+        odd, even = sample[1::2].count(0), sample[0::2].count(0)
+        if max(odd, even) >= len(sample) // 3:
+            try:
+                return clean_text(data.decode("utf-16-le" if odd > even else "utf-16-be"))
+            except UnicodeDecodeError:
+                pass
+    return clean_text(data.decode("utf-8-sig"))
+
 # Teams writes unpadded times such as 0:0:5.270, so minutes and seconds may be one digit.
-_TIME = re.compile(r"^(?:(\d+):)?(\d{1,2}):(\d{1,2})(?:[.,](\d{1,3}))?$")
+_TIME = re.compile(r"^(?:(\d{1,6}):)?(\d{1,2}):(\d{1,2})(?:[.,](\d{1,3}))?$")
 
 
 def time_to_ms(value: str) -> int | None:
@@ -12,7 +59,7 @@ def time_to_ms(value: str) -> int | None:
         return None
     h, mnt, s, frac = m.groups()
     ms = int((frac or "0").ljust(3, "0"))
-    return ((int(h or 0) * 60 + int(mnt)) * 60 + int(s)) * 1000 + ms
+    return safe_ms(((int(h or 0) * 60 + int(mnt)) * 60 + int(s)) * 1000 + ms)
 
 
 def split_speaker(text: str) -> tuple[str | None, str]:
@@ -35,8 +82,8 @@ def cues_to_body(cues: list[dict]) -> tuple[str, list[dict]]:
         line = f"{cue['speaker']}: {cue['text']}" if cue.get("speaker") else cue["text"]
         if parts:
             offset += 1  # newline separator
-        out.append({"start_ms": cue.get("start_ms"), "end_ms": cue.get("end_ms"), "speaker": cue.get("speaker"),
-                    "text": cue["text"], "offset": offset, "length": len(line)})
+        out.append({"start_ms": safe_ms(cue.get("start_ms")), "end_ms": safe_ms(cue.get("end_ms")),
+                    "speaker": cue.get("speaker"), "text": cue["text"], "offset": offset, "length": len(line)})
         parts.append(line)
         offset += len(line)
     return "\n".join(parts), out

@@ -19,6 +19,7 @@ from sqlalchemy import select, text
 from sqlalchemy.orm import Session, selectinload
 
 from app.models import Highlight, Project, Tag, Transcript
+from app.services import natural_key
 
 MAX_INTERVIEWS = 100       # transcripts looked at, best first
 MAX_HIGHLIGHTS = 500
@@ -182,7 +183,7 @@ def search(db: Session, q: str, *, project_id: uuid.UUID | None = None, workspac
         note = _marked(r["note_hl"]) if h.note else None
         g = group_for(h.project_id, t)
         g.matches.append(Match(where, _marked(r["text_hl"]) if r["in_text"] else Markup(escape(h.text)), href,
-                               h.start_ms, h.start_offset, sorted(h.tags, key=lambda x: x.name.lower()), note,
+                               h.start_ms, h.start_offset, sorted(h.tags, key=lambda x: natural_key(x.name)), note,
                                r["rank"]))
         g.rank = max(g.rank, r["rank"])
         if h.transcript_id and h.start_offset is not None:

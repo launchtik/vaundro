@@ -49,9 +49,9 @@ Only the latest release gets security fixes. Upgrading is described in
 | 0.1.x (latest) | Yes |
 | Anything older | No |
 
-<!-- release:if not released (off)
+<!-- release:if not released -->
 Until 0.1.0 is released, fixes go to the `main` branch.
-release:end -->
+<!-- release:end -->
 
 ## How Vaundro protects your data
 

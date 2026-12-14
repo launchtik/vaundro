@@ -1,4 +1,5 @@
 """release.toml and scripts/release.py: every marked block matches, and switching is reversible."""
+import re
 import shutil
 import subprocess
 import sys
@@ -59,7 +60,8 @@ def test_release_day_switch_and_back(tmp_path):
     assert run(repo, "check").returncode == 0
     index = (repo / "site/index.html").read_text()
     assert 'href="https://github.com/launchtik/vaundro#quick-start-docker">Self-host for free</a>' in index
-    assert "railway.com/new/template/abc123" in index and "{{" not in index.replace("{{ ", "")
+    visible = re.sub(r"<!--.*?-->", "", index, flags=re.S)  # filled-in blocks keep their template in a comment
+    assert "railway.com/new/template/abc123" in visible and "{{" not in visible.replace("{{ ", "")
     assert '<meta name="vaundro-counter" content="https://demo.vaundro.com/e">' in index
     assert "## 0.1.0 (2027-01-12)" in (repo / "CHANGELOG.md").read_text()
     assert "Install {{ app_name }} on your own server" in (repo / "app/templates/base.html").read_text()
@@ -98,3 +100,53 @@ def test_broken_marker_is_an_error(tmp_path):
     page.write_text(page.read_text().replace("release:end -->", "release:ned -->", 1))
     r = run(repo, "check")
     assert r.returncode != 0 and "well-formed" in (r.stdout + r.stderr)
+
+
+def test_round_trip_when_a_value_also_appears_elsewhere_in_the_block(tmp_path):
+    # QC M4: hiding a block used to turn every occurrence of the value back into {{KEY}}, so
+    # utm_campaign=vaundro or https://railway.com/... were corrupted.
+    repo = copy(tmp_path)
+    before = snapshot(repo)
+    for template in ["vaundro", "railway", "com", "https"]:
+        set_values(repo, repo_public=True, railway_template=template)
+        assert run(repo, "apply").returncode == 0
+        assert run(repo, "check").returncode == 0
+        readme = (repo / "README.md").read_text()
+        assert (f"](https://railway.com/new/template/{template}?utm_medium=integration&utm_source=button"
+                "&utm_campaign=vaundro)") in readme
+        set_values(repo, repo_public=False, railway_template="")
+        assert run(repo, "apply").returncode == 0
+        assert run(repo, "check").returncode == 0
+        assert snapshot(repo) == before, template
+
+
+def test_changing_a_value_while_shown(tmp_path):
+    repo = copy(tmp_path)
+    before = snapshot(repo)
+    set_values(repo, repo_public=True, railway_template="abc")
+    run(repo, "apply")
+    set_values(repo, railway_template="xyz")
+    assert run(repo, "check").returncode == 1
+    assert run(repo, "apply").returncode == 0
+    index = (repo / "site/index.html").read_text()
+    assert "railway.com/new/template/xyz" in index and "railway.com/new/template/abc" not in index
+    set_values(repo, repo_public=False, railway_template="")
+    run(repo, "apply")
+    assert snapshot(repo) == before
+
+
+def test_hand_edit_of_a_filled_in_block_is_caught(tmp_path):
+    repo = copy(tmp_path)
+    set_values(repo, repo_public=True)
+    run(repo, "apply")
+    page = repo / "site/index.html"
+    edited = page.read_text().replace(">View on GitHub</a>\n          <!-- release:end", ">See it on GitHub</a>\n"
+                                      "          <!-- release:end", 1)
+    assert edited != page.read_text()
+    page.write_text(edited)
+    r = run(repo, "check")
+    assert r.returncode == 1 and "changed by hand" in r.stdout
+    # apply refuses too, rather than overwrite the edit with the template
+    r = run(repo, "apply")
+    assert r.returncode == 1 and "changed by hand" in r.stdout
+    assert page.read_text() == edited

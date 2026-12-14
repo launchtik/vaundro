@@ -17,6 +17,7 @@ from dataclasses import dataclass, field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.importers.common import decode_text, safe_ms
 from app.models import Highlight, Project, Tag, Transcript
 from app.schemas import ImportReport, ImportRowError
 from app.textmatch import find_span, ms_at_offset
@@ -41,7 +42,11 @@ MAX_BYTES = 20 * 1024 * 1024
 
 
 class CsvImportError(ValueError):
-    pass
+    """The API returns the message as it is. ``web`` is the same problem in plain words for the import page, which
+    has form fields for the column names instead of a JSON mapping."""
+    def __init__(self, message: str, web: str | None = None):
+        super().__init__(message)
+        self.web = web
 
 
 def _norm(header: str) -> str:
@@ -57,7 +62,9 @@ def detect_mapping(headers: list[str], overrides: dict[str, str] | None = None) 
             raise CsvImportError(f"unknown field '{fld}' in mapping; fields are: {', '.join(FIELDS)}")
         if header not in headers:
             raise CsvImportError(f"mapping for '{fld}' names column '{header}', which is not in the file; "
-                                 f"columns found: {', '.join(headers)}")
+                                 f"columns found: {', '.join(headers)}",
+                                 web=f"This file has no column called “{header}”. "
+                                     f"Its columns are: {', '.join(h for h in headers if h)}.")
         mapping[fld] = header
     used = set(mapping.values())
     for fld, aliases in HEADER_ALIASES.items():
@@ -70,11 +77,13 @@ def detect_mapping(headers: list[str], overrides: dict[str, str] | None = None) 
                 used.add(h)
                 break
     if "text" not in mapping:
+        found = ", ".join(h for h in headers if h)
         raise CsvImportError(
-            "could not find the highlight text column. Columns found: "
-            + ", ".join(h for h in headers if h)
+            "could not find the highlight text column. Columns found: " + found
             + ". Accepted names: " + ", ".join(HEADER_ALIASES["text"])
-            + '. Or send a mapping such as {"text": "Your column"}.')
+            + '. Or send a mapping such as {"text": "Your column"}.',
+            web="Couldn't find the highlight text column. This file's columns are: " + found
+                + ". Under Highlight text below, type the one that holds the quotes.")
     return mapping
 
 
@@ -88,13 +97,10 @@ def _read_csv(data: bytes) -> tuple[list[str], list[dict[str, str]], dict[int, s
     A row like that usually means a stray quote or comma, so its cells can't be trusted to be in their columns."""
     if len(data) > MAX_BYTES:
         raise CsvImportError("CSV is larger than 20 MB")
-    if data.startswith((b"\xff\xfe", b"\xfe\xff")):
-        text = data.decode("utf-16")
-    else:
-        try:
-            text = data.decode("utf-8-sig")
-        except UnicodeDecodeError:
-            raise CsvImportError("CSV is not UTF-8; export it again as UTF-8")
+    try:
+        text = decode_text(data)
+    except UnicodeDecodeError:
+        raise CsvImportError("CSV is not UTF-8; export it again as UTF-8")
     if not text.strip():
         raise CsvImportError("CSV is empty")
     sample = text[:8192]
@@ -102,7 +108,13 @@ def _read_csv(data: bytes) -> tuple[list[str], list[dict[str, str]], dict[int, s
         dialect = csv.Sniffer().sniff(sample, delimiters=",;\t")
     except csv.Error:
         dialect = csv.excel
-    csv.field_size_limit(10 * 1024 * 1024)
+    try:
+        return _read_rows(text, dialect)
+    except csv.Error:  # e.g. a cell bigger than the field limit set in app/importers/common.py
+        raise CsvImportError("CSV could not be read; export it again as a plain UTF-8 CSV")
+
+
+def _read_rows(text: str, dialect) -> tuple[list[str], list[dict[str, str]], dict[int, str]]:
     reader = csv.DictReader(io.StringIO(text, newline=""), dialect=dialect)
     headers = [h.strip() if h else "" for h in (reader.fieldnames or [])]
     if not any(headers):
@@ -168,11 +180,12 @@ def import_dovetail_csv(db: Session, project: Project, data: bytes, mapping: dic
     col = lambda row, fld: row.get(m[fld], "") if fld in m else ""  # noqa: E731
 
     transcripts = db.scalars(select(Transcript).where(Transcript.project_id == project.id)).all()
-    by_title: dict[str, Transcript] = {}
+    # Several transcripts can share a title (or file name): a row naming it is anchored only if its quote is in
+    # exactly one of them, as with rows that name no transcript.
+    by_title: dict[str, list[Transcript]] = {}
     for t in transcripts:
-        by_title.setdefault(_norm_title(t.title), t)
-        if t.source_ref:
-            by_title.setdefault(_norm_title(t.source_ref), t)
+        for name in {_norm_title(t.title), _norm_title(t.source_ref or "")} - {""}:
+            by_title.setdefault(name, []).append(t)
     existing_refs = set(db.scalars(select(Highlight.source_ref).where(
         Highlight.project_id == project.id, Highlight.source == SOURCE, Highlight.source_ref.is_not(None))).all())
     tags = _TagCache(db, project)
@@ -198,8 +211,7 @@ def import_dovetail_csv(db: Session, project: Project, data: bytes, mapping: dic
         existing_refs.add(ref)
 
         transcript, span = None, None
-        candidates = [by_title[_norm_title(tname)]] if tname and _norm_title(tname) in by_title else (
-            [] if tname else transcripts)
+        candidates = by_title.get(_norm_title(tname), []) if tname else transcripts
         found = [(t, s) for t in candidates if (s := find_span(t.body, text, normalized))]
         if len(found) == 1:
             transcript, span = found[0]
@@ -223,7 +235,7 @@ def import_dovetail_csv(db: Session, project: Project, data: bytes, mapping: dic
         if transcript is not None:
             h.transcript_id = transcript.id
             h.start_offset, h.end_offset = span
-            h.start_ms = ms_at_offset(transcript.segments, span[0])
+            h.start_ms = safe_ms(ms_at_offset(transcript.segments, span[0]))
             report.linked_to_transcript += 1
         else:
             report.unlinked += 1

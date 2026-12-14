@@ -50,9 +50,11 @@ class ModelSpec:
 
 MODELS: dict[str, ModelSpec] = {m.name: m for m in [
     ModelSpec(
-        name="parakeet-v3", kind="transducer", size_mb=487, ram_mb=1500,
+        name="parakeet-v3", kind="transducer", size_mb=488, ram_mb=1500,
         url=f"{RELEASES}/asr-models/sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8.tar.bz2",
-        sha256="1495e91b59d7fc53ddca91f3431758ec99f8fa253fdb0e1e851be0f72b14b0f9",
+        # The release file was rebuilt upstream on 14 Dec 2026 (same files, new archive). This is
+        # the new archive's hash; the model was checked against the QC clips before pinning it.
+        sha256="a2bc508667e1016024d4a335627c1f3d866a0b9e70a2279fed299b18e756e3d1",
         files={"encoder": "sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8/encoder.int8.onnx",
                "decoder": "sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8/decoder.int8.onnx",
                "joiner": "sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8/joiner.int8.onnx",
@@ -102,6 +104,20 @@ MODELS: dict[str, ModelSpec] = {m.name: m for m in [
 SPEECH_MODELS = [m for m in MODELS.values() if m.kind != "file"]
 
 
+class ModelUnavailable(RuntimeError):
+    """A model's files couldn't be downloaded, or what was downloaded isn't the pinned file."""
+
+
+def needed(model: str, diarize: bool) -> list[str]:
+    """Every model a transcription with this speech model loads."""
+    return [model, "silero-vad"] + (["pyannote-seg-3.0", "speaker-embedding"] if diarize else [])
+
+
+def missing_mb(names: list[str], model_dir: str) -> int:
+    """Download size, in MB, of the models in `names` that aren't on disk yet."""
+    return sum(MODELS[n].size_mb for n in names if not is_downloaded(n, model_dir))
+
+
 def model_root(name: str, model_dir: str) -> str:
     return os.path.join(model_dir, name)
 
@@ -131,7 +147,12 @@ def ensure_model(name: str, model_dir: str, *, on_progress: Callable[[float], No
     tmp_dir = tempfile.mkdtemp(prefix=f".{name}-", dir=model_dir)
     try:
         archive = os.path.join(tmp_dir, _bare_name(spec))
-        _download(spec.url, archive, spec.sha256, on_progress)
+        try:
+            _download(spec.url, archive, spec.sha256, on_progress)
+        except ModelUnavailable:
+            raise
+        except OSError as e:  # no network, the release moved, the disk is full
+            raise ModelUnavailable(f"{name}: couldn't download {spec.url}: {e}") from e
         staged = os.path.join(tmp_dir, "out")
         os.makedirs(staged)
         if single:
@@ -145,7 +166,7 @@ def ensure_model(name: str, model_dir: str, *, on_progress: Callable[[float], No
                         tar.extract(member, staged, filter="data")
             missing = [p for p in wanted if not os.path.exists(os.path.join(staged, os.path.basename(p)))]
             if missing:
-                raise RuntimeError(f"{name}: archive is missing {', '.join(missing)}")
+                raise ModelUnavailable(f"{name}: archive is missing {', '.join(missing)}")
         if os.path.exists(root):
             shutil.rmtree(root)
         os.replace(staged, root)
@@ -166,4 +187,5 @@ def _download(url: str, dest: str, sha256: str, on_progress) -> None:
             if on_progress and total:
                 on_progress(done / total)
     if h.hexdigest() != sha256:
-        raise RuntimeError(f"download of {url} does not match its pinned SHA-256; not using it")
+        raise ModelUnavailable(f"download of {url} does not match its pinned SHA-256 (got {h.hexdigest()}); "
+                               "not using it")

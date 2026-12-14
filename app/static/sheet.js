@@ -18,7 +18,18 @@
     function show(open) {
       sheet.hidden = !open; tab.hidden = open;
       set(key, open ? "0" : "1");
+      room();
     }
+    // While the guide floats over the page (wide screens), or its closed tab sits in the corner (any width), leave
+    // that much room at the end of the page and the side column, so the last row can be scrolled out from under it.
+    function room() {
+      var el = !sheet.hidden ? sheet : !tab.hidden ? tab : null;
+      var floats = el && getComputedStyle(el).position === "fixed";
+      var r = floats ? window.innerHeight - el.getBoundingClientRect().top : 0;
+      document.documentElement.style.setProperty("--sheet-room", Math.ceil(r) + "px");
+    }
+    window.addEventListener("resize", room);
+    if (window.ResizeObserver) new ResizeObserver(room).observe(sheet);
     if (btn) { btn.hidden = false; btn.addEventListener("click", function () { show(false); tab.focus(); }); }
     tab.addEventListener("click", function () { show(true); if (btn) btn.focus(); });
     // A sheet marked data-start="closed" (the demo's Start here) begins as its one-line tab until opened once.

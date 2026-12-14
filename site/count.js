@@ -25,8 +25,9 @@
 
   var form = document.getElementById("waitlist-form");
   if (form) {
-    // Counts a form the browser accepted (email and consent filled). Kit's own dashboard
-    // shows who confirmed; this only says how many sent it.
-    form.addEventListener("submit", function () { count("waitlist_sent"); });
+    // Counts a form that passed the check (email and consent filled). The page checks the
+    // fields itself (novalidate), so a submit with an empty field still fires this event.
+    // Kit's own dashboard shows who confirmed; this only says how many sent it.
+    form.addEventListener("submit", function () { if (form.checkValidity()) { count("waitlist_sent"); } });
   }
 })();

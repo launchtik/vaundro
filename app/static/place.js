@@ -17,7 +17,7 @@
   var buttons = function (f) { return f.querySelectorAll("button, input[type=submit], input[type=image]"); };
 
   // A small box under an element, in the same style as the page notices.
-  var current = null, currentAnchor = null;
+  var current = null, currentAnchor = null, keep = null;
   function close() { if (current) { current.remove(); current = null; currentAnchor = null; } }
   // Only for a box that floats: under the element, with a small notch pointing at it.
   function position() {
@@ -57,7 +57,7 @@
     current = box; currentAnchor = anchor;
     position();
     // Filled a moment later so screen readers announce it.
-    requestAnimationFrame(function () { if (current === box) { box.textContent = text; position(); } });
+    requestAnimationFrame(function () { if (current === box) { box.textContent = text; position(); if (keep) keep(); } });
   }
   // A floating box goes away on the next click or key; one in the page stays (removing it would move the page),
   // except a field's message, which goes once the field is changed.
@@ -67,23 +67,46 @@
   window.addEventListener("resize", position);
   document.addEventListener("input", function (e) { if (floating() || (current && current.classList.contains("invalid") && e.target === currentAnchor)) close(); });
 
+  // A box (<details>) that holds what a notice is about, or that the address points at (#summary, #ai), is
+  // open, so the notice and the result can be seen. Boxes are closed again after every page load otherwise.
+  function reveal(el) {
+    for (var d = el && el.closest("details:not([open])"); d; d = d.parentElement && d.parentElement.closest("details:not([open])")) d.open = true;
+  }
+  function revealHash(hash) {
+    var id = (hash || "").slice(1), target = null;
+    try { target = id && document.getElementById(decodeURIComponent(id)); } catch (e) { /* bad escape in the address */ }
+    if (target) reveal(target);
+  }
+  revealHash(location.hash || root.getAttribute("data-place-hash"));
+  window.addEventListener("hashchange", function () { revealHash(location.hash); });
+
   // 2. Back on the same page after sending a form.
   var r = null;
   try { r = JSON.parse(sessionStorage.getItem(KEY) || "null"); sessionStorage.removeItem(KEY); } catch (e) { /* ignore */ }
   if (r && root.classList.contains("placing")) {
     var form = [].find.call(document.forms, function (f) { return formKey(f) === r.key; });
     var anchor = form && (buttons(form)[r.button] || form);
-    var visible = function () { return anchor && anchor.isConnected && anchor.getClientRects().length > 0; };
+    // Inside a closed <details>, a button still has boxes in Chromium, so ask the browser whether it is drawn.
+    var visible = function () {
+      return anchor && anchor.isConnected && (anchor.checkVisibility ? anchor.checkVisibility() : anchor.getClientRects().length > 0);
+    };
     var moved = false;
     var place = function () {
       if (moved) return;
       if (visible()) window.scrollTo(0, window.scrollY + anchor.getBoundingClientRect().top - r.top);
       else window.scrollTo(0, r.y);
       position();
+      keep();
+    };
+    // A notice under a button near the bottom of the screen (or of a side panel that scrolls on its own):
+    // scroll just enough to read it.
+    keep = function () {
+      if (!moved && current && current.getBoundingClientRect().bottom > window.innerHeight - 12) current.scrollIntoView({ block: "nearest" });
     };
     // The server's notice goes under the button. If the button is gone (say, the thing was deleted), the notice
     // stays where it is at the top of the page.
     var flash = document.querySelector("p.flash[data-msg]");
+    if (flash && anchor) reveal(anchor);
     if (flash && visible()) { flash.remove(); pop(anchor, flash.textContent.trim()); }
     place();
     ["wheel", "touchmove", "keydown"].forEach(function (t) { window.addEventListener(t, function () { moved = true; }, { once: true, passive: true }); });
