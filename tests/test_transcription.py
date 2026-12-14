@@ -218,6 +218,33 @@ def test_stale_jobs_are_retried_then_failed(client, tx_on):
     assert job.status == "failed" and "stopped twice" in job.error and _audio_pieces(job_id) == 0
 
 
+def test_worker_frees_its_model_when_idle_and_reloads_it(client, tx_on, monkeypatch):
+    _, proj = make_project(client)
+    now = [1000.0]
+    loads = []
+
+    def factory(model, language):
+        loads.append(model)
+        return FakeTranscriber()
+
+    w = jobs.Worker(transcriber_factory=factory, worker_id="test-worker", clock=lambda: now[0])
+    monkeypatch.setattr(get_settings(), "transcribe_idle_unload_minutes", 5)
+    _upload(client, proj["id"])
+    assert w.run_once() is True and len(loads) == 1 and w._transcribers
+
+    now[0] += 4 * 60  # still within five idle minutes: kept
+    assert w.run_once() is False and w._transcribers
+    now[0] += 61  # past them: freed
+    assert w.run_once() is False and not w._transcribers
+
+    _upload(client, proj["id"], name="second.m4a")  # the next recording loads it again
+    assert w.run_once() is True and len(loads) == 2 and w._transcribers
+
+    monkeypatch.setattr(get_settings(), "transcribe_idle_unload_minutes", 0)  # 0 keeps it loaded
+    now[0] += 24 * 3600
+    assert w.run_once() is False and w._transcribers
+
+
 def test_worker_check_in_shows_on_the_form(client, tx_on):
     _, proj = make_project(client)
     _worker(FakeTranscriber()).run_once()  # checks in even with nothing to do

@@ -58,6 +58,7 @@ Add a second service from the same repository, for the worker:
 | `TRANSCRIBE_SPEAKERS` | `true` | Tell speakers apart ("Speaker 1", "Speaker 2") |
 | `TRANSCRIBE_MAX_MINUTES` | `120` | Longest recording accepted |
 | `TRANSCRIBE_MAX_UPLOAD_MB` | `500` | Largest file accepted. A proxy in front of the app may have its own limit (Cloudflare's free plan: 100 MB) |
+| `TRANSCRIBE_IDLE_UNLOAD_MINUTES` | `5` | Free the model's memory after this many minutes with nothing to transcribe. `0` keeps it loaded |
 
 ## Speech models
 
@@ -70,7 +71,11 @@ Add a second service from the same repository, for the worker:
 Speed includes telling speakers apart, measured on a 4-core cloud machine; with 2 threads expect
 roughly 1.7 times as long. While a recording is being transcribed the worker uses about 2.5 GB of
 memory with `whisper-turbo` and about 1.6 GB with `parakeet-v3` or `whisper-small`, plus about 4 MB
-per minute of recording. Between recordings it keeps the model loaded.
+per minute of recording. After 5 minutes with nothing to do it frees the model and drops to about
+150 MB, which matters on hosts that bill memory by the second (Railway, Render, Fly). The next
+recording loads the model again: about 3 seconds when its files are still in the server's disk
+cache, up to about a minute when they have to be read from a slow disk. Set
+`TRANSCRIBE_IDLE_UNLOAD_MINUTES=0` to keep it loaded instead.
 
 With Whisper, the upload form offers a language; leaving it on "Work it out" lets the model detect it.
 

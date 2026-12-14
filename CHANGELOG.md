@@ -32,7 +32,8 @@ The first public release.
   transcript is made. Off by default; runs as a separate worker
   (`TRANSCRIBE=worker`, Compose profile `transcribe`). Also in the JSON API
   (`/api/v1/projects/{id}/recordings`). A quality check on 12 reference
-  recordings runs in CI. See [docs/transcription.md](docs/transcription.md).
+  recordings runs in CI. The worker frees the model's memory after 5 idle
+  minutes. See [docs/transcription.md](docs/transcription.md).
 
 ### AI and Claude
 

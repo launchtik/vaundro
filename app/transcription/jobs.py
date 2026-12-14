@@ -173,9 +173,12 @@ class Cancelled(Exception):
 
 
 class Worker:
-    """Takes queued jobs one at a time. Keeps loaded models between jobs."""
+    """Takes queued jobs one at a time. Keeps loaded models between jobs, and frees them after
+    TRANSCRIBE_IDLE_UNLOAD_MINUTES without work (a loaded model holds 1 to 2.5 GB; reloading it
+    takes a few seconds when its files are in the disk cache, up to about a minute when they aren't)."""
 
-    def __init__(self, session_factory=None, *, transcriber_factory=None, worker_id: str | None = None):
+    def __init__(self, session_factory=None, *, transcriber_factory=None, worker_id: str | None = None,
+                 clock=time.monotonic):
         from app.db import SessionLocal
         self.session_factory = session_factory or SessionLocal
         if transcriber_factory is None:
@@ -183,6 +186,8 @@ class Worker:
         self.transcriber_factory = transcriber_factory or _real_transcriber
         self.id = worker_id or f"{socket.gethostname()}-{os.getpid()}"
         self._transcribers: dict[tuple[str, str], object] = {}
+        self._clock = clock
+        self._last_work = clock()
 
     # one pass of the loop; returns True when it did a job
     def run_once(self) -> bool:
@@ -191,9 +196,27 @@ class Worker:
             self._requeue_stale(db)
             job_id = self._claim(db)
         if job_id is None:
+            self.unload_if_idle()
             return False
-        self._process(job_id)
+        try:
+            self._process(job_id)
+        finally:
+            self._last_work = self._clock()
         return True
+
+    def unload_if_idle(self) -> bool:
+        """Free the loaded models once the worker has had no work for the configured time."""
+        minutes = get_settings().transcribe_idle_unload_minutes
+        if not self._transcribers or minutes <= 0 or self._clock() - self._last_work < minutes * 60:
+            return False
+        self.unload()
+        return True
+
+    def unload(self) -> None:
+        self._transcribers.clear()
+        _release_memory()
+        log.info("transcription worker %s freed its models after %s idle minutes",
+                 self.id, get_settings().transcribe_idle_unload_minutes)
 
     def run_forever(self, stop: threading.Event, poll_s: float = 3.0) -> None:
         log.info("transcription worker %s started (model %s)", self.id, model_name())
@@ -354,6 +377,18 @@ class _Reporter:
             db.commit()
         if not n:
             raise Cancelled()
+
+
+def _release_memory() -> None:
+    """Hand freed memory back to the operating system. The models are native (onnxruntime) memory,
+    which glibc keeps for reuse after it is freed unless asked to return it."""
+    import gc
+    gc.collect()
+    try:
+        import ctypes
+        ctypes.CDLL("libc.so.6").malloc_trim(0)
+    except (OSError, AttributeError):  # not glibc (musl, macOS): the memory is reused, not returned
+        pass
 
 
 def _now(db: Session):

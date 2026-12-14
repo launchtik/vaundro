@@ -91,6 +91,7 @@ class Settings(BaseSettings):
     transcribe_speakers: bool = True           # tell speakers apart ("Speaker 1", "Speaker 2")
     transcribe_max_minutes: int = 120          # longest recording accepted (memory: about 4 MB per minute while it runs)
     transcribe_max_upload_mb: int = 500        # largest file accepted
+    transcribe_idle_unload_minutes: float = 5  # free the model's memory after this long with no work (0 = keep it loaded)
 
     @field_validator("database_url", mode="before")
     @classmethod
