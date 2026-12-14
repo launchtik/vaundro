@@ -517,14 +517,42 @@ dialog.zoom form .btn { padding: 8px 14px; box-shadow: none; }
   .js .walk-screen, .js .walk-step, .js .chat > * { transition: none; }
 }
 
+/* ---------- Hand-drawn touches between sections (home page, connectors.js) ----------
+   Decoration only. Each drawing sits inside its section's label, so it moves and fades with
+   it; the How it works thread sits inside the steps. The SVGs are 1px boxes that draw outside
+   themselves, so they never change the layout or add scrolling. */
+main > section .label, .walk { position: relative; }
+.gap-art, .walk-thread { position: absolute; width: 1px; height: 1px; overflow: visible; pointer-events: none; color: var(--accent); }
+.walk-thread { left: 0; top: 0; }
+.ga-dot { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-dasharray: 0 9; }
+.ga-line { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.ga-head { stroke-width: 2.2; }
+.ga-bg { fill: var(--bg); }
+.ga-thin { fill: none; stroke: var(--muted); stroke-width: 1.3; stroke-linecap: round; }
+.ga-soft { fill: var(--accent-soft); }
+.ga-lens { fill: var(--accent-soft); fill-opacity: .45; stroke-width: 2; }
+.ga-handle { stroke-width: 5; }
+.ga-dots3 { stroke-width: 4; }
+.ga-fill { fill: currentColor; }
+.ga-type { font: 500 12px var(--mono); fill: currentColor; }
+.ga-quiet { font-size: 11px; font-weight: 400; fill: var(--muted); }
+/* Room above the labels for the drawings. Full-screen sections on a wide screen already have
+   it (their content sits in the middle); elsewhere the sections start right under their label. */
+@media (max-width: 960px) {
+  html.ga main > section:is(#ai, #privacy, #migrate, #developers, #pricing, #faq, #waitlist) { padding-top: 150px; }
+}
+@media (min-width: 961px) {
+  html.ga:not(.fp) main > section:is(#ai, #privacy, #migrate, #developers, #pricing, #faq, #waitlist) { padding-top: 150px; }
+}
+
 /* ---------- Full-screen sections and the side bar (home page) ----------
    home.js adds .fp to <html> unless "reduce motion" is on. Each section then fills the
    screen below the top bar, one straight after the other (--gap is 0 for now; set it to
    put empty space between them again). Going down, the page stops at every section: with
    a mouse or trackpad home.js does it (each scroll goes at most one section, and the rest
    of that swipe is ignored so the page lands once and stays); touch screens use the
-   browser's mandatory snapping, where scroll-snap-stop: always keeps a fast flick to one
-   section. Going up is plain scrolling (html.going-up turns the snapping off on touch). A section taller than the screen scrolls freely inside.
+   browser's proximity snapping, so the page snaps only when it's close to a section's place,
+   and home.js holds a fast flick at the next section. Going up is plain scrolling (html.going-up turns the snapping off on touch). A section taller than the screen scrolls freely inside.
    Where the browser supports scroll-driven animations, each piece of a section's content
    fades and slides in as it comes up from the bottom of the screen and out as it leaves
    at the top, exactly as far as you have scrolled; elsewhere it simply shows.
@@ -532,7 +560,7 @@ dialog.zoom form .btn { padding: 8px 14px; box-shadow: none; }
    sets --walk-head and --walk-tail so the first and last steps line up. */
 :root { --topH: 64px; }
 html.fp { scroll-padding-top: var(--topH); --gap: 0px; }
-@media (hover: none) and (pointer: coarse) { html.fp { scroll-snap-type: y mandatory; } html.fp.going-up { scroll-snap-type: none; } }
+@media (hover: none) and (pointer: coarse) { html.fp { scroll-snap-type: y proximity; } html.fp.going-up { scroll-snap-type: none; } }
 html.fp.snap-off { scroll-snap-type: none; scroll-behavior: auto; }
 html.fp footer { scroll-snap-align: end; }
 html.fp main > section {
