@@ -70,7 +70,7 @@
         {% elif ai.provider == 'azure' %}Using Azure OpenAI at {{ ai.base_url }}{% if ai.has_key %} with this workspace's key ({{ ai.key_hint }}){% endif %}.
         {% else %}Using the AI server at {{ ai.base_url }}{% if ai.has_key %} with this workspace's key ({{ ai.key_hint }}){% else %}, without a key{% endif %}.{% endif %}
       {% elif ai.source == 'server' %}Using the server's AI settings. Choose your own below to use your own key or model server.
-      {% else %}AI themes, summaries and Q&amp;A run on your own Anthropic key, or on any OpenAI-compatible model server, such as Ollama on your own machine. Nothing is sent until you click an AI button.{% endif %}
+      {% else %}AI themes, summaries and Q&amp;A run on your own Anthropic, OpenAI or Azure key, or on any OpenAI-compatible model server, such as Ollama on your own machine. Nothing is sent until you click an AI button.{% endif %}
     </p>
     <form method="post" action="/w/{{ ws.slug }}/ai-settings" class="stack small ai-settings" autocomplete="off">
       <label>Provider

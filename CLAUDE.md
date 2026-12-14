@@ -1,7 +1,7 @@
 # CLAUDE.md
 
 Open-source customer interview repository (a self-hostable Dovetail alternative).
-Product name: Vaundro (picked by Donghwa on 11 Dec 2026). The name appears in
+Product name: Vaundro (picked by the maintainer on 11 Dec 2026). The name appears in
 `app/config.py` (`app_name`), `pyproject.toml` and `README.md`.
 
 ## Stack

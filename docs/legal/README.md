@@ -38,12 +38,12 @@ URLs, retention numbers in brackets.
 9. Whether a Korean version of the terms is needed.
 10. Verify helpline numbers and URLs (KISA 118, kopico, police, prosecutors) and sub-processor
     contact details.
-11. Privacy officer and operator details. Donghwa asked (13 Dec 2026) to show the operator as
+11. Privacy officer and operator details. The maintainer asked (13 Dec 2026) to show the operator as
     "Vaundro" with contact hello@vaundro.com until the 개인사업자 is registered. PIPA asks for the
     privacy officer's name (or a responsible department) and contact; confirm what must be shown,
     and whether a trade name alone is enough before registration. Business number and address
     stay blank until registration.
-12. Korean on the waitlist page. The site is English only since 13 Dec 2026 (Donghwa's request);
+12. Korean on the waitlist page. The site is English only since 13 Dec 2026 (the maintainer's request);
     the Korean consent sentence and notice summary are kept in `waitlist-korean-text.md`. Do
     Korean visitors need the consent and the privacy notice in Korean (or a Korean version
     of the page)?
@@ -58,7 +58,7 @@ The documents describe these as "to be completed"; build them or change the text
   the app copies them every 6 hours into `railway_audit_events` (append-only, ≥1 year;
   `app/railway_audit.py`, needs `RAILWAY_AUDIT_TOKEN`). Still open: the copies share the main
   database's backups, and direct Postgres connections with the password are not in Railway's log.
-- Encrypted backups with a set roll-off period. Railway's Trial plan cannot make backups;
+- Encrypted backups with a set roll-off period. Railway's Trial and Hobby plans make no backups (the service is on Hobby today);
   scheduled backups come on by default on Pro, and Railway's docs don't say they are encrypted.
 
 Done on 12 Dec 2026: the hosted service runs on Railway in the United States (US East region)

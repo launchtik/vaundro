@@ -55,15 +55,15 @@ PLANS: dict[str, Plan] = {
     "team": Plan("team", "Team", 89, 59, 890, None, 1, "For a product team sharing research"),
     "business": Plan("business", "Business", 199, 149, 1990, None, 5, "For research across several products"),
 }
-LAUNCH_MONTHS = 12  # how long a founding customer pays the launch price (Donghwa, 14 Dec 2026)
+LAUNCH_MONTHS = 12  # how long a founding customer pays the launch price (decided 14 Dec 2026)
 INTERVALS = ("month", "year")
 # Plan prices and limits live only here and in the site's pricing table (site/index.html); change both together.
 # FREE_VIEWERS: when True, read-only members (role "viewer") and viewer invite links don't count toward
-# a plan's limit, so stakeholders can read research without a paid seat. On since 13 Dec 2026 (Donghwa's
-# decision); the site's pricing table says "unlimited free viewers" on every plan.
+# a plan's limit, so stakeholders can read research without a paid seat. On since 13 Dec 2026 (the
+# maintainer's decision); the site's pricing table says "unlimited free viewers" on every plan.
 FREE_VIEWERS = True
 
-# What a new workspace can do during HOSTED_TRIAL_DAYS (0 by default, so no trial).
+# What a new workspace can do during HOSTED_TRIAL_DAYS (14 by default; 0 turns the trial off).
 TRIAL = Plan("trial", "Trial", 0, 0, 0, None, 1, "Free trial")  # Team limits
 
 # Polar subscription statuses that pay for the workspace. past_due is a failed payment that

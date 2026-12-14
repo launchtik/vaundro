@@ -376,8 +376,8 @@
           Viewers open and search everything, and don't count toward a plan.</li>
       </ul>
 
-      <!-- Prices and limits match PLANS in app/billing/__init__.py. Limits (Donghwa, 13 Dec 2026): viewers free, Starter 3 editors,
-           Team and Business unlimited editors. Prices (Donghwa, 14 Dec 2026): $29/$89/$199 a month, $290/$890/$1,990 a year,
+      <!-- Prices and limits match PLANS in app/billing/__init__.py. Limits (decided 13 Dec 2026): viewers free, Starter 3 editors,
+           Team and Business unlimited editors. Prices (decided 14 Dec 2026): $29/$89/$199 a month, $290/$890/$1,990 a year,
            launch offer $19/$59/$149 a month on monthly plans, kept for 12 months by founding customers. Change both together. -->
       <div class="plan-switch">
       <div class="period" role="group" aria-label="Billing period">
@@ -524,7 +524,7 @@
           <p>A server with Docker and Docker Compose, or Python 3.12+ and Postgres 15+. Set a
             <code>SECRET_KEY</code> so AI keys can be saved, and put a reverse proxy in front for
             HTTPS. Transcription needs about 1.6 to 2.5 GB of memory while it works and downloads
-            about 1 GB of models once. Backups are yours to set up; the README has the steps.</p>
+            about 1 GB of models once. Backups are yours to set up; the backup guide in the documentation has the steps.</p>
         </details>
         <details>
           <summary>Who owns the data?</summary>
@@ -593,7 +593,7 @@
           <summary>What support is there?</summary>
           <p>Hosted plans get email support, and Business gets priority. Self-hosted support is
             through the community. Security problems go privately to
-            <a href="mailto:hello@vaundro.com?subject=Security">hello@vaundro.com</a>; Vaundro
+            <a href="mailto:security@vaundro.com">security@vaundro.com</a>; Vaundro
             is maintained by one person, who replies within 7 days.</p>
         </details>
       </div>
@@ -646,7 +646,7 @@
           <input id="consent" name="fields[waitlist_consent]" type="checkbox" value="yes" required>
           <span>I agree that Vaundro may use my email address (and the optional answers above)
             only to send me news about the hosted Vaundro launch. Every email has an unsubscribe
-            link, and the list is deleted after launch. You can refuse, but then we can't add you
+            link, and the list is deleted 30 days after the launch email. You can refuse, but then we can't add you
             to the waitlist. See the <a href="privacy.html">waitlist privacy notice</a>.</span>
         </label>
 
