@@ -53,3 +53,12 @@ def test_notices_open_the_box_they_are_in(client):
     _, _, t_url = _transcript(client, body="Ana: The export is slow.", name="Notice Team")
     page = client.get(t_url).text
     assert '<details id="summary"' in page and '<details class="settings" id="details">' in page
+
+
+def test_account_delete_asks_before_it_goes(client):
+    """The form has a field named "confirm", which hides the browser's confirm() inside the form's own
+    onsubmit; window.confirm still reaches the browser's dialog."""
+    page = client.get("/account").text
+    form = re.search(r'<form method="post" action="/account/delete".*?</form>', page, re.S).group(0)
+    assert 'name="confirm"' in form
+    assert "onsubmit=\"return window.confirm('Delete your account?" in form
