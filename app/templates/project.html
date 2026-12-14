@@ -15,6 +15,7 @@
     <a class="button secondary" href="/p/{{ project.id }}/ai">AI analysis</a></p>
   {% if transcripts and can_edit and demo and sample_questions %}
   <form method="post" action="/p/{{ project.id }}/ai/ask" class="q-list" aria-labelledby="q-list-label">
+    <input type="hidden" name="via" value="sample">
     <p class="q-label" id="q-list-label">Ask the interviews</p>
     <ul>
       {% for q in sample_questions[:3] %}<li><button name="question" value="{{ q }}" class="q-row q-choice">{{ q }}<span aria-hidden="true">→</span></button></li>

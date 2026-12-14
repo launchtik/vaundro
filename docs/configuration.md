@@ -99,6 +99,9 @@ public demo".
 | `DEMO_TTL_HOURS` | `24` | How long a visitor's copy lasts |
 | `DEMO_STARTS_PER_HOUR` | `5` | New demos per IP address per hour |
 | `DEMO_MAX_ACTIVE` | `500` | Refuse new demos above this many live copies |
+| `USAGE_COUNTS` | `false` | Demo only: count a few actions as daily totals ([analytics.md](analytics.md)) |
+| `USAGE_VIEW_PASSWORD` | empty | Demo only: password for the `/usage` page; empty means no page |
+| `USAGE_KEEP_DAYS` | `400` | Demo only: days of counts to keep |
 
 ## Hosted service
 

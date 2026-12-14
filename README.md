@@ -2,10 +2,9 @@
 
 **The open-source research repository. Self-host it free, keep interviews on your own server, and bring your own AI key. No AI credits.**
 
-<!-- RAILWAY-BUTTON: restore once the repository is public and the Railway template exists
-(see docs/railway-template.md); replace TEMPLATE_CODE with the template's code.
-[![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/new/template/TEMPLATE_CODE?utm_medium=integration&utm_source=button&utm_campaign=vaundro)
--->
+<!-- release:if railway_template (off)
+[![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/new/template/{{railway_template}}?utm_medium=integration&utm_source=button&utm_campaign=vaundro)
+release:end -->
 
 Upload interview transcripts, highlight and tag the quotes that matter, search
 across every interview, and ask AI questions on your own API key. Claude can
@@ -125,8 +124,7 @@ Anthropic key) to `.env` before `docker compose up`, or set it up per workspace 
 **AI settings**. To use a local model instead, see
 [docs/local-ai.md](docs/local-ai.md). Without AI set up, everything except AI analysis works.
 
-<!-- IMAGE: restore once v0.1.0 is tagged and .github/workflows/docker-image.yml has published
-it (check the package is public under the repository's Packages).
+<!-- release:if image_public (off)
 ### Ready-made image
 
 Release images for amd64 and arm64 are at `ghcr.io/launchtik/vaundro`. To use one instead
@@ -134,9 +132,9 @@ of building, replace `build: .` under `api` in `docker-compose.yml` with
 `image: ghcr.io/launchtik/vaundro:0.1` and run `docker compose up -d`. For
 [transcription](#transcribing-recordings), the `0.1-transcribe` image has the speech
 libraries built in: use it for the `worker` service (in place of its `build:` section).
--->
+release:end -->
 
-<!-- RAILWAY-BUTTON: restore with the button at the top.
+<!-- release:if railway_template (off)
 ### One click on Railway
 
 Press **Deploy on Railway** at the top of this page. Railway sets up Vaundro and a
@@ -146,7 +144,7 @@ the Vaundro service's **Variables** tab into the setup page, and create the firs
 account. Railway bills your own Railway account for what the two services use.
 To turn on AI for every workspace, add `AI_API_KEY` under **Variables**, or paste
 a key per workspace under **AI settings**.
--->
+release:end -->
 
 ## Running it on a server
 

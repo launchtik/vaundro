@@ -370,6 +370,9 @@ def _loop():
         try:
             with SessionLocal() as db:
                 cleanup(db)
+                from app import usage
+                usage.prune(db)
+                db.commit()
         except Exception:  # keep the thread alive; the next round tries again
             pass
         _stop.wait(600)

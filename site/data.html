@@ -19,6 +19,10 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="style.css?v=e5def657">
   <link rel="stylesheet" href="pages.css?v=e5def657">
+  <!-- release:if analytics (off)
+  <meta name="vaundro-counter" content="{{counter_url}}">
+  <script src="/count.js" defer></script>
+  release:end -->
 </head>
 <body>
   <header class="top">
@@ -31,8 +35,9 @@
         <a href="index.html#pricing">Pricing</a>
         <a href="index.html#waitlist">Waitlist</a>
         <a href="https://demo.vaundro.com/">Demo</a>
-        <!-- REPO-PUBLIC: the repository is still private. Restore this link when it goes public.
-        <a href="https://github.com/launchtik/vaundro">GitHub</a> -->
+        <!-- release:if repo_public (off)
+        <a href="{{repo_url}}">GitHub</a>
+        release:end -->
       </nav>
     </div>
   </header>

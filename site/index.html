@@ -75,6 +75,10 @@
       .swap > *, .period .thumb, .period button, .ticket { transition: none !important; }
     }
   </style>
+  <!-- release:if analytics (off)
+  <meta name="vaundro-counter" content="{{counter_url}}">
+  <script src="/count.js" defer></script>
+  release:end -->
 </head>
 <body>
   <!-- Faint drafting tools and grid points behind the page, drawn by objects.js. -->
@@ -90,8 +94,9 @@
         <a href="#pricing">Pricing</a>
         <a href="#waitlist">Waitlist</a>
         <a href="https://demo.vaundro.com/">Demo</a>
-        <!-- REPO-PUBLIC: the repository is still private. Restore this link when it goes public.
-        <a href="https://github.com/launchtik/vaundro">GitHub</a> -->
+        <!-- release:if repo_public (off)
+        <a href="{{repo_url}}">GitHub</a>
+        release:end -->
       </nav>
     </div>
   </header>
@@ -120,16 +125,19 @@
           their exact words.</p>
         <p class="lead-small">Self-host it for free, bring your own AI key, and keep your
           interviews on a server you choose.</p>
+        <!-- release:if not repo_public -->
         <div class="cta">
           <a class="btn primary" href="https://demo.vaundro.com/">Try the live demo</a>
           <a class="btn" href="#waitlist">Join the hosted waitlist</a>
         </div>
-        <!-- REPO-PUBLIC: on release day, swap the two buttons above for these three.
+        <!-- release:end -->
+        <!-- release:if repo_public (off)
         <div class="cta">
           <a class="btn primary" href="https://demo.vaundro.com/">Try the live demo</a>
-          <a class="btn" href="https://github.com/launchtik/vaundro">View on GitHub</a>
+          <a class="btn" href="{{repo_url}}#quick-start">Self-host for free</a>
         </div>
-        <p class="cta-more"><a href="#waitlist">Or join the hosted waitlist</a></p> -->
+        <p class="cta-more"><a href="#waitlist">Or join the hosted waitlist</a></p>
+        release:end -->
         <p class="cta-note">No signup required. You get your own private copy of a sample
           workspace.</p>
       </div>
@@ -389,10 +397,12 @@
             <li>Docker setup in one command</li>
             <li>Transcription and local AI, if you switch them on</li>
           </ul>
-          <!-- REPO-PUBLIC: restore when the repository is public.
-          <a class="btn" href="https://github.com/launchtik/vaundro#quick-start">Install guide</a> -->
-          <!-- RAILWAY-BUTTON: restore once the Railway template exists (docs/railway-template.md).
-          <a class="btn" href="https://railway.com/deploy/TEMPLATE_CODE">Deploy on Railway</a> -->
+          <!-- release:if repo_public (off)
+          <a class="btn" href="{{repo_url}}#quick-start">Install guide</a>
+          release:end -->
+          <!-- release:if railway_template (off)
+          <a class="btn" href="https://railway.com/new/template/{{railway_template}}">Deploy on Railway</a>
+          release:end -->
         </div>
         <div class="plan">
           <h3>Starter</h3>
@@ -599,8 +609,9 @@
             Hosted Vaundro opens in February 2027; join the waitlist and we'll email you when
             it does.</p>
           <a class="btn primary" href="https://demo.vaundro.com/">Try the live demo</a>
-          <!-- REPO-PUBLIC: restore when the repository is public.
-          <a class="btn" href="https://github.com/launchtik/vaundro">View on GitHub</a> -->
+          <!-- release:if repo_public (off)
+          <a class="btn" href="{{repo_url}}">View on GitHub</a>
+          release:end -->
         </div>
       <!--
         Kit form "Vaundro waitlist" (new Kit account, 13 Dec 2026). To switch
@@ -653,9 +664,10 @@
       <a href="vs-condens-aurelius.html">Vaundro vs Condens and Aurelius</a>
       <a href="privacy.html">Waitlist privacy notice</a>
       <a href="mailto:hello@vaundro.com">Contact</a>
-      <!-- REPO-PUBLIC: restore when the repository is public.
-      <a href="https://github.com/launchtik/vaundro">GitHub</a>
-      <a href="https://github.com/launchtik/vaundro#readme">Documentation</a> -->
+      <!-- release:if repo_public (off)
+      <a href="{{repo_url}}">GitHub</a>
+      <a href="{{repo_url}}/tree/main/docs#readme">Documentation</a>
+      release:end -->
       <a href="security.html">Security</a>
       <a href="data.html">Data handling</a>
       <a href="about.html">About</a>

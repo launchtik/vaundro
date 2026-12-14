@@ -1,0 +1,22 @@
+# Release-day switches for the whole repository, in one place.
+#
+# Change a value here, then run:   python scripts/release.py apply
+# CI runs                          python scripts/release.py check
+# and fails if any page doesn't match this file. `python scripts/release.py list` shows
+# every marked block. Order on release day: docs/release-checklist.md.
+
+version = "0.1.0"          # must match pyproject.toml
+released = false           # true on release day: CHANGELOG date, "first release" wording
+release_date = ""          # "YYYY-MM-DD", set together with released = true
+
+repo_public = false        # GitHub links, "Self-host for free" and install guide buttons, demo's install link
+image_public = false       # README "Ready-made image" section (after the v0.1.0 tag has published it)
+railway_template = ""      # the template code from Railway; non-empty shows "Deploy on Railway"
+
+# Launch analytics (docs/analytics.md). Set true once both are switched on: Cloudflare Web
+# Analytics on the Pages project, and USAGE_COUNTS=true on the demo service. true adds the
+# count address and site/count.js to vaundro.com's pages and changes the privacy notice.
+analytics = false
+counter_url = "https://demo.vaundro.com/e"
+
+repo_url = "https://github.com/launchtik/vaundro"

@@ -19,6 +19,10 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="style.css?v=e5def657">
   <link rel="stylesheet" href="pages.css?v=e5def657">
+  <!-- release:if analytics (off)
+  <meta name="vaundro-counter" content="{{counter_url}}">
+  <script src="/count.js" defer></script>
+  release:end -->
 </head>
 <body>
   <header class="top">
@@ -31,8 +35,9 @@
         <a href="index.html#pricing">Pricing</a>
         <a href="index.html#waitlist">Waitlist</a>
         <a href="https://demo.vaundro.com/">Demo</a>
-        <!-- REPO-PUBLIC: the repository is still private. Restore this link when it goes public.
-        <a href="https://github.com/launchtik/vaundro">GitHub</a> -->
+        <!-- release:if repo_public (off)
+        <a href="{{repo_url}}">GitHub</a>
+        release:end -->
       </nav>
     </div>
   </header>
@@ -97,9 +102,12 @@
             server keeps working whatever happens to the project.</li>
           <li>There is no telemetry. The project doesn't know who runs Vaundro.</li>
         </ul>
-        <!-- REPO-PUBLIC: the repository is still private. When it goes public, add:
-        <p>The code is at <a href="https://github.com/launchtik/vaundro">github.com/launchtik/vaundro</a>.</p> -->
+        <!-- release:if repo_public (off)
+        <p>The code is at <a href="{{repo_url}}">github.com/launchtik/vaundro</a>.</p>
+        release:end -->
+        <!-- release:if not repo_public -->
         <p>The code goes public with the first release.</p>
+        <!-- release:end -->
       </section>
 
 
@@ -108,7 +116,9 @@
         <p>Email <strong>hello@vaundro.com</strong> for questions, feedback or anything on these
           pages that looks wrong. Security problems go to <strong>security@vaundro.com</strong>;
           the <a href="security.html#report">reporting steps</a> say what to include.</p>
-        <!-- REPO-PUBLIC: add "Bug reports and feature ideas: GitHub issues" with the link. -->
+        <!-- release:if repo_public (off)
+        <p>Bug reports and feature ideas: <a href="{{repo_url}}/issues">GitHub issues</a>.</p>
+        release:end -->
       </section>
 
       <section id="contribute">
@@ -129,7 +139,12 @@
 
       <section id="maturity">
         <h2>How far along it is</h2>
+        <!-- release:if not released -->
         <p>Vaundro is at version 0.1, before its first public release. Plainly:</p>
+        <!-- release:end -->
+        <!-- release:if released (off)
+        <p>Vaundro is at version 0.1, its first public release. Plainly:</p>
+        release:end -->
         <ul>
           <li><strong>Works and tested:</strong> accounts and roles, transcript upload and paste,
             highlights, tags, search, AI analysis on your own key, the MCP server, export and

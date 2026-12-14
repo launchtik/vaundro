@@ -52,12 +52,22 @@ What changed in each Vaundro release, newest first. Upgrading is described in
   `docker-compose.yml` reached them, so `.env` lines such as `SESSION_DAYS`,
   `AI_EFFORT` or `AI_MAX_INPUT_CHARS` were ignored. Needs Docker Compose 2.24
   or newer.
+- Launch counts for the public demo, off by default and never on in a self-hosted
+  install: daily totals of a few actions, no text and nothing about the visitor
+  ([docs/analytics.md](docs/analytics.md)).
+- `release.toml` and `scripts/release.py`: everything that may only appear once the
+  repository is public is switched from one file.
 - Documentation in `docs/`: installation, configuration (every setting),
   updating, backups, local AI, imports, MCP, the API and troubleshooting.
 - Security policy: reports to security@vaundro.com with a reply within 7 days,
   supported versions, and `/.well-known/security.txt` on vaundro.com.
 
+<!-- release:if not released -->
 ## 0.1.0 (not yet released)
+<!-- release:end -->
+<!-- release:if released (off)
+## 0.1.0 ({{release_date}})
+release:end -->
 
 The first public release.
 

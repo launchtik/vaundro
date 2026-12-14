@@ -9,7 +9,7 @@ from fastapi.staticfiles import StaticFiles
 from sqlalchemy import text
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from app import auth, billing, demo_mode, flash, railway_audit, web, web_auth
+from app import auth, billing, demo_mode, flash, railway_audit, usage_web, web, web_auth
 from app.billing import web as billing_web
 from app.ai.providers import AIError
 from app.api import account, ai, projects, workspaces
@@ -41,6 +41,7 @@ app.include_router(web_auth.router)
 app.include_router(web.router)
 app.include_router(transcription_routes.router)
 app.include_router(billing_web.router)
+app.include_router(usage_web.router)
 app.mount("/static", StaticFiles(directory=Path(__file__).parent / "static"), name="static")
 
 
@@ -58,7 +59,8 @@ async def not_found_page(request: Request, exc: StarletteHTTPException):
 async def same_origin_writes(request: Request, call_next):
     """Refuse state-changing browser requests that come from another site (CSRF)."""
     # Polar's webhook is a server-to-server post with no Origin; its signature is checked instead.
-    if not (request.url.path == billing_web.WEBHOOK_PATH or auth.check_origin(request)):
+    # /e takes vaundro.com's launch counts (an event name, nothing else; app/usage_web.py).
+    if not (request.url.path in (billing_web.WEBHOOK_PATH, usage_web.BEACON_PATH) or auth.check_origin(request)):
         return PlainTextResponse("Cross-site request refused: the Origin of this request is not this site. "
                                  "If Vaundro runs behind a proxy, set BASE_URL.", status_code=403)
     demo = demo_mode.enabled()

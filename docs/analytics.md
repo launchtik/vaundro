@@ -1,0 +1,78 @@
+# Launch counts (vaundro.com and the demo only)
+
+Self-hosted Vaundro sends nothing anywhere and counts nothing: everything on this page is
+off unless `DEMO_MODE=true` **and** `USAGE_COUNTS=true`, which only the public demo at
+demo.vaundro.com would ever set. It exists so the maintainer can see, around launch,
+whether visitors get from the homepage into the demo and do something useful there.
+
+Both pieces are off today. Turning them on is the maintainer's decision.
+
+## What is counted
+
+Daily totals only, per event name. Nothing about a person, a browser or a workspace is
+kept: no IP address, no user agent, no cookie, no text the visitor typed.
+
+| Event | Where | When |
+| --- | --- | --- |
+| `home_visit` | vaundro.com | The homepage was opened |
+| `demo_cta` | vaundro.com | A link to the demo was clicked |
+| `github_click` | vaundro.com | A link to GitHub was clicked |
+| `install_guide` | vaundro.com | A link to the install guide (Quick start or `docs/installation.md`) was clicked |
+| `waitlist_sent` | vaundro.com | The hosted waitlist form was sent (Kit confirms the sign-up itself) |
+| `demo_created` | demo | A visitor started a demo copy |
+| `transcript_opened` | demo | A transcript was opened |
+| `citation_opened` | demo | A transcript was opened from an AI answer's citation |
+| `highlight_saved` | demo | A highlight was saved |
+| `tag_applied` | demo | A tag was put on a highlight |
+| `sample_question` | demo | One of the prepared AI questions was asked |
+| `search` | demo | A search was run (the words searched for are not kept) |
+
+For the demo events there are two numbers a day: `total` (every time it happened) and
+`firsts` (demo copies where it happened for the first time). `firsts` divided by the day's
+`demo_created` is the share of visitors who reached that step.
+
+To know whether a demo copy already did something, a row of (workspace id, event name) is
+kept in `usage_seen`. It is deleted together with the demo copy (within the demo's 24 hours).
+
+Never collected: interview or highlight text, search words, AI questions or answers, API
+keys, uploaded files, participant names, email addresses.
+
+## How it works
+
+- Site events: `site/count.js` sends the event name with `navigator.sendBeacon` to
+  `https://demo.vaundro.com/e`. The body is the bare event name, at most 64 bytes. Unknown
+  names are ignored, and each site event stops counting at 50,000 a day.
+  The script and its `<meta name="vaundro-counter">` are only on the site when
+  `analytics = true` in `release.toml` (then `python scripts/release.py apply`).
+- Demo events are counted on the server where the action happens (`app/usage.py`).
+- Counting never stops a request: a failed write is ignored.
+- Rows older than `USAGE_KEEP_DAYS` (default 400, about 13 months) are deleted by the demo's
+  cleanup loop.
+
+## Page views
+
+Cloudflare Web Analytics, turned on for the vaundro.com Pages project, covers page views,
+referrers and countries. It sets no cookie, keeps nothing in the browser, and Cloudflare
+keeps about six months of it. It has no custom events, which is why the counts above exist.
+Turn it on in Cloudflare: Workers & Pages, the Pages project for vaundro.com, Metrics, Web Analytics,
+Enable. It is injected on the next deploy.
+
+## Reading the counts
+
+Set `USAGE_VIEW_PASSWORD` on the demo service, then open `https://demo.vaundro.com/usage`
+and sign in with any user name and that password. It shows the last 30 days. Without the
+setting the page does not exist.
+
+## Turning it on
+
+1. Cloudflare Web Analytics on the Pages project (above).
+2. On the demo's Railway service: `USAGE_COUNTS=true` and `USAGE_VIEW_PASSWORD=<long random
+   value>`.
+3. In `release.toml`: `analytics = true`, then `python scripts/release.py apply`. This
+   adds the counter script to the site and changes the "Cookies and analytics" section of
+   `site/privacy.html` to describe both.
+4. Merge. The demo's start page already says, when counting is on, that a few actions are
+   counted as daily totals.
+
+Turning it off is the reverse; `DELETE FROM usage_counts; DELETE FROM usage_seen;` on the
+demo database removes what was kept.

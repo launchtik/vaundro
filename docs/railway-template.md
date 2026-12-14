@@ -1,6 +1,7 @@
 # Railway template and "Deploy on Railway" button
 
-The button in the README is hidden (an HTML comment marked `RAILWAY-BUTTON`) until
+The button in the README and on the homepage is hidden (a block switched by `railway_template`
+in `release.toml`) until
 two things are true:
 
 1. **The repository is public.** A template that builds from a private GitHub repo
@@ -60,12 +61,13 @@ Do these after the repository is public.
    the live project would copy its variables, which hold real secrets.
 2. Add the two services above with their variables and settings, then click
    **Create Template** and copy the template's URL. The code at its end (after
-   `/template/` or `/deploy/`) is `TEMPLATE_CODE`.
+   `/template/` or `/deploy/`) is the template code.
 3. Test it: open the template URL in a private window signed in to Railway, deploy
    it, open the app's address, enter `SETUP_TOKEN` from **Variables**, create an
    account, upload a transcript. Then delete the test project so it stops costing money.
-4. In the README, remove the two `RAILWAY-BUTTON` comment markers and put the code in
-   place of `TEMPLATE_CODE`.
+4. Put the code in `release.toml` as `railway_template = "CODE"` and run
+   `python scripts/release.py apply`. That shows the button and the "One click on Railway"
+   section in the README, and the "Deploy on Railway" button on the homepage.
 5. Optional: **Publish** the template to list it in Railway's marketplace. That means
    accepting Railway's publishing terms, which is the maintainer's own decision. The
    button works from the template URL without publishing.

@@ -19,6 +19,10 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="style.css?v=e5def657">
   <link rel="stylesheet" href="pages.css?v=e5def657">
+  <!-- release:if analytics (off)
+  <meta name="vaundro-counter" content="{{counter_url}}">
+  <script src="/count.js" defer></script>
+  release:end -->
 </head>
 <body>
   <header class="top">
@@ -31,8 +35,9 @@
         <a href="index.html#pricing">Pricing</a>
         <a href="index.html#waitlist">Waitlist</a>
         <a href="https://demo.vaundro.com/">Demo</a>
-        <!-- REPO-PUBLIC: the repository is still private. Restore this link when it goes public.
-        <a href="https://github.com/launchtik/vaundro">GitHub</a> -->
+        <!-- release:if repo_public (off)
+        <a href="{{repo_url}}">GitHub</a>
+        release:end -->
       </nav>
     </div>
   </header>
@@ -62,8 +67,14 @@
     <article class="prose">
       <section id="now">
         <h2>Available now</h2>
+        <!-- release:if not repo_public -->
         <p>In the code and tested. Most of it can be tried on the public demo; self-hosting opens
           with the first public release.</p>
+        <!-- release:end -->
+        <!-- release:if repo_public (off)
+        <p>In the code and tested. Try it on the public demo, or
+          <a href="{{repo_url}}#quick-start">install it on your own server</a>.</p>
+        release:end -->
         <ul class="road">
           <li><strong>Interviews in</strong><span>Upload transcript files from Zoom, Teams, Meet,
             Otter, Fireflies, Grain and others, or paste them. Some formats aren't yet checked
@@ -138,7 +149,9 @@
         </ul>
         <p>Want one of these, or something else? Email hello@vaundro.com and say what you'd use
           it for.</p>
-        <!-- REPO-PUBLIC: add "or open an issue on GitHub" with the link. -->
+        <!-- release:if repo_public (off)
+        <p>Or <a href="{{repo_url}}/issues">open an issue on GitHub</a>.</p>
+        release:end -->
       </section>
 
       <section id="not-planned">
