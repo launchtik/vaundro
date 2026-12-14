@@ -296,6 +296,11 @@ every project. Check it with `vaundro railway-audit status`, `list`, or
 
 ## Transcribing recordings
 
+Upload an audio or video recording on a project page and get a transcript with
+timestamps and speakers. Open speech models run on your server's CPU (no GPU, no
+PyTorch), so the recording never goes to another company. It is kept in the
+database only until its transcript is made, then deleted.
+
 Off by default, because it needs a few GB of memory and uses the CPU hard while it
 works. To turn it on with Docker:
 
@@ -304,11 +309,44 @@ echo "TRANSCRIBE=worker" >> .env
 docker compose --profile transcribe up -d --build
 ```
 
-This starts a second container, `worker`, that turns uploaded recordings into
-transcripts one at a time. The first recording downloads the speech models
-(about 1 GB) into the `models` volume. A **Transcribe a recording** box then
-appears on every project page. Speech models, speed, memory, accuracy and the
-other settings are in [docs/transcription.md](docs/transcription.md).
+This starts a second container, `worker`, that takes uploaded recordings from the
+database one at a time, so the web app stays responsive. The first recording
+downloads the speech models (about 1 GB) into the `models` volume; to fetch them
+in advance, run
+`docker compose --profile transcribe run --rm worker vaundro transcribe download`.
+A **Transcribe a recording** box then appears on every project page. Without
+Docker, `pip install ".[transcribe]"` and run `vaundro transcribe worker` next to
+the app; `TRANSCRIBE=app` runs the work inside the web app instead, which is fine
+for a small team but slows the pages while a recording is transcribed. Railway
+setup is in [docs/transcription.md](docs/transcription.md#railway).
+
+Pick the model with `TRANSCRIBE_MODEL`:
+
+| Model | Languages | Speed (4 CPU threads) | Memory while working | Words wrong in the quality check |
+|---|---|---|---|---|
+| `whisper-turbo` (default, Whisper large-v3-turbo) | 99, including Korean, Japanese, Chinese | about 25 min of CPU per hour of audio | about 2.5 GB | 1.0% |
+| `parakeet-v3` (NVIDIA Parakeet TDT 0.6B v3) | English and 24 other European languages | about 9 min per hour | about 1.6 GB | 1.6% |
+
+With the default 2 threads expect roughly 1.7 times as long. Memory grows by about
+4 MB per minute of recording. Parakeet also marks each word it was unsure of;
+with either model, stretches that look wrong (repeats, too few or too many words
+for the speech) are shaded, and a **Correct** page fixes lines and renames
+speakers while highlights stay on their words.
+
+Speakers are told apart with pyannote segmentation 3.0 and NVIDIA TitaNet voice
+fingerprints. Every model file comes from the sherpa-onnx project's GitHub
+releases and is checked against a pinned SHA-256, so no Hugging Face account or
+token is needed. Licences (MIT and CC-BY-4.0) are listed in
+[docs/transcription.md](docs/transcription.md#models-and-their-licences).
+
+**Limits.** The quality check in CI (12 recordings; a build fails above 3% of
+words wrong or below 95% of speech under the right speaker) uses English only,
+and its interviews are synthetic voices, which are cleaner than real calls.
+Expect more mistakes with crosstalk, accents, names and jargon, and check marked
+lines before you quote them. Other languages, including Korean, have not been
+measured. Recordings over 120 minutes or 500 MB are refused by default
+(`TRANSCRIBE_MAX_MINUTES`, `TRANSCRIBE_MAX_UPLOAD_MB`). The ready-made image
+doesn't include transcription. The public demo doesn't take uploads.
 
 ## AI analysis
 
