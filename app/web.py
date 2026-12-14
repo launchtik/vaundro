@@ -20,7 +20,7 @@ from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app import access_log, audit, auth, billing, services
+from app import access_log, audit, auth, billing, recording, services
 from app.ai import analysis
 from app.ai import settings as ai_settings
 from app.ai.providers import AIError
@@ -66,6 +66,8 @@ def fmt_ms(ms: int | None) -> str:
 
 
 templates.env.filters["ms"] = fmt_ms
+templates.env.globals["play_link"] = recording.play_link
+templates.env.globals["host_label"] = recording.host_label
 
 
 def _redirect(url: str, msg: str | None = None) -> RedirectResponse:
@@ -264,11 +266,13 @@ def workspace_highlights(slug: str, request: Request, tag: str = "", user: User 
         q = q.where(Highlight.tags.any(Tag.id == tag_id))
     items = db.scalars(q.order_by(Highlight.created_at.desc()).limit(500)).all()
     projects = dict(db.execute(select(Project.id, Project.name).where(Project.workspace_id == ws.id)).all())
-    titles = dict(db.execute(select(Transcript.id, Transcript.title).join(Project)
-                             .where(Project.workspace_id == ws.id)).all())
+    rows = db.execute(select(Transcript.id, Transcript.title, Transcript.recording_url).join(Project)
+                      .where(Project.workspace_id == ws.id)).all()
+    titles, recordings = {r.id: r.title for r in rows}, {r.id: r.recording_url for r in rows if r.recording_url}
     shared = db.scalars(select(Tag).where(Tag.workspace_id == ws.id, Tag.project_id.is_(None))
                         .order_by(func.lower(Tag.name))).all()
-    return _render(request, "ws_highlights.html", ws=ws, items=items, titles=titles, project_names=projects,
+    return _render(request, "ws_highlights.html", ws=ws, items=items, titles=titles, recordings=recordings,
+                   project_names=projects,
                    tags=shared, current=current, tag_id=tag_id, tag_counts=services.tag_counts(db, ws.id))
 
 
@@ -466,9 +470,10 @@ def highlights(project_id: uuid.UUID, request: Request, tag: str = "", untagged:
     if untagged:
         q = q.where(~Highlight.tags.any())
     items = db.scalars(q.order_by(Highlight.created_at.desc())).all()
-    titles = dict(db.execute(select(Transcript.id, Transcript.title).where(Transcript.project_id == p.id)).all())
+    titles, recordings = _transcript_names(db, p.id)
     tags = services.tags_for_project(db, p)
-    return _render(request, "highlights.html", ws=ws, project=p, items=items, titles=titles, tags=tags,
+    return _render(request, "highlights.html", ws=ws, project=p, items=items, titles=titles, recordings=recordings,
+                   tags=tags,
                    tag_id=tag_id, untagged=bool(untagged), tag_counts=services.tag_counts(db, ws.id, p.id))
 
 
@@ -482,6 +487,13 @@ def project_search(project_id: uuid.UUID, request: Request, q: str = "", tag: st
 
 
 # --- transcripts -----------------------------------------------------------------
+
+def _transcript_names(db: Session, project_id: uuid.UUID) -> tuple[dict, dict]:
+    """{transcript id: title} and {transcript id: recording link} for a project's transcripts."""
+    rows = db.execute(select(Transcript.id, Transcript.title, Transcript.recording_url)
+                      .where(Transcript.project_id == project_id)).all()
+    return {r.id: r.title for r in rows}, {r.id: r.recording_url for r in rows if r.recording_url}
+
 
 def _transcript(db: Session, p: Project, transcript_id: uuid.UUID) -> Transcript:
     t = db.get(Transcript, transcript_id)
@@ -556,10 +568,18 @@ def transcript(project_id: uuid.UUID, transcript_id: uuid.UUID, request: Request
 
 
 @router.post("/p/{project_id}/t/{transcript_id}/edit")
-def edit_transcript(request: Request, project_id: uuid.UUID, transcript_id: uuid.UUID, title: str = Form(...), participant: str = Form(""),
-                    interview_date: str = Form(""), user: User = WebUser, db: Session = SessionDep):
+async def edit_transcript(request: Request, project_id: uuid.UUID, transcript_id: uuid.UUID, title: str = Form(...),
+                          participant: str = Form(""), interview_date: str = Form(""), user: User = WebUser,
+                          db: Session = SessionDep):
     p, _ = _project(request, db, project_id, "editor")
     t = _transcript(db, p, transcript_id)
+    form = await request.form()  # read directly: FastAPI turns an empty field into "not sent", and empty removes the link
+    if "recording_url" in form:  # forms without the field leave the link as it is
+        try:
+            t.recording_url = recording.clean_url(str(form["recording_url"]))
+        except recording.BadRecordingUrl as e:
+            db.rollback()
+            return _redirect(f"/p/{p.id}/t/{t.id}#details", f"Not saved. {e}")
     if title.strip():
         t.title = title.strip()[:300]
     t.participant = participant.strip()[:200] or None
@@ -720,6 +740,7 @@ def ai_page(project_id: uuid.UUID, request: Request, user: User = WebUser, db: S
     if selected:  # show the answer that was just asked first
         answers.sort(key=lambda a: str(a.id) != selected)
     return _render(request, "ai.html", ws=ws, project=p, themes=themes[0] if themes else None, answers=answers,
+                   recordings={str(k): v for k, v in _transcript_names(db, p.id)[1].items()},
                    ai=ai_settings.read(db, ws.id),
                    sample_questions=demo_mode.sample_questions(p.name) if demo_mode.enabled() else [])
 

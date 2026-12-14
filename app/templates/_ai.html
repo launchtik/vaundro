@@ -1,5 +1,7 @@
-{% macro quote_block(project, q, transcript_id, back) %}
+{% from "_recording.html" import play with context %}
+{% macro quote_block(project, q, transcript_id, back, recording_url=None) %}
   <blockquote>{% if q.start_ms is not none %}<span class="ts">{{ q.start_ms|ms }}</span> {% endif %}“{{ q.quote }}”</blockquote>
+  {% if recording_url and q.verified and q.start_ms is not none %}<p class="small">{{ play(recording_url, q.start_ms) }}</p>{% endif %}
   {% if not q.verified %}<p class="warn small">This quote was not found word for word in the transcript. Check it before you use it.</p>
   {% elif transcript_id and can_edit %}
   <form method="post" action="/p/{{ project.id }}/t/{{ transcript_id }}/ai/highlight?next={{ back }}" class="inline small">

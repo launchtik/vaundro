@@ -87,6 +87,9 @@ Migration 0005: `audit_events` (no FKs, so entries outlive what they describe; t
 TRUNCATE and DELETE of rows under a year old).
 Migration 0006: `transcript_views` (same guard, no FKs). Migration 0007: `railway_audit_events` (same guard) and
 `railway_audit_runs`. `vaundro prune-logs` deletes rows past a year (runs past 90 days).
+Migration 0011: `transcripts.recording_url`, a link to the team's own copy of the recording (http/https only,
+checked in `app/recording.py` and by a CHECK constraint). `play_link` turns it and a highlight's `start_ms` into
+"Play at 12:34" (start time for YouTube, Vimeo, Loom and media files; the time shown for other hosts).
 Sessions: `expires_at` is fixed at sign-in + `SESSION_DAYS`; idle sign-out after `SESSION_IDLE_MINUTES` uses
 `last_seen_at` (refreshed at most every min(10 min, idle/4)). Hosted plans will bill per workspace, so membership and
 roles hang off workspaces, not off a separate org table.

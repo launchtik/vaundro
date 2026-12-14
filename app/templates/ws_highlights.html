@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% from "_tag.html" import chip %}
+{% from "_recording.html" import play with context %}
 {% block title %}Highlights · {{ ws.name }}{% endblock %}
 {% block crumbs %}<span>/</span><span>Highlights</span>{% endblock %}
 {% block content %}
@@ -18,6 +19,7 @@
       {% if h.transcript_id %}<a href="/p/{{ h.project_id }}/t/{{ h.transcript_id }}#h-{{ h.id }}">{{ titles.get(h.transcript_id, 'Transcript') }}{% if h.start_ms is not none %} · {{ h.start_ms|ms }}{% endif %}</a>
       {% else %}Not linked to a transcript{% endif %}
       {% if h.source != 'manual' %} · <span class="badge">{{ h.source }}</span>{% endif %}
+      {% if recordings.get(h.transcript_id) and h.start_ms is not none %} · {{ play(recordings[h.transcript_id], h.start_ms) }}{% endif %}
     </p>
     {% if h.note %}<p class="note">{{ h.note }}</p>{% endif %}
     <div class="chips">{% for tag in h.tags %}{{ chip(tag) }} {% endfor %}</div>

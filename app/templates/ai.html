@@ -33,7 +33,7 @@
     <ol class="citations">
       {% for c in r.citations %}
       <li id="{{ pre }}-{{ c.n }}">
-        {{ quote_block(project, c, c.transcript_id, '/p/' ~ project.id ~ '/ai') }}
+        {{ quote_block(project, c, c.transcript_id, '/p/' ~ project.id ~ '/ai', recordings.get(c.transcript_id)) }}
         {% if c.transcript_id %}<p class="muted small"><a href="/p/{{ project.id }}/t/{{ c.transcript_id }}">{{ c.transcript_title }}</a>{% if c.participant %} · {{ c.participant }}{% endif %}</p>{% endif %}
       </li>
       {% endfor %}

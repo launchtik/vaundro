@@ -42,8 +42,13 @@ def delete_project(request: Request, project: Project = Depends(get_project), db
 
 @router.post("/transcripts", response_model=TranscriptOut, status_code=201)
 def paste_transcript(body: TranscriptIn, project: Project = Depends(get_project), db: Session = SessionDep):
-    return services.transcript_from_paste(db, project, body.title, body.body, body.participant, body.interview_date,
-                                          parse=body.parse)
+    t = services.transcript_from_paste(db, project, body.title, body.body, body.participant, body.interview_date,
+                                       parse=body.parse)
+    if body.recording_url:
+        t.recording_url = body.recording_url
+        db.commit()
+        db.refresh(t)
+    return t
 
 
 @router.post("/transcripts/upload", response_model=TranscriptOut, status_code=201)
@@ -103,7 +108,8 @@ def get_transcript(transcript_id: uuid.UUID, request: Request, project: Project 
 @router.patch("/transcripts/{transcript_id}", response_model=TranscriptOut)
 def update_transcript(transcript_id: uuid.UUID, body: TranscriptUpdate, project: Project = Depends(get_project),
                       db: Session = SessionDep):
-    """Edit details. The body is not editable, because highlights point into it by character offset."""
+    """Edit details, including the link to the team's own recording (recording_url; null removes it).
+    The body is not editable, because highlights point into it by character offset."""
     t = _transcript(db, project, transcript_id)
     for k, v in body.model_dump(exclude_unset=True).items():
         setattr(t, k, v)

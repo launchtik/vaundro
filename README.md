@@ -69,6 +69,11 @@ Compared with Condens and Aurelius: [vaundro.com/vs-condens-aurelius](https://va
   once the transcript is made. Words the model wasn't sure of are marked, and any
   line can be corrected.
 - **Highlights**: select any passage in a transcript, tag it, add a note.
+- **Play the quote**: give an interview a link to your own copy of its recording
+  (YouTube, Vimeo, Loom, a video or audio file on S3 or your NAS, Drive, Zoom...)
+  and each highlight gets "Play at 12:34". YouTube, Vimeo, Loom and direct media
+  files open at that moment; for other hosts the time is shown to skip to.
+  Vaundro stores only the link, never the recording.
 - **Tags**: workspace-wide or per project, with colours and counts.
 - **Search** across transcripts and highlights, in one project or the whole
   workspace, with phrases (`"too slow"`), exclusions (`-pricing`) and `or`.

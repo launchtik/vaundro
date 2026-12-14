@@ -1,0 +1,8 @@
+{# "Play at 12:34" for a quote, opening the team's own recording (see app/recording.py). Links open in a new tab;
+   rel=noreferrer keeps this page's address from the recording's host. #}
+{% macro play(url, ms) -%}
+{%- set link = play_link(url, ms) -%}
+{%- if link -%}
+<span class="play">{% if link.jumps %}<a href="{{ link.href }}" target="_blank" rel="noopener noreferrer">Play at {{ ms|ms }}</a>{% else %}<a href="{{ link.href }}" target="_blank" rel="noopener noreferrer" title="{{ host_label(url) }} links can't start at a time">Open recording</a> <span class="muted">and go to {{ ms|ms }}</span>{% endif %}</span>
+{%- endif -%}
+{%- endmacro %}
