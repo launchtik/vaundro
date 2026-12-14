@@ -534,8 +534,9 @@ dialog.zoom form .btn { margin-top: 0; padding: 8px 14px; box-shadow: none; }
 }
 
 /* ---------- Hand-drawn touches between sections (home page, connectors.js) ----------
-   Decoration only. Each drawing sits inside its section's label, so it moves and fades with
-   it; the How it works thread sits inside the steps. The SVGs are 1px boxes that draw outside
+   Decoration only. Each drawing sits in its section, placed at the label's square, and is
+   left out of the section's fade-in, so it's already showing before you scroll to it; the
+   How it works thread sits inside the steps. The SVGs are 1px boxes that draw outside
    themselves, so they never change the layout or add scrolling. */
 main > section .label, .walk { position: relative; }
 .gap-art, .walk-thread { position: absolute; width: 1px; height: 1px; overflow: visible; pointer-events: none; color: var(--accent); }
@@ -598,6 +599,8 @@ html.fp main > section + section { margin-top: var(--gap); }
     animation-timeline: view(), view();
     animation-range: entry 0% entry 25vh, exit 0% exit 100%;
   }
+  /* The drawings between sections stay put and showing, to lead the eye on. */
+  html.fp main > section > .gap-art { animation: none; }
 }
 @media (min-width: 961px) {
   html.fp #workflow { display: block; padding-bottom: 0; }
