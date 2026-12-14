@@ -3,7 +3,10 @@
 A static page for the hosted Vaundro waitlist: `index.html` and `style.css`,
 plus `dovetail-alternative.html` and `vs-condens-aurelius.html` (honest comparisons with
 Dovetail, Condens and Aurelius; recheck their facts against each company's own pages before
-each launch post, and update the date on each),
+each launch post, and update the date on each), and the trust pages `security.html`,
+`data.html`, `about.html` and `roadmap.html` (styled by `pages.css` on top of `style.css`;
+every claim on them comes from `docs/feature-inventory.md` and the code, so update them
+together), and `.well-known/security.txt` (renew its `Expires` date within a year),
 no build step and no external scripts, fonts or trackers (`objects.js` and the fonts are local files).
 
 Meant to be served at https://vaundro.com from Cloudflare Pages (the domain's DNS is on
@@ -53,10 +56,10 @@ screen readers, and drawn still when the visitor has "reduce motion" turned on.
 
 ## Cache busting
 
-The pages load `style.css`, `objects.js` and `smooth-scroll.js` with a `?v=` version. After changing any of those files, update the version in every HTML page so browsers that saved the old file fetch the new one:
+The pages load `style.css`, `pages.css`, `objects.js` and `smooth-scroll.js` with a `?v=` version. After changing any of those files, update the version in every HTML page so browsers that saved the old file fetch the new one:
 
 ```sh
-v=$(cat style.css objects.js smooth-scroll.js | sha256sum | cut -c1-8)
+v=$(cat style.css pages.css objects.js smooth-scroll.js | sha256sum | cut -c1-8)
 sed -i -E "s/\?v=[0-9a-f]+/?v=$v/g" *.html
 ```
 
@@ -65,7 +68,7 @@ sed -i -E "s/\?v=[0-9a-f]+/?v=$v/g" *.html
 ## Search engines
 
 `robots.txt` lets every crawler in and points to `sitemap.xml`. The sitemap lists the
-public pages (home and the two comparison pages); `privacy.html` and `404.html` are `noindex` and left out.
+public pages (home, the two comparison pages and the four trust pages); `privacy.html` and `404.html` are `noindex` and left out.
 `404.html` is what Cloudflare Pages shows, with a 404 status, for any address that doesn't exist
 (without it, unknown addresses showed the home page). It uses root paths (`/style.css`, `/`)
 because it can be served at any depth; keep its `?v=` in step with the other pages.

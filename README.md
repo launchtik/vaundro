@@ -116,12 +116,14 @@ docker compose exec api python -m app.demo
 ```
 
 Docker Compose reads `.env` on every start, so the same `SECRET_KEY` is used
-each time. Other settings from the table below go in the same file.
+each time. Every other setting goes in the same file
+([docs/configuration.md](docs/configuration.md)); the full guide, with HTTPS and
+installing without Docker, is [docs/installation.md](docs/installation.md).
 
 To turn on AI analysis for every workspace, also add `AI_API_KEY=` (an
 Anthropic key) to `.env` before `docker compose up`, or set it up per workspace under
 **AI settings**. To use a local model instead, see
-[docs/ai-providers.md](docs/ai-providers.md). Without AI set up, everything except AI analysis works.
+[docs/local-ai.md](docs/local-ai.md). Without AI set up, everything except AI analysis works.
 
 <!-- IMAGE: restore once v0.1.0 is tagged and .github/workflows/docker-image.yml has published
 it (check the package is public under the repository's Packages).
@@ -148,79 +150,14 @@ a key per workspace under **AI settings**.
 
 ## Running it on a server
 
-### HTTPS
+Before you open Vaundro to the internet, put it behind HTTPS and keep port 8000
+closed. Then set up backups, and know how to update:
 
-Vaundro speaks plain HTTP on port 8000. On a server, put a reverse proxy that
-handles HTTPS in front of it and keep port 8000 off the internet. With
-[Caddy](https://caddyserver.com) on the same machine (it gets the certificate
-for you; point your domain's DNS at the server and open ports 80 and 443):
-
-```
-# /etc/caddy/Caddyfile
-research.example.com {
-    reverse_proxy 127.0.0.1:8000
-}
-```
-
-Then add these lines to `.env` and run `docker compose up -d` again:
-
-```sh
-BIND_ADDRESS=127.0.0.1                    # publish port 8000 on localhost only
-BASE_URL=https://research.example.com     # invite links, Secure cookies, same-site check
-FORWARDED_ALLOW_IPS=*                     # trust Caddy's X-Forwarded-* (only localhost can reach the app now)
-SETUP_TOKEN=some-long-random-value        # until you have created the first account
-```
-
-nginx, Traefik or a cloud load balancer work the same way, as long as they
-pass `X-Forwarded-Proto` and `X-Forwarded-For`. Managed hosts such as Railway
-already end HTTPS for you; set `BASE_URL` and `FORWARDED_ALLOW_IPS=*` there.
-
-Postgres is not published on any host port; only the app container can reach
-it.
-
-### Backups
-
-Everything lives in the Postgres volume. Back it up with:
-
-```sh
-docker compose exec -T db pg_dump -U app -Fc app > vaundro-$(date +%F).dump
-```
-
-Keep a copy of `.env` too, somewhere safe and separate: without the same
-`SECRET_KEY`, AI keys saved in workspaces can't be decrypted after a restore
-(everything else still restores; owners would paste their keys again). The
-dump holds your interview transcripts, so store it encrypted. To run it
-nightly, put the line above in cron (with `cd /path/to/vaundro &&` in front).
-
-Owners can also download one workspace at a time as a zip (see
-[Export](#accounts-and-access)); that is a copy for people, not a backup you
-can restore.
-
-### Restoring
-
-Restore into an empty database, with the same or a newer Vaundro version:
-
-```sh
-# On a new machine: clone the repo and put your saved .env back first.
-# On the same machine: `docker compose down -v` first. This DELETES the current database.
-docker compose up -d --wait db
-docker compose exec -T db pg_restore -U app -d app --no-owner < vaundro-2027-01-12.dump
-docker compose up -d --build
-```
-
-The app applies any newer database migrations when it starts.
-
-### Upgrading
-
-```sh
-docker compose exec -T db pg_dump -U app -Fc app > before-upgrade.dump
-git pull
-docker compose up -d --build
-docker compose logs api        # check it started without errors
-```
-
-Migrations run automatically on start and only move forward. To go back to an
-older version, restore the dump you made before upgrading.
+- [Installation](docs/installation.md#put-it-on-a-server-with-https): HTTPS with
+  Caddy, nginx or a cloud host; `BASE_URL` and `FORWARDED_ALLOW_IPS`
+- [Backups and restoring](docs/backups.md): a nightly `pg_dump`, and keeping
+  `SECRET_KEY` safe
+- [Updating](docs/updating.md): back up, `git pull`, rebuild; migrations run on start
 
 ## Accounts and access
 
@@ -283,33 +220,13 @@ docker compose exec api vaundro audit --workspace WORKSPACE_SLUG
 docker compose exec api vaundro prune-logs          # drop log entries older than a year
 ```
 
-| Variable | Default | Meaning |
-|---|---|---|
-| `SETUP_TOKEN` | none | If set, `/setup` asks for it before creating the first account |
-| `ALLOW_SIGNUP` | `false` | Let anyone sign up without an invite |
-| `BASE_URL` | from the request | Public address, e.g. `https://research.example.com`, used in invite links and the cross-site check behind a proxy |
-| `COOKIE_SECURE` | auto | Force the Secure cookie flag on or off (auto: on for https) |
-| `SESSION_DAYS` | `30` | Longest a login lasts, counted from signing in |
-| `SESSION_IDLE_MINUTES` | `120` | Sign out after this long without any request (`0` = never) |
-| `FORWARDED_ALLOW_IPS` | `127.0.0.1` | Proxies whose `X-Forwarded-Proto`/`X-Forwarded-For` are trusted (read by uvicorn) |
-| `BIND_ADDRESS` | `0.0.0.0` | Docker Compose only: the host address port 8000 is published on (`127.0.0.1` behind a proxy on the same machine) |
-
-Behind a reverse proxy that ends HTTPS (Caddy, nginx, Railway, a Hetzner load
-balancer), set `BASE_URL` to the https address so cookies get the Secure flag
-and form posts pass the same-site check, and set `FORWARDED_ALLOW_IPS` to the
-proxy's address (or `*` if only the proxy can reach the container) so the
-activity log records visitors' IP addresses instead of the proxy's and pages
-send `Strict-Transport-Security`.
-
-**Hosting on Railway?** Railway's audit log (who opened the server or database
-from the dashboard, deploys, variable changes) keeps entries only 48 hours on
-Trial/Hobby and 30 days on Pro. Set `RAILWAY_AUDIT_TOKEN` to a Railway
-workspace token and Vaundro copies them every 6 hours
-(`RAILWAY_AUDIT_INTERVAL_MINUTES`) into an append-only table kept at least a
-year. It reads only the project it runs in (`RAILWAY_PROJECT_ID`, set by
-Railway) plus workspace-level entries; `RAILWAY_AUDIT_PROJECT_ID=all` reads
-every project. Check it with `vaundro railway-audit status`, `list`, or
-`GET /healthz/railway-audit`.
+The account settings (`SETUP_TOKEN`, `ALLOW_SIGNUP`,
+`BASE_URL`, `SESSION_DAYS`, `SESSION_IDLE_MINUTES`, `FORWARDED_ALLOW_IPS`) are in
+[docs/configuration.md](docs/configuration.md#accounts-and-sign-in). Behind a
+proxy, set `BASE_URL` and `FORWARDED_ALLOW_IPS` as
+[docs/installation.md](docs/installation.md#put-it-on-a-server-with-https) shows.
+On Railway, Vaundro can keep a copy of Railway's own audit log for a year:
+see [docs/backups.md](docs/backups.md#railway).
 
 ## Transcribing recordings
 
@@ -377,7 +294,8 @@ Vaundro calls the AI provider you choose, with **your** key; nothing goes throug
 - **Azure OpenAI**, with your resource's deployment.
 - AWS Bedrock, Google Vertex AI and others through a LiteLLM proxy.
 
-Setup for each, including Ollama in Docker: [docs/ai-providers.md](docs/ai-providers.md).
+Setup for each: [docs/ai-providers.md](docs/ai-providers.md) for hosted APIs,
+[docs/local-ai.md](docs/local-ai.md) for Ollama and other local servers.
 
 - **Themes**: groups a project's highlights into themes. Save a theme as a tag
   in one click.
@@ -398,21 +316,10 @@ Set it up either way:
    Keys are encrypted at rest with `SECRET_KEY` (required for this), never shown
    again (only the last four characters) and never logged. Changing the server
    removes the saved key, so a key is never sent somewhere new.
-2. **Server-wide**: environment variables below. A workspace's own settings win,
+2. **Server-wide**: environment variables in `.env`. A workspace's own settings win,
    and the server's key is never sent to a server a workspace chose.
 
-| Variable | Default | Meaning |
-|---|---|---|
-| `SECRET_KEY` | none | Encrypts saved workspace keys. Set a long random value and keep it. |
-| `AI_PROVIDER` | `anthropic` | `anthropic`, `openai` (any OpenAI-compatible server), `azure`, or `fake` for offline demos and tests |
-| `AI_API_KEY` | none | Server-wide key (falls back to `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` or `AZURE_OPENAI_API_KEY`) |
-| `AI_MODEL` | `claude-opus-5-5` | Model id (Azure: the deployment name). Required for `openai` and `azure` |
-| `AI_BASE_URL` | none | `openai`: server address, e.g. `http://localhost:11434/v1`; `azure`: resource endpoint |
-| `AI_API_VERSION` | none | `azure` only, for the older deployment URLs |
-| `AI_TIMEOUT_SECONDS` | `600` | How long to wait for one answer from an `openai` or `azure` server |
-| `AI_ALLOW_PRIVATE_URLS` | on when self-hosted | Whether workspaces may use private or local AI addresses (off when `HOSTED=true`) |
-| `AI_EFFORT` | `medium` | `anthropic` only: `low`, `medium`, `high`, `xhigh` or `max` |
-| `AI_MAX_INPUT_CHARS` | `400000` | Largest amount of text sent in one request |
+Every AI setting is in [docs/configuration.md](docs/configuration.md#ai).
 
 For the Opus and Sonnet 5 family models, requests the model declines are
 retried once on a fallback model chosen by Anthropic (server-side fallback).
@@ -421,62 +328,23 @@ so viewing them again is free.
 
 ## Use your interviews from Claude (MCP)
 
-`python -m app.mcp_server` is a read-only [MCP](https://modelcontextprotocol.io)
-server. It gives an assistant these tools: `list_projects`, `list_transcripts`,
-`search`, `get_transcript`, `list_tags` and `get_highlights` (optionally by
-tag). It never changes data and never calls an AI provider.
-
-It acts as one account: create a **read** API token under **Account** and
-give it to the server as `VAUNDRO_TOKEN`. The assistant then sees exactly the
-workspaces that account sees.
-
-**Claude Code**, with Vaundro running in Docker:
-
-```sh
-claude mcp add vaundro -- docker compose -f /path/to/vaundro/docker-compose.yml exec -T -e VAUNDRO_TOKEN=vd_... api python -m app.mcp_server
-```
-
-**Claude Desktop**: add this to `claude_desktop_config.json` (Settings,
-Developer, Edit config) and restart Claude:
-
-```json
-{
-  "mcpServers": {
-    "vaundro": {
-      "command": "docker",
-      "args": ["compose", "-f", "/path/to/vaundro/docker-compose.yml", "exec", "-T",
-               "-e", "VAUNDRO_TOKEN=vd_...", "api", "python", "-m", "app.mcp_server"]
-    }
-  }
-}
-```
-
-Without Docker, point the command at your virtualenv instead, for example
-`/path/to/vaundro/.venv/bin/vaundro-mcp` with `DATABASE_URL` and
-`VAUNDRO_TOKEN` set in `env`.
-
-To serve it over HTTP instead (`http://localhost:8001/mcp`), run
-`python -m app.mcp_server --http --port 8001`. Each client then sends its own
-token as `Authorization: Bearer vd_...`; requests without a valid token get 401.
+Vaundro includes a read-only [MCP](https://modelcontextprotocol.io) server, so an
+assistant such as Claude Code or Claude Desktop can search your interviews and
+quote them: `list_projects`, `list_transcripts`, `search`, `get_transcript`,
+`list_tags` and `get_highlights`. It acts as one account through a read API
+token, sees only that account's workspaces, and never changes data. Setup for
+Claude Code, Claude Desktop and HTTP: [docs/mcp.md](docs/mcp.md).
 
 Then ask things like *"What did people in the invoicing study say about bank
 connections? Quote them."*
 
 ## Importing from Dovetail
 
-Dovetail has no full export, but each project can export its highlights as a
-CSV and its transcripts as `.vtt` files.
-
-1. In Vaundro, create a project and upload the `.vtt` files.
-2. Use **Import from Dovetail** on the project page with the highlights CSV.
-   Leave **Preview first** on to see what will happen before anything is saved,
-   then press **Import** on the preview page.
-3. If the preview cannot find the highlight text column, type the column names
-   from your file into the mapping fields and try again.
-
-A highlight is placed in a transcript when the CSV row names that transcript
-(matching its title or file name) or when its quote appears in exactly one
-transcript. Others are kept as unlinked highlights with their source noted.
+Dovetail has no full export, but each project can export its transcripts as
+`.vtt` files and its highlights as a CSV. Upload the `.vtt` files, then use
+**Import from Dovetail** with the CSV; a preview shows what will happen before
+anything is saved. Steps, and files from Zoom, Teams, Otter, Fathom and other
+recorders: [docs/imports.md](docs/imports.md).
 
 ## Running a public demo
 
@@ -494,12 +362,8 @@ instance with its own empty database, never on one with real data.
   key is needed or used, even if the server has one.
 - No IP addresses go into the activity and access logs.
 
-| Variable | Default | Meaning |
-|---|---|---|
-| `DEMO_MODE` | `false` | Turn the demo on |
-| `DEMO_TTL_HOURS` | `24` | How long a visitor's copy lasts |
-| `DEMO_STARTS_PER_HOUR` | `5` | New demos per IP address per hour (needs `FORWARDED_ALLOW_IPS` behind a proxy) |
-| `DEMO_MAX_ACTIVE` | `500` | Refuse new demos above this many live copies |
+Its settings (`DEMO_MODE`, `DEMO_TTL_HOURS`, `DEMO_STARTS_PER_HOUR`,
+`DEMO_MAX_ACTIVE`) are in [docs/configuration.md](docs/configuration.md#public-demo).
 
 ## Hosted version
 
@@ -511,6 +375,14 @@ source lives in [`site/`](site/).
 
 The plan and billing code for that service is in this repository and switched
 off unless `HOSTED=true`; see [docs/hosted.md](docs/hosted.md).
+
+## Documentation
+
+Everything about running Vaundro is in [docs/](docs/README.md): installation,
+configuration, updating, backups, local and external AI, transcription, imports,
+MCP, the API and troubleshooting. How Vaundro protects your data, and what leaves
+your server when, is on [vaundro.com/security](https://vaundro.com/security) and
+[vaundro.com/data](https://vaundro.com/data).
 
 ## Develop
 

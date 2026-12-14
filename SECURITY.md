@@ -6,8 +6,9 @@ everything else on the project.
 ## Reporting a problem
 
 Please report security problems privately by email to **hello@vaundro.com**,
-with "Security" in the subject. Don't open a public issue or pull request for
-them.
+with "Security" in the subject. Don't open a public issue, discussion or pull
+request for them. The same address is in
+[vaundro.com/.well-known/security.txt](https://vaundro.com/.well-known/security.txt).
 
 It helps to include:
 
@@ -16,28 +17,45 @@ It helps to include:
 - the version or commit you tested, and whether it was self-hosted, the demo
   or the hosted service
 
-Vaundro is maintained by one person. You'll get a reply within 7 days, and a
-fix or a plan for one as soon as the problem is understood. Once a fix is
-released, the advisory credits you unless you'd rather stay anonymous.
+## What happens next
 
-Please test against your own install or the public demo
-(demo.vaundro.com, made-up data, reset regularly). Don't run load tests or
-automated scanners against the demo or the hosted service, and don't access
-other people's data.
+Vaundro is maintained by one person, so these are the honest timings:
+
+1. You get a reply within 7 days saying whether the problem is confirmed.
+2. A fix, or a plan for one, follows as soon as the problem is understood.
+   You hear when it's ready and can check it before release.
+3. The fix is released and a GitHub security advisory is published. It
+   credits you unless you'd rather stay anonymous.
+
+Please keep the details private until the fix is released, and tell us
+before you publish anything about it.
+
+## Testing rules
+
+- Test against your own install or the public demo (demo.vaundro.com: made-up
+  data, each visitor's copy deleted after 24 hours).
+- Don't run load tests or automated scanners against the demo or the hosted
+  service.
+- Don't access, change or delete other people's data. If you reach some by
+  accident, stop, don't keep a copy, and tell us.
 
 ## Supported versions
 
-Only the latest release gets security fixes. Upgrading is described in the
-README under [Upgrading](README.md#upgrading).
+Only the latest release gets security fixes. Upgrading is described in
+[docs/updating.md](docs/updating.md).
 
 | Version | Security fixes |
 |---|---|
 | 0.1.x (latest) | Yes |
 | Anything older | No |
 
+Until 0.1.0 is released, fixes go to the `main` branch.
+
 ## How Vaundro protects your data
 
-What the code does today, so you can check it before you trust it:
+What the code does today, so you can check it before you trust it. The longer
+version, with known limits, is at [vaundro.com/security](https://vaundro.com/security);
+where data goes in each setup is at [vaundro.com/data](https://vaundro.com/data).
 
 - **Passwords** are hashed with Argon2id. Sign-in is throttled per account and
   address.

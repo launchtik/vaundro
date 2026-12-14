@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Security: how Vaundro protects interview data, and what it doesn't do yet</title>
+  <meta name="description" content="How Vaundro handles sign-in, workspace access, logs, storage, backups, AI keys, export and deletion, the differences between hosted and self-hosted, its known limits, and how to report a security problem.">
+  <link rel="canonical" href="https://vaundro.com/security">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Vaundro">
+  <meta property="og:title" content="Security: how Vaundro protects interview data">
+  <meta property="og:description" content="Sign-in, workspace access, logs, storage, backups, AI keys, export and deletion, known limits, and how to report a problem.">
+  <meta property="og:url" content="https://vaundro.com/security">
+  <meta property="og:image" content="https://vaundro.com/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Vaundro: every customer interview, in one place you own. The open-source research repository.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="style.css?v=837a712f">
+  <link rel="stylesheet" href="pages.css?v=e1a33070">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap row">
+      <a class="logo" href="index.html" aria-label="Vaundro home">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>
+        Vaundro
+      </a>
+      <nav>
+        <a href="index.html#pricing">Pricing</a>
+        <a href="index.html#waitlist">Waitlist</a>
+        <a href="https://demo.vaundro.com/">Demo</a>
+        <!-- REPO-PUBLIC: the repository is still private. Restore this link when it goes public.
+        <a href="https://github.com/launchtik/vaundro">GitHub</a> -->
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap ref">
+    <div class="ref-head">
+      <p class="label">Security</p>
+      <h1>How Vaundro protects your interviews.</h1>
+      <p class="lead">What the code does today, what it doesn't, and who is responsible for what.
+        Nothing here is a certification or a guarantee: Vaundro has not been audited by
+        anyone outside the project.</p>
+      <p class="checked">Describes Vaundro 0.1.0 as of 14 December 2026. The hosted service is
+        not open yet; where this page talks about it, it says what is planned. Found something wrong?
+        <a href="#report">Tell us</a>.</p>
+    </div>
+
+    <nav class="toc" aria-label="On this page">
+      <p>On this page</p>
+      <ol>
+        <li><a href="#architecture">How it's built</a></li>
+        <li><a href="#sign-in">Sign-in</a></li>
+        <li><a href="#isolation">Workspaces</a></li>
+        <li><a href="#roles">Roles</a></li>
+        <li><a href="#access-log">Transcript access log</a></li>
+        <li><a href="#activity-log">Activity log</a></li>
+        <li><a href="#storage">Storage</a></li>
+        <li><a href="#backups">Backups</a></li>
+        <li><a href="#ai">AI providers</a></li>
+        <li><a href="#export">Export and deletion</a></li>
+        <li><a href="#hosted">Hosted or self-hosted</a></li>
+        <li><a href="#limits">Known limits</a></li>
+        <li><a href="#report">Reporting a problem</a></li>
+      </ol>
+    </nav>
+
+    <article class="prose">
+      <section id="architecture">
+        <h2>How it's built</h2>
+        <p>Vaundro is one Python web application (FastAPI) and one Postgres database. The
+          application draws the pages on the server and also answers a JSON API. Everything
+          Vaundro keeps (accounts, transcripts, highlights, tags, notes, saved AI results and the
+          logs) is in that one database. There is no separate file store and no cache holding
+          copies.</p>
+        <p>Two parts are optional and off unless you start them:</p>
+        <ul>
+          <li>a <strong>transcription worker</strong> that turns uploaded recordings into
+            transcripts on the same server, and</li>
+          <li>a read-only <strong>MCP server</strong> that lets an AI assistant read the
+            workspaces of one account.</li>
+        </ul>
+        <p>Vaundro has no telemetry, analytics or update checks. It only connects to other
+          services when you set one up; the <a href="data.html">data handling page</a> lists each one.</p>
+      </section>
+
+      <section id="sign-in">
+        <h2>Sign-in</h2>
+        <ul>
+          <li><strong>Passwords</strong> are at least 10 characters and stored only as Argon2id
+            hashes. Changing your password signs out your other devices.</li>
+          <li><strong>The first account</strong> is created at <code>/setup</code>. A server
+            that is on the internet before you get there can require a setup token, so nobody
+            else claims it.</li>
+          <li><strong>New accounts</strong> come from invite links unless the server allows open
+            sign-up. An invite link works once and expires after 14 days. Vaundro sends no email:
+            the owner passes the link on.</li>
+          <li><strong>Sessions</strong> end after 2 hours without activity and 30 days after
+            sign-in at the latest; the server's admin can change both. The session cookie is
+            HttpOnly and SameSite=Lax, and Secure over HTTPS. Only a SHA-256 hash of each session
+            token is stored.</li>
+          <li><strong>Wrong passwords</strong>: ten failures in 15 minutes for one email address,
+            or from one IP address, block further tries for 15 minutes.</li>
+          <li><strong>API tokens</strong> are created per account, read-only or read and write,
+            and act as that account. Only their hashes are stored.</li>
+          <li><strong>Forms</strong> posted from the browser must come from Vaundro's own
+            address. Pages can't be framed by other sites, and over HTTPS the server asks
+            browsers to keep using HTTPS.</li>
+        </ul>
+        <p>There is no two-factor sign-in and no single sign-on yet. See
+          <a href="#limits">known limits</a>.</p>
+      </section>
+
+      <section id="isolation">
+        <h2>Workspaces</h2>
+        <p>A workspace is a team's space: its projects, interviews, tags and members. Every page,
+          API route, search, export and MCP request checks that the person is a member of the
+          workspace and has a high enough role. Someone who isn't a member gets "not found", so
+          they can't even tell the workspace exists. A member whose role is too low gets
+          "forbidden". The automated tests check these rules on every change.</p>
+        <p>All workspaces on one server share one database. They are kept apart by these checks
+          in the application, not by separate databases. A team that wants its own database runs
+          its own Vaundro.</p>
+        <p>Each workspace can have its own AI key. A saved key is never sent to a different AI
+          server: changing a workspace's AI address without a new key removes the old one. A
+          key set for the whole server is never sent to an address a workspace picked.</p>
+      </section>
+
+      <section id="roles">
+        <h2>Roles</h2>
+        <p>Roles belong to a workspace, so the same person can be an owner in one and a viewer in
+          another.</p>
+        <p class="scroll-hint">Swipe the table sideways to see every role.</p>
+        <div class="compare-wrap" role="region" aria-label="What each role can do" tabindex="0">
+          <table class="compare">
+            <thead>
+              <tr><th scope="col"><span class="sr">Action</span></th><th scope="col">Owner</th><th scope="col">Editor</th><th scope="col">Viewer</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">Read and search interviews, highlights and saved AI results</th><td class="y">Yes</td><td class="y">Yes</td><td class="y">Yes</td></tr>
+              <tr><th scope="row">Add, edit and delete interviews, highlights, tags and notes</th><td class="y">Yes</td><td class="y">Yes</td><td>No</td></tr>
+              <tr><th scope="row">Upload recordings, run AI analysis, import from Dovetail</th><td class="y">Yes</td><td class="y">Yes</td><td>No</td></tr>
+              <tr><th scope="row">Invite people, change roles, remove members</th><td class="y">Yes</td><td>No</td><td>No</td></tr>
+              <tr><th scope="row">Set the workspace's AI provider and key</th><td class="y">Yes</td><td>No</td><td>No</td></tr>
+              <tr><th scope="row">Read the activity log and transcript access log</th><td class="y">Yes</td><td>No</td><td>No</td></tr>
+              <tr><th scope="row">Export or delete the workspace</th><td class="y">Yes</td><td>No</td><td>No</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Whoever runs the server also has command-line tools to create accounts, reset
+          passwords and add members. On a self-hosted server, that's you.</p>
+      </section>
+
+      <section id="access-log">
+        <h2>Transcript access log</h2>
+        <p>Vaundro records each time someone opens a transcript's full text: on its web page,
+          through the API, through the MCP server, or by exporting it. Each entry has who, when
+          and from which IP address. Search results and lists of highlights are not counted,
+          because they show short excerpts.</p>
+        <p>Owners read the log on the workspace page or through the API. Entries are kept for at
+          least a year, also after the transcript or the account is deleted, and the database
+          refuses to change or delete entries younger than a year.</p>
+      </section>
+
+      <section id="activity-log">
+        <h2>Activity log</h2>
+        <p>A second log records sign-ins (failed and blocked ones too), password changes, API
+          tokens, invites, members added, removed or given a new role, AI key changes, exports,
+          and deleted accounts, workspaces, projects, transcripts, highlights and tags. Each
+          entry has who, when and the IP address. Passwords, keys and tokens are never written to
+          it. It is kept and protected the same way as the access log.</p>
+        <p>Both logs are protected inside the database, against changes made through Vaundro or
+          by an ordinary database user. Someone with full administrator rights on the database
+          could still remove that protection, as with any database.</p>
+        <p>On Railway, which keeps its own log of who opened the server or database for only 48
+          hours to 30 days, Vaundro can copy that log into its own database every 6 hours and keep
+          it a year. This is off unless the server's admin turns it on. If a copy fails, nothing
+          alerts you yet.</p>
+      </section>
+
+      <section id="storage">
+        <h2>Storage</h2>
+        <ul>
+          <li><strong>Transcripts</strong>: when you upload a file, Vaundro keeps its text and
+            its file name, not the file itself.</li>
+          <li><strong>Recordings</strong> sent for transcription are kept in the database only
+            until their transcript is made, or the job fails, and then deleted. Vaundro keeps only
+            a link if you add one to your own copy.</li>
+          <li><strong>AI keys</strong> are encrypted with a key made from the server's
+            <code>SECRET_KEY</code>. They are never shown again (only the last four characters),
+            never logged and never exported.</li>
+          <li><strong>Interview text is not encrypted by Vaundro.</strong> It sits in Postgres
+            like any other text. Encrypting the disk or the database is up to whoever runs the
+            server.</li>
+          <li><strong>The database</strong> is not published on any network port in the
+            Docker Compose setup; only the app can reach it.</li>
+          <li><strong>Traffic</strong>: Vaundro itself serves plain HTTP. On a server, it belongs
+            behind a proxy that handles HTTPS. The install guide shows how.</li>
+        </ul>
+      </section>
+
+      <section id="backups">
+        <h2>Backups and recovery</h2>
+        <p><strong>Self-hosted:</strong> backups are yours. Vaundro doesn't make them on its own.
+          The install guide shows a one-line <code>pg_dump</code> backup and how to restore it.
+          Keep a copy of the server's <code>.env</code> file too: without the same
+          <code>SECRET_KEY</code>, saved AI keys can't be read after a restore (everything else
+          restores, and owners paste their keys again).</p>
+        <p><strong>Hosted:</strong> backups will be the project's job. Nightly database backups
+          are planned and will be set up before the hosted service opens. They are not running
+          today. How long they are kept will be published before then.</p>
+        <p>A workspace export (below) is a copy for people to read and keep. It is not a backup
+          you can restore; importing an export into another Vaundro is planned.</p>
+      </section>
+
+      <section id="ai">
+        <h2>AI providers</h2>
+        <p>AI is off until someone sets it up. When it's on, Vaundro sends text to the provider
+          you chose, with your own key, and your provider bills you directly. Vaundro doesn't
+          resell AI or sit between you and the provider. You can use:</p>
+        <ul>
+          <li>Anthropic,</li>
+          <li>Azure OpenAI,</li>
+          <li>any service with an OpenAI-compatible API, such as OpenAI or OpenRouter,</li>
+          <li>a model on your own machine or network (Ollama, vLLM, LM Studio and others), on a
+            self-hosted server.</li>
+        </ul>
+        <p>What each AI action sends is on the <a href="data.html#external-ai">data handling page</a>.
+          What the provider then does with it is set by your agreement with them, not by Vaundro.
+          Interview text is sent to the model as material to read, never as instructions, and
+          every quote in an answer is checked against the transcript before it's shown as a
+          quote.</p>
+        <p>On the hosted service, workspaces can't point AI at private or local network
+          addresses, so the AI setting can't be used to reach the server's own network.</p>
+      </section>
+
+      <section id="export">
+        <h2>Export and deletion</h2>
+        <ul>
+          <li><strong>Export</strong>: an owner can download a workspace as a zip: transcripts
+            as text and JSON, highlights and tags as CSV and JSON, saved AI results, and members
+            with their roles. AI keys are never included. Each export is logged.</li>
+          <li><strong>Deleting a workspace</strong> removes everything in it from the database at
+            once. The owner types the workspace's name to confirm.</li>
+          <li><strong>Deleting your account</strong>: anyone can, with their password.
+            Workspaces where you're the only member go with it. If you're the only owner of a
+            workspace other people use, you hand it over or delete it first.</li>
+          <li><strong>What stays</strong>: activity and access log entries stay for at least a
+            year after deletion. They hold email addresses, IP addresses and transcript titles,
+            but no transcript text. On the hosted service, deleted data will also stay in backups
+            until those expire.</li>
+        </ul>
+      </section>
+
+      <section id="hosted">
+        <h2>Hosted or self-hosted</h2>
+        <p>The software is the same. What changes is who runs it and who is responsible.</p>
+        <p class="scroll-hint">Swipe the table sideways to see both columns.</p>
+        <div class="compare-wrap" role="region" aria-label="Hosted and self-hosted compared" tabindex="0">
+          <table class="compare">
+            <thead>
+              <tr><th scope="col"><span class="sr">Topic</span></th><th scope="col">Self-hosted</th><th scope="col">Hosted (planned)</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">Who runs the server</th><td>You</td><td>The Vaundro project, on Railway</td></tr>
+              <tr><th scope="row">Where data is stored</th><td>Wherever you put the server</td><td>Railway, United States (US East)</td></tr>
+              <tr><th scope="row">Who can open the database</th><td>Whoever you give server access</td><td>The project's maintainer, for running the service and support</td></tr>
+              <tr><th scope="row">HTTPS</th><td>You set up a proxy</td><td>Handled for you</td></tr>
+              <tr><th scope="row">Updates and security fixes</th><td>You install them</td><td>Applied by the project</td></tr>
+              <tr><th scope="row">Backups</th><td>Yours</td><td>Nightly, to be set up before opening</td></tr>
+              <tr><th scope="row">AI</th><td>Your key, or a model on your own network</td><td>Your key, on a provider reachable from the internet</td></tr>
+              <tr><th scope="row">Transcription</th><td>Optional, on your server</td><td>Included, on the hosted server</td></tr>
+              <tr><th scope="row">MCP</th><td>Run it next to your server</td><td>Planned with the hosted launch</td></tr>
+              <tr><th scope="row">Payments</th><td>None</td><td>Through Polar, which handles card details</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="limits">
+        <h2>Known limits</h2>
+        <p>Things Vaundro doesn't do, or doesn't do yet, that matter for security:</p>
+        <ul>
+          <li>No independent security audit or penetration test has been done.</li>
+          <li>No certifications or reports: no SOC 2, ISO 27001, HIPAA or similar.</li>
+          <li>No single sign-on (planned for the Business plan), no SCIM and no two-factor
+            sign-in.</li>
+          <li>No email. Forgotten passwords are reset by whoever runs the server, with a
+            command.</li>
+          <li>The wrong-password counter lives in the app's memory, so a restart clears it.</li>
+          <li>Interview text is not encrypted by Vaundro itself (see <a href="#storage">storage</a>).</li>
+          <li>Workspaces on one server share a database and are separated by the application's
+            checks.</li>
+          <li>The logs keep email addresses and IP addresses for a year, even after an account is
+            deleted.</li>
+          <li>Pages don't send a Content Security Policy yet.</li>
+          <li>The hosted service isn't open, and its backups aren't running yet.</li>
+          <li>Vaundro is at version 0.1 and is maintained by one person. See
+            <a href="about.html">about</a>.</li>
+        </ul>
+      </section>
+
+      <section id="report">
+        <h2>Reporting a security problem</h2>
+        <p>Please email <strong>hello@vaundro.com</strong> with "Security" in the subject. Don't
+          open a public issue or pull request for it. It helps to include:</p>
+        <ul>
+          <li>what someone could do (read another workspace, sign in as someone else, …),</li>
+          <li>the steps or a small script that shows it,</li>
+          <li>the version or commit, and whether it was a self-hosted install, the demo or the
+            hosted service.</li>
+        </ul>
+        <p>You'll get a reply within 7 days, and a fix or a plan for one once the problem is
+          understood. When the fix is released, the advisory credits you unless you'd rather
+          stay anonymous. Please wait for the fix before you publish details.</p>
+        <p>Test against your own install or the public demo, which holds only made-up data.
+          Don't run load tests or automated scanners against the demo or the hosted service,
+          and don't access other people's data.</p>
+        <p>Only the latest release gets security fixes. The same policy is in the repository's
+          <code>SECURITY.md</code> and in <a href="/.well-known/security.txt">security.txt</a>.</p>
+      </section>
+    </article>
+  </main>
+
+  <footer class="wrap">
+    <p><a href="index.html">Back to Vaundro</a> · <a href="data.html">Data handling</a> ·
+      <a href="about.html">About</a> · <a href="roadmap.html">Roadmap</a> ·
+      <a href="privacy.html">Waitlist privacy notice</a></p>
+  </footer>
+</body>
+</html>

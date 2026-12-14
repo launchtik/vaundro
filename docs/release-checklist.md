@@ -72,8 +72,9 @@ Written 14 December 2026, after transcription (#22) was merged; decisions update
 5. **Claude**, then **Maintainer** to merge: restore the hidden pieces.
    - `README.md`: the "Ready-made image" section (the comment marked `IMAGE`), which
      already names the `-transcribe` image for the worker.
-   - `site/index.html` (three places) and `site/dovetail-alternative.html` (two
-     places): the GitHub links in the comments marked `REPO-PUBLIC`.
+   - Every page in `site/`: the GitHub links in the comments marked `REPO-PUBLIC`
+     (14 places on 7 pages; `grep -rn REPO-PUBLIC site` lists them all).
+   - The "Until 0.1.0 is released" line under Supported versions in `SECURITY.md`.
 6. **Maintainer**: create the Railway template, following
    [railway-template.md](railway-template.md) (build it from scratch, never from the
    live project, whose variables hold real secrets). Then **Claude** restores the two
@@ -93,6 +94,8 @@ Written 14 December 2026, after transcription (#22) was merged; decisions update
 ## After the release
 
 - Start a new "Unreleased" section in `CHANGELOG.md`.
+- Before `site/.well-known/security.txt` expires (its `Expires` line, 14 Dec 2027), set a
+  new date up to a year ahead.
 - Watch the first issues and the Railway template's deploys for setup problems.
 - Recheck the Fireflies and Grain formats against the first real exports people send
   ([recorder-formats.md](recorder-formats.md)).

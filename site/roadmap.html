@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vaundro roadmap: what's available, in progress, planned and being considered</title>
+  <meta name="description" content="What Vaundro does today, what is being built, what is promised for the hosted plans, and ideas that are not promised yet. No dates beyond the hosted launch target.">
+  <link rel="canonical" href="https://vaundro.com/roadmap">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Vaundro">
+  <meta property="og:title" content="Vaundro roadmap">
+  <meta property="og:description" content="What's available, in progress, planned and only being considered.">
+  <meta property="og:url" content="https://vaundro.com/roadmap">
+  <meta property="og:image" content="https://vaundro.com/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Vaundro: every customer interview, in one place you own. The open-source research repository.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="style.css?v=837a712f">
+  <link rel="stylesheet" href="pages.css?v=e1a33070">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap row">
+      <a class="logo" href="index.html" aria-label="Vaundro home">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>
+        Vaundro
+      </a>
+      <nav>
+        <a href="index.html#pricing">Pricing</a>
+        <a href="index.html#waitlist">Waitlist</a>
+        <a href="https://demo.vaundro.com/">Demo</a>
+        <!-- REPO-PUBLIC: the repository is still private. Restore this link when it goes public.
+        <a href="https://github.com/launchtik/vaundro">GitHub</a> -->
+      </nav>
+    </div>
+  </header>
+
+    <main class="wrap ref">
+    <div class="ref-head">
+      <p class="label">Roadmap</p>
+      <h1>What's done, what's next, what's only an idea.</h1>
+      <p class="lead">The only date on this page is the hosted launch, planned for February 2027.
+        Everything else ships when it's ready and tested.</p>
+      <p class="checked">Updated 14 December 2026. Labels say who an item is for. Items marked
+        <strong>Hosted plans</strong> or <strong>Business plan</strong> are part of what the
+        published prices include. Items marked <strong>Idea</strong> are not promised.</p>
+    </div>
+
+    <nav class="toc" aria-label="On this page">
+      <p>On this page</p>
+      <ol>
+        <li><a href="#now">Available now</a></li>
+        <li><a href="#building">In development</a></li>
+        <li><a href="#planned">Planned</a></li>
+        <li><a href="#ideas">Under consideration</a></li>
+        <li><a href="#not-planned">Not planned</a></li>
+      </ol>
+    </nav>
+
+    <article class="prose">
+      <section id="now">
+        <h2>Available now</h2>
+        <p>In the code, tested, and running on the public demo. Self-hosting opens with the first
+          public release.</p>
+        <ul class="road">
+          <li><strong>Interviews in</strong><span>Upload transcript files from Zoom, Teams, Meet,
+            Otter, Fireflies, Grain and others, or paste them.</span><em>Everyone</em></li>
+          <li><strong>Transcription on your own server</strong><span>Audio or video to text with
+            speakers, on the processor, with the recording deleted afterwards.</span><em>Everyone</em></li>
+          <li><strong>Highlights, tags and notes</strong><span>Mark quotes, tag them, and keep
+            them linked to their place in the interview.</span><em>Everyone</em></li>
+          <li><strong>Search</strong><span>Across one project or a whole workspace.</span><em>Everyone</em></li>
+          <li><strong>AI on your own key</strong><span>Themes, interview summaries and questions
+            answered with checked quotes, on Anthropic, Azure OpenAI, any OpenAI-compatible
+            service or a local model.</span><em>Everyone</em></li>
+          <li><strong>MCP server</strong><span>Read-only access for an AI assistant, run next to
+            your own server.</span><em>Everyone</em></li>
+          <li><strong>Dovetail import</strong><span>Transcripts and highlights from Dovetail's
+            exports. Not yet tried on a real Dovetail export.</span><em>Everyone</em></li>
+          <li><strong>Teams and roles</strong><span>Owners, editors and viewers per workspace,
+            invite links, API tokens.</span><em>Everyone</em></li>
+          <li><strong>Logs, export and deletion</strong><span>Activity log, transcript access log,
+            whole-workspace export, workspace and account deletion.</span><em>Everyone</em></li>
+        </ul>
+      </section>
+
+      <section id="building">
+        <h2>In development</h2>
+        <ul class="road">
+          <li><strong>First public release (0.1.0)</strong><span>The repository opens, with
+            ready-made Docker images and installation guides.</span><em>Everyone</em></li>
+          <li><strong>Usability and accessibility fixes</strong><span>Clearer search results and
+            fixes found while testing the app before release.</span><em>Everyone</em></li>
+          <li><strong>Hosted plans</strong><span>Starter, Team and Business, as on the pricing
+            table. Plans and billing are built and being tested. Planned for February 2027.</span><em class="paid">Hosted plans</em></li>
+          <li><strong>Nightly backups</strong><span>For the hosted service, set up before it
+            opens.</span><em class="paid">Hosted plans</em></li>
+          <li><strong>Transcription on the hosted service</strong><span>Included on every hosted
+            plan. A monthly limit of hours per plan will be set before it opens.</span><em class="paid">Hosted plans</em></li>
+        </ul>
+      </section>
+
+      <section id="planned">
+        <h2>Planned</h2>
+        <p>Promised on the pricing table or in the FAQ, without a date.</p>
+        <ul class="road">
+          <li><strong>MCP for the hosted service</strong><span>The same read-only access, for
+            workspaces on the hosted service. Comes with the hosted launch.</span><em class="paid">Hosted plans</em></li>
+          <li><strong>Single sign-on</strong><span>Sign in with your company's identity
+            provider.</span><em class="paid">Business plan</em></li>
+          <li><strong>Import a workspace export</strong><span>Move a workspace from one Vaundro to
+            another in one step, for example from self-hosted to hosted or back.</span><em>Everyone</em></li>
+        </ul>
+      </section>
+
+      <section id="ideas">
+        <h2>Under consideration</h2>
+        <p>Ideas we'd like to build if people need them. None is promised, and what people ask
+          for decides the order.</p>
+        <ul class="road">
+          <li><strong>Research reports</strong><span>Share findings with the quotes behind
+            them.</span><em>Idea</em></li>
+          <li><strong>Search by meaning</strong><span>Find "slow payments" when people said
+            "invoices take forever".</span><em>Idea</em></li>
+          <li><strong>AI that weighs evidence</strong><span>Answers that say how many
+            participants back each point, and where they disagree.</span><em>Idea</em></li>
+          <li><strong>Analysis across projects</strong><span>Themes and questions across several
+            studies at once.</span><em>Idea</em></li>
+          <li><strong>Writing through MCP</strong><span>Let an assistant add highlights and tags,
+            not only read.</span><em>Idea</em></li>
+          <li><strong>Dovetail import with an API key</strong><span>Pull highlights, tags and
+            notes straight from Dovetail.</span><em>Idea</em></li>
+          <li><strong>Video clips and highlight reels</strong><span>Today Vaundro links to a
+            moment in your own copy of the recording instead.</span><em>Idea</em></li>
+        </ul>
+        <p>Want one of these, or something else? Email hello@vaundro.com and say what you'd use
+          it for.</p>
+        <!-- REPO-PUBLIC: add "or open an issue on GitHub" with the link. -->
+      </section>
+
+      <section id="not-planned">
+        <h2>Not planned</h2>
+        <ul class="road">
+          <li><strong>Direct connections to meeting recorders</strong><span>Connecting your Zoom
+            or note-taker account so transcripts arrive by themselves. You upload or paste the
+            transcript instead, which works with almost any tool.</span><em>Not planned</em></li>
+          <li><strong>AI credits</strong><span>Vaundro won't resell AI. Your provider bills you
+            for what you use.</span><em>Not planned</em></li>
+        </ul>
+      </section>
+    </article>
+  </main>
+
+  <footer class="wrap">
+    <p><a href="index.html">Back to Vaundro</a> · <a href="security.html">Security</a> ·
+      <a href="data.html">Data handling</a> · <a href="about.html">About</a> ·
+      <a href="privacy.html">Waitlist privacy notice</a></p>
+  </footer>
+</body>
+</html>

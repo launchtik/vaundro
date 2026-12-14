@@ -34,6 +34,22 @@ def test_setup_only_once_and_signed_out_redirects(app, client):
     assert c.get("/api/v1/workspaces").status_code == 401
 
 
+def test_setup_errors_show_the_form_again(app, client, monkeypatch):
+    """A wrong setup token or a short password shows the form with the message, not a server error."""
+    from pydantic import SecretStr
+
+    from app.config import get_settings
+    monkeypatch.setattr(auth, "user_count", lambda db: 0)  # as on a fresh server
+    monkeypatch.setattr(get_settings(), "setup_token", SecretStr("the-right-token"))
+    c = anon(app)
+    r = c.post("/setup", data={"email": "new@example.com", "name": "New", "password": "x" * 12,
+                               "setup_token": "wrong"})
+    assert r.status_code == 400 and "does not match SETUP_TOKEN" in r.text and 'value="New"' in r.text
+    r = c.post("/setup", data={"email": "new@example.com", "name": "New", "password": "short",
+                               "setup_token": "the-right-token"})
+    assert r.status_code == 400 and "new@example.com" in r.text
+
+
 def test_login_logout_and_wrong_password(app, client):
     c = anon(app)
     r = c.post("/login", data={"email": MAIN_EMAIL.upper(), "password": "nope nope nope"})

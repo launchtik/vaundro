@@ -1,0 +1,131 @@
+# Configuration
+
+Every setting is an environment variable. With Docker Compose, put them in the `.env` file
+next to `docker-compose.yml` and run `docker compose up -d` again; every line in `.env` reaches
+the app and the transcription worker. Without Docker, set them in the environment or in a
+`.env` file in the directory you start Vaundro from. Blank values count as unset.
+
+Only `SECRET_KEY` matters on day one. Everything else has a working default.
+
+`tests/test_docs.py` checks that every setting in `app/config.py` is listed here, so a new
+setting can't be added without documenting it.
+
+## Basics
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `DATABASE_URL` | `postgresql+psycopg://app:app@localhost:5432/app` | Postgres 15 or newer. `postgres://` and `postgresql://` addresses from hosts such as Railway are accepted as they are. Docker Compose sets this for you |
+| `SECRET_KEY` | none | Encrypts the AI keys workspaces save. Without it, workspaces can't save keys. Make one with `openssl rand -hex 32`, keep a copy with your backups, and never change it: a new one makes saved keys unreadable |
+| `APP_NAME` | `Vaundro` | Name shown in the page titles |
+
+## Accounts and sign-in
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `SETUP_TOKEN` | none | If set, `/setup` asks for it before creating the first account. Set it when the server is reachable by others before you've made your account |
+| `ALLOW_SIGNUP` | `false` | `true` lets anyone create an account without an invite (they start with no workspaces) |
+| `BASE_URL` | taken from the request | Public address, such as `https://research.example.com`. Used in invite links and to check that form posts come from your own site. Set it behind a proxy |
+| `COOKIE_SECURE` | automatic | Forces the session cookie's Secure flag on or off. Automatic means on when the page was served over HTTPS |
+| `SESSION_DAYS` | `30` | Longest a sign-in lasts, counted from signing in |
+| `SESSION_IDLE_MINUTES` | `120` | Sign out after this long without any request (`0` turns idle sign-out off) |
+
+These are read by the web server or Docker Compose, not by Vaundro itself:
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `FORWARDED_ALLOW_IPS` | `127.0.0.1` | Proxies whose `X-Forwarded-Proto` and `X-Forwarded-For` headers are trusted. Behind a proxy that handles HTTPS, set its address, or `*` if only the proxy can reach the app. Needed for correct IP addresses in the logs and for HTTPS-only headers |
+| `BIND_ADDRESS` | `0.0.0.0` | Docker Compose only: the host address port 8000 is published on. Use `127.0.0.1` when the proxy runs on the same machine |
+
+## AI
+
+Details and examples: [ai-providers.md](ai-providers.md) and [local-ai.md](local-ai.md).
+Workspaces can also set their own provider and key under **AI settings**; theirs win.
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `AI_PROVIDER` | `anthropic` | `anthropic`, `openai` (any OpenAI-compatible server, local or hosted), `azure`, or `fake` (offline answers for tests) |
+| `AI_API_KEY` | none | Key for the whole server. If unset, `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` or `AZURE_OPENAI_API_KEY` is used, matching the provider |
+| `AI_MODEL` | `claude-opus-5-5` for `anthropic` | Model name; for `azure`, the deployment name. Required for `openai` and `azure` |
+| `AI_BASE_URL` | none | `openai`: the server's address, such as `http://localhost:11434/v1` (empty means `https://api.openai.com/v1`). `azure`: the resource endpoint |
+| `AI_API_VERSION` | none | `azure` only, for the older `/openai/deployments/...` addresses |
+| `AI_TIMEOUT_SECONDS` | `600` | How long to wait for one answer from an `openai` or `azure` server |
+| `AI_ALLOW_PRIVATE_URLS` | yes when self-hosted, no when `HOSTED=true` | Whether a workspace may point AI at a private or local address |
+| `AI_EFFORT` | `medium` | `anthropic` only: `low`, `medium`, `high`, `xhigh` or `max` |
+| `AI_MAX_INPUT_CHARS` | `400000` | Most interview text sent in one request. Lower it for local models with a small context window |
+
+## Transcription
+
+Details: [transcription.md](transcription.md).
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `TRANSCRIBE` | `off` | `off`, `worker` (a separate `vaundro transcribe worker` process does the work; recommended) or `app` (the web app does it in the background) |
+| `TRANSCRIBE_MODEL` | `whisper-turbo` | `whisper-turbo` (99 languages), `parakeet-v3` (25 European languages, faster) or `whisper-small` |
+| `TRANSCRIBE_MODEL_DIR` | `/models` | Where the model files are downloaded, once |
+| `TRANSCRIBE_THREADS` | `2` | Processor threads for one transcription |
+| `TRANSCRIBE_SPEAKERS` | `true` | Tell speakers apart ("Speaker 1", "Speaker 2") |
+| `TRANSCRIBE_MAX_MINUTES` | `120` | Longest recording accepted |
+| `TRANSCRIBE_MAX_UPLOAD_MB` | `500` | Largest file accepted |
+| `TRANSCRIBE_IDLE_UNLOAD_MINUTES` | `5` | Free the model's memory after this long with no work (`0` keeps it loaded) |
+
+## MCP server
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `VAUNDRO_TOKEN` | none | For the MCP server on stdio: the API token of the account it acts as. See [mcp.md](mcp.md) |
+
+## Railway audit log copy
+
+Only for servers hosted on Railway. See [backups.md](backups.md#railway) and the security
+page's activity log section.
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `RAILWAY_AUDIT_TOKEN` | none | A Railway workspace (or account) token. Turns the copy on |
+| `RAILWAY_AUDIT_INTERVAL_MINUTES` | `360` | How often to copy (`0` = only with `vaundro railway-audit copy`) |
+| `RAILWAY_AUDIT_WORKSPACE_ID` | looked up | Railway workspace to read |
+| `RAILWAY_AUDIT_PROJECT_ID` | `RAILWAY_PROJECT_ID` | Project to keep entries for; `all` keeps every project in the workspace |
+| `RAILWAY_PROJECT_ID` | set by Railway | Railway sets it; don't set it yourself |
+| `RAILWAY_API_URL` | `https://backboard.railway.com/graphql/v2` | Railway's API address |
+
+## Public demo
+
+Only for a separate demo server with its own empty database. See the README's "Running a
+public demo".
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `DEMO_MODE` | `false` | Turns the server into a public demo |
+| `DEMO_TTL_HOURS` | `24` | How long a visitor's copy lasts |
+| `DEMO_STARTS_PER_HOUR` | `5` | New demos per IP address per hour |
+| `DEMO_MAX_ACTIVE` | `500` | Refuse new demos above this many live copies |
+
+## Hosted service
+
+Only for the paid hosted service. Self-hosted servers leave all of these unset. See
+[hosted.md](hosted.md).
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `HOSTED` | `false` | Turns on plans, limits and billing |
+| `HOSTED_TRIAL_DAYS` | `0` | Days a new workspace can be used before it needs a plan |
+| `POLAR_SERVER` | `sandbox` | `sandbox` or `production` |
+| `POLAR_ACCESS_TOKEN` | none | Polar organization token |
+| `POLAR_WEBHOOK_SECRET` | none | The webhook endpoint's secret |
+| `POLAR_PRODUCT_STARTER` | none | Polar product id of the Starter plan |
+| `POLAR_PRODUCT_TEAM` | none | Polar product id of the Team plan |
+| `POLAR_PRODUCT_BUSINESS` | none | Polar product id of the Business plan |
+
+## Build options (Docker image)
+
+| Build argument | Default | Meaning |
+|---|---|---|
+| `EXTRAS` | empty | `transcribe` adds the speech libraries (about 150 MB) |
+| `PRELOAD_MODEL` | empty | A model name, such as `whisper-turbo`, to download into the image at build time |
+
+## For developers
+
+| Variable | Meaning |
+|---|---|
+| `TEST_DATABASE_URL` | Postgres database for the tests. The suite wipes it |
+| `VAUNDRO_REQUIRE_QC` | `1` makes the transcription quality check fail instead of skip when its models are missing (CI sets it) |

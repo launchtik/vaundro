@@ -1,7 +1,7 @@
 # Changelog
 
 What changed in each Vaundro release, newest first. Upgrading is described in
-the README under [Upgrading](README.md#upgrading); migrations run on start.
+[docs/updating.md](docs/updating.md); migrations run on start.
 
 ## Unreleased
 
@@ -44,6 +44,18 @@ the README under [Upgrading](README.md#upgrading); migrations run on start.
   accepted. The link is in the API (`recording_url` on transcripts,
   `recording_link` on highlights), the MCP tools and the workspace export.
   Vaundro stores only the link. Migration 0011.
+
+### Running it
+
+- Docker Compose now passes every setting in `.env` to the app and the
+  transcription worker. Before, only the settings named in
+  `docker-compose.yml` reached them, so `.env` lines such as `SESSION_DAYS`,
+  `AI_EFFORT` or `AI_MAX_INPUT_CHARS` were ignored. Needs Docker Compose 2.24
+  or newer.
+- Documentation in `docs/`: installation, configuration (every setting),
+  updating, backups, local AI, imports, MCP, the API and troubleshooting.
+- Security policy: reports to hello@vaundro.com with a reply within 7 days,
+  supported versions, and `/.well-known/security.txt` on vaundro.com.
 
 ## 0.1.0 (not yet released)
 
