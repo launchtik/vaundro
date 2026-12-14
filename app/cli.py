@@ -107,11 +107,23 @@ def main(argv: list[str] | None = None) -> None:
             if ws is None:
                 sys.exit(f"No workspace with slug {args.workspace!r}.")
             user = _user(db, args.email)
-            auth.add_member(db, ws.id, user.id, args.role)
-            audit.record(db, "member.added", actor_email=CLI, workspace_id=ws.id, target=user.email, role=args.role,
-                         via="command line")
+            before = auth.role_in(db, user, ws.id)
+            now = auth.add_member(db, ws.id, user.id, args.role).role  # never lowers an existing role
+            if before is None:
+                audit.record(db, "member.added", actor_email=CLI, workspace_id=ws.id, target=user.email, role=now,
+                             via="command line")
+                msg = f"Added {user.email} to {ws.name} as {now}."
+            elif now != before:
+                audit.record(db, "member.role_changed", actor_email=CLI, workspace_id=ws.id, target=user.email,
+                             old_role=before, new_role=now, via="command line")
+                msg = f"{user.email} is now {now} in {ws.name} (was {before})."
+            else:
+                msg = f"{user.email} is already in {ws.name} as {now}. Nothing changed."
+                if now != args.role:
+                    msg += (" add-member never lowers a role; an owner can change it on the workspace's "
+                            "Members page.")
             db.commit()
-            print(f"{user.email} is in {ws.name} as {auth.role_in(db, user, ws.id)}.")
+            print(msg)
         elif args.cmd == "create-token":
             user = _user(db, args.email)
             tok, raw = auth.create_token(db, user, args.name, args.scope)

@@ -70,7 +70,7 @@
       <summary>Upload transcripts</summary>
       <form method="post" action="/p/{{ project.id }}/transcripts/upload" enctype="multipart/form-data" class="stack">
         {{ drop('files', '.vtt,.srt,.txt,.md,.docx,.json,.csv', 'Transcript files', multiple=True, folder=True) }}
-        <p class="muted">.vtt, .srt, .txt, .md, .docx, .json or .csv, up to 5 MB each. Exports from Zoom, Meet, Teams, Otter, Fireflies, Grain, Granola and Dovetail keep speakers and timestamps, and the call's title and date when the file has them. From Fathom or tl;dv, copy the transcript and paste it.</p>
+        <p class="muted">.vtt, .srt, .txt, .md, .docx, .json or .csv, up to 5 MB each. Exports from Zoom, Meet, Teams, Otter, Fireflies, Grain, Granola, Tactiq and Dovetail keep speakers and timestamps, and the call's title and date when the file has them. From Fathom or tl;dv, copy the transcript and paste it.</p>
         <button>Upload</button>
       </form>
     </details>
@@ -139,7 +139,7 @@
           <input type="color" name="color" value="{{ t.color or '#1a43d4' }}" aria-label="Colour of {{ t.name }}">
           <button>Save</button>
         </form>
-        <form method="post" action="/w/{{ ws.slug }}/tags/{{ t.id }}/delete?next=/p/{{ project.id }}" onsubmit="return confirm('Delete the tag {{ t.name|e }}? Its highlights stay.')">
+        <form method="post" action="/w/{{ ws.slug }}/tags/{{ t.id }}/delete?next=/p/{{ project.id }}" data-confirm="Delete the tag {{ t.name }}? Its highlights stay." onsubmit="return window.confirm(this.dataset.confirm)">
           <button class="danger">Delete</button>
         </form>
         {% if not t.project_id %}<span class="scope">Shared with every project in this workspace</span>{% endif %}

@@ -31,6 +31,7 @@ paste a transcript into the text box; Vaundro recognises the same layouts in pas
 | Grain | `.md`, `.docx`, `.srt` or `.vtt` | Experimental |
 | Granola | `.docx` or copied text with `[00:00:00] Name: text` lines | Experimental |
 | tl;dv | Copied transcript, pasted | Experimental |
+| Tactiq | `.txt` download | Experimental |
 
 "Experimental" means the reader was built from the tool's documentation, not from a real
 export. If one of these files comes out wrong, please send us a sample with the private parts

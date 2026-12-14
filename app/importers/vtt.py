@@ -40,6 +40,16 @@ def _blocks(raw: str) -> list[tuple[int, int, list[str]]]:
     return blocks
 
 
+_PARTICLES = {"van", "von", "de", "da", "di", "del", "der", "du", "le", "la", "bin", "al"}
+
+
+def _capitalised_name(line: str) -> bool:
+    """'Jane Doe', 'Ana de la Cruz', '김하나': each word starts with a capital (or a letter with no case)."""
+    words = line.split()
+    return looks_like_name(line) and "<v" not in line and len(words) <= 4 and all(
+        w in _PARTICLES or (w[0].isalpha() and not w[0].islower()) for w in words)
+
+
 def _parse_cues(raw: str) -> list[dict]:
     blocks = _blocks(raw)
     # Teams/Stream: "Jane Doe" alone on the first line of the cue. The layout counts as used once a
@@ -47,6 +57,11 @@ def _parse_cues(raw: str) -> list[dict]:
     # looks_like_name rejects lines that end like sentences, so a repeated "Okay." stays speech.
     firsts = Counter(b[2][0] for b in blocks if len(b[2]) >= 2 and looks_like_name(b[2][0]) and "<v" not in b[2][0])
     name_lines = set(firsts) if any(n >= 2 for n in firsts.values()) else set()
+    # A short call where each person opens only one cue: count the layout as used when every cue has a
+    # capitalised name-like line above its text (wrapped captions start with lower-case words, so stay text).
+    texts = [b[2] for b in blocks if b[2]]
+    if not name_lines and len(texts) >= 2 and all(len(t) >= 2 and _capitalised_name(t[0]) for t in texts):
+        name_lines = {t[0] for t in texts}
     cues: list[dict] = []
     for start, end, text_lines in blocks:
         speaker = None
@@ -82,6 +97,7 @@ def looks_like_srt(raw: str) -> bool:
     return re.search(r"^\s*\d+\s*\n\s*\d{1,2}:\d{2}:\d{2},\d{3}\s+-->", raw, re.M) is not None
 
 
-def looks_like_cues(raw: str) -> bool:
-    """Cue time lines without a WEBVTT header, as in Teams .docx transcripts."""
-    return sum(1 for ln in raw.split("\n") if _CUE_TIME.match(ln)) >= 2
+def looks_like_cues(raw: str, at_least: int = 2) -> bool:
+    """Cue time lines without a WEBVTT header, as in Teams .docx transcripts. In a file named .vtt or .srt
+    one time line is enough."""
+    return sum(1 for ln in raw.split("\n") if _CUE_TIME.match(ln)) >= at_least

@@ -10,6 +10,13 @@
         el.hidden = el.getAttribute("data-ai-for").split(" ").indexOf(select.value) < 0;
       });
     }
+    // A model name belongs to one provider: switching provider clears a name that came with the page,
+    // so a local model's name is never sent to Anthropic (an edited name is left alone).
+    var model = form.querySelector("[data-ai-model]");
+    var first = select.value, firstModel = model ? model.value : "";
+    select.addEventListener("change", function () {
+      if (model && model.value === firstModel) model.value = select.value === first ? firstModel : "";
+    });
     select.addEventListener("change", update);
     update();
   });

@@ -533,3 +533,84 @@ def test_launch_offer_closes_at_the_limit(client, launch, monkeypatch):
     assert "Founding customers" not in page and "$29 a month" in page
     client.post(f"/w/{other['slug']}/billing/checkout", data={"plan": "starter"}, follow_redirects=False)
     assert "discount_id" not in launch[-1][3]
+
+
+def test_payer_cannot_leave_or_be_removed_while_the_plan_renews(client, hosted, new_client):
+    # QC M3: the payer could leave (or be removed, or demoted), and then nobody could manage or cancel the plan.
+    from urllib.parse import unquote
+
+    from app.models import WorkspaceMember
+    ws = new_ws(client)
+    sid = put_on_plan(client, ws["id"])
+    payer = main_user_id()
+    co = new_client()
+    client.post(f"/w/{ws['slug']}/members/invite", data={"email": co.email, "role": "owner"})
+
+    def msg(r):
+        assert r.status_code == 303
+        return unquote(r.headers["location"])
+
+    def still_owner():
+        with SessionLocal() as db:
+            m = db.get(WorkspaceMember, (uuid.UUID(ws["id"]), uuid.UUID(payer)))
+            return m is not None and m.role == "owner"
+
+    r = client.post(f"/w/{ws['slug']}/members/{payer}/remove", follow_redirects=False)
+    assert "You pay for this workspace's Team plan" in msg(r) and "before you leave" in msg(r)
+    r = co.post(f"/w/{ws['slug']}/members/{payer}/remove", follow_redirects=False)
+    assert f"{MAIN_EMAIL} pays for this workspace's Team plan" in msg(r)
+    r = co.post(f"/w/{ws['slug']}/members/{payer}/role", data={"role": "editor"}, follow_redirects=False)
+    assert "before they stop being an owner" in msg(r)
+    r = client.post(f"/w/{ws['slug']}/members/{payer}/role", data={"role": "viewer"}, follow_redirects=False)
+    assert "before you stop being an owner" in msg(r)
+    assert still_owner()
+    # the other owner isn't the payer: they can leave
+    co_id = str(co.get("/api/v1/me").json()["id"])
+    r = co.post(f"/w/{ws['slug']}/members/{co_id}/remove", follow_redirects=False)
+    assert "You left" in msg(r)
+    # once the plan is cancelled (it ends at the period end), the payer may go
+    client.post(f"/w/{ws['slug']}/members/invite", data={"email": co.email, "role": "owner"})
+    send_webhook(client, sub_event(ws["id"], sid=sid, cancel=True, user_id=payer))
+    r = co.post(f"/w/{ws['slug']}/members/{payer}/role", data={"role": "editor"}, follow_redirects=False)
+    assert "is now editor" in msg(r)
+
+
+def test_business_payer_can_leave_one_workspace_they_still_manage_elsewhere(client, hosted, new_client):
+    from urllib.parse import unquote
+    first, second = new_ws(client), new_ws(client)
+    put_on_plan(client, first["id"], plan="business")
+    with SessionLocal() as db:
+        sub_id = db.get(Workspace, first["id"]).billing_subscription_id
+    client.post(f"/w/{second['slug']}/billing/use/{sub_id}")
+    co = new_client()
+    client.post(f"/w/{second['slug']}/members/invite", data={"email": co.email, "role": "owner"})
+    r = client.post(f"/w/{second['slug']}/members/{main_user_id()}/remove", follow_redirects=False)
+    assert "You left" in unquote(r.headers["location"])
+
+
+def test_plan_bar_wording_edge_cases(client, hosted):
+    # QC L6: a cancelled plan with no period end said "ends on ."; C2: "covers 1 workspace, and older ones use them".
+    ws = new_ws(client)
+    sid = put_on_plan(client, ws["id"], cancel=True)
+    with SessionLocal() as db:
+        db.get(BillingSubscription, db.get(Workspace, ws["id"]).billing_subscription_id).current_period_end = None
+        db.commit()
+    page = client.get(f"/w/{ws['slug']}").text
+    assert "is cancelled and ends at the end of the period." in page and "ends on ." not in page
+    second = new_ws(client)
+    send_webhook(client, sub_event(second["id"], sid=sid, user_id=main_user_id()))
+    page = client.get(f"/w/{second['slug']}").text
+    assert "covers 1 workspace, and an older one uses it." in page
+
+
+@pytest.mark.parametrize("field,value", [("product", "prod_s"), ("metadata", ["x"]), ("customer", "cus_1"),
+                                         ("product_id", ["prod-team"]), ("discount", 5), ("customer_id", 7),
+                                         ("status", {"a": 1}), ("id", 12)])
+def test_webhook_with_unexpected_field_types_is_not_a_500(client, hosted, field, value):
+    # QC L7: a signed event whose fields had other types raised AttributeError (500, so Polar retries forever).
+    ev = sub_event(new_ws(client)["id"], user_id=main_user_id())
+    if field == "product":
+        del ev["data"]["product_id"]
+    ev["data"][field] = value
+    r = send_webhook(client, ev)
+    assert r.status_code in (202, 400), r.text

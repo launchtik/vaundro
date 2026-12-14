@@ -114,6 +114,6 @@
   <div class="row"><button class="save">Save highlight</button><button class="cancel secondary" type="button">Cancel</button></div>
   <p class="error" hidden></p>
 </div>
-<script id="tags-data" type="application/json">{{ tags_json|safe }}</script>
+<script id="tags-data" type="application/json">{{ tags_data|tojson }}</script>
 {% endblock %}
 {% block scripts %}<script src="{{ asset('highlight-focus.js') }}"></script>{% if can_edit %}<script src="{{ asset('transcript.js') }}"></script>{% endif %}{% endblock %}

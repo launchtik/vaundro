@@ -236,6 +236,17 @@ footer p { max-width: 52rem; }
   .top .row { gap: 12px; }
   nav { column-gap: 10px; flex-shrink: 0; }
 }
+/* From release day the header has a fourth link (GitHub, release.toml repo_public). Keep it
+   on one line on phones: closer links, and on the narrowest ones the logo without its
+   name (the link keeps its "Vaundro home" label). */
+@media (max-width: 440px) {
+  .top .row:has(nav > a:nth-child(4)) { gap: 12px; }
+  .top nav:has(> a:nth-child(4)) { column-gap: 12px; flex-shrink: 0; }
+}
+@media (max-width: 380px) {
+  .top nav:has(> a:nth-child(4)) { column-gap: 10px; }
+  .top .row:has(nav > a:nth-child(4)) .logo { font-size: 0; gap: 0; }
+}
 
 /* ---------- Moving objects (see objects.js) ---------- */
 
@@ -533,13 +544,16 @@ html.fp main > section {
 html.fp main > section.hero { display: grid; align-content: center; }
 html.fp main > section + section { margin-top: var(--gap); }
 @supports (animation-timeline: view()) {
-  @keyframes fp-pass {
-    entry 0% { opacity: 0; transform: translateY(56px); }
-    entry 100% { opacity: 1; transform: none; }
-    exit 0% { opacity: 1; transform: none; }
-    exit 100% { opacity: 0; transform: translateY(-56px); }
+  /* The fade-in is done once a piece has come a quarter of the screen up from the bottom,
+     however tall it is, so a tall piece (the price cards) is at full strength at its
+     section's stop. Each half fills only its own side, so the two never overlap. */
+  @keyframes fp-in { from { opacity: 0; transform: translateY(56px); } to { opacity: 1; transform: none; } }
+  @keyframes fp-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-56px); } }
+  html.fp main > section > * {
+    animation: fp-in linear backwards, fp-out linear forwards;
+    animation-timeline: view(), view();
+    animation-range: entry 0% entry 25vh, exit 0% exit 100%;
   }
-  html.fp main > section > * { animation: fp-pass linear both; animation-timeline: view(); }
 }
 @media (min-width: 961px) {
   html.fp #workflow { display: block; padding-bottom: 0; }
@@ -575,9 +589,11 @@ html.fp main > section + section { margin-top: var(--gap); }
   position: fixed; z-index: 15; left: 20px; top: 50%; display: flex; flex-direction: column;
   padding: 6px 0; border-radius: 14px;
   transform: translate(-80px, -50%); opacity: 0;
-  transition: transform .6s cubic-bezier(.2, .7, .2, 1), opacity .6s, background .25s, box-shadow .25s;
+  /* Hidden: out of the Tab order too (visibility), once it has slid away. */
+  visibility: hidden;
+  transition: transform .6s cubic-bezier(.2, .7, .2, 1), opacity .6s, visibility 0s .6s, background .25s, box-shadow .25s;
 }
-.js .rail.show { transform: translate(0, -50%); opacity: 1; }
+.js .rail.show { transform: translate(0, -50%); opacity: 1; visibility: visible; transition-delay: 0s; }
 .rail a {
   display: flex; align-items: center; gap: 10px; height: 26px; padding: 0 8px 0 0;
   text-decoration: none; color: color-mix(in srgb, var(--fg) 45%, transparent);
@@ -618,6 +634,10 @@ html.fp main > section + section { margin-top: var(--gap); }
   .rail a::before { width: 6px; height: 4px; margin-right: 6px; }
   .rail a[aria-current]::before { width: 12px; height: 5px; margin-right: 0; }
   .rail .t { display: none; }
+  /* With the keyboard, a line that has focus shows the names, as on wider screens. */
+  .js .rail:focus-within { left: 12px; }
+  .rail:focus-within a { height: 26px; padding: 0 8px 0 0; }
+  .rail:focus-within .t { display: inline; }
 }
 @media (prefers-reduced-motion: reduce) {
   .js .rail, .rail a::before { transition: none; }

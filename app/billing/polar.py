@@ -173,6 +173,14 @@ def _uuid(value: Any) -> uuid.UUID | None:
         return None
 
 
+def _obj(value: Any) -> dict:
+    return value if isinstance(value, dict) else {}
+
+
+def _str(value: Any) -> str | None:
+    return value if isinstance(value, str) and value else None
+
+
 def apply_subscription(db: Session, data: dict) -> str:
     """Copy a subscription's current state from a webhook into billing_subscriptions. Returns what happened.
 
@@ -180,14 +188,15 @@ def apply_subscription(db: Session, data: dict) -> str:
     sid = data.get("id")
     if not isinstance(sid, str) or not sid:
         return "ignored: no subscription id"
-    product_id = data.get("product_id") or (data.get("product") or {}).get("id")
+    # Fields of an unexpected type are treated as missing (a 500 would make Polar retry forever).
+    product_id = _str(data.get("product_id")) or _str(_obj(data.get("product")).get("id"))
     plan = billing.product_ids().get(product_id)
     interval = billing.product_interval(product_id)
-    discount_id = data.get("discount_id") or (data.get("discount") or {}).get("id")
+    discount_id = _str(data.get("discount_id")) or _str(_obj(data.get("discount")).get("id"))
     founding = bool(discount_id) and discount_id in billing.launch_discounts().values()
     modified = _when(data.get("modified_at")) or _when(data.get("created_at"))
-    metadata = data.get("metadata") or {}
-    customer = data.get("customer") or {}
+    metadata = _obj(data.get("metadata"))
+    customer = _obj(data.get("customer"))
 
     sub = db.scalar(select(BillingSubscription).where(BillingSubscription.polar_subscription_id == sid))
     before = (sub.plan, sub.status, sub.cancel_at_period_end) if sub else None
@@ -198,7 +207,7 @@ def apply_subscription(db: Session, data: dict) -> str:
         user_id = _uuid(metadata.get("vaundro_user_id")) or _uuid(customer.get("external_id"))
         if user_id is not None and db.get(User, user_id) is None:
             user_id = None
-        sub = BillingSubscription(polar_subscription_id=sid, plan=plan, status=str(data.get("status") or ""),
+        sub = BillingSubscription(polar_subscription_id=sid, plan=plan, status=_str(data.get("status")) or "",
                                   user_id=user_id)
         db.add(sub)
     elif sub.polar_modified_at and modified and modified < sub.polar_modified_at:
@@ -210,8 +219,8 @@ def apply_subscription(db: Session, data: dict) -> str:
         sub.billing_interval = interval
     if founding:
         sub.founding = True  # never unset: it took one of the launch offer's places
-    sub.status = str(data.get("status") or sub.status)
-    sub.polar_customer_id = data.get("customer_id") or customer.get("id") or sub.polar_customer_id
+    sub.status = _str(data.get("status")) or sub.status
+    sub.polar_customer_id = _str(data.get("customer_id")) or _str(customer.get("id")) or sub.polar_customer_id
     sub.current_period_end = _when(data.get("current_period_end"))
     sub.cancel_at_period_end = bool(data.get("cancel_at_period_end"))
     sub.ended_at = _when(data.get("ended_at"))
@@ -264,6 +273,6 @@ def handle_webhook(db: Session, body: bytes, headers: Any) -> str:
     if etype.startswith("subscription."):
         outcome = apply_subscription(db, data)
     db.add(BillingWebhookEvent(id=msg_id, event_type=etype[:100],
-                               polar_subscription_id=data.get("id") if etype.startswith("subscription.") else None))
+                               polar_subscription_id=_str(data.get("id")) if etype.startswith("subscription.") else None))
     db.commit()
     return outcome

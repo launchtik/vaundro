@@ -255,3 +255,18 @@ def test_blank_env_values_count_as_unset(monkeypatch):
         monkeypatch.setenv(k, "")
     s = Settings(_env_file=None)
     assert s.secret_key is None and s.ai_api_key is None and s.ai_model is None
+
+
+def test_anthropic_wrong_shaped_answer_saves_nothing():
+    # QC a5 L4: the OpenAI-compatible path refused this already; the Anthropic path saved an empty result.
+    def handler(request):
+        return httpx2.Response(200, json={
+            "id": "m", "type": "message", "role": "assistant", "model": "claude-opus-5-5",
+            "content": [{"type": "text", "text": json.dumps({"foo": "bar"})}], "stop_reason": "end_turn",
+            "stop_sequence": None, "usage": {"input_tokens": 1, "output_tokens": 1}})
+
+    schema = {"type": "object", "required": ["themes"], "properties": {"themes": {"type": "array"}}}
+    p = AnthropicProvider(api_key=KEY, http_client=_mock(handler))
+    with pytest.raises(AIError) as e:
+        p.generate_json(system="s", prompt="p", schema=schema)
+    assert e.value.status == 502 and "wrong format" in e.value.message and "themes" in e.value.message

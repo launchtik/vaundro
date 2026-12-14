@@ -170,7 +170,7 @@ into its own database, where they are kept at least 1 year and cannot be changed
 then.
 
 **OPEN:** (1) the copies sit in the same database as the service, so they share its backups (none yet
-on Railway's Trial plan); (2) direct database connections with the database password, outside the
+on Railway's Trial and Hobby plans); (2) direct database connections with the database password, outside the
 dashboard, are not in Railway's audit log; restrict or log them (e.g. Postgres connection logging)
 before the hosted plan opens, or adjust this section.
 

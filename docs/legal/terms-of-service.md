@@ -35,7 +35,10 @@ anyone under 18.
 ## 3. Plans, billing and refunds
 
 - Hosted plans are priced per workspace per month (or year), as shown on the pricing page at the
-  time you subscribe. **OPEN:** final plan names, limits and prices.
+  time you subscribe. Decided 14 Dec 2026: Starter, Team and Business at $29, $89 and $199 a
+  month or $290, $890 and $1,990 a year; a launch price of $19, $59 and $149 a month for
+  founding customers on a monthly plan, for their first 12 months; a 14-day free trial with no
+  card. **OPEN:** terms for the trial and the launch price (what happens when either ends).
 - Payments are handled by **Polar** as merchant of record. Polar is the seller of record for the
   transaction, collects payment and applicable taxes, and issues invoices and refunds under its
   own buyer terms ([POLAR TERMS URL]).

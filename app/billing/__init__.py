@@ -35,7 +35,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.config import get_settings
-from app.models import BillingSubscription, Workspace, WorkspaceInvite, WorkspaceMember
+from app.models import BillingSubscription, User, Workspace, WorkspaceInvite, WorkspaceMember
 
 
 @dataclass(frozen=True)
@@ -55,15 +55,15 @@ PLANS: dict[str, Plan] = {
     "team": Plan("team", "Team", 89, 59, 890, None, 1, "For a product team sharing research"),
     "business": Plan("business", "Business", 199, 149, 1990, None, 5, "For research across several products"),
 }
-LAUNCH_MONTHS = 12  # how long a founding customer pays the launch price (Donghwa, 14 Dec 2026)
+LAUNCH_MONTHS = 12  # how long a founding customer pays the launch price (decided 14 Dec 2026)
 INTERVALS = ("month", "year")
 # Plan prices and limits live only here and in the site's pricing table (site/index.html); change both together.
 # FREE_VIEWERS: when True, read-only members (role "viewer") and viewer invite links don't count toward
-# a plan's limit, so stakeholders can read research without a paid seat. On since 13 Dec 2026 (Donghwa's
-# decision); the site's pricing table says "unlimited free viewers" on every plan.
+# a plan's limit, so stakeholders can read research without a paid seat. On since 13 Dec 2026 (the
+# maintainer's decision); the site's pricing table says "unlimited free viewers" on every plan.
 FREE_VIEWERS = True
 
-# What a new workspace can do during HOSTED_TRIAL_DAYS (0 by default, so no trial).
+# What a new workspace can do during HOSTED_TRIAL_DAYS (14 by default; 0 turns the trial off).
 TRIAL = Plan("trial", "Trial", 0, 0, 0, None, 1, "Free trial")  # Team limits
 
 # Polar subscription statuses that pay for the workspace. past_due is a failed payment that
@@ -152,9 +152,10 @@ def state(db: Session, ws: Workspace) -> PlanState:
     if subscription_pays(sub):
         plan = PLANS[sub.plan]
         if ws.id not in covered_workspace_ids(db, sub):
+            covers = ("1 workspace, and an older one uses it" if plan.max_workspaces == 1 else
+                      f"{plan.max_workspaces} workspaces, and older ones use them")
             st = PlanState("over_workspaces", False, plan, sub, members, message=(
-                f"This workspace is read-only: the {plan.name} plan that pays for it covers "
-                f"{plan.max_workspaces} workspace{'s' if plan.max_workspaces != 1 else ''}, and older ones use them. "
+                f"This workspace is read-only: the {plan.name} plan that pays for it covers {covers}. "
                 "An owner can pick a plan for it under Billing."))
         elif sub.status in GRACE_STATUSES:
             st = PlanState("past_due", True, plan, sub, members, message=(
@@ -162,7 +163,8 @@ def state(db: Session, ws: Workspace) -> PlanState:
                 "Polar retries it; an owner can update the card under Billing."))
         elif sub.cancel_at_period_end:
             st = PlanState("ending", True, plan, sub, members, message=(
-                f"This workspace's {plan.name} plan is cancelled and ends on {_date(sub.current_period_end)}. "
+                f"This workspace's {plan.name} plan is cancelled and ends "
+                f"{'on ' + _date(sub.current_period_end) if sub.current_period_end else 'at the end of the period'}. "
                 "After that it becomes read-only; nothing is deleted."))
         else:
             st = PlanState("active", True, plan, sub, members)
@@ -273,6 +275,32 @@ def launch_offer_open(db: Session, plan_key: str | None = None) -> bool:
         return False
     limit = get_settings().launch_offer_limit
     return limit is None or founding_count(db) < limit
+
+
+def payer_leaving_problem(db: Session, ws: Workspace, member: User, *, self_: bool,
+                          demoting: bool = False) -> str | None:
+    """Why ``member`` can't leave ``ws``, be removed from it or stop being its owner: they pay for the plan
+    that covers it, the plan will renew, and only its payer (as an owner) can manage or cancel it. Fine
+    when they stay an owner of another workspace on the same plan, where they can still manage it."""
+    if not enabled() or ws.billing_subscription_id is None:
+        return None
+    sub = db.get(BillingSubscription, ws.billing_subscription_id)
+    if sub is None or sub.user_id != member.id or not subscription_pays(sub) or sub.cancel_at_period_end:
+        return None
+    elsewhere = db.scalar(select(func.count()).select_from(WorkspaceMember).join(
+        Workspace, Workspace.id == WorkspaceMember.workspace_id).where(
+        Workspace.billing_subscription_id == sub.id, Workspace.id != ws.id,
+        WorkspaceMember.user_id == member.id, WorkspaceMember.role == "owner"))
+    if elsewhere:
+        return None
+    plan = PLANS[sub.plan].name
+    what = "stop being an owner" if demoting else "leave"
+    if self_:
+        return (f"You pay for this workspace's {plan} plan, and it will keep renewing. Only you can change or "
+                f"cancel it, so cancel it under Billing (Manage billing) before you {what}.")
+    return (f"{member.email} pays for this workspace's {plan} plan, and it will keep renewing. Only they can "
+            f"change or cancel it, so they need to cancel it under Billing before they "
+            f"{'stop being an owner' if demoting else 'are removed'}.")
 
 
 def subscriptions_with_room(db: Session, user_id: uuid.UUID) -> list[BillingSubscription]:

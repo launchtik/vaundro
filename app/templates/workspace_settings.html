@@ -14,7 +14,7 @@
 
 {% if demo %}
 <h2>Delete this workspace</h2>
-<p>The demo workspace deletes itself {{ demo_ttl_hours }} hours after it was made.</p>
+<p>The demo workspace deletes itself {{ demo_ttl_hours }} hour{{ '' if demo_ttl_hours == 1 else 's' }} after it was made.</p>
 {% else %}
 <h2>Delete this workspace</h2>
 <p>This deletes <strong>{{ ws.name }}</strong> and everything in it straight away:
@@ -26,7 +26,7 @@
 <p class="warn">Deleting the workspace doesn't cancel its {{ plan_state.plan.name }} plan. Cancel it first under
   <a href="/w/{{ ws.slug }}/billing">Billing</a> if you don't want to be charged again.</p>
 {% endif %}
-<form method="post" action="/w/{{ ws.slug }}/delete" class="stack small" onsubmit="return confirm('Delete {{ ws.name|e }} and everything in it? This cannot be undone.')">
+<form method="post" action="/w/{{ ws.slug }}/delete" class="stack small" data-confirm="Delete {{ ws.name }} and everything in it? This cannot be undone." onsubmit="return window.confirm(this.dataset.confirm)">
   <label>Type <code>{{ ws.slug }}</code> to confirm <input name="confirm" required autocomplete="off" aria-label="Workspace short name"></label>
   <button class="danger">Delete workspace</button>
 </form>
