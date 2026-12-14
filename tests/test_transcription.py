@@ -94,6 +94,8 @@ def test_add_boxes_open_one_at_a_time(client, tx_on):
     assert len(re.findall(r'name="add-interview"', page)) == 4
     # only one starts open (Upload, while the project is empty)
     assert len(re.findall(r'name="add-interview"\s+open', page)) == 1
+    # accordion.js slides them: the open one closes while the picked one opens
+    assert re.search(r'<script src="/static/accordion\.js\?v=\w+" defer>', page)
 
 
 def test_upload_queue_and_worker_make_a_transcript(client, tx_on):
