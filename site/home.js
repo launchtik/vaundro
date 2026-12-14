@@ -26,6 +26,7 @@
     var steps = Array.prototype.slice.call(walk.querySelectorAll(".walk-step"));
     var screens = Array.prototype.slice.call(walk.querySelectorAll(".walk-screen"));
     function show(n) {
+      if (walk.classList.contains("tied")) return; // the scroll sets them (below)
       steps.forEach(function (s) { s.classList.toggle("on", s.getAttribute("data-step") === n); });
       screens.forEach(function (s) { s.classList.toggle("on", s.getAttribute("data-screen") === n); });
     }
@@ -37,6 +38,41 @@
       }, { rootMargin: "-45% 0px -50% 0px" });
       steps.forEach(function (s) { io.observe(s); });
     }
+    // Full-screen layout on a wide screen: the screens cross-fade exactly as far as you
+    // have scrolled from one step to the next (and the steps' text with them), with no
+    // movement of their own, so a screen stays still while the page settles.
+    var wideW = window.matchMedia("(min-width: 961px)"), bar = document.querySelector(".top");
+    function pageY(el) { var t = 0; while (el) { t += el.offsetTop; el = el.offsetParent; } return t; }
+    var tieRaf = 0;
+    function tie() {
+      tieRaf = 0;
+      var on = !still && wideW.matches && document.documentElement.classList.contains("fp");
+      walk.classList.toggle("tied", on);
+      if (!on) {
+        screens.concat(steps).forEach(function (el) { el.style.opacity = ""; });
+        return;
+      }
+      var th = bar ? bar.offsetHeight : 0, y = window.scrollY;
+      // The scroll position where each step sits in place.
+      var at = steps.map(function (st, k) { return k === 0 ? pageY(walk.parentElement) - th : pageY(st) - th; });
+      var w = at.map(function (p, k) {
+        if (y <= p) return k === 0 ? 1 : Math.max(0, 1 - (p - y) / (p - at[k - 1]));
+        return k === at.length - 1 ? 1 : Math.max(0, 1 - (y - p) / (at[k + 1] - p));
+      });
+      screens.forEach(function (sc, k) {
+        sc.style.opacity = w[k].toFixed(3);
+        sc.classList.toggle("on", w[k] > 0.5);
+      });
+      steps.forEach(function (st, k) {
+        st.style.opacity = (0.32 + 0.68 * w[k]).toFixed(3);
+        st.classList.toggle("on", w[k] > 0.5);
+      });
+    }
+    function tieSoon() { if (!tieRaf) tieRaf = requestAnimationFrame(tie); }
+    window.addEventListener("scroll", tieSoon, { passive: true });
+    window.addEventListener("resize", tieSoon);
+    window.addEventListener("load", tieSoon);
+    tieSoon();
   }
 
   /* ---------- An answer's quotes ---------- */
@@ -134,8 +170,8 @@
 
 /* Full-screen sections and the side bar (style.css, "Full-screen sections").
    - With "reduce motion" off, <html> gets .fp: each section fills the screen.
-   - The page stops at every section, going down and going up (see "One section at a
-     time" below); touch screens use the browser's snapping (style.css).
+   - Going down, the page stops at every section (see "One section at a time" below);
+     going up it scrolls freely. Touch screens use the browser's snapping going down.
    - Where the browser supports scroll-driven animations, each section's content fades in
      and out tied to the scroll position (style.css).
    - Each section gets .in while it covers the middle of the screen, which also marks it in
@@ -201,16 +237,17 @@
   if (still) return;
 
   /* ---------- One section at a time ---------- */
-  // With a mouse or trackpad the page follows the wheel (a light catch-up smooths a mouse
-  // wheel's notches) but each scroll goes at most to the next section's place, up or down,
-  // and stops there. The rest of that swipe (a trackpad's momentum, or more notches without
+  // Going down, with a mouse or trackpad the page follows the wheel (a light catch-up
+  // smooths a mouse wheel's notches) but each scroll goes at most to the next section's
+  // place and stops there. Going up is plain scrolling, with no stops or snapping. The rest of that swipe (a trackpad's momentum, or more notches without
   // a pause) is ignored, so the page lands once and stays still. A new swipe, the wheel
   // turned the other way, or a short pause lets the next scroll go on to the section after.
-  // If a scroll stops part way, the page eases to the nearest section's place.
-  // Touch screens use the browser's own snapping (style.css).
+  // If a scroll down stops part way, the page eases to the nearest section's place.
+  // Touch screens use the browser's own snapping (style.css), only while going down.
   var coarse = window.matchMedia("(hover: none) and (pointer: coarse)");
   var QUIET = 200;   // ms without wheel that ends a swipe
   var tgt = null, pos = 0, raf = 0, gest = null, quietT = 0, idleT = 0, pressed = false;
+  var lastDir = 1, lastY = window.scrollY;
   var gliding = false, glideId = 0;
 
   // Stops: [start, end] scroll positions. Equal for a section that fits the screen; a
@@ -293,9 +330,17 @@
     if (coarse.matches || e.ctrlKey || e.defaultPrevented || Math.abs(e.deltaX) > Math.abs(e.deltaY) || blocked(e.target)) return;
     var dy = e.deltaY * (e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? window.innerHeight : 1);
     if (!dy) return;
-    e.preventDefault();
     stopGlide();
-    var dir = dy > 0 ? 1 : -1, a = Math.abs(dy);
+    if (dy < 0) {
+      // Going up is plain scrolling: no stops and no snapping.
+      lastDir = -1;
+      if (tgt !== null) { tgt = null; if (raf) { cancelAnimationFrame(raf); raf = 0; } }
+      gest = null; clearTimeout(quietT);
+      return;
+    }
+    e.preventDefault();
+    lastDir = 1;
+    var dir = 1, a = Math.abs(dy);
     if (gest && gest.dir === dir && gest.landed) {
       // Still the swipe that just landed: its momentum only fades, so ignore it, unless the
       // wheel clearly picks up again (a new swipe): rising, and well above the lowest push
@@ -350,13 +395,18 @@
   // Left part way between two sections (a scroll that stopped short, the scrollbar, find
   // in page): ease to the nearest section's place.
   function settle() {
-    if (gliding || gest || tgt !== null || pressed || coarse.matches || root.classList.contains("snap-off")) return;
+    if (gliding || gest || tgt !== null || pressed || lastDir < 0 || coarse.matches || root.classList.contains("snap-off")) return;
     var list = stops(), y = window.scrollY;
     if (where(list, y) >= 0) return;
     var i = nearest(list, y), end = Math.abs(y - list[i][0]) < Math.abs(y - list[i][1]) ? 0 : 1;
     glide(list[i][end], 260 + Math.abs(list[i][end] - y) * 0.9, outCubic, aimAt(i, end));
   }
   window.addEventListener("scroll", function () {
+    var y = window.scrollY;
+    if (!gliding && tgt === null && Math.abs(y - lastY) > 2) lastDir = y > lastY ? 1 : -1;
+    lastY = y;
+    // Touch screens: the browser's snapping only while going down.
+    if (coarse.matches) root.classList.toggle("going-up", lastDir < 0);
     clearTimeout(idleT);
     idleT = setTimeout(settle, 220);
   }, { passive: true });
@@ -370,7 +420,7 @@
     if (e.target.closest && e.target.closest("input, textarea, select, button, summary, [contenteditable]")) return;
     var k = e.key, dir = 0;
     if (k === "PageDown" || (k === " " && !e.shiftKey) || k === "ArrowDown") dir = 1;
-    else if (k === "PageUp" || (k === " " && e.shiftKey) || k === "ArrowUp") dir = -1;
+    else if (k === "PageUp" || (k === " " && e.shiftKey) || k === "ArrowUp") { lastDir = -1; return; } // up: as usual
     else return;
     var list = stops(), y = window.scrollY, i = where(list, y);
     if (i >= 0 && list[i][1] > list[i][0] && ((dir > 0 && y < list[i][1] - 1) || (dir < 0 && y > list[i][0] + 1))) return;
