@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% block title %}Account{% endblock %}
+{% block crumbs %}<span>Your account</span>{% endblock %}
 {% block content %}
 <h1>Account</h1>
 <div class="cols">
@@ -25,8 +26,8 @@
     <thead><tr><th>Name</th><th>Scope</th><th>Starts with</th><th>Last used</th><th></th></tr></thead>
     <tbody>
     {% for t in tokens %}
-      <tr><td class="who">{{ t.name }}</td><td data-label="Scope">{{ t.scope }}</td><td data-label="Starts with"><code>{{ t.prefix }}…</code></td>
-        <td data-label="Last used">{{ t.last_used_at.strftime('%Y-%m-%d') if t.last_used_at else 'never' }}</td>
+      <tr><td class="who">{{ t.name }}</td><td data-label="Scope" class="nowrap">{{ t.scope }}</td><td data-label="Starts with" class="nowrap"><code>{{ t.prefix }}…</code></td>
+        <td data-label="Last used" class="nowrap">{{ t.last_used_at.strftime('%Y-%m-%d') if t.last_used_at else 'never' }}</td>
         <td><form method="post" action="/account/tokens/{{ t.id }}/delete" onsubmit="return confirm('Revoke this token?')"><button class="danger small">Revoke</button></form></td></tr>
     {% endfor %}
     </tbody>
@@ -62,7 +63,7 @@
   </ul>
   {% if demo %}
   <h2 id="delete">Delete account</h2>
-  <p class="small">Demo accounts delete themselves, with everything in them, {{ demo_ttl_hours }} hours after they were made.</p>
+  <p class="small">Demo accounts delete themselves, with everything in them, {{ demo_ttl_hours }} hour{{ '' if demo_ttl_hours == 1 else 's' }} after they were made.</p>
   {% else %}
   <h2 id="delete">Delete account</h2>
   {% if del_error %}<p class="error" role="alert">{{ del_error }}</p>{% endif %}
@@ -75,7 +76,7 @@
     everything in them: {% for w in plan.deleted_with_account %}<a href="/w/{{ w.slug }}/settings">{{ w.name }}</a>{% if not loop.last %}, {% endif %}{% endfor %}.
     Download an export first if you may need them.{% endif %}
     {% if plan.leaving %}You will leave {% for w, r in plan.leaving %}{{ w.name }}{% if not loop.last %}, {% endif %}{% endfor %}; what you added there stays.{% endif %}</p>
-  <form method="post" action="/account/delete" class="stack small" onsubmit="return confirm('Delete your account? This cannot be undone.')">
+  <form method="post" action="/account/delete" class="stack small" onsubmit="return window.confirm('Delete your account? This cannot be undone.')">
     <label>Password <input type="password" name="password" required autocomplete="current-password"></label>
     <label>Type <code>delete my account</code> <input name="confirm" required autocomplete="off"></label>
     <button class="danger">Delete my account</button>

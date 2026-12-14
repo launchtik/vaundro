@@ -6,7 +6,9 @@ What changed in each Vaundro release, newest first. Upgrading is described in
 <!-- release:if not released (off)
 ## 0.1.0 (not yet released)
 release:end -->
-<!-- release:if released | release_date=2026-12-15 -->
+<!-- release:if released | release_date=2026-12-15
+## 0.1.0 ({{release_date}})
+release:then -->
 ## 0.1.0 (2026-12-15)
 <!-- release:end -->
 
@@ -22,8 +24,9 @@ The first public release.
   transcripts can be pasted. The Fireflies, Grain and Granola layouts were built
   from documentation and not yet checked against real exports
   ([docs/recorder-formats.md](docs/recorder-formats.md)).
-- Highlights on any passage, with tags and notes; workspace and project tags
-  with colours and counts.
+- Highlights on any passage, with tags and notes, or by typing the words
+  (Previous and Next move between matches); workspace and project tags with
+  colours and counts.
 - Search across transcripts and highlights, with phrases, exclusions and `or`.
   It matches English word forms ("pause" finds "paused") and ignores common
   words such as "not".
@@ -38,8 +41,10 @@ The first public release.
 - Optional transcription of audio and video on your own server (Whisper
   large-v3-turbo or Parakeet v3, on the CPU, no GPU), with speakers told apart,
   marks on words to check, and a page to correct lines and rename speakers
-  while highlights stay on their words. The recording is deleted once the
-  transcript is made. Off by default; runs as a separate worker
+  while highlights stay on their words. Giving the number of speakers on
+  upload (1 to 10) gives exactly that many; without it, the right number came
+  out in 88% of our real-voice test recordings and never more than one off on
+  clean or noisy copies. The recording is deleted once the transcript is made. Off by default; runs as a separate worker
   (`TRANSCRIBE=worker`, Compose profile `transcribe`). Also in the JSON API
   (`/api/v1/projects/{id}/recordings`). A quality check on 12 reference
   recordings runs in CI. The worker frees the model's memory after 5 idle
@@ -70,7 +75,17 @@ The first public release.
   kept at least a year. On Railway, the platform's own audit log can be copied
   in too (`RAILWAY_AUDIT_TOKEN`).
 - Export a whole workspace as a zip; delete a workspace or your own account.
-- Idle sign-out.
+- Idle sign-out. Web pages accept only a signed-in browser session, never an
+  API token, and new tokens and invite links are shown once.
+
+### Layout
+
+- The workspace menu is a sidebar on the left: the workspace, its projects by
+  name with the open one marked, Members and, for owners, the Admin pages. It
+  folds to a narrow strip, and on phones and narrow windows it slides in from
+  the left with a Menu button.
+- Drop-downs that work from the keyboard, light and dark themes, and layouts
+  checked down to 320 px wide.
 
 ### Running it
 

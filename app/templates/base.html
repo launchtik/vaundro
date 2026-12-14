@@ -8,12 +8,69 @@
 <link rel="stylesheet" href="{{ asset('theme.css') }}">
 <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
 <script src="{{ asset('place-head.js') }}"></script>
+<script src="{{ asset('side-head.js') }}"></script>
 {% block head %}{% endblock %}
 </head>
-<body>
+<body{% if user %} class="has-side"{% endif %}>
 <a class="skip" href="#main">Skip to content</a>
+{%- set mark -%}<svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>{%- endset %}
+{% if user %}
+{#- The sidebar: the workspace, its projects, its people and admin pages, and the account. Wide screens: open
+    beside the page, folded to a thin strip with its button (side.js remembers that per browser). Below 1101px:
+    hidden, and the Menu button in the top bar slides it in over the page. -#}
+{%- set path = request.url.path if request else '' -%}
+<nav class="side" id="side" aria-label="Main">
+  <div class="side-top">
+    <a class="brand" href="/?all=1">{{ mark }}{{ app_name }}</a>
+    <button type="button" class="side-fold" aria-controls="side" aria-expanded="true" title="Fold the sidebar"><span class="visually-hidden">Fold the sidebar</span><span aria-hidden="true">«</span></button>
+    <button type="button" class="side-close" title="Close the menu"><span class="visually-hidden">Close the menu</span><span aria-hidden="true">✕</span></button>
+  </div>
+  {% if ws %}
+  <div class="side-ws">
+    <span class="side-label">Workspace</span>
+    <a class="side-ws-name" href="/w/{{ ws.slug }}" title="{{ ws.name }}">{{ ws.name }}</a>
+    <a class="side-switch" href="/?all=1"{% if path == '/' %} aria-current="page"{% endif %}>All workspaces</a>
+  </div>
+  <h2 class="side-h"><a href="/w/{{ ws.slug }}"{% if path == '/w/' ~ ws.slug %} aria-current="page"{% elif path in ['/w/' ~ ws.slug ~ '/highlights', '/w/' ~ ws.slug ~ '/search'] %} aria-current="true"{% endif %}>Projects</a> <span class="side-n">{{ nav_projects|length }}</span></h2>
+  <ul class="side-list side-projects">
+    {%- for pid, pname in nav_projects %}
+    {%- set here = project and project.id == pid %}
+    <li><a href="/p/{{ pid }}" title="{{ pname }}"{% if here and path == '/p/' ~ pid %} aria-current="page"{% elif here %} aria-current="true"{% endif %}>{{ pname }}</a></li>
+    {%- endfor %}
+    {%- if can_edit %}
+    <li class="side-new"><a href="/w/{{ ws.slug }}#new-project">+ New project</a></li>
+    {%- endif %}
+  </ul>
+  <h2 class="side-h">People</h2>
+  <ul class="side-list">
+    <li><a href="/w/{{ ws.slug }}/members"{% if path == '/w/' ~ ws.slug ~ '/members' %} aria-current="page"{% endif %}>Members</a></li>
+  </ul>
+  {%- set al = [('/w/' ~ ws.slug ~ '/audit', 'Activity log'), ('/w/' ~ ws.slug ~ '/access', 'Transcript access'), ('/w/' ~ ws.slug ~ '/settings', 'Settings')] if is_owner else [] -%}
+  {%- if is_owner and plan_state and plan_state.hosted -%}{%- set al = al + [('/w/' ~ ws.slug ~ '/billing', 'Billing')] -%}{%- endif %}
+  {% if al %}
+  <h2 class="side-h">Admin</h2>
+  <ul class="side-list side-admin">
+    {%- for href, label in al %}
+    <li><a href="{{ href }}"{% if path == href %} aria-current="page"{% endif %}>{{ label }}</a></li>
+    {%- endfor %}
+  </ul>
+  {% endif %}
+  {% else %}
+  <ul class="side-list side-home">
+    <li><a href="/?all=1"{% if path == '/' %} aria-current="page"{% endif %}>Workspaces</a></li>
+  </ul>
+  {% endif %}
+  <div class="side-foot">
+    {%- set shown_name = user.name or user.email %}
+    <a href="/account" class="user-name" aria-label="{{ shown_name }}, your account{% if user.name %} ({{ user.email }}){% endif %}" title="{{ shown_name }}"{% if path == '/account' %} aria-current="page"{% endif %}>{{ shown_name }}</a>
+    <form method="post" action="/logout"><button class="link">Log out</button></form>
+  </div>
+  {% if ws %}<a class="side-strip-name" href="/w/{{ ws.slug }}" tabindex="-1" aria-hidden="true">{{ ws.name }}</a>{% endif %}
+</nav>
+{% endif %}
 <header class="top">
-  <a class="brand" href="{{ '/?all=1' if user else '/' }}"><svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>{{ app_name }}</a>
+  {% if user %}<button type="button" class="side-menu" aria-controls="side" aria-expanded="false"><span aria-hidden="true" class="side-menu-icon"></span>Menu</button>{% endif %}
+  <a class="brand" href="{{ '/?all=1' if user else '/' }}">{{ mark }}{{ app_name }}</a>
   <nav class="crumbs" aria-label="Breadcrumb">
     {% if ws %}<a href="/w/{{ ws.slug }}">{{ ws.name }}</a>{% endif %}
     {% if project %}<span>/</span><a href="/p/{{ project.id }}">{{ project.name }}</a>{% endif %}
@@ -24,48 +81,16 @@
   {% elif ws %}
   <form class="search" action="/w/{{ ws.slug }}/search"><input name="q" placeholder="Search all projects" value="{{ q or '' }}" aria-label="Search all projects"></form>
   {% endif %}
-  {% if user %}
-  <nav class="user" aria-label="Account">
-    <a href="/account" title="{{ user.email }}">{{ user.name or user.email }}</a>
-    <form method="post" action="/logout"><button class="link">Log out</button></form>
-  </nav>
-  {% endif %}
-  {% if user %}
-  {%- set path = request.url.path if request else '' -%}
-  {%- if project and path != '/p/' ~ project.id -%}{%- set back = ('/p/' ~ project.id, project.name) -%}
-  {%- elif project and ws -%}{%- set back = ('/w/' ~ ws.slug, ws.name) -%}
-  {%- elif ws and path != '/w/' ~ ws.slug -%}{%- set back = ('/w/' ~ ws.slug, ws.name) -%}
-  {%- elif path != '/' -%}{%- set back = ('/?all=1', 'Workspaces') -%}
-  {%- else -%}{%- set back = none -%}{%- endif %}
-  {% if back or ws %}
-  <nav class="subbar" aria-label="Workspace">
-    {% if back %}<a class="back" href="{{ back[0] }}" title="Back to {{ back[1] }}"><span aria-hidden="true">←</span> <span class="back-word">Back</span></a>{% endif %}
-    {% if ws %}
-    <span class="ws-links">
-      {%- set wl = [('/w/' ~ ws.slug, 'Projects'), ('/w/' ~ ws.slug ~ '/members', 'Members')] -%}
-      {%- set al = [('/w/' ~ ws.slug ~ '/audit', 'Activity log'), ('/w/' ~ ws.slug ~ '/access', 'Transcript access'), ('/w/' ~ ws.slug ~ '/settings', 'Settings')] if is_owner else [] -%}
-      {%- if is_owner and plan_state and plan_state.hosted -%}{%- set al = al + [('/w/' ~ ws.slug ~ '/billing', 'Billing')] -%}{%- endif -%}
-      {% for href, label in wl %}<a href="{{ href }}"{% if path == href or (project and loop.first) %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
-      {%- if al %}
-      {%- set in_admin = al|selectattr('0', 'equalto', path)|list %}
-      <details class="admin-menu"{% if in_admin %} data-current{% endif %}>
-        <summary>Admin{% if in_admin %}<span class="visually-hidden">, now on {{ in_admin[0][1] }}</span>{% endif %}</summary>
-        <ul>{% for href, label in al %}<li><a href="{{ href }}"{% if path == href %} aria-current="page"{% endif %}>{{ label }}</a></li>{% endfor %}</ul>
-      </details>
-      {%- endif %}
-    </span>
-    {% endif %}
-  </nav>
-  {% endif %}
-  {% endif %}
 </header>
 {% if demo or (plan_state and plan_state.message) %}<div role="region" aria-label="Notices">{% endif %}
 {% if demo %}
-<p class="demo-bar" role="note">This is the {{ app_name }} demo. The interviews are made up, and your copy is deleted {{ demo_ttl_hours }} hours after you opened it. 
+<p class="demo-bar" role="note">This is the {{ app_name }} demo. The interviews are made up, and your copy is deleted {{ demo_ttl_hours }} hour{{ '' if demo_ttl_hours == 1 else 's' }} after you opened it. 
 {# release:if not repo_public (off)
 <a href="https://vaundro.com">Get {{ app_name }}</a>
 release:end #}
-{# release:if repo_public | repo_url=https://github.com/launchtik/vaundro #}
+{# release:if repo_public | repo_url=https://github.com/launchtik/vaundro
+<a href="{{repo_url}}#quick-start-docker">Install {{ app_name }} on your own server</a>
+release:then #}
 <a href="https://github.com/launchtik/vaundro#quick-start-docker">Install {{ app_name }} on your own server</a>
 {# release:end #}
 </p>
@@ -82,7 +107,8 @@ release:end #}
 <script src="{{ asset('drop.js') }}" defer></script>
 <script src="{{ asset('accordion.js') }}" defer></script>
 <script src="{{ asset('sheet.js') }}" defer></script>
-<script src="{{ asset('menu.js') }}" defer></script>
+<script src="{{ asset('side.js') }}" defer></script>
+<script src="{{ asset('select.js') }}" defer></script>
 {% block scripts %}{% endblock %}
 </body>
 </html>

@@ -24,8 +24,13 @@ h2 { font-size: 1.1rem; margin: 1.6rem 0 .6rem; }
 /* each name can shrink to "Invoicing onb…"; the slashes never do */
 .crumbs > * { flex: none; }
 .crumbs > a, .crumbs > :last-child { flex: 0 1 auto; min-width: 2.5rem; overflow: hidden; text-overflow: ellipsis; }
-/* the workspace and the page you're on keep their names (up to 16rem); the project name in between shrinks first */
-.crumbs > a:first-child, .crumbs > :last-child { flex-shrink: 0; max-width: 16rem; }
+/* the project name in between shrinks first, then the workspace (up to 16rem), then the page you're on (up to
+   32rem), so every name that is cut ends in "…" instead of being cut off at the edge. The steps are far apart so a
+   name only starts to shrink once the ones before it are down to their smallest: a short page name such as
+   "Search" is never cut by a fraction of a pixel while there is still room. */
+.crumbs > a:first-child { flex-shrink: 1e6; max-width: 16rem; }
+.crumbs > :last-child { flex-shrink: 1; max-width: 32rem; }
+.crumbs > a:not(:first-child):not(:last-child) { flex-shrink: 1e12; }
 .search input { width: 18rem; max-width: 40vw; }
 main { max-width: 1200px; margin: 0 auto; padding: 1.4rem; }
 .flash { background: var(--accent-soft); border-radius: var(--radius); padding: .5rem .8rem; margin: 0 0 1rem; }
@@ -41,6 +46,8 @@ button.danger { background: transparent; color: var(--danger); border: 1px solid
 .inline { display: flex; gap: .5rem; align-items: center; margin: .5rem 0; }
 .stack { display: flex; flex-direction: column; gap: .6rem; margin: .6rem 0; }
 .stack > button { align-self: flex-start; }
+.stack > label:not(.check) { display: flex; flex-direction: column; gap: .25rem; }
+.button.wraps { white-space: normal; max-width: 100%; overflow-wrap: anywhere; }
 .row { display: flex; gap: .5rem; align-items: center; }
 .small { font-size: .9rem; }
 .check { display: flex; gap: .4rem; align-items: center; }
@@ -49,6 +56,8 @@ button.danger { background: transparent; color: var(--danger); border: 1px solid
 details > summary { cursor: pointer; }
 .cols { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 2rem; align-items: start; }
 .side-col { position: sticky; top: 4.2rem; max-height: calc(100vh - 5rem); overflow: auto; padding-bottom: 2rem; }
+/* the reader and the side column scroll on their own on wider screens: thin scroll bars in the theme's colours */
+.side-col, .reader { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--accent) 35%, transparent) transparent; }
 @media (max-width: 860px) { .cols { grid-template-columns: minmax(0, 1fr); } .side-col { position: static; max-height: none; } .search input { width: 10rem; } }
 /* Interview page: highlights lead on the left; the transcript reads in its own scrolling panel on the right. */
 .interview { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 2rem; align-items: start; }
@@ -75,7 +84,7 @@ table.list th { font-size: .85rem; color: var(--muted); font-weight: 600; }
 .settings { margin-top: 2rem; }
 .chips { display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; margin: .4rem 0; }
 .chip { display: inline-flex; gap: .3rem; align-items: center; padding: .1rem .5rem; font-size: .85rem; border-radius: var(--radius);
-  background: var(--accent-soft); color: var(--fg); }
+  background: var(--accent-soft); color: var(--fg); max-width: 100%; overflow-wrap: anywhere; }
 .chip small { opacity: .7; }
 a.chip:hover { text-decoration: none; filter: brightness(.97); }
 .chip.active { outline: 2px solid var(--accent); }
@@ -96,8 +105,13 @@ a.chip:hover { text-decoration: none; filter: brightness(.97); }
 .hl-card.focus { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
 .hl-card blockquote { margin: 0 0 .4rem; border-left: 3px solid var(--hl-mark); padding-left: .6rem; font-family: var(--font-body); }
 .hl-card .note { background: var(--soft); padding: .3rem .5rem; white-space: pre-wrap; font-size: .9rem; }
-/* long words and links (Dovetail URLs in notes) wrap instead of running out of their box */
-.hl-card, .hit, .cards li, .answer, .theme, .summary, .panel, .flash, .citations, td.who { overflow-wrap: anywhere; }
+/* long words and links (Dovetail URLs in notes, pasted links in transcripts, names typed without spaces)
+   wrap instead of running out of their box; wide log tables scroll in their own box instead */
+.hl-card, .hit, .cards li, .answer, .theme, .summary, .panel, .flash, .citations, td.who,
+h1, h2, h3, .lead, .lead-more, .body, main p, main li, main label, table.list td { overflow-wrap: anywhere; }
+.table-scroll table.list td { overflow-wrap: normal; }
+/* short cells (a role, a scope, a date) stay whole; only long names and emails break */
+table.list td.nowrap { white-space: nowrap; }
 .ts { color: var(--muted); font-family: var(--font-mono); font-size: .8rem; font-variant-numeric: tabular-nums; }
 .play { font-family: var(--font-mono); font-size: .8rem; font-variant-numeric: tabular-nums; }
 .hl-card > p.small:has(> .play) { margin: 0 0 .4rem; }
@@ -107,6 +121,8 @@ a.chip:hover { text-decoration: none; filter: brightness(.97); }
 .popover[hidden] { display: none; }
 .popover .quote { margin: 0; font-size: .9rem; color: var(--muted); max-height: 5.5em; overflow: hidden; }
 .popover .pick .chip { cursor: pointer; user-select: none; }
+/* many tags: the list scrolls, so Save highlight stays in view */
+.popover .pick { max-height: min(12rem, 32vh); overflow-y: auto; padding: .2rem; margin: 0 -.2rem; }
 .popover .pick .chip.on { outline: 2px solid var(--accent); }
 .hits { list-style: none; padding: 0; }
 .hit { background: var(--card); border: var(--border); border-radius: var(--radius); padding: .6rem .8rem; margin-bottom: .5rem; }
@@ -115,11 +131,14 @@ mark { background: var(--hl2); color: inherit; padding: 0 1px; }
 .stats { list-style: none; padding: 0; display: flex; gap: 1.2rem; flex-wrap: wrap; }
 .results li.fail { color: var(--danger); }
 .search-form .row input { flex: 1; } .search-form select { max-width: 16rem; }
+.search-form .row .vd-select-btn { flex: 0 1 auto; max-width: 45%; }
 /* AI */
 .warn { color: var(--warn); }
 .ask-inline input { flex: 1; }
 .ask-form textarea { width: 100%; }
-.answer { background: var(--card); border: var(--border); border-radius: var(--radius); padding: .8rem 1rem; margin: .8rem 0; }
+.answer { background: var(--card); border: var(--border); border-radius: var(--radius); padding: .8rem 1rem; margin: .8rem 0; scroll-margin-top: 1rem; }
+/* a new answer opens at its own anchor: below the top bar where that stays at the top of the screen */
+@media (min-width: 641px) { body.has-side .answer { scroll-margin-top: 5.2rem; } }
 .answer h3, .theme h3 { margin: 0 0 .4rem; font-size: 1.02rem; }
 .answer-text { white-space: pre-wrap; font-family: var(--font-body); }
 .cite { font-size: .8rem; vertical-align: super; }
@@ -134,6 +153,8 @@ mark { background: var(--hl2); color: inherit; padding: 0 1px; }
 .key-point p { margin: .4rem 0 .2rem; }
 .user { display: flex; gap: .7rem; align-items: center; white-space: nowrap; font-size: .92rem; }
 .user form { margin: 0; }
+/* a long account name is cut with "…" (the link's label and its tooltip have it in full) */
+.user .user-name { display: block; max-width: 12rem; overflow: hidden; text-overflow: ellipsis; }
 button.link { background: none; color: var(--accent); padding: 0; border: 0; box-shadow: none; }
 button.link:hover { text-decoration: underline; filter: none; }
 button.small { padding: .2rem .6rem; font-size: .85rem; }
@@ -168,6 +189,8 @@ code { font-size: .88em; }
   .inline input:not([type=checkbox]), .search-form .row input { flex: 1 1 12rem; min-width: 0; width: auto; }
   .search-form select { flex: 1 1 10rem; max-width: none; }
   .search-form .row select { min-width: 0; } /* a long tag name must not widen the page */
+  .search-form .row .vd-select-btn { flex: 1 1 10rem; max-width: 100%; }
+  header.top .user .user-name { max-width: 40vw; }
   /* short tables become one block per row: the first cell as a heading, the rest as labelled lines */
   table.stack-sm, table.stack-sm tbody, table.stack-sm tr, table.stack-sm td { display: block; }
   table.stack-sm thead { display: none; }

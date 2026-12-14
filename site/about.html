@@ -17,9 +17,12 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Vaundro: every customer interview, in one place you own. The open-source research repository.">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="stylesheet" href="style.css?v=e5def657">
-  <link rel="stylesheet" href="pages.css?v=e5def657">
-  <!-- release:if analytics | counter_url=https://demo.vaundro.com/e -->
+  <link rel="stylesheet" href="style.css?v=d3dfc4a1">
+  <link rel="stylesheet" href="pages.css?v=d3dfc4a1">
+  <!-- release:if analytics | counter_url=https://demo.vaundro.com/e
+  <meta name="vaundro-counter" content="{{counter_url}}">
+  <script src="/count.js" defer></script>
+  release:then -->
   <meta name="vaundro-counter" content="https://demo.vaundro.com/e">
   <script src="/count.js" defer></script>
   <!-- release:end -->
@@ -35,7 +38,9 @@
         <a href="index.html#pricing">Pricing</a>
         <a href="index.html#waitlist">Waitlist</a>
         <a href="https://demo.vaundro.com/">Demo</a>
-        <!-- release:if repo_public | repo_url=https://github.com/launchtik/vaundro -->
+        <!-- release:if repo_public | repo_url=https://github.com/launchtik/vaundro
+        <a href="{{repo_url}}">GitHub</a>
+        release:then -->
         <a href="https://github.com/launchtik/vaundro">GitHub</a>
         <!-- release:end -->
       </nav>
@@ -102,7 +107,9 @@
             server keeps working whatever happens to the project.</li>
           <li>There is no telemetry. The project doesn't know who runs Vaundro.</li>
         </ul>
-        <!-- release:if repo_public | repo_url=https://github.com/launchtik/vaundro -->
+        <!-- release:if repo_public | repo_url=https://github.com/launchtik/vaundro
+        <p>The code is at <a href="{{repo_url}}">github.com/launchtik/vaundro</a>.</p>
+        release:then -->
         <p>The code is at <a href="https://github.com/launchtik/vaundro">github.com/launchtik/vaundro</a>.</p>
         <!-- release:end -->
         <!-- release:if not repo_public (off)
@@ -116,7 +123,9 @@
         <p>Email <strong>hello@vaundro.com</strong> for questions, feedback or anything on these
           pages that looks wrong. Security problems go to <strong>security@vaundro.com</strong>;
           the <a href="security.html#report">reporting steps</a> say what to include.</p>
-        <!-- release:if repo_public | repo_url=https://github.com/launchtik/vaundro -->
+        <!-- release:if repo_public | repo_url=https://github.com/launchtik/vaundro
+        <p>Bug reports and feature ideas: <a href="{{repo_url}}/issues">GitHub issues</a>.</p>
+        release:then -->
         <p>Bug reports and feature ideas: <a href="https://github.com/launchtik/vaundro/issues">GitHub issues</a>.</p>
         <!-- release:end -->
       </section>

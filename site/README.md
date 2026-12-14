@@ -8,7 +8,7 @@ each launch post, and update the date on each), and the trust pages `security.ht
 `404.html` (styled by `pages.css` on top of `style.css`;
 every claim on them comes from `docs/feature-inventory.md` and the code, so update them
 together), and `.well-known/security.txt` (renew its `Expires` date within a year),
-no build step and no external scripts, fonts or trackers (`objects.js`, `home.js` and the fonts are local files).
+no build step and no external scripts, fonts or trackers (`objects.js`, `home.js`, `connectors.js` and the fonts are local files).
 From release day, Cloudflare Web Analytics and `count.js` count visits without cookies
 (`analytics` in `release.toml`, [docs/analytics.md](../docs/analytics.md)).
 
@@ -82,10 +82,11 @@ describes what's shown.
   plain, free scrolling. With a mouse or trackpad the page follows the wheel, but each scroll down goes at most to the
   next section and stops there; the rest of that swipe (trackpad momentum, more notches
   without a pause) is ignored, so it lands once and stays still. A new swipe goes on to
-  the next. A scroll down that stops part way eases to the nearest section. Page Down,
+  the next. A scroll down that stops part way close to a section (within a fifth of the screen) eases there; further away it stays put, and the next scroll down still stops at the next section. Page Down,
   Space and the down arrow go one section; a section taller than the screen scrolls
-  freely inside. Touch screens use the browser's mandatory snapping, only going down. On a wide screen the
-  How it works screenshots stay still and cross-fade as far as you have scrolled. Where the browser
+  freely inside. Touch screens use the browser's proximity snapping (only near a section's place), only going down, and a flick down is held at the next section. On a wide screen the
+  How it works screenshots stay still: each holds for most of its step, then they cross-fade
+  quickly a little past halfway to the next. Where the browser
   supports scroll-driven animations, content fades in and out with the scroll position.
 - After the hero, short round-ended gray lines slide in on the middle of the left edge, one
   per section, with the section names beside them; the one in view is longer, thicker and
@@ -96,15 +97,24 @@ describes what's shown.
 - The AI answer's quotes are checked off one by one, the privacy diagram's packets move, and
   the MCP conversation plays once. Any screen opens full size when clicked (with the normal cursor, no zoom sign).
 
+`connectors.js` (home page only): small hand-drawn touches in the page's blue. A dotted
+thread runs between the How it works steps (down the steps column on a wide screen, sideways
+from card to card on a phone, none in between). Above each later section's label sits a small
+drawing with a dotted thread that ends on the label's square: a magnifier over a transcript
+(AI), a padlock (Privacy), a truck carrying files (Imports), a terminal (MCP and API), a price
+tag (Pricing), a speech bubble (Questions) and a paper plane (Get started). They sit in their
+sections but outside the content that fades in, so they're already showing before you scroll
+to them. They shrink to fit the space above the label, and are left out where they wouldn't fit. Decoration only: hidden from screen readers, no clicks, no animation.
+
 Without JavaScript everything shows at once and the page scrolls normally. With "reduce
 motion" on, nothing moves or snaps, and the side lines still show where you are.
 
 ## Cache busting
 
-The pages load `style.css`, `pages.css`, `objects.js`, `smooth-scroll.js` and (home page) `home.js` with a `?v=` version. After changing any of those files, update the version in every HTML page so browsers that saved the old file fetch the new one:
+The pages load `style.css`, `pages.css`, `objects.js`, `smooth-scroll.js` and (home page) `home.js` and `connectors.js`, each with a `?v=` version. After changing any of those files, update the version in every HTML page so browsers that saved the old file fetch the new one:
 
 ```sh
-v=$(cat style.css pages.css objects.js smooth-scroll.js home.js | sha256sum | cut -c1-8)
+v=$(cat style.css pages.css objects.js smooth-scroll.js home.js connectors.js | sha256sum | cut -c1-8)
 sed -i -E "s/\?v=[0-9a-f]+/?v=$v/g" *.html
 ```
 

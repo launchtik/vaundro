@@ -238,3 +238,44 @@ def test_demo_entry_title_and_start_here_guide(demo):
 def test_plain_login_title_unchanged(client):
     with TestClient(client.app, headers=ORIGIN) as visitor:  # signed out; `client` stays signed in
         assert "<title>Log in · Vaundro</title>" in visitor.get("/login").text
+
+
+def test_server_log_has_no_visitor_addresses_or_search_words(monkeypatch, caplog):
+    # QC M1: uvicorn's access log had the visitor's IP and full URLs (search words) in demo mode.
+    import logging
+    access = logging.getLogger("uvicorn.access")
+    monkeypatch.setattr(access, "filters", [])
+    monkeypatch.setattr(get_settings(), "demo_mode", True)
+    monkeypatch.setattr(demo_mode, "_thread", object())  # no cleanup thread in this test
+    demo_mode.start_background()
+    demo_mode.start_background()  # twice: still one filter
+    assert len(access.filters) == 1
+    with caplog.at_level(logging.INFO, logger="uvicorn.access"):
+        access.info('%s - "%s %s HTTP/%s" %d', "203.0.113.9:0", "GET", "/p/abc/search?q=pricing+anger", "1.1", 200)
+        access.info("unexpected %s", "203.0.113.9")
+    lines = [r.getMessage() for r in caplog.records if r.name == "uvicorn.access"]
+    assert lines == ['- - "GET /p/abc/search HTTP/1.1" 200']
+
+
+def test_server_log_untouched_without_demo(monkeypatch):
+    import logging
+    access = logging.getLogger("uvicorn.access")
+    monkeypatch.setattr(access, "filters", [])
+    monkeypatch.setattr(get_settings(), "demo_mode", False)
+    demo_mode.start_background()
+    assert access.filters == []
+
+
+def test_members_page_has_no_blocked_forms_and_ttl_wording(demo, monkeypatch):
+    # QC L3: the role dropdown + Change posted to a blocked route. C1: "deleted 1 hours after".
+    monkeypatch.setattr(get_settings(), "demo_ttl_hours", 1)
+    c = demo()
+    url = start(c)
+    with SessionLocal() as db:
+        slug = db.get(Workspace, db.get(Project, url.rsplit("/", 1)[1]).workspace_id).slug
+    page = c.get(f"/w/{slug}/members").text
+    for route in re.findall(r'action="([^"]+)"', page):
+        assert not demo_mode.blocked("POST", route), route
+    assert "/role" not in page and "<select" not in page
+    assert "deleted 1 hour after you opened it" in c.get(url).text
+    assert "1 hours" not in c.get(f"/w/{slug}/settings").text + c.get("/account").text

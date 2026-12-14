@@ -254,7 +254,7 @@ def list_tags(project_id: str | None = None, workspace: str | None = None) -> di
             tags, counts, ws_id = services.tags_for_project(db, p), services.tag_counts(db, p.workspace_id, p.id), p.workspace_id
         elif workspace:
             ws = _workspace(db, workspace, allowed)
-            tags = db.scalars(select(Tag).where(Tag.workspace_id == ws.id).order_by(func.lower(Tag.name))).all()
+            tags = services.sort_tags(db.scalars(select(Tag).where(Tag.workspace_id == ws.id)).all())
             counts, ws_id = services.tag_counts(db, ws.id), ws.id
         else:
             raise ToolError("pass project_id or workspace")

@@ -5,7 +5,8 @@ A failing test here blocks the release, like any other failing test (see .github
 What is measured, per speech model offered:
 - word error rate (WER): the share of words wrong, missing or added, against what was said. Case,
   punctuation, "10"/"ten" and British/American spelling don't count (app/transcription/qc.py).
-- speaker accuracy: the share of speech put under the right speaker, for the two-person interviews.
+- speaker accuracy: the share of speech put under the right speaker, for the interviews (two- and
+  three-person), and that the number of speakers found is the number who spoke.
 - that the parts the model is unsure of are marked when the model gives confidence (Parakeet).
 
 Limits, and why:
@@ -41,7 +42,7 @@ MAX_CLIP_WER = 0.07
 MIN_SPEAKER_ACCURACY = 0.95
 MODELS = [m for m in os.environ.get("VAUNDRO_QC_MODELS", "whisper-turbo,parakeet-v3").split(",") if m]
 REQUIRE = os.environ.get("VAUNDRO_REQUIRE_QC") == "1"
-INTERVIEWS = ["interview-onboarding", "interview-pricing", "interview-clinic"]
+INTERVIEWS = ["interview-onboarding", "interview-pricing", "interview-clinic", "interview-team"]
 READ_SPEECH = ["librispeech-0", "librispeech-1", "librispeech-8k"]
 
 
@@ -167,8 +168,9 @@ def test_transcription_quality(model, clips):
             row["speakers"] = round(acc, 4)
             if acc < MIN_SPEAKER_ACCURACY:
                 problems.append(f"{name}: {acc:.0%} of speech under the right speaker (limit {MIN_SPEAKER_ACCURACY:.0%})")
-            if result.speakers != 2:
-                problems.append(f"{name}: found {result.speakers} speakers, not 2")
+            spoke = len({t["speaker"] for t in ref["turns"]})
+            if result.speakers != spoke:
+                problems.append(f"{name}: found {result.speakers} speakers, not {spoke}")
         if mdl.MODELS[model].kind == "transducer" and any(p.confidence is None for p in result.parts):
             problems.append(f"{name}: {model} should give a confidence for every part")
         rows.append(row)
