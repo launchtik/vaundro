@@ -210,3 +210,24 @@ def test_json_escapes_for_nul_and_lone_surrogates_are_cleaned(client):
     assert r.status_code == 201, r.text
     t = r.json()
     assert t["title"] == "Call one" and t["body"] == "Ana: bad ? escape\nBo: word list"
+
+
+def test_teams_docx_arrow_layout_with_each_name_once():
+    from app.importers.transcripts import parse_file
+    from tests.helpers import make_docx
+    data = make_docx(["0:0:0.0 --> 0:0:5.270", "Jane Doe", "Hello.", "0:0:5.270 --> 0:0:8.10", "Sam Lee", "Okay."])
+    p = parse_file("teams-arrow.docx", data)
+    assert p.body == "Jane Doe: Hello.\nSam Lee: Okay."
+    # Two-line captions whose first line is lower-case text stay text.
+    vtt = "WEBVTT\n\n00:00:01.000 --> 00:00:02.000\nI think that the\nsearch is slow\n\n" \
+          "00:00:03.000 --> 00:00:04.000\nAnd we never\nfind anything\n"
+    p = parse_file("captions.vtt", vtt.encode())
+    assert p.body == "I think that the search is slow\nAnd we never find anything"
+
+
+def test_single_cue_vtt_or_srt_without_header():
+    from app.importers.transcripts import parse_file
+    p = parse_file("one.vtt", b"00:00:01.000 --> 00:00:02.000\nAna: Just one line.\n")
+    assert p.fmt == "vtt" and p.body == "Ana: Just one line." and p.segments[0]["start_ms"] == 1000
+    p = parse_file("one.srt", b"1\n00:00:01,000 --> 00:00:02,000\nJust one line.\n")
+    assert p.body == "Just one line." and p.segments[0]["end_ms"] == 2000

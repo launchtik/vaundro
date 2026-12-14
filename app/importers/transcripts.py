@@ -236,7 +236,8 @@ def _parse_prose(text: str) -> ParsedTranscript:
     return parsed
 
 
-def parse_text(text: str) -> ParsedTranscript:
+def parse_text(text: str, cue_file: bool = False) -> ParsedTranscript:
+    """cue_file: the file is named .vtt or .srt, so a single cue time line is enough to read it as cues."""
     text = clean_text(text).replace("\r\n", "\n").replace("\r", "\n").replace(" ", " ")
     if text.lstrip().startswith("WEBVTT"):
         body, segments = parse_vtt(text, merge=True)
@@ -244,7 +245,7 @@ def parse_text(text: str) -> ParsedTranscript:
     if looks_like_srt(text):
         body, segments = parse_srt(text, merge=True)
         return ParsedTranscript(body, segments, "srt")
-    if looks_like_cues(text):  # Teams/Stream: "0:0:0.0 --> 0:0:5.270", often inside a .docx
+    if looks_like_cues(text, 1 if cue_file else 2):  # Teams/Stream: "0:0:0.0 --> 0:0:5.270", often inside a .docx
         body, segments = parse_vtt(text, merge=True)
         if body.strip():
             return ParsedTranscript(body, segments, "vtt")
@@ -296,7 +297,7 @@ def parse_file(filename: str, data: bytes) -> ParsedTranscript:
     elif name.endswith((".json", ".csv")):
         parsed = parse_structured(name.rsplit(".", 1)[-1], decode(data).replace("\r\n", "\n"))
     elif name.endswith(SUPPORTED_EXTENSIONS) or "." not in name:
-        parsed = parse_text(decode(data))
+        parsed = parse_text(decode(data), cue_file=name.endswith((".vtt", ".srt")))
     else:
         raise TranscriptFormatError("supported formats: " + ", ".join(SUPPORTED_EXTENSIONS))
     if not parsed.body.strip():
