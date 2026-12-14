@@ -92,14 +92,24 @@
 <aside class="reader" aria-label="Transcript">
   <h2>Transcript{% if can_edit and correctable %} <a class="small h-link" href="/p/{{ project.id }}/t/{{ t.id }}/correct">Correct</a>{% endif %}</h2>
   {% if to_check %}<p class="check-note small">{{ to_check|length }} part{{ 's' if to_check|length != 1 }} of this recording may be transcribed wrong. <span class="unsure-key">Dotted</span> words were hard to make out; <span class="check-key">shaded</span> parts should be read again.{% if can_edit and correctable %} <a href="/p/{{ project.id }}/t/{{ t.id }}/correct?check=1">Check them</a>{% endif %}</p>{% endif %}
+  {% if can_edit %}
+  <details class="type-hl">
+    <summary>Highlight by typing the words</summary>
+    <form class="type-hl-form">
+      <label for="type-hl-words">Words from the transcript</label>
+      <div class="row"><input id="type-hl-words" autocomplete="off" required><button>Find</button></div>
+      <p class="small muted type-hl-msg" aria-live="polite"></p>
+    </form>
+  </details>
+  {% endif %}
   <div id="body" tabindex="0" class="body{% if t.segments %} has-segs{% endif %}"{% if not can_edit %} data-readonly="1"{% endif %} data-project="{{ project.id }}" data-transcript="{{ t.id }}">{{ body_html }}</div>
 </aside>
 </div>
 <datalist id="taglist">{% for tag in tags %}<option value="{{ tag.name }}">{% endfor %}</datalist>
-<div id="popover" class="popover" hidden>
+<div id="popover" class="popover" role="dialog" aria-label="New highlight" hidden>
   <p class="quote"></p>
   <div class="chips pick"></div>
-  <input class="new-tags" placeholder="New tags, comma separated" aria-label="New tags">
+  <input class="new-tags" placeholder="New tags, comma separated" aria-label="New tags, comma separated">
   <textarea class="note" rows="2" placeholder="Note (optional)" aria-label="Note"></textarea>
   <div class="row"><button class="save">Save highlight</button><button class="cancel secondary" type="button">Cancel</button></div>
   <p class="error" hidden></p>

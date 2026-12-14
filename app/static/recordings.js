@@ -9,6 +9,8 @@
   var STAGES = {load: "Getting the speech model ready", speech: "Finding speech", speakers: "Telling speakers apart",
                 words: "Writing down the words", save: "Saving the transcript"};
   var delay = 3000;
+  // Screen readers hear when a recording moves to its next stage, not every percent.
+  var said = document.getElementById("recordings-said"), lastStage = {};
 
   function active() {
     return list.querySelector(".job-uploading, .job-queued, .job-running") !== null;
@@ -31,6 +33,11 @@
             ? (STAGES[j.stage] || "Starting") + " · " + Math.round(j.progress * 100) + "%"
             : (j.status === "uploading" ? "Uploading" : "Waiting for its turn");
           if (bar) bar.value = j.progress;
+          var stage = j.status === "running" ? (STAGES[j.stage] || "Starting") : j.status;
+          var id = li.getAttribute("data-job"), title = li.querySelector(".job-title");
+          if (said && lastStage[id] !== undefined && lastStage[id] !== stage && j.status === "running")
+            said.textContent = (title ? title.textContent + ": " : "") + stage;
+          lastStage[id] = stage;
         });
         if (reload) { location.reload(); return; }
         delay = 3000;

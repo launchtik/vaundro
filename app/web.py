@@ -477,11 +477,19 @@ async def import_csv(project_id: uuid.UUID, request: Request, file: UploadFile |
                    filename=filename, fields=FIELDS, mapping=mapping, carry=carry, field_labels=FIELD_LABELS)
 
 
+def _tag_param(value: str) -> uuid.UUID | None:
+    """A tag filter from the address; a value that is not a tag id is ignored, not an error page."""
+    try:
+        return uuid.UUID(value) if value else None
+    except ValueError:
+        return None
+
+
 @router.get("/p/{project_id}/highlights", response_class=HTMLResponse)
 def highlights(project_id: uuid.UUID, request: Request, tag: str = "", untagged: str = "", user: User = WebUser, db: Session = SessionDep):
     p, ws = _project(request, db, project_id, "viewer")
     q = select(Highlight).where(Highlight.project_id == p.id)
-    tag_id = uuid.UUID(tag) if tag else None
+    tag_id = _tag_param(tag)
     if tag_id:
         q = q.where(Highlight.tags.any(Tag.id == tag_id))
     if untagged:

@@ -10,9 +10,10 @@
 {% block head %}{% endblock %}
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
 <header class="top">
   <a class="brand" href="{{ '/?all=1' if user else '/' }}"><svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>{{ app_name }}</a>
-  <nav class="crumbs">
+  <nav class="crumbs" aria-label="Breadcrumb">
     {% if ws %}<a href="/w/{{ ws.slug }}">{{ ws.name }}</a>{% endif %}
     {% if project %}<span>/</span><a href="/p/{{ project.id }}">{{ project.name }}</a>{% endif %}
     {% block crumbs %}{% endblock %}
@@ -23,7 +24,7 @@
   <form class="search" action="/w/{{ ws.slug }}/search"><input name="q" placeholder="Search all projects" value="{{ q or '' }}" aria-label="Search all projects"></form>
   {% endif %}
   {% if user %}
-  <nav class="user">
+  <nav class="user" aria-label="Account">
     <a href="/account" title="{{ user.email }}">{{ user.name or user.email }}</a>
     <form method="post" action="/logout"><button class="link">Log out</button></form>
   </nav>
@@ -50,13 +51,15 @@
   {% endif %}
   {% endif %}
 </header>
+{% if demo or (plan_state and plan_state.message) %}<div role="region" aria-label="Notices">{% endif %}
 {% if demo %}
 <p class="demo-bar" role="note">This is the {{ app_name }} demo. The interviews are made up, and your copy is deleted {{ demo_ttl_hours }} hours after you opened it. <a href="https://vaundro.com">Get {{ app_name }}</a></p>
 {% endif %}
 {% if plan_state and plan_state.message %}
 <p class="plan-bar{% if not plan_state.writable %} locked{% endif %}" role="note">{{ plan_state.message }}{% if is_owner and ws %} <a href="/w/{{ ws.slug }}/billing">Open billing</a>{% endif %}</p>
 {% endif %}
-<main>
+{% if demo or (plan_state and plan_state.message) %}</div>{% endif %}
+<main id="main" tabindex="-1">
 {% if msg %}<p class="flash" role="status">{{ msg }}</p>{% endif %}
 {% block content %}{% endblock %}
 </main>

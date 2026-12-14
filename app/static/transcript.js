@@ -17,14 +17,24 @@
   }
 
   const pick = pop.querySelector(".pick");
+  // Existing tags are toggle buttons, so they work from the keyboard and say whether they are on.
+  if (tags.length) { pick.setAttribute("role", "group"); pick.setAttribute("aria-label", "Tags"); }
   tags.forEach(t => {
-    const c = document.createElement("span");
-    c.className = "chip"; c.textContent = t.name; c.dataset.id = t.id;
-    c.addEventListener("click", () => c.classList.toggle("on"));
+    const c = document.createElement("button");
+    c.type = "button"; c.className = "chip"; c.textContent = t.name; c.dataset.id = t.id;
+    c.setAttribute("aria-pressed", "false");
+    c.addEventListener("click", () => c.setAttribute("aria-pressed", String(c.classList.toggle("on"))));
     pick.appendChild(c);
   });
 
-  function close() { pop.hidden = true; sel = null; range = null; }
+  // Where focus was before the popover opened, to go back there when it closes.
+  let returnTo = null;
+  function close() {
+    if (pop.hidden) return;
+    pop.hidden = true; sel = null; range = null;
+    if (returnTo && document.contains(returnTo)) returnTo.focus({ preventScroll: true });
+    returnTo = null;
+  }
 
   function onSelect() {
     setTimeout(() => {
@@ -44,6 +54,7 @@
       pop.querySelector(".quote").textContent = "“" + text.slice(start, end).slice(0, 240) + "”";
       pop.querySelector(".error").hidden = true;
       range = r.cloneRange();
+      if (pop.hidden) returnTo = document.activeElement;
       pop.hidden = false;
       place();
       // On touch screens the keyboard would open over the text, so focus only with a mouse or keyboard.
@@ -68,7 +79,40 @@
   body.addEventListener("keyup", e => { if (e.shiftKey) onSelect(); });
 
   pop.querySelector(".cancel").addEventListener("click", close);
-  document.addEventListener("keydown", e => { if (e.key === "Escape") close(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && !pop.hidden) { e.preventDefault(); close(); } });
+
+  // Without a mouse: type words from the transcript, and they are selected as if dragged over.
+  const typed = document.querySelector(".type-hl-form");
+  if (typed) typed.addEventListener("submit", e => {
+    e.preventDefault();
+    const words = typed.querySelector("input").value.trim().split(/\s+/).filter(Boolean);
+    const msg = typed.querySelector(".type-hl-msg");
+    if (!words.length) return;
+    const esc = w => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/['’‘]/g, "['’‘]").replace(/["“”]/g, "[\"“”]");
+    const re = new RegExp(words.map(esc).join("\\s+"), "giu");
+    const text = body.textContent, hits = [...text.matchAll(re)];
+    if (!hits.length) { msg.textContent = "Those words are not in this transcript. Check the spelling, or type fewer words."; return; }
+    msg.textContent = hits.length === 1 ? "" : `Found ${hits.length} times; this is the first. Type more words to pick another.`;
+    const at = n => {   // the text node and offset at character n of the body
+      const walk = document.createTreeWalker(body, NodeFilter.SHOW_TEXT);
+      let node, seen = 0;
+      while ((node = walk.nextNode())) {
+        if (n <= seen + node.length) return [node, n - seen];
+        seen += node.length;
+      }
+      return [body, body.childNodes.length];
+    };
+    const r = document.createRange();
+    r.setStart(...at(hits[0].index)); r.setEnd(...at(hits[0].index + hits[0][0].length));
+    const s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+    // Bring the words a third of the way down the transcript panel (or the page, where the panel doesn't scroll).
+    const panel = body.closest(".reader"), at3 = r.getBoundingClientRect().top;
+    if (panel && panel.scrollHeight > panel.clientHeight + 1 && getComputedStyle(panel).overflowY !== "visible") {
+      const box = panel.getBoundingClientRect();
+      panel.scrollTop += at3 - box.top - box.height / 3;
+    } else window.scrollBy(0, at3 - window.innerHeight / 3);
+    onSelect();
+  });
 
   pop.querySelector(".save").addEventListener("click", async () => {
     if (!sel) return;

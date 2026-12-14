@@ -393,3 +393,22 @@ main h1 { font-size: clamp(1.9rem, 3.4vw, 2.7rem); line-height: 1.08; margin: .2
 .search-help li { margin: .15rem 0; }
 .body .found { background: color-mix(in srgb, var(--accent) 14%, transparent); box-shadow: inset 0 -2px 0 var(--accent); }
 .body .found:focus { outline: none; }
+/* Accessibility. Hidden text for screen readers, a skip link that shows when it has focus, underlined links
+   in running text (colour alone doesn't tell them apart), and the keyboard way to add a highlight. */
+.visually-hidden { position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.skip { position: absolute; left: .5rem; top: -3rem; z-index: 100; background: var(--card); color: var(--accent); border: 1px solid var(--accent); padding: .35rem .7rem; font-family: var(--font-ui); }
+.skip:focus { top: .5rem; }
+main:focus { outline: none; }
+main p a:not([class]), main li a:not([class]), .demo-bar a, .plan-bar a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; }
+.popover .pick button.chip { cursor: pointer; line-height: inherit; white-space: normal; }
+.popover .pick button.chip:hover { filter: none; }
+.type-hl { margin: 0 0 1rem; font-size: .9rem; }
+.type-hl > summary { color: var(--muted); }
+.type-hl-form { margin-top: .5rem; }
+.type-hl-form label { display: block; margin-bottom: .25rem; }
+.type-hl-form .row { display: flex; gap: .4rem; }
+.type-hl-form input { flex: 1; min-width: 0; }
+.type-hl-msg:empty { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0s !important; animation-duration: 0s !important; scroll-behavior: auto !important; }
+}
