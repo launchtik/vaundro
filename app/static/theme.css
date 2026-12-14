@@ -438,3 +438,14 @@ body:has(.subbar) { --grid: rgba(26, 67, 212, .035); }
 .admin-menu li a[aria-current=page] { box-shadow: inset 3px 0 0 var(--accent); }
 .ws-links { overflow: visible; align-items: center; }
 @media (max-width: 640px) { .admin-menu ul { left: auto; right: -.4rem; max-width: calc(100vw - 1.5rem); } }
+/* One main action per project: All highlights stays filled, AI analysis is the outline button beside it */
+.button.secondary { background: transparent; color: var(--fg); border: 1px solid var(--fg); box-shadow: none; }
+.button.secondary:hover { color: var(--accent); border-color: var(--accent); text-decoration: none; }
+/* Prepared demo questions: small and on one line with their label; they wrap only when the line runs out */
+.main-col > .q-choices { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .45rem; }
+.main-col > .q-choices .q-choice { font-size: .8rem; padding: .22rem .55rem; line-height: 1.35; }
+/* Transcript table: the whole row opens the interview (the title link stretches over the row) */
+table.rows-link tbody tr { position: relative; cursor: pointer; }
+table.rows-link td:first-child a::after { content: ""; position: absolute; inset: 0; }
+table.rows-link td:first-child a:focus-visible { outline: none; }
+table.rows-link tbody tr:has(a:focus-visible) { outline: 2px solid var(--accent); outline-offset: -2px; }

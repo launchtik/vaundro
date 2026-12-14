@@ -12,7 +12,7 @@
   <details class="lead-more"><summary><span class="lead">{{ project.description|truncate(200, killwords=False, end='…') }}</span> <span class="small">Show all</span></summary><p class="lead">{{ project.description }}</p></details>
   {% elif project.description %}<p class="lead">{{ project.description }}</p>{% endif %}
   <p class="actions"><a class="button" href="/p/{{ project.id }}/highlights">All highlights</a>
-    <a class="button" href="/p/{{ project.id }}/ai">AI analysis</a></p>
+    <a class="button secondary" href="/p/{{ project.id }}/ai">AI analysis</a></p>
   {% if transcripts and can_edit and demo and sample_questions %}
   <form method="post" action="/p/{{ project.id }}/ai/ask" class="q-choices" aria-label="Ask a prepared question">
     <span class="muted small">Ask the interviews:</span>
@@ -45,11 +45,11 @@
   <p id="recordings-said" class="visually-hidden" aria-live="polite"></p>
   {% endif %}
   {% if transcripts %}
-  <table class="list stack-sm">
+  <table class="list stack-sm rows-link">
     <thead><tr><th>Title</th><th>Participant</th><th>Date</th><th>Highlights</th></tr></thead>
     <tbody>
     {% for t in transcripts %}
-      <tr><td><a href="/p/{{ project.id }}/t/{{ t.id }}">{{ t.title }}</a> <span class="badge">{{ t.source }}</span></td>
+      <tr><td><a href="/p/{{ project.id }}/t/{{ t.id }}">{{ t.title }}</a></td>
           <td data-label="Participant">{{ t.participant or '' }}</td><td data-label="Date">{{ t.interview_date or '' }}</td><td data-label="Highlights">{{ h_counts.get(t.id, 0) }}</td></tr>
     {% endfor %}
     </tbody>
