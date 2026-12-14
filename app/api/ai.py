@@ -23,11 +23,15 @@ def get_ai_settings(ws: Workspace = Depends(get_workspace), db: Session = Sessio
 
 @router.put("/workspaces/{workspace_id}/ai-settings", response_model=AISettingsOut)
 def put_ai_settings(body: AISettingsIn, request: Request, ws: Workspace = Depends(get_workspace_owner_action), db: Session = SessionDep):
-    """Save the provider, model and API key. Leave `api_key` out to keep the saved one. Owners only."""
+    """Save the provider, model, server URL and API key. Owners only.
+
+    Leave `api_key` out to keep the saved one, unless the provider or `base_url` changes: then the
+    saved key is removed (`notice` says so) so it never goes to a new server.
+    """
     require_role(request, "owner")
-    saved = ai_settings.save(db, ws.id, body.provider, body.model, body.api_key)
+    saved = ai_settings.save(db, ws.id, body.provider, body.model, body.api_key, body.base_url, body.api_version)
     audit.record(db, "ai_key.saved" if (body.api_key or "").strip() else "ai_settings.saved", request=request,
-                 workspace_id=ws.id, model=saved.model)
+                 workspace_id=ws.id, **ai_settings.audit_details(saved))
     db.commit()
     return saved
 

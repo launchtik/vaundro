@@ -44,8 +44,9 @@ def test_key_is_write_only_and_encrypted(client, settings, caplog):
     caplog.set_level(logging.DEBUG)
     ws, _ = make_project(client)
     url = f"/api/v1/workspaces/{ws['id']}/ai-settings"
-    assert client.get(url).json() == {"provider": "anthropic", "model": "claude-opus-5-5", "has_key": False,
-                                      "key_hint": None, "source": "none", "can_save_keys": True}
+    assert client.get(url).json() == {"provider": "anthropic", "model": "claude-opus-5-5", "base_url": None,
+                                      "api_version": None, "has_key": False, "key_hint": None, "source": "none",
+                                      "can_save_keys": True, "notice": None}
     r = client.put(url, json={"provider": "anthropic", "api_key": KEY})
     assert r.status_code == 200 and KEY not in r.text
     assert r.json()["key_hint"] == "…TAIL" and r.json()["source"] == "workspace"

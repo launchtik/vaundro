@@ -102,6 +102,8 @@ class WorkspaceAISettings(Base):
     workspace_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("workspaces.id", ondelete="CASCADE"), primary_key=True)
     provider: Mapped[str] = mapped_column(Text, server_default="anthropic")
     model: Mapped[str | None] = mapped_column(Text)
+    base_url: Mapped[str | None] = mapped_column(Text)  # providers 'openai' and 'azure' (migration 0010)
+    api_version: Mapped[str | None] = mapped_column(Text)  # 'azure' only; NULL = Azure's v1 API
     # Fernet token made with SECRET_KEY; never the plain key. See app/ai/keys.py.
     api_key_encrypted: Mapped[str | None] = mapped_column(Text)
     key_hint: Mapped[str | None] = mapped_column(Text)

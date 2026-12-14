@@ -13,6 +13,7 @@
     <summary>AI summary{% if summary %} <small class="muted">{{ summary.result.key_points|length }} key point{{ 's' if summary.result.key_points|length != 1 }}</small>{% endif %}</summary>
     {% if summary %}
     <p>{{ summary.result.summary }}</p>
+    {% if summary.result.unverified %}<p class="warn small">{{ summary.result.unverified }} quote{{ 's' if summary.result.unverified != 1 }} below {{ 'was' if summary.result.unverified == 1 else 'were' }} not found in this transcript. Check the summary against the transcript before you rely on it.</p>{% endif %}
     {% for kp in summary.result.key_points %}
     <div class="key-point">
       <p><strong>{{ kp.point }}</strong></p>
