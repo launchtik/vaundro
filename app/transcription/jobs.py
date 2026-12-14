@@ -83,7 +83,8 @@ def info() -> dict:
     return {"enabled": enabled(), "model": model_name(), "label": spec.label if spec else model_name(),
             "languages": spec.languages if spec else "", "language_choice": bool(spec and spec.kind == "whisper"),
             "max_minutes": get_settings().transcribe_max_minutes, "max_mb": get_settings().transcribe_max_upload_mb,
-            "accept": ACCEPT, "speakers": get_settings().transcribe_speakers}
+            "accept": ACCEPT, "speakers": get_settings().transcribe_speakers,
+            "max_bytes": max_upload_bytes(), "stages": {k: v[0] for k, v in STAGES.items()}}
 
 
 # --- jobs ---------------------------------------------------------------------------------

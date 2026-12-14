@@ -200,6 +200,8 @@ body:has(.subbar) .reader { top: 7.4rem; max-height: calc(100vh - 8.2rem); }
 .drop-picked { margin: .6rem 0 0; font-family: var(--font-mono); font-size: .8rem; color: var(--fg); overflow-wrap: anywhere; position: relative; }
 .drop-picked:empty { display: none; }
 .drop.has-files { border-style: solid; }
+.drop.too-big { border-color: var(--warn); }
+.drop.too-big .drop-picked { color: var(--warn); }
 .drop-folder { margin: -.2rem 0 0; }
 
 @media (max-width: 640px) {

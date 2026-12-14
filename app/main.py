@@ -44,6 +44,8 @@ app.include_router(transcription_routes.router)
 app.include_router(billing_web.router)
 app.include_router(usage_web.router)
 app.mount("/static", StaticFiles(directory=Path(__file__).parent / "static"), name="static")
+# Added before same_origin_writes, which so wraps it: a cross-site post is refused before its size is looked at.
+app.add_middleware(transcription_routes.UploadLimit)
 
 
 @app.exception_handler(StarletteHTTPException)

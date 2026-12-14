@@ -313,6 +313,37 @@ def test_recordings_api(client, tx_on):
     assert client.get(f"/api/v1/projects/{pid}/recordings/{job['id']}").status_code == 404
 
 
+def test_upload_over_the_limit_is_refused_before_it_is_read(client, tx_on, monkeypatch):
+    """The form parser stores the whole upload on disk before the route runs, so the limit has to be checked
+    before that: a file of any size was written to the server's disk first and refused only afterwards."""
+    _, proj = make_project(client)
+    pid = proj["id"]
+    monkeypatch.setattr(get_settings(), "transcribe_max_upload_mb", 1)
+
+    big = b"\x00" * (3 * 1024 * 1024)
+    r = _upload(client, pid, name="long call.mp3", data=big)
+    assert r.status_code == 303 and "#recordings" in r.headers["location"]
+    assert "larger+than+1+MB" in r.headers["location"].replace("%20", "+")
+    r = client.post(f"/api/v1/projects/{pid}/recordings", files={"file": ("a.mp3", big)})
+    assert r.status_code == 413 and "larger than 1 MB" in r.json()["detail"]
+
+    def chunked():  # no Content-Length: stopped once more than the limit has come in
+        yield b'--b\r\nContent-Disposition: form-data; name="file"; filename="a.mp3"\r\n\r\n'
+        for _ in range(4):
+            yield b"\x00" * (1024 * 1024)
+        yield b"\r\n--b--\r\n"
+
+    r = client.post(f"/api/v1/projects/{pid}/recordings", content=chunked(),
+                    headers={"content-type": "multipart/form-data; boundary=b"})
+    assert r.status_code == 413
+    with SessionLocal() as db:
+        assert db.scalar(select(func.count()).select_from(TranscriptionJob)
+                         .where(TranscriptionJob.project_id == pid)) == 0
+    # under the limit it goes through as before
+    assert _upload(client, pid, data=b"\x01" * 1000).status_code == 303
+    assert len(client.get(f"/p/{pid}/recordings.json").json()["jobs"]) == 1
+
+
 def test_demo_blocks_recording_uploads():
     from app import demo_mode
     assert demo_mode.blocked("POST", "/p/abc/recordings")
@@ -661,3 +692,56 @@ def test_whisper_repetition_loops_are_removed():
     # people repeat short phrases; those stay
     for said in ("No, no, no, that's fine.", "I think, I think we should go.", "Thanks for making time today."):
         assert drop_repeats(said) == (said, False)
+
+
+# --- the recording form's scripts (run in Node when it is installed) -------------------------------
+
+_NODE = __import__("shutil").which("node")
+_STATIC = __import__("pathlib").Path(__file__).parent.parent / "app" / "static"
+
+
+def _node(tmp_path, harness: str, script: str) -> list:
+    if not _NODE:
+        pytest.skip("node is not installed")
+    import json
+    import subprocess
+
+    f = tmp_path / "harness.js"
+    f.write_text(harness)
+    out = subprocess.run([_NODE, str(f), str(_STATIC / script)], capture_output=True, text=True, timeout=30)
+    assert out.returncode == 0, out.stderr
+    return [json.loads(line) for line in out.stdout.splitlines()]
+
+
+_FAKE_DOM = """
+const fs = require("fs");
+function el(attrs) { return { attrs, textContent: "", classList: { set: new Set(attrs.class ? attrs.class.split(" ") : []),
+  toggle(c, on) { on ? this.set.add(c) : this.set.delete(c); }, add(c) { this.set.add(c); }, remove(c) { this.set.delete(c); },
+  contains(c) { return this.set.has(c); } }, getAttribute(k) { return this.attrs[k]; }, removeAttribute(k) { delete this.attrs[k]; },
+  listeners: {}, addEventListener(t, f) { this.listeners[t] = f; }, contains() { return false; } }; }
+"""
+
+
+def test_dropped_recordings_of_any_audio_type_are_taken_and_size_is_checked(tmp_path):
+    """The picker takes audio/* and video/*, so a dropped .aiff must not be "of another type"; a file over the
+    server's limit is named before the form is sent."""
+    harness = _FAKE_DOM + """
+const input = el({}); input.multiple = false; input.files = []; input.msg = ""; input.setCustomValidity = m => input.msg = m;
+const picked = el({});
+const box = el({"data-accept": ".mp3,.m4a,audio/*,video/*", "data-max-bytes": String(500 * 1048576)});
+box.querySelector = s => s === ".drop-input" ? input : picked; box.nextElementSibling = null;
+global.document = { querySelectorAll: () => [box] };
+global.DataTransfer = function () { const files = []; this.items = { add: f => files.push(f) }; this.files = files; };
+eval(fs.readFileSync(process.argv[2], "utf8"));
+for (const f of [{name: "memo.aiff", type: "audio/aiff", size: 10}, {name: "talk.mts", type: "video/mp2t", size: 10},
+                 {name: "notes.pdf", type: "application/pdf", size: 10}, {name: "call.mp3", type: "", size: 900 * 1048576}]) {
+  box.listeners.drop({ preventDefault() {}, dataTransfer: { items: [], files: [f] } });
+  console.log(JSON.stringify([input.files.map(x => x.name), picked.textContent, input.msg, box.classList.contains("too-big")]));
+}
+"""
+    aiff, mts, pdf, big = _node(tmp_path, harness, "drop.js")
+    assert aiff == [["memo.aiff"], "memo.aiff", "", False]
+    assert mts[0] == ["talk.mts"]
+    assert pdf[0] == [] and "Left out 1 file of another type" in pdf[1]
+    assert big == [["call.mp3"], "call.mp3 is 900 MB; the limit on this server is 500 MB.",
+                   "call.mp3 is 900 MB; the limit on this server is 500 MB.", True]
