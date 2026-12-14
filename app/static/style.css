@@ -31,12 +31,6 @@ h2 { font-size: 1.1rem; margin: 1.6rem 0 .6rem; }
 .crumbs > a:first-child { flex-shrink: 1e6; max-width: 16rem; }
 .crumbs > :last-child { flex-shrink: 1; max-width: 32rem; }
 .crumbs > a:not(:first-child):not(:last-child) { flex-shrink: 1e12; }
-/* tablets: too little room for every name, so (as on phones) only the page you're on, when Back gives the way up */
-@media (max-width: 860px) {
-  header.top:has(.subbar .back) .crumbs > :not(:last-child) { display: none; }
-  header.top:has(.subbar .back) .crumbs > :last-child { min-width: 0; }
-}
-@media (max-width: 720px) { header.top:has(.subbar .back) .crumbs { visibility: hidden; } }  /* no room left even for that */
 .search input { width: 18rem; max-width: 40vw; }
 main { max-width: 1200px; margin: 0 auto; padding: 1.4rem; }
 .flash { background: var(--accent-soft); border-radius: var(--radius); padding: .5rem .8rem; margin: 0 0 1rem; }
@@ -144,7 +138,7 @@ mark { background: var(--hl2); color: inherit; padding: 0 1px; }
 .ask-form textarea { width: 100%; }
 .answer { background: var(--card); border: var(--border); border-radius: var(--radius); padding: .8rem 1rem; margin: .8rem 0; scroll-margin-top: 1rem; }
 /* a new answer opens at its own anchor: below the top bar where that stays at the top of the screen */
-@media (min-width: 641px) { body:has(.subbar) .answer { scroll-margin-top: 8.2rem; } }
+@media (min-width: 641px) { body.has-side .answer { scroll-margin-top: 5.2rem; } }
 .answer h3, .theme h3 { margin: 0 0 .4rem; font-size: 1.02rem; }
 .answer-text { white-space: pre-wrap; font-family: var(--font-body); }
 .cite { font-size: .8rem; vertical-align: super; }

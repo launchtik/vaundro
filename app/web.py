@@ -93,6 +93,7 @@ def _render(request: Request, name: str, /, status_code: int = 200, **ctx) -> HT
                is_owner=auth.has_role(role, "owner"), plan_state=plan_state)
     s = get_settings()
     ctx.update(demo=s.demo_mode, demo_ttl_hours=s.demo_ttl_hours, usage_on=usage.enabled())
+    ctx.setdefault("nav_projects", getattr(request.state, "nav_projects", None) or [])
     return templates.TemplateResponse(request, name, ctx, status_code=status_code)
 
 
@@ -140,6 +141,7 @@ def _ws(request: Request, db: Session, slug: str, need: str = "viewer") -> Works
         raise HTTPException(404, "workspace not found")
     request.state.role = auth.check_role(db, request.state.user, ws.id, need)
     _plan(request, db, ws, need)
+    _nav(request, db, ws)
     return ws
 
 
@@ -147,7 +149,15 @@ def _project(request: Request, db: Session, project_id: uuid.UUID, need: str = "
     p, request.state.role = auth.project_workspace_role(db, request.state.user, project_id, need)
     ws = db.get(Workspace, p.workspace_id)
     _plan(request, db, ws, need)
+    _nav(request, db, ws)
     return p, ws
+
+
+def _nav(request: Request, db: Session, ws: Workspace) -> None:
+    """The workspace's projects for the sidebar, by name. Only called once the member's role is checked."""
+    request.state.nav_projects = db.execute(
+        select(Project.id, Project.name).where(Project.workspace_id == ws.id).order_by(func.lower(Project.name), Project.created_at)
+    ).all()
 
 
 def _plan(request: Request, db: Session, ws: Workspace, need: str) -> None:
