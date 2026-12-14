@@ -71,11 +71,12 @@ describes what's shown.
 
 `home.js` (home page only):
 - Each section fills the screen below the top bar, with an empty stretch of page (`--gap`
-  in style.css, one and a half screens) before the next one. Scrolling is the browser's
-  own: no snapping, and nothing moves once you stop. A section scrolls up and off, the
-  empty grid passes, and the next section scrolls in. Where the browser supports
-  scroll-driven animations, content fades and slides in and out exactly as far as you've
-  scrolled; elsewhere it simply shows.
+  in style.css, one and a half screens) before the next one. With a mouse or trackpad the
+  page moves with the wheel, pixel for pixel: the section goes up and off, the empty grid
+  passes, and the next section comes up and snaps into place near the end. Stop early and
+  it settles back, or on to the next section if it was past half way. Keys move a whole
+  section at once; touch screens use the browser's own snapping. Where the browser
+  supports scroll-driven animations, content fades in and out with the scroll position.
 - After the hero, short round-ended gray lines slide in on the middle of the left edge, one
   per section, with the section names beside them; the one in view is longer, thicker and
   darker. Each is a link to its section. Below 1480px wide the names would cover the text,
@@ -83,7 +84,7 @@ describes what's shown.
 - On a wide screen each "How it works" step gets its own screen and the app screen beside it
   changes with it; on a phone the steps are cards to swipe.
 - The AI answer's quotes are checked off one by one, the privacy diagram's packets move, and
-  the MCP conversation plays once. Any screen opens full size when clicked.
+  the MCP conversation plays once. Any screen opens full size when clicked (with the normal cursor, no zoom sign).
 
 Without JavaScript everything shows at once and the page scrolls normally. With "reduce
 motion" on, nothing moves or snaps, and the side lines still show where you are.
