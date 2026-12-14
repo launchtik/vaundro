@@ -176,7 +176,9 @@ def test_themes_on_sample(client, sample, fake):
     assert out["kind"] == "themes" and out["provider"] == "fake"
     themes = {t["name"]: t for t in out["result"]["themes"]}
     assert len(themes["Mobile"]["highlights"]) == 4  # the fake groups by first tag
-    h = themes["Mobile"]["highlights"][0]
+    # Highlights share a created_at when imported together, so their order varies; one from the
+    # Dovetail CSV may have no transcript. Check one that has.
+    h = next(h for h in themes["Mobile"]["highlights"] if h["transcript_id"])
     assert h["text"] and h["transcript_title"] and h["participant"]
     assert out["result"]["highlight_count"] == 14
 
