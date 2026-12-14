@@ -17,8 +17,8 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Vaundro: every customer interview, in one place you own. The open-source research repository.">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="stylesheet" href="style.css?v=d3dfc4a1">
-  <link rel="stylesheet" href="pages.css?v=d3dfc4a1">
+  <link rel="stylesheet" href="style.css?v=a3209e63">
+  <link rel="stylesheet" href="pages.css?v=a3209e63">
   <!-- release:if analytics (off)
   <meta name="vaundro-counter" content="{{counter_url}}">
   <script src="/count.js" defer></script>
@@ -82,7 +82,7 @@
           reads goes to that assistant. Nothing else sends interview text anywhere.</p>
 
         <figure class="flow">
-          <svg viewBox="0 0 800 310" role="img" aria-labelledby="flow-title flow-desc">
+          <svg class="flow-h" viewBox="0 0 800 310" role="img" aria-labelledby="flow-title flow-desc">
             <title id="flow-title">How interview data moves in a self-hosted Vaundro</title>
             <desc id="flow-desc">Your team uses the Vaundro app over HTTPS. The app and an
               optional transcription worker keep everything in Postgres, all inside your server or
@@ -146,25 +146,82 @@
             <text class="s" x="524" y="168">what it reads</text>
             <path class="opt" d="M620 254 H513" marker-end="url(#arrow-opt)"/>
           </svg>
+          <!-- The same diagram drawn top to bottom, shown instead on phones (pages.css) -->
+          <svg class="flow-v" viewBox="0 0 340 492" role="img" aria-labelledby="flow-v-title flow-desc">
+            <title id="flow-v-title">How interview data moves in a self-hosted Vaundro</title>
+            <defs>
+              <marker id="arrow-opt-v" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head-opt" d="M0 0 10 5 0 10Z"/></marker>
+            </defs>
+            <rect class="box" x="16" y="8" width="114" height="52"/>
+            <text class="t" x="26" y="30">Your team</text>
+            <text class="s" x="26" y="48">browser or API</text>
+
+            <rect class="out" x="184" y="8" width="138" height="52"/>
+            <text class="t" x="194" y="30">AI provider</text>
+            <text class="s" x="194" y="48">optional, your key</text>
+
+            <rect class="yours" x="6" y="96" width="328" height="300"/>
+            <text class="tag" x="184" y="114">your server or network</text>
+
+            <rect class="box" x="16" y="120" width="146" height="80"/>
+            <text class="t" x="26" y="142">Vaundro app</text>
+            <text class="s" x="26" y="160">pages, API,</text>
+            <text class="s" x="26" y="175">search, AI calls</text>
+
+            <rect class="box" x="184" y="128" width="138" height="52"/>
+            <text class="t" x="194" y="150">Local model</text>
+            <text class="s" x="194" y="168">optional</text>
+
+            <rect class="box" x="16" y="236" width="146" height="56"/>
+            <text class="t" x="26" y="260">Postgres</text>
+            <text class="s" x="26" y="278">all Vaundro data</text>
+
+            <rect class="box" x="16" y="328" width="146" height="52"/>
+            <text class="t" x="26" y="350">MCP server</text>
+            <text class="s" x="26" y="368">optional, read-only</text>
+
+            <rect class="box" x="184" y="328" width="138" height="52"/>
+            <text class="t" x="194" y="350">Transcription</text>
+            <text class="s" x="194" y="368">worker, optional</text>
+
+            <rect class="out" x="16" y="432" width="146" height="52"/>
+            <text class="t" x="26" y="454">AI assistant</text>
+            <text class="s" x="26" y="472">optional, via MCP</text>
+
+            <rect class="out" x="184" y="432" width="138" height="52"/>
+            <text class="t" x="194" y="454">Speech models</text>
+            <text class="s" x="194" y="472">downloaded once</text>
+
+            <path class="line" d="M70 60 V120"/>
+            <text class="s" x="78" y="84">HTTPS</text>
+            <path class="opt" d="M150 120 V34 H181" marker-end="url(#arrow-opt-v)"/>
+            <text class="s" x="158" y="84">text sent for analysis</text>
+            <path class="opt" d="M162 154 H184"/>
+            <path class="line" d="M89 200 V236"/>
+            <path class="line" d="M89 292 V328"/>
+            <path class="line" d="M253 328 V264 H162"/>
+            <path class="opt" d="M89 380 V429" marker-end="url(#arrow-opt-v)"/>
+            <text class="s" x="97" y="416">what it reads</text>
+            <path class="opt" d="M253 432 V383" marker-end="url(#arrow-opt-v)"/>
+          </svg>
           <figcaption>Self-hosted Vaundro. Solid lines are always there. Dashed lines exist only
             when someone turns that part on; arrows crossing the edge are the only ways data leaves
             or enters your server. With a local model, analysis stays inside.</figcaption>
         </figure>
 
-        <p class="scroll-hint">Swipe the table sideways to see every column.</p>
         <div class="compare-wrap" role="region" aria-label="Each setup at a glance" tabindex="0">
-          <table class="compare">
+          <table class="compare stack">
             <thead>
               <tr><th scope="col">Setup</th><th scope="col">Stored and processed</th><th scope="col">Leaves your infrastructure</th></tr>
             </thead>
             <tbody>
-              <tr><th scope="row">Self-hosted, no AI</th><td>Your server</td><td>Never</td></tr>
-              <tr><th scope="row">With an AI provider</th><td>Your server</td><td>The text being analysed, to your provider, when someone runs an analysis</td></tr>
-              <tr><th scope="row">With a local model</th><td>Your server and your model server</td><td>Never, if the model runs on your network</td></tr>
-              <tr><th scope="row">Transcription</th><td>Your server; the recording is deleted after</td><td>Never</td></tr>
-              <tr><th scope="row">MCP</th><td>Your server</td><td>What the assistant reads, to the assistant's provider</td></tr>
-              <tr><th scope="row">Hosted (planned)</th><td>Railway, United States (US East)</td><td>It's already on the project's servers; AI text goes to your provider</td></tr>
-              <tr><th scope="row">Public demo</th><td>Its own server and database; deleted after 24 hours</td><td>Made-up data only; no AI calls</td></tr>
+              <tr><th scope="row">Self-hosted, no AI</th><td data-label="Stored and processed">Your server</td><td data-label="Leaves your infrastructure">Never</td></tr>
+              <tr><th scope="row">With an AI provider</th><td data-label="Stored and processed">Your server</td><td data-label="Leaves your infrastructure">The text being analysed, to your provider, when someone runs an analysis</td></tr>
+              <tr><th scope="row">With a local model</th><td data-label="Stored and processed">Your server and your model server</td><td data-label="Leaves your infrastructure">Never, if the model runs on your network</td></tr>
+              <tr><th scope="row">Transcription</th><td data-label="Stored and processed">Your server; the recording is deleted after</td><td data-label="Leaves your infrastructure">Never</td></tr>
+              <tr><th scope="row">MCP</th><td data-label="Stored and processed">Your server</td><td data-label="Leaves your infrastructure">What the assistant reads, to the assistant's provider</td></tr>
+              <tr><th scope="row">Hosted (planned)</th><td data-label="Stored and processed">Railway, United States (US East)</td><td data-label="Leaves your infrastructure">It's already on the project's servers; AI text goes to your provider</td></tr>
+              <tr><th scope="row">Public demo</th><td data-label="Stored and processed">Its own server and database; deleted after 24 hours</td><td data-label="Leaves your infrastructure">Made-up data only; no AI calls</td></tr>
             </tbody>
           </table>
         </div>

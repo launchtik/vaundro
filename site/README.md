@@ -95,7 +95,8 @@ describes what's shown.
 - On a wide screen each "How it works" step gets its own screen and the app screen beside it
   changes with it; on a phone the steps are cards to swipe.
 - The AI answer's quotes are checked off one by one, the privacy diagram's packets move, and
-  the MCP conversation plays once. Any screen opens full size when clicked (with the normal cursor, no zoom sign).
+  the MCP conversation plays once. Any screen opens full size when clicked (with the normal cursor, no zoom sign);
+  on phones the link opens the image itself instead, so pinch zoom works (`home.js` skips the dialog below 641px).
 
 `connectors.js` (home page only): small hand-drawn touches in the page's blue. A dotted
 thread runs between the How it works steps (down the steps column on a wide screen, sideways

@@ -58,6 +58,13 @@
 .flow .opt { stroke: var(--muted); stroke-width: 1.2; fill: none; stroke-dasharray: 5 4; }
 .flow .head { fill: var(--fg); }
 .flow .head-opt { fill: var(--muted); }
+/* Phones get the same diagram drawn top to bottom (.flow-v); wider screens the wide one */
+.flow .flow-v { display: none; }
+@media (max-width: 640px) {
+  .flow { padding: 10px; }
+  .flow .flow-h { display: none; }
+  .flow .flow-v { display: block; max-width: 420px; margin: 0 auto; }
+}
 
 @media (max-width: 960px) {
   .ref { grid-template-columns: minmax(0, 1fr); gap: 28px; }
