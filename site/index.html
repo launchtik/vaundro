@@ -35,9 +35,10 @@
     .period .thumb { position: absolute; z-index: 0; top: 4px; bottom: 4px; left: 0; border-radius: 999px; background: var(--accent);
       transition: transform .45s cubic-bezier(.65, 0, .25, 1.3), width .45s cubic-bezier(.65, 0, .25, 1.3); }
 
-    /* When the cards stack, the switch stays under the header while the cards scroll past. */
+    /* When the cards stack, the switch stays under the header while the cards scroll past.
+       --topH is the header's height, measured by home.js. */
     @media (max-width: 960px) {
-      .plan-switch .period { position: sticky; top: 72px; z-index: 15; box-shadow: 0 6px 18px -8px rgba(0, 0, 0, .25); }
+      .plan-switch .period { position: sticky; top: calc(var(--topH, 64px) + 8px); z-index: 15; box-shadow: 0 6px 18px -8px rgba(0, 0, 0, .25); }
     }
 
     /* Monthly and yearly content share one grid cell, so switching doesn't move the card. */
