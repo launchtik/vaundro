@@ -115,12 +115,33 @@ def save_line(project_id: uuid.UUID, transcript_id: uuid.UUID, index: int, reque
     t = _transcript(db, p, transcript_id)
     back = f"/p/{p.id}/t/{t.id}/correct" + ("?check=1" if check else "")
     try:
-        correct.edit_line(db, t, index, text, speaker)
+        moved = correct.edit_line(db, t, index, text, speaker)
     except HTTPException as e:
         db.rollback()
         return _redirect(back + f"#line-{index}", str(e.detail)[:1].upper() + str(e.detail)[1:] + ".")
     db.commit()
-    return _redirect(back + f"#line-{index}")
+    return _redirect(back + f"#line-{index}", _moved_notice(moved))
+
+
+def _quote(text: str, limit: int = 80) -> str:
+    text = " ".join(text.split())
+    return "“" + (text if len(text) <= limit else text[:limit - 1].rstrip() + "…") + "”"
+
+
+def _moved_notice(moved: correct.Moved) -> str | None:
+    """Tell the person when a highlight's own words changed with their correction."""
+    notes = []
+    if len(moved.reworded) == 1:
+        notes.append(f"A highlight on these words now reads {_quote(moved.reworded[0])}.")
+    elif moved.reworded:
+        notes.append(f"{len(moved.reworded)} highlights on these words now read as corrected.")
+    if len(moved.unpinned) == 1:
+        notes.append(f"The words of the highlight {_quote(moved.unpinned[0])} were removed, so it no longer "
+                     "points at a place in the transcript. It is still listed with this interview's highlights.")
+    elif moved.unpinned:
+        notes.append(f"The words of {len(moved.unpinned)} highlights were removed, so they no longer point at a "
+                     "place in the transcript. They are still listed with this interview's highlights.")
+    return ("Saved. " + " ".join(notes)) if notes else None
 
 
 @router.post("/p/{project_id}/t/{transcript_id}/speakers")

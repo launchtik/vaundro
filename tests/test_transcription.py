@@ -407,6 +407,100 @@ def test_deleting_highlighted_words_unpins_the_highlight(client, monkeypatch):
     assert h.start_offset is None and h.text == "Nobody reads them though."  # the quote is kept
 
 
+def test_highlights_that_take_in_a_speaker_name_stay_put(client, monkeypatch):
+    """A whole line selected in the reader starts with its "Speaker 2: " label. Correcting any line moved such
+    highlights: the label was cut off, a highlight of just the label was unpinned, and one that ended inside
+    the next line's label grew into its words."""
+    monkeypatch.setattr(engine, "decode_audio", lambda path, max_seconds=None: [0.0])
+    pid, tid = _transcribed(client)
+    whole = _hl(client, pid, tid, "Speaker 1: Why not?")
+    label = _hl(client, pid, tid, "Speaker 2:")
+    across = _hl(client, pid, tid, "them though.\nSpeaker 1:")
+    first = _hl(client, pid, tid, "Speaker 1: How do you")
+    r = client.post(f"/p/{pid}/t/{tid}/lines/0", data={"text": "So how do you share findings?", "speaker": "Speaker 1"})
+    # only the highlight whose own words changed is mentioned
+    assert "A highlight on these words now reads “Speaker 1: So how do you”." in r.text
+    body = _body(client, pid, tid)["body"]
+    assert _highlight(whole).text == "Speaker 1: Why not?"
+    assert _highlight(label).text == "Speaker 2:"
+    assert _highlight(across).text == "them though.\nSpeaker 1:"
+    assert _highlight(first).text == "Speaker 1: So how do you"  # the new word is inside it
+    for hid in (whole, label, across, first):
+        h = _highlight(hid)
+        assert body[h.start_offset:h.end_offset] == h.text
+    # renaming carries the new name into a highlight that starts with the old one
+    client.post(f"/p/{pid}/t/{tid}/speakers", data={"old": "Speaker 1", "new": "Researcher"})
+    assert _highlight(whole).text == "Researcher: Why not?"
+
+
+def test_correcting_highlighted_words_says_what_became_of_the_highlight(client, monkeypatch):
+    monkeypatch.setattr(engine, "decode_audio", lambda path, max_seconds=None: [0.0])
+    pid, tid = _transcribed(client)
+    _hl(client, pid, tid, "slides on Friday")
+    r = client.post(f"/p/{pid}/t/{tid}/lines/1", data={"text": "Mostly in slides on Fridays. Nobody reads them though.",
+                                                       "speaker": "Speaker 2"})
+    assert "A highlight on these words now reads “slides on Fridays”." in r.text
+    _hl(client, pid, tid, "Nobody reads them though.")
+    r = client.post(f"/p/{pid}/t/{tid}/lines/1", data={"text": "Mostly in slides on Fridays.", "speaker": "Speaker 2"})
+    assert "The words of the highlight “Nobody reads them though.” were removed" in r.text
+    assert "still listed with this interview&#39;s highlights" in r.text
+
+
+def test_line_map_keeps_unchanged_words_in_place():
+    from app.transcription.correct import _Map
+
+    def moved(old, new, quote, nth=0):
+        a = -1
+        for _ in range(nth + 1):
+            a = old.index(quote, a + 1)
+        m = _Map(old, new)
+        return new[m.pos(a, "start"):m.pos(a + len(quote), "end")]
+
+    # repeated words next to an edit: a character diff lined these up with the wrong copy
+    assert moved("I think think team that's really", "I think team team that's really", "that's") == "that's"
+    assert moved("no no we said no", "no we said no", "said no") == "said no"
+    assert moved("the 😀 plan works", "a 😀 plan really works", "plan") == "plan"
+    assert moved("Friday on Friday", "Fridays on Friday", "Friday", nth=1) == "Friday"
+    # an end right before the words stays there (it went to the end of the line)
+    m = _Map("Why not?", "Why not then?")
+    assert m.pos(0, "end") == 0 and m.pos(0, "start") == 0
+    assert _Map("not?", "So, not?").pos(0, "start") == 4
+
+
+def test_two_corrections_at_once_both_count(client, monkeypatch):
+    """Saves of two lines at the same moment: the second waits for the first, so neither edit is lost and the
+    highlights move once per edit."""
+    import threading
+
+    from app.transcription import correct
+
+    monkeypatch.setattr(engine, "decode_audio", lambda path, max_seconds=None: [0.0])
+    pid, tid = _transcribed(client)
+    hid = _hl(client, pid, tid, "Why not?")
+    first = SessionLocal()
+    correct.edit_line(first, first.get(Transcript, tid), 0, "So how do you share findings today?", "Speaker 1")
+    done = threading.Event()
+
+    def second():
+        with SessionLocal() as db:
+            correct.edit_line(db, db.get(Transcript, tid), 1, "Mostly in slides. Nobody reads them though.", "Speaker 2")
+            db.commit()
+        done.set()
+
+    th = threading.Thread(target=second)
+    th.start()
+    assert not done.wait(0.5)  # held by the first save's lock
+    first.commit()
+    first.close()
+    th.join(10)
+    assert done.is_set()
+    body = _body(client, pid, tid)["body"]
+    assert body.splitlines()[:2] == ["Speaker 1: So how do you share findings today?",
+                                     "Speaker 2: Mostly in slides. Nobody reads them though."]
+    h = _highlight(hid)
+    assert body[h.start_offset:h.end_offset] == h.text == "Why not?"
+
+
 def test_rename_speaker_everywhere(client, monkeypatch):
     monkeypatch.setattr(engine, "decode_audio", lambda path, max_seconds=None: [0.0])
     pid, tid = _transcribed(client)
