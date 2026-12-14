@@ -28,6 +28,7 @@ from app.api.deps import SessionDep
 from app import demo_mode, flash
 from app.config import get_settings
 from app.importers.dovetail_csv import FIELDS, CsvImportError, import_dovetail_csv
+from app.importers.dovetail_csv import read_csv as read_dovetail_csv
 from app.models import AIResult, Highlight, Project, Tag, Transcript, User, Workspace, WorkspaceMember
 from app.transcription import correct
 from app.transcription import jobs as transcription_jobs
@@ -535,7 +536,17 @@ async def import_csv(project_id: uuid.UUID, request: Request, file: UploadFile |
         report, error = None, msg[:1].upper() + msg[1:] + ("" if msg.endswith(".") else ".")
     carry = base64.b64encode(data).decode() if len(data) <= CARRY_LIMIT else ""
     return _render(request, "import_report.html", ws=ws, project=p, report=report, error=error,
-                   filename=filename, fields=FIELDS, mapping=mapping, carry=carry, field_labels=FIELD_LABELS)
+                   filename=filename, fields=FIELDS, mapping=mapping, carry=carry, field_labels=FIELD_LABELS,
+                   columns=_csv_columns(data) if error else [])
+
+
+def _csv_columns(data: bytes) -> list[str]:
+    """The file's column names, to choose from when the import couldn't find a column; none if it can't be read."""
+    try:
+        headers, _ = read_dovetail_csv(data)
+    except CsvImportError:
+        return []
+    return list(dict.fromkeys(h for h in headers if h))
 
 
 def _tag_param(value: str) -> uuid.UUID | None:

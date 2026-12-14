@@ -8,16 +8,16 @@
   Who opened which transcript is in the <a href="/w/{{ ws.slug }}/access">transcript access log</a>.</p>
 {% if events %}
 <div class="table-scroll" tabindex="0" role="region" aria-label="Activity log entries">
-<table class="list">
+<table class="list log-stack">
   <thead><tr><th>When (UTC)</th><th>What</th><th>Who</th><th>Details</th><th>IP</th></tr></thead>
   <tbody>
   {% for e in events %}
   <tr>
-    <td><time datetime="{{ e.created_at.isoformat() }}">{{ e.created_at.strftime('%Y-%m-%d %H:%M') }}</time></td>
-    <td>{{ label(e.action) }}{% if e.target %}: <strong>{{ e.target }}</strong>{% endif %}</td>
-    <td>{{ e.actor_email or '' }}</td>
-    <td class="small muted">{% for k, v in e.details.items() %}{{ k|replace('_', ' ') }}: {{ v }}{% if not loop.last %}; {% endif %}{% endfor %}</td>
-    <td class="small muted">{{ e.ip or '' }}</td>
+    <td data-label="When (UTC)"><time datetime="{{ e.created_at.isoformat() }}">{{ e.created_at.strftime('%Y-%m-%d %H:%M') }}</time></td>
+    <td data-label="What">{{ label(e.action) }}{% if e.target %}: <strong>{{ e.target }}</strong>{% endif %}</td>
+    <td data-label="Who">{{ e.actor_email or '' }}</td>
+    <td data-label="Details" class="small muted">{% for k, v in e.details.items() %}{{ k|replace('_', ' ') }}: {{ v }}{% if not loop.last %}; {% endif %}{% endfor %}</td>
+    <td data-label="IP" class="small muted">{{ e.ip or '' }}</td>
   </tr>
   {% endfor %}
   </tbody>
