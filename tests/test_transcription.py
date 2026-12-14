@@ -639,7 +639,8 @@ def test_renaming_a_speaker_to_another_speakers_name_joins_them(client, monkeypa
     with SessionLocal() as db:
         t = db.get(Transcript, tid)
         assert {s["speaker"] for s in t.segments} == {"Speaker 1"}
-    assert "same name" in client.get(f"/p/{pid}/t/{tid}/correct").text
+    page = client.get(f"/p/{pid}/t/{tid}/correct").text
+    assert "same name" in page and "correct.js" in page  # saves a line in place
 
 
 # --- telling speakers apart (no speech models needed) ----------------------------------------
@@ -866,3 +867,75 @@ async function poll(jobs) { answer = { jobs }; const t = timers.shift(); t(); aw
     assert words[0] == 0 and words[1] == "Writing down the words · 50%"
     assert download == [0, "Downloading the speech model (only the first time)", False]  # no made-up percent
     assert done == [1]  # the running one finished: reload to show its transcript
+
+
+def test_saving_one_line_keeps_edits_typed_in_other_lines(tmp_path):
+    """Each line on the Correct page is its own form, and saving one reloaded the page, which threw away
+    what was typed in the other lines. correct.js saves the line in place."""
+    harness = """
+const fs = require("fs");
+function node(id, extra) {
+  const n = Object.assign({ id, classes: new Set(), removed: false, replacedBy: null, listeners: {},
+    classList: null, closest(s) { return this.li || null; }, addEventListener(t, f) { this.listeners[t] = f; },
+    replaceWith(o) { this.replacedBy = o; }, remove() { this.removed = true; }, setAttribute() {},
+    querySelector() { return null; }, querySelectorAll() { return []; } }, extra || {});
+  n.classList = { toggle: (c, on) => on ? n.classes.add(c) : n.classes.delete(c) };
+  return n;
+}
+function line(id, text, speaker) {
+  const li = node(id);
+  const ta = { value: text, defaultValue: text }, sp = { value: speaker, defaultValue: speaker };
+  const button = { disabled: false };
+  const form = node(id + "-form", { action: "/save/" + id, li, submitted: false, submit() { this.submitted = true; } });
+  form.querySelectorAll = () => [ta, sp];
+  form.querySelector = s => s === "button" ? button : null;
+  ta.form = form; sp.form = form;
+  li.querySelector = () => form;
+  li.form = form; li.ta = ta; li.sp = sp; li.button = button;
+  return li;
+}
+const a = line("line-0", "helo there", "Speaker 1"), b = line("line-1", "second line", "Speaker 2");
+const list = node("list"); list.querySelector = s => [a, b].find(x => x.classes.has("unsaved")) || null;
+let flash = null;
+global.window = { fetch: 1, DOMParser: 1, addEventListener(t, f) { this[t] = f; } };
+global.document = { querySelector: s => s === "section.correct ol.lines" ? list : s === "main > p.flash" ? flash : null,
+  importNode: n => n };
+global.FormData = function (f) { this.f = f; };
+let reply;
+global.fetch = () => reply;
+global.DOMParser = function () { this.parseFromString = h => h; };
+eval(fs.readFileSync(process.argv[2], "utf8"));
+const tick = () => new Promise(r => setImmediate(r));
+function page(rows, msg) {
+  return { querySelector: s => s === "section.correct" ? {} : s === "main > p.flash" ? (msg ? { msg } : null) : null,
+           getElementById: id => rows[id] || null };
+}
+function freshRow(text, speaker) { const r = line("x", text, speaker); return r; }
+(async () => {
+  // type in both lines, save only the first
+  a.ta.value = "hello there"; list.listeners.input({ target: a.ta });
+  b.ta.value = "second line, fixed"; list.listeners.input({ target: b.ta });
+  const leaveBefore = { returnValue: null, preventDefault() { this.prevented = true; } };
+  window.beforeunload(leaveBefore);
+  reply = Promise.resolve({ ok: true, text: () => Promise.resolve(page({ "line-0": freshRow("hello there", "Speaker 1") })) });
+  list.listeners.submit({ target: a.form, preventDefault() {} });
+  await tick(); await tick(); await tick();
+  console.log(JSON.stringify([!!leaveBefore.prevented, !!a.replacedBy, b.ta.value, b.classes.has("unsaved"), a.form.submitted]));
+  // a save the server refuses: the page comes back with the old words and a notice
+  b.button.disabled = false;
+  reply = Promise.resolve({ ok: true, text: () => Promise.resolve(page({ "line-1": freshRow("second line", "Speaker 2") }, "Write some words.")) });
+  list.listeners.submit({ target: b.form, preventDefault() {} });
+  await tick(); await tick(); await tick();
+  console.log(JSON.stringify([!!b.replacedBy, b.ta.value, b.button.disabled]));
+  // no network: fall back to an ordinary form post
+  reply = Promise.reject(new Error("offline"));
+  list.listeners.submit({ target: b.form, preventDefault() {} });
+  await tick(); await tick(); await tick();
+  console.log(JSON.stringify([b.form.submitted]));
+})();
+"""
+    saved, refused, offline = _node(tmp_path, harness, "correct.js")
+    assert saved == [True, True, "second line, fixed", True, False]
+    assert refused == [False, "second line, fixed", False]
+    assert offline == [True]
+

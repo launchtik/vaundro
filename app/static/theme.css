@@ -350,6 +350,7 @@ details.summary > p:first-of-type { font-family: var(--font-body); font-size: 1.
 .lines { list-style: none; padding: 0; margin: 1rem 0; }
 .line { padding: .7rem 0; border-bottom: var(--border); }
 .line.needs-check { box-shadow: inset 2px 0 0 var(--warn); padding-left: .7rem; }
+.line.unsaved { box-shadow: inset 2px 0 0 var(--accent); padding-left: .7rem; }
 .line-head { display: flex; gap: .6rem; align-items: center; }
 .line-head .ts { font-family: var(--font-mono); color: var(--muted); font-size: .8rem; min-width: 3.2rem; }
 .line-head input { max-width: 14rem; }
