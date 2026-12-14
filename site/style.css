@@ -533,13 +533,16 @@ html.fp main > section {
 html.fp main > section.hero { display: grid; align-content: center; }
 html.fp main > section + section { margin-top: var(--gap); }
 @supports (animation-timeline: view()) {
-  @keyframes fp-pass {
-    entry 0% { opacity: 0; transform: translateY(56px); }
-    entry 100% { opacity: 1; transform: none; }
-    exit 0% { opacity: 1; transform: none; }
-    exit 100% { opacity: 0; transform: translateY(-56px); }
+  /* The fade-in is done once a piece has come a quarter of the screen up from the bottom,
+     however tall it is, so a tall piece (the price cards) is at full strength at its
+     section's stop. Each half fills only its own side, so the two never overlap. */
+  @keyframes fp-in { from { opacity: 0; transform: translateY(56px); } to { opacity: 1; transform: none; } }
+  @keyframes fp-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-56px); } }
+  html.fp main > section > * {
+    animation: fp-in linear backwards, fp-out linear forwards;
+    animation-timeline: view(), view();
+    animation-range: entry 0% entry 25vh, exit 0% exit 100%;
   }
-  html.fp main > section > * { animation: fp-pass linear both; animation-timeline: view(); }
 }
 @media (min-width: 961px) {
   html.fp #workflow { display: block; padding-bottom: 0; }
