@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="{{ asset('style.css') }}">
 <link rel="stylesheet" href="{{ asset('theme.css') }}">
 <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
+<script src="{{ asset('place-head.js') }}"></script>
 {% block head %}{% endblock %}
 </head>
 <body>
@@ -67,9 +68,10 @@
 {% endif %}
 {% if demo or (plan_state and plan_state.message) %}</div>{% endif %}
 <main id="main" tabindex="-1">
-{% if msg %}<p class="flash" role="status">{{ msg }}</p>{% endif %}
+{% if msg %}<p class="flash" role="status" data-msg>{{ msg }}</p>{% endif %}
 {% block content %}{% endblock %}
 </main>
+<script src="{{ asset('place.js') }}"></script>
 <script src="{{ asset('drop.js') }}" defer></script>
 <script src="{{ asset('accordion.js') }}" defer></script>
 <script src="{{ asset('sheet.js') }}" defer></script>
