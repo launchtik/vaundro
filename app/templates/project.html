@@ -4,7 +4,7 @@
 {% from "_drop.html" import drop %}
 {% block title %}{{ project.name }}{% endblock %}
 {% block content %}
-{% macro stage_text(j) %}{{ {'load': 'Getting the speech model ready', 'speech': 'Finding speech', 'speakers': 'Telling speakers apart', 'words': 'Writing down the words', 'save': 'Saving the transcript'}.get(j.stage, 'Starting') }} · {{ ((j.progress or 0) * 100)|round|int }}%{% endmacro %}
+{% macro stage_text(j) %}{{ tx.stages.get(j.stage, 'Starting') }}{% if j.stage != 'download' %} · {{ ((j.progress or 0) * 100)|round|int }}%{% endif %}{% endmacro %}
 <div class="cols">
 <section class="main-col">
   <h1>{{ project.name }}</h1>
@@ -39,7 +39,7 @@
       <span class="job-state">Couldn't transcribe {{ j.filename }}. {{ j.error }}</span>
       {% else %}
       <span class="job-state">{% if j.status == 'running' %}{{ stage_text(j) }}{% elif j.status == 'uploading' %}Uploading{% else %}Waiting for its turn{% endif %}</span>
-      <progress max="1" value="{{ j.progress or 0 }}" aria-label="Progress of {{ j.title }}"></progress>
+      <progress max="1"{% if j.stage != 'download' %} value="{{ j.progress or 0 }}"{% endif %} aria-label="Progress of {{ j.title }}"></progress>
       {% endif %}
       {% if can_edit %}<form method="post" action="/p/{{ project.id }}/recordings/{{ j.id }}/remove" class="inline small"{% if j.status != 'failed' %} onsubmit="return confirm('Stop transcribing this recording and delete it?')"{% endif %}><button class="secondary">{{ 'Dismiss' if j.status == 'failed' else 'Stop' }}</button></form>{% endif %}
     </li>
@@ -78,14 +78,14 @@
     <details class="panel" name="add-interview" id="record-panel">
       <summary>Transcribe a recording</summary>
       <form method="post" action="/p/{{ project.id }}/recordings" enctype="multipart/form-data" class="stack">
-        {{ drop('file', tx.accept, 'Recording') }}
+        {{ drop('file', tx.accept, 'Recording', max_bytes=tx.max_bytes) }}
         <p class="muted">Audio or video, up to {{ tx.max_mb }} MB and {{ tx.max_minutes }} minutes. It's transcribed on this server with {{ tx.label }}, so the recording never goes to another company, and it's deleted once the transcript is made.</p>
         {% if not tx_worker %}<p class="warn small">Nothing is transcribing on this server right now, so the recording will wait until the transcription worker starts.</p>{% endif %}
         <input name="title" placeholder="Title (optional, else the file name)" aria-label="Title">
         <div class="grid2"><label>Participant (optional) <input name="participant"></label>
           <label>Interview date <input type="date" name="interview_date"></label></div>
         <div class="row">
-          {% if tx.speakers %}<label class="small">Speakers <select name="speakers"><option value="">Work it out</option>{% for n in range(1, 7) %}<option value="{{ n }}">{{ n }}</option>{% endfor %}</select></label>{% endif %}
+          {% if tx.speakers %}<label class="small">Speakers <select name="speakers"><option value="">Work it out</option>{% for n in range(1, 11) %}<option value="{{ n }}">{{ n }}</option>{% endfor %}</select></label>{% endif %}
           {% if tx.language_choice %}<label class="small">Language <select name="language"><option value="">Work it out</option>{% for code, name in languages.items() %}<option value="{{ code }}">{{ name }}</option>{% endfor %}</select></label>{% endif %}
         </div>
         <button>Upload and transcribe</button>

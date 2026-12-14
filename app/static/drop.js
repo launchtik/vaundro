@@ -6,11 +6,19 @@
   function exts(accept) {
     return accept.split(",").map(function (s) { return s.trim().toLowerCase(); }).filter(function (s) { return s[0] === "."; });
   }
-  function fits(file, ok) {
-    var n = file.name.toLowerCase();
-    if (n[0] === ".") return false; // hidden files such as .DS_Store
-    return !ok.length || ok.some(function (e) { return n.slice(-e.length) === e; });
+  // "audio/*" and "video/*" in the accept list: the picker offers any such file, so a drop takes them too
+  // (a recording ending in .aiff or .caf was left out as "of another type").
+  function kinds(accept) {
+    return accept.split(",").map(function (s) { return s.trim().toLowerCase(); }).filter(function (s) { return /^[a-z]+\/\*$/.test(s); })
+      .map(function (s) { return s.slice(0, -1); });
   }
+  function fits(file, ok, types) {
+    var n = file.name.toLowerCase(), t = (file.type || "").toLowerCase();
+    if (n[0] === ".") return false; // hidden files such as .DS_Store
+    if (types.some(function (k) { return t.indexOf(k) === 0; })) return true;
+    return !(ok.length || types.length) || ok.some(function (e) { return n.slice(-e.length) === e; });
+  }
+  function mb(bytes) { return Math.ceil(bytes / 1048576) + " MB"; }
   // Read every file inside dropped folders (and their subfolders).
   function walk(entry, out) {
     return new Promise(function (done) {
@@ -27,17 +35,24 @@
   }
   document.querySelectorAll(".drop").forEach(function (box) {
     var input = box.querySelector(".drop-input"), picked = box.querySelector(".drop-picked");
-    var ok = exts(box.getAttribute("data-accept") || ""), many = input.multiple;
+    var ok = exts(box.getAttribute("data-accept") || ""), types = kinds(box.getAttribute("data-accept") || "");
+    var max = parseInt(box.getAttribute("data-max-bytes") || "0", 10), many = input.multiple;
     var folderP = box.nextElementSibling && box.nextElementSibling.classList.contains("drop-folder") ? box.nextElementSibling : null;
     function show(skipped) {
       var names = Array.prototype.map.call(input.files, function (f) { return f.name; });
       var text = names.length ? (names.length === 1 ? names[0] : names.length + " files: " + names.join(", ")) : "";
       if (skipped) text += (text ? ". " : "") + "Left out " + skipped + " file" + (skipped === 1 ? "" : "s") + " of another type.";
+      // Say a file is over the server's limit before it is sent, not after minutes of uploading.
+      var big = max ? Array.prototype.filter.call(input.files, function (f) { return f.size > max; }) : [];
+      var over = big.length ? big[0].name + " is " + mb(big[0].size) + "; the limit on this server is " + mb(max) + "." : "";
+      input.setCustomValidity(over);
+      if (over) text = names.length === 1 ? over : text + ". " + over;
       picked.textContent = text;
+      box.classList.toggle("too-big", !!over);
       box.classList.toggle("has-files", names.length > 0);
     }
     function use(files) {
-      var fit = files.filter(function (f) { return fits(f, ok); });
+      var fit = files.filter(function (f) { return fits(f, ok, types); });
       var keep = many ? fit : fit.slice(0, 1);
       var dt = new DataTransfer();
       keep.forEach(function (f) { dt.items.add(f); });

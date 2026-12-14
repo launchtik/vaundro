@@ -6,8 +6,6 @@
   var list = document.getElementById("recordings");
   if (!list) return;
   var url = list.getAttribute("data-poll");
-  var STAGES = {load: "Getting the speech model ready", speech: "Finding speech", speakers: "Telling speakers apart",
-                words: "Writing down the words", save: "Saving the transcript"};
   var delay = 3000;
   // Screen readers hear when a recording moves to its next stage, not every percent.
   var said = document.getElementById("recordings-said"), lastStage = {};
@@ -25,15 +23,20 @@
         data.jobs.forEach(function (j) { byId[j.id] = j; });
         var reload = false;
         list.querySelectorAll("li[data-job]").forEach(function (li) {
+          // A failed recording stays listed until it is dismissed; it is not news on every poll
+          // (that reloaded the page every 3 seconds while another recording was being transcribed).
+          if (li.classList.contains("job-failed")) return;
           var j = byId[li.getAttribute("data-job")];
           if (!j || j.status === "failed" || j.status === "done") { reload = true; return; }
           li.className = "job job-" + j.status;
           var state = li.querySelector(".job-state"), bar = li.querySelector("progress");
+          // A first-time model download has no share of the bar: say what is happening, with a moving bar.
+          var sized = !(j.status === "running" && j.stage === "download");
           if (state) state.textContent = j.status === "running"
-            ? (STAGES[j.stage] || "Starting") + " · " + Math.round(j.progress * 100) + "%"
+            ? (j.stage_text || "Starting") + (sized ? " · " + Math.round(j.progress * 100) + "%" : "")
             : (j.status === "uploading" ? "Uploading" : "Waiting for its turn");
-          if (bar) bar.value = j.progress;
-          var stage = j.status === "running" ? (STAGES[j.stage] || "Starting") : j.status;
+          if (bar) { if (sized) bar.value = j.progress; else bar.removeAttribute("value"); }
+          var stage = j.status === "running" ? (j.stage_text || "Starting") : j.status;
           var id = li.getAttribute("data-job"), title = li.querySelector(".job-title");
           if (said && lastStage[id] !== undefined && lastStage[id] !== stage && j.status === "running")
             said.textContent = (title ? title.textContent + ": " : "") + stage;

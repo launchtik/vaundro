@@ -22,5 +22,21 @@
    ["A", "How did you find out what was going wrong?"],
    ["B", "One of the nurses kept a paper log of every complaint. When we read it together on a Friday afternoon, the pattern was obvious within an hour."],
    ["A", "Is that log still in use?"],
-   ["B", "It is. We scan it every week, but searching through scanned pages is painful, so I'd love something better."]]}
+   ["B", "It is. We scan it every week, but searching through scanned pages is painful, so I'd love something better."]]},
+ {"id": "interview-team", "voices": {"A": 5, "B": 18, "C": 24},
+  "turns": [
+   ["A", "Thanks to both of you for joining. To start, how does your team share what you learn from customer calls?"],
+   ["B", "Mostly in a weekly meeting. Whoever ran the calls gives a short summary and we paste the best quotes into a doc."],
+   ["C", "And the doc grows very quickly. By the end of the quarter nobody scrolls back to the start."],
+   ["A", "Has that caused a problem you can remember?"],
+   ["C", "Yes."],
+   ["C", "Last spring we built an export feature that three customers had already told us they would never use."],
+   ["B", "Right, the notes were there. We just couldn't find them in time."],
+   ["A", "What would have helped?"],
+   ["B", "Being able to search across every call by topic, not by date."],
+   ["C", "Same here. And seeing who said it, so we can ask them a follow-up question."],
+   ["A", "Okay."],
+   ["A", "Last question. Who chooses the tools your team uses?"],
+   ["B", "Our head of product, but she usually asks the two of us first."],
+   ["C", "If it's cheap and easy to set up, we can try it without a long approval."]]}
 ]
