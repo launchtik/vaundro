@@ -1,6 +1,7 @@
 /* The floating "Sheet N of 4" guide (_empty.html) can be closed with ×. A small "Guide" tab then stays in
    the corner to bring it back. This browser remembers which steps' guides are closed; the next step's
-   guide still opens. Without this script the guide simply stays open. */
+   guide still opens.
+   The demo's Start here sheet starts closed, as just its tab, so it doesn't cover the page. Without this script the guide simply stays open. */
 (function () {
   "use strict";
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -16,10 +17,12 @@
     sheet.parentNode.insertBefore(tab, sheet.nextSibling);
     function show(open) {
       sheet.hidden = !open; tab.hidden = open;
-      set(key, open ? "" : "1");
+      set(key, open ? "0" : "1");
     }
     if (btn) { btn.hidden = false; btn.addEventListener("click", function () { show(false); tab.focus(); }); }
     tab.addEventListener("click", function () { show(true); if (btn) btn.focus(); });
-    show(!get(key));
+    // A sheet marked data-start="closed" (the demo's Start here) begins as its one-line tab until opened once.
+    var saved = get(key);
+    show(saved === null ? sheet.getAttribute("data-start") !== "closed" : saved !== "1");
   });
 })();

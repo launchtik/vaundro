@@ -412,3 +412,49 @@ main p a:not([class]), main li a:not([class]), .demo-bar a, .plan-bar a { text-d
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0s !important; animation-duration: 0s !important; scroll-behavior: auto !important; }
 }
+/* Denser working pages (Phase 4.2): a fainter grid behind the work, smaller project titles, less space
+   between the title, its actions and the table. Owner pages sit under one Admin menu. */
+body:has(.subbar) { --grid: rgba(26, 67, 212, .035); }
+@media (prefers-color-scheme: dark) { :root:not([data-mode=light]) body:has(.subbar) { --grid: rgba(134, 160, 255, .04); } }
+.main-col > h1 { font-size: clamp(1.6rem, 2.6vw, 2.15rem); margin: 0 0 .45rem; }
+.main-col > .lead, .lead-more { margin: 0 0 .9rem; }
+.lead-more > summary { list-style: none; }
+.lead-more > summary::before { display: none; }
+.lead-more > summary .small { color: var(--accent); font-family: var(--font-ui); white-space: nowrap; }
+.lead-more[open] > summary { display: none; }
+.lead-more > p { margin: 0; }
+.main-col > .actions { margin: 0 0 .7rem; }
+.admin-menu { position: relative; }
+.admin-menu > summary { color: var(--muted); padding: .2rem 0; border-bottom: 2px solid transparent; white-space: nowrap; }
+.admin-menu > summary::before { display: none; }
+.admin-menu > summary::after { content: ""; display: inline-block; width: .32rem; height: .32rem; margin-left: .45rem; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: translateY(-.2rem) rotate(45deg); }
+.admin-menu[open] > summary::after { transform: translateY(.05rem) rotate(-135deg); }
+.admin-menu > summary:hover { color: var(--accent); }
+.admin-menu[data-current] > summary { color: var(--fg); border-bottom-color: var(--accent); }
+.admin-menu ul { position: absolute; z-index: 30; left: -.8rem; top: calc(100% + .45rem); min-width: 13rem; margin: 0; padding: .35rem 0; list-style: none; background: var(--card); border: 1px solid var(--fg); box-shadow: 4px 4px 0 color-mix(in srgb, var(--accent) 22%, transparent); }
+.admin-menu li a { display: block; padding: .4rem .8rem; color: var(--fg); border: 0; }
+.admin-menu li a:hover { background: var(--accent-soft); color: var(--accent); text-decoration: none; }
+.admin-menu li a[aria-current=page] { box-shadow: inset 3px 0 0 var(--accent); }
+.ws-links { overflow: visible; align-items: center; }
+@media (max-width: 640px) { .admin-menu ul { left: auto; right: -.4rem; max-width: calc(100vw - 1.5rem); } }
+/* One main action per project: All highlights stays filled, AI analysis is the outline button beside it */
+.button.secondary { background: transparent; color: var(--fg); border: 1px solid var(--fg); box-shadow: none; }
+.button.secondary:hover { color: var(--accent); border-color: var(--accent); text-decoration: none; }
+/* Prepared demo questions: one small bordered list, a row per question, the same width on desktop and phone */
+.main-col > .q-list { margin: 0 0 1.4rem; max-width: 34rem; }
+.q-list .q-label { margin: 0 0 .3rem; font-family: var(--font-mono); font-size: .72rem; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
+.q-list ul { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); background: var(--card); }
+.q-list li + li { border-top: 1px solid var(--line); }
+.q-list .q-row { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; width: 100%; margin: 0; padding: .5rem .8rem;
+  text-align: left; font-family: var(--font-ui); font-size: .88rem; font-weight: 400; line-height: 1.4; color: var(--fg);
+  background: transparent; border: 0; border-radius: 0; box-shadow: none; transform: none; white-space: normal; overflow-wrap: anywhere; }
+.q-list .q-row:active { transform: none; box-shadow: none; }
+.q-list .q-row > span { color: var(--muted); flex: none; }
+.q-list .q-row:hover, .q-list .q-row:focus-visible { background: var(--accent-soft); color: var(--accent); text-decoration: none; }
+.q-list .q-row:hover > span, .q-list .q-row:focus-visible > span { color: var(--accent); }
+.q-list .q-more { color: var(--accent); font-size: .82rem; }
+/* Transcript table: the whole row opens the interview (the title link stretches over the row) */
+table.rows-link tbody tr { position: relative; cursor: pointer; }
+table.rows-link td:first-child a::after { content: ""; position: absolute; inset: 0; }
+table.rows-link td:first-child a:focus-visible { outline: none; }
+table.rows-link tbody tr:has(a:focus-visible) { outline: 2px solid var(--accent); outline-offset: -2px; }
