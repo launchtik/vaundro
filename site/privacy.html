@@ -7,10 +7,10 @@
   <meta name="robots" content="noindex">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css?v=e5def657">
-  <!-- release:if analytics (off)
-  <meta name="vaundro-counter" content="{{counter_url}}">
+  <!-- release:if analytics | counter_url=https://demo.vaundro.com/e -->
+  <meta name="vaundro-counter" content="https://demo.vaundro.com/e">
   <script src="/count.js" defer></script>
-  release:end -->
+  <!-- release:end -->
 </head>
 <body>
   <header class="top">
@@ -79,14 +79,14 @@
       Information Dispute Mediation Committee (www.kopico.go.kr). <!-- Verify both before publishing. --></p>
 
     <h2>Cookies and analytics</h2>
-    <!-- release:if not analytics -->
+    <!-- release:if not analytics (off)
     <p>This page sets no cookies and loads no trackers or analytics.</p>
-    <!-- release:end -->
-    <!-- release:if analytics (off)
+    release:end -->
+    <!-- release:if analytics -->
     <p>This site sets no cookies. It uses Cloudflare Web Analytics, which counts page views
       without cookies and without keeping your IP address. It also counts a few clicks, such as
       on the demo link, as totals per day, with nothing that identifies you.</p>
-    release:end -->
+    <!-- release:end -->
 
   </main>
 
