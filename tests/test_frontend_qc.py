@@ -73,3 +73,26 @@ def test_guide_sheet_never_hides_forms(client):
     assert ".side-col { padding-bottom: calc(2rem + var(--sheet-room, 0px)); }" in css[flow:]
     js = client.get("/static/sheet.js").text
     assert 'style.setProperty("--sheet-room"' in js and 'getComputedStyle(sheet).position === "fixed"' in js
+
+
+def _contrast(a, b):
+    def lum(h):
+        c = [int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+        c = [x / 12.92 if x <= 0.03928 else ((x + 0.055) / 1.055) ** 2.4 for x in c]
+        return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
+    hi, lo = sorted((lum(a), lum(b)), reverse=True)
+    return (hi + 0.05) / (lo + 0.05)
+
+
+def test_dark_mode_error_and_chip_text_reads(client):
+    """Dark mode sets its own --danger and --warn (the light ones were 2.6:1 on the dark card), and a chosen
+    chip writes in white or black by its colour instead of always white (2.47:1 on the dark accent)."""
+    css = client.get("/static/theme.css").text
+    darks = re.findall(r"--bg: #0f1116;.*?color-scheme: dark;", css, re.S)
+    assert len(darks) == 2
+    for block in darks:
+        danger = re.search(r"--danger: (#[0-9a-f]{6})", block).group(1)
+        warn = re.search(r"--warn: (#[0-9a-f]{6})", block).group(1)
+        for bg in re.findall(r"--(?:bg|card|soft|accent-soft|rail): (#[0-9a-f]{6})", block):
+            assert _contrast(danger, bg) >= 4.5 and _contrast(warn, bg) >= 4.5, (bg, danger, warn)
+    assert "color: oklch(from var(--t) clamp(0, (0.56 - l) * 1000, 1) 0 0)" in css
