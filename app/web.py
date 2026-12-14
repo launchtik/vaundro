@@ -19,7 +19,7 @@ from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app import access_log, audit, auth, billing, recording, services
+from app import access_log, audit, auth, billing, recording, search_view, services
 from app.ai import analysis
 from app.ai import settings as ai_settings
 from app.ai.providers import AIError
@@ -349,11 +349,19 @@ def delete_tag(slug: str, tag_id: uuid.UUID, request: Request, user: User = WebU
 @router.get("/w/{slug}/search", response_class=HTMLResponse)
 def workspace_search(slug: str, request: Request, q: str = "", tag: str = "", user: User = WebUser, db: Session = SessionDep):
     ws = _ws(request, db, slug, "viewer")
-    tag_id = uuid.UUID(tag) if tag else None
-    hits = services.search(db, q.strip()[:200], workspace_id=ws.id, tag_id=tag_id, limit=100) if q.strip() else []
+    tag_id = _uuid_or_none(tag)
+    results = search_view.search(db, q, workspace_id=ws.id, tag_id=tag_id)
     projects = {p.id: p.name for p in db.scalars(select(Project).where(Project.workspace_id == ws.id))}
     tags = db.scalars(select(Tag).where(Tag.workspace_id == ws.id).order_by(func.lower(Tag.name))).all()
-    return _render(request, "search.html", ws=ws, project=None, q=q, tag_id=tag_id, hits=hits, projects=projects, tags=tags)
+    return _render(request, "search.html", ws=ws, project=None, q=q, tag_id=tag_id, results=results, projects=projects,
+                   tags=tags)
+
+
+def _uuid_or_none(value: str) -> uuid.UUID | None:
+    try:
+        return uuid.UUID(value) if value else None
+    except ValueError:
+        return None
 
 
 # --- projects --------------------------------------------------------------------
@@ -489,9 +497,9 @@ def highlights(project_id: uuid.UUID, request: Request, tag: str = "", untagged:
 @router.get("/p/{project_id}/search", response_class=HTMLResponse)
 def project_search(project_id: uuid.UUID, request: Request, q: str = "", tag: str = "", user: User = WebUser, db: Session = SessionDep):
     p, ws = _project(request, db, project_id, "viewer")
-    tag_id = uuid.UUID(tag) if tag else None
-    hits = services.search(db, q.strip()[:200], project_id=p.id, tag_id=tag_id, limit=100) if q.strip() else []
-    return _render(request, "search.html", ws=ws, project=p, q=q, tag_id=tag_id, hits=hits, projects={p.id: p.name},
+    tag_id = _uuid_or_none(tag)
+    results = search_view.search(db, q, project_id=p.id, tag_id=tag_id)
+    return _render(request, "search.html", ws=ws, project=p, q=q, tag_id=tag_id, results=results, projects={p.id: p.name},
                    tags=services.tags_for_project(db, p))
 
 
@@ -511,11 +519,14 @@ def _transcript(db: Session, p: Project, transcript_id: uuid.UUID) -> Transcript
     return t
 
 
-def render_body(t: Transcript, items: list[Highlight]) -> Markup:
+def render_body(t: Transcript, items: list[Highlight], found: tuple[int, int] | None = None) -> Markup:
     """Transcript text as spans. The text nodes add up to exactly `t.body`, so the
     browser can turn a selection into character offsets. Timestamps are drawn with
-    CSS (::before), which keeps them out of the selected text."""
+    CSS (::before), which keeps them out of the selected text. `found` marks the passage a search result
+    points at (class "found"; its first span has id "found")."""
     cuts = {0, len(t.body)}
+    if found:
+        cuts.update(found)
     seg_at: dict[int, dict] = {}
     speaker_end: set[int] = set()
     for seg in t.segments or []:
@@ -549,6 +560,10 @@ def render_body(t: Transcript, items: list[Highlight]) -> Markup:
             cls.append("hl")
             cls.append(f"hl{min(len(ids), 3)}")
             attrs += f' data-h="{" ".join(ids)}"'
+        if found and found[0] <= a and b <= found[1]:
+            cls.append("found")
+            if a == found[0]:
+                attrs = ' id="found" tabindex="-1"' + attrs
         if any(s <= a and b <= e for s, e, _ in unsure):
             cls.append("unsure")
         why = next((w for s, e, w in check if s <= a and b <= e), None)
@@ -563,15 +578,20 @@ def render_body(t: Transcript, items: list[Highlight]) -> Markup:
 
 
 @router.get("/p/{project_id}/t/{transcript_id}", response_class=HTMLResponse)
-def transcript(project_id: uuid.UUID, transcript_id: uuid.UUID, request: Request, user: User = WebUser, db: Session = SessionDep):
+def transcript(project_id: uuid.UUID, transcript_id: uuid.UUID, request: Request, at: str = "",
+               user: User = WebUser, db: Session = SessionDep):
     p, ws = _project(request, db, project_id, "viewer")
     t = _transcript(db, p, transcript_id)
+    found = None  # ?at=START-END from a search result: the passage to show
+    if m := re.fullmatch(r"(\d{1,9})-(\d{1,9})", at):
+        s0, e0 = int(m[1]), min(int(m[2]), len(t.body))
+        found = (s0, e0) if s0 < e0 else None
     access_log.record_request_view(db, request, t, ws.id)
     db.commit()
     items = db.scalars(select(Highlight).where(Highlight.transcript_id == t.id).order_by(Highlight.start_offset)).all()
     tags = services.tags_for_project(db, p)
     summary = _latest(db, p.id, "summary", t.id)
-    return _render(request, "transcript.html", ws=ws, project=p, t=t, items=items, body_html=render_body(t, items),
+    return _render(request, "transcript.html", ws=ws, project=p, t=t, items=items, body_html=render_body(t, items, found),
                    correctable=correct.correctable(t), to_check=to_check(t.segments),
                    summary=summary[0] if summary else None, tags=tags, tags_json=json.dumps([{"id": str(x.id), "name": x.name} for x in tags]))
 

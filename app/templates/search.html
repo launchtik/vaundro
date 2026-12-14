@@ -2,36 +2,78 @@
 {% from "_tag.html" import chip %}
 {% block title %}Search{% endblock %}
 {% block crumbs %}<span>/</span><span>Search</span>{% endblock %}
+{% macro match_row(m) %}
+  <li class="match">
+    <p class="where">{% if m.start_ms is not none %}<span class="ts">{{ m.start_ms|ms }}</span>{% endif %}
+      <span class="badge">{{ {'transcript': 'Transcript', 'highlight': 'Highlight', 'note': 'Research note', 'name': 'Name'}[m.where] }}</span></p>
+    {% if m.where == 'name' %}<p class="muted small">The interview’s title or participant matches.</p>
+    {% else %}<p class="quote">{{ m.snippet }}</p>{% endif %}
+    {% if m.tags %}<div class="chips">{% for t in m.tags %}{{ chip(t) }}{% endfor %}</div>{% endif %}
+    {% if m.note %}<p class="note"><span class="note-label">Research note</span> {{ m.note }}</p>{% endif %}
+    <p class="small"><a href="{{ m.href }}">{{ 'Open interview' if m.where == 'name' else 'Open in transcript' if '/t/' in m.href else 'Open in highlights' }}</a></p>
+  </li>
+{% endmacro %}
 {% block content %}
 <h1>Search {% if project %}{{ project.name }}{% else %}all projects{% endif %}</h1>
-<form class="stack search-form" action="">
+<form class="stack search-form" action="" role="search">
   <div class="row">
-    <input name="q" value="{{ q }}" placeholder='Try: onboarding "too slow" -pricing' autofocus aria-label="Search">
-    <select name="tag" aria-label="Only highlights with tag">
+    <input name="q" value="{{ q }}" placeholder='Try: onboarding "too slow" -pricing' {% if not q %}autofocus {% endif %}aria-label="Search words">
+    <select name="tag" aria-label="What to search">
       <option value="">Transcripts and highlights</option>
       {% for t in tags %}<option value="{{ t.id }}" {% if tag_id == t.id %}selected{% endif %}>Highlights tagged {{ t.name }}</option>{% endfor %}
     </select>
     <button>Search</button>
   </div>
-  <p class="muted">Use quotes for a phrase, a minus sign to exclude a word, and “or” between alternatives.</p>
+  <details class="search-help">
+    <summary class="muted small">How search matches words</summary>
+    <ul class="small">
+      <li>It looks for the words you type, not their meaning: “expensive” won’t find “costs too much”.</li>
+      <li>English words match in any form: “pause” also finds “paused” and “pausing”.</li>
+      <li>Very common words such as “not”, “too” and “the” are skipped, so “not working” searches for “working”.</li>
+      <li>Whole words only: “invoi” won’t find “invoice”. Accents count: “cafe” won’t find “café”.</li>
+      <li>Words in other languages, such as Korean, match only exactly as written.</li>
+      <li>Put a phrase in quotes, a minus sign before a word to leave it out, and “or” between alternatives.</li>
+    </ul>
+  </details>
 </form>
-{% if q %}
-<p class="muted">{{ hits|length }} result{{ 's' if hits|length != 1 }}</p>
-<ol class="hits">
-{% for h in hits %}
-  <li class="hit {{ h.kind }}">
-    <span class="badge">{{ h.kind }}</span>
-    {% if h.transcript_id %}
-    <a href="/p/{{ h.project_id }}/t/{{ h.transcript_id }}{% if h.kind == 'highlight' %}#h-{{ h.id }}{% endif %}">{{ h.title }}</a>
-    {% else %}
-    <a href="/p/{{ h.project_id }}/highlights">{{ h.title }}</a>
-    {% endif %}
-    {% if not project %}<span class="muted">in {{ projects.get(h.project_id, '') }}</span>{% endif %}
-    <p>{{ h.snippet|safe }}</p>
-  </li>
+{% if q.strip() %}
+<div class="results">
+{% if results.common_words_only %}
+  <p class="lead">Every word you searched for is one that search skips, such as “not” or “the”. Add a more specific word.</p>
+{% elif not results.groups %}
+  <p class="lead">Nothing matched. Try fewer or different words.</p>
 {% else %}
-  <li class="muted">Nothing matched. Try fewer or different words.</li>
-{% endfor %}
-</ol>
+  <p class="count"><strong>{{ results.match_count }} match{{ 'es' if results.match_count != 1 }}</strong>
+    {%- if results.interview_count %} across {{ results.interview_count }} interview{{ 's' if results.interview_count != 1 }}{% endif %}
+    {%- if results.unlinked_count %}{{ ',' if results.interview_count }} {{ results.unlinked_count }} in quotes with no transcript{% endif %}
+    {%- if results.capped %}. More interviews matched than one page shows; these are the {{ results.interview_count }} closest. Add words to narrow it down{% endif %}</p>
+  <ol class="groups">
+  {% for g in results.groups %}
+    <li class="group">
+      <header class="g-head">
+        <h2>{% if g.transcript_id %}<a href="/p/{{ g.project_id }}/t/{{ g.transcript_id }}">{{ g.heading }}</a>{% else %}{{ g.heading }}{% endif %}</h2>
+        <p class="muted small">
+          {%- set bits = [] -%}
+          {%- if g.participant and g.title != g.participant %}{% set _ = bits.append(g.title) %}{% endif -%}
+          {%- if g.interview_date %}{% set _ = bits.append(g.interview_date.strftime('%B %-d, %Y')) %}{% endif -%}
+          {%- if not project %}{% set _ = bits.append(projects.get(g.project_id, '')) %}{% endif -%}
+          {%- set _ = bits.append(g.total ~ ' match' ~ ('es' if g.total != 1 else '')) -%}
+          {{ bits|reject('equalto', '')|join(' · ') }}</p>
+      </header>
+      <ol class="matches">
+        {% for m in g.shown %}{{ match_row(m) }}{% endfor %}
+      </ol>
+      {% if g.hidden %}
+      <details class="more">
+        <summary class="small">Show {{ g.total - g.shown|length }} more in this interview</summary>
+        <ol class="matches">{% for m in g.hidden %}{{ match_row(m) }}{% endfor %}</ol>
+        {% if g.not_listed %}<p class="muted small">{{ g.not_listed }} more not listed. Add words to narrow the search, or open the interview.</p>{% endif %}
+      </details>
+      {% endif %}
+    </li>
+  {% endfor %}
+  </ol>
+{% endif %}
+</div>
 {% endif %}
 {% endblock %}
