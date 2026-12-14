@@ -685,21 +685,23 @@ def ai_settings_page(slug: str, request: Request, user: User = WebUser, db: Sess
 
 @router.post("/w/{slug}/ai-settings")
 def save_ai_settings(request: Request, slug: str, model: str = Form(""), api_key: str = Form(""), remove: str = Form(""),
+                     provider: str = Form("anthropic"), base_url: str = Form(""), api_version: str = Form(""),
                      user: User = WebUser, db: Session = SessionDep):
     ws = _ws(request, db, slug, "owner")
     if remove:
         ai_settings.clear(db, ws.id)
         audit.record(db, "ai_key.removed", request=request, actor=user, workspace_id=ws.id)
         db.commit()
-        return _redirect(f"/w/{slug}", "Removed this workspace's AI key.")
+        return _redirect(f"/w/{slug}", "Removed this workspace's AI settings.")
     try:
-        saved = ai_settings.save(db, ws.id, "anthropic", model, api_key)
+        saved = ai_settings.save(db, ws.id, provider, model, api_key, base_url, api_version)
     except AIError as e:
         return _redirect(f"/w/{slug}", e.message)
     audit.record(db, "ai_key.saved" if api_key.strip() else "ai_settings.saved", request=request, actor=user,
-                 workspace_id=ws.id, model=saved.model)
+                 workspace_id=ws.id, **ai_settings.audit_details(saved))
     db.commit()
-    return _redirect(f"/w/{slug}", "Saved AI settings." + (" The key is stored encrypted." if api_key.strip() else ""))
+    msg = "Saved AI settings." + (" The key is stored encrypted." if api_key.strip() else "")
+    return _redirect(f"/w/{slug}", msg + (" " + saved.notice if saved.notice else ""))
 
 
 def _latest(db: Session, project_id: uuid.UUID, kind: str, transcript_id: uuid.UUID | None = None, limit: int = 1):

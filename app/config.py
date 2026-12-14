@@ -15,9 +15,23 @@ class Settings(BaseSettings):
     secret_key: SecretStr | None = None
 
     # AI on your own key. A workspace's saved key wins over these.
-    ai_provider: str = "anthropic"          # anthropic | fake (fake: offline, for tests and demos)
-    ai_api_key: SecretStr | None = None     # falls back to ANTHROPIC_API_KEY for the anthropic provider
-    ai_model: str | None = None             # default per provider (anthropic: claude-opus-5-5)
+    ai_provider: str = "anthropic"          # anthropic | openai | azure | fake (fake: offline, for tests and demos)
+    # Falls back to ANTHROPIC_API_KEY (anthropic) or OPENAI_API_KEY (openai). Local servers such
+    # as Ollama need no key.
+    ai_api_key: SecretStr | None = None
+    ai_model: str | None = None             # default per provider (anthropic: claude-opus-5-5; openai: none, required)
+    # openai provider: any OpenAI-compatible chat completions API, e.g. http://localhost:11434/v1
+    # for Ollama. Unset = https://api.openai.com/v1.
+    ai_base_url: str | None = None
+    # azure provider: AI_BASE_URL is the resource endpoint (https://NAME.openai.azure.com), AI_MODEL
+    # the deployment name. Unset AI_API_VERSION uses Azure's v1 API; set it (e.g. 2024-10-21) for
+    # the older /openai/deployments/... URLs.
+    ai_api_version: str | None = None
+    # How long to wait for one answer. Local models on a CPU can be slow.
+    ai_timeout_seconds: float = 600
+    # May a workspace point AI at a private or local address (Ollama on this machine, a server on
+    # the office network)? Unset = yes when self-hosted, no when HOSTED=true. See app/ai/endpoints.py.
+    ai_allow_private_urls: bool | None = None
     ai_effort: str = "medium"               # low | medium | high | xhigh | max
     # Upper limit on interview text sent in one AI request. Bigger projects get a
     # clear error (themes, summaries) or a narrowed, disclosed search (Q&A),
@@ -105,7 +119,7 @@ class Settings(BaseSettings):
                     return "postgresql+psycopg://" + v[len(prefix):]
         return v
 
-    @field_validator("secret_key", "ai_api_key", "ai_model", "setup_token", "base_url", "cookie_secure",
+    @field_validator("secret_key", "ai_api_key", "ai_model", "ai_base_url", "ai_api_version", "ai_allow_private_urls", "setup_token", "base_url", "cookie_secure",
                      "railway_audit_token", "railway_audit_workspace_id", "railway_audit_project_id",
                      "railway_project_id", "polar_access_token", "polar_webhook_secret", "polar_product_starter",
                      "polar_product_team", "polar_product_business", mode="before")

@@ -161,7 +161,8 @@ def build_export(db: Session, ws: Workspace, who: User) -> tuple[bytes, list[Tra
             "tags": [{"id": t.id, "name": t.name, "project_id": t.project_id, "color": t.color,
                       "description": t.description, "highlight_count": counts.get(t.id, 0)} for t in tags],
             "projects": index_projects,
-            "ai_settings": ({"provider": ai.provider, "model": ai.model, "key_saved": bool(ai.api_key_encrypted)}
+            "ai_settings": ({"provider": ai.provider, "model": ai.model, "base_url": ai.base_url,
+                             "api_version": ai.api_version, "key_saved": bool(ai.api_key_encrypted)}
                             if ai else None),
         }))
     return buf.getvalue(), all_transcripts

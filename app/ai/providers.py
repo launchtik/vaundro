@@ -2,11 +2,13 @@
 
 A provider turns (system prompt, user prompt, JSON schema) into a dict that
 matches the schema. Analysis code (app/ai/analysis.py) never talks to a vendor
-SDK directly, so adding an OpenAI-compatible endpoint later means writing one
-class with `generate_json` and registering it in `PROVIDERS`.
+SDK directly: a new provider is one class with `generate_json`, registered in
+`PROVIDERS` and built in `_build`.
 
 Built in:
 - `anthropic`: Claude through the official SDK, structured outputs, adaptive thinking.
+- `openai`: any OpenAI-compatible chat completions server (Ollama, vLLM, LM Studio, OpenAI …),
+  and `azure`: Azure OpenAI. Both in app/ai/openai_compat.py.
 - `fake`: offline and deterministic, for tests and demos (AI_PROVIDER=fake). Never calls a network.
 """
 from __future__ import annotations
@@ -173,7 +175,9 @@ class FakeProvider:
         return {"answer": f"{len(cites)} interviews mention it {refs}.", "citations": cites}
 
 
-PROVIDERS = {"anthropic", "fake"}
+PROVIDERS = {"anthropic", "openai", "azure", "fake"}
+# Providers that talk to a server whose address is part of the settings.
+URL_PROVIDERS = {"openai", "azure"}
 
 # Tests can replace provider resolution entirely.
 _override: Callable[[Session, uuid.UUID], AIProvider] | None = None
@@ -184,8 +188,17 @@ def set_provider_override(fn: Callable[[Session, uuid.UUID], AIProvider] | None)
     _override = fn
 
 
+def workspace_configured(row) -> bool:
+    """Whether a workspace's saved settings choose its own AI (and so never use the server's key)."""
+    return bool(row and (row.api_key_encrypted or (row.provider in URL_PROVIDERS and row.base_url)))
+
+
 def get_provider(db: Session, workspace_id: uuid.UUID) -> AIProvider:
-    """The provider for a workspace: its saved settings first, then the server's env settings."""
+    """The provider for a workspace: its saved settings first, then the server's env settings.
+
+    A key always stays with the server it was given for: a workspace that names its own AI server
+    uses only its own saved key (or none, for a local server), never the server-wide one.
+    """
     if _override is not None:
         return _override(db, workspace_id)
     if get_settings().demo_mode:  # prepared answers only: never a real provider, never a key
@@ -195,25 +208,45 @@ def get_provider(db: Session, workspace_id: uuid.UUID) -> AIProvider:
 
     s = get_settings()
     row = db.get(WorkspaceAISettings, workspace_id)
-    provider = (row.provider if row and row.api_key_encrypted else None) or s.ai_provider
+    if workspace_configured(row):
+        key = None
+        if row.api_key_encrypted:
+            try:
+                key = decrypt_key(row.api_key_encrypted)
+            except KeyStoreError as e:
+                raise AIError(str(e), 400)
+        return _build(row.provider, model=row.model, key=key, base_url=row.base_url, api_version=row.api_version,
+                      workspace_url=True)
+    provider = s.ai_provider
     model = (row.model if row else None) or s.ai_model
     if provider == "fake":
         return FakeProvider(model=model or "fake-1")
-    if provider != "anthropic":
-        raise AIError(f"Unknown AI provider {provider!r}.", 400)
+    import os
+    key = s.ai_api_key.get_secret_value() if s.ai_api_key is not None else None
+    key = key or os.environ.get({"anthropic": "ANTHROPIC_API_KEY", "openai": "OPENAI_API_KEY",
+                                 "azure": "AZURE_OPENAI_API_KEY"}.get(provider, "")) or None
+    return _build(provider, model=model, key=key, base_url=s.ai_base_url, api_version=s.ai_api_version,
+                  workspace_url=False)
 
-    key = None
-    if row and row.api_key_encrypted:
-        try:
-            key = decrypt_key(row.api_key_encrypted)
-        except KeyStoreError as e:
-            raise AIError(str(e), 400)
-    elif s.ai_api_key is not None:
-        key = s.ai_api_key.get_secret_value()
-    else:
-        import os
-        key = os.environ.get("ANTHROPIC_API_KEY")
-    if not key:
-        raise AIError("AI is not set up. Add an Anthropic API key in the workspace's AI settings "
-                      "or set AI_API_KEY on the server.", 400)
-    return AnthropicProvider(api_key=key, model=model or DEFAULT_ANTHROPIC_MODEL, effort=s.ai_effort)
+
+def _build(provider: str, *, model: str | None, key: str | None, base_url: str | None, api_version: str | None,
+           workspace_url: bool) -> AIProvider:
+    s = get_settings()
+    if provider == "anthropic":
+        if not key:
+            raise AIError("AI is not set up. Add an API key in the workspace's AI settings "
+                          "or set AI_API_KEY on the server.", 400)
+        return AnthropicProvider(api_key=key, model=model or DEFAULT_ANTHROPIC_MODEL, effort=s.ai_effort)
+    if provider in URL_PROVIDERS:
+        from app.ai import endpoints, openai_compat
+        if provider == "openai":
+            url = endpoints.normalize(base_url or endpoints.DEFAULT_OPENAI_BASE_URL)
+            return openai_compat.OpenAICompatProvider(base_url=url, model=model or "", api_key=key,
+                                                      timeout=s.ai_timeout_seconds, check_url=workspace_url)
+        if not base_url:
+            raise AIError("Azure OpenAI needs the resource endpoint (AI_BASE_URL on the server).", 400)
+        url, deployment, version = endpoints.normalize_azure(base_url, api_version)
+        return openai_compat.AzureOpenAIProvider(base_url=url, model=model or deployment or "", api_key=key,
+                                                 api_version=version, timeout=s.ai_timeout_seconds,
+                                                 check_url=workspace_url)
+    raise AIError(f"Unknown AI provider {provider!r}.", 400)

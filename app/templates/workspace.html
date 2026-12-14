@@ -58,29 +58,45 @@
   {% if is_owner and demo %}
   <details class="settings" id="ai">
     <summary>AI settings</summary>
-    <p class="small">In the demo, AI shows results prepared in advance and never calls a model. On your own copy, it runs on your own Anthropic API key.</p>
+    <p class="small">In the demo, AI shows results prepared in advance and never calls a model. On your own copy, it runs on your own Anthropic key or on a model server you choose, such as Ollama.</p>
   </details>
   {% elif is_owner %}
+  {% set prov = ai.provider if ai.source == 'workspace' else 'anthropic' %}
   <details class="settings" id="ai" {% if ai.source == 'none' %}open{% endif %}>
     <summary>AI settings</summary>
     <p class="small">
-      {% if ai.source == 'workspace' %}Using this workspace's Anthropic key ({{ ai.key_hint }}).
-      {% elif ai.source == 'server' %}Using the server's key. Add your own to bill AI to your account.
-      {% else %}AI themes, summaries and Q&amp;A run on your own Anthropic API key. Nothing is sent until you click an AI button.{% endif %}
+      {% if ai.source == 'workspace' %}
+        {% if ai.provider == 'anthropic' %}Using this workspace's Anthropic key ({{ ai.key_hint }}).
+        {% elif ai.provider == 'azure' %}Using Azure OpenAI at {{ ai.base_url }}{% if ai.has_key %} with this workspace's key ({{ ai.key_hint }}){% endif %}.
+        {% else %}Using the AI server at {{ ai.base_url }}{% if ai.has_key %} with this workspace's key ({{ ai.key_hint }}){% else %}, without a key{% endif %}.{% endif %}
+      {% elif ai.source == 'server' %}Using the server's AI settings. Choose your own below to use your own key or model server.
+      {% else %}AI themes, summaries and Q&amp;A run on your own Anthropic key, or on any OpenAI-compatible model server, such as Ollama on your own machine. Nothing is sent until you click an AI button.{% endif %}
     </p>
-    <form method="post" action="/w/{{ ws.slug }}/ai-settings" class="stack small" autocomplete="off">
-      <label>Anthropic API key
-        <input type="password" name="api_key" placeholder="{{ 'Leave empty to keep the saved key' if ai.source == 'workspace' else 'sk-ant-…' }}" autocomplete="new-password" aria-label="Anthropic API key"></label>
-      <label>Model
+    <form method="post" action="/w/{{ ws.slug }}/ai-settings" class="stack small ai-settings" autocomplete="off">
+      <label>Provider
+        <select name="provider" aria-label="Provider" data-ai-provider>
+          <option value="anthropic" {% if prov == 'anthropic' %}selected{% endif %}>Anthropic (Claude)</option>
+          <option value="openai" {% if prov == 'openai' %}selected{% endif %}>OpenAI-compatible server (Ollama, vLLM, LM Studio, OpenAI …)</option>
+          <option value="azure" {% if prov == 'azure' %}selected{% endif %}>Azure OpenAI</option>
+        </select></label>
+      <label data-ai-for="openai azure"><span data-ai-for="openai">Server base URL</span><span data-ai-for="azure">Resource endpoint</span>
+        <input name="base_url" value="{{ ai.base_url or '' }}" placeholder="http://localhost:11434/v1 or https://NAME.openai.azure.com" aria-label="Server base URL"></label>
+      <label data-ai-for="azure">API version <span class="muted">(optional; empty uses Azure's v1 API)</span>
+        <input name="api_version" value="{{ ai.api_version or '' }}" placeholder="2024-10-21" aria-label="API version"></label>
+      <label>API key <span class="muted" data-ai-for="openai">(optional for a local server)</span>
+        <input type="password" name="api_key" placeholder="{{ 'Leave empty to keep the saved key' if ai.has_key and ai.source == 'workspace' else 'Paste a key' }}" autocomplete="new-password" aria-label="API key"></label>
+      <label><span data-ai-for="anthropic openai">Model</span><span data-ai-for="azure">Deployment name</span>
         <input name="model" value="{{ ai.model }}" aria-label="Model"></label>
+      <p class="muted" data-ai-for="openai azure">Changing the provider or the server removes the saved key, so a key is never sent to a new server.</p>
       {% if not ai.can_save_keys %}<p class="warn">The server has no SECRET_KEY, so keys cannot be saved here yet. Set SECRET_KEY (or AI_API_KEY) and restart.</p>{% endif %}
       <button>Save</button>
     </form>
     {% if ai.source == 'workspace' %}
-    <form method="post" action="/w/{{ ws.slug }}/ai-settings" class="inline small"><input type="hidden" name="remove" value="1"><button class="danger">Remove key</button></form>
+    <form method="post" action="/w/{{ ws.slug }}/ai-settings" class="inline small"><input type="hidden" name="remove" value="1"><button class="danger">Remove AI settings</button></form>
     {% endif %}
   </details>
   {% endif %}
 </aside>
 </div>
 {% endblock %}
+{% block scripts %}<script src="{{ asset('ai-settings.js') }}" defer></script>{% endblock %}

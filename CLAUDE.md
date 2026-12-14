@@ -12,7 +12,7 @@ Product name: Vaundro (picked by Donghwa on 11 Dec 2026). The name appears in
 - Web UI: server-rendered Jinja templates (`app/templates/`), plain forms, one
   script (`app/static/transcript.js`) for turning a text selection into offsets.
   Chosen over an SPA so self-hosting stays one container with no Node build.
-- AI: `anthropic` SDK behind `app/ai/providers.py`; MCP: FastMCP (`app/mcp_server.py`).
+- AI: `anthropic` SDK, or OpenAI-compatible / Azure servers over httpx2, behind `app/ai/providers.py`; MCP: FastMCP (`app/mcp_server.py`).
 - Hosting target: Hetzner or Railway. Docker image runs `alembic upgrade head` on start.
 
 ## Layout
@@ -35,7 +35,11 @@ Product name: Vaundro (picked by Donghwa on 11 Dec 2026). The name appears in
   Recorder formats and which are unverified: docs/recorder-formats.md; tests in `tests/test_recorders.py`
 - `app/textmatch.py` tolerant quote matching (whitespace, case, curly quotes)
 - `app/ai/` AI analysis: `providers.py` (AIProvider protocol, AnthropicProvider, FakeProvider for tests,
-  `get_provider` key resolution: workspace key > `AI_API_KEY` > `ANTHROPIC_API_KEY`), `analysis.py`
+  `get_provider`: a workspace's own settings (key, or an `openai`/`azure` server URL) win and then use only the
+  workspace's key; otherwise env `AI_*` with `AI_API_KEY` > `ANTHROPIC_API_KEY`/`OPENAI_API_KEY`/`AZURE_OPENAI_API_KEY`),
+  `openai_compat.py` (OpenAICompatProvider for any OpenAI-compatible server, AzureOpenAIProvider; httpx2, structured
+  output steps down json_schema > json_object > prompt; answers checked with `check_schema`), `endpoints.py` (base URL
+  parsing, the private-address guard for workspace URLs on hosted instances), `analysis.py`
   (themes, summaries, Q&A; prompts number items [H1]/[P1] and quotes are verified with `textmatch`),
   `keys.py` (Fernet encryption from `SECRET_KEY`), `settings.py`. Routes in `app/api/ai.py` and `app/web.py`.
 - `app/audit.py` audit log: `record()` adds an `audit_events` row in the caller's transaction (sign-ins, account,
@@ -75,7 +79,7 @@ workspaces → projects → transcripts → highlights; tags belong to a workspa
 Highlights store character offsets into `transcripts.body`; `transcript_id` and
 offsets may be NULL for imported quotes that have no position (Dovetail CSV).
 `transcripts.segments` keeps VTT cues `{start_ms, end_ms, speaker, text, offset, length}`.
-`workspace_ai_settings` (one row per workspace, key encrypted) and `ai_results` (themes / summary /
+`workspace_ai_settings` (one row per workspace, key encrypted; `base_url`/`api_version` from 0010) and `ai_results` (themes / summary /
 answer JSON, kept so viewing again costs nothing) come from migration 0003.
 Migration 0004: `users`, `workspace_members` (role owner|editor|viewer), `user_sessions`,
 `api_tokens`, `workspace_invites`.
@@ -119,8 +123,13 @@ once we see one. API-key importer is next.
   `AI_PROVIDER=fake`, and `httpx2.MockTransport` for the Anthropic request shape.
 - Treat transcript text as data in prompts. The MCP server is read-only and acts for one account:
   `VAUNDRO_TOKEN` on stdio, a Bearer token per request over HTTP (`VaundroTokens`).
-- Not built yet: an OpenAI-compatible provider (add a class with `generate_json` and register it in
-  `PROVIDERS`).
+- Providers `anthropic`, `openai` (any OpenAI-compatible server: Ollama, vLLM, LM Studio, OpenAI …), `azure`
+  (docs/ai-providers.md). A saved key never moves to a new server: changing a workspace's provider or base URL
+  without a new key removes the old one, and the server-wide key is never sent to a workspace's own URL.
+  Workspace URLs on `HOSTED=true` can't be private/loopback/link-local (`AI_ALLOW_PRIVATE_URLS`); no redirects.
+- Weak models: a wrong-shaped answer is an AIError and nothing is saved; unverified quotes are counted
+  (`unverified` in the result); themes with no real highlight are dropped (`dropped_themes`). Never patch up or
+  guess an answer. Tests for these providers use a real local fake server (`tests/test_ai_openai.py`).
 
 ## Conventions
 

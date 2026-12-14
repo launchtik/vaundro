@@ -5,11 +5,12 @@
 {% block content %}
 <h1>AI analysis</h1>
 {% if demo %}
-<p class="muted">In the demo, these results were prepared in advance and nothing is sent to a model. On your own copy, each run is one call to Anthropic on your own API key, and results are saved here.</p>
+<p class="muted">In the demo, these results were prepared in advance and nothing is sent to a model. On your own copy, each run is one call to the AI you choose (your own Anthropic key, or a model server such as Ollama), and results are saved here.</p>
 {% else %}
-<p class="muted">{% if ai.source == 'workspace' %}Uses this workspace's API key{% elif ai.source == 'server' %}Uses the server's API key{% else %}No API key yet{% endif %}
-  · model {{ ai.model }}. Each run is one paid call to {{ 'Anthropic' if ai.provider == 'anthropic' else ai.provider }}; results are saved here.
-  {% if ai.source == 'none' %}{% if is_owner %}<a href="/w/{{ ws.slug }}#ai">Add a key in the workspace's AI settings.</a>{% else %}A workspace owner can add a key in the workspace's AI settings.{% endif %}{% endif %}</p>
+{% set prov_name = {'anthropic': 'Anthropic', 'openai': 'your AI server', 'azure': 'Azure OpenAI', 'fake': 'the offline test provider'}.get(ai.provider, ai.provider) %}
+<p class="muted">{% if ai.source == 'workspace' %}Uses this workspace's AI settings{% elif ai.source == 'server' %}Uses the server's AI settings{% else %}AI is not set up yet{% endif %}
+  · model {{ ai.model or '(none chosen)' }}. Each run is one call to {{ prov_name }}{% if ai.provider in ('anthropic', 'azure') %}, billed by them{% endif %}; results are saved here.
+  {% if ai.source == 'none' %}{% if is_owner %}<a href="/w/{{ ws.slug }}#ai">Set it up in the workspace's AI settings.</a>{% else %}A workspace owner can set it up in the workspace's AI settings.{% endif %}{% endif %}</p>
 {% endif %}
 
 <section id="answers">
@@ -26,6 +27,7 @@
   <article class="answer">
     <h3>{{ r.question }}</h3>
     <p class="answer-text">{{ r.answer|cite_links(pre) }}</p>
+    {% if r.unverified %}<p class="warn small">{{ r.unverified }} of {{ r.citations|length }} quote{{ 's' if r.citations|length != 1 }} in this answer {{ 'was' if r.unverified == 1 else 'were' }} not found in the interviews. Check the answer against the transcripts before you rely on it.</p>{% endif %}
     {% if r.scope.transcripts_used < r.scope.transcripts_total %}<p class="warn small">Based on the {{ r.scope.transcripts_used }} of {{ r.scope.transcripts_total }} interviews that best match the question (the project is too large to read in full).</p>{% endif %}
     {% if r.citations %}
     <ol class="citations">
@@ -51,6 +53,7 @@
   </form>
   {% endif %}
   {% if themes %}
+  {% if themes.result.dropped_themes %}<p class="warn small">The model suggested {{ themes.result.dropped_themes }} more theme{{ 's' if themes.result.dropped_themes != 1 }} that pointed at no highlight in this project; {{ 'it was' if themes.result.dropped_themes == 1 else 'they were' }} left out.</p>{% endif %}
   <p class="muted small">From {{ themes.result.highlight_count }} highlights · {{ themes.created_at.strftime('%Y-%m-%d %H:%M') }} · {{ themes.model }}</p>
   <div class="themes">
   {% for th in themes.result.themes %}

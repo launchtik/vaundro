@@ -167,8 +167,14 @@ class ImportReport(BaseModel):
 # --- AI ------------------------------------------------------------------------
 
 class AISettingsIn(BaseModel):
+    # anthropic | openai (any OpenAI-compatible server: Ollama, vLLM, LM Studio, OpenAI …) | azure (Azure OpenAI)
     provider: str = "anthropic"
-    model: str | None = Field(None, max_length=100)
+    model: str | None = Field(None, max_length=200)  # azure: the deployment name
+    # openai: the server, e.g. http://localhost:11434/v1. azure: the resource endpoint, e.g.
+    # https://my-resource.openai.azure.com (a full deployment URL is accepted too).
+    # Changing the provider or this URL drops the saved key, so a key never goes to a new server unasked.
+    base_url: str | None = Field(None, max_length=1000)
+    api_version: str | None = Field(None, max_length=40)  # azure only; empty = Azure's v1 API
     # Leave out (or null) to keep the saved key. Write-only: never returned.
     api_key: str | None = Field(None, max_length=500)
 
@@ -176,10 +182,13 @@ class AISettingsIn(BaseModel):
 class AISettingsOut(BaseModel):
     provider: str
     model: str
+    base_url: str | None = None  # providers "openai" and "azure"
+    api_version: str | None = None  # "azure" only
     has_key: bool
     key_hint: str | None
     source: str  # "workspace" (key saved here), "server" (env), or "none"
     can_save_keys: bool  # False until SECRET_KEY is set on the server
+    notice: str | None = None  # set after a save that changed something the caller should know about
 
 
 class AskIn(BaseModel):

@@ -52,7 +52,7 @@
               <td class="hot">Free to self-host. Hosted plans planned at $24, $69 and $149 a month, never per seat, with free viewers.</td>
               <td>Bronze: $4,800 a year for 5 users, plus credits (the plan is marked "coming soon"). Silver and Gold: talk to sales. No free plan listed.</td></tr>
             <tr><th scope="row">AI costs</th>
-              <td class="hot">You use your own Anthropic key and Anthropic bills you. No credits from us.</td>
+              <td class="hot">You use your own key (Anthropic, Azure OpenAI or any OpenAI-compatible service) and that provider bills you, or a local model at no cost per use. No credits from us.</td>
               <td>Credits at 15¢ each on every plan. Overages are on by default and billed monthly. Workspaces on older plans get a credit grant on 11 January 2027; to add credits after that, they move to Dovetail One.</td></tr>
             <tr><th scope="row">Self-hosting</th>
               <td class="hot">Yes, with Docker Compose.</td>
@@ -70,7 +70,7 @@
               <td class="hot">Themes, interview summaries, and answers with quotes checked against the transcript.</td>
               <td>Chat, Agents, Digital Twins and Channels.</td></tr>
             <tr><th scope="row">Choice of AI model</th>
-              <td class="hot">Anthropic today; more providers planned.</td>
+              <td class="hot">Your choice: Anthropic, Azure OpenAI, any OpenAI-compatible service, or a local model (Ollama, vLLM, LM Studio) when self-hosted. Bedrock and Vertex AI through a LiteLLM proxy.</td>
               <td>"Choice of LLM provider" on Gold.</td></tr>
             <tr><th scope="row">Single sign-on</th>
               <td class="hot">Not yet.</td>
@@ -99,7 +99,8 @@
           <li><strong>AI without credits.</strong> Your key, your provider's rates, your
             provider's terms. Without a key, everything except AI still works.</li>
           <li><strong>Your data where you put it.</strong> Self-hosted, transcripts leave your
-            server only when you send them to your AI provider or connect an assistant. Owners can export a whole
+            server only when you send them to your AI provider or connect an assistant. With a
+            local model, AI stays on your network too. Owners can export a whole
             workspace as a zip or delete it at any time.</li>
           <li><strong>Open code.</strong> Read it, change it, run it on your own terms.</li>
           <li><strong>Recordings stay with you.</strong> Self-hosted, transcription runs on your

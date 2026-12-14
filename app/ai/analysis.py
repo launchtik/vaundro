@@ -12,6 +12,7 @@ beyond writing a bad answer.
 """
 from __future__ import annotations
 
+import re
 import uuid
 from dataclasses import dataclass
 
@@ -182,7 +183,7 @@ def themes(db: Session, project: Project, provider: AIProvider | None = None) ->
     _check_size(prompt, "This project's highlights text")
 
     data = provider.generate_json(system=SYSTEM, prompt=prompt, schema=THEMES_SCHEMA)
-    out = []
+    out, dropped = [], 0
     for theme in data.get("themes", []):
         members = []
         for hid in dict.fromkeys(theme.get("highlight_ids", [])):
@@ -193,9 +194,18 @@ def themes(db: Session, project: Project, provider: AIProvider | None = None) ->
             members.append({"id": str(h.id), "text": h.text, "transcript_id": str(h.transcript_id) if h.transcript_id else None,
                             "transcript_title": t.title if t else None, "participant": t.participant if t else None,
                             "start_ms": h.start_ms})
+        if not members:  # a theme that points at no real highlight has nothing behind it
+            dropped += 1
+            continue
         out.append({"name": theme.get("name", "").strip()[:120] or "Untitled theme",
                     "description": theme.get("description", "").strip(), "highlights": members})
-    return _save(db, provider, project, "themes", {"themes": out, "highlight_count": len(highlights)})
+    if dropped and not out:
+        raise AIError(f"The model's themes didn't point to any of this project's highlights, so nothing was saved "
+                      f"({provider.model}). Try again, or use a larger model.", 502)
+    result = {"themes": out, "highlight_count": len(highlights)}
+    if dropped:
+        result["dropped_themes"] = dropped
+    return _save(db, provider, project, "themes", result)
 
 
 # --- transcript summary --------------------------------------------------------
@@ -243,8 +253,11 @@ def summarize(db: Session, transcript: Transcript, provider: AIProvider | None =
         p = by_id.get(str(kp.get("passage_id", "")).strip("[] "))
         points.append({"point": kp.get("point", "").strip(), "quote": kp.get("quote", "").strip(),
                        **_locate(kp.get("quote", ""), p, transcript)})
-    return _save(db, provider, project, "summary", {"summary": data.get("summary", "").strip(), "key_points": points},
-                 transcript_id=transcript.id)
+    result = {"summary": data.get("summary", "").strip(), "key_points": points}
+    unverified = sum(1 for kp in points if not kp["verified"])
+    if unverified:
+        result["unverified"] = unverified
+    return _save(db, provider, project, "summary", result, transcript_id=transcript.id)
 
 
 # --- Q&A -----------------------------------------------------------------------
@@ -321,11 +334,27 @@ def ask(db: Session, project: Project, question: str, provider: AIProvider | Non
     data = provider.generate_json(system=SYSTEM, prompt=prompt, schema=ANSWER_SCHEMA)
     citations = []
     for i, c in enumerate(data.get("citations", []), 1):
+        quote = c.get("quote", "")
         p = by_id.get(str(c.get("passage_id", "")).strip("[] "))
         t = p.transcript if p else None
-        citations.append({"n": i, "quote": c.get("quote", "").strip(),
+        where = _locate(quote, p, None)
+        if not where["verified"]:
+            # A wrong passage id (smaller models mix them up) doesn't make a real quote false: look for
+            # it in every interview that was sent. Never the other way round: a quote not found stays unverified.
+            for other in transcripts:
+                found = _locate(quote, None, other)
+                if found["verified"]:
+                    t, where = other, found
+                    break
+        citations.append({"n": i, "quote": quote.strip(),
                           "transcript_id": str(t.id) if t else None, "transcript_title": t.title if t else None,
-                          "participant": t.participant if t else None, **_locate(c.get("quote", ""), p, None)})
-    result = {"question": question, "answer": data.get("answer", "").strip(), "citations": citations,
+                          "participant": t.participant if t else None, **where})
+    # Drop [n] markers that point at no citation, so a reader never follows a link to nothing.
+    answer = re.sub(r"\[(\d{1,3})\]", lambda m: m.group(0) if 1 <= int(m.group(1)) <= len(citations) else "",
+                    data.get("answer", "")).strip()
+    result = {"question": question, "answer": answer, "citations": citations,
               "scope": {"transcripts_used": len(transcripts), "transcripts_total": total}}
+    unverified = sum(1 for c in citations if not c["verified"])
+    if unverified:
+        result["unverified"] = unverified
     return _save(db, provider, project, "answer", result, question=question)

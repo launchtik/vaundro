@@ -180,3 +180,5 @@ code { font-size: .88em; }
 }
 td select, .row select, .inline select { width: auto; }
 .note-text { white-space: pre-line; }
+
+.ai-settings [hidden] { display: none !important; }
