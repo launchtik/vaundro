@@ -55,14 +55,18 @@ def paste_transcript(body: TranscriptIn, project: Project = Depends(get_project)
 async def upload_transcript(
     file: UploadFile = File(...),
     title: str | None = Form(None),
-    participant: str | None = Form(None),
+    participant: str | None = Form(None, max_length=200),
     project: Project = Depends(get_project),
     db: Session = SessionDep,
 ):
     """Upload one transcript: .vtt, .srt, .txt, .md, .docx, .json or .csv (UTF-8 for text files).
     Without a title, the meeting title in the file is used, then the file name."""
     data = await file.read(services.MAX_UPLOAD_BYTES + 1)
-    t, _ = services.transcript_from_upload(db, project, file.filename or "transcript", data, title, participant)
+    name = file.filename or "transcript"
+    try:
+        t, _ = services.transcript_from_upload(db, project, name, data, title, participant)
+    except HTTPException as e:
+        raise HTTPException(e.status_code, f"{name}: {e.detail}")
     return t
 
 
@@ -72,13 +76,10 @@ async def upload_transcripts(files: list[UploadFile] = File(...), project: Proje
     """Upload several transcripts at once. Each file succeeds or fails on its own."""
     results = []
     for f in files:
-        name = f.filename or "transcript"
-        try:
-            t, fmt = services.transcript_from_upload(db, project, name, await f.read(services.MAX_UPLOAD_BYTES + 1))
-            results.append(UploadResult(filename=name, ok=True, format=fmt, transcript=TranscriptSummary.model_validate(t)))
-        except HTTPException as e:
-            db.rollback()
-            results.append(UploadResult(filename=name, ok=False, error=str(e.detail)))
+        r = services.upload_one(db, project, f.filename or "transcript", await f.read(services.MAX_UPLOAD_BYTES + 1))
+        if r["ok"]:
+            r["transcript"] = TranscriptSummary.model_validate(r["transcript"])
+        results.append(UploadResult(**r))
     return results
 
 

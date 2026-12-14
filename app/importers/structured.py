@@ -11,10 +11,11 @@ lists here.
 import csv
 import io
 import json
+import math
 import re
 from datetime import date, datetime, timezone
 
-from app.importers.common import cues_to_body, is_notice, merge_same_speaker, time_to_ms
+from app.importers.common import clean_text, cues_to_body, is_notice, merge_same_speaker, time_to_ms
 
 # field -> accepted names (compared after lower-casing and dropping spaces, _ and -).
 JSON_KEYS = {
@@ -63,11 +64,11 @@ def _to_ms(key: str | None, value) -> int | None:
             value = float(v)
         except ValueError:
             return None
-    if isinstance(value, bool) or not isinstance(value, (int, float)):
-        return None
-    if key and _norm(key).endswith("ms"):
-        return int(value)
-    return int(round(value * 1000))
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
+        return None  # NaN and Infinity are not times
+    ms = int(value) if key and _norm(key).endswith("ms") else int(round(value * 1000))
+    # Far beyond any recording under either reading (seconds or ms): drop it so it can't skew the guess in _turns.
+    return ms if abs(ms) <= 10**15 else None
 
 
 def _speaker_text(value) -> str | None:
@@ -75,7 +76,7 @@ def _speaker_text(value) -> str | None:
         _, value = _pick(value, ["name", "displayname", "speakername", "label"])
     if value is None or isinstance(value, (list, dict)):
         return None
-    s = str(value).strip()
+    s = clean_text(str(value)).strip()  # JSON escapes can carry NUL and lone surrogates
     return s[:120] or None
 
 
@@ -88,7 +89,7 @@ def _turn_text(value) -> str:
             if w is not None:
                 parts.append(str(w))
         value = " ".join(parts)
-    return re.sub(r"\s+", " ", str(value or "")).strip()
+    return re.sub(r"\s+", " ", clean_text(str(value or ""))).strip()
 
 
 def _turns(rows: list[dict], keys: dict[str, list[str]]) -> list[dict]:
@@ -160,6 +161,10 @@ def parse_json(raw: str) -> dict:
         doc = json.loads(raw)
     except json.JSONDecodeError as e:
         raise StructuredFormatError(f"this is not valid JSON (line {e.lineno})")
+    except RecursionError:
+        raise StructuredFormatError("this JSON is nested too deeply to be a transcript")
+    except ValueError:  # e.g. a number thousands of digits long
+        raise StructuredFormatError("this JSON has a value that can't be read")
     rows, holder = _find_turn_list(doc)
     cues = _turns(rows, JSON_KEYS)
     if not cues:
@@ -175,6 +180,13 @@ def parse_csv(raw: str) -> dict:
         dialect = csv.Sniffer().sniff(raw[:4096], delimiters=",;\t")
     except csv.Error:
         dialect = csv.excel
+    try:
+        return _parse_csv(raw, dialect)
+    except csv.Error:  # e.g. a cell bigger than the field limit set in common.py
+        raise StructuredFormatError("this CSV could not be read; export it again as a plain UTF-8 CSV")
+
+
+def _parse_csv(raw: str, dialect) -> dict:
     reader = csv.DictReader(io.StringIO(raw), dialect=dialect)
     headers = reader.fieldnames or []
     normed = {_norm(h) for h in headers}

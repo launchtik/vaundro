@@ -17,6 +17,7 @@ from dataclasses import dataclass, field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.importers.common import decode_text, safe_ms
 from app.models import Highlight, Project, Tag, Transcript
 from app.schemas import ImportReport, ImportRowError
 from app.textmatch import find_span, ms_at_offset
@@ -88,13 +89,10 @@ def _read_csv(data: bytes) -> tuple[list[str], list[dict[str, str]], dict[int, s
     A row like that usually means a stray quote or comma, so its cells can't be trusted to be in their columns."""
     if len(data) > MAX_BYTES:
         raise CsvImportError("CSV is larger than 20 MB")
-    if data.startswith((b"\xff\xfe", b"\xfe\xff")):
-        text = data.decode("utf-16")
-    else:
-        try:
-            text = data.decode("utf-8-sig")
-        except UnicodeDecodeError:
-            raise CsvImportError("CSV is not UTF-8; export it again as UTF-8")
+    try:
+        text = decode_text(data)
+    except UnicodeDecodeError:
+        raise CsvImportError("CSV is not UTF-8; export it again as UTF-8")
     if not text.strip():
         raise CsvImportError("CSV is empty")
     sample = text[:8192]
@@ -102,7 +100,13 @@ def _read_csv(data: bytes) -> tuple[list[str], list[dict[str, str]], dict[int, s
         dialect = csv.Sniffer().sniff(sample, delimiters=",;\t")
     except csv.Error:
         dialect = csv.excel
-    csv.field_size_limit(10 * 1024 * 1024)
+    try:
+        return _read_rows(text, dialect)
+    except csv.Error:  # e.g. a cell bigger than the field limit set in app/importers/common.py
+        raise CsvImportError("CSV could not be read; export it again as a plain UTF-8 CSV")
+
+
+def _read_rows(text: str, dialect) -> tuple[list[str], list[dict[str, str]], dict[int, str]]:
     reader = csv.DictReader(io.StringIO(text, newline=""), dialect=dialect)
     headers = [h.strip() if h else "" for h in (reader.fieldnames or [])]
     if not any(headers):
@@ -223,7 +227,7 @@ def import_dovetail_csv(db: Session, project: Project, data: bytes, mapping: dic
         if transcript is not None:
             h.transcript_id = transcript.id
             h.start_offset, h.end_offset = span
-            h.start_ms = ms_at_offset(transcript.segments, span[0])
+            h.start_ms = safe_ms(ms_at_offset(transcript.segments, span[0]))
             report.linked_to_transcript += 1
         else:
             report.unlinked += 1

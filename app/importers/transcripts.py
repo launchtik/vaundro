@@ -15,7 +15,7 @@ from dataclasses import dataclass
 from datetime import date
 
 from app.importers import structured
-from app.importers.common import cues_to_body, is_notice, merge_same_speaker, time_to_ms
+from app.importers.common import cues_to_body, decode_text, is_notice, merge_same_speaker, clean_text, time_to_ms
 from app.importers.vtt import looks_like_cues, looks_like_srt, parse_srt, parse_vtt
 
 SUPPORTED_EXTENSIONS = (".vtt", ".srt", ".txt", ".md", ".docx", ".json", ".csv")
@@ -237,7 +237,7 @@ def _parse_prose(text: str) -> ParsedTranscript:
 
 
 def parse_text(text: str) -> ParsedTranscript:
-    text = text.replace("\r\n", "\n").replace("\r", "\n").replace(" ", " ")
+    text = clean_text(text).replace("\r\n", "\n").replace("\r", "\n").replace(" ", " ")
     if text.lstrip().startswith("WEBVTT"):
         body, segments = parse_vtt(text, merge=True)
         return ParsedTranscript(body, segments, "vtt")
@@ -261,10 +261,8 @@ def parse_structured(kind: str, raw: str) -> ParsedTranscript:
 
 
 def decode(data: bytes) -> str:
-    if data.startswith((b"\xff\xfe", b"\xfe\xff")):
-        return data.decode("utf-16")
     try:
-        return data.decode("utf-8-sig")
+        return decode_text(data)
     except UnicodeDecodeError:
         raise TranscriptFormatError("the file is not UTF-8 text; save it as UTF-8 and try again")
 
