@@ -507,8 +507,8 @@ dialog.zoom form .btn { padding: 8px 14px; box-shadow: none; }
 /* ---------- Full-screen sections and the side bar (home page) ----------
    home.js adds .fp to <html> unless "reduce motion" is on. Each section then fills the
    screen below the top bar, with an empty stretch of page (--gap) before the next one.
-   With a mouse or trackpad, home.js moves the page with the wheel, one section at a time,
-   and snaps the last stretch into place; touch screens use the browser's own snapping. Where the
+   With a mouse or trackpad the page scrolls freely; once it stops close to a section,
+   home.js eases it into place; touch screens use the browser's own snapping. Where the
    browser supports scroll-driven animations, each piece of a section's content fades and
    slides in as it comes up from the bottom of the screen and out as it leaves at the top,
    exactly as far as you have scrolled; elsewhere it simply shows.
