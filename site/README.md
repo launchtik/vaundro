@@ -85,7 +85,8 @@ describes what's shown.
   the next. A scroll down that stops part way close to a section (within a fifth of the screen) eases there; further away it stays put, and the next scroll down still stops at the next section. Page Down,
   Space and the down arrow go one section; a section taller than the screen scrolls
   freely inside. Touch screens use the browser's proximity snapping (only near a section's place), only going down, and a flick down is held at the next section. On a wide screen the
-  How it works screenshots stay still and cross-fade as far as you have scrolled. Where the browser
+  How it works screenshots stay still: each holds for most of its step, then they cross-fade
+  quickly a little past halfway to the next. Where the browser
   supports scroll-driven animations, content fades in and out with the scroll position.
 - After the hero, short round-ended gray lines slide in on the middle of the left edge, one
   per section, with the section names beside them; the one in view is longer, thicker and
@@ -101,9 +102,9 @@ thread runs between the How it works steps (down the steps column on a wide scre
 from card to card on a phone, none in between). Above each later section's label sits a small
 drawing with a dotted thread that ends on the label's square: a magnifier over a transcript
 (AI), a padlock (Privacy), a truck carrying files (Imports), a terminal (MCP and API), a price
-tag (Pricing), a speech bubble (Questions) and a paper plane (Get started). They live inside
-the labels, so they fade with them, shrink to fit the space above the label, and are left out
-where they wouldn't fit. Decoration only: hidden from screen readers, no clicks, no animation.
+tag (Pricing), a speech bubble (Questions) and a paper plane (Get started). They sit in their
+sections but outside the content that fades in, so they're already showing before you scroll
+to them. They shrink to fit the space above the label, and are left out where they wouldn't fit. Decoration only: hidden from screen readers, no clicks, no animation.
 
 Without JavaScript everything shows at once and the page scrolls normally. With "reduce
 motion" on, nothing moves or snaps, and the side lines still show where you are.

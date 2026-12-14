@@ -9,8 +9,9 @@
      (Imports), a terminal (MCP and API), a price tag on a string (Pricing), a speech
      bubble (Questions) and a paper plane (Get started).
    Everything here is decoration: aria-hidden, no pointer events, no animation of its own.
-   Each drawing lives inside its label, so it fades and moves with it (style.css,
-   "Full-screen sections"). A drawing shrinks to fit the space it has, and is left out
+   The drawings are there before you scroll to them, to lead the eye on: each sits in its
+   section, outside the content that fades in as the section comes up (style.css,
+   "Full-screen sections"), so it never fades. The How it works thread fades with the steps. A drawing shrinks to fit the space it has, and is left out
    where even the smallest size wouldn't fit. Without JavaScript nothing is drawn. */
 (function () {
   "use strict";
@@ -156,7 +157,7 @@
       var label = sec && sec.querySelector(".label"), a = art[order[i]];
       if (!prev || !label || !a) continue;
       var s = gapSvgs[order[i]];
-      if (!s) { s = gapSvgs[order[i]] = svgEl("gap-art"); label.appendChild(s); }
+      if (!s) { s = gapSvgs[order[i]] = svgEl("gap-art"); sec.appendChild(s); }
       var room = before(prev);
       var sq = 4.4, mid = label.offsetHeight / 2;                     // the square's centre, in the label
       var avail = absTop(label) + mid - (room.bottom + 26);          // from the section above to the square
@@ -165,8 +166,11 @@
       var k = Math.min(1, avail / a.h, across / a.w);
       if (!(k >= 0.5)) { s.innerHTML = ""; s.style.display = "none"; continue; }
       s.style.display = "";
-      s.style.left = sq + "px";
-      s.style.top = mid + "px";
+      // The drawing sits in the section, not in the label, so it doesn't fade in with the
+      // section's content: placed at the label's square, measured from its own offsetParent.
+      var box = s.offsetParent || document.body;
+      s.style.left = n(absLeft(label) + sq - absLeft(box)) + "px";
+      s.style.top = n(absTop(label) + mid - absTop(box)) + "px";
       var top = -Math.min(avail / k, 360), bot = -(mid + 18) / k;
       s.innerHTML = '<g transform="scale(' + n(k * 100) / 100 + ')">' + a.draw(top, bot) + "</g>";
     }

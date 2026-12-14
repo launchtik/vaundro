@@ -38,11 +38,17 @@
       }, { rootMargin: "-45% 0px -50% 0px" });
       steps.forEach(function (s) { io.observe(s); });
     }
-    // Full-screen layout on a wide screen: the screens cross-fade exactly as far as you
-    // have scrolled from one step to the next (and the steps' text with them), with no
-    // movement of their own, so a screen stays still while the page settles.
+    // Full-screen layout on a wide screen: the screens cross-fade as you scroll from one step
+    // to the next (and the steps' text with them), with no movement of their own, so a
+    // screen stays still while the page settles. The fade is short and sits a little past
+    // halfway (FADE_FROM to FADE_TO of the way), so each screen holds for most of its step.
     var wideW = window.matchMedia("(min-width: 961px)"), bar = document.querySelector(".top");
     function pageY(el) { var t = 0; while (el) { t += el.offsetTop; el = el.offsetParent; } return t; }
+    var FADE_FROM = 0.35, FADE_TO = 0.6;
+    function fade(t) {
+      t = Math.min(1, Math.max(0, (t - FADE_FROM) / (FADE_TO - FADE_FROM)));
+      return t * t * (3 - 2 * t);
+    }
     var tieRaf = 0;
     function tie() {
       tieRaf = 0;
@@ -55,9 +61,12 @@
       var th = bar ? bar.offsetHeight : 0, y = window.scrollY;
       // The scroll position where each step sits in place.
       var at = steps.map(function (st, k) { return k === 0 ? pageY(walk.parentElement) - th : pageY(st) - th; });
+      // Between two steps, each screen holds still for the first FADE_FROM of the way, the
+      // two cross-fade quickly until FADE_TO, and the new screen holds for the rest, so it's
+      // fully there well before its step reaches its place.
       var w = at.map(function (p, k) {
-        if (y <= p) return k === 0 ? 1 : Math.max(0, 1 - (p - y) / (p - at[k - 1]));
-        return k === at.length - 1 ? 1 : Math.max(0, 1 - (y - p) / (at[k + 1] - p));
+        if (y <= p) return k === 0 ? 1 : fade((y - at[k - 1]) / (p - at[k - 1]));
+        return k === at.length - 1 ? 1 : 1 - fade((y - p) / (at[k + 1] - p));
       });
       screens.forEach(function (sc, k) {
         sc.style.opacity = w[k].toFixed(3);
