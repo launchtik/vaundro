@@ -32,6 +32,9 @@
 
   // Phones: one column at a time, with a switch between the transcript and the highlights. Wide screens show
   // both and ignore the switch (the CSS only acts below 861px).
+  // After a form on this page was sent, place-head.js takes the #anchor off the address so the page stays put;
+  // it is kept here so the right column still shows on phones and the card is still marked.
+  const kept = document.documentElement.getAttribute("data-place-hash"), hash = location.hash || kept || "";
   const page = document.querySelector(".interview"), sw = document.querySelector(".view-switch");
   function view(name) {
     if (!page || !sw) return;
@@ -45,7 +48,7 @@
       view(b.dataset.view);
       if (window.matchMedia("(max-width: 860px)").matches) sw.scrollIntoView({ block: "nearest" });
     }));
-    view(location.hash.startsWith("#h-") ? "highlights" : "transcript");
+    view(hash.startsWith("#h-") ? "highlights" : "transcript");
   }
 
   const ids = span => span.dataset.h.split(" ");
@@ -87,8 +90,9 @@
   }
 
   // Arriving with #h-<id> (after saving a highlight, or from a link): the card and its passage both in the middle.
-  if (location.hash.startsWith("#h-")) {
-    const id = location.hash.slice(3), card = mark(id), span = passage(id);
+  if (hash.startsWith("#h-")) {
+    const id = hash.slice(3), card = mark(id), span = passage(id);
+    if (kept) return;  // the page is being kept where the viewer was
     requestAnimationFrame(() => {
       if (span && scroller(span)) center(span, "auto");
       if (card) center(card, "auto");

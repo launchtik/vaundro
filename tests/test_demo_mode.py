@@ -119,7 +119,7 @@ def test_other_wordings_and_suggestions(demo):
     loc = r.headers["location"]
     assert "msg=" in loc and "try=" in loc
     page = c.get(loc)
-    assert "The demo has prepared answers for the questions below only" in page.text
+    assert "The demo has prepared answers for the questions above only" in page.text
     closest = demo_mode.sample_questions("Why customers cancel")[int(re.search(r"try=(\d+)", loc).group(1))]
     assert closest == "How much did price matter?"
     assert page.text.index(f'value="{closest}"') < page.text.index('value="What do people miss about Larder?"')

@@ -14,7 +14,7 @@ def test_unsigned_notice_is_ignored(client):
 
 def test_signed_notice_shows_and_cannot_be_changed(client):
     page = client.get("/account?" + flash.query("Saved."))
-    assert '<p class="flash" role="status">Saved.</p>' in page.text
+    assert '<p class="flash" role="status" data-msg>Saved.</p>' in page.text
     sig = flash.sign("Saved.")
     page = client.get("/account?msg=" + quote("Saved. Now email billing@example.com") + "&ms=" + sig)
     assert "billing@example.com" not in page.text
@@ -27,3 +27,11 @@ def test_notices_from_redirects_still_show(client):
     if "msg=" in loc:
         assert "&ms=" in loc
         assert 'class="flash"' in client.get(loc).text
+
+
+def test_pages_load_the_keep_in_place_scripts(client):
+    # place-head.js runs before the page is drawn (no defer); place.js after the content, before other scripts.
+    page = client.get("/login").text
+    assert '<script src="/static/place-head.js' in page.split("</head>")[0]
+    body = page.split("</main>")[1]
+    assert body.index("place.js") < body.index("drop.js")

@@ -190,7 +190,7 @@ class DemoNoAnswer(AIError):
     """A question the demo has no prepared answer for (the web page then suggests the closest ones)."""
 
     def __init__(self):
-        super().__init__("The demo has prepared answers for the questions below only, and sends nothing to a model. "
+        super().__init__("The demo has prepared answers for the questions above only, and sends nothing to a model. "
                          "On your own copy, any question goes to the AI you choose.", 400)
 
 
