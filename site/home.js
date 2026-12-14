@@ -134,15 +134,17 @@
 
 /* Full-screen sections and the side bar (style.css, "Full-screen sections").
    - With "reduce motion" off, <html> gets .fp: each section fills the screen.
-   - The mouse wheel and trackpad move the page toward the next section only as far as you
-     keep scrolling: slowly at first, faster through the middle (curve). Moving one section
-     takes SCRUB screen heights of wheel, a bit more than plain scrolling would. Past SNAP
-     the page finishes the move by itself; if you stop before that, it eases back. After a
-     move, more wheel is ignored until the wheel has been still for a moment (so a
-     trackpad's momentum doesn't carry on). Keys move a whole section at once. Sections
-     taller than the screen scroll as usual inside, and stop at their edges. If the page is
-     left between sections (scrollbar, find in page), it settles on the nearest one. Touch
-     screens keep their own scrolling, with the browser's snapping (style.css).
+   - With a mouse or trackpad there is an empty stretch of page (--gap) between sections.
+     The wheel moves the page through it only as far as you keep scrolling, about as far
+     as plain scrolling would: the section goes up and off, the empty gap passes, and the
+     next section comes up, a little faster through the middle (curve). Past SNAP the page
+     finishes the move by itself; if you stop before that, it settles back, or on to the
+     next section if it was more than half way. After a move, more wheel is ignored until
+     the wheel has been still for a moment (so a trackpad's momentum doesn't carry on).
+     Keys move a whole section at once. Sections taller than the screen scroll as usual
+     inside, and stop at their edges. If the page is left between sections (scrollbar,
+     find in page), it settles on the nearest one. Touch screens have no gap and keep
+     their own scrolling, with the browser's snapping (style.css).
    - Each section gets .in while it covers the middle of the screen, and .fp-above once
      it has gone up past it, so its content swooshes in from below and out upwards.
    - --topH and, on wide screens, --walk-head / --walk-tail are measured so the How it
@@ -203,9 +205,9 @@
   if (still) return;
 
   /* ---------- One section at a time, driven by the wheel ---------- */
-  var SCRUB = 1.3;   // wheel distance to move one section, in screen heights (native scrolling is 1)
-  var SNAP = 0.72;   // how far through the move the wheel has to go before the page snaps the rest
-  var BACK = 240;    // ms without wheel before an unfinished move eases back
+  var SCRUB = 1;     // wheel distance per pixel the page moves (1 = like plain scrolling)
+  var SNAP = 0.86;   // how far through the move the wheel has to go before the page snaps the rest
+  var BACK = 240;    // ms without wheel before an unfinished move settles (back, or on if past half)
   var gliding = false, quiet = true, quietT = 0, idleT = 0, pressed = false;
   var scrub = null, pT = 0, pD = 0, raf = 0, backT = 0;
 
@@ -252,8 +254,9 @@
   }
   // Slow at first, fast in the middle, then a quick settle (keys, the side bar, settling).
   function ease(t) { return t < 0.5 ? 8 * t * t * t * t : 1 - Math.pow(-2 * t + 2, 4) / 2; }
-  // The wheel's curve: heavy at first, fast through the middle.
-  function curve(x) { return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; }
+  // The wheel's curve: a little slower at the ends and faster through the gap in the
+  // middle, but it always moves, so every bit of scrolling shows.
+  function curve(x) { var c = x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; return 0.35 * x + 0.65 * c; }
   function outCubic(t) { return 1 - Math.pow(1 - t, 3); }
   function glide(to, dur, fn) {
     var from = window.scrollY, dist = to - from;
@@ -289,8 +292,9 @@
   }
 
   // The wheel moves the page a share of the way to the next section, pT (0 to 1), and the
-  // page follows it smoothly (pD). Past SNAP it finishes the move by itself; if the wheel
-  // stops before that, the page eases back to where it started.
+  // page follows it smoothly (pD): the section scrolls off, the empty gap passes, the next
+  // section comes up. Past SNAP it finishes the move by itself. If the wheel stops before
+  // that, the page settles: back if it was less than half way, on to the next section if more.
   function stopScrub() {
     scrub = null; pT = pD = 0; clearTimeout(backT);
     if (raf) { cancelAnimationFrame(raf); raf = 0; }
@@ -304,8 +308,7 @@
     if (Math.abs(pT - pD) < 0.0008) pD = pT;
     window.scrollTo(0, scrub.from + (scrub.to - scrub.from) * curve(pD));
     if (pD >= SNAP) {
-      var to = scrub.to;
-      glide(to, 260 + 220 * (1 - curve(pD)), outCubic);
+      glide(scrub.to, 260 + 260 * (1 - curve(pD)), outCubic);
       return;
     }
     if (pD === 0 && pT === 0) { stopScrub(); return; }
@@ -339,9 +342,13 @@
       root.classList.add("gliding");
     }
     e.preventDefault();
-    pT = Math.max(0, Math.min(1, pT + dy * scrub.dir / (SCRUB * window.innerHeight)));
+    pT = Math.max(0, Math.min(1, pT + dy * scrub.dir / (SCRUB * Math.max(1, Math.abs(scrub.to - scrub.from)))));
     clearTimeout(backT);
-    backT = setTimeout(function () { if (scrub) { pT = 0; kick(); } }, BACK);
+    backT = setTimeout(function () {
+      if (!scrub) return;
+      if (pD >= 0.5) glide(scrub.to, 420 + 400 * (1 - curve(pD)), outCubic);
+      else { pT = 0; kick(); }
+    }, BACK);
     kick();
   }, { passive: false });
 
