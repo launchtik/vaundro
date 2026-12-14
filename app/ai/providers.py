@@ -109,9 +109,18 @@ class AnthropicProvider:
         if text is None:
             raise AIError("The AI provider returned no answer.", 502)
         try:
-            return json.loads(text)
+            result = json.loads(text)
         except ValueError:
             raise AIError("The AI provider returned malformed output.", 502)
+        # Structured output should guarantee the shape, but a fallback model's answer is checked like any other:
+        # a wrong-shaped answer saves nothing (CLAUDE.md, "Weak models").
+        from app.ai.openai_compat import check_schema  # imported here: openai_compat imports this module
+        problems = check_schema(result, schema)
+        if problems:
+            log.info("AI answer from %s did not match the schema: %s", self.model, "; ".join(problems[:5]))
+            raise AIError(f"The model {self.model!r} answered in the wrong format ({problems[0]}), so nothing was "
+                          "saved. Try again.", 502)
+        return result
 
 
 @dataclass

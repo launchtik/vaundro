@@ -1,9 +1,41 @@
 import uuid
 from datetime import date, datetime
+from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, ValidationInfo, field_validator
+from pydantic_core import PydanticCustomError
 
 from app.recording import clean_url
+
+
+def _no_nul(v):
+    """Postgres can't store the NUL character, and it is never meant to be in text, so it is dropped."""
+    return v.replace("\x00", "") if isinstance(v, str) else v
+
+
+def _required_name(v, info: ValidationInfo):
+    """A name or title: spaces around it are dropped, and it can't be null or blank."""
+    if v is None:
+        raise PydanticCustomError("required", "{field} can't be empty; send a new {field} or leave it out",
+                                  {"field": info.field_name})
+    if isinstance(v, str):
+        v = _no_nul(v).strip()
+        if not v:
+            raise PydanticCustomError("blank", "{field} can't be blank", {"field": info.field_name})
+    return v
+
+
+def _optional_text(v):
+    """Free text such as a participant: spaces around it dropped; blank means none."""
+    if isinstance(v, str):
+        return _no_nul(v).strip() or None
+    return v
+
+
+# Names and titles. In update schemas the default None means "leave it as it is"; an explicit null is refused.
+Name = Annotated[str, BeforeValidator(_required_name)]
+Text = Annotated[str, BeforeValidator(_no_nul)]
+OptionalText = Annotated[str | None, BeforeValidator(_optional_text)]
 
 
 class ORM(BaseModel):
@@ -11,7 +43,7 @@ class ORM(BaseModel):
 
 
 class WorkspaceIn(BaseModel):
-    name: str = Field(min_length=1, max_length=200)
+    name: Name = Field(max_length=200)
     slug: str = Field(min_length=1, max_length=100, pattern=r"^[a-z0-9][a-z0-9-]*$")
 
 
@@ -23,13 +55,13 @@ class WorkspaceOut(ORM):
 
 
 class ProjectIn(BaseModel):
-    name: str = Field(min_length=1, max_length=200)
-    description: str | None = None
+    name: Name = Field(max_length=200)
+    description: OptionalText = None
 
 
 class ProjectUpdate(BaseModel):
-    name: str | None = Field(default=None, min_length=1, max_length=200)
-    description: str | None = None
+    name: Name = Field(default=None, max_length=200)
+    description: OptionalText = None
 
 
 class ProjectOut(ORM):
@@ -41,9 +73,9 @@ class ProjectOut(ORM):
 
 
 class TranscriptIn(BaseModel):
-    title: str = Field(min_length=1, max_length=300)
-    body: str = Field(min_length=1)
-    participant: str | None = Field(default=None, max_length=200)
+    title: Name = Field(max_length=300)
+    body: Text = Field(min_length=1)
+    participant: OptionalText = Field(default=None, max_length=200)
     interview_date: date | None = None
     # Detect VTT/SRT/"Name: text" structure in pasted text. Set false to keep it verbatim.
     parse: bool = True
@@ -57,8 +89,8 @@ class TranscriptIn(BaseModel):
 
 
 class TranscriptUpdate(BaseModel):
-    title: str | None = Field(default=None, min_length=1, max_length=300)
-    participant: str | None = Field(default=None, max_length=200)
+    title: Name = Field(default=None, max_length=300)
+    participant: OptionalText = Field(default=None, max_length=200)
     interview_date: date | None = None
     recording_url: str | None = None  # null or "" removes the link
 
@@ -101,16 +133,16 @@ class UploadResult(BaseModel):
 
 
 class TagIn(BaseModel):
-    name: str = Field(min_length=1, max_length=120)
+    name: Name = Field(max_length=120)
     project_id: uuid.UUID | None = None  # omit for a workspace-wide tag
     color: str | None = Field(default=None, pattern=r"^#[0-9a-fA-F]{6}$")
-    description: str | None = None
+    description: OptionalText = None
 
 
 class TagUpdate(BaseModel):
-    name: str | None = Field(default=None, min_length=1, max_length=120)
+    name: Name = Field(default=None, max_length=120)
     color: str | None = Field(default=None, pattern=r"^#[0-9a-fA-F]{6}$")
-    description: str | None = None
+    description: OptionalText = None
 
 
 class TagOut(ORM):
@@ -130,12 +162,12 @@ class HighlightIn(BaseModel):
     transcript_id: uuid.UUID
     start_offset: int = Field(ge=0)
     end_offset: int = Field(gt=0)
-    note: str | None = None
+    note: OptionalText = None
     tag_ids: list[uuid.UUID] = []
 
 
 class HighlightUpdate(BaseModel):
-    note: str | None = None
+    note: OptionalText = None
     tag_ids: list[uuid.UUID] | None = None  # replaces the highlight's tags when given
 
 
@@ -211,7 +243,7 @@ class AISettingsOut(BaseModel):
 
 
 class AskIn(BaseModel):
-    question: str = Field(..., min_length=1, max_length=2000)
+    question: Text = Field(..., min_length=1, max_length=2000)
 
 
 class AIResultOut(BaseModel):
