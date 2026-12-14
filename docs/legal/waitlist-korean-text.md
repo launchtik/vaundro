@@ -1,7 +1,7 @@
 # Korean waitlist text (removed from the site)
 
 > **DRAFT — not legal advice, needs lawyer review.** Removed from `site/index.html` and
-> `site/privacy.html` on 13 Dec 2026 at Donghwa's request ("delete korean"), so the site is English
+> `site/privacy.html` on 13 Dec 2026 at the maintainer's request ("delete korean"), so the site is English
 > only. Kept here so it can go back if the lawyer review says Korean visitors need it (open point 12
 > in `README.md`).
 
