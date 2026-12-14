@@ -62,7 +62,7 @@ h2::before { content: ""; width: .5rem; height: .5rem; background: var(--accent)
 table.list th { font-family: var(--font-mono); font-size: .8rem; }
 h2 small.muted { font-family: var(--font-mono); font-size: .8rem; }
 
-/* Spacing: roomy (Donghwa's pick). */
+/* Spacing: roomy (the maintainer's pick). */
 body { font-size: 15.5px; }
 main { padding: 2.4rem 2rem; }
 .cols { gap: 2.4rem; }

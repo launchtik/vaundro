@@ -68,11 +68,11 @@ Compared with Condens and Aurelius: [vaundro.com/vs-condens-aurelius](https://va
 - **Workspaces and projects**, one project per study.
 - **Transcripts**: upload one or many `.vtt`, `.srt`, `.docx`, `.txt`, `.md`,
   `.json` or `.csv` files, or paste text. Exports from Zoom, Teams, Google
-  Meet, Otter, Fireflies, Grain, Granola and Dovetail keep their speakers and
+  Meet, Otter, Fireflies, Grain, Granola, Tactiq and Dovetail keep their speakers and
   timestamps, and the call's title and date when the file has them. Transcripts
   copied from Fathom or tl;dv can be pasted. These are file and paste imports,
-  not live connections to those tools; the Fireflies, Grain and Granola layouts
-  haven't been checked against real files yet
+  not live connections to those tools; the Google Meet, Teams `.docx`, Fireflies,
+  Grain, Granola, Tactiq and tl;dv layouts haven't been checked against real files yet
   ([docs/recorder-formats.md](docs/recorder-formats.md)).
 - **Recordings transcribed on your own server** (optional, see
   [Transcribing recordings](#transcribing-recordings)): upload audio or video and
@@ -375,10 +375,11 @@ Its settings (`DEMO_MODE`, `DEMO_TTL_HOURS`, `DEMO_STARTS_PER_HOUR`,
 
 ## Hosted version
 
-Don't want to run a server? A hosted Vaundro is planned at $29, $89 and $199
-a month, or $290, $890 and $1,990 a year, with a 14-day free trial and a launch
-price for founding customers: one flat price per plan, never per seat, with viewers free on every
-plan, still using your own AI key.
+Don't want to run a server? A hosted Vaundro is planned to open in February
+2027, at $29, $89 and $199 a month, or $290, $890 and $1,990 a year, with a
+14-day free trial. Founding customers on a monthly plan pay a launch price of
+$19, $59 and $149 a month for their first 12 months. One flat price per plan,
+never per seat, with viewers free on every plan, still using your own AI key.
 Join the waitlist at [vaundro.com](https://vaundro.com#waitlist); the page's
 source lives in [`site/`](site/).
 

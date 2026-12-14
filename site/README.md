@@ -1,13 +1,16 @@
-# Waitlist page
+# Website (vaundro.com)
 
-A static page for the hosted Vaundro waitlist: `index.html` and `style.css`,
+The static website, with the hosted Vaundro waitlist: `index.html` and `style.css`,
 plus `dovetail-alternative.html` and `vs-condens-aurelius.html` (honest comparisons with
 Dovetail, Condens and Aurelius; recheck their facts against each company's own pages before
 each launch post, and update the date on each), and the trust pages `security.html`,
-`data.html`, `about.html` and `roadmap.html` (styled by `pages.css` on top of `style.css`;
+`data.html`, `about.html` and `roadmap.html`, the waitlist privacy notice `privacy.html` and
+`404.html` (styled by `pages.css` on top of `style.css`;
 every claim on them comes from `docs/feature-inventory.md` and the code, so update them
 together), and `.well-known/security.txt` (renew its `Expires` date within a year),
 no build step and no external scripts, fonts or trackers (`objects.js`, `home.js` and the fonts are local files).
+From release day, Cloudflare Web Analytics and `count.js` count visits without cookies
+(`analytics` in `release.toml`, [docs/analytics.md](../docs/analytics.md)).
 
 The home page runs in this order: hero, how it works (four steps on the demo's Larder
 interviews, each with a real screen of the app), AI analysis, privacy, imports and Dovetail
@@ -15,7 +18,8 @@ migration, MCP and API, pricing, questions, and the waitlist. Every claim on it 
 `docs/feature-inventory.md`; change both together.
 
 Meant to be served at https://vaundro.com from Cloudflare Pages (the domain's DNS is on
-Cloudflare). The hosted app itself runs on Railway at https://app.vaundro.com. Not live yet.
+Cloudflare). The hosted app itself runs on Railway at https://app.vaundro.com. Both are live;
+the hosted plans open in February 2027.
 
 Cloudflare Pages settings, if the project is connected to this repository: no framework,
 no build command, build output directory `site`, production branch `main`. Every push to
@@ -40,8 +44,8 @@ Before publishing:
    Kit and Buttondown open their own confirmation page after sending (Buttondown may
    ask for a check first, so it can't be sent with `fetch`). Without JavaScript the
    form posts the names written in the HTML, which are Kit's.
-2. Confirm the hosted plan names and what each one includes (marked as drafts
-   in the HTML comment above the plans).
+2. Done 14 Dec 2026: plan names, prices and limits are decided (HTML comment above the plans,
+   and `PLANS` in `app/billing/__init__.py`; change both together).
 3. Fill in the placeholders in `privacy.html` (draft waitlist privacy notice) and get the
    notice and the consent box under the form reviewed. See `docs/legal/`.
 4. Everything that changes on release day (GitHub and install links, the Railway button,
