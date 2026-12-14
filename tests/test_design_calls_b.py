@@ -128,12 +128,13 @@ def test_many_tags_wait_behind_more_tags(client):
 
 def _tag_rows(page):
     rows = re.findall(r'name="tag_id" value="([^"]+)" form="tag-edits">\s*<input name="name" value="([^"]*)"', page)
-    colors = re.findall(r'type="color" name="color" value="([^"]*)"', page)
-    return [(i, n, c) for (i, n), c in zip(rows, colors)]
+    colors = dict(re.findall(r'name="color-([^"]+)" value="([^"]*)" form="tag-edits" data-was="[^"]*" checked', page))
+    return [(i, n, colors[i]) for i, n in rows]
 
 
 def _save(client, p_url, rows):
-    data = {"tag_id": [i for i, _, _ in rows], "name": [n for _, n, _ in rows], "color": [c for _, _, c in rows]}
+    data = {"tag_id": [i for i, _, _ in rows], "name": [n for _, n, _ in rows]}
+    data.update({f"color-{i}": c for i, _, c in rows})
     return client.post(f"{p_url}/tags", data=data, follow_redirects=False)
 
 

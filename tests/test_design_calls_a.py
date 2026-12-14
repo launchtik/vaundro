@@ -85,15 +85,15 @@ def test_tag_colour_swatches(client):
         own = db.scalar(select(Tag).where(Tag.name == "Own", Tag.project_id == pid)).id
     page = client.get(p_url).text
     assert 'type="color"' not in page
-    rows = {m.group(1): m.group(0) for m in re.finditer(r'<li class="tag-row">.*?value="([^"]+)" aria-label="Rename.*?</li>', page, re.S)}
+    rows = {m.group(1): m.group(0) for m in re.finditer(r'<li class="tag-row">.*?value="([^"]+)" data-was="[^"]*" aria-label="Rename.*?</li>', page, re.S)}
     assert set(rows) == {"Plain", "Own"}
     for name, row in rows.items():
         group = re.search(r'<div class="swatches" role="radiogroup" aria-label="Colour of ' + name + '">.*?</div>', row, re.S).group(0)
-        assert group.count('type="radio" name="color"') == len(TAG_COLORS) + 1 + (name == "Own")
+        assert group.count('type="radio" name="color-') == len(TAG_COLORS) + 1 + (name == "Own")
         assert all(f'value="{hex}"' in group for hex, _ in TAG_COLORS)
-    assert 'value="default" checked' in rows["Plain"] and rows["Plain"].count("checked") == 1
+    assert 'value="default" form="tag-edits" data-was="default" checked' in rows["Plain"] and rows["Plain"].count(" checked") == 1
     # a colour that isn't one of the swatches stays offered, and chosen
-    assert 'value="#c2410c" checked' in rows["Own"] and 'value="default" checked' not in rows["Own"]
+    assert 'value="#c2410c" form="tag-edits" data-was="#c2410c" checked' in rows["Own"] and rows["Own"].count(" checked") == 1
 
     def color(tid):
         with SessionLocal() as db:
