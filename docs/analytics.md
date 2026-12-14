@@ -5,7 +5,7 @@ off unless `DEMO_MODE=true` **and** `USAGE_COUNTS=true`, which only the public d
 demo.vaundro.com would ever set. It exists so the maintainer can see, around launch,
 whether visitors get from the homepage into the demo and do something useful there.
 
-Both pieces are off today. Turning them on is the maintainer's decision.
+Both pieces are off today. The maintainer decided on 14 December 2026 to switch them on at release (step 6 of [release-checklist.md](release-checklist.md#release-day)).
 
 ## What is counted
 
