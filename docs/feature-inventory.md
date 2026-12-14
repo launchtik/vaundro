@@ -1,0 +1,220 @@
+# Feature inventory
+
+What Vaundro actually does, checked against the code, the test suite and the public pages on
+14 December 2026 (commit `e323e3c`, 318 tests passing against Postgres 16). Every public claim
+(vaundro.com, the two comparison pages, the pricing table and FAQ, the demo, the README and
+`docs/`) should agree with this file. When a feature changes, change this file in the same pull
+request.
+
+Status words:
+
+- **Available**: works in a default install.
+- **Available with configuration**: in the code and tested, but off until someone sets it up.
+- **Experimental**: works, but built from documentation or synthetic tests only, so expect fixes
+  once real files or real use show up.
+- **Planned**: promised somewhere public, not built yet.
+- **Not supported**: not in the code and not promised.
+
+Evidence points at the code, a test or a document. "Checked" means it was run, not read.
+
+## Licensing and distribution
+
+| Capability | Status | Evidence |
+|---|---|---|
+| AGPL-3.0-or-later license | Available | `LICENSE`, `pyproject.toml` |
+| Public source code | Planned (release day) | GitHub reports `launchtik/vaundro` as private; GitHub links on the site and README are commented out (`REPO-PUBLIC`) |
+| Released version | Planned | `pyproject.toml` says `0.1.0`; no git tag or GitHub release yet; `CHANGELOG.md` "0.1.0 (not yet released)" |
+| Ready-made Docker images (`ghcr.io/launchtik/vaundro`) | Planned | `.github/workflows/docker-image.yml` runs on a `v*` tag; README section commented out until then |
+| One-click Railway template | Planned | `docs/railway-template.md`; README button commented out |
+
+## Self-hosting
+
+| Capability | Status | Evidence |
+|---|---|---|
+| Docker Compose install (app + Postgres 16) | Available | `docker-compose.yml`, `Dockerfile`, README "Quick start". Needs Docker with Compose; a `SECRET_KEY` in `.env` is needed to save AI keys in the UI |
+| Without Docker (Python 3.12+, Postgres 15+) | Available | README "Develop", `pyproject.toml` |
+| Migrations run on start | Available | `Dockerfile` CMD runs `alembic upgrade head` |
+| HTTPS | Available with configuration | Plain HTTP on port 8000; put a reverse proxy in front (README "HTTPS") |
+| Backups and restore | Available with configuration | `pg_dump`/`pg_restore` steps in README; nothing automatic |
+| Sample data | Available | `python -m app.demo` loads six sample interviews (`examples/sample-interviews/`) |
+
+## Transcript imports
+
+Four different ways to get an interview in. They are not the same thing:
+
+| Way in | Status | Evidence |
+|---|---|---|
+| **File upload**: `.vtt`, `.srt`, `.docx`, `.txt`, `.md`, `.json`, `.csv`, one or many at once, up to 5 MB each | Available | `app/importers/transcripts.py` `SUPPORTED_EXTENSIONS`, `services.MAX_UPLOAD_BYTES`, `tests/test_formats.py`, `tests/test_e2e_sample_set.py` |
+| **Pasted transcript** (text box on the project page, or `POST .../transcripts`) | Available | `app/api/projects.py`, `tests/test_transcripts_api.py` |
+| **Recording transcription** (upload audio or video, get a transcript) | Available with configuration | See [Transcription](#transcription) |
+| **Direct integrations** (connect an account and pull transcripts automatically) | Not supported | None in the code. `docs/recorder-formats.md` says API/OAuth connections were left out on purpose; the pricing table lists "recorder importers" as coming (see open decisions in the Phase 1 pull request) |
+| PDF transcripts | Not supported | `docs/recorder-formats.md` |
+| Speakers, timestamps, title and date kept from the file | Available when the file has them | `transcripts.py`, `vtt.py`, `structured.py` |
+| Anything unrecognised kept as plain text | Available | `transcripts.py` |
+
+## Meeting platforms
+
+All of these are **file exports or copied text**, read by the file upload or the paste box. None
+is a direct integration.
+
+| Tool | How it gets in | Status | Evidence |
+|---|---|---|---|
+| Zoom | `.vtt` upload | Available | `vtt.py`, `tests/test_recorders.py`, sample `01-hana-kim-bakery.vtt` |
+| Microsoft Teams | `.vtt` or `.docx` upload, or copied text | Available (`.vtt`); Experimental (`.docx` layouts and copied text, from other importers' descriptions) | `docs/recorder-formats.md`, `tests/test_recorders.py` |
+| Google Meet | `.docx` or `.txt` download of the transcript Doc | Experimental (Doc layout not confirmed by Google's docs) | `docs/recorder-formats.md`, `test_meet_transcript_doc` |
+| Otter | `.txt`, `.docx`, `.srt` upload | Available | sample `03-aisha-bello-accountant.txt`, `tests/test_recorders.py` |
+| Fireflies | `.json`, `.csv`, `.md`, `.docx`, `.srt` upload | Experimental (built from Fireflies' API schema; CSV columns are guesses) | `docs/recorder-formats.md` |
+| Grain | `.md`, `.docx`, `.srt`, `.vtt` upload | Experimental (built from Grain's help page) | `docs/recorder-formats.md`, `tests/test_recorders.py` |
+| Granola | `.docx` or text with `[00:00:00] Name: text` lines | Experimental (shares the Google Meet layout; no Granola-specific test or real file) | `transcripts.py` docstring, sample `05-priya-nair-agency.docx` |
+| Tactiq | `.txt` upload | Experimental | `docs/recorder-formats.md` |
+| Fathom | Copied transcript, pasted | Available (paste only; Fathom has no file export) | sample `04-tom-becker-plumbing.txt`, `docs/recorder-formats.md` |
+| tl;dv | Copied transcript, pasted | Experimental (copied layout unverified) | `docs/recorder-formats.md` |
+
+## Transcription
+
+| Capability | Status | Evidence |
+|---|---|---|
+| Audio or video upload transcribed on the server, CPU only | Available with configuration (`TRANSCRIBE=worker` or `app`; off by default) | `app/transcription/`, `docs/transcription.md`, `tests/test_transcription.py` |
+| Accepted files | `.mp3 .m4a .wav .ogg .oga .opus .flac .aac .wma .amr .webm .mp4 .m4v .mov .mkv .avi .3gp` | `app/transcription/jobs.py` `AUDIO_EXTENSIONS` |
+| Speakers told apart ("Speaker 1", "Speaker 2"), renamable | Available | `engine.py` (pyannote segmentation + TitaNet), `correct.py` |
+| Models | `whisper-turbo` (default, 99 languages), `parakeet-v3` (25 European languages), `whisper-small` | `app/transcription/models.py`, `docs/transcription.md` |
+| Accuracy gate | 12 English clips, synthetic voices; build fails above 3% words wrong or below 95% right speaker. Other languages, Korean included, not measured | `tests/test_transcription_quality.py`, `tests/qc/README.md` |
+| Recording deleted after its transcript is made (or the job fails) | Available | `jobs.py` (`transcription_audio` row removed when the job ends) |
+| Limits | 120 minutes, 500 MB by default; needs ~1.6–2.5 GB memory while working; models (~1 GB) downloaded once from sherpa-onnx releases, SHA-256 pinned | `docs/transcription.md`, `app/config.py` |
+| Correct page (fix lines, rename speakers, highlights stay put) | Available | `app/transcription/correct.py`, routes `/p/{id}/t/{id}/correct` |
+| Recording links ("Play at 12:34") to the team's own copy | Available | `app/recording.py`, `tests/test_recording_links.py`, migration 0011. Vaundro stores only the link |
+| Video clips and highlight reels | Not supported | No code |
+| Transcription on the public demo | Not supported | Demo blocks uploads (`app/demo_mode.py`) |
+| Transcription on hosted plans, and any monthly hour limit | Planned, undecided | Worker runs on app.vaundro.com (set up 14 Dec); no plan limits in `app/billing/__init__.py`; not listed on the pricing table |
+
+## AI providers
+
+| Capability | Status | Evidence |
+|---|---|---|
+| Anthropic (default model `claude-opus-5-5`) | Available with configuration (needs a key) | `app/ai/providers.py`, `tests/test_ai.py` |
+| Any OpenAI-compatible server (OpenAI, OpenRouter, Groq, Mistral, DeepSeek, Gemini's compatible endpoint …) | Available with configuration | `app/ai/openai_compat.py`, `tests/test_ai_openai.py` (against a local fake server) |
+| Azure OpenAI | Available with configuration | `AzureOpenAIProvider`, `tests/test_ai_openai.py` |
+| AWS Bedrock, Google Vertex AI | Available with configuration, through a LiteLLM proxy | `docs/ai-providers.md`; Vaundro only talks to LiteLLM's OpenAI-compatible API. Not tried with real Bedrock or Vertex accounts |
+| Per-workspace or server-wide settings; keys encrypted with `SECRET_KEY`, last four shown | Available | `app/ai/settings.py`, `app/ai/keys.py` |
+| Themes, interview summaries, questions answered with cited quotes; quotes checked against the transcript | Available with configuration | `app/ai/analysis.py`, `tests/test_e2e_ai_mcp.py` |
+| AI credits or AI billed by Vaundro | Not supported | Your provider bills you directly |
+
+## Local AI
+
+| Capability | Status | Evidence |
+|---|---|---|
+| Ollama, vLLM, LM Studio, llama.cpp `llama-server`, LocalAI, LiteLLM | Available with configuration (self-hosted) | `openai` provider, `docs/ai-providers.md`. Tested against a fake OpenAI-compatible server, not yet against a real local model |
+| Local or private AI addresses on the hosted service | Not supported | Refused when `HOSTED=true` (`app/ai/endpoints.py`, `AI_ALLOW_PRIVATE_URLS`) |
+
+## Search
+
+Checked by running `services.search` on the sample interviews (Postgres 16, 14 Dec 2026).
+
+| Capability | Status | Evidence |
+|---|---|---|
+| Full-text search across transcripts and highlights, in one project or a whole workspace | Available | `app/services.py` `_SEARCH_SQL`, `tests/test_tags_search.py` |
+| Matching | English word forms, not exact words: "pause" also finds "paused" and "pausing"; "invoice" finds "invoices" and "invoicing"; "pricing" finds "price" | Postgres `english` text search (`websearch_to_tsquery('english', …)`), migration 0001 |
+| Phrases in quotes, `-word` to exclude, `or` | Available | Same. Checked: `invoice -pricing` and `invoice or pricing` work |
+| Common words | Ignored, inside phrases too: `"too slow"` also matches "was slow"; searching `not` alone finds nothing | `english` stop-word list |
+| Partial words or prefixes (`invoi`) | Not supported | Checked: no hits |
+| Accented letters | Not folded: `cafe` and `café` are different words | No `unaccent` |
+| Korean and other non-English text | Whole words only, no word forms: 가격 doesn't find 가격이 | `english` parser keeps Hangul words whole |
+| Filter to highlights with one tag | Available | `tag_id` parameter |
+| Result count | Up to 100 on the web pages; API default 20 (`limit`) | `app/web.py`, `app/api/*.py` |
+| Semantic (meaning-based) search | Not supported | Phase 8 idea |
+
+## Dovetail migration
+
+| Capability | Status | Evidence |
+|---|---|---|
+| Transcripts from Dovetail as `.vtt` files | Available | File upload, `vtt.py` |
+| Highlights and tags from Dovetail's highlights CSV, with a preview, hand-mapped columns and re-import without duplicates | Experimental | `app/importers/dovetail_csv.py`, `tests/test_dovetail_csv.py`. Column names are guesses (`HEADER_ALIASES`): never checked against a real Dovetail export |
+| Placing a highlight on its passage | Only when the CSV row names the transcript or the quote appears in exactly one transcript; otherwise kept unlinked with its source | `dovetail_csv.py`, README "Importing from Dovetail" |
+| Dovetail notes, docs, insights, video | Not supported | Dovetail has no portable full export (CLAUDE.md) |
+| Import through Dovetail's API with a key | Planned (internal note only) | CLAUDE.md "API-key importer is next"; not promised publicly |
+
+## MCP
+
+| Capability | Status | Evidence |
+|---|---|---|
+| Read-only MCP server over stdio (`vaundro-mcp`, `python -m app.mcp_server`) | Available (self-hosted) | `app/mcp_server.py`, `tests/test_mcp.py` |
+| Over HTTP (`--http`), Bearer token per request | Available with configuration | `app/mcp_server.py` |
+| Tools | `list_projects`, `list_transcripts`, `search`, `get_transcript`, `list_tags`, `get_highlights` | `app/mcp_server.py` |
+| Permissions | Acts as one account through its API token; sees exactly that account's workspaces; never writes; never calls an AI provider; `get_transcript` is logged in the access log | `_allowed()`, `READ_ONLY` annotations, `app/access_log.py` |
+| Writing through MCP (create highlights, tags) | Not supported | |
+| MCP for the hosted service (app.vaundro.com) | Planned, not built | No MCP endpoint is deployed or documented for hosted; the pricing table lists "the MCP server" in every hosted plan (see open decisions) |
+
+## API
+
+| Capability | Status | Evidence |
+|---|---|---|
+| JSON API under `/api/v1`, OpenAPI docs at `/docs` | Available | `app/main.py` |
+| Authentication | Browser session cookie, or `Authorization: Bearer vd_...` API token (read or write) created under Account | `app/auth.py`, `app/api/deps.py` |
+| Endpoints | `/me`; workspaces (list, create, get, delete, export, audit, access log, search); projects; tags; transcripts (paste, upload, batch upload, list, get, edit, delete); highlights (create, list, edit, delete, add or remove tags); project search; Dovetail CSV import; AI settings, themes, summary, ask, saved results, theme to tag; recordings (queue, list, status, remove) | `app/api/*.py`, `app/transcription/routes.py` |
+| Members, invites, API tokens, passwords through the API | Not supported (web pages and the `vaundro` CLI only) | `app/web_auth.py`, `app/cli.py` |
+
+## Security
+
+| Capability | Status | Evidence |
+|---|---|---|
+| Passwords hashed with Argon2id; login throttle (10 tries in 15 min per email or IP, in memory) | Available | `app/auth.py`, README |
+| Sessions: 30 days max, 2 hours idle; HttpOnly, SameSite=Lax, Secure over HTTPS; only SHA-256 hashes stored | Available | `app/auth.py` |
+| Roles per workspace (owner, editor, viewer); non-members get 404 | Available | `app/api/deps.py`, `tests/test_auth.py` |
+| Same-site check on browser form posts; security headers | Available | `app/main.py` |
+| Activity (audit) log and transcript access log, append-only for a year | Available | `app/audit.py`, `app/access_log.py`, migrations 0005–0006 |
+| Railway audit log copy | Available with configuration (`RAILWAY_AUDIT_TOKEN`) | `app/railway_audit.py`. No alert if a copy fails |
+| No telemetry, analytics or update checks | Available | Outbound calls only in AI providers, Railway audit copy, Polar billing and the model download (`grep` of `httpx` use) |
+| Single sign-on (SAML/OIDC), SCIM | Planned (Business) | Not in the code |
+| Encryption of interview text at rest | Not supported by Vaundro itself | Only AI keys are encrypted by the app; disk or database encryption is the host's |
+| Security reports (SOC 2 and the like) | Not supported | |
+| Sending email (invites, password resets) | Not supported | Owners send invite links themselves |
+
+## Data ownership
+
+| Capability | Status | Evidence |
+|---|---|---|
+| Workspace export as a zip (transcripts as text and JSON, highlights and tags as CSV and JSON, saved AI results, members and roles; never AI keys) | Available (owners) | `app/export.py` |
+| Import of that export into another Vaundro | Planned | Pricing FAQ |
+| Delete a workspace, delete your own account | Available | `app/deletion.py` |
+| What stays after deletion | Activity and access log entries (emails, IP addresses, transcript titles, no transcript text) for at least a year, by design | migrations 0005–0006, `vaundro prune-logs` |
+| Recordings kept after transcription | Not supported (deleted) | `app/transcription/jobs.py` |
+| Uploaded transcript files | Only the extracted text and the file name are kept | `services.transcript_from_upload` |
+| Demo copies | Deleted 24 hours after they were made | `DEMO_TTL_HOURS` |
+
+## Hosted service
+
+| Capability | Status | Evidence |
+|---|---|---|
+| Hosted plans with payments | Planned, February 2027. Plan and billing code is built and off (`HOSTED=false`); not tested against a real Polar account | `app/billing/`, `docs/hosted.md` |
+| Hosting region | Railway, United States (US East) | Pricing FAQ, comparison pages |
+| Backups on the hosted service | Planned. The pricing table says "backups"; Railway Hobby has none today | Pricing table |
+| Waitlist | Available | Kit form on vaundro.com |
+| Public demo | Available | demo.vaundro.com, `DEMO_MODE=true`, prepared AI answers, no uploads |
+
+## Pricing
+
+Limits live in `PLANS` in `app/billing/__init__.py` and in `site/index.html`.
+
+| Plan | Price | Workspaces | Editors | Viewers |
+|---|---|---|---|---|
+| Self-hosted | $0 | Unlimited | Unlimited | Unlimited |
+| Starter | $24 a month | 1 | 3 | Free, unlimited |
+| Team | $69 a month | 1 | Unlimited | Free, unlimited |
+| Business | $149 a month | Up to 5 | Unlimited | Free, unlimited |
+
+- AI is billed by the customer's own provider on every plan.
+- A workspace without a working plan becomes read-only; nothing is deleted.
+- No transcription hours, storage or project limits are set in the code.
+
+## Roadmap
+
+| Item | Status | Where it's mentioned |
+|---|---|---|
+| Hosted plans | Planned, February 2027 | Site, README, comparison pages |
+| Single sign-on | Planned (Business) | Pricing table, comparison pages |
+| Direct connections to note-takers and meeting recorders | Planned on the pricing table; "not built, on purpose" in `docs/recorder-formats.md` | Needs a decision |
+| One-step import of a workspace export | Planned | Pricing FAQ |
+| Hosted MCP | Planned, not yet mentioned anywhere | Needed for the pricing claim |
+| Video clips and highlight reels | Not supported | Comparison pages say "not yet" |
+| Writing through MCP | Not supported | Dovetail page says Vaundro's MCP is read-only |
+| Research reports, evidence-aware AI, semantic search, cross-project analysis | Not supported (Phase 8 ideas, not promised publicly) | Pre-launch plan |

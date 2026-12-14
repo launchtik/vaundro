@@ -75,7 +75,7 @@
               <td class="hot">Optional, on your own server: upload audio or video and get a transcript with speakers, made by open speech models on the CPU. Off by default. The recording is deleted once its transcript is made. Accuracy is measured on English only so far.</td>
               <td>Transcription on every plan.</td></tr>
             <tr><th scope="row">Integrations</th>
-              <td class="hot">Transcript files from Zoom, Meet, Teams, Otter, Fireflies, Grain and Granola, pasted transcripts from Fathom and tl;dv, a Dovetail importer, a JSON API and an MCP server.</td>
+              <td class="hot">No direct integrations yet. You upload transcript files from Zoom, Meet, Teams, Otter, Fireflies, Grain and Granola, or paste transcripts from Fathom and tl;dv. Plus a Dovetail importer, a JSON API and a read-only MCP server.</td>
               <td>40+ integrations, a public API, a CLI and MCP on every plan.</td></tr>
             <tr><th scope="row">AI features</th>
               <td class="hot">Themes, interview summaries, and answers with quotes checked against the transcript.</td>
@@ -147,10 +147,11 @@
           highlights as a CSV.</li>
         <li>In Vaundro, create a project and upload the transcripts.</li>
         <li>Use <strong>Import from Dovetail</strong> with the CSV. A preview shows what will
-          happen before anything is saved. Highlights land on their passage with their tags.</li>
+          happen before anything is saved. Highlights land on their passage with their tags;
+          any it can't place are kept with their source noted.</li>
       </ol>
-      <p class="sub">The importer has been tested on sample files, not yet on a large real
-        export. If it can't find a column in your file, you can name the columns by hand, and
+      <p class="sub">The importer has been tested on our own sample files, not yet on a real
+        Dovetail export, so its column names are a best guess. If it can't find a column in your file, you can name the columns by hand, and
         running the same import twice adds nothing new.</p>
     </section>
 

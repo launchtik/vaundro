@@ -66,8 +66,11 @@ Vaundro has no telemetry, analytics or update checks. A self-hosted server
 only connects out when you turn something on:
 
 - **AI analysis**: the highlights or transcript text being analysed go to
-  your AI provider (Anthropic today), on your own key and under your own
-  agreement with them. With no key set, nothing is sent.
+  the AI provider you set up (Anthropic, Azure OpenAI or any OpenAI-compatible
+  server), on your own key and under your own agreement with them. With a model
+  on your own network, nothing leaves it. With no AI set up, nothing is sent.
+- **MCP server** (only if you run it): whatever an assistant reads through it
+  goes to that assistant and its provider.
 - **`RAILWAY_AUDIT_TOKEN`** (only for installs on Railway): Vaundro reads
   Railway's audit log every 6 hours.
 - **`HOSTED=true`** (only for the paid hosted service): payments go through
