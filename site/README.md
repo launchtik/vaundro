@@ -65,6 +65,9 @@ sed -i -E "s/\?v=[0-9a-f]+/?v=$v/g" *.html
 ## Search engines
 
 `robots.txt` lets every crawler in and points to `sitemap.xml`. The sitemap lists the
-public pages (home and the two comparison pages); `privacy.html` is `noindex` and left out.
+public pages (home and the two comparison pages); `privacy.html` and `404.html` are `noindex` and left out.
+`404.html` is what Cloudflare Pages shows, with a 404 status, for any address that doesn't exist
+(without it, unknown addresses showed the home page). It uses root paths (`/style.css`, `/`)
+because it can be served at any depth; keep its `?v=` in step with the other pages.
 When you add a public page, add it to `sitemap.xml` with a `<link rel="canonical">` in its
 `<head>`, and update `<lastmod>` on a page when its content changes.
