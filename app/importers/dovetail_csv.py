@@ -172,11 +172,12 @@ def import_dovetail_csv(db: Session, project: Project, data: bytes, mapping: dic
     col = lambda row, fld: row.get(m[fld], "") if fld in m else ""  # noqa: E731
 
     transcripts = db.scalars(select(Transcript).where(Transcript.project_id == project.id)).all()
-    by_title: dict[str, Transcript] = {}
+    # Several transcripts can share a title (or file name): a row naming it is anchored only if its quote is in
+    # exactly one of them, as with rows that name no transcript.
+    by_title: dict[str, list[Transcript]] = {}
     for t in transcripts:
-        by_title.setdefault(_norm_title(t.title), t)
-        if t.source_ref:
-            by_title.setdefault(_norm_title(t.source_ref), t)
+        for name in {_norm_title(t.title), _norm_title(t.source_ref or "")} - {""}:
+            by_title.setdefault(name, []).append(t)
     existing_refs = set(db.scalars(select(Highlight.source_ref).where(
         Highlight.project_id == project.id, Highlight.source == SOURCE, Highlight.source_ref.is_not(None))).all())
     tags = _TagCache(db, project)
@@ -202,8 +203,7 @@ def import_dovetail_csv(db: Session, project: Project, data: bytes, mapping: dic
         existing_refs.add(ref)
 
         transcript, span = None, None
-        candidates = [by_title[_norm_title(tname)]] if tname and _norm_title(tname) in by_title else (
-            [] if tname else transcripts)
+        candidates = by_title.get(_norm_title(tname), []) if tname else transcripts
         found = [(t, s) for t in candidates if (s := find_span(t.body, text, normalized))]
         if len(found) == 1:
             transcript, span = found[0]

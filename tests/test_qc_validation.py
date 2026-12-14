@@ -231,3 +231,16 @@ def test_single_cue_vtt_or_srt_without_header():
     assert p.fmt == "vtt" and p.body == "Ana: Just one line." and p.segments[0]["start_ms"] == 1000
     p = parse_file("one.srt", b"1\n00:00:01,000 --> 00:00:02,000\nJust one line.\n")
     assert p.body == "Just one line." and p.segments[0]["end_ms"] == 2000
+
+
+def test_dovetail_row_naming_a_shared_title_is_anchored_only_when_the_quote_decides(client):
+    _, proj = make_project(client)
+    pid = proj["id"]
+    a = client.post(f"/api/v1/projects/{pid}/transcripts",
+                    json={"title": "Call", "body": "Search is slow. Export too."}).json()
+    client.post(f"/api/v1/projects/{pid}/transcripts", json={"title": "Call", "body": "Search is slow. Billing is fine."})
+    csv = b'Highlight,Source\n"Search is slow",Call\n"Export too",Call\n'
+    r = client.post(f"/api/v1/projects/{pid}/imports/dovetail-csv", files={"file": ("h.csv", csv)}).json()
+    assert r["linked_to_transcript"] == 1 and r["unlinked"] == 1
+    hs = {h["text"]: h["transcript_id"] for h in client.get(f"/api/v1/projects/{pid}/highlights").json()}
+    assert hs == {"Search is slow": None, "Export too": a["id"]}
