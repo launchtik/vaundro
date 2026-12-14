@@ -9,75 +9,39 @@ Vaundro's AI (themes, interview summaries, answers with quotes) runs on a model 
 | `azure` | Azure OpenAI (Azure AI Foundry) | Required |
 
 With transcription on your own server ([transcription.md](transcription.md)) and a model on
-your own machine, **no interview text leaves your network**.
+your own machine ([local-ai.md](local-ai.md)), **no interview text leaves your network**.
 
 You can set AI up in two places:
 
 - **Per workspace**: the workspace page, **AI settings** (owners only). Choose the provider,
   enter the server's address, the model, and a key if the server needs one.
-- **Server-wide**: environment variables (below). Every workspace without its own settings uses them.
+- **Server-wide**: environment variables in `.env` ([configuration.md](configuration.md#ai)). Every workspace without its own settings uses them.
 
 Nothing is sent until someone clicks an AI button. Results are saved, so reading them again
 costs nothing.
 
-## Ollama on the same machine
+## Anthropic
 
-1. Install [Ollama](https://ollama.com) and pull a model:
-
-   ```sh
-   ollama pull qwen3:8b
-   ```
-
-2. Point Vaundro at it. Server-wide, in `.env`:
-
-   ```sh
-   AI_PROVIDER=openai
-   AI_BASE_URL=http://localhost:11434/v1
-   AI_MODEL=qwen3:8b
-   ```
-
-   Or per workspace: **AI settings** → provider **OpenAI-compatible server**, base URL
-   `http://localhost:11434/v1`, model `qwen3:8b`, key empty.
-
-**Vaundro in Docker, Ollama on the host:** inside the container, `localhost` is the container
-itself. Use `http://host.docker.internal:11434/v1` and add this to the `api` service in
-`docker-compose.yml` (needed on Linux; Docker Desktop has it already):
-
-```yaml
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
-```
-
-Ollama listens only on 127.0.0.1 by default. If Vaundro can't reach it from a container, start
-Ollama with `OLLAMA_HOST=0.0.0.0` and keep port 11434 closed to the internet (Ollama has no
-password).
-
-**Ollama in the same Compose project:** add a service and use its name as the host:
-
-```yaml
-  ollama:
-    image: ollama/ollama
-    volumes:
-      - ollama:/root/.ollama
-# and under volumes:  ollama:
-```
+The default. Create a key in Anthropic's console and either paste it in a workspace's
+**AI settings** or set it for the whole server in `.env`:
 
 ```sh
-AI_BASE_URL=http://ollama:11434/v1
-docker compose exec ollama ollama pull qwen3:8b
+AI_API_KEY=sk-ant-...             # or ANTHROPIC_API_KEY
+# AI_MODEL=claude-opus-5-5        # the default
+# AI_EFFORT=medium                # low, medium, high, xhigh or max
 ```
 
-## Other servers
+## Hosted OpenAI-compatible APIs
 
-| Server | Base URL | Model |
+| Service | Base URL | Model |
 |---|---|---|
-| vLLM (`vllm serve MODEL`) | `http://HOST:8000/v1` | The name it serves, e.g. `Qwen/Qwen3-8B` |
-| LM Studio (Developer → Start server) | `http://HOST:1234/v1` | The model's identifier in LM Studio |
-| llama.cpp `llama-server` | `http://HOST:8080/v1` | Any name (it serves one model) |
 | OpenAI | `https://api.openai.com/v1` (the default when the base URL is empty server-wide) | e.g. `gpt-5-mini` |
 | OpenRouter | `https://openrouter.ai/api/v1` | e.g. `meta-llama/llama-3.3-70b-instruct` |
 
 A base URL usually ends in `/v1`. If you paste one that ends in `/chat/completions`, Vaundro trims it.
+
+For a model on your own machine (Ollama, vLLM, LM Studio, llama.cpp), see
+[local-ai.md](local-ai.md).
 
 ## Azure OpenAI
 
@@ -105,7 +69,6 @@ AI_MODEL=gpt-4o-research          # the deployment name
 AI_API_KEY=...                    # or AZURE_OPENAI_API_KEY
 # AI_API_VERSION=2024-10-21       # only for the older deployment URLs
 ```
-
 ## AWS Bedrock, Google Vertex AI and other APIs: through LiteLLM
 
 Bedrock and Vertex AI don't speak the OpenAI API. Run the [LiteLLM proxy](https://docs.litellm.ai/docs/simple_proxy)
@@ -138,43 +101,19 @@ LiteLLM's documentation lists every provider.
 
 Check the model ids and the LiteLLM image tag against LiteLLM's and your cloud's current
 documentation; both change often.
-
-## Which model?
-
-Vaundro asks for JSON in a fixed shape and quotes copied word for word. Larger models do this
-well. Small ones (under about 7B parameters) more often answer in the wrong shape or bend quotes.
-
-What Vaundro does about it:
-
-- Every answer is checked against the expected shape. A wrong shape is an error ("answered in
-  the wrong format"), and nothing is saved. Try again, or use a larger model.
-- Every quote is looked up in the transcript. A quote that isn't there is shown with a warning
-  and can't be saved as a highlight; answers and summaries say how many quotes weren't found.
-  A real quote under the wrong passage number is still found.
-- A theme that points at none of the project's highlights is left out (and the page says so).
-- Reasoning models' `<think>…</think>` text and code fences around the JSON are ignored.
-
-Two more practical points:
-
-- **Context window**: the Q&A step sends whole interviews, up to `AI_MAX_INPUT_CHARS` (400,000
-  characters by default, roughly 100,000 tokens). Many local setups default to a much smaller
-  window (Ollama: 4,096 tokens on older versions), which cuts the interviews off. Raise the
-  model's context (`OLLAMA_CONTEXT_LENGTH=32768`, or `num_ctx` in a Modelfile) and lower
-  `AI_MAX_INPUT_CHARS` to match, roughly 3 characters per token.
-- **Speed**: a local model on a CPU can take minutes per answer. `AI_TIMEOUT_SECONDS`
-  (default 600) is how long Vaundro waits.
-
 ## Settings
 
-| Variable | Default | Meaning |
-|---|---|---|
-| `AI_PROVIDER` | `anthropic` | `anthropic`, `openai`, `azure`, or `fake` for offline demos and tests |
-| `AI_BASE_URL` | none | `openai`: the server, e.g. `http://localhost:11434/v1` (empty = `https://api.openai.com/v1`). `azure`: the resource endpoint |
-| `AI_MODEL` | `claude-opus-5-5` for `anthropic` | Model name; for `azure` the deployment name. Required for `openai` and `azure` |
-| `AI_API_KEY` | none | Server-wide key. Falls back to `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` or `AZURE_OPENAI_API_KEY` |
-| `AI_API_VERSION` | none | `azure` only: set for the older deployment URLs |
-| `AI_TIMEOUT_SECONDS` | `600` | How long to wait for one answer (`openai`, `azure`) |
-| `AI_ALLOW_PRIVATE_URLS` | yes when self-hosted, no when `HOSTED=true` | Whether a workspace may point AI at a private or local address |
+Every AI setting (`AI_PROVIDER`, `AI_API_KEY`, `AI_MODEL`, `AI_BASE_URL`, `AI_API_VERSION`,
+`AI_TIMEOUT_SECONDS`, `AI_ALLOW_PRIVATE_URLS`, `AI_EFFORT`, `AI_MAX_INPUT_CHARS`) is in
+[configuration.md](configuration.md#ai). Which model to choose, and context windows, are in
+[local-ai.md](local-ai.md#which-model).
+
+## What is sent
+
+Nothing goes to a provider until someone presses an AI button. Then Vaundro sends the
+interview text that the request needs: a project's highlights for themes, one transcript for a
+summary, and whole transcripts for a question. The [data page](https://vaundro.com/data#external-ai)
+lists exactly what is in each request.
 
 ## Keys and addresses
 

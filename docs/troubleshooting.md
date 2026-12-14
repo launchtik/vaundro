@@ -1,0 +1,138 @@
+# Troubleshooting
+
+Find the message you see, or the symptom. Commands assume Docker Compose; run them in the
+folder with `docker-compose.yml`.
+
+First, two commands that answer most questions:
+
+```sh
+docker compose ps              # is everything running?
+docker compose logs --tail 100 api
+```
+
+## Installing and starting
+
+**`docker compose up` fails with an error about `env_file`.**
+Your Docker Compose is older than 2.24 (`docker compose version`). Update Docker or Docker
+Desktop.
+
+**The page doesn't open at `http://localhost:8000`.**
+Check that `api` is running and its log ends with "Application startup complete". If the
+log shows a database error, wait for `db` to become healthy and run `docker compose up -d`
+again. If you set `BIND_ADDRESS=127.0.0.1`, the app is only reachable from the server
+itself or through your proxy.
+
+**A setting in `.env` seems to have no effect.**
+Run `docker compose up -d` after changing `.env` (a restart isn't enough; the container has
+to be recreated). `docker compose config` shows what each container gets.
+
+**The setup page asks for a setup token you don't know.**
+`SETUP_TOKEN` is set in `.env` (or your host's variables). Copy it from there.
+
+**I lost the owner's password.**
+On the server: `docker compose exec api vaundro reset-password you@example.com`.
+
+## Signing in
+
+**"Too many failed attempts. Wait 15 minutes and try again."**
+Ten wrong passwords in 15 minutes for one email, or from one IP address. Wait, or restart the
+app, which clears the counter. Behind a proxy without `FORWARDED_ALLOW_IPS`, everyone looks
+like the same IP address, so one person's mistakes can lock out others: set it as in
+[installation.md](installation.md#put-it-on-a-server-with-https).
+
+**"Cross-site request refused: the Origin of this request is not this site."**
+Vaundro is behind a proxy and doesn't know its public address. Set `BASE_URL` to the address
+people use, such as `https://research.example.com`.
+
+**"You were signed out because your session expired or was idle too long."**
+Sign-ins end after 2 hours without activity and after 30 days at most. Change this with
+`SESSION_IDLE_MINUTES` and `SESSION_DAYS` ([configuration.md](configuration.md#accounts-and-sign-in)).
+
+**Invite links point at the wrong address (such as `http://localhost:8000`).**
+Set `BASE_URL`.
+
+**The activity log shows the proxy's IP address for everyone.**
+Set `FORWARDED_ALLOW_IPS` to the proxy's address, or `*` if only the proxy can reach the app.
+
+## AI
+
+**"AI is not set up."**
+Add a key in the workspace's **AI settings** (owners), or set `AI_API_KEY` on the server.
+See [ai-providers.md](ai-providers.md).
+
+**"Set SECRET_KEY on the server before saving an API key in a workspace."**
+Add `SECRET_KEY` to `.env` ([installation.md](installation.md#install-with-docker-compose))
+and run `docker compose up -d`.
+
+**"The saved API key cannot be read (SECRET_KEY changed?). Enter the key again."**
+`SECRET_KEY` is different from when the key was saved, often after a restore without the
+old `.env`. Put the old `SECRET_KEY` back, or paste the key again.
+
+**"Could not reach the AI server at …"**
+The base URL is wrong, or the model server isn't running or can't be reached from Vaundro.
+Inside Docker, `localhost` is the container: use `http://host.docker.internal:11434/v1` for
+Ollama on the same machine. See [local-ai.md](local-ai.md).
+
+**"The AI server at … took too long to answer."**
+Local models on a CPU can be slow. Raise `AI_TIMEOUT_SECONDS`, use a smaller model, or ask
+about fewer interviews.
+
+**"The model … answered in the wrong format", or many quotes marked as not found.**
+The model is too small to follow Vaundro's answer format reliably. Try again, or use a larger
+model ([local-ai.md](local-ai.md#which-model)).
+
+**"… is too long to analyse in one request"**
+The project's text is above `AI_MAX_INPUT_CHARS`. Narrow the request (fewer highlights or a
+shorter interview), or raise the limit if your model's context window allows it.
+
+**Answers ignore most of the interviews with a local model.**
+The model's context window is smaller than what Vaundro sends. Raise the model's context
+(`OLLAMA_CONTEXT_LENGTH`) and lower `AI_MAX_INPUT_CHARS` to match
+([local-ai.md](local-ai.md#which-model)).
+
+## Transcription
+
+**There's no "Transcribe a recording" box.**
+`TRANSCRIBE` is `off`. Set `TRANSCRIBE=worker` and start with
+`docker compose --profile transcribe up -d --build` ([transcription.md](transcription.md)).
+
+**"Nothing is transcribing on this server right now, so the recording will wait until the
+transcription worker starts."**
+The worker isn't running. Start it with `--profile transcribe`, and check
+`docker compose logs worker`.
+
+**A recording waits a long time at first.**
+The first one downloads the speech models (about 1 GB). Fetch them in advance with
+`docker compose --profile transcribe run --rm worker vaundro transcribe download`.
+
+**The worker stops, or the server runs out of memory.**
+Transcription needs about 2.5 GB with `whisper-turbo` and more for long recordings. Use
+`parakeet-v3` (English and European languages), shorter recordings, or a bigger server.
+
+**"The recording is … long; the limit on this server is …"**, or the file is refused as too
+big.
+Raise `TRANSCRIBE_MAX_MINUTES` or `TRANSCRIBE_MAX_UPLOAD_MB`, with the memory note above in
+mind.
+
+**"This file has no sound track."**, **"No speech was found in this recording."**
+Check that the file plays and has sound. A video with a separate audio file needs the audio
+file.
+
+## Imports
+
+**An upload is refused.**
+Transcript files must be `.vtt`, `.srt`, `.docx`, `.txt`, `.md`, `.json` or `.csv`, up to
+5 MB each.
+
+**"CSV is not UTF-8; export it again as UTF-8"**
+Open the CSV in a spreadsheet app and save it as "CSV UTF-8".
+
+**The Dovetail import finds no highlight text.**
+Type the column names from your file into the mapping fields on the preview page
+([imports.md](imports.md#from-dovetail)).
+
+## Still stuck?
+
+Write to hello@vaundro.com with what you did, what you expected and what you saw, plus the
+last lines of `docker compose logs api` with anything private removed. Security problems go
+to the same address, as [SECURITY.md](../SECURITY.md) describes.

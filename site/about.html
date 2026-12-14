@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>About Vaundro: what it is, why it exists, and how far along it is</title>
+  <meta name="description" content="What Vaundro is, why it exists, how it is licensed, how to get in touch or contribute, and how mature it is today.">
+  <link rel="canonical" href="https://vaundro.com/about">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Vaundro">
+  <meta property="og:title" content="About Vaundro">
+  <meta property="og:description" content="What Vaundro is, why it exists and how far along it is.">
+  <meta property="og:url" content="https://vaundro.com/about">
+  <meta property="og:image" content="https://vaundro.com/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Vaundro: every customer interview, in one place you own. The open-source research repository.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="style.css?v=a2f36cb1">
+  <link rel="stylesheet" href="pages.css?v=a2f36cb1">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap row">
+      <a class="logo" href="index.html" aria-label="Vaundro home">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>
+        Vaundro
+      </a>
+      <nav>
+        <a href="index.html#pricing">Pricing</a>
+        <a href="index.html#waitlist">Waitlist</a>
+        <a href="https://demo.vaundro.com/">Demo</a>
+        <!-- REPO-PUBLIC: the repository is still private. Restore this link when it goes public.
+        <a href="https://github.com/launchtik/vaundro">GitHub</a> -->
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap ref">
+    <div class="ref-head">
+      <p class="label">About</p>
+      <h1>About Vaundro.</h1>
+      <p class="lead">An open-source place for customer interviews, at version 0.1. Here's what that means if you're deciding whether to trust it with your
+        research.</p>
+    </div>
+
+    <nav class="toc" aria-label="On this page">
+      <p>On this page</p>
+      <ol>
+        <li><a href="#what">What it is</a></li>
+        <li><a href="#why">Why it exists</a></li>
+        <li><a href="#open-source">Open source</a></li>
+        <li><a href="#contact">Contact</a></li>
+        <li><a href="#contribute">Contributing</a></li>
+        <li><a href="#maturity">How far along it is</a></li>
+      </ol>
+    </nav>
+
+    <article class="prose">
+      <section id="what">
+        <h2>What it is</h2>
+        <p>Vaundro is a research repository: one place to keep customer interviews and find
+          what people said. You bring in transcripts from your meeting tool, or transcribe
+          recordings on your own server. Then you highlight and tag the quotes that matter, search
+          across every interview, and ask AI questions using your own AI key. An AI assistant such
+          as Claude can read it all through the built-in MCP server.</p>
+        <p>You can run it yourself for free. A hosted version, where we run the server for you,
+          is planned for February 2027.</p>
+      </section>
+
+      <section id="why">
+        <h2>Why it exists</h2>
+        <p>Research tools have moved to annual contracts, per-seat prices, sales calls and AI
+          credits. Interviews end up on someone else's servers, and the AI that reads them is
+          whatever the vendor picked, billed however the vendor likes.</p>
+        <p>Vaundro is the opposite deal. Your interviews sit on a server you control. They go
+          only to the AI provider you choose, on your own key, and you pay that provider directly.
+          Running it yourself costs nothing. The <a href="dovetail-alternative.html">Dovetail
+          comparison</a> shows where that trade-off works and where it doesn't.</p>
+      </section>
+
+      <section id="open-source">
+        <h2>Open source</h2>
+        <p>All of Vaundro's code is published under the
+          <a href="https://www.gnu.org/licenses/agpl-3.0.html">GNU Affero General Public License,
+          version 3</a> (AGPL-3.0). You can run it, read it, change it and use it for free. If you
+          offer a changed version to other people over a network, you share your changes under the
+          same license.</p>
+        <p>What that means in practice:</p>
+        <ul>
+          <li>You can check every claim on the <a href="security.html">security</a> and
+            <a href="data.html">data handling</a> pages against the code.</li>
+          <li>The hosted service runs the same code you can run yourself, with its plans and
+            billing switched on.</li>
+          <li>Your data is never locked in: owners can export a whole workspace, and a self-hosted
+            server keeps working whatever happens to the project.</li>
+          <li>There is no telemetry. The project doesn't know who runs Vaundro.</li>
+        </ul>
+        <!-- REPO-PUBLIC: the repository is still private. When it goes public, add:
+        <p>The code is at <a href="https://github.com/launchtik/vaundro">github.com/launchtik/vaundro</a>.</p> -->
+        <p>The code goes public with the first release.</p>
+      </section>
+
+
+      <section id="contact">
+        <h2>Contact</h2>
+        <p>Email <strong>hello@vaundro.com</strong> for questions, feedback or anything on these
+          pages that looks wrong. Security problems go to <strong>security@vaundro.com</strong>;
+          the <a href="security.html#report">reporting steps</a> say what to include.</p>
+        <!-- REPO-PUBLIC: add "Bug reports and feature ideas: GitHub issues" with the link. -->
+      </section>
+
+      <section id="contribute">
+        <h2>Contributing</h2>
+        <p>Once the repository is public, bug reports and small pull requests are welcome. The
+          most useful things right now:</p>
+        <ul>
+          <li><strong>Export files that don't import.</strong> Several meeting tools' formats were
+            built from their documentation, not from real files. A sample with the private parts
+            replaced is very helpful.</li>
+          <li><strong>Bug reports</strong>, with the steps to see the bug.</li>
+          <li><strong>Small fixes</strong>, each with a test.</li>
+        </ul>
+        <p>Larger changes are best discussed first, so nobody spends time on something that
+          doesn't fit. Contributions are licensed under the AGPL-3.0, like the rest of the code.
+          Until the repository is public, send ideas and files to hello@vaundro.com.</p>
+      </section>
+
+      <section id="maturity">
+        <h2>How far along it is</h2>
+        <p>Vaundro is at version 0.1, before its first public release. Plainly:</p>
+        <ul>
+          <li><strong>Works and tested:</strong> accounts and roles, transcript upload and paste,
+            highlights, tags, search, AI analysis on your own key, the MCP server, export and
+            deletion, the logs, and transcription on your own server. Over 300 automated tests run
+            against a real database on every change.</li>
+          <li><strong>Built from documentation, not yet tried with real files or setups:</strong>
+            the Dovetail highlights importer, several meeting-tool formats (Fireflies, Grain,
+            Granola, tl;dv, Google Meet, and Teams Word files), and local AI models.</li>
+          <li><strong>Measured only in part:</strong> transcription accuracy is checked on English
+            recordings made with synthetic voices. Other languages haven't been measured.</li>
+          <li><strong>Not open yet:</strong> the hosted service.</li>
+          <li><strong>Not done:</strong> single sign-on, two-factor sign-in, sending email. See
+            the <a href="roadmap.html">roadmap</a> and the
+            <a href="security.html#limits">known limits</a>.</li>
+        </ul>
+        <p>If you run it, keep backups, and expect version 0.x updates to change things. Database
+          changes are applied automatically when you update.</p>
+      </section>
+    </article>
+  </main>
+
+  <footer class="wrap">
+    <p><a href="index.html">Back to Vaundro</a> · <a href="security.html">Security</a> ·
+      <a href="data.html">Data handling</a> · <a href="roadmap.html">Roadmap</a> ·
+      <a href="privacy.html">Waitlist privacy notice</a></p>
+  </footer>
+</body>
+</html>

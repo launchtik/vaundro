@@ -81,7 +81,8 @@ def _back(request: Request, fallback: str) -> str:
     return nxt if nxt.startswith("/") and not nxt.startswith("//") else fallback
 
 
-def _render(request: Request, name: str, status_code: int = 200, **ctx) -> HTMLResponse:
+def _render(request: Request, name: str, /, status_code: int = 200, **ctx) -> HTMLResponse:
+    # `name` is positional-only so a page can still have a `name` in its context (the setup form).
     ctx.setdefault("msg", flash.read(request))  # only notices this server signed; see app/flash.py
     user = getattr(request.state, "user", None)
     role = getattr(request.state, "role", None)

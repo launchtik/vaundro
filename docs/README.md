@@ -1,0 +1,46 @@
+# Vaundro documentation
+
+For people who run Vaundro on their own server. What Vaundro does with your data, and how it
+is protected, is explained on the website: [security](https://vaundro.com/security),
+[data and privacy](https://vaundro.com/data).
+
+## Run it
+
+- [Installation](installation.md): Docker Compose, the first account, HTTPS, without Docker
+- [Configuration](configuration.md): every setting
+- [Updating](updating.md)
+- [Backups and restoring](backups.md)
+- [Troubleshooting](troubleshooting.md)
+
+## AI and transcription
+
+- [External AI providers](ai-providers.md): Anthropic, OpenAI, Azure OpenAI, Bedrock and
+  others through LiteLLM
+- [Local AI](local-ai.md): Ollama, vLLM, LM Studio, llama.cpp; choosing a model
+- [Transcription](transcription.md): turning recordings into transcripts on your own server
+
+## Bring your research in, and take it out
+
+- [Imports and moving to Vaundro](imports.md): transcript files, call recorders, Dovetail
+- [Call recorder export formats](recorder-formats.md): details for each tool
+- [MCP](mcp.md): read your interviews from Claude or another assistant
+- [API](api.md): the JSON API and tokens
+
+## For maintainers
+
+- [Hosted mode](hosted.md): plans and billing for the paid hosted service (off when
+  self-hosting)
+- [Railway template](railway-template.md)
+- [Feature inventory](feature-inventory.md): what exists, with evidence, for the website and
+  docs to agree with
+- [Release checklist](release-checklist.md)
+- [Contributing](../CONTRIBUTING.md) and [security policy](../SECURITY.md)
+
+## Keeping these pages right
+
+- A new setting goes in `app/config.py` and in [configuration.md](configuration.md) together;
+  `tests/test_docs.py` fails otherwise.
+- A feature's status ("works", "experimental", "planned") comes from
+  [feature-inventory.md](feature-inventory.md). Change it there first, then here and on the
+  website.
+- Each topic has one page. Other pages, the README included, link to it instead of copying it.

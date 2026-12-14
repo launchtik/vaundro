@@ -13,13 +13,18 @@ services:
       retries: 10
   api:
     build: .
+    # Every setting in .env reaches the app (docs/configuration.md). The lines under
+    # `environment` win over .env; they keep the database address pointing at the `db` service.
+    env_file:
+      - path: .env
+        required: false
     environment:
       DATABASE_URL: postgresql+psycopg://app:app@db:5432/app
       SECRET_KEY: ${SECRET_KEY:-}
       AI_PROVIDER: ${AI_PROVIDER:-anthropic}
       AI_API_KEY: ${AI_API_KEY:-}
       AI_MODEL: ${AI_MODEL:-}
-      # Local or OpenAI-compatible AI, or Azure OpenAI (docs/ai-providers.md). For Ollama on this
+      # Local or OpenAI-compatible AI, or Azure OpenAI (docs/local-ai.md, docs/ai-providers.md). For Ollama on this
       # machine: AI_PROVIDER=openai, AI_BASE_URL=http://host.docker.internal:11434/v1
       AI_BASE_URL: ${AI_BASE_URL:-}
       AI_API_VERSION: ${AI_API_VERSION:-}
@@ -54,6 +59,9 @@ services:
       args:
         EXTRAS: transcribe
     command: ["vaundro", "transcribe", "worker"]
+    env_file:
+      - path: .env
+        required: false
     environment:
       DATABASE_URL: postgresql+psycopg://app:app@db:5432/app
       TRANSCRIBE: worker

@@ -104,7 +104,7 @@ is a direct integration.
 
 | Capability | Status | Evidence |
 |---|---|---|
-| Ollama, vLLM, LM Studio, llama.cpp `llama-server`, LocalAI, LiteLLM | Available with configuration (self-hosted) | `openai` provider, `docs/ai-providers.md`. Tested against a fake OpenAI-compatible server, not yet against a real local model |
+| Ollama, vLLM, LM Studio, llama.cpp `llama-server`, LocalAI, LiteLLM | Available with configuration (self-hosted) | `openai` provider, `docs/local-ai.md`. Tested against a fake OpenAI-compatible server, not yet against a real local model |
 | Local or private AI addresses on the hosted service | Not supported | Refused when `HOSTED=true` (`app/ai/endpoints.py`, `AI_ALLOW_PRIVATE_URLS`) |
 
 ## Search

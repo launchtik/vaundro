@@ -1,0 +1,84 @@
+# API
+
+Everything you can do with research in Vaundro's pages, you can also do through its JSON
+API: workspaces, projects, transcripts, highlights, tags, search, exports, logs, the Dovetail
+import, AI and recordings. Members, invites, API tokens and passwords are managed in the web
+pages and the `vaundro` command only.
+
+The full reference, with every endpoint and field, is on your own server at **`/docs`**
+(OpenAPI). Every address below starts with `/api/v1`.
+
+## Signing in
+
+Create a token under **Account** and send it in a header:
+
+```sh
+curl -H "Authorization: Bearer vd_..." https://research.example.com/api/v1/me
+```
+
+- A **read** token can only read. A **write** token can also change things.
+- A token sees the workspaces its account sees, with that account's role in each: a viewer's
+  write token still can't edit.
+- Only a hash of the token is stored, so copy it when you create it. Delete it under
+  **Account** when you no longer need it.
+- Token creation and deletion are written to the activity log; every transcript read
+  through the API is written to the transcript access log.
+
+From a browser session, pages can also call the API; writes must come from the same site.
+
+## Examples
+
+List your workspaces, then a workspace's projects:
+
+```sh
+curl -H "Authorization: Bearer $TOKEN" $URL/api/v1/workspaces
+curl -H "Authorization: Bearer $TOKEN" $URL/api/v1/workspaces/WORKSPACE_ID/projects
+```
+
+Add a transcript to a project (with a write token):
+
+```sh
+curl -X POST -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  $URL/api/v1/projects/PROJECT_ID/transcripts \
+  -d '{"title": "Interview with Hana", "participant": "Hana", "interview_date": "2027-01-12",
+       "body": "Interviewer: How do you do invoicing today?\nHana: Mostly in a spreadsheet."}'
+```
+
+Upload a transcript file (`.vtt`, `.srt`, `.docx`, `.txt`, `.md`, `.json`, `.csv`):
+
+```sh
+curl -X POST -H "Authorization: Bearer $TOKEN" -F file=@interview.vtt \
+  $URL/api/v1/projects/PROJECT_ID/transcripts/upload
+```
+
+Search a workspace:
+
+```sh
+curl -G -H "Authorization: Bearer $TOKEN" --data-urlencode "q=bank connection" \
+  $URL/api/v1/workspaces/WORKSPACE_ID/search
+```
+
+Download a workspace export (owners):
+
+```sh
+curl -H "Authorization: Bearer $TOKEN" -o export.zip $URL/api/v1/workspaces/WORKSPACE_ID/export
+```
+
+## Answers and errors
+
+- `401`: no token, or the token isn't valid.
+- `403`: you're a member, but your role doesn't allow this.
+- `404`: the item doesn't exist, or you're not a member of its workspace (Vaundro doesn't
+  say which).
+- `413`: the text is too long for one AI request (`AI_MAX_INPUT_CHARS`).
+- Errors come as `{"detail": "..."}` with a message meant for people.
+
+## Health checks
+
+- `GET /healthz` answers `{"status": "ok"}` when the app can reach its database. Use it for
+  uptime checks and load balancers.
+- `GET /healthz/railway-audit` shows whether copying Railway's audit log is working (only
+  times and counts).
+
+Vaundro is at version 0.1, so the API can still change between releases.
+Read [CHANGELOG.md](../CHANGELOG.md) before you update.
