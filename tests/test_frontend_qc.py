@@ -56,12 +56,11 @@ def test_notices_open_the_box_they_are_in(client):
 
 
 def test_account_delete_asks_before_it_goes(new_client):
-    """The form has a field named "confirm", which hides the browser's confirm() inside the form's own
-    onsubmit; window.confirm still reaches the browser's dialog."""
+    """The typed confirmation stays; ui.js asks once more in its confirm box (data-confirm)."""
     page = new_client().get("/account").text
     form = re.search(r'<form method="post" action="/account/delete".*?</form>', page, re.S).group(0)
     assert 'name="confirm"' in form
-    assert "onsubmit=\"return window.confirm('Delete your account?" in form
+    assert 'data-confirm="Delete your account?"' in form and "onsubmit" not in form
 
 
 def test_guide_sheet_never_hides_forms(client):

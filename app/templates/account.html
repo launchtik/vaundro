@@ -27,7 +27,7 @@
     {% for t in tokens %}
       <tr><td class="who">{{ t.name }}</td><td data-label="Scope" class="nowrap">{{ t.scope }}</td><td data-label="Starts with" class="nowrap"><code>{{ t.prefix }}…</code></td>
         <td data-label="Last used" class="nowrap">{{ t.last_used_at.strftime('%Y-%m-%d') if t.last_used_at else 'never' }}</td>
-        <td><form method="post" action="/account/tokens/{{ t.id }}/delete" onsubmit="return confirm('Revoke this token?')"><button class="danger small">Revoke</button></form></td></tr>
+        <td><form method="post" action="/account/tokens/{{ t.id }}/delete" data-confirm="Revoke the token “{{ t.name }}”?" data-confirm-text="Anything that uses it stops working straight away." data-confirm-action="Revoke token"><button class="danger small">Revoke</button></form></td></tr>
     {% endfor %}
     </tbody>
   </table>
@@ -75,7 +75,7 @@
     everything in them: {% for w in plan.deleted_with_account %}<a href="/w/{{ w.slug }}/settings">{{ w.name }}</a>{% if not loop.last %}, {% endif %}{% endfor %}.
     Download an export first if you may need them.{% endif %}
     {% if plan.leaving %}You will leave {% for w, r in plan.leaving %}{{ w.name }}{% if not loop.last %}, {% endif %}{% endfor %}; what you added there stays.{% endif %}</p>
-  <form method="post" action="/account/delete" class="stack small" onsubmit="return window.confirm('Delete your account? This cannot be undone.')">
+  <form method="post" action="/account/delete" class="stack small" data-confirm="Delete your account?" data-confirm-text="This cannot be undone." data-confirm-action="Delete my account">
     <label>Password <input type="password" name="password" required autocomplete="current-password"></label>
     <label>Type <code>delete my account</code> <input name="confirm" required autocomplete="off"></label>
     <button class="danger">Delete my account</button>

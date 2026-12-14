@@ -82,8 +82,8 @@ def test_renaming_a_tag_keeps_the_theme_colour(client):
         tag = db.scalar(select(Tag).where(Tag.name == "Pricing", Tag.project_id == pid))
         tid = tag.id
     page = client.get(p_url).text
-    assert f'name="color" value="#1a43d4"' in page
-    # Edit tags always posts the colour well's value: the default must not be saved as the tag's own colour
+    assert 'name="color" value="default" checked' in page
+    # An older Edit tags form posted the colour well's value: the default must not be saved as the tag's own colour
     client.post(f"{ws_url}/tags/{tid}/edit", data={"name": "Pricing and plans", "color": "#1A43D4"})
     with SessionLocal() as db:
         tag = db.get(Tag, tid)
