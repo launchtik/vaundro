@@ -108,6 +108,7 @@
 <datalist id="taglist">{% for tag in tags %}<option value="{{ tag.name }}">{% endfor %}</datalist>
 <div id="popover" class="popover" role="dialog" aria-label="New highlight" hidden>
   <p class="quote"></p>
+  <div class="match-nav" hidden><span class="match-count small muted" aria-live="polite"></span><button type="button" class="prev secondary" aria-label="Previous match">Previous</button><button type="button" class="next secondary" aria-label="Next match">Next</button></div>
   <div class="chips pick"></div>
   <input class="new-tags" placeholder="New tags, comma separated" aria-label="New tags, comma separated">
   <textarea class="note" rows="2" placeholder="Note (optional)" aria-label="Note"></textarea>

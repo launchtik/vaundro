@@ -419,6 +419,14 @@ main p a:not([class]), main li a:not([class]), .demo-bar a, .plan-bar a { text-d
 .type-hl-form .row { display: flex; gap: .4rem; }
 .type-hl-form input { flex: 1; min-width: 0; }
 .type-hl-msg:empty { display: none; }
+/* Typed words found more than once: which one the popover shows, and buttons to move between them. */
+.popover .match-nav:not([hidden]) { display: flex; align-items: center; gap: .4rem; }
+.popover .match-nav .match-count { margin-right: auto; }
+.popover .match-nav button { padding: .25rem .6rem; font-size: .85rem; }
+/* The highlight popover slides under the sticky header and the phone's view switch, like the
+   transcript text it belongs to, but stays over the floating "Start here" tab. */
+.top { z-index: 12; }
+@media (max-width: 640px) { .view-switch:not([hidden]) { z-index: 12; } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0s !important; animation-duration: 0s !important; scroll-behavior: auto !important; }
 }
