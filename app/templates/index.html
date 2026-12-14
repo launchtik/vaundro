@@ -9,7 +9,7 @@
   {% for w, r in memberships %}{% set o = overview[w.id] %}
   <li class="ws-sheet">
     <div class="ws-head">
-      <a href="/w/{{ w.slug }}" class="ws-name">{{ w.name }}</a>
+      <a href="/w/{{ w.slug }}" class="ws-name card-link">{{ w.name }}</a>
       <span class="badge">{{ r }}</span>
       <span class="ws-when">{% if o.last %}Last activity <time datetime="{{ o.last.isoformat() }}" title="{{ o.last.strftime('%Y-%m-%d %H:%M') }} UTC">{{ o.last|ago }}</time>{% else %}Started {{ w.created_at|ago }}{% endif %}</span>
     </div>

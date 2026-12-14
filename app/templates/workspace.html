@@ -11,7 +11,7 @@
   {% if projects %}
   <ul class="cards">
     {% for p in projects %}
-    <li><a href="/p/{{ p.id }}"><strong>{{ p.name }}</strong></a>
+    <li><a href="/p/{{ p.id }}" class="card-link"><strong>{{ p.name }}</strong></a>
       <span class="muted">{{ t_counts.get(p.id, 0) }} transcripts · {{ h_counts.get(p.id, 0) }} highlights</span>
       {% if p.description %}<p>{{ p.description }}</p>{% endif %}</li>
     {% endfor %}
