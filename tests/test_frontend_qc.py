@@ -56,23 +56,22 @@ def test_notices_open_the_box_they_are_in(client):
 
 
 def test_account_delete_asks_before_it_goes(new_client):
-    """The form has a field named "confirm", which hides the browser's confirm() inside the form's own
-    onsubmit; window.confirm still reaches the browser's dialog."""
+    """The typed confirmation stays; ui.js asks once more in its confirm box (data-confirm)."""
     page = new_client().get("/account").text
     form = re.search(r'<form method="post" action="/account/delete".*?</form>', page, re.S).group(0)
     assert 'name="confirm"' in form
-    assert "onsubmit=\"return window.confirm('Delete your account?" in form
+    assert 'data-confirm="Delete your account?"' in form and "onsubmit" not in form
 
 
 def test_guide_sheet_never_hides_forms(client):
-    """The "Sheet N of 4" guide sits in the page up to 1100px; wider, it floats and the page and side column
-    get room under their last control (sheet.js sets --sheet-room), so every form can be scrolled out from under it."""
+    """The "Sheet N of 4" guide is part of the page, under the heading: nothing floats over the content, so it
+    never covers a form or a row. Closed, it is a small button beside the heading, not a tab in a corner."""
     css = client.get("/static/theme.css").text
-    flow = css.index("@media (max-width: 1100px) {\n  .empty.floating { position: relative;")
-    assert "main { padding-bottom: calc(2.4rem + var(--sheet-room, 0px)); }" in css[flow:]
-    assert ".side-col { padding-bottom: calc(2rem + var(--sheet-room, 0px)); }" in css[flow:]
+    assert ".empty.floating" not in css and ".guide-tab" not in css and "--sheet-room" not in css
+    guide = css[css.index(".empty.guide {"):]
+    assert "position: fixed" not in guide.split("\n", 1)[0]
     js = client.get("/static/sheet.js").text
-    assert 'style.setProperty("--sheet-room"' in js and 'getComputedStyle(el).position === "fixed"' in js
+    assert "data-guide-slot" in js and "position" not in js
 
 
 def _contrast(a, b):

@@ -11,6 +11,7 @@
 :root {
   --bg: #fbfbf9; --fg: #1a1b22; --muted: #5d606b; --line: #dcdde3; --card: #ffffff; --soft: #eff1f7;
   --accent: #1a43d4; --accent-ink: #ffffff; --accent-soft: #e8edfd;
+  --danger: #b42318; /* errors; the app's --danger (app/static/style.css + theme.css) */
   --hl: #c9d5fc; --grid: rgba(26, 67, 212, .07);
   --c1: #1a43d4; --c2: #c2410c; --c3: #0f766e; --c4: #9d174d;
   --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
@@ -22,13 +23,13 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-mode=light]):not([data-theme=light]) {
     --bg: #0f1116; --fg: #e6e7ec; --muted: #9a9daa; --line: #2b2e39; --card: #161921; --soft: #1d2130;
-    --accent: #86a0ff; --accent-ink: #0b0d14; --accent-soft: #1c2650; --hl: #2e4290; --grid: rgba(134, 160, 255, .07);
+    --accent: #86a0ff; --accent-ink: #0b0d14; --accent-soft: #1c2650; --danger: #ff8a7a; --hl: #2e4290; --grid: rgba(134, 160, 255, .07);
     --c1: #86a0ff; --c2: #fb923c; --c3: #2dd4bf; --c4: #f472b6; color-scheme: dark;
   }
 }
 :root[data-mode=dark], :root[data-theme=dark]:not([data-mode=light]) {
   --bg: #0f1116; --fg: #e6e7ec; --muted: #9a9daa; --line: #2b2e39; --card: #161921; --soft: #1d2130;
-  --accent: #86a0ff; --accent-ink: #0b0d14; --accent-soft: #1c2650; --hl: #2e4290; --grid: rgba(134, 160, 255, .07);
+  --accent: #86a0ff; --accent-ink: #0b0d14; --accent-soft: #1c2650; --danger: #ff8a7a; --hl: #2e4290; --grid: rgba(134, 160, 255, .07);
   --c1: #86a0ff; --c2: #fb923c; --c3: #2dd4bf; --c4: #f472b6; color-scheme: dark;
 }
 
@@ -160,6 +161,10 @@ input, select { font: 16px/1.4 var(--mono); padding: 11px 12px; border-radius: v
 input:focus, select:focus { border-color: var(--accent); }
 form .btn { margin-top: 14px; justify-self: start; }
 .form-message { color: var(--muted); min-height: 1.6em; margin: 4px 0 0; font-size: .9rem; }
+/* What's wrong with the form: the message and the field it is about, in the app's error red */
+.form-message.is-error { color: var(--danger); }
+form [aria-invalid="true"], form [aria-invalid="true"]:focus { border-color: var(--danger); }
+form [aria-invalid="true"]:focus-visible { outline-color: var(--danger); }
 label .opt { font-weight: 400; color: var(--muted); }
 /* Team size: the site's field with a small arrowhead drawn like the privacy diagram's */
 .select { position: relative; display: block; }
@@ -173,6 +178,7 @@ label.consent input {
   border: 1px solid var(--accent); border-radius: 0; background: var(--bg); accent-color: var(--accent);
 }
 label.consent input:checked { background: var(--accent); box-shadow: inset 0 0 0 3px var(--bg); }
+label.consent input[aria-invalid="true"] { border-color: var(--danger); }
 @media (forced-colors: active) { label.consent input { appearance: auto; } }
 
 footer { padding: 36px 24px 48px; color: var(--muted); font-size: .85rem; }
@@ -242,6 +248,26 @@ footer p { max-width: 52rem; }
   .vs-table-3 { min-width: 720px; }
   .compare thead th span { font-size: 1.15rem; }
   form { padding: 22px 18px 20px; box-shadow: 5px 5px 0 color-mix(in srgb, var(--accent) 16%, transparent); }
+}
+/* Comparison tables on phones (.stack, .stack-row): each row becomes a block with its topic
+   as a small heading and every column's value on its own labelled line (labels come from
+   data-label, the column headers stay for screen readers). .stack-row puts short values
+   side by side. Wider screens keep the normal table. */
+@media (max-width: 640px) {
+  table.compare:is(.stack, .stack-row) { min-width: 0; }
+  table.compare:is(.stack, .stack-row), table.compare:is(.stack, .stack-row) tbody { display: block; }
+  table.compare:is(.stack, .stack-row) thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  table.compare:is(.stack, .stack-row) tr { display: block; padding: 14px 14px 16px; border-bottom: 1px solid var(--line); }
+  table.compare:is(.stack, .stack-row) tbody tr:last-child { border-bottom: 0; }
+  table.compare:is(.stack, .stack-row) tbody th { display: block; position: static; width: auto; padding: 0 0 10px; border: 0; background: none; color: var(--fg); font-weight: 500; line-height: 1.45; }
+  table.compare:is(.stack, .stack-row) td { display: block; padding: 6px 10px 7px; border: 0; border-left: 2px solid var(--line); line-height: 1.55; }
+  table.compare:is(.stack, .stack-row) td.hot { border-left-color: var(--accent); }
+  table.compare:is(.stack, .stack-row) td::before { content: attr(data-label); display: block; font-size: .72rem; font-weight: 500; letter-spacing: .02em; color: var(--fg); }
+  table.compare:is(.stack, .stack-row) td.hot::before { color: var(--accent); }
+  table.compare.stack td + td { margin-top: 8px; }
+  table.compare.stack-row tr { display: flex; flex-wrap: wrap; gap: 8px; }
+  table.compare.stack-row tbody th { flex: 1 1 100%; padding-bottom: 2px; }
+  table.compare.stack-row td { flex: 1 1 0; }
 }
 /* Small phones: logo and all three links on one line */
 @media (max-width: 380px) {

@@ -10,16 +10,16 @@
 {% if transcript %}<p><a href="/w/{{ ws.slug }}/access">Show all transcripts</a></p>{% endif %}
 {% if views %}
 <div class="table-scroll" tabindex="0" role="region" aria-label="Transcript access entries">
-<table class="list">
+<table class="list log-stack">
   <thead><tr><th>When (UTC)</th><th>Transcript</th><th>Who</th><th>How</th><th>IP</th></tr></thead>
   <tbody>
   {% for v in views %}
   <tr>
-    <td><time datetime="{{ v.created_at.isoformat() }}">{{ v.created_at.strftime('%Y-%m-%d %H:%M') }}</time></td>
-    <td>{% if v.transcript_id and not transcript %}<a href="/w/{{ ws.slug }}/access?transcript={{ v.transcript_id }}">{{ v.transcript_title or 'Untitled' }}</a>{% else %}{{ v.transcript_title or 'Untitled' }}{% endif %}</td>
-    <td>{{ v.actor_email or '' }}</td>
-    <td class="small muted">{{ v.via }}</td>
-    <td class="small muted">{{ v.ip or '' }}</td>
+    <td data-label="When (UTC)"><time datetime="{{ v.created_at.isoformat() }}">{{ v.created_at.strftime('%Y-%m-%d %H:%M') }}</time></td>
+    <td data-label="Transcript">{% if v.transcript_id and not transcript %}<a href="/w/{{ ws.slug }}/access?transcript={{ v.transcript_id }}">{{ v.transcript_title or 'Untitled' }}</a>{% else %}{{ v.transcript_title or 'Untitled' }}{% endif %}</td>
+    <td data-label="Who">{{ v.actor_email or '' }}</td>
+    <td data-label="How" class="small muted">{{ v.via }}</td>
+    <td data-label="IP" class="small muted">{{ v.ip or '' }}</td>
   </tr>
   {% endfor %}
   </tbody>

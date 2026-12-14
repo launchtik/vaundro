@@ -17,8 +17,8 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Vaundro: every customer interview, in one place you own. The open-source research repository.">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="stylesheet" href="style.css?v=d3dfc4a1">
-  <link rel="stylesheet" href="pages.css?v=d3dfc4a1">
+  <link rel="stylesheet" href="style.css?v=a3209e63">
+  <link rel="stylesheet" href="pages.css?v=a3209e63">
   <!-- release:if analytics (off)
   <meta name="vaundro-counter" content="{{counter_url}}">
   <script src="/count.js" defer></script>
@@ -138,20 +138,19 @@
         <h2>Roles</h2>
         <p>Roles belong to a workspace, so the same person can be an owner in one and a viewer in
           another.</p>
-        <p class="scroll-hint">Swipe the table sideways to see every role.</p>
         <div class="compare-wrap" role="region" aria-label="What each role can do" tabindex="0">
-          <table class="compare">
+          <table class="compare stack-row">
             <thead>
               <tr><th scope="col"><span class="sr">Action</span></th><th scope="col">Owner</th><th scope="col">Editor</th><th scope="col">Viewer</th></tr>
             </thead>
             <tbody>
-              <tr><th scope="row">Read and search interviews, highlights and saved AI results</th><td class="y">Yes</td><td class="y">Yes</td><td class="y">Yes</td></tr>
-              <tr><th scope="row">Add, edit and delete interviews, highlights, tags and notes</th><td class="y">Yes</td><td class="y">Yes</td><td>No</td></tr>
-              <tr><th scope="row">Upload recordings, run AI analysis, import from Dovetail</th><td class="y">Yes</td><td class="y">Yes</td><td>No</td></tr>
-              <tr><th scope="row">Invite people, change roles, remove members</th><td class="y">Yes</td><td>No</td><td>No</td></tr>
-              <tr><th scope="row">Set the workspace's AI provider and key</th><td class="y">Yes</td><td>No</td><td>No</td></tr>
-              <tr><th scope="row">Read the activity log and transcript access log</th><td class="y">Yes</td><td>No</td><td>No</td></tr>
-              <tr><th scope="row">Export or delete the workspace</th><td class="y">Yes</td><td>No</td><td>No</td></tr>
+              <tr><th scope="row">Read and search interviews, highlights and saved AI results</th><td data-label="Owner" class="y">Yes</td><td data-label="Editor" class="y">Yes</td><td data-label="Viewer" class="y">Yes</td></tr>
+              <tr><th scope="row">Add, edit and delete interviews, highlights, tags and notes</th><td data-label="Owner" class="y">Yes</td><td data-label="Editor" class="y">Yes</td><td data-label="Viewer">No</td></tr>
+              <tr><th scope="row">Upload recordings, run AI analysis, import from Dovetail</th><td data-label="Owner" class="y">Yes</td><td data-label="Editor" class="y">Yes</td><td data-label="Viewer">No</td></tr>
+              <tr><th scope="row">Invite people, change roles, remove members</th><td data-label="Owner" class="y">Yes</td><td data-label="Editor">No</td><td data-label="Viewer">No</td></tr>
+              <tr><th scope="row">Set the workspace's AI provider and key</th><td data-label="Owner" class="y">Yes</td><td data-label="Editor">No</td><td data-label="Viewer">No</td></tr>
+              <tr><th scope="row">Read the activity log and transcript access log</th><td data-label="Owner" class="y">Yes</td><td data-label="Editor">No</td><td data-label="Viewer">No</td></tr>
+              <tr><th scope="row">Export or delete the workspace</th><td data-label="Owner" class="y">Yes</td><td data-label="Editor">No</td><td data-label="Viewer">No</td></tr>
             </tbody>
           </table>
         </div>
@@ -263,23 +262,22 @@
       <section id="hosted">
         <h2>Hosted or self-hosted</h2>
         <p>The software is the same. What changes is who runs it and who is responsible.</p>
-        <p class="scroll-hint">Swipe the table sideways to see both columns.</p>
         <div class="compare-wrap" role="region" aria-label="Hosted and self-hosted compared" tabindex="0">
-          <table class="compare">
+          <table class="compare stack-row">
             <thead>
               <tr><th scope="col"><span class="sr">Topic</span></th><th scope="col">Self-hosted</th><th scope="col">Hosted (planned)</th></tr>
             </thead>
             <tbody>
-              <tr><th scope="row">Who runs the server</th><td>You</td><td>The Vaundro project, on Railway</td></tr>
-              <tr><th scope="row">Where data is stored</th><td>Wherever you put the server</td><td>Railway, United States (US East)</td></tr>
-              <tr><th scope="row">Who can open the database</th><td>Whoever you give server access</td><td>The project's maintainer, for running the service and support</td></tr>
-              <tr><th scope="row">HTTPS</th><td>You set up a proxy</td><td>Handled for you</td></tr>
-              <tr><th scope="row">Updates and security fixes</th><td>You install them</td><td>Applied by the project</td></tr>
-              <tr><th scope="row">Backups</th><td>Yours</td><td>Nightly, to be set up before opening</td></tr>
-              <tr><th scope="row">AI</th><td>Your key, or a model on your own network</td><td>Your key, on a provider reachable from the internet</td></tr>
-              <tr><th scope="row">Transcription</th><td>Optional, on your server</td><td>Included, on the hosted server</td></tr>
-              <tr><th scope="row">MCP</th><td>Run it next to your server</td><td>Planned with the hosted launch</td></tr>
-              <tr><th scope="row">Payments</th><td>None</td><td>Through Polar, which handles card details</td></tr>
+              <tr><th scope="row">Who runs the server</th><td data-label="Self-hosted">You</td><td data-label="Hosted (planned)">The Vaundro project, on Railway</td></tr>
+              <tr><th scope="row">Where data is stored</th><td data-label="Self-hosted">Wherever you put the server</td><td data-label="Hosted (planned)">Railway, United States (US East)</td></tr>
+              <tr><th scope="row">Who can open the database</th><td data-label="Self-hosted">Whoever you give server access</td><td data-label="Hosted (planned)">The project's maintainer, for running the service and support</td></tr>
+              <tr><th scope="row">HTTPS</th><td data-label="Self-hosted">You set up a proxy</td><td data-label="Hosted (planned)">Handled for you</td></tr>
+              <tr><th scope="row">Updates and security fixes</th><td data-label="Self-hosted">You install them</td><td data-label="Hosted (planned)">Applied by the project</td></tr>
+              <tr><th scope="row">Backups</th><td data-label="Self-hosted">Yours</td><td data-label="Hosted (planned)">Nightly, to be set up before opening</td></tr>
+              <tr><th scope="row">AI</th><td data-label="Self-hosted">Your key, or a model on your own network</td><td data-label="Hosted (planned)">Your key, on a provider reachable from the internet</td></tr>
+              <tr><th scope="row">Transcription</th><td data-label="Self-hosted">Optional, on your server</td><td data-label="Hosted (planned)">Included, on the hosted server</td></tr>
+              <tr><th scope="row">MCP</th><td data-label="Self-hosted">Run it next to your server</td><td data-label="Hosted (planned)">Planned with the hosted launch</td></tr>
+              <tr><th scope="row">Payments</th><td data-label="Self-hosted">None</td><td data-label="Hosted (planned)">Through Polar, which handles card details</td></tr>
             </tbody>
           </table>
         </div>
