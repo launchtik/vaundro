@@ -17,7 +17,7 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Vaundro: every customer interview, in one place you own. The open-source research repository.">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="stylesheet" href="style.css?v=25c4c201">
+  <link rel="stylesheet" href="style.css?v=13b08115">
   <!-- release:if analytics (off)
   <meta name="vaundro-counter" content="{{counter_url}}">
   <script src="/count.js" defer></script>
@@ -57,9 +57,8 @@
 
     <section class="wrap vs-sec" aria-labelledby="glance-title">
       <h2 class="big" id="glance-title">At a glance</h2>
-      <p class="scroll-hint">Swipe the table sideways to see all three columns.</p>
       <div class="compare-wrap" role="region" aria-label="At a glance, comparison table" tabindex="0">
-        <table class="compare vs-table vs-table-3">
+        <table class="compare vs-table vs-table-3 stack">
           <thead>
             <tr><th scope="col"><span class="sr">Topic</span></th>
               <th scope="col" class="hot">Vaundro</th>
@@ -68,57 +67,57 @@
           </thead>
           <tbody>
             <tr><th scope="row">Price</th>
-              <td class="hot">Free to self-host. Hosted plans planned at $29, $89 and $199 a month or $290, $890 and $1,990 a year, never per seat, with a 14-day free trial. Launch price for founding customers: $19, $59 and $149 a month for the first 12 months. Opening February 2027.</td>
-              <td>Lite: €15 a month (or €165 a year) for 1 contributor, €15 a month per extra one. Business: €500 a month, paid yearly, for 5 contributors, €85 a month per extra one. Enterprise: contact sales.</td>
-              <td>Professional: $49 a month, billed yearly. Premium: $199 a month, billed yearly. Enterprise: contact sales.</td></tr>
+              <td data-label="Vaundro" class="hot">Free to self-host. Hosted plans planned at $29, $89 and $199 a month or $290, $890 and $1,990 a year, never per seat, with a 14-day free trial. Launch price for founding customers: $19, $59 and $149 a month for the first 12 months. Opening February 2027.</td>
+              <td data-label="Condens">Lite: €15 a month (or €165 a year) for 1 contributor, €15 a month per extra one. Business: €500 a month, paid yearly, for 5 contributors, €85 a month per extra one. Enterprise: contact sales.</td>
+              <td data-label="Aurelius">Professional: $49 a month, billed yearly. Premium: $199 a month, billed yearly. Enterprise: contact sales.</td></tr>
             <tr><th scope="row">People</th>
-              <td class="hot">Self-hosted: unlimited. Hosted: 3 editors on Starter, unlimited on Team and Business. Viewers free on every plan.</td>
-              <td>Priced per contributor. No viewers on Lite; unlimited viewers on Business and Enterprise.</td>
-              <td>Unlimited users on every plan.</td></tr>
+              <td data-label="Vaundro" class="hot">Self-hosted: unlimited. Hosted: 3 editors on Starter, unlimited on Team and Business. Viewers free on every plan.</td>
+              <td data-label="Condens">Priced per contributor. No viewers on Lite; unlimited viewers on Business and Enterprise.</td>
+              <td data-label="Aurelius">Unlimited users on every plan.</td></tr>
             <tr><th scope="row">Transcription</th>
-              <td class="hot">Optional, with speakers, made by open speech models on the server that runs Vaundro, so recordings don't go to a transcription company. The recording is deleted once its transcript is made. The default model covers 99 languages, but accuracy is measured on English only so far.</td>
-              <td>Unlimited on every plan, with speaker detection. Its help centre lists 83 languages and regional variants, and multi-language sessions.</td>
-              <td>Included on every plan, in over 180 languages, with no limits stated.</td></tr>
+              <td data-label="Vaundro" class="hot">Optional, with speakers, made by open speech models on the server that runs Vaundro, so recordings don't go to a transcription company. The recording is deleted once its transcript is made. The default model covers 99 languages, but accuracy is measured on English only so far.</td>
+              <td data-label="Condens">Unlimited on every plan, with speaker detection. Its help centre lists 83 languages and regional variants, and multi-language sessions.</td>
+              <td data-label="Aurelius">Included on every plan, in over 180 languages, with no limits stated.</td></tr>
             <tr><th scope="row">AI</th>
-              <td class="hot">Themes, interview summaries and answers with quotes checked against the transcript, on your own key: Anthropic, OpenAI, Azure OpenAI, or a local model through Ollama or any OpenAI-compatible server. Your provider bills you, or nothing does if the model is local; no credits from us.</td>
-              <td>Included in the price. Lite has limited AI questions and analysis for small datasets; Business and Enterprise have unlimited AI questions. Runs on Microsoft Azure, Google Cloud and AWS, and Condens says your data isn't used for training.</td>
-              <td>"AI Assist" summaries and key themes on every plan. Summaries across several datasets on Premium and Enterprise are marked "coming soon".</td></tr>
+              <td data-label="Vaundro" class="hot">Themes, interview summaries and answers with quotes checked against the transcript, on your own key: Anthropic, OpenAI, Azure OpenAI, or a local model through Ollama or any OpenAI-compatible server. Your provider bills you, or nothing does if the model is local; no credits from us.</td>
+              <td data-label="Condens">Included in the price. Lite has limited AI questions and analysis for small datasets; Business and Enterprise have unlimited AI questions. Runs on Microsoft Azure, Google Cloud and AWS, and Condens says your data isn't used for training.</td>
+              <td data-label="Aurelius">"AI Assist" summaries and key themes on every plan. Summaries across several datasets on Premium and Enterprise are marked "coming soon".</td></tr>
             <tr><th scope="row">Choice of AI model</th>
-              <td class="hot">Anthropic, OpenAI, Azure OpenAI, or any OpenAI-compatible server such as Ollama, vLLM or LM Studio. AWS Bedrock and others through a LiteLLM proxy.</td>
-              <td>Enterprise can connect a company LLM through a custom MCP connection.</td>
-              <td>Not mentioned on its pricing page.</td></tr>
+              <td data-label="Vaundro" class="hot">Anthropic, OpenAI, Azure OpenAI, or any OpenAI-compatible server such as Ollama, vLLM or LM Studio. AWS Bedrock and others through a LiteLLM proxy.</td>
+              <td data-label="Condens">Enterprise can connect a company LLM through a custom MCP connection.</td>
+              <td data-label="Aurelius">Not mentioned on its pricing page.</td></tr>
             <tr><th scope="row">Self-hosting</th>
-              <td class="hot">Yes, with Docker Compose.</td>
-              <td>Not offered on its pricing or security pages.</td>
-              <td>Not offered on its pricing page, which asks you to get in touch if you need a "private cloud version".</td></tr>
+              <td data-label="Vaundro" class="hot">Yes, with Docker Compose.</td>
+              <td data-label="Condens">Not offered on its pricing or security pages.</td>
+              <td data-label="Aurelius">Not offered on its pricing page, which asks you to get in touch if you need a "private cloud version".</td></tr>
             <tr><th scope="row">Source code</th>
-              <td class="hot">Open source, AGPL-3.0.</td>
-              <td>Closed source.</td>
-              <td>Closed source.</td></tr>
+              <td data-label="Vaundro" class="hot">Open source, AGPL-3.0.</td>
+              <td data-label="Condens">Closed source.</td>
+              <td data-label="Aurelius">Closed source.</td></tr>
             <tr><th scope="row">Video clips and highlight reels</th>
-              <td class="hot">Not yet. Highlights are text quotes.</td>
-              <td>Every plan.</td>
-              <td>Every plan.</td></tr>
+              <td data-label="Vaundro" class="hot">Not yet. Highlights are text quotes.</td>
+              <td data-label="Condens">Every plan.</td>
+              <td data-label="Aurelius">Every plan.</td></tr>
             <tr><th scope="row">Integrations</th>
-              <td class="hot">No direct integrations yet. You upload transcript files from Zoom, Meet, Teams, Otter, Fireflies, Grain, Granola and Tactiq, or paste transcripts from Fathom and tl;dv. Plus a Dovetail importer, a JSON API and a read-only MCP server, on every install.</td>
-              <td>Basic integrations on Lite. Advanced integrations and a ChatGPT and Claude connection on Business. An API on Enterprise.</td>
-              <td>Zapier on Premium; Jira on Enterprise.</td></tr>
+              <td data-label="Vaundro" class="hot">No direct integrations yet. You upload transcript files from Zoom, Meet, Teams, Otter, Fireflies, Grain, Granola and Tactiq, or paste transcripts from Fathom and tl;dv. Plus a Dovetail importer, a JSON API and a read-only MCP server, on every install.</td>
+              <td data-label="Condens">Basic integrations on Lite. Advanced integrations and a ChatGPT and Claude connection on Business. An API on Enterprise.</td>
+              <td data-label="Aurelius">Zapier on Premium; Jira on Enterprise.</td></tr>
             <tr><th scope="row">Single sign-on</th>
-              <td class="hot">Not yet.</td>
-              <td>An add-on on Business, included on Enterprise.</td>
-              <td>Enterprise.</td></tr>
+              <td data-label="Vaundro" class="hot">Not yet.</td>
+              <td data-label="Condens">An add-on on Business, included on Enterprise.</td>
+              <td data-label="Aurelius">Enterprise.</td></tr>
             <tr><th scope="row">Audit log</th>
-              <td class="hot">Included, plus a log of who opened each transcript.</td>
-              <td>Not mentioned on its pricing page.</td>
-              <td>Not mentioned on its pricing page.</td></tr>
+              <td data-label="Vaundro" class="hot">Included, plus a log of who opened each transcript.</td>
+              <td data-label="Condens">Not mentioned on its pricing page.</td>
+              <td data-label="Aurelius">Not mentioned on its pricing page.</td></tr>
             <tr><th scope="row">Security reports</th>
-              <td class="hot">None. Self-hosted, it runs under your own controls.</td>
-              <td>SOC 2 Type 2, and HIPAA as an add-on on Business.</td>
-              <td>Its security overview, dated July 2024, says SOC 2 Type 2 was in progress.</td></tr>
+              <td data-label="Vaundro" class="hot">None. Self-hosted, it runs under your own controls.</td>
+              <td data-label="Condens">SOC 2 Type 2, and HIPAA as an add-on on Business.</td>
+              <td data-label="Aurelius">Its security overview, dated July 2024, says SOC 2 Type 2 was in progress.</td></tr>
             <tr><th scope="row">Where data lives</th>
-              <td class="hot">Self-hosted: your own server. Hosted: Railway, US East.</td>
-              <td>The US or the EU, chosen when the account is made.</td>
-              <td>Microsoft Azure in the US, per its July 2024 security overview.</td></tr>
+              <td data-label="Vaundro" class="hot">Self-hosted: your own server. Hosted: Railway, US East.</td>
+              <td data-label="Condens">The US or the EU, chosen when the account is made.</td>
+              <td data-label="Aurelius">Microsoft Azure in the US, per its July 2024 security overview.</td></tr>
           </tbody>
         </table>
       </div>
