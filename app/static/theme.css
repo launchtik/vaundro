@@ -169,9 +169,15 @@ body:has(.subbar) .reader { top: 7.4rem; max-height: calc(100vh - 8.2rem); }
 .empty.floating .empty-more { font-size: .98rem; padding-top: .7rem; }
 .sheet-close { position: absolute; top: .35rem; right: .5rem; font-size: 1.3rem; line-height: 1; color: var(--muted); padding: .2rem .35rem; }
 .sheet-close:hover { color: var(--accent); }
-/* phones: no floating, the guide sits in the page under the form it points to, so it never covers that form */
-@media (max-width: 640px) {
+/* phones and tablets: no floating, the guide sits in the page under the form it points to, so it never covers that form */
+@media (max-width: 1100px) {
   .empty.floating { position: relative; inset: auto; width: auto; max-width: none; max-height: none; overflow: visible; margin: 1.4rem 0 0; }
+}
+/* wider screens: while the guide floats, the page and the side column get room under their last control, so
+   scrolling to the end always brings every form out from under it (sheet.js sets --sheet-room) */
+@media (min-width: 1101px) {
+  main { padding-bottom: calc(2.4rem + var(--sheet-room, 0px)); }
+  .side-col { padding-bottom: calc(2rem + var(--sheet-room, 0px)); }
 }
 @media print { .empty.floating { display: none; } }
 

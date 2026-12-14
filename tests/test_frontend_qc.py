@@ -62,3 +62,14 @@ def test_account_delete_asks_before_it_goes(client):
     form = re.search(r'<form method="post" action="/account/delete".*?</form>', page, re.S).group(0)
     assert 'name="confirm"' in form
     assert "onsubmit=\"return window.confirm('Delete your account?" in form
+
+
+def test_guide_sheet_never_hides_forms(client):
+    """The "Sheet N of 4" guide sits in the page up to 1100px; wider, it floats and the page and side column
+    get room under their last control (sheet.js sets --sheet-room), so every form can be scrolled out from under it."""
+    css = client.get("/static/theme.css").text
+    flow = css.index("@media (max-width: 1100px) {\n  .empty.floating { position: relative;")
+    assert "main { padding-bottom: calc(2.4rem + var(--sheet-room, 0px)); }" in css[flow:]
+    assert ".side-col { padding-bottom: calc(2rem + var(--sheet-room, 0px)); }" in css[flow:]
+    js = client.get("/static/sheet.js").text
+    assert 'style.setProperty("--sheet-room"' in js and 'getComputedStyle(sheet).position === "fixed"' in js
