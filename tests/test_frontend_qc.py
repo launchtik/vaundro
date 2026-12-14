@@ -112,3 +112,17 @@ def test_long_unbroken_text_wraps(client):
     _, p_url, t_url = _transcript(client, body=f"Ana: see https://example.com/{'a/b' * 80} and {long}.", name="W" + long[:100])
     page = client.get(p_url).text
     assert '<table class="list stack-sm rows-link">' in page
+
+
+def test_tagging_on_a_filtered_highlights_page_keeps_the_filter(client):
+    """The tag and untag forms on a card come back to the page with its filter, encoded so "&" survives."""
+    body = "Ana: The export is slow every Monday."
+    _, p_url, t_url = _transcript(client, body=body, name="Filter Team")
+    hid = client.post(f"{t_url}/highlights", json={"start": body.index("The"), "end": len(body)}).json()["id"]
+    want = f"{p_url}/highlights%3Funtagged%3D1%26x%3Da%2526b"
+    page = client.get(f"{p_url}/highlights?untagged=1&x=a%26b").text
+    assert f'/h/{hid}/tag?next={want}"' in page
+    r = client.post(f"{p_url}/h/{hid}/tag?next={want}", data={"name": "Speed"}, follow_redirects=False)
+    assert r.status_code == 303 and r.headers["location"] == f"{p_url}/highlights?untagged=1&x=a%26b"
+    page = client.get(f"{p_url}/highlights?tag=nope").text
+    assert re.search(rf'/h/{hid}/untag/[0-9a-f-]+\?next={p_url}/highlights%3Ftag%3Dnope"', page)
