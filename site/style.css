@@ -300,3 +300,322 @@ html { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 [tabindex="-1"]:focus { outline: none; }
 .hero-title br { display: none; }
+
+/* ---------- Home page sections (Phase 3) ---------- */
+.lead { margin-bottom: .8rem; }
+.lead-small { color: var(--muted); max-width: 34rem; margin: 0 0 1.6rem; font-size: .92rem; }
+.cta-note { color: var(--muted); font-size: .8rem; margin: .9rem 0 0; }
+.cta-more { margin: .8rem 0 0; font-size: .9rem; }
+.workflow, .ai, .privacy, .migrate, .devs, .faq-sec { padding-top: var(--under-line); padding-bottom: 24px; }
+.more-links { font-size: .88rem; margin: 1.2rem 0 0; }
+.chip { display: inline-block; vertical-align: .1rem; padding: .1rem .45rem; border: 1px solid var(--line); border-radius: var(--radius); font: 500 .68rem/1.35 var(--mono); color: var(--muted); white-space: nowrap; }
+.chip-dash { border-style: dashed; }
+
+/* How it works: steps beside a screen of the real app. With JavaScript on a wide screen
+   the screen stays put and changes as each step scrolls past (home.js sets .on). */
+.walk { display: grid; gap: 22px; }
+.walk-kicker { font: 500 .78rem/1 var(--mono); color: var(--accent); margin: 0 0 .7rem; display: flex; align-items: center; gap: .6rem; }
+.walk-kicker span { background: var(--accent); color: var(--accent-ink); padding: 3px 6px; font-weight: 700; font-size: .72rem; }
+.walk-step h3 { font-family: var(--serif); font-weight: 600; font-size: 1.55rem; line-height: 1.2; margin: 0 0 .5rem; }
+.walk-step p:last-child { color: var(--muted); margin: 0; max-width: 26rem; }
+.walk-screen { margin-bottom: 26px; }
+.screen-path { margin: 0; padding: 7px 12px; border: 1px solid var(--accent); border-bottom: 0; background: var(--card); font: .74rem/1.3 var(--mono); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.screen-path span { color: var(--fg); }
+.screen-frame {
+  position: relative; display: block; border: 1px solid var(--accent); background: var(--card); padding: 8px; cursor: default;
+  box-shadow: 8px 8px 0 color-mix(in srgb, var(--accent) 14%, transparent);
+}
+.screen-frame::after { content: ""; position: absolute; bottom: -.3rem; right: -.3rem; width: .6rem; height: .6rem; background: var(--accent); }
+.screen-frame img { display: block; width: 100%; height: auto; border: 1px solid var(--line); }
+.walk-swipe { display: none; margin: -4px 0 14px; font: .76rem var(--mono); color: var(--muted); }
+.walk-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin: 8px 0 0; }
+.walk-cta span { color: var(--muted); font-size: .82rem; }
+@media (min-width: 961px) {
+  .js .walk { grid-template-columns: minmax(0, .66fr) minmax(0, 1.5fr); column-gap: 48px; row-gap: 0; }
+  .js .walk-step { grid-column: 1; min-height: 64vh; padding-top: 22vh; opacity: .32; transition: opacity .35s; }
+  .js .walk-step[data-step="1"] { grid-row: 1; padding-top: 8vh; }
+  .js .walk-step[data-step="2"] { grid-row: 2; }
+  .js .walk-step[data-step="3"] { grid-row: 3; }
+  .js .walk-step[data-step="4"] { grid-row: 4; min-height: 52vh; }
+  .js .walk-step.on { opacity: 1; }
+  .js .walk-screen {
+    grid-column: 2; grid-row: 1 / 5; align-self: start; position: sticky; top: max(96px, calc(50vh - 250px));
+    margin: 8vh 0 0; opacity: 0; transform: translateY(18px); transition: opacity .4s, transform .4s; pointer-events: none;
+  }
+  .js .walk-screen.on { opacity: 1; transform: none; pointer-events: auto; }
+}
+dialog.zoom { width: min(1600px, 96vw); max-height: 94vh; padding: 0; border: 1px solid var(--accent); background: var(--card); overflow: auto; }
+dialog.zoom::backdrop { background: color-mix(in srgb, var(--bg) 82%, transparent); }
+dialog.zoom img { display: block; width: 100%; height: auto; cursor: default; }
+dialog.zoom form { position: sticky; top: 0; display: flex; justify-content: flex-end; padding: 10px; background: var(--card); border-bottom: 1px solid var(--line); }
+dialog.zoom form .btn { padding: 8px 14px; box-shadow: none; }
+
+/* AI: one real answer whose quotes get checked one by one, beside four short points */
+.ai-grid, .devs-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 56px; align-items: start; margin-top: 1.4rem; }
+.answer-sheet, .chat {
+  position: relative; margin: 0; background: var(--card); border: 1px solid var(--accent); padding: 24px 26px 18px;
+  box-shadow: 8px 8px 0 color-mix(in srgb, var(--accent) 14%, transparent);
+}
+.answer-sheet::before, .chat::before { content: ""; position: absolute; top: -.3rem; left: -.3rem; width: .6rem; height: .6rem; background: var(--accent); }
+.answer-q { font-weight: 700; margin: 0 0 .7rem; }
+.answer-a { font-family: var(--serif); font-size: 1.02rem; line-height: 1.7; margin: 0 0 1.1rem; }
+.cite { display: inline-block; min-width: 1.15rem; padding: 0 .2rem; margin: 0 .1rem; border: 1px solid var(--accent); font: 700 .66rem/1.35 var(--mono); text-align: center; text-decoration: none; vertical-align: .3rem; color: var(--accent); }
+.cite:hover, .cite:focus-visible, .cite.lit { background: var(--accent); color: var(--accent-ink); }
+.answer-cites { margin: 0 0 1rem; padding: 0; list-style: none; counter-reset: cite; display: grid; gap: 4px; font-family: var(--serif); font-size: .95rem; }
+.answer-cites li { counter-increment: cite; position: relative; padding: 8px 10px 8px 2.2rem; transition: background .25s; }
+.answer-cites li::before { content: counter(cite); position: absolute; left: 8px; top: 10px; font: 700 .7rem/1 var(--mono); color: var(--accent); }
+.answer-cites li.lit { background: var(--accent-soft); }
+.answer-cites small { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-top: 3px; font: .74rem/1.3 var(--mono); color: var(--muted); }
+.ts { font: .74rem var(--mono); color: var(--fg); border-left: 2px solid var(--accent); padding-left: .4rem; }
+.found { font-size: .66rem; text-transform: uppercase; letter-spacing: .05em; color: var(--accent); border: 1px solid currentColor; padding: 1px 5px; transform: rotate(-2deg); }
+.js .checking .found { opacity: 0; transform: rotate(-8deg) scale(1.5); transition: opacity .2s, transform .25s cubic-bezier(.3, 1.6, .5, 1); }
+.js .checking li.checked .found { opacity: 1; transform: rotate(-2deg) scale(1); }
+.answer-sheet figcaption, .chat figcaption { color: var(--muted); font-size: .76rem; border-top: 1px solid var(--line); padding-top: 10px; }
+.points { list-style: none; margin: 0; padding: 0; display: grid; gap: 18px; }
+.points li { padding-left: 16px; border-left: 2px solid var(--line); color: var(--muted); font-size: .92rem; }
+.points strong { display: block; color: var(--fg); font-weight: 500; margin-bottom: 2px; }
+
+/* Privacy: the path an interview takes, drawn left to right */
+.path { list-style: none; margin: 1.6rem 0 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr) 110px minmax(0, 1.1fr) 130px minmax(0, 1fr); align-items: center; }
+.node { border: 1px dashed var(--accent); background: var(--card); padding: 18px 18px 20px; }
+.node-main { border-style: solid; box-shadow: 8px 8px 0 color-mix(in srgb, var(--accent) 14%, transparent); }
+.node-k { font-family: var(--serif); font-weight: 600; font-size: 1.2rem; margin: 0 0 .4rem; color: var(--fg); }
+.node p:last-child { margin: 0; color: var(--muted); font-size: .88rem; }
+.edge { position: relative; height: 54px; }
+.edge::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: 1px solid var(--accent); }
+.edge-opt::before { border-top-style: dashed; }
+.edge::after { content: ""; position: absolute; right: -1px; top: calc(50% - 4px); border: 4px solid transparent; border-left-color: var(--accent); border-right: 0; }
+.edge span { position: absolute; left: 0; right: 0; bottom: calc(50% + 6px); text-align: center; font: .7rem/1.25 var(--mono); color: var(--muted); padding: 0 6px; }
+.edge i { position: absolute; top: calc(50% - 3px); left: 0; width: 6px; height: 6px; background: var(--accent); opacity: 0; }
+.path.in .edge i { animation: travel 2.8s ease-in-out infinite; }
+.path.in .edge-opt i { animation-delay: 1.4s; }
+@keyframes travel { 0% { left: 0; opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { left: calc(100% - 6px); opacity: 0; } }
+.path-notes { list-style: none; margin: 22px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 28px; font-size: .84rem; color: var(--muted); }
+.path-notes li::before { content: "\2713"; color: var(--accent); margin-right: .45rem; }
+
+/* Migration: four tickets, then the recorders as chips */
+.tickets { list-style: none; margin: 1.6rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--accent); background: var(--card); }
+.tickets li { padding: 16px 18px 18px; border-left: 1px dashed var(--line); font-size: .9rem; }
+.tickets li:first-child { border-left: 0; }
+.tickets span { display: block; font: 700 .72rem/1 var(--mono); color: var(--accent); margin-bottom: .7rem; }
+.stamp-note { margin: 14px 0 0; font-size: .84rem; color: var(--muted); }
+.stamp-note .tag-plan { margin-right: .3rem; }
+.recorders { margin-top: 2rem; }
+.recorders-k { font-weight: 500; margin: 0 0 .7rem; }
+.chips { list-style: none; margin: 0 0 8px; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.chips li { border: 1px solid var(--accent); color: var(--accent); background: var(--card); padding: 4px 10px; font: 500 .8rem/1.3 var(--mono); }
+.chips-docs li { border-style: dashed; color: var(--fg); border-color: var(--muted); }
+.recorders-legend { font-size: .78rem; color: var(--muted); margin: 10px 0 0; }
+
+/* MCP: an example conversation that plays once when it scrolls into view */
+.chat { display: grid; gap: 14px; }
+.msg { max-width: 92%; }
+.msg p { margin: 0; }
+.msg .who { font-size: .72rem; font-weight: 500; color: var(--accent); margin-bottom: .3rem; }
+.msg.user { justify-self: end; background: var(--accent-soft); padding: 10px 14px; }
+.msg.user p:not(.who) { font-size: .92rem; }
+.msg.bot p:not(.who) { font-family: var(--serif); font-size: 1rem; line-height: 1.65; }
+.tool-call { margin: 0; font: .74rem/1.3 var(--mono); color: var(--muted); padding: 6px 10px; border: 1px dashed var(--line); justify-self: start; }
+.tool-call::before { content: "\2192  "; color: var(--accent); }
+.chat .refs { list-style: none; padding: 8px 0 0; margin: 10px 0 0; border-top: 1px dashed var(--line); display: flex; flex-wrap: wrap; gap: 2px 16px; font: .74rem/1.4 var(--mono); color: var(--muted); }
+.chat .refs li::before { content: "\2197 "; color: var(--accent); }
+.js .chat.wait > :not(figcaption) { opacity: 0; transform: translateY(8px); }
+.js .chat > * { transition: opacity .35s, transform .35s; }
+.js .chat.play .tool-call { transition-delay: .7s; }
+.js .chat.play .msg.bot { transition-delay: 1.5s; }
+
+/* Pricing additions */
+.plan-notes-2 li { display: block; }
+.plan-notes-2 { list-style: none; margin: 0 0 28px; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 12px 40px; font-size: .88rem; color: var(--muted); max-width: 60rem; }
+.plan-notes strong { color: var(--fg); font-weight: 500; }
+.fit { margin: 0 0 1rem; font-size: .86rem; }
+.legend { color: var(--muted); font-size: .8rem; margin: 0 0 1rem; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.legend .yes::before { margin-top: 0; }
+.tag-soon, .tag-plan { display: inline-block; padding: .05rem .4rem; border-radius: var(--radius); font-size: .74rem; white-space: nowrap; }
+.tag-soon { border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); color: var(--accent); }
+.tag-plan { border: 1px dashed var(--muted); color: var(--muted); }
+.compare tr.group th { background: var(--soft); color: var(--fg); font-size: .74rem; font-weight: 700; letter-spacing: .04em; padding-top: 8px; padding-bottom: 8px; }
+.compare tr.group th:first-child { position: static; }
+.compare tbody th em { display: block; font-size: .76rem; }
+.compare-more { margin-top: 36px; }
+.compare-more > summary { cursor: pointer; list-style: none; display: inline-flex; align-items: center; gap: 12px; padding: 10px 14px; border: 1px solid var(--accent); background: var(--card); margin-bottom: 1rem; }
+.compare-more > summary::-webkit-details-marker { display: none; }
+.compare-more > summary::after { content: "+"; color: var(--accent); font-weight: 700; }
+.compare-more[open] > summary::after { content: "\2212"; }
+.compare-more > summary .table-title { margin: 0; font-size: 1rem; }
+.plan-pick { display: none; }
+.faq-sec .faq { margin-top: .6rem; max-width: none; display: grid; grid-template-columns: 1fr 1fr; column-gap: 48px; align-items: start; }
+.waitlist-grid > div:first-child .btn { margin-right: 10px; }
+
+/* Footer links */
+.foot-links { display: flex; flex-wrap: wrap; gap: 6px 22px; margin-bottom: 1rem; }
+.foot-links a { font-size: .85rem; }
+
+@media (max-width: 960px) {
+  .ai-grid, .devs-grid { grid-template-columns: minmax(0, 1fr); gap: 36px; }
+  .path { grid-template-columns: minmax(0, 1fr); max-width: 30rem; }
+  .edge { height: 64px; width: 100%; }
+  .edge::before { left: 22px; right: auto; top: 0; bottom: 0; border-top: 0; border-left: 1px solid var(--accent); }
+  .edge-opt::before { border-left-style: dashed; }
+  .edge::after { right: auto; left: 18px; top: auto; bottom: -1px; border: 4px solid transparent; border-top-color: var(--accent); border-bottom: 0; }
+  .edge span { left: 36px; right: 0; bottom: auto; top: calc(50% - .5rem); text-align: left; }
+  .edge i { left: 20px; top: 0; }
+  .path.in .edge i { animation-name: travel-down; }
+  .tickets { grid-template-columns: 1fr 1fr; }
+  .tickets li:nth-child(3) { border-left: 0; }
+  .tickets li:nth-child(n+3) { border-top: 1px dashed var(--line); }
+  .faq-sec .faq { grid-template-columns: minmax(0, 1fr); }
+}
+@keyframes travel-down { 0% { top: 0; opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { top: calc(100% - 6px); opacity: 0; } }
+@media (max-width: 600px) {
+  .workflow, .ai, .privacy, .migrate, .devs, .faq-sec { padding-top: 96px; }
+  .walk-step h3 { font-size: 1.3rem; }
+  /* Phones: the steps become a row of cards to swipe through, each step over its screen */
+  .walk {
+    grid-auto-flow: column; grid-template-rows: auto auto; grid-auto-columns: 84%; gap: 14px 14px;
+    overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain;
+    margin: 0 -16px; padding: 0 16px 16px; scroll-padding: 0 16px; scrollbar-width: thin;
+  }
+  .walk-step, .walk-screen { scroll-snap-align: start; margin: 0; }
+  .walk-step p:last-child { font-size: .9rem; }
+  .walk-screen .screen-frame img { max-height: 440px; object-fit: cover; object-position: top; }
+  .walk-swipe { display: block; }
+  .screen-frame { padding: 5px; box-shadow: 5px 5px 0 color-mix(in srgb, var(--accent) 14%, transparent); }
+  .answer-sheet, .chat { padding: 18px 16px 14px; box-shadow: 5px 5px 0 color-mix(in srgb, var(--accent) 14%, transparent); }
+  .tickets { grid-template-columns: minmax(0, 1fr); }
+  .tickets li:nth-child(n) { border-left: 0; }
+  .tickets li:nth-child(n+2) { border-top: 1px dashed var(--line); }
+  .plan-notes { grid-template-columns: minmax(0, 1fr); }
+  /* Comparison table: pick a plan, see its column next to the features */
+  .js-plan-pick .plan-pick { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: .8rem; }
+  .plan-pick button { font: 500 .8rem/1.2 var(--mono); padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); color: var(--fg); cursor: pointer; }
+  .plan-pick button[aria-pressed=true] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .js-plan-pick .scroll-hint { display: none; }
+  .js-plan-pick .compare { min-width: 0; }
+  .js-plan-pick .compare tbody th:first-child { width: 55%; position: static; }
+  .js-plan-pick .compare[data-col="1"] :is(td, thead th):not(:nth-child(1), :nth-child(2)),
+  .js-plan-pick .compare[data-col="2"] :is(td, thead th):not(:nth-child(1), :nth-child(3)),
+  .js-plan-pick .compare[data-col="3"] :is(td, thead th):not(:nth-child(1), :nth-child(4)),
+  .js-plan-pick .compare[data-col="4"] :is(td, thead th):not(:nth-child(1), :nth-child(5)) { display: none; }
+  .js-plan-pick .compare .hot { background: transparent; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .path.in .edge i { animation: none; }
+  .js .walk-screen, .js .walk-step, .js .chat > * { transition: none; }
+}
+
+/* ---------- Full-screen sections and the side bar (home page) ----------
+   home.js adds .fp to <html> unless "reduce motion" is on. Each section then fills the
+   screen below the top bar, one straight after the other (--gap is 0 for now; set it to
+   put empty space between them again). The page stops at every section, going down and
+   going up: with a mouse or trackpad home.js does it (each scroll goes at most one
+   section, and the rest of that swipe is ignored so the page lands once and stays); touch
+   screens use the browser's mandatory snapping, where scroll-snap-stop: always keeps a
+   fast flick to one section. A section taller than the screen scrolls freely inside.
+   Where the browser supports scroll-driven animations, each piece of a section's content
+   fades and slides in as it comes up from the bottom of the screen and out as it leaves
+   at the top, exactly as far as you have scrolled; elsewhere it simply shows.
+   On a wide screen each How it works step gets its own screen and its own stop; home.js
+   sets --walk-head and --walk-tail so the first and last steps line up. */
+:root { --topH: 64px; }
+html.fp { scroll-padding-top: var(--topH); --gap: 0px; }
+@media (hover: none) and (pointer: coarse) { html.fp { scroll-snap-type: y mandatory; } }
+html.fp.snap-off { scroll-snap-type: none; scroll-behavior: auto; }
+html.fp footer { scroll-snap-align: end; }
+html.fp main > section {
+  min-height: calc(100vh - var(--topH)); min-height: calc(100svh - var(--topH));
+  scroll-snap-align: start; scroll-snap-stop: always;
+  display: flex; flex-direction: column; justify-content: center;
+  padding-top: 40px; padding-bottom: 40px;
+}
+html.fp main > section.hero { display: grid; align-content: center; }
+html.fp main > section + section { margin-top: var(--gap); }
+@supports (animation-timeline: view()) {
+  @keyframes fp-pass {
+    entry 0% { opacity: 0; transform: translateY(56px); }
+    entry 100% { opacity: 1; transform: none; }
+    exit 0% { opacity: 1; transform: none; }
+    exit 100% { opacity: 0; transform: translateY(-56px); }
+  }
+  html.fp main > section > * { animation: fp-pass linear both; animation-timeline: view(); }
+}
+@media (min-width: 961px) {
+  html.fp #workflow { display: block; padding-bottom: 0; }
+  html.fp .walk-step {
+    min-height: calc(100vh - var(--topH)); min-height: calc(100svh - var(--topH));
+    padding: 0; display: flex; flex-direction: column; justify-content: center;
+    scroll-snap-align: start; scroll-snap-stop: always;
+  }
+  html.fp .walk-step[data-step="1"] {
+    min-height: calc(100vh - var(--topH) - var(--walk-head, 260px));
+    min-height: calc(100svh - var(--topH) - var(--walk-head, 260px));
+    justify-content: flex-start; padding-top: 6vh; scroll-snap-align: none; scroll-snap-stop: normal;
+  }
+  html.fp .walk-step[data-step="4"] {
+    min-height: calc(100vh - var(--topH) - var(--walk-tail, 90px));
+    min-height: calc(100svh - var(--topH) - var(--walk-tail, 90px));
+  }
+  html.fp .walk-step h3 { font-size: 2rem; }
+  html.fp .walk-screen { margin-top: 6vh; }
+  html.fp .walk-cta { padding-bottom: 28px; }
+}
+
+/* The side bar: a column of short, round-ended gray lines in the middle of the left edge,
+   one per section, each with the section's name beside it in small gray type. The section
+   in view gets a longer, thicker line and a darker name; no blue. It slides in once the
+   hero has gone. Where the page has room beside the text (1480px and wider) every name
+   shows. On narrower screens the names would sit on top of the text, so only the lines
+   show, and the names appear on a see-through gray panel while the pointer is over the
+   bar (or a line has keyboard focus). Phones get thin lines only. */
+.rail { display: none; }
+.js .rail {
+  position: fixed; z-index: 15; left: 20px; top: 50%; display: flex; flex-direction: column;
+  padding: 6px 0; border-radius: 14px;
+  transform: translate(-80px, -50%); opacity: 0;
+  transition: transform .6s cubic-bezier(.2, .7, .2, 1), opacity .6s, background .25s, box-shadow .25s;
+}
+.js .rail.show { transform: translate(0, -50%); opacity: 1; }
+.rail a {
+  display: flex; align-items: center; gap: 10px; height: 26px; padding: 0 8px 0 0;
+  text-decoration: none; color: color-mix(in srgb, var(--fg) 45%, transparent);
+  font: 500 11px/1 "IBM Plex Mono", ui-monospace, monospace; letter-spacing: .02em; white-space: nowrap;
+}
+.rail a::before {
+  content: ""; flex: none; display: block; width: 16px; height: 6px; border-radius: 999px;
+  margin-right: 18px; /* keeps the names in one column whatever the line's length */
+  background: color-mix(in srgb, var(--fg) 24%, transparent);
+  transition: width .45s cubic-bezier(.2, .7, .2, 1), height .3s, margin .45s cubic-bezier(.2, .7, .2, 1), background .3s;
+}
+.rail a.done::before { background: color-mix(in srgb, var(--fg) 38%, transparent); }
+.rail a, .rail a:hover { border-bottom: 0; }
+.rail a:hover { color: color-mix(in srgb, var(--fg) 75%, transparent); }
+.rail a:hover::before { width: 22px; margin-right: 12px; background: color-mix(in srgb, var(--fg) 52%, transparent); }
+.rail a[aria-current] { color: color-mix(in srgb, var(--fg) 88%, transparent); }
+.rail a[aria-current]::before { width: 34px; height: 9px; margin-right: 0; background: color-mix(in srgb, var(--fg) 70%, transparent); }
+.rail a:focus-visible { outline: 2px solid color-mix(in srgb, var(--fg) 60%, transparent); outline-offset: 2px; border-radius: 6px; }
+.rail .n { display: none; }
+.rail .t { transition: opacity .3s; }
+/* Not enough room beside the text: names only on hover or focus, on a gray panel. */
+@media (max-width: 1479px) {
+  .js .rail { left: 8px; }
+  .rail a::before { width: 10px; height: 5px; margin-right: 12px; }
+  .rail a:hover::before { width: 14px; margin-right: 8px; }
+  .rail a[aria-current]::before { width: 22px; height: 7px; margin-right: 0; }
+  .rail .t { opacity: 0; pointer-events: none; }
+  .js .rail:hover, .js .rail:focus-within {
+    background: color-mix(in srgb, var(--bg) 82%, #808080 18%); box-shadow: 0 8px 28px rgba(0, 0, 0, .14);
+    padding-right: 6px; padding-left: 6px; margin-left: -6px;
+  }
+  .rail:hover .t, .rail:focus-within .t { opacity: 1; }
+}
+/* Phones: thin lines along the edge, no names, out of the way of the text. */
+@media (max-width: 600px) {
+  .js .rail { left: 0; pointer-events: none; }
+  .rail a { height: 16px; padding: 0 2px; gap: 0; }
+  .rail a::before { width: 6px; height: 4px; margin-right: 6px; }
+  .rail a[aria-current]::before { width: 12px; height: 5px; margin-right: 0; }
+  .rail .t { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .js .rail, .rail a::before { transition: none; }
+}

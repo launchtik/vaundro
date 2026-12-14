@@ -73,7 +73,7 @@ Written 14 December 2026, after transcription (#22) was merged; decisions update
    - `README.md`: the "Ready-made image" section (the comment marked `IMAGE`), which
      already names the `-transcribe` image for the worker.
    - Every page in `site/`: the GitHub links in the comments marked `REPO-PUBLIC`
-     (14 places on 7 pages; `grep -rn REPO-PUBLIC site` lists them all).
+     (16 places on 7 pages; `grep -rn REPO-PUBLIC site` lists them all).
    - The "Until 0.1.0 is released" line under Supported versions in `SECURITY.md`.
 6. **Maintainer**: create the Railway template, following
    [railway-template.md](railway-template.md) (build it from scratch, never from the
