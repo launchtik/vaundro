@@ -76,10 +76,10 @@
   <details class="settings" id="details">
     <summary class="muted">Transcript details</summary>
     <form method="post" action="/p/{{ project.id }}/t/{{ t.id }}/edit" class="stack small">
-      <input name="title" value="{{ t.title }}" aria-label="Title">
-      <input name="participant" value="{{ t.participant or '' }}" placeholder="Participant" aria-label="Participant">
-      <input type="date" name="interview_date" value="{{ t.interview_date or '' }}" aria-label="Interview date">
-      <input type="url" name="recording_url" value="{{ t.recording_url or '' }}" placeholder="Recording link (optional)" aria-label="Recording link" maxlength="2000">
+      <label>Title <input name="title" value="{{ t.title }}"></label>
+      <label>Participant <input name="participant" value="{{ t.participant or '' }}"></label>
+      <label>Interview date <input type="date" name="interview_date" value="{{ t.interview_date or '' }}"></label>
+      <label>Recording link (optional) <input type="url" name="recording_url" value="{{ t.recording_url or '' }}" maxlength="2000"></label>
       <p class="muted">A link to your own copy of the recording: YouTube, Vimeo, Loom, a video file, Drive, Zoom. Highlights get a “Play at” link that opens it. Vaundro keeps only the link, not the recording.</p>
       <button>Save</button>
     </form>

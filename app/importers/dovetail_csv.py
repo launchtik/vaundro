@@ -42,7 +42,11 @@ MAX_BYTES = 20 * 1024 * 1024
 
 
 class CsvImportError(ValueError):
-    pass
+    """The API returns the message as it is. ``web`` is the same problem in plain words for the import page, which
+    has form fields for the column names instead of a JSON mapping."""
+    def __init__(self, message: str, web: str | None = None):
+        super().__init__(message)
+        self.web = web
 
 
 def _norm(header: str) -> str:
@@ -58,7 +62,9 @@ def detect_mapping(headers: list[str], overrides: dict[str, str] | None = None) 
             raise CsvImportError(f"unknown field '{fld}' in mapping; fields are: {', '.join(FIELDS)}")
         if header not in headers:
             raise CsvImportError(f"mapping for '{fld}' names column '{header}', which is not in the file; "
-                                 f"columns found: {', '.join(headers)}")
+                                 f"columns found: {', '.join(headers)}",
+                                 web=f"This file has no column called “{header}”. "
+                                     f"Its columns are: {', '.join(h for h in headers if h)}.")
         mapping[fld] = header
     used = set(mapping.values())
     for fld, aliases in HEADER_ALIASES.items():
@@ -71,11 +77,13 @@ def detect_mapping(headers: list[str], overrides: dict[str, str] | None = None) 
                 used.add(h)
                 break
     if "text" not in mapping:
+        found = ", ".join(h for h in headers if h)
         raise CsvImportError(
-            "could not find the highlight text column. Columns found: "
-            + ", ".join(h for h in headers if h)
+            "could not find the highlight text column. Columns found: " + found
             + ". Accepted names: " + ", ".join(HEADER_ALIASES["text"])
-            + '. Or send a mapping such as {"text": "Your column"}.')
+            + '. Or send a mapping such as {"text": "Your column"}.',
+            web="Couldn't find the highlight text column. This file's columns are: " + found
+                + ". Under Highlight text below, type the one that holds the quotes.")
     return mapping
 
 

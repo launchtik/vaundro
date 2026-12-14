@@ -283,7 +283,7 @@ def workspace(slug: str, request: Request, user: User = WebUser, db: Session = S
                                .where(Project.workspace_id == ws.id).group_by(Transcript.project_id)).all())
     h_counts = dict(db.execute(select(Highlight.project_id, func.count()).join(Project)
                                .where(Project.workspace_id == ws.id).group_by(Highlight.project_id)).all())
-    tags = db.scalars(select(Tag).where(Tag.workspace_id == ws.id).order_by(func.lower(Tag.name))).all()
+    tags = services.sort_tags(db.scalars(select(Tag).where(Tag.workspace_id == ws.id)).all())
     shared = [t for t in tags if t.project_id is None]
     by_project: dict[uuid.UUID, list[Tag]] = {}
     for t in tags:
@@ -292,6 +292,9 @@ def workspace(slug: str, request: Request, user: User = WebUser, db: Session = S
     return _render(request, "workspace.html", ws=ws, projects=projects, t_counts=t_counts, h_counts=h_counts,
                    shared_tags=shared, project_tags=by_project, tag_counts=services.tag_counts(db, ws.id),
                    ai=ai_settings.read(db, ws.id))
+
+
+WS_HIGHLIGHTS_SHOWN = 500
 
 
 @router.get("/w/{slug}/highlights", response_class=HTMLResponse)
@@ -308,14 +311,15 @@ def workspace_highlights(slug: str, request: Request, tag: str = "", user: User 
     q = select(Highlight).join(Project).where(Project.workspace_id == ws.id)
     if tag_id:
         q = q.where(Highlight.tags.any(Tag.id == tag_id))
-    items = db.scalars(q.order_by(Highlight.created_at.desc()).limit(500)).all()
+    items = db.scalars(q.order_by(Highlight.created_at.desc()).limit(WS_HIGHLIGHTS_SHOWN)).all()
+    # the page shows the newest ones only, so the heading gives the real count and says so
+    total = len(items) if len(items) < WS_HIGHLIGHTS_SHOWN else db.scalar(select(func.count()).select_from(q.subquery()))
     projects = dict(db.execute(select(Project.id, Project.name).where(Project.workspace_id == ws.id)).all())
     rows = db.execute(select(Transcript.id, Transcript.title, Transcript.recording_url).join(Project)
                       .where(Project.workspace_id == ws.id)).all()
     titles, recordings = {r.id: r.title for r in rows}, {r.id: r.recording_url for r in rows if r.recording_url}
-    shared = db.scalars(select(Tag).where(Tag.workspace_id == ws.id, Tag.project_id.is_(None))
-                        .order_by(func.lower(Tag.name))).all()
-    return _render(request, "ws_highlights.html", ws=ws, items=items, titles=titles, recordings=recordings,
+    shared = services.sort_tags(db.scalars(select(Tag).where(Tag.workspace_id == ws.id, Tag.project_id.is_(None))).all())
+    return _render(request, "ws_highlights.html", ws=ws, items=items, total=total, titles=titles, recordings=recordings,
                    project_names=projects,
                    tags=shared, current=current, tag_id=tag_id, tag_counts=services.tag_counts(db, ws.id))
 
@@ -358,6 +362,10 @@ def _tag(db: Session, ws: Workspace, tag_id: uuid.UUID) -> Tag:
     return tag
 
 
+DEFAULT_TAG_COLOR = "#1a43d4"  # what Edit tags shows for a tag with no colour of its own (theme.css --accent)
+templates.env.globals["default_tag_color"] = DEFAULT_TAG_COLOR
+
+
 @router.post("/w/{slug}/tags/{tag_id}/edit")
 def edit_tag(slug: str, tag_id: uuid.UUID, request: Request, name: str = Form(...), color: str = Form(""),
              user: User = WebUser, db: Session = SessionDep):
@@ -366,7 +374,10 @@ def edit_tag(slug: str, tag_id: uuid.UUID, request: Request, name: str = Form(..
     back = _back(request, f"/w/{slug}")
     if name.strip():
         tag.name = name.strip()[:120]
-    tag.color = color if re.fullmatch(r"#[0-9a-fA-F]{6}", color or "") else tag.color
+    # The colour well always sends a colour; for a tag without one it shows the theme's cobalt. Saving that
+    # unchanged would pin the tag to it, so it no longer follows the theme (the lighter cobalt in dark mode).
+    if re.fullmatch(r"#[0-9a-fA-F]{6}", color or "") and not (tag.color is None and color.lower() == DEFAULT_TAG_COLOR):
+        tag.color = color
     try:
         db.commit()
     except IntegrityError:
@@ -394,7 +405,7 @@ def workspace_search(slug: str, request: Request, q: str = "", tag: str = "", us
     if q.strip():
         usage.record("search", ws.id)  # that a search ran; never what was searched
     projects = {p.id: p.name for p in db.scalars(select(Project).where(Project.workspace_id == ws.id))}
-    tags = db.scalars(select(Tag).where(Tag.workspace_id == ws.id).order_by(func.lower(Tag.name))).all()
+    tags = services.sort_tags(db.scalars(select(Tag).where(Tag.workspace_id == ws.id)).all())
     return _render(request, "search.html", ws=ws, project=None, q=q, tag_id=tag_id, results=results, projects=projects,
                    tags=tags)
 
@@ -520,7 +531,8 @@ async def import_csv(project_id: uuid.UUID, request: Request, file: UploadFile |
         error = None
     except CsvImportError as e:
         db.rollback()
-        report, error = None, str(e)
+        msg = e.web or str(e)
+        report, error = None, msg[:1].upper() + msg[1:] + ("" if msg.endswith(".") else ".")
     carry = base64.b64encode(data).decode() if len(data) <= CARRY_LIMIT else ""
     return _render(request, "import_report.html", ws=ws, project=p, report=report, error=error,
                    filename=filename, fields=FIELDS, mapping=mapping, carry=carry, field_labels=FIELD_LABELS)
@@ -871,7 +883,11 @@ def ai_page(project_id: uuid.UUID, request: Request, user: User = WebUser, db: S
     samples = demo_mode.sample_questions(p.name) if demo_mode.enabled() else []
     # After a question the demo can't answer, the closest prepared ones (indexes, never the visitor's own text).
     closest = [samples[i] for i in _ints(request.query_params.get("try"), len(samples))]
+    # An empty project can't be asked or grouped yet: the page says what is needed first instead of offering it.
+    n_transcripts = db.scalar(select(func.count()).select_from(Transcript).where(Transcript.project_id == p.id))
+    n_highlights = db.scalar(select(func.count()).select_from(Highlight).where(Highlight.project_id == p.id))
     return _render(request, "ai.html", ws=ws, project=p, themes=themes[0] if themes else None, answers=answers,
+                   n_transcripts=n_transcripts, n_highlights=n_highlights,
                    recordings={str(k): v for k, v in _transcript_names(db, p.id)[1].items()},
                    ai=ai_settings.read(db, ws.id), sample_questions=closest + [q for q in samples if q not in closest],
                    closest=closest)
@@ -907,7 +923,7 @@ def ai_ask(request: Request, project_id: uuid.UUID, question: str = Form(""), vi
         same = script and next((a for a in _latest(db, p.id, "answer", limit=50)
                                 if demo_mode.match_question(a.result.get("question", ""), [script])), None)
         if same:
-            return _redirect(f"/p/{p.id}/ai?r={same.id}#answers")
+            return _redirect(f"/p/{p.id}/ai?r={same.id}#answer-{same.id}")
     try:
         r = analysis.ask(db, p, question)
     except demo_mode.DemoNoAnswer as e:
@@ -915,7 +931,7 @@ def ai_ask(request: Request, project_id: uuid.UUID, question: str = Form(""), vi
         return _redirect(f"/p/{p.id}/ai" + (f"?try={','.join(map(str, near))}" if near else "") + "#answers", e.message)
     except AIError as e:
         return _redirect(f"/p/{p.id}/ai", e.message)
-    return _redirect(f"/p/{p.id}/ai?r={r.id}#answers")
+    return _redirect(f"/p/{p.id}/ai?r={r.id}#answer-{r.id}")  # the new answer itself, not the top of the section
 
 
 @router.post("/p/{project_id}/ai/results/{result_id}/themes/{index}/tag")

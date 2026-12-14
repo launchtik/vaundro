@@ -72,7 +72,7 @@ def test_guide_sheet_never_hides_forms(client):
     assert "main { padding-bottom: calc(2.4rem + var(--sheet-room, 0px)); }" in css[flow:]
     assert ".side-col { padding-bottom: calc(2rem + var(--sheet-room, 0px)); }" in css[flow:]
     js = client.get("/static/sheet.js").text
-    assert 'style.setProperty("--sheet-room"' in js and 'getComputedStyle(sheet).position === "fixed"' in js
+    assert 'style.setProperty("--sheet-room"' in js and 'getComputedStyle(el).position === "fixed"' in js
 
 
 def _contrast(a, b):
@@ -107,7 +107,8 @@ def test_long_unbroken_text_wraps(client):
         assert sel in rule, sel
     assert re.search(r"\.chip \{[^}]*max-width: 100%; overflow-wrap: anywhere;", css)
     assert ".popover .pick { max-height: min(12rem, 32vh); overflow-y: auto;" in css
-    assert ".crumbs > a:first-child, .crumbs > :last-child { flex-shrink: 1; max-width: 16rem; }" in css
+    assert ".crumbs > a:first-child { flex-shrink: 1e6; max-width: 16rem; }" in css
+    assert ".crumbs > :last-child { flex-shrink: 1; max-width: 32rem; }" in css
     long = "Supercalifragilisticexpialidocious" * 4
     _, p_url, t_url = _transcript(client, body=f"Ana: see https://example.com/{'a/b' * 80} and {long}.", name="W" + long[:100])
     page = client.get(p_url).text

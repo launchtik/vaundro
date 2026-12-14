@@ -112,7 +112,7 @@ def list_tags(project_id: uuid.UUID | None = None, ws: Workspace = Depends(get_w
         q = q.where((Tag.project_id.is_(None)) | (Tag.project_id == project_id))
     counts = services.tag_counts(db, ws.id, project_id)
     return [TagWithCount.model_validate(t).model_copy(update={"highlight_count": counts.get(t.id, 0)})
-            for t in db.scalars(q.order_by(Tag.name)).all()]
+            for t in services.sort_tags(db.scalars(q).all())]
 
 
 def _tag(db: Session, ws: Workspace, tag_id: uuid.UUID) -> Tag:

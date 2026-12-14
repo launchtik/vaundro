@@ -26,7 +26,8 @@
   {% endif %}
   {% if user %}
   <nav class="user" aria-label="Account">
-    <a href="/account" title="{{ user.email }}">{{ user.name or user.email }}</a>
+    {%- set shown_name = user.name or user.email %}
+    <a href="/account" class="user-name" aria-label="{{ shown_name }}, your account{% if user.name %} ({{ user.email }}){% endif %}" title="{{ shown_name }}">{{ shown_name }}</a>
     <form method="post" action="/logout"><button class="link">Log out</button></form>
   </nav>
   {% endif %}
@@ -39,7 +40,7 @@
   {%- else -%}{%- set back = none -%}{%- endif %}
   {% if back or ws %}
   <nav class="subbar" aria-label="Workspace">
-    {% if back %}<a class="back" href="{{ back[0] }}" title="Back to {{ back[1] }}"><span aria-hidden="true">←</span> <span class="back-word">Back</span></a>{% endif %}
+    {% if back %}<a class="back" href="{{ back[0] }}" aria-label="Back to {{ back[1] }}"><span aria-hidden="true">←</span> <span class="back-word">Back</span></a>{% endif %}
     {% if ws %}
     <span class="ws-links">
       {%- set wl = [('/w/' ~ ws.slug, 'Projects'), ('/w/' ~ ws.slug ~ '/members', 'Members')] -%}
@@ -83,6 +84,7 @@ release:end #}
 <script src="{{ asset('accordion.js') }}" defer></script>
 <script src="{{ asset('sheet.js') }}" defer></script>
 <script src="{{ asset('menu.js') }}" defer></script>
+<script src="{{ asset('select.js') }}" defer></script>
 {% block scripts %}{% endblock %}
 </body>
 </html>
