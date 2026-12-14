@@ -344,6 +344,89 @@ def test_upload_over_the_limit_is_refused_before_it_is_read(client, tx_on, monke
     assert len(client.get(f"/p/{pid}/recordings.json").json()["jobs"]) == 1
 
 
+def test_a_cut_off_upload_does_not_show_as_uploading_forever(client, tx_on):
+    _, proj = make_project(client)
+    pid = proj["id"]
+    _upload(client, pid)
+    job_id = client.get(f"/p/{pid}/recordings.json").json()["jobs"][0]["id"]
+    w = _worker(FakeTranscriber())
+    with SessionLocal() as db:  # the server restarted while the file was being stored
+        db.execute(text("UPDATE transcription_jobs SET status='uploading' WHERE id = :j"), {"j": job_id})
+        db.commit()
+        w._requeue_stale(db)
+    assert _job(job_id).status == "uploading"  # a recent one may still be storing
+    with SessionLocal() as db:
+        db.execute(text("UPDATE transcription_jobs SET created_at = now() - interval '2 hours' WHERE id = :j"),
+                   {"j": job_id})
+        db.commit()
+        w._requeue_stale(db)
+    job = _job(job_id)
+    assert job.status == "failed" and "didn't finish" in job.error and _audio_pieces(job_id) == 0
+
+
+def test_a_model_that_cant_be_downloaded_is_explained(client, tx_on):
+    from app.transcription import models as mdl
+
+    _, proj = make_project(client)
+    pid = proj["id"]
+    _upload(client, pid)
+
+    def factory(model, language):
+        raise mdl.ModelUnavailable("parakeet-v3: download does not match its pinned SHA-256")
+
+    jobs.Worker(transcriber_factory=factory, worker_id="test-worker").run_once()
+    err = client.get(f"/p/{pid}/recordings.json").json()["jobs"][0]["error"]
+    assert err == jobs.MODEL_UNAVAILABLE and "SHA" not in err
+
+
+def test_model_download_failures_are_model_unavailable(tmp_path, monkeypatch):
+    from app.transcription import models as mdl
+
+    blob = tmp_path / "vad.onnx"
+    blob.write_bytes(b"not the pinned file")
+    spec = mdl.ModelSpec(name="test-vad", url=blob.as_uri(), sha256="0" * 64, size_mb=1, files={"model": ""})
+    monkeypatch.setitem(mdl.MODELS, "test-vad", spec)
+    with pytest.raises(mdl.ModelUnavailable, match="pinned SHA-256"):
+        mdl.ensure_model("test-vad", str(tmp_path / "models"))
+    monkeypatch.setitem(mdl.MODELS, "test-vad", mdl.ModelSpec(
+        name="test-vad", url=(tmp_path / "gone.onnx").as_uri(), sha256="0" * 64, size_mb=1, files={"model": ""}))
+    with pytest.raises(mdl.ModelUnavailable, match="couldn't download"):
+        mdl.ensure_model("test-vad", str(tmp_path / "models"))
+    assert not mdl.is_downloaded("test-vad", str(tmp_path / "models"))
+
+
+def test_first_recording_shows_the_model_download(client, tx_on, monkeypatch):
+    """A new server's first recording downloads half a gigabyte or more of model files before anything else."""
+    from app.transcription import models as mdl
+
+    _, proj = make_project(client)
+    pid = proj["id"]
+    _upload(client, pid)
+    job_id = client.get(f"/p/{pid}/recordings.json").json()["jobs"][0]["id"]
+    have = {"silero-vad"}
+    monkeypatch.setattr(mdl, "is_downloaded", lambda name, d: name in have)
+    seen = []
+
+    def fake_ensure(name, d, on_progress=None):
+        on_progress(0.5)
+        seen.append((name, _job(job_id).stage))
+        if name == "speaker-embedding":
+            page = client.get(f"/p/{pid}").text
+            assert "Downloading the speech model (only the first time)</span>" in page
+            assert client.get(f"/p/{pid}/recordings.json").json()["jobs"][0]["stage_text"].startswith("Downloading")
+        on_progress(1.0)
+        have.add(name)
+
+    monkeypatch.setattr(mdl, "ensure_model", fake_ensure)
+    w = jobs.Worker(transcriber_factory=lambda model, language: FakeTranscriber(), worker_id="test-worker")
+    w.transcriber_factory = jobs._real_transcriber  # downloads happen only for the real models
+    monkeypatch.setattr(w, "_transcriber", lambda model, language: FakeTranscriber())
+    assert w.run_once()
+    assert [n for n, _ in seen] == [get_settings().transcribe_model, "pyannote-seg-3.0", "speaker-embedding"]
+    assert {st for _, st in seen} == {"download"}
+    assert _job(job_id).status == "done"
+
+
 def test_demo_blocks_recording_uploads():
     from app import demo_mode
     assert demo_mode.blocked("POST", "/p/abc/recordings")
@@ -745,3 +828,41 @@ for (const f of [{name: "memo.aiff", type: "audio/aiff", size: 10}, {name: "talk
     assert pdf[0] == [] and "Left out 1 file of another type" in pdf[1]
     assert big == [["call.mp3"], "call.mp3 is 900 MB; the limit on this server is 500 MB.",
                    "call.mp3 is 900 MB; the limit on this server is 500 MB.", True]
+
+
+def test_recordings_page_reloads_only_when_a_recording_finishes(tmp_path):
+    """A failed recording waiting to be dismissed reloaded the page on every poll while another one ran,
+    which also threw away anything typed into the forms below."""
+    harness = _FAKE_DOM + """
+function row(id, status) {
+  const li = el({"data-job": id, class: "job job-" + status});
+  const state = el({}), bar = el({value: "0"}), title = el({}); title.textContent = id;
+  li.querySelector = s => s === ".job-state" ? state : s === "progress" ? bar : title;
+  Object.defineProperty(li, "className", { set(v) { li.classList.set = new Set(v.split(" ")); } });
+  li.state = state; li.bar = bar; return li;
+}
+const failed = row("f", "failed"), running = row("r", "running");
+const list = el({"data-poll": "/x"});
+list.querySelector = () => running.classList.contains("job-running") ? running : null;
+list.querySelectorAll = () => [failed, running];
+let reloads = 0, timers = [];
+global.location = { reload() { reloads++; } };
+global.setTimeout = f => timers.push(f);
+global.document = { hidden: false, getElementById: id => id === "recordings" ? list : null, addEventListener() {} };
+let answer;
+global.fetch = () => Promise.resolve({ ok: true, json: () => Promise.resolve(answer) });
+eval(fs.readFileSync(process.argv[2], "utf8"));
+async function poll(jobs) { answer = { jobs }; const t = timers.shift(); t(); await new Promise(r => setImmediate(r)); await new Promise(r => setImmediate(r)); }
+(async () => {
+  await poll([{id: "f", status: "failed"}, {id: "r", status: "running", stage: "words", stage_text: "Writing down the words", progress: 0.5}]);
+  console.log(JSON.stringify([reloads, running.state.textContent, running.bar.attrs.value]));
+  await poll([{id: "f", status: "failed"}, {id: "r", status: "running", stage: "download", stage_text: "Downloading the speech model (only the first time)", progress: 0}]);
+  console.log(JSON.stringify([reloads, running.state.textContent, "value" in running.bar.attrs]));
+  await poll([{id: "f", status: "failed"}]);
+  console.log(JSON.stringify([reloads]));
+})();
+"""
+    words, download, done = _node(tmp_path, harness, "recordings.js")
+    assert words[0] == 0 and words[1] == "Writing down the words · 50%"
+    assert download == [0, "Downloading the speech model (only the first time)", False]  # no made-up percent
+    assert done == [1]  # the running one finished: reload to show its transcript

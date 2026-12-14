@@ -4,7 +4,7 @@
 {% from "_drop.html" import drop %}
 {% block title %}{{ project.name }}{% endblock %}
 {% block content %}
-{% macro stage_text(j) %}{{ {'load': 'Getting the speech model ready', 'speech': 'Finding speech', 'speakers': 'Telling speakers apart', 'words': 'Writing down the words', 'save': 'Saving the transcript'}.get(j.stage, 'Starting') }} · {{ ((j.progress or 0) * 100)|round|int }}%{% endmacro %}
+{% macro stage_text(j) %}{{ tx.stages.get(j.stage, 'Starting') }}{% if j.stage != 'download' %} · {{ ((j.progress or 0) * 100)|round|int }}%{% endif %}{% endmacro %}
 <div class="cols">
 <section class="main-col">
   <h1>{{ project.name }}</h1>
@@ -39,7 +39,7 @@
       <span class="job-state">Couldn't transcribe {{ j.filename }}. {{ j.error }}</span>
       {% else %}
       <span class="job-state">{% if j.status == 'running' %}{{ stage_text(j) }}{% elif j.status == 'uploading' %}Uploading{% else %}Waiting for its turn{% endif %}</span>
-      <progress max="1" value="{{ j.progress or 0 }}" aria-label="Progress of {{ j.title }}"></progress>
+      <progress max="1"{% if j.stage != 'download' %} value="{{ j.progress or 0 }}"{% endif %} aria-label="Progress of {{ j.title }}"></progress>
       {% endif %}
       {% if can_edit %}<form method="post" action="/p/{{ project.id }}/recordings/{{ j.id }}/remove" class="inline small"{% if j.status != 'failed' %} onsubmit="return confirm('Stop transcribing this recording and delete it?')"{% endif %}><button class="secondary">{{ 'Dismiss' if j.status == 'failed' else 'Stop' }}</button></form>{% endif %}
     </li>

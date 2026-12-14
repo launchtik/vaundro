@@ -36,9 +36,13 @@ ACCEPT = ",".join(AUDIO_EXTENSIONS) + ",audio/*,video/*"
 STALE_AFTER_S = 10 * 60      # a running job with no heartbeat for this long is handed to another worker
 WORKER_SEEN_S = 120          # a worker that checked in this recently counts as running
 MAX_ATTEMPTS = 2
+UPLOAD_ABANDONED_S = 60 * 60  # an upload still being stored after this long was cut off (the server restarted)
+MODEL_UNAVAILABLE = ("The speech model on this server couldn't be downloaded or checked, so this recording wasn't "
+                     "transcribed. Whoever runs this server can find the reason in its log.")
 ACTIVE = ("uploading", "queued", "running")
 
 STAGES = {  # stage key -> (words shown, share of the progress bar before it, share it takes)
+    "download": ("Downloading the speech model (only the first time)", 0.0, 0.0),
     "load": ("Getting the speech model ready", 0.0, 0.02),
     "speech": ("Finding speech", 0.02, 0.03),
     "speakers": ("Telling speakers apart", 0.05, 0.25),
@@ -247,6 +251,13 @@ class Worker:
                                     "out of memory). Try a shorter recording, or ask whoever runs this server.")
             else:
                 job.status, job.stage, job.progress = "queued", None, 0
+        # The form is read whole before a job exists, so "uploading" only lasts while it is copied into the
+        # database. One left in that state was cut off by a restart: without this it showed as uploading forever.
+        for job in db.scalars(select(TranscriptionJob).where(
+                TranscriptionJob.status == "uploading",
+                TranscriptionJob.created_at < func.now() - timedelta(seconds=UPLOAD_ABANDONED_S))
+                .with_for_update(skip_locked=True)):
+            self._fail(db, job, "The upload didn't finish. Upload the recording again.")
         db.commit()
 
     def _claim(self, db: Session) -> uuid.UUID | None:
@@ -294,6 +305,8 @@ class Worker:
             path = None
             if model not in mdl.MODELS:
                 model = model_name()
+            if (model, language) not in self._transcribers and self.transcriber_factory is _real_transcriber:
+                self._download_models(model, reporter)
             tr = self._transcriber(model, language)
             result = tr.transcribe(audio, on_progress=reporter, num_speakers=speakers)
             del audio
@@ -321,6 +334,9 @@ class Worker:
         except Exception as e:
             if isinstance(e, engine.TranscriptionError):
                 message = str(e)
+            elif isinstance(e, mdl.ModelUnavailable):
+                log.error("transcription %s: %s", job_id, e)
+                message = MODEL_UNAVAILABLE
             else:
                 log.exception("transcription %s failed", job_id)
                 message = "Something went wrong while transcribing this recording. The details are in the server log."
@@ -333,6 +349,22 @@ class Worker:
             stop_beat.set()
             if path and os.path.exists(path):
                 os.unlink(path)
+
+    def _download_models(self, model: str, reporter: "_Reporter") -> None:
+        """Fetch any model file that isn't on disk yet (a new server's first recording), showing how far it got.
+        The first download is about half a gigabyte to a gigabyte and can take minutes."""
+        names = mdl.needed(model, get_settings().transcribe_speakers)
+        total = mdl.missing_mb(names, model_dir())
+        if not total:
+            return
+        done = 0
+        for name in names:
+            if mdl.is_downloaded(name, model_dir()):
+                continue
+            size = mdl.MODELS[name].size_mb
+            mdl.ensure_model(name, model_dir(),
+                             on_progress=lambda f, d=done, n=size: reporter("download", (d + f * n) / total))
+            done += size
 
     def _write_recording(self, db: Session, job_id: uuid.UUID, filename: str) -> str:
         suffix = os.path.splitext(filename)[1][:10]
