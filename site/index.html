@@ -35,6 +35,11 @@
     .period .thumb { position: absolute; z-index: 0; top: 4px; bottom: 4px; left: 0; border-radius: 999px; background: var(--accent);
       transition: transform .45s cubic-bezier(.65, 0, .25, 1.3), width .45s cubic-bezier(.65, 0, .25, 1.3); }
 
+    /* When the cards stack, the switch stays under the header while the cards scroll past. */
+    @media (max-width: 960px) {
+      .plan-switch .period { position: sticky; top: 72px; z-index: 15; box-shadow: 0 6px 18px -8px rgba(0, 0, 0, .25); }
+    }
+
     /* Monthly and yearly content share one grid cell, so switching doesn't move the card. */
     .swap { display: grid; }
     .swap > * { grid-area: 1 / 1; transition: opacity .35s, transform .45s cubic-bezier(.3, 0, .2, 1); }
@@ -366,6 +371,7 @@
       <!-- Prices and limits match PLANS in app/billing/__init__.py. Limits (Donghwa, 13 Dec 2026): viewers free, Starter 3 editors,
            Team and Business unlimited editors. Prices (Donghwa, 14 Dec 2026): $29/$89/$199 a month, $290/$890/$1,990 a year,
            launch offer $19/$59/$149 a month on monthly plans, kept for 12 months by founding customers. Change both together. -->
+      <div class="plan-switch">
       <div class="period" role="group" aria-label="Billing period">
         <span class="thumb" aria-hidden="true"></span>
         <button type="button" data-period="month" aria-pressed="true">Monthly</button>
@@ -435,6 +441,7 @@
           </ul>
           <a class="btn" href="#waitlist">Join the waitlist</a>
         </div>
+      </div>
       </div>
 
       <details class="compare-more">
