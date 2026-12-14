@@ -127,3 +127,17 @@ def test_tagging_on_a_filtered_highlights_page_keeps_the_filter(client):
     assert r.status_code == 303 and r.headers["location"] == f"{p_url}/highlights?untagged=1&x=a%26b"
     page = client.get(f"{p_url}/highlights?tag=nope").text
     assert re.search(rf'/h/{hid}/untag/[0-9a-f-]+\?next={p_url}/highlights%3Ftag%3Dnope"', page)
+
+
+def test_typed_highlight_moves_between_repeated_matches(client):
+    """Highlight by typing: when the words are said more than once, the popover shows which match it is
+    on, with Previous and Next, and Find again moves on. The popover slides under the sticky header."""
+    _, _, t_url = _transcript(client, body="Ana: okay. Sam: okay, okay.", name="Matches Team")
+    page = client.get(t_url).text
+    assert 'class="match-nav" hidden' in page and 'class="prev secondary"' in page and 'class="next secondary"' in page
+    js = client.get("/static/transcript.js").text
+    assert "this is the first" not in js
+    assert "found.i + 1" in js and "found.i - 1" in js
+    assert 'pop.style.visibility = "hidden"' in js   # out of sight while its words are scrolled away
+    css = client.get("/static/theme.css").text
+    assert ".top { z-index: 12; }" in css
