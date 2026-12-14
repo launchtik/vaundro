@@ -70,14 +70,12 @@ answer, each in light and dark, at 1x and 2x, plus a phone-width version for scr
 describes what's shown.
 
 `home.js` (home page only):
-- Each section fills the screen below the top bar. With a mouse or trackpad there's an
-  empty stretch of page between sections (`--gap` in style.css), and the page moves only
-  as far as you keep scrolling: the section goes up and off, the empty gap passes, the next
-  section comes up and snaps into place near the end. Stop early and it settles back, or on
-  to the next section if it was past half way. Keys move a whole section at once. Sections
-  taller than the screen, like pricing, scroll as usual inside. Touch screens keep their own
-  scrolling, with the browser's snapping. Content slides in from below as its section
-  arrives and out upwards as it leaves.
+- Each section fills the screen below the top bar, with an empty stretch of page (`--gap`
+  in style.css, one and a half screens) before the next one. Scrolling is the browser's
+  own: no snapping, and nothing moves once you stop. A section scrolls up and off, the
+  empty grid passes, and the next section scrolls in. Where the browser supports
+  scroll-driven animations, content fades and slides in and out exactly as far as you've
+  scrolled; elsewhere it simply shows.
 - After the hero, short round-ended gray lines slide in on the middle of the left edge, one
   per section, with the section names beside them; the one in view is longer, thicker and
   darker. Each is a link to its section. Below 1480px wide the names would cover the text,
