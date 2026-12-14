@@ -78,7 +78,8 @@ def test_release_day_switch_and_back(tmp_path):
 
 def test_check_catches_hand_edits_and_mismatches(tmp_path):
     repo = copy(tmp_path)
-    set_values(repo, repo_public=True)  # changed, but apply not run
+    current = tomllib.loads((repo / "release.toml").read_text())["repo_public"]
+    set_values(repo, repo_public=not current)  # changed, but apply not run
     r = run(repo, "check")
     assert r.returncode == 1 and "doesn't match release.toml" in r.stdout
     set_values(repo, repo_public=False, railway_template="abc123")
