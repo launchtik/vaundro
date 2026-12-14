@@ -6,7 +6,9 @@ What changed in each Vaundro release, newest first. Upgrading is described in
 <!-- release:if not released (off)
 ## 0.1.0 (not yet released)
 release:end -->
-<!-- release:if released | release_date=2026-12-15 -->
+<!-- release:if released | release_date=2026-12-15
+## 0.1.0 ({{release_date}})
+release:then -->
 ## 0.1.0 (2026-12-15)
 <!-- release:end -->
 
