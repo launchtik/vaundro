@@ -58,7 +58,7 @@ def test_release_day_switch_and_back(tmp_path):
     assert run(repo, "apply").returncode == 0
     assert run(repo, "check").returncode == 0
     index = (repo / "site/index.html").read_text()
-    assert 'href="https://github.com/launchtik/vaundro#quick-start">Self-host for free</a>' in index
+    assert 'href="https://github.com/launchtik/vaundro#quick-start-docker">Self-host for free</a>' in index
     assert "railway.com/new/template/abc123" in index and "{{" not in index.replace("{{ ", "")
     assert '<meta name="vaundro-counter" content="https://demo.vaundro.com/e">' in index
     assert "## 0.1.0 (2027-01-12)" in (repo / "CHANGELOG.md").read_text()
