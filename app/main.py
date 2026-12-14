@@ -3,9 +3,11 @@ from pathlib import Path
 from urllib.parse import quote, urlsplit
 
 from fastapi import FastAPI, Request
+from fastapi.exception_handlers import http_exception_handler
 from fastapi.responses import JSONResponse, PlainTextResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import text
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app import auth, billing, demo_mode, flash, railway_audit, web, web_auth
 from app.billing import web as billing_web
@@ -40,6 +42,16 @@ app.include_router(web.router)
 app.include_router(transcription_routes.router)
 app.include_router(billing_web.router)
 app.mount("/static", StaticFiles(directory=Path(__file__).parent / "static"), name="static")
+
+
+@app.exception_handler(StarletteHTTPException)
+async def not_found_page(request: Request, exc: StarletteHTTPException):
+    """A browser that opens a missing address gets a page, not the API's {"detail": ...} answer.
+    The API, static files and every other error keep FastAPI's usual response."""
+    if (exc.status_code == 404 and "text/html" in request.headers.get("accept", "")
+            and not request.url.path.startswith(("/api/", "/static/"))):
+        return web.render_not_found(request)
+    return await http_exception_handler(request, exc)
 
 
 @app.middleware("http")

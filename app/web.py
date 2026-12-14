@@ -94,6 +94,10 @@ def _render(request: Request, name: str, status_code: int = 200, **ctx) -> HTMLR
     return templates.TemplateResponse(request, name, ctx, status_code=status_code)
 
 
+def render_not_found(request: Request) -> HTMLResponse:
+    return _render(request, "not_found.html", status_code=404)
+
+
 # --- who is asking ----------------------------------------------------------------------
 
 class LoginRequired(Exception):

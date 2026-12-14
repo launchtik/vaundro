@@ -170,7 +170,9 @@
     return '<svg class="tool" viewBox="0 0 ' + len + ' 36" width="' + len + '" height="36"><g fill="none" stroke="currentColor" stroke-width="1.2"><rect x=".5" y=".5" width="' + (len - 1) + '" height="35"/>' + ticks + "</g></svg>";
   }
   var TOOLS = [
-    { svg: rulerSvg(360), x: -.06, y: .12, r: -8, depth: .25 },
+    // edge: on phones and tablets the headline runs nearly edge to edge, so this ruler stands
+    // upright at the right edge instead of lying across it (len = its width in px)
+    { svg: rulerSvg(360), x: -.06, y: .12, r: -8, depth: .25, edge: 360 },
     { svg: '<svg class="tool" viewBox="0 0 200 200" width="200" height="200"><g fill="none" stroke="currentColor" stroke-width="1.3"><path d="M4 196V4L196 196Z"/><path d="M34 166V76L124 166Z"/><path d="M4 30h8M4 60h8M4 90h8M4 120h8M4 150h8"/></g></svg>', x: .86, y: .55, r: 14, depth: -.2 },
     { svg: '<svg class="tool" viewBox="0 0 220 240" width="220" height="240"><g fill="none" stroke="currentColor" stroke-width="1.3"><circle class="arc" cx="60" cy="200" r="96" stroke-dasharray="604" stroke-dashoffset="604" stroke-width="1"/><circle cx="60" cy="40" r="9"/><path d="M60 31v-18M54 13h12"/><path d="M56 48L60 200L64 48"/><path d="M64 46L150 192M57 46L144 195"/><path d="M147 193l9 14"/></g></svg>', x: -.04, y: 1.15, r: -6, depth: .3 },
     { svg: '<svg class="tool" viewBox="0 0 140 76" width="140" height="76"><g fill="none" stroke="currentColor" stroke-width="1.2"><path d="M2 74a68 68 0 0 1 136 0Z"/><path d="M40 74a30 30 0 0 1 60 0"/><path d="M70 74V12M70 74L22 26M70 74L118 26"/></g></svg>', x: .9, y: 1.6, r: 8, depth: .4 },
@@ -189,10 +191,12 @@
       var narrow = W < 700;
       items.forEach(function (it, i) {
         var p = it.t, s = still ? 0 : Math.sin(t * .3 + i * 1.7);
-        var x = p.x * W + (narrow && p.x > .5 ? 60 : 0) + 6 * s;
+        var x = p.x * W + (narrow && p.x > .5 ? 60 : 0) + 6 * s, r = p.r;
+        // only the ticked half shows: its centre sits just past the right edge, inside the page margin
+        if (p.edge && W < 1000) { x = W + 8 - p.edge / 2 + 2 * s; r = -89; }
         // y is in screen heights down the page; each tool scrolls at its own speed
         var y = p.y * H - sy * (1 - p.depth) + 8 * s;
-        it.svg.style.transform = "translate(" + x + "px," + y + "px) rotate(" + (p.r + 2 * s) + "deg)";
+        it.svg.style.transform = "translate(" + x + "px," + y + "px) rotate(" + (r + 2 * s) + "deg)";
       });
       if (arc) arc.setAttribute("stroke-dashoffset", String(604 * (1 - (still ? .7 : (Math.sin(t * .35 - 1.5) + 1) / 2))));
       if (!still) requestAnimationFrame(place);

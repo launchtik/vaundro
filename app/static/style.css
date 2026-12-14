@@ -167,6 +167,7 @@ code { font-size: .88em; }
   .inline, .search-form .row { flex-wrap: wrap; }
   .inline input:not([type=checkbox]), .search-form .row input { flex: 1 1 12rem; min-width: 0; width: auto; }
   .search-form select { flex: 1 1 10rem; max-width: none; }
+  .search-form .row select { min-width: 0; } /* a long tag name must not widen the page */
   /* short tables become one block per row: the first cell as a heading, the rest as labelled lines */
   table.stack-sm, table.stack-sm tbody, table.stack-sm tr, table.stack-sm td { display: block; }
   table.stack-sm thead { display: none; }

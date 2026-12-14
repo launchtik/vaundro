@@ -37,7 +37,7 @@
   {%- else -%}{%- set back = none -%}{%- endif %}
   {% if back or ws %}
   <nav class="subbar" aria-label="Workspace">
-    {% if back %}<a class="back" href="{{ back[0] }}" title="Back to {{ back[1] }}"><span aria-hidden="true">←</span> Back</a>{% endif %}
+    {% if back %}<a class="back" href="{{ back[0] }}" title="Back to {{ back[1] }}"><span aria-hidden="true">←</span> <span class="back-word">Back</span></a>{% endif %}
     {% if ws %}
     <span class="ws-links">
       {%- set wl = [('/w/' ~ ws.slug, 'Projects'), ('/w/' ~ ws.slug ~ '/members', 'Members')] -%}
