@@ -506,15 +506,20 @@ dialog.zoom form .btn { padding: 8px 14px; box-shadow: none; }
 
 /* ---------- Full-screen sections and the side bar (home page) ----------
    home.js adds .fp to <html> unless "reduce motion" is on. Each section then fills the
-   screen below the top bar and the page settles on one section at a time (scroll snap).
-   Sections taller than the screen (pricing, FAQ) scroll as usual inside. Their content
-   swooshes in from below, and out upwards, as the section enters and leaves the middle
-   of the screen (.in / .fp-above). On a wide screen each How it works step gets its own
-   screen; home.js sets --walk-head and --walk-tail so the first and last steps line up. */
+   screen below the top bar. With a mouse or trackpad, home.js moves the page one section
+   at a time: the wheel has to push past a threshold first (the page gives a little as you
+   push, --pull), then the page eases slowly, speeds up and settles on the next section.
+   Sections taller than the screen (pricing, FAQ) scroll as usual inside. On touch screens
+   the browser's own snapping does the settling. Content swooshes in from below, and out
+   upwards, as its section enters and leaves the middle of the screen (.in / .fp-above).
+   On a wide screen each How it works step gets its own screen; home.js sets --walk-head
+   and --walk-tail so the first and last steps line up. */
 :root { --topH: 64px; }
-html.fp { scroll-snap-type: y mandatory; scroll-padding-top: var(--topH); }
-html.fp.snap-off { scroll-snap-type: none; }
-@media (max-width: 600px) { html.fp { scroll-snap-type: y proximity; } }
+html.fp { scroll-padding-top: var(--topH); }
+@media (hover: none) and (pointer: coarse) { html.fp { scroll-snap-type: y proximity; } }
+html.fp.snap-off, html.fp.gliding { scroll-snap-type: none; scroll-behavior: auto; }
+html.fp main { transition: transform .35s cubic-bezier(.2, .7, .2, 1); }
+html.fp.pulling main { transform: translateY(var(--pull, 0px)); transition-duration: .12s; }
 html.fp main > section {
   min-height: calc(100vh - var(--topH)); min-height: calc(100svh - var(--topH));
   scroll-snap-align: start; display: flex; flex-direction: column; justify-content: center;
@@ -551,49 +556,40 @@ html.fp main > section.in > :nth-child(n+5) { transition-delay: .24s; }
   html.fp .walk-cta { padding-bottom: 28px; }
 }
 
-/* The side bar: gray and see-through, below the top bar on the left edge. One segment
-   per section; the one in view grows and shows its name (sideways), the ones already
-   passed are darker. Pointing at it or tabbing into it opens it with every name. */
+/* The side bar: a column of short gray lines in the middle of the left edge, one per
+   section, see-through and without words. The section in view gets a longer, thicker,
+   darker line. Each line is a link with the section's name for screen readers (and as a
+   tooltip). It slides in once the hero has gone. */
 .rail { display: none; }
 .js .rail {
-  position: fixed; z-index: 15; left: 0; top: var(--topH); bottom: 0; width: 30px;
-  display: flex; flex-direction: column; padding: 0;
-  background: color-mix(in srgb, var(--fg) 7%, transparent);
-  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
-  border-right: 1px solid color-mix(in srgb, var(--fg) 12%, transparent);
-  transform: translateX(-102%); transition: transform .6s cubic-bezier(.2, .7, .2, 1), width .3s, background .3s;
+  position: fixed; z-index: 15; left: 18px; top: 50%; display: flex; flex-direction: column;
+  transform: translate(-80px, -50%); opacity: 0; transition: transform .6s cubic-bezier(.2, .7, .2, 1), opacity .6s;
 }
-.js .rail.show { transform: none; }
-.rail a {
-  position: relative; flex: 1 1 0; display: flex; align-items: center; justify-content: center; overflow: hidden;
-  border-top: 1px solid color-mix(in srgb, var(--fg) 10%, transparent);
-  color: var(--muted); text-decoration: none; font: 500 .66rem/1 var(--mono); letter-spacing: .04em;
-  transition: flex-grow .5s cubic-bezier(.2, .7, .2, 1), background .3s, color .3s;
+.js .rail.show { transform: translate(0, -50%); opacity: 1; }
+.rail a { display: flex; align-items: center; height: 22px; width: 56px; padding: 0 6px; text-decoration: none; }
+.rail a::before {
+  content: ""; display: block; width: 16px; height: 2px; background: color-mix(in srgb, var(--fg) 26%, transparent);
+  transition: width .45s cubic-bezier(.2, .7, .2, 1), height .3s, background .3s;
 }
-.rail a:first-child { border-top: 0; }
-.rail a.done { background: color-mix(in srgb, var(--fg) 6%, transparent); }
-.rail a[aria-current] { flex-grow: 3.2; color: var(--accent); background: color-mix(in srgb, var(--accent) 9%, transparent); }
-.rail a[aria-current]::after { content: ""; position: absolute; right: 0; top: 0; bottom: 0; width: 3px; background: var(--accent); }
-.rail .n { display: none; }
-.rail .t { display: none; white-space: nowrap; }
-.rail a[aria-current] .t { display: block; writing-mode: vertical-rl; transform: rotate(180deg); text-transform: uppercase; }
-.rail:hover, .rail:focus-within { width: 190px; background: color-mix(in srgb, var(--bg) 95%, transparent); }
-.rail:hover a, .rail:focus-within a { justify-content: flex-start; padding: 0 14px; gap: 10px; }
-.rail:hover .n, .rail:focus-within .n { display: block; color: var(--accent); }
-.rail:hover .t, .rail:focus-within .t,
-.rail:hover a[aria-current] .t, .rail:focus-within a[aria-current] .t { display: block; writing-mode: horizontal-tb; transform: none; text-transform: none; font-size: .78rem; }
-.rail a:hover .t, .rail a:focus-visible .t { color: var(--fg); text-decoration: underline; }
-.rail a:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; }
-/* Narrower screens: a slim bar, so it never covers the text. */
+.rail a.done::before { background: color-mix(in srgb, var(--fg) 40%, transparent); }
+.rail a:hover::before { width: 24px; background: color-mix(in srgb, var(--fg) 55%, transparent); }
+.rail a[aria-current]::before { width: 40px; height: 4px; background: color-mix(in srgb, var(--fg) 72%, transparent); }
+.rail a:focus-visible { outline: 2px solid color-mix(in srgb, var(--fg) 60%, transparent); outline-offset: 0; }
+.rail .n, .rail .t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* Narrower screens, where the text starts closer to the edge: shorter lines. */
 @media (max-width: 1239px) {
-  .js .rail { width: 6px; border-right: 0; }
-  .rail a[aria-current] .t { display: none; }
+  .js .rail { left: 2px; }
+  .rail a { width: 30px; padding: 0 4px; }
+  .rail a::before { width: 8px; }
+  .rail a:hover::before { width: 12px; }
+  .rail a[aria-current]::before { width: 18px; height: 3px; }
 }
 @media (max-width: 600px) {
-  .js .rail { width: 4px; }
-  .rail a { border-top-color: transparent; }
-  .rail:hover, .rail:focus-within { width: 190px; }
+  .js .rail { left: 0; }
+  .rail a { height: 16px; width: 14px; padding: 0 2px; }
+  .rail a::before { width: 5px; }
+  .rail a[aria-current]::before { width: 10px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .js .rail, .rail a { transition: none; }
+  .js .rail, .rail a::before { transition: none; }
 }

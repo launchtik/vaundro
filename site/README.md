@@ -70,18 +70,21 @@ answer, each in light and dark, at 1x and 2x, plus a phone-width version for scr
 describes what's shown.
 
 `home.js` (home page only):
-- Each section fills the screen below the top bar and the page settles on one section at a
-  time (CSS scroll snap; sections taller than the screen, like pricing, scroll as usual
-  inside). Content slides in from below as its section arrives and out upwards as it leaves.
-- After the hero, a gray see-through bar slides in on the left: one segment per section, the
-  one in view marked and named, all named when you point at it or tab into it.
+- Each section fills the screen below the top bar. With a mouse, trackpad or keys the page
+  moves one section at a time: the wheel has to push past a threshold first (the page gives
+  a little), then it eases slowly, speeds up and settles on the next section. Sections
+  taller than the screen, like pricing, scroll as usual inside. Touch screens keep their own
+  scrolling, with the browser's snapping. Content slides in from below as its section
+  arrives and out upwards as it leaves.
+- After the hero, short gray lines slide in on the middle of the left edge, one per section;
+  the one in view is longer and darker. Each is a link to its section.
 - On a wide screen each "How it works" step gets its own screen and the app screen beside it
   changes with it; on a phone the steps are cards to swipe.
 - The AI answer's quotes are checked off one by one, the privacy diagram's packets move, and
   the MCP conversation plays once. Any screen opens full size when clicked.
 
 Without JavaScript everything shows at once and the page scrolls normally. With "reduce
-motion" on, nothing moves or snaps, and the side bar still shows where you are.
+motion" on, nothing moves or snaps, and the side lines still show where you are.
 
 ## Cache busting
 
