@@ -30,6 +30,24 @@
     window.scrollTo({ top: window.scrollY + r.top - top - Math.max(16, (room - r.height) / 2), behavior });
   }
 
+  // Phones: one column at a time, with a switch between the transcript and the highlights. Wide screens show
+  // both and ignore the switch (the CSS only acts below 861px).
+  const page = document.querySelector(".interview"), sw = document.querySelector(".view-switch");
+  function view(name) {
+    if (!page || !sw) return;
+    page.classList.toggle("view-transcript", name === "transcript");
+    page.classList.toggle("view-highlights", name === "highlights");
+    sw.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.view === name)));
+  }
+  if (sw) {
+    sw.hidden = false;
+    sw.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
+      view(b.dataset.view);
+      if (window.matchMedia("(max-width: 860px)").matches) sw.scrollIntoView({ block: "nearest" });
+    }));
+    view(location.hash.startsWith("#h-") ? "highlights" : "transcript");
+  }
+
   const ids = span => span.dataset.h.split(" ");
   const passage = id => [...body.querySelectorAll(".hl")].find(s => ids(s).includes(id));
 
@@ -47,6 +65,7 @@
     if (!span || !window.getSelection().isCollapsed) return;
     const under = ids(span), now = under.indexOf((document.querySelector(".hl-card.focus") || {}).dataset?.h);
     const id = under[(now + 1) % under.length];
+    view("highlights");
     const card = mark(id);
     if (card) center(card, motion());
   });
@@ -56,6 +75,7 @@
     if (!window.getSelection().isCollapsed) return;
     const id = q.closest(".hl-card").dataset.h;
     mark(id);
+    view("transcript");
     const span = passage(id);
     if (span) center(span, motion());
   }));

@@ -59,7 +59,7 @@ def test_start_page_and_sandbox(demo):
         hl = db.scalars(select(Highlight).where(Highlight.project_id == project.id)).all()
         assert len(hl) == 25 and all(h.transcript_id and h.tags for h in hl)  # every quote found and tagged
         results = db.scalars(select(AIResult).where(AIResult.project_id == project.id)).all()
-        assert sorted(r.kind for r in results) == ["answer"] * 3 + ["summary"] * 5 + ["themes"]
+        assert sorted(r.kind for r in results) == ["answer"] * 2 + ["summary"] * 5 + ["themes"]
         themes = next(r for r in results if r.kind == "themes").result["themes"]
         assert len(themes) == 6 and all(len(t["highlights"]) >= 2 for t in themes)
         for r in results:  # every prepared quote is really in the interviews
@@ -79,6 +79,53 @@ def test_start_page_and_sandbox(demo):
         assert notes and not any(n and ("Dovetail:" in n or "http" in n) for n in notes)
     ai = c.get(url + "/ai")
     assert "prepared in advance" in ai.text and "Would people have stayed if pausing was easier?" in ai.text
+    for q in demo_mode.sample_questions("Why customers cancel"):  # every prepared question is a button
+        assert f'value="{q}"'.replace("'", "&#39;") in ai.text
+    assert 'name="question" value="Why did customers cancel?"' in p.text  # and the first few on the project page
+
+
+def test_every_prepared_answer_is_quoted_and_counted(demo):
+    """Each prepared answer cites only quotes that are really in the interviews, and the answers stay careful."""
+    c = demo()
+    url = start(c)
+    qs = demo_mode.sample_questions("Why customers cancel")
+    assert len(qs) >= 8 and qs[0] == "Why did customers cancel?"
+    for q in qs:
+        r = c.post(f"{url}/ai/ask", data={"question": q}, follow_redirects=False)
+        assert r.status_code == 303 and "msg=" not in r.headers["location"], (q, r.headers["location"])
+    with SessionLocal() as db:
+        answers = db.scalars(select(AIResult).where(AIResult.project_id == url.rsplit("/", 1)[1],
+                                                    AIResult.kind == "answer")).all()
+    assert sorted(a.result["question"] for a in answers) == sorted(qs)  # asking again reopens, never duplicates
+    for a in answers:
+        r = a.result
+        assert r["citations"] and all(ct["verified"] for ct in r["citations"]), r
+        n = len(r["citations"])
+        assert set(map(int, re.findall(r"\[(\d+)\]", r["answer"]))) == set(range(1, n + 1)), r["answer"]
+    pausing = next(a.result for a in answers if a.result["question"].startswith("Would people have stayed"))
+    assert "three of the five" not in pausing["answer"] and "Kenji" in pausing["answer"]
+    spec = next(s for _, s in demo_mode._load_projects() if s["name"] == "Why customers cancel")
+    for th in spec["ai"]["themes"]:
+        assert "Three of five" not in th["description"], th["name"]
+
+
+def test_other_wordings_and_suggestions(demo):
+    c = demo()
+    url = start(c)
+    for q in ["why did people cancel", "Why do users leave?", "What made people cancel?"]:
+        r = c.post(f"{url}/ai/ask", data={"question": q}, follow_redirects=False)
+        assert "msg=" not in r.headers["location"], q
+    r = c.post(f"{url}/ai/ask", data={"question": "Did the price of the boxes put people off?"}, follow_redirects=False)
+    loc = r.headers["location"]
+    assert "msg=" in loc and "try=" in loc
+    page = c.get(loc)
+    assert "The demo has prepared answers for the questions below only" in page.text
+    closest = demo_mode.sample_questions("Why customers cancel")[int(re.search(r"try=(\d+)", loc).group(1))]
+    assert closest == "How much did price matter?"
+    assert page.text.index(f'value="{closest}"') < page.text.index('value="What do people miss about Larder?"')
+    r = c.post(f"{url}/ai/ask", data={"question": "zzz qqq"}, follow_redirects=False)
+    assert "msg=" in r.headers["location"] and "try=" not in r.headers["location"]
+    assert c.get(f"{url}/ai?try=99,abc,-1").status_code == 200  # nonsense indexes are ignored
 
 
 def test_visitors_edit_only_their_own_copy(demo):
@@ -134,7 +181,7 @@ def test_ai_uses_prepared_answers_never_a_key(demo, monkeypatch):
     r = c.post(f"{url}/ai/ask", data={"question": "how much did PRICE matter"}, follow_redirects=False)
     assert r.status_code == 303 and "msg=" not in r.headers["location"]
     r = c.post(f"{url}/ai/ask", data={"question": "What colour are the boxes?"}, follow_redirects=False)
-    assert "msg=" in r.headers["location"] and "sample%20questions" in r.headers["location"]
+    assert "msg=" in r.headers["location"] and "prepared%20answers" in r.headers["location"]
     assert "msg=" not in c.post(f"{url}/ai/themes", follow_redirects=False).headers["location"]
     from app.ai.providers import get_provider
     with SessionLocal() as db:
@@ -173,3 +220,21 @@ def test_start_limits(demo, monkeypatch):
     with SessionLocal() as db:
         monkeypatch.setattr(get_settings(), "demo_max_active", demo_mode.active_count(db))
     assert demo().post("/demo/start").status_code == 503
+
+
+def test_demo_entry_title_and_start_here_guide(demo):
+    c = demo()
+    page = c.get("/login")
+    assert "<title>Try Vaundro: interactive demo</title>" in page.text and 'property="og:title"' in page.text
+    url = start(c)
+    p = c.get(url)
+    assert 'aria-label="Start here"' in p.text and "Four things to try in this demo." in p.text
+    first = re.search(r'Open <a href="(/p/[^"]+/t/[^"]+)">([^<]+)</a>', p.text)
+    assert first and c.get(first.group(1)).status_code == 200
+    t = c.get(first.group(1))
+    assert 'class="view-switch"' in t.text and 'data-view="transcript"' in t.text
+
+
+def test_plain_login_title_unchanged(client):
+    with TestClient(client.app, headers=ORIGIN) as visitor:  # signed out; `client` stays signed in
+        assert "<title>Log in · Vaundro</title>" in visitor.get("/login").text

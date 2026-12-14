@@ -16,11 +16,17 @@
 <section id="answers">
   <h2>Ask your interviews</h2>
   {% if can_edit %}
+  {% if demo and sample_questions %}
+  <p class="muted small">The demo answers come from questions prepared in advance, so nothing is sent to a model. Pick one, or type it in your own words. On your own copy, you can ask anything.</p>
+  <form method="post" action="/p/{{ project.id }}/ai/ask" class="q-choices">
+    {% for q in sample_questions %}<button name="question" value="{{ q }}" class="secondary q-choice{% if q in closest %} closest{% endif %}">{{ q }}</button>
+    {% endfor %}
+  </form>
+  {% elif demo %}<p class="muted small">The demo has no prepared answers for this project.</p>{% endif %}
   <form method="post" action="/p/{{ project.id }}/ai/ask" class="stack ask-form">
-    <textarea name="question" rows="2" maxlength="2000" required placeholder="e.g. Why do people give up during setup?" aria-label="Question"></textarea>
+    <textarea name="question" rows="2" maxlength="2000" required placeholder="{{ 'Or type a question' if demo and sample_questions else 'e.g. Why do people give up during setup?' }}" aria-label="Question"></textarea>
     <button>Ask</button>
   </form>
-  {% if demo and sample_questions %}<p class="muted small">The demo can answer these: {% for q in sample_questions %}<q>{{ q }}</q>{% if not loop.last %}, {% endif %}{% endfor %}</p>{% elif demo %}<p class="muted small">The demo has no prepared answers for this project.</p>{% endif %}
   {% else %}<p class="muted small">Viewers can read saved answers. Ask an editor to run new ones.</p>{% endif %}
   {% for a in answers %}
   {% set r = a.result %}{% set pre = 'a' ~ loop.index %}
@@ -67,7 +73,7 @@
       </ul>
       {% if th.highlights and can_edit %}
       <form method="post" action="/p/{{ project.id }}/ai/results/{{ themes.id }}/themes/{{ loop.index0 }}/tag" class="inline small">
-        <button class="secondary">Tag these highlights “{{ th.name }}”</button>
+        <button class="secondary" title="Add the tag “{{ th.name }}” to these highlights">Tag these highlights</button>
       </form>
       {% endif %}
     </article>

@@ -184,3 +184,7 @@ td select, .row select, .inline select { width: auto; }
 .note-text { white-space: pre-line; }
 
 .ai-settings [hidden] { display: none !important; }
+.q-choices { display: flex; flex-wrap: wrap; gap: .45rem; align-items: center; margin: .6rem 0 .8rem; }
+.q-choices button.q-choice { white-space: normal; text-align: left; box-shadow: none; }
+.q-choices button.closest { border-width: 2px; }
+.theme form button { white-space: normal; text-align: left; max-width: 100%; }

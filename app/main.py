@@ -7,7 +7,7 @@ from fastapi.responses import JSONResponse, PlainTextResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import text
 
-from app import auth, billing, demo_mode, railway_audit, web, web_auth
+from app import auth, billing, demo_mode, flash, railway_audit, web, web_auth
 from app.billing import web as billing_web
 from app.ai.providers import AIError
 from app.api import account, ai, projects, workspaces
@@ -57,7 +57,7 @@ async def same_origin_writes(request: Request, call_next):
             return RedirectResponse("/", status_code=303)
         back = urlsplit(request.headers.get("referer") or "")
         to = back.path if back.netloc == request.url.netloc and back.path.startswith("/") else "/"
-        return RedirectResponse(to + "?msg=" + quote(demo_mode.BLOCKED_MESSAGE), status_code=303)
+        return RedirectResponse(to + "?" + flash.query(demo_mode.BLOCKED_MESSAGE), status_code=303)
     response = await call_next(request)
     if demo:
         response.headers.setdefault("X-Robots-Tag", "noindex")
@@ -95,7 +95,7 @@ def plan_locked(request: Request, exc: billing.PlanLocked):
         return JSONResponse({"detail": exc.message}, status_code=402)
     back = urlsplit(request.headers.get("referer") or "")
     to = back.path if back.netloc == request.url.netloc and back.path.startswith("/") else f"/w/{exc.ws.slug}"
-    return RedirectResponse(to + "?msg=" + quote("Not saved. " + exc.message), status_code=303)
+    return RedirectResponse(to + "?" + flash.query("Not saved. " + exc.message), status_code=303)
 
 
 @app.exception_handler(web.LoginRequired)
@@ -117,7 +117,7 @@ def login_required(request: Request, exc: web.LoginRequired):
         msg = "You were signed out because your session expired or was idle too long. Log in again."
         if request.method != "GET":
             msg += " What you just sent was not saved."
-        params.append("msg=" + quote(msg))
+        params.append(flash.query(msg))
     resp = RedirectResponse("/login" + ("?" + "&".join(params) if params else ""), status_code=303)
     if getattr(request.state, "session_ended", False):
         auth.clear_session_cookie(resp)

@@ -333,3 +333,27 @@ details.summary > p:first-of-type { font-family: var(--font-body); font-size: 1.
 .line .why { color: var(--muted); margin: 0; }
 .line .why mark { background: var(--rail); color: var(--fg); padding: 0 .15rem; }
 .speakers-panel form { margin: .3rem 0; }
+.empty.tour .empty-steps li { color: var(--fg); }
+
+/* Interview page on phones: a switch shows the transcript or the highlights, one at a time. */
+.view-switch { display: none; }
+@media (max-width: 860px) {
+  .view-switch:not([hidden]) { display: flex; margin: .2rem 0 1.1rem; border: 1px solid var(--fg); background: var(--bg); }
+  .view-switch button { flex: 1; background: transparent; color: var(--fg); border: 0; border-radius: 0; box-shadow: none; padding: .5rem .6rem; }
+  .view-switch button + button { border-left: 1px solid var(--fg); }
+  .view-switch button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
+  .interview.view-transcript .hl-col > :not(.t-head):not(.view-switch) { display: none; }
+  .interview.view-highlights .reader { display: none; }
+  .interview.view-transcript { gap: 0; }
+}
+@media (max-width: 640px) { .view-switch:not([hidden]) { position: sticky; top: 0; z-index: 5; } }
+
+/* Page titles on app pages: big enough to read as the page's name, small enough that the work starts
+   on the first screen. Phones: the top bar drops the where-you-are line when a Back link already gives
+   the way up, and the page title says where you are. */
+main h1 { font-size: clamp(1.9rem, 3.4vw, 2.7rem); line-height: 1.08; margin: .2rem 0 .7rem; }
+@media (max-width: 640px) {
+  main h1 { font-size: clamp(1.55rem, 6.6vw, 1.9rem); }
+  header.top:has(.subbar .back) .crumbs { display: none; }
+  header.top { row-gap: .35rem; padding: .45rem 1rem; }
+}

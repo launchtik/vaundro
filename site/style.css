@@ -111,6 +111,14 @@ h3 { font-size: 1rem; font-weight: 700; margin: 0 0 .4rem; }
 .plan li::before, .yes::before { content: ""; flex: none; width: .62rem; height: .32rem; border-left: 2px solid var(--accent); border-bottom: 2px solid var(--accent); transform: rotate(-45deg); margin-top: .5rem; }
 .plan .btn { align-self: start; }
 .note { color: var(--muted); font-size: .85rem; margin-top: 1.4rem; }
+/* Under the pricing intro: what every plan has now, and what is still to come. */
+.plan-notes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; max-width: 52rem; margin: -.6rem 0 2.2rem; }
+.plan-notes h3 { font-size: .9rem; color: var(--accent); margin: 0 0 .7rem; }
+.plan-notes ul { list-style: none; padding: 0; margin: 0; color: var(--muted); font-size: .9rem; display: grid; gap: .45rem; }
+.plan-notes li { display: flex; gap: .6rem; }
+.plan-notes div:first-child li::before { content: ""; flex: none; width: .62rem; height: .32rem; border-left: 2px solid var(--accent); border-bottom: 2px solid var(--accent); transform: rotate(-45deg); margin-top: .5rem; }
+.plan-notes div + div li::before { content: ""; flex: none; width: .62rem; border-top: 1px dashed var(--muted); margin-top: .7rem; }
+@media (max-width: 600px) { .plan-notes { grid-template-columns: 1fr; } }
 
 /* Plan comparison table: scrolls sideways inside its own box on narrow screens */
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

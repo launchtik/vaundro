@@ -32,7 +32,7 @@
     "themes": [
       {
         "name": "Skipping and pausing are hard to find",
-        "description": "Three of five people would have paused instead of cancelling. One never found the skip option, one could not pause on the website, and one paused for months before leaving.",
+        "description": "Two of five might have stayed with easier skipping or pausing: Mina never found the skip option, and Grace couldn't stop her box on the website while she was away. Kenji is the counterexample: he did pause, for three months, and still left because the menu hadn't changed.",
         "quotes": [
           "I honestly didn't know you could skip until after I'd cancelled.",
           "I would have skipped every other week and stayed.",
@@ -42,7 +42,7 @@
       },
       {
         "name": "Fixed delivery day doesn't fit shift work",
-        "description": "Mina's box sat outside for hours on shift days, and changing the day took effect too late to help.",
+        "description": "One person, Mina: her box sat outside for a whole shift, and a change of delivery day only counts from the week after next, too late for her rota.",
         "quotes": [
           "If my shift lands on a Thursday, the box sits on the doorstep in the heat for ten hours.",
           "Twice the chicken was warm when I got home, and I threw it out.",
@@ -51,7 +51,7 @@
       },
       {
         "name": "Price matters, but rarely alone",
-        "description": "Daniel left over cost and a price rise he wasn't told about. Mina and Sofia say money wasn't why they stopped, and a discount did not change Mina's mind.",
+        "description": "Price was a main reason for one person. Daniel left over small portions, a price rise he wasn't told about, and a cheaper supermarket shop. Mina and Sofia said money wasn't why they stopped, and a 40% discount didn't change Mina's mind.",
         "quotes": [
           "By the summer it was six seventy, and they never told us.",
           "Supermarket delivery plus planning the meals myself came out about forty pounds cheaper a month.",
@@ -61,7 +61,7 @@
       },
       {
         "name": "Cancelling is harder than it should be",
-        "description": "Grace could not find how to cancel on the website, was sent to the app she doesn't have, and was charged for one more box after a cut-off nobody mentioned.",
+        "description": "One person, Grace: she couldn't find how to stop her box on the website, a chatbot sent her recipes, support sent her to an app she doesn't have, and she was charged for one more box after a cut-off nobody mentioned. For Mina, cancelling went fine.",
         "quotes": [
           "I could not find the button anywhere on the website. I looked for an hour.",
           "First it was a robot that kept sending me recipes.",
@@ -70,7 +70,7 @@
       },
       {
         "name": "Packaging guilt",
-        "description": "Sofia's flat stopped because of the waste, and the return scheme doesn't run in her city.",
+        "description": "One person, Sofia: her flat stopped because of the waste, and the return scheme doesn't run in her city.",
         "quotes": [
           "Every single garlic clove in its own little bag.",
           "I felt guilty every week, and in the end the guilt was bigger than the convenience.",
@@ -79,7 +79,7 @@
       },
       {
         "name": "Menu gets repetitive for keen cooks",
-        "description": "Kenji saw the same dishes come round again and found everything too mild, so he moved to a rival with spice filters.",
+        "description": "One person, Kenji: he saw the same dishes come round again under new names and found everything too mild, so he moved to a rival with spice filters.",
         "quotes": [
           "By month six I'd see the same chicken traybake every three weeks with a different name.",
           "Everything is tuned for the middle.",
@@ -100,7 +100,7 @@
             "quote": "My rota comes out ten days ahead, so by the time I know, it's already too late to move that box."
           },
           {
-            "point": "She would have stayed if she had found the skip option.",
+            "point": "She says she would have skipped every other week and stayed, but didn't know skipping existed.",
             "quote": "I would have skipped every other week and stayed."
           },
           {
@@ -110,7 +110,7 @@
         ]
       },
       "Daniel Reyes, family of five": {
-        "summary": "Daniel cooked for a family of five on a four-portion plan. Portions were too small, the bigger plan cost much more, and a price rise he wasn't told about pushed him to compare costs. Supermarket delivery came out cheaper. What he misses is not deciding what's for dinner.",
+        "summary": "Daniel cooked for a family of five on a four-portion plan. Portions were too small, the bigger plan cost almost a third more, and a price rise he wasn't told about led him to compare costs. Supermarket delivery came out cheaper. What he misses is not having to decide what's for dinner.",
         "key_points": [
           {
             "point": "Four portions don't feed five, so he still bought extra food.",
@@ -144,7 +144,7 @@
         ]
       },
       "Kenji Watanabe, keen cook": {
-        "summary": "Kenji already cooks a lot and used Larder to learn new dishes. After six months the menu repeated and the food felt too mild, so he paused, came back to the same menu, and moved to a rival with spice filters. He rates Larder's delivery and ingredients higher than the rival's.",
+        "summary": "Kenji already cooks a lot and used Larder to learn new dishes. By month six the menu was repeating and the food felt too mild, so he paused for three months, came back to the same menu, and moved to a rival with spice filters. He says Larder's ingredients were better than the rival's.",
         "key_points": [
           {
             "point": "The menu repeats under new names.",
@@ -161,10 +161,10 @@
         ]
       },
       "Grace Mbeki, cooking for one": {
-        "summary": "Grace cooks for one and liked the recipes. She wanted to stop for four months while travelling but couldn't find how to on the website, got no help from the chatbot, and was charged for an extra box after a cut-off she didn't know about. She would likely come back if she could pause herself.",
+        "summary": "Grace cooks for one and liked the recipes. She wanted to stop for four months while she visits her sister, but couldn't find how to on the website, a chatbot only sent her recipes, and she was charged for one more box after a cut-off she didn't know about. She'll probably come back when she's home, and next time wants to pause it herself on the website.",
         "key_points": [
           {
-            "point": "She couldn't find how to cancel on the website.",
+            "point": "She couldn't find how to stop her box on the website.",
             "quote": "I could not find the button anywhere on the website. I looked for an hour."
           },
           {
@@ -180,8 +180,53 @@
     },
     "questions": [
       {
+        "question": "Why did customers cancel?",
+        "preload": true,
+        "also": [
+          "Why did people cancel?",
+          "Why do customers cancel?",
+          "Why did people leave?",
+          "Why did customers leave?",
+          "Why did they cancel?",
+          "Why did customers stop?",
+          "What made people cancel?",
+          "What are the main reasons for cancelling?",
+          "Why customers cancel"
+        ],
+        "answer": "Each of the five left for a different main reason. Mina's delivery day was fixed, so boxes sat outside during her shifts [1]. Daniel found the portions too small for five and supermarket delivery cheaper [2]. Sofia's flat stopped over packaging waste [3]. Kenji found the menu repetitive and moved to a rival [4]. Grace wanted to stop while away for four months and couldn't do it on the website [5]. No single reason covers more than one person, so with five interviews, treat each as a lead rather than a pattern.",
+        "citations": [
+          {
+            "transcript": "Mina Okafor, nurse on shifts",
+            "quote": "If my shift lands on a Thursday, the box sits on the doorstep in the heat for ten hours."
+          },
+          {
+            "transcript": "Daniel Reyes, family of five",
+            "quote": "Supermarket delivery plus planning the meals myself came out about forty pounds cheaper a month."
+          },
+          {
+            "transcript": "Sofia Lindqvist, student flat",
+            "quote": "I felt guilty every week, and in the end the guilt was bigger than the convenience."
+          },
+          {
+            "transcript": "Kenji Watanabe, keen cook",
+            "quote": "By month six I'd see the same chicken traybake every three weeks with a different name."
+          },
+          {
+            "transcript": "Grace Mbeki, cooking for one",
+            "quote": "I could not find the button anywhere on the website. I looked for an hour."
+          }
+        ]
+      },
+      {
         "question": "Would people have stayed if pausing was easier?",
-        "answer": "Probably, for at least three of the five. Mina says she would have skipped every other week and stayed [1]. Grace wanted to stop only while travelling and would come back if she could pause herself [2]. Kenji did pause, but left when the menu hadn't changed, so pausing alone would not have kept him [3].",
+        "preload": true,
+        "also": [
+          "Would easier pausing improve retention?",
+          "Would easier pausing have kept people?",
+          "Would people have stayed if skipping was easier?",
+          "Would pausing have helped?"
+        ],
+        "answer": "Maybe two of the five, and it wouldn't have kept a third. Mina says she would have skipped every other week and stayed, but didn't know skipping existed [1]. Grace only wanted to stop while she was away, and wants to pause it herself next time [2]. Kenji did pause, for three months, and still left because the menu hadn't changed [3]. Daniel and Sofia didn't talk about pausing; they left over price, portions and packaging.",
         "citations": [
           {
             "transcript": "Mina Okafor, nurse on shifts",
@@ -199,8 +244,22 @@
       },
       {
         "question": "How much did price matter?",
-        "answer": "Price was the main reason for one person. Daniel found supermarket delivery cheaper after a price rise he wasn't told about [1]. For Mina and Sofia it wasn't the reason they stopped [2][3].",
+        "also": [
+          "Was price the reason?",
+          "Did price matter?",
+          "Was it too expensive?",
+          "How important was price?"
+        ],
+        "answer": "It was a main reason for one person, and even for him it came with others. Daniel's family plan was too small for five [1], the price per serving went up without notice [2], and supermarket delivery worked out cheaper [3]. Mina and Sofia said price wasn't why they stopped [4][5]. Kenji and Grace left for other reasons.",
         "citations": [
+          {
+            "transcript": "Daniel Reyes, family of five",
+            "quote": "Four portions for five people means somebody's making toast afterwards."
+          },
+          {
+            "transcript": "Daniel Reyes, family of five",
+            "quote": "By the summer it was six seventy, and they never told us."
+          },
           {
             "transcript": "Daniel Reyes, family of five",
             "quote": "Supermarket delivery plus planning the meals myself came out about forty pounds cheaper a month."
@@ -216,8 +275,121 @@
         ]
       },
       {
+        "question": "Which problems came up for more than one person?",
+        "also": [
+          "Which problems affected multiple customers?",
+          "What did several people complain about?",
+          "What problems came up more than once?",
+          "What are the common problems?"
+        ],
+        "answer": "Two problems came up for two people each. Everything else came from one person. Skipping and stopping: Mina didn't know she could skip [1], and Grace couldn't find how to stop her box on the website [2]. Unhelpful support: Sofia was sent the same help page back [3], and Grace got a chatbot that sent her recipes [4]. Delivery days, portions, packaging and the menu each came from one interview, so five interviews can't show how common they are.",
+        "citations": [
+          {
+            "transcript": "Mina Okafor, nurse on shifts",
+            "quote": "I honestly didn't know you could skip until after I'd cancelled."
+          },
+          {
+            "transcript": "Grace Mbeki, cooking for one",
+            "quote": "I could not find the button anywhere on the website. I looked for an hour."
+          },
+          {
+            "transcript": "Sofia Lindqvist, student flat",
+            "quote": "they sent me the same page back"
+          },
+          {
+            "transcript": "Grace Mbeki, cooking for one",
+            "quote": "First it was a robot that kept sending me recipes."
+          }
+        ]
+      },
+      {
+        "question": "What should Larder fix first?",
+        "also": [
+          "What should we improve first?",
+          "What should we fix first?",
+          "What should Larder improve first?",
+          "What is the biggest problem?"
+        ],
+        "answer": "Self-service skipping and pausing on the website has the most support here, because two people who might have stayed or come back raised it. Mina would have skipped instead of cancelling [1], and Grace wants to pause herself next time [2]. It wouldn't have kept Kenji, who paused and still left over the menu [3]. Five interviews are enough to pick what to look at next, not to rank fixes, so check this with more customers before building it.",
+        "citations": [
+          {
+            "transcript": "Mina Okafor, nurse on shifts",
+            "quote": "I would have skipped every other week and stayed."
+          },
+          {
+            "transcript": "Grace Mbeki, cooking for one",
+            "quote": "I would want to pause it myself next time, on the computer, without asking anybody."
+          },
+          {
+            "transcript": "Kenji Watanabe, keen cook",
+            "quote": "I paused for three months first, hoping the menu would change."
+          }
+        ]
+      },
+      {
+        "question": "What would bring people back?",
+        "also": [
+          "What could have prevented cancellation?",
+          "Would anyone come back?",
+          "What would win people back?",
+          "Would they come back?"
+        ],
+        "answer": "Each named something different, and no single change would bring back more than one person. Mina would sign up again with a delivery day she can choose each week [1]. Kenji would return for a chef's choice box with harder recipes [2]. Daniel would pay for just the meal plan and a shopping list [3], which is a different product. Grace will probably come back when she's home [4], and Sofia says handing boxes back to the driver would solve most of her problem [5].",
+        "citations": [
+          {
+            "transcript": "Mina Okafor, nurse on shifts",
+            "quote": "Let me choose the day each week, a few days before."
+          },
+          {
+            "transcript": "Kenji Watanabe, keen cook",
+            "quote": "If they had a chef's choice box with harder recipes, I would go back."
+          },
+          {
+            "transcript": "Daniel Reyes, family of five",
+            "quote": "If they sold me just the meal plan and a shopping list, I'd pay for that."
+          },
+          {
+            "transcript": "Grace Mbeki, cooking for one",
+            "quote": "Probably, yes."
+          },
+          {
+            "transcript": "Sofia Lindqvist, student flat",
+            "quote": "if I could give the boxes back to the driver next time, that would solve most of it."
+          }
+        ]
+      },
+      {
+        "question": "Where did people go instead?",
+        "also": [
+          "Why did customers switch to competitors?",
+          "Did people switch to a competitor?",
+          "What did people switch to?",
+          "Which competitors did people move to?"
+        ],
+        "answer": "Two of the five said what they do now. Kenji moved to Spoonfield, a rival that lets him filter for spice and rotates cuisines [1], though he says Larder's ingredients were better [2]. Daniel worked out that supermarket delivery and planning the meals himself was cheaper, and says his kids didn't notice the difference [3]. The other three didn't say.",
+        "citations": [
+          {
+            "transcript": "Kenji Watanabe, keen cook",
+            "quote": "I moved to Spoonfield. They let you filter for spice level and they rotate cuisines by month."
+          },
+          {
+            "transcript": "Kenji Watanabe, keen cook",
+            "quote": "Better than Spoonfield."
+          },
+          {
+            "transcript": "Daniel Reyes, family of five",
+            "quote": "The kids didn't notice any difference, which says something."
+          }
+        ]
+      },
+      {
         "question": "What do people miss about Larder?",
-        "answer": "Mostly the food and not having to plan. Daniel misses not deciding what's for dinner [1], Kenji rates the delivery and ingredients above the rival he moved to [2], and Grace liked the food [3].",
+        "also": [
+          "What do customers miss most?",
+          "What did people like about Larder?",
+          "What do people miss?"
+        ],
+        "answer": "Only Daniel and Kenji were asked this directly. Daniel misses not having to decide what's for dinner [1], and Kenji the on-time delivery and good ingredients [2]. The others said what they liked: Mina and Grace liked the food [3][4], and Sofia liked cooking with her flatmates [5].",
         "citations": [
           {
             "transcript": "Daniel Reyes, family of five",
@@ -228,8 +400,16 @@
             "quote": "The delivery was always on time and the ingredients were good quality."
           },
           {
+            "transcript": "Mina Okafor, nurse on shifts",
+            "quote": "The food was good."
+          },
+          {
             "transcript": "Grace Mbeki, cooking for one",
             "quote": "I liked the food."
+          },
+          {
+            "transcript": "Sofia Lindqvist, student flat",
+            "quote": "It got us to eat together, which we never did before."
           }
         ]
       }

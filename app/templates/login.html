@@ -1,5 +1,13 @@
 {% extends "_auth_base.html" %}
-{% block title %}Log in{% endblock %}
+{% block fulltitle %}{% if demo %}Try {{ app_name }}: interactive demo{% else %}Log in · {{ app_name }}{% endif %}{% endblock %}
+{% block head %}{% if demo %}
+<meta name="description" content="Try {{ app_name }} in your browser with five sample interviews: highlight, tag, search and ask questions. No sign-up.">
+<meta property="og:title" content="Try {{ app_name }}: interactive demo">
+<meta property="og:description" content="Five sample interviews with highlights, tags and AI themes. No sign-up, no email.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://vaundro.com/og.png">
+<meta name="twitter:card" content="summary_large_image">
+{% endif %}{% endblock %}
 {% block card %}
 {% if demo %}
 <h1>Try {{ app_name }}</h1>

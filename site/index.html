@@ -6,7 +6,18 @@
   <title>Vaundro: the open-source customer interview repository</title>
   <meta name="description" content="The open-source research repository. Self-host it free, keep interviews on your own server, and bring your own AI key. No AI credits.">
   <link rel="canonical" href="https://vaundro.com/">
-  <link rel="stylesheet" href="style.css?v=7187aa62">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Vaundro">
+  <meta property="og:title" content="Vaundro: the open-source customer interview repository">
+  <meta property="og:description" content="The open-source research repository. Self-host it free, keep interviews on your own server, and bring your own AI key. No AI credits.">
+  <meta property="og:url" content="https://vaundro.com/">
+  <meta property="og:image" content="https://vaundro.com/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Vaundro: every customer interview, in one place you own. The open-source research repository.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="style.css?v=837a712f">
 </head>
 <body>
   <!-- Faint drafting tools and grid points behind the page, drawn by objects.js. -->
@@ -36,8 +47,8 @@
         <p class="lead">The open-source research repository. Self-host it free, keep
           interviews on your own server, and bring your own AI key. No AI credits.</p>
         <div class="cta">
-          <a class="btn primary" href="#waitlist">Join the hosted waitlist</a>
-          <a class="btn" href="https://demo.vaundro.com/">Try the demo</a>
+          <a class="btn primary" href="https://demo.vaundro.com/">Try the demo</a>
+          <a class="btn" href="#waitlist">Join the hosted waitlist</a>
           <!-- REPO-PUBLIC: restore when the repository is public.
           <a class="btn" href="https://github.com/launchtik/vaundro">Self-host for free</a> -->
         </div>
@@ -88,9 +99,25 @@
       <h2 class="big">No per-seat pricing.</h2>
       <p class="sub">Self-hosting is free forever. Hosted plans are one flat price a month,
         not a price per person, and viewers are free on every plan: anyone who only needs to
-        read the research doesn't take up a place. Every plan includes AI on your own key, the MCP server,
-        the Dovetail importer, and export and deletion of your data whenever you want.
-        AI usage is billed by your own provider.</p>
+        read the research doesn't take up a place. AI usage is billed by your own provider.</p>
+      <div class="plan-notes">
+        <div>
+          <h3>Included in every plan</h3>
+          <ul>
+            <li>AI on your own key, and the MCP server</li>
+            <li>Transcript upload and the Dovetail importer</li>
+            <li>Roles, audit log and access log</li>
+            <li>Export and deletion of your data, any time</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Coming later</h3>
+          <ul>
+            <li>Notes and meeting recorder importers (Team, Business and self-hosted)</li>
+            <li>Single sign-on (Business)</li>
+          </ul>
+        </div>
+      </div>
 
       <!-- Limits match PLANS in app/billing/__init__.py (Donghwa, 13 Dec 2026): viewers free, Starter 3 editors, Team and Business unlimited editors. Change both together. -->
       <div class="plans">
@@ -172,8 +199,8 @@
           </tbody>
         </table>
       </div>
-      <p class="note">Hosted plans aren't open yet. Until they open, prices, limits and
-        features may still change.</p>
+      <p class="note">Hosted plans aren't open yet; they're planned to open in February 2027.
+        Until they open, prices, limits and features may still change.</p>
 
       <div class="faq">
         <h3 class="table-title">Questions</h3>
@@ -221,8 +248,8 @@
         <div>
           <p class="label">Waitlist</p>
           <h2 class="big">Join the hosted waitlist</h2>
-          <p class="sub">We'll email you once when hosted Vaundro opens. Plans start at
-            $24 a month. No other mail.</p>
+          <p class="sub">Hosted Vaundro is planned to open in February 2027. We'll email
+            you once when it opens. Plans start at $24 a month. No other mail.</p>
         </div>
 
       <!--
