@@ -21,7 +21,7 @@
   <p class="lead">No projects yet.</p>
   {% endif %}
   {% if can_edit %}
-  <details {% if not projects %}open{% endif %}>
+  <details id="new-project" {% if not projects %}open{% endif %}>
     <summary>New project</summary>
     <form method="post" action="/w/{{ ws.slug }}/projects" class="stack">
       <input name="name" placeholder="Project name" required aria-label="Project name">

@@ -35,6 +35,13 @@ What changed in each Vaundro release, newest first. Upgrading is described in
   answers and themes were checked against the interviews so they count
   people, not quotes. A short "Start here" guide lists four things to try.
 
+### Layout
+
+- The workspace menu moved to a sidebar on the left: the workspace, its
+  projects (by name, the open one marked), Members and, for owners, the Admin
+  pages. It can be folded to a narrow strip, and this browser remembers that.
+  On phones and narrow windows it slides in from the left with a Menu button.
+
 ### Interviews
 
 - Recording links: an interview can link to the team's own copy of its
