@@ -54,7 +54,7 @@ What changed in each Vaundro release, newest first. Upgrading is described in
   or newer.
 - Documentation in `docs/`: installation, configuration (every setting),
   updating, backups, local AI, imports, MCP, the API and troubleshooting.
-- Security policy: reports to hello@vaundro.com with a reply within 7 days,
+- Security policy: reports to security@vaundro.com with a reply within 7 days,
   supported versions, and `/.well-known/security.txt` on vaundro.com.
 
 ## 0.1.0 (not yet released)

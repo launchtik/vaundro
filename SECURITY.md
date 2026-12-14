@@ -5,9 +5,9 @@ everything else on the project.
 
 ## Reporting a problem
 
-Please report security problems privately by email to **hello@vaundro.com**,
-with "Security" in the subject. Don't open a public issue, discussion or pull
-request for them. The same address is in
+Please report security problems privately by email to
+**security@vaundro.com**. Don't open a public issue, discussion or pull request
+for them. The same address is in
 [vaundro.com/.well-known/security.txt](https://vaundro.com/.well-known/security.txt).
 
 It helps to include:
@@ -19,7 +19,7 @@ It helps to include:
 
 ## What happens next
 
-Vaundro is maintained by one person, so these are the honest timings:
+These are the timings you can expect:
 
 1. You get a reply within 7 days saying whether the problem is confirmed.
 2. A fix, or a plan for one, follows as soon as the problem is understood.
