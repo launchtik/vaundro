@@ -54,7 +54,7 @@
   <p class="muted small">Adding interviews is off in the demo. Try selecting a passage in a transcript to highlight and tag it.</p>
   {% elif can_edit %}
   <div class="panels">
-    <details class="panel" {% if not transcripts %}open{% endif %}>
+    <details class="panel" name="add-interview" {% if not transcripts %}open{% endif %}>
       <summary>Upload transcripts</summary>
       <form method="post" action="/p/{{ project.id }}/transcripts/upload" enctype="multipart/form-data" class="stack">
         {{ drop('files', '.vtt,.srt,.txt,.md,.docx,.json,.csv', 'Transcript files', multiple=True, folder=True) }}
@@ -63,7 +63,7 @@
       </form>
     </details>
     {% if tx.enabled %}
-    <details class="panel" id="record-panel">
+    <details class="panel" name="add-interview" id="record-panel">
       <summary>Transcribe a recording</summary>
       <form method="post" action="/p/{{ project.id }}/recordings" enctype="multipart/form-data" class="stack">
         {{ drop('file', tx.accept, 'Recording') }}
@@ -80,7 +80,7 @@
       </form>
     </details>
     {% endif %}
-    <details class="panel">
+    <details class="panel" name="add-interview">
       <summary>Paste a transcript</summary>
       <form method="post" action="/p/{{ project.id }}/transcripts/paste" class="stack">
         <input name="title" placeholder="Title, e.g. Call with Dana (Acme)" required aria-label="Title">
@@ -90,7 +90,7 @@
         <button>Add transcript</button>
       </form>
     </details>
-    <details class="panel">
+    <details class="panel" name="add-interview">
       <summary>Import from Dovetail</summary>
       <form method="post" action="/p/{{ project.id }}/import" enctype="multipart/form-data" class="stack">
         <p class="muted">In Dovetail, export the project's highlights as CSV and its transcripts as .vtt. Upload the transcripts here first, then the CSV, so each highlight can be placed in its transcript.</p>

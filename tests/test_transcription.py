@@ -84,6 +84,18 @@ def test_upload_is_refused_when_transcription_is_off(client):
                        files={"file": ("a.mp3", b"x")}).status_code == 403
 
 
+def test_add_boxes_open_one_at_a_time(client, tx_on):
+    """The ways to add interviews share one <details name>, so opening one closes the others."""
+    _, proj = make_project(client)
+    page = client.get(f"/p/{proj['id']}").text
+    named = re.findall(r'<details class="panel" name="add-interview"[^>]*>\s*<summary>([^<]+)</summary>', page)
+    assert named == ["Upload transcripts", "Transcribe a recording", "Paste a transcript", "Import from Dovetail"]
+    # the Column names box inside the Dovetail form is not part of the group, so it can open with its form
+    assert len(re.findall(r'name="add-interview"', page)) == 4
+    # only one starts open (Upload, while the project is empty)
+    assert len(re.findall(r'name="add-interview"\s+open', page)) == 1
+
+
 def test_upload_queue_and_worker_make_a_transcript(client, tx_on):
     _, proj = make_project(client)
     pid = proj["id"]
