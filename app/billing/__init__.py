@@ -152,9 +152,10 @@ def state(db: Session, ws: Workspace) -> PlanState:
     if subscription_pays(sub):
         plan = PLANS[sub.plan]
         if ws.id not in covered_workspace_ids(db, sub):
+            covers = ("1 workspace, and an older one uses it" if plan.max_workspaces == 1 else
+                      f"{plan.max_workspaces} workspaces, and older ones use them")
             st = PlanState("over_workspaces", False, plan, sub, members, message=(
-                f"This workspace is read-only: the {plan.name} plan that pays for it covers "
-                f"{plan.max_workspaces} workspace{'s' if plan.max_workspaces != 1 else ''}, and older ones use them. "
+                f"This workspace is read-only: the {plan.name} plan that pays for it covers {covers}. "
                 "An owner can pick a plan for it under Billing."))
         elif sub.status in GRACE_STATUSES:
             st = PlanState("past_due", True, plan, sub, members, message=(
@@ -162,7 +163,8 @@ def state(db: Session, ws: Workspace) -> PlanState:
                 "Polar retries it; an owner can update the card under Billing."))
         elif sub.cancel_at_period_end:
             st = PlanState("ending", True, plan, sub, members, message=(
-                f"This workspace's {plan.name} plan is cancelled and ends on {_date(sub.current_period_end)}. "
+                f"This workspace's {plan.name} plan is cancelled and ends "
+                f"{'on ' + _date(sub.current_period_end) if sub.current_period_end else 'at the end of the period'}. "
                 "After that it becomes read-only; nothing is deleted."))
         else:
             st = PlanState("active", True, plan, sub, members)

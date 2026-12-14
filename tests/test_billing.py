@@ -586,3 +586,31 @@ def test_business_payer_can_leave_one_workspace_they_still_manage_elsewhere(clie
     client.post(f"/w/{second['slug']}/members/invite", data={"email": co.email, "role": "owner"})
     r = client.post(f"/w/{second['slug']}/members/{main_user_id()}/remove", follow_redirects=False)
     assert "You left" in unquote(r.headers["location"])
+
+
+def test_plan_bar_wording_edge_cases(client, hosted):
+    # QC L6: a cancelled plan with no period end said "ends on ."; C2: "covers 1 workspace, and older ones use them".
+    ws = new_ws(client)
+    sid = put_on_plan(client, ws["id"], cancel=True)
+    with SessionLocal() as db:
+        db.get(BillingSubscription, db.get(Workspace, ws["id"]).billing_subscription_id).current_period_end = None
+        db.commit()
+    page = client.get(f"/w/{ws['slug']}").text
+    assert "is cancelled and ends at the end of the period." in page and "ends on ." not in page
+    second = new_ws(client)
+    send_webhook(client, sub_event(second["id"], sid=sid, user_id=main_user_id()))
+    page = client.get(f"/w/{second['slug']}").text
+    assert "covers 1 workspace, and an older one uses it." in page
+
+
+@pytest.mark.parametrize("field,value", [("product", "prod_s"), ("metadata", ["x"]), ("customer", "cus_1"),
+                                         ("product_id", ["prod-team"]), ("discount", 5), ("customer_id", 7),
+                                         ("status", {"a": 1}), ("id", 12)])
+def test_webhook_with_unexpected_field_types_is_not_a_500(client, hosted, field, value):
+    # QC L7: a signed event whose fields had other types raised AttributeError (500, so Polar retries forever).
+    ev = sub_event(new_ws(client)["id"], user_id=main_user_id())
+    if field == "product":
+        del ev["data"]["product_id"]
+    ev["data"][field] = value
+    r = send_webhook(client, ev)
+    assert r.status_code in (202, 400), r.text
