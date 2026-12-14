@@ -11,7 +11,12 @@
 <table class="list stack-sm">
   <tbody>
   <tr><th scope="row">Plan</th>
-    <td>{% if st.plan %}{{ st.plan.name }}{% if st.plan.price_usd %} · ${{ st.plan.price_usd }} a month{% endif %}{% else %}None yet{% endif %}</td></tr>
+    <td>{% if st.plan %}{{ st.plan.name }}
+      {%- if st.plan.price_usd %} · {% if sub and sub.billing_interval == 'year' %}${{ '{:,}'.format(st.plan.yearly_usd) }} a year
+      {%- elif sub and sub.founding %}${{ st.plan.launch_usd }} a month for the first {{ launch_months }} months, then ${{ st.plan.price_usd }}
+      {%- else %}${{ st.plan.price_usd }} a month{% endif %}{% endif %}
+      {%- if sub and sub.founding %} · <strong>Founding customer</strong>{% endif %}
+      {%- else %}None yet{% endif %}</td></tr>
   <tr><th scope="row">Status</th>
     <td>
       {%- if st.status == 'active' %}Active{% if sub.current_period_end %}, renews {{ sub.current_period_end.strftime('%Y-%m-%d') }}{% endif %}
@@ -54,7 +59,7 @@
 
 {% if not sub or st.status in ('lapsed', 'none', 'over_workspaces') %}
 <h2>Pick a plan</h2>
-<p class="muted">One flat price a month, not per person.{% if free_viewers %} Viewers, who can read and search but not change anything, are free on every plan.{% endif %} Every plan includes AI on your own key, the MCP server, the
+<p class="muted">One flat price, not per person.{% if yearly %} Paying yearly costs the same as ten months.{% endif %}{% if launch_keys %} Founding customers pay the launch price on a monthly plan for their first {{ launch_months }} months.{% endif %}{% if free_viewers %} Viewers, who can read and search but not change anything, are free on every plan.{% endif %} Every plan includes AI on your own key, the MCP server, the
   Dovetail importer, and export and deletion whenever you want.</p>
 <table class="list stack-sm">
   <thead><tr><th>Plan</th><th>Price</th><th>Workspaces</th><th>{{ 'Editors' if free_viewers else 'Members' }}</th><th></th></tr></thead>
@@ -62,12 +67,16 @@
   {% for p in plans %}
   <tr>
     <td class="who">{{ p.name }} <span class="muted small">{{ p.blurb }}</span></td>
-    <td data-label="Price">${{ p.price_usd }} a month</td>
+    <td data-label="Price">
+      {%- if p.key in launch_keys %}<strong>${{ p.launch_usd }} a month</strong> for {{ launch_months }} months, then ${{ p.price_usd }}
+      {%- else %}${{ p.price_usd }} a month{% endif %}
+      {%- if yearly %}<br><span class="muted small">or ${{ '{:,}'.format(p.yearly_usd) }} a year</span>{% endif %}</td>
     <td data-label="Workspaces">{{ 'Up to ' ~ p.max_workspaces if p.max_workspaces > 1 else '1' }}</td>
     <td data-label="{{ 'Editors' if free_viewers else 'Members' }}">{{ p.max_members if p.max_members else 'Any number' }}</td>
     <td>
       {% if ready %}
-      <form method="post" action="/w/{{ ws.slug }}/billing/checkout"><input type="hidden" name="plan" value="{{ p.key }}"><button>Choose {{ p.name }}</button></form>
+      <form method="post" action="/w/{{ ws.slug }}/billing/checkout"><input type="hidden" name="plan" value="{{ p.key }}"><button>Choose {{ p.name }}{% if yearly %} monthly{% endif %}</button></form>
+      {% if yearly %}<form method="post" action="/w/{{ ws.slug }}/billing/checkout"><input type="hidden" name="plan" value="{{ p.key }}"><input type="hidden" name="interval" value="year"><button class="secondary">Choose {{ p.name }} yearly</button></form>{% endif %}
       {% endif %}
     </td>
   </tr>

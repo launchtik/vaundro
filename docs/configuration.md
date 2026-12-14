@@ -108,13 +108,20 @@ Only for the paid hosted service. Self-hosted servers leave all of these unset. 
 | Variable | Default | Meaning |
 |---|---|---|
 | `HOSTED` | `false` | Turns on plans, limits and billing |
-| `HOSTED_TRIAL_DAYS` | `0` | Days a new workspace can be used before it needs a plan |
+| `HOSTED_TRIAL_DAYS` | `14` | Days a new workspace can be used, free and with no card, before it needs a plan |
 | `POLAR_SERVER` | `sandbox` | `sandbox` or `production` |
 | `POLAR_ACCESS_TOKEN` | none | Polar organization token |
 | `POLAR_WEBHOOK_SECRET` | none | The webhook endpoint's secret |
 | `POLAR_PRODUCT_STARTER` | none | Polar product id of the Starter plan |
 | `POLAR_PRODUCT_TEAM` | none | Polar product id of the Team plan |
 | `POLAR_PRODUCT_BUSINESS` | none | Polar product id of the Business plan |
+| `POLAR_PRODUCT_STARTER_YEARLY` | none | Polar product id of the yearly Starter plan |
+| `POLAR_PRODUCT_TEAM_YEARLY` | none | Polar product id of the yearly Team plan |
+| `POLAR_PRODUCT_BUSINESS_YEARLY` | none | Polar product id of the yearly Business plan |
+| `POLAR_LAUNCH_DISCOUNT_STARTER` | none | Polar discount id of Starter's launch offer |
+| `POLAR_LAUNCH_DISCOUNT_TEAM` | none | Polar discount id of Team's launch offer |
+| `POLAR_LAUNCH_DISCOUNT_BUSINESS` | none | Polar discount id of Business's launch offer |
+| `LAUNCH_OFFER_LIMIT` | none | How many founding customers get the launch offer (none = only Polar's own limit) |
 
 ## Build options (Docker image)
 

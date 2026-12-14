@@ -7,9 +7,15 @@ banners, no billing pages.
 When hosted, each workspace is paid for by one subscription (``workspaces.billing_subscription_id``).
 The limits match the pricing on vaundro.com:
 
-    Starter   $24/month   1 workspace, 3 editors
-    Team      $69/month   1 workspace, any number of editors
-    Business  $149/month  up to 5 workspaces, any number of editors
+    Plan      Monthly  Launch offer (monthly, 12 months)  Yearly   Limits
+    Starter   $29      $19                                $290     1 workspace, 3 editors
+    Team      $89      $59                                $890     1 workspace, any number of editors
+    Business  $199     $149                               $1,990   up to 5 workspaces, any number of editors
+
+The launch offer is a Polar discount on the monthly products (one per plan, POLAR_LAUNCH_DISCOUNT_*).
+A subscription that used it is a "founding customer" subscription; it pays the launch price for its
+first LAUNCH_MONTHS months, then the monthly price. LAUNCH_OFFER_LIMIT (server setting) caps how many
+founding subscriptions there can be. New workspaces get HOSTED_TRIAL_DAYS free first (14 by default).
 
 "Editors" means everyone who can change research: owners and editors. Viewers (read-only
 members) are free on every plan and never count toward a limit (FREE_VIEWERS below).
@@ -36,25 +42,29 @@ from app.models import BillingSubscription, Workspace, WorkspaceInvite, Workspac
 class Plan:
     key: str
     name: str
-    price_usd: int
+    price_usd: int            # a month, regular price
+    launch_usd: int           # a month, launch offer for founding customers (first LAUNCH_MONTHS months)
+    yearly_usd: int           # a year
     max_members: int | None   # editors (owners + editors) allowed; None = any number. Viewers never count.
     max_workspaces: int
     blurb: str
 
 
 PLANS: dict[str, Plan] = {
-    "starter": Plan("starter", "Starter", 24, 3, 1, "For a founder or a small research team"),
-    "team": Plan("team", "Team", 69, None, 1, "For a product team sharing research"),
-    "business": Plan("business", "Business", 149, None, 5, "For research across several products"),
+    "starter": Plan("starter", "Starter", 29, 19, 290, 3, 1, "For a founder or a small research team"),
+    "team": Plan("team", "Team", 89, 59, 890, None, 1, "For a product team sharing research"),
+    "business": Plan("business", "Business", 199, 149, 1990, None, 5, "For research across several products"),
 }
-# Plan limits live only here and in the site's pricing table (site/index.html); change both together.
+LAUNCH_MONTHS = 12  # how long a founding customer pays the launch price (Donghwa, 14 Dec 2026)
+INTERVALS = ("month", "year")
+# Plan prices and limits live only here and in the site's pricing table (site/index.html); change both together.
 # FREE_VIEWERS: when True, read-only members (role "viewer") and viewer invite links don't count toward
 # a plan's limit, so stakeholders can read research without a paid seat. On since 13 Dec 2026 (Donghwa's
 # decision); the site's pricing table says "unlimited free viewers" on every plan.
 FREE_VIEWERS = True
 
 # What a new workspace can do during HOSTED_TRIAL_DAYS (0 by default, so no trial).
-TRIAL = Plan("trial", "Trial", 0, None, 1, "Free trial")  # Team limits
+TRIAL = Plan("trial", "Trial", 0, 0, 0, None, 1, "Free trial")  # Team limits
 
 # Polar subscription statuses that pay for the workspace. past_due is a failed payment that
 # Polar is still retrying: the workspace keeps working, with a warning, until Polar gives up
@@ -208,17 +218,61 @@ def member_limit_problem(db: Session, ws: Workspace, *, counting_invites: bool =
     return None
 
 
-def product_ids() -> dict[str, str]:
-    """Polar product id -> plan key, for the products that are configured."""
+def _products() -> list[tuple[str | None, str, str]]:
     s = get_settings()
-    pairs = [(s.polar_product_starter, "starter"), (s.polar_product_team, "team"), (s.polar_product_business, "business")]
-    return {pid: key for pid, key in pairs if pid}
+    return [(s.polar_product_starter, "starter", "month"), (s.polar_product_team, "team", "month"),
+            (s.polar_product_business, "business", "month"),
+            (s.polar_product_starter_yearly, "starter", "year"), (s.polar_product_team_yearly, "team", "year"),
+            (s.polar_product_business_yearly, "business", "year")]
+
+
+def product_ids() -> dict[str, str]:
+    """Polar product id -> plan key, for the products that are configured (monthly and yearly)."""
+    return {pid: key for pid, key, _ in _products() if pid}
+
+
+def product_interval(product_id: str | None) -> str | None:
+    """Whether a Polar product is billed each "month" or each "year" (None if it isn't a Vaundro plan)."""
+    return next((interval for pid, _, interval in _products() if pid and pid == product_id), None)
+
+
+def product_for(plan_key: str, interval: str = "month") -> str | None:
+    return next((pid for pid, key, iv in _products() if pid and key == plan_key and iv == interval), None)
 
 
 def configured() -> bool:
-    """Whether this server can take payments (Polar token, webhook secret and all three products set)."""
+    """Whether this server can take payments (Polar token, webhook secret and the three monthly products set)."""
     s = get_settings()
-    return bool(s.polar_access_token and s.polar_webhook_secret and len(product_ids()) == 3)
+    return bool(s.polar_access_token and s.polar_webhook_secret
+                and all(product_for(k, "month") for k in PLANS))
+
+
+def yearly_ready() -> bool:
+    """Whether yearly plans can be bought (all three yearly products set)."""
+    return configured() and all(product_for(k, "year") for k in PLANS)
+
+
+def launch_discounts() -> dict[str, str]:
+    """Plan key -> the Polar discount id of its launch offer, for the plans that have one set."""
+    s = get_settings()
+    pairs = [("starter", s.polar_launch_discount_starter), ("team", s.polar_launch_discount_team),
+             ("business", s.polar_launch_discount_business)]
+    return {key: did for key, did in pairs if did}
+
+
+def founding_count(db: Session) -> int:
+    """Subscriptions that ever used the launch offer (cancelled ones too: they took a place)."""
+    return db.scalar(select(func.count()).select_from(BillingSubscription)
+                     .where(BillingSubscription.founding.is_(True))) or 0
+
+
+def launch_offer_open(db: Session, plan_key: str | None = None) -> bool:
+    """Whether new monthly checkouts get the launch offer (for one plan, or for any plan)."""
+    discounts = launch_discounts()
+    if not discounts or (plan_key is not None and plan_key not in discounts):
+        return False
+    limit = get_settings().launch_offer_limit
+    return limit is None or founding_count(db) < limit
 
 
 def subscriptions_with_room(db: Session, user_id: uuid.UUID) -> list[BillingSubscription]:

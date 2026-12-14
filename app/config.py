@@ -80,8 +80,9 @@ class Settings(BaseSettings):
     # Hosted plans (app.vaundro.com). Off by default: self-hosted installs have no plans,
     # limits or billing pages, and none of the settings below are read. See docs/hosted.md.
     hosted: bool = False
-    # Days a new workspace can be used before it needs a plan (0 = it needs a plan straight away).
-    hosted_trial_days: int = 0
+    # Days a new workspace can be used, free and with no card, before it needs a plan
+    # (0 = it needs a plan straight away). Hosted plans come with a 14-day trial.
+    hosted_trial_days: int = 14
     # Polar (merchant of record). "sandbox" talks to sandbox-api.polar.sh, "production" to api.polar.sh.
     polar_server: str = "sandbox"
     polar_access_token: SecretStr | None = None     # organization access token, scopes checkouts:write, customer_sessions:write
@@ -89,6 +90,17 @@ class Settings(BaseSettings):
     polar_product_starter: str | None = None        # Polar product ids of the three monthly plans
     polar_product_team: str | None = None
     polar_product_business: str | None = None
+    polar_product_starter_yearly: str | None = None  # Polar product ids of the three yearly plans (all three, or none)
+    polar_product_team_yearly: str | None = None
+    polar_product_business_yearly: str | None = None
+    # Launch offer: one Polar discount per monthly plan (fixed amount off for 12 months, limited to
+    # that plan's monthly product). Unset = no launch offer. docs/hosted.md has the amounts.
+    polar_launch_discount_starter: str | None = None
+    polar_launch_discount_team: str | None = None
+    polar_launch_discount_business: str | None = None
+    # How many founding customers get the launch offer. Unset = no limit in Vaundro (Polar's own
+    # "maximum redemptions" on the discounts still applies). Set it on the server, not in the repo.
+    launch_offer_limit: int | None = None
 
     # Transcribing uploaded recordings on this server (docs/transcription.md). Needs the
     # "transcribe" extra (pip install "vaundro[transcribe]", or the Docker image built with
@@ -122,7 +134,9 @@ class Settings(BaseSettings):
     @field_validator("secret_key", "ai_api_key", "ai_model", "ai_base_url", "ai_api_version", "ai_allow_private_urls", "setup_token", "base_url", "cookie_secure",
                      "railway_audit_token", "railway_audit_workspace_id", "railway_audit_project_id",
                      "railway_project_id", "polar_access_token", "polar_webhook_secret", "polar_product_starter",
-                     "polar_product_team", "polar_product_business", mode="before")
+                     "polar_product_team", "polar_product_business", "polar_product_starter_yearly",
+                     "polar_product_team_yearly", "polar_product_business_yearly", "polar_launch_discount_starter",
+                     "polar_launch_discount_team", "polar_launch_discount_business", "launch_offer_limit", mode="before")
     @classmethod
     def _blank_is_unset(cls, v):
         # docker-compose passes unset variables as empty strings.

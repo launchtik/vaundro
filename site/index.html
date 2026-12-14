@@ -19,6 +19,62 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="style.css?v=11d8825c">
   <script>document.documentElement.classList.add("js")</script>
+  <style>
+    /* Price cards: monthly/yearly switch and the launch-offer ticket. Kept here, not in
+       style.css, until the homepage update moves it (a style.css change bumps ?v= on every page). */
+    :root { --strike: #d32f2f; }
+    @media (prefers-color-scheme: dark) { :root:not([data-mode=light]):not([data-theme=light]) { --strike: #f87171; } }
+    :root[data-mode=dark], :root[data-theme=dark]:not([data-mode=light]) { --strike: #f87171; }
+
+    .period { display: none; position: relative; width: max-content; margin: 0 0 1.4rem; padding: 4px;
+      border: 1px solid var(--line); border-radius: 999px; background: var(--card); }
+    .js-period .period { display: inline-flex; }
+    .period button { position: relative; z-index: 1; border: 0; background: none; font: inherit; font-size: .86rem;
+      font-weight: 500; color: var(--muted); padding: .45rem 1.1rem; border-radius: 999px; cursor: pointer; transition: color .3s; }
+    .period button[aria-pressed="true"] { color: var(--accent-ink); }
+    .period .thumb { position: absolute; z-index: 0; top: 4px; bottom: 4px; left: 0; border-radius: 999px; background: var(--accent);
+      transition: transform .45s cubic-bezier(.65, 0, .25, 1.3), width .45s cubic-bezier(.65, 0, .25, 1.3); }
+
+    /* When the cards stack, the switch stays under the header while the cards scroll past. */
+    @media (max-width: 960px) {
+      .plan-switch .period { position: sticky; top: 72px; z-index: 15; box-shadow: 0 6px 18px -8px rgba(0, 0, 0, .25); }
+    }
+
+    /* Monthly and yearly content share one grid cell, so switching doesn't move the card. */
+    .swap { display: grid; }
+    .swap > * { grid-area: 1 / 1; transition: opacity .35s, transform .45s cubic-bezier(.3, 0, .2, 1); }
+    .swap .yr { opacity: 0; transform: translateY(14px); pointer-events: none; }
+    .plans.yearly .swap .mo { opacity: 0; transform: translateY(-14px); pointer-events: none; }
+    .plans.yearly .swap .yr { opacity: 1; transform: none; pointer-events: auto; }
+    .plans.yearly .swap .ticket { transform: translateY(-10px) rotate(-4deg) scale(.96); }
+    .plan .price.swap { margin-bottom: .55rem; }
+    .plan .price s { text-decoration: line-through 3px var(--strike); }
+    .plan .price small { font-family: var(--mono); font-size: .82rem; font-weight: 400; color: var(--muted); }
+
+    .ticket { display: flex; justify-self: start; width: min(100%, 15rem); margin: 0 0 1rem; color: var(--accent); --cut: 64px;
+      -webkit-mask: radial-gradient(circle 7px at calc(100% - var(--cut)) 0, #0000 98%, #000) top / 100% 51% no-repeat,
+                    radial-gradient(circle 7px at calc(100% - var(--cut)) 100%, #0000 98%, #000) bottom / 100% 51% no-repeat;
+              mask: radial-gradient(circle 7px at calc(100% - var(--cut)) 0, #0000 98%, #000) top / 100% 51% no-repeat,
+                    radial-gradient(circle 7px at calc(100% - var(--cut)) 100%, #0000 98%, #000) bottom / 100% 51% no-repeat;
+      transform-origin: 30% 100%; }
+    .ticket .tk { flex: 1; padding: .55rem .5rem .5rem .75rem; background: var(--accent-soft); border-radius: 4px 0 0 4px; }
+    .ticket .tk span { display: block; font-size: .7rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+    .ticket .tk strong { font-family: var(--serif); font-size: 1.75rem; font-weight: 600; line-height: 1.15; }
+    .ticket .tk small { font-size: .78rem; white-space: nowrap; }
+    .ticket .off { width: var(--cut); display: grid; place-content: center; text-align: center; background: var(--accent);
+      color: var(--accent-ink); border-left: 2px dashed var(--accent-soft); border-radius: 0 4px 4px 0; line-height: 1; }
+    .ticket .off b { font-family: var(--serif); font-size: 1.3rem; font-weight: 600; }
+    .ticket .off i { font-style: normal; font-size: .7rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; margin-top: .2rem; }
+    .yr-note { align-self: center; margin: 0 0 1rem; font-size: .82rem; color: var(--muted); }
+    .yr-note b { display: block; color: var(--fg); font-weight: 500; }
+    @media (hover: hover) {
+      .plans:not(.yearly) .ticket { transition: transform .3s cubic-bezier(.3, 0, .2, 1.4), opacity .35s; }
+      .plans:not(.yearly) .plan:hover .ticket { transform: rotate(-2.5deg) translateY(-2px); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .swap > *, .period .thumb, .period button, .ticket { transition: none !important; }
+    }
+  </style>
 </head>
 <body>
   <!-- Faint drafting tools and grid points behind the page, drawn by objects.js. -->
@@ -302,8 +358,8 @@
     <section id="pricing" class="pricing wrap" aria-labelledby="pricing-title">
       <p class="label">Pricing</p>
       <h2 class="big" id="pricing-title">No per-seat pricing</h2>
-      <p class="sub">Self-hosting is free. Hosted plans are one flat price a month, opening
-        February 2027, and people who only read the research are always free.</p>
+      <p class="sub">Self-hosting is free. Hosted plans are one flat price a month or a year, open in
+        February 2027 with a 14-day free trial, and people who only read the research are always free.</p>
 
       <ul class="plan-notes plan-notes-2">
         <li><strong>AI is billed by your provider.</strong> No plan includes AI usage and we add
@@ -312,8 +368,16 @@
           Viewers open and search everything, and don't count toward a plan.</li>
       </ul>
 
-      <!-- Limits match PLANS in app/billing/__init__.py (Donghwa, 13 Dec 2026): viewers free, Starter 3 editors, Team and Business unlimited editors. Change both together. -->
-      <div class="plans">
+      <!-- Prices and limits match PLANS in app/billing/__init__.py. Limits (Donghwa, 13 Dec 2026): viewers free, Starter 3 editors,
+           Team and Business unlimited editors. Prices (Donghwa, 14 Dec 2026): $29/$89/$199 a month, $290/$890/$1,990 a year,
+           launch offer $19/$59/$149 a month on monthly plans, kept for 12 months by founding customers. Change both together. -->
+      <div class="plan-switch">
+      <div class="period" role="group" aria-label="Billing period">
+        <span class="thumb" aria-hidden="true"></span>
+        <button type="button" data-period="month" aria-pressed="true">Monthly</button>
+        <button type="button" data-period="year" aria-pressed="false">Yearly</button>
+      </div>
+      <div class="plans" id="plans">
         <div class="plan">
           <h3>Self-hosted</h3>
           <p class="price">$0</p>
@@ -332,8 +396,11 @@
         </div>
         <div class="plan">
           <h3>Starter</h3>
-          <p class="price">$24</p>
-          <p class="per">per month · opens February 2027</p>
+          <p class="price swap"><span class="mo"><s>$29</s><span class="sr"> a month, now $19 at the launch offer</span></span><span class="yr" aria-hidden="true">$290 <small>a year</small></span></p>
+          <div class="swap">
+            <p class="ticket mo"><span class="tk"><span>Launch offer</span><strong>$19</strong> <small>a month</small></span><span class="off"><b>34%</b><i>off</i></span></p>
+            <p class="yr-note yr" aria-hidden="true"><b>Billed once a year</b>Pay for 10 months, use 12</p>
+          </div>
           <p class="limits">1 workspace, 3 editors, free viewers</p>
           <p class="fit">For a founder or a small research team.</p>
           <ul>
@@ -345,8 +412,11 @@
         </div>
         <div class="plan featured">
           <h3>Team</h3>
-          <p class="price">$69</p>
-          <p class="per">per month · opens February 2027</p>
+          <p class="price swap"><span class="mo"><s>$89</s><span class="sr"> a month, now $59 at the launch offer</span></span><span class="yr" aria-hidden="true">$890 <small>a year</small></span></p>
+          <div class="swap">
+            <p class="ticket mo"><span class="tk"><span>Launch offer</span><strong>$59</strong> <small>a month</small></span><span class="off"><b>34%</b><i>off</i></span></p>
+            <p class="yr-note yr" aria-hidden="true"><b>Billed once a year</b>Pay for 10 months, use 12</p>
+          </div>
           <p class="limits">1 workspace, unlimited editors</p>
           <p class="fit">For a product team that shares its research.</p>
           <ul>
@@ -357,8 +427,11 @@
         </div>
         <div class="plan">
           <h3>Business</h3>
-          <p class="price">$149</p>
-          <p class="per">per month · opens February 2027</p>
+          <p class="price swap"><span class="mo"><s>$199</s><span class="sr"> a month, now $149 at the launch offer</span></span><span class="yr" aria-hidden="true">$1,990 <small>a year</small></span></p>
+          <div class="swap">
+            <p class="ticket mo"><span class="tk"><span>Launch offer</span><strong>$149</strong> <small>a month</small></span><span class="off"><b>25%</b><i>off</i></span></p>
+            <p class="yr-note yr" aria-hidden="true"><b>Billed once a year</b>Pay for 10 months, use 12</p>
+          </div>
           <p class="limits">Up to 5 workspaces, unlimited editors</p>
           <p class="fit">For research across several products or clients.</p>
           <ul>
@@ -369,8 +442,9 @@
           <a class="btn" href="#waitlist">Join the waitlist</a>
         </div>
       </div>
+      </div>
 
-      <details class="compare-more">
+      <details class="compare-more" open>
       <summary><h3 class="table-title" id="compare-title">Compare every feature</h3></summary>
       <p class="legend"><span class="yes"></span> Included ·
         <span class="tag-soon">With hosted launch</span> ready when hosted plans open ·
@@ -388,11 +462,16 @@
           <thead>
             <tr><th scope="col"><span class="sr">Feature</span></th>
               <th scope="col">Self-hosted <span>$0</span></th>
-              <th scope="col">Starter <span>$24</span></th>
-              <th scope="col" class="hot">Team <span>$69</span></th>
-              <th scope="col">Business <span>$149</span></th></tr>
+              <th scope="col">Starter <span>$29</span></th>
+              <th scope="col" class="hot">Team <span>$89</span></th>
+              <th scope="col">Business <span>$199</span></th></tr>
           </thead>
           <tbody>
+            <tr class="group"><th scope="rowgroup" colspan="5">Price</th></tr>
+            <tr><th scope="row">Monthly</th><td>Free</td><td>$29</td><td class="hot">$89</td><td>$199</td></tr>
+            <tr><th scope="row">Launch offer <em>(monthly plan, first 12 months)</em></th><td>Free</td><td>$19 a month</td><td class="hot">$59 a month</td><td>$149 a month</td></tr>
+            <tr><th scope="row">Yearly</th><td>Free</td><td>$290</td><td class="hot">$890</td><td>$1,990</td></tr>
+            <tr><th scope="row">Free trial</th><td>Not needed</td><td>14 days</td><td class="hot">14 days</td><td>14 days</td></tr>
             <tr class="group"><th scope="rowgroup" colspan="5">People and workspaces</th></tr>
             <tr><th scope="row">Editors</th><td>Unlimited</td><td>3</td><td class="hot">Unlimited</td><td>Unlimited</td></tr>
             <tr><th scope="row">Viewers (read-only)</th><td>Unlimited</td><td>Unlimited, free</td><td class="hot">Unlimited, free</td><td>Unlimited, free</td></tr>
@@ -416,7 +495,9 @@
           </tbody>
         </table>
       </div>
-      <p class="note">Hosted plans aren't open yet; they're planned to open in February 2027,
+      <p class="note">The launch offer is for founding customers on a monthly plan: you pay it for
+        your first 12 months, then the regular monthly price. A yearly plan costs the same as ten
+        months. Hosted plans aren't open yet; they're planned to open in February 2027,
         with nightly backups, the MCP server and transcription from the first day. The monthly
         transcription hour limit for each plan is set before they open. Until then, prices,
         limits and features may still change.</p>
@@ -484,6 +565,19 @@
           <summary>When can I use hosted Vaundro?</summary>
           <p>Hosted plans are planned to open in February 2027. Join the waitlist and we'll email
             you once when they open. Until then, the demo shows the same app.</p>
+        </details>
+        <details>
+          <summary>What is the launch offer?</summary>
+          <p>While the launch offer is open, founding customers who start a monthly plan pay
+            $19, $59 or $149 a month instead of $29, $89 or $199. You keep that price for your
+            first 12 months; after that the plan costs the regular monthly price. Yearly plans
+            are $290, $890 or $1,990 a year and don't take the launch offer.</p>
+        </details>
+        <details>
+          <summary>How does the free trial work?</summary>
+          <p>A new hosted workspace can be used free for 14 days, with Team limits and no card.
+            Pick a plan any time during the trial. If you don't, the workspace becomes read-only
+            when the trial ends: you can still read, search and export it, and nothing is deleted.</p>
         </details>
         <details>
           <summary>What support is there?</summary>
@@ -573,6 +667,32 @@
   <script src="objects.js?v=11d8825c" defer></script>
   <script src="smooth-scroll.js?v=11d8825c" defer></script>
   <script src="home.js?v=11d8825c" defer></script>
+  <script>
+    // Monthly / yearly switch on the price cards. Without JavaScript the cards show monthly prices.
+    (function () {
+      var plans = document.getElementById("plans");
+      var bar = document.querySelector(".period");
+      if (!plans || !bar) { return; }
+      document.documentElement.classList.add("js-period");
+      var thumb = bar.querySelector(".thumb");
+      var buttons = bar.querySelectorAll("button");
+      function place(btn) {
+        thumb.style.width = btn.offsetWidth + "px";
+        thumb.style.transform = "translateX(" + btn.offsetLeft + "px)";
+      }
+      function pick(btn) {
+        var yearly = btn.getAttribute("data-period") === "year";
+        plans.classList.toggle("yearly", yearly);
+        buttons.forEach(function (b) { b.setAttribute("aria-pressed", String(b === btn)); });
+        plans.querySelectorAll(".mo").forEach(function (el) { el.setAttribute("aria-hidden", String(yearly)); });
+        plans.querySelectorAll(".yr").forEach(function (el) { el.setAttribute("aria-hidden", String(!yearly)); });
+        place(btn);
+      }
+      buttons.forEach(function (b) { b.addEventListener("click", function () { pick(b); }); });
+      place(buttons[0]);
+      window.addEventListener("resize", function () { place(bar.querySelector('[aria-pressed="true"]')); });
+    })();
+  </script>
   <script>
     (function () {
       var form = document.getElementById("waitlist-form");

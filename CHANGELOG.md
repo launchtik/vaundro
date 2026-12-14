@@ -115,5 +115,7 @@ The first public release.
   (`0.1`) and one with transcription built in (`0.1-transcribe`). Speech models
   download on first use.
 - Public demo mode (`DEMO_MODE=true`).
-- Hosted plans ($24 / $69 / $149 a month) and Polar billing code, off unless
+- Hosted plans ($29 / $89 / $199 a month or $290 / $890 / $1,990 a year, a
+  launch price of $19 / $59 / $149 a month for founding customers' first 12
+  months, and a 14-day free trial) and Polar billing code, off unless
   `HOSTED=true`. Plans count editors only; viewers are free on every plan.

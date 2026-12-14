@@ -33,7 +33,7 @@ Competitors as of December 2026:
 
 | | **Vaundro** | Dovetail | Condens | Marvin |
 |---|---|---|---|---|
-| **Price** | Free to self-host. Hosted: $24 / $69 / $149 a month, flat, viewers free (planned) | No free plan (30-day trial). Bronze: $4,800/year for 5 users, plus AI credits at 15¢ each (the Bronze plan is marked "coming soon"). Silver and Gold: talk to sales | Lite: from €15/month (€165/year) for 1 contributor, €15/month per extra one. Business: from €500/month billed yearly for 5 contributors, €85/month per extra one. Enterprise: contact sales | Free plan with core features. Starter, Pro and Enterprise: no prices published |
+| **Price** | Free to self-host. Hosted: $29 / $89 / $199 a month or $290 / $890 / $1,990 a year, flat, viewers free, 14-day free trial (planned; launch price $19 / $59 / $149 a month for the first 12 months) | No free plan (30-day trial). Bronze: $4,800/year for 5 users, plus AI credits at 15¢ each (the Bronze plan is marked "coming soon"). Silver and Gold: talk to sales | Lite: from €15/month (€165/year) for 1 contributor, €15/month per extra one. Business: from €500/month billed yearly for 5 contributors, €85/month per extra one. Enterprise: contact sales | Free plan with core features. Starter, Pro and Enterprise: no prices published |
 | **Self-hosting** | Yes, one `docker compose up` | Not listed¹ | Not listed¹ (cloud in the EU or US) | Not listed¹ |
 | **Your own AI key** | Yes: Anthropic, Azure OpenAI, or any OpenAI-compatible server, including a local model (Ollama, vLLM) | Not listed¹ (Gold lets you choose which models process your data) | Not listed¹ (Enterprise can connect a company LLM through a custom MCP connection) | Not listed¹ |
 | **Open source** | Yes, AGPL-3.0 | No | No | No |
@@ -41,7 +41,7 @@ Competitors as of December 2026:
 
 For scale: Dovetail's cheapest listed plan is $4,800 a year for 5 users before
 AI credits. Self-hosted Vaundro is free, and the largest planned hosted plan is
-$149 a month ($1,788 a year) for up to 5 workspaces, with AI billed by your own provider.
+$1,990 a year ($199 a month) for up to 5 workspaces, with AI billed by your own provider.
 
 Checked on each company's own pricing page, help centre and developer docs on
 11 and 12 December 2026 (Dovetail's pricing rechecked on 13 December 2026);
@@ -367,8 +367,9 @@ Its settings (`DEMO_MODE`, `DEMO_TTL_HOURS`, `DEMO_STARTS_PER_HOUR`,
 
 ## Hosted version
 
-Don't want to run a server? A hosted Vaundro is planned at $24, $69 and $149
-a month: one flat price per plan, never per seat, with viewers free on every
+Don't want to run a server? A hosted Vaundro is planned at $29, $89 and $199
+a month, or $290, $890 and $1,990 a year, with a 14-day free trial and a launch
+price for founding customers: one flat price per plan, never per seat, with viewers free on every
 plan, still using your own AI key.
 Join the waitlist at [vaundro.com](https://vaundro.com#waitlist); the page's
 source lives in [`site/`](site/).
