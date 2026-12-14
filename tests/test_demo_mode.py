@@ -264,3 +264,18 @@ def test_server_log_untouched_without_demo(monkeypatch):
     monkeypatch.setattr(get_settings(), "demo_mode", False)
     demo_mode.start_background()
     assert access.filters == []
+
+
+def test_members_page_has_no_blocked_forms_and_ttl_wording(demo, monkeypatch):
+    # QC L3: the role dropdown + Change posted to a blocked route. C1: "deleted 1 hours after".
+    monkeypatch.setattr(get_settings(), "demo_ttl_hours", 1)
+    c = demo()
+    url = start(c)
+    with SessionLocal() as db:
+        slug = db.get(Workspace, db.get(Project, url.rsplit("/", 1)[1]).workspace_id).slug
+    page = c.get(f"/w/{slug}/members").text
+    for route in re.findall(r'action="([^"]+)"', page):
+        assert not demo_mode.blocked("POST", route), route
+    assert "/role" not in page and "<select" not in page
+    assert "deleted 1 hour after you opened it" in c.get(url).text
+    assert "1 hours" not in c.get(f"/w/{slug}/settings").text + c.get("/account").text

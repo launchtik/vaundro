@@ -18,7 +18,7 @@
   <tr>
     <td class="who">{{ m.user.display_name }}{% if m.user.name %} <span class="muted">{{ m.user.email }}</span>{% endif %}{% if m.user_id == user.id %} <span class="badge">you</span>{% endif %}</td>
     <td data-label="Role">
-      {% if is_owner %}
+      {% if is_owner and not demo %}
       <form method="post" action="/w/{{ ws.slug }}/members/{{ m.user_id }}/role" class="inline small">
         <select name="role" aria-label="Role for {{ m.user.email }}">{% for r in roles %}<option {% if r == m.role %}selected{% endif %}>{{ r }}</option>{% endfor %}</select>
         <button class="secondary">Change</button>
@@ -26,7 +26,8 @@
       {% else %}{{ m.role }}{% endif %}
     </td>
     <td>
-      {% if is_owner and m.user_id != user.id %}
+      {% if demo %}
+      {% elif is_owner and m.user_id != user.id %}
       <form method="post" action="/w/{{ ws.slug }}/members/{{ m.user_id }}/remove" onsubmit="return confirm('Remove this person from the workspace?')"><button class="danger small">Remove</button></form>
       {% elif m.user_id == user.id and not (m.role == 'owner' and owners <= 1) %}
       <form method="post" action="/w/{{ ws.slug }}/members/{{ m.user_id }}/remove" onsubmit="return confirm('Leave this workspace?')"><button class="danger small">Leave</button></form>
