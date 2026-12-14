@@ -56,15 +56,18 @@ The first public release.
   `.json`, `.csv`) or paste text. Exports from Zoom, Teams, Google Meet,
   Otter, Fireflies, Grain, Granola and Dovetail keep speakers, timestamps,
   and the call's title and date when the file has them. Fathom and tl;dv
-  transcripts can be pasted. The Fireflies and Grain layouts were built from
-  their documentation and not yet checked against real exports
+  transcripts can be pasted. The Fireflies, Grain and Granola layouts were built
+  from documentation and not yet checked against real exports
   ([docs/recorder-formats.md](docs/recorder-formats.md)).
 - Highlights on any passage, with tags and notes; workspace and project tags
   with colours and counts.
 - Search across transcripts and highlights, with phrases, exclusions and `or`.
+  It matches English word forms ("pause" finds "paused") and ignores common
+  words such as "not".
 - Dovetail import from its transcripts (`.vtt`) and highlights CSV, with
   column mapping, highlights placed on their passage where the transcript is
-  known, and no duplicates on a second run.
+  known, and no duplicates on a second run. Column names are a best guess until
+  it meets a real Dovetail export.
 - Optional transcription of audio and video on your own server (Whisper
   large-v3-turbo or Parakeet v3, on the CPU, no GPU), with speakers told apart,
   marks on words to check, and a page to correct lines and rename speakers

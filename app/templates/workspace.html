@@ -58,7 +58,7 @@
   {% if is_owner and demo %}
   <details class="settings" id="ai">
     <summary>AI settings</summary>
-    <p class="small">In the demo, AI shows results prepared in advance and never calls a model. On your own copy, it runs on your own Anthropic key or on a model server you choose, such as Ollama.</p>
+    <p class="small">In the demo, AI shows results prepared in advance and never calls a model. On your own copy, it runs on your own Anthropic, OpenAI or Azure key, or on a model server you choose, such as Ollama.</p>
   </details>
   {% elif is_owner %}
   {% set prov = ai.provider if ai.source == 'workspace' else 'anthropic' %}
