@@ -79,6 +79,13 @@ def detect_mapping(headers: list[str], overrides: dict[str, str] | None = None) 
 
 
 def read_csv(data: bytes) -> tuple[list[str], list[dict[str, str]]]:
+    headers, rows, _ = _read_csv(data)
+    return headers, rows
+
+
+def _read_csv(data: bytes) -> tuple[list[str], list[dict[str, str]], dict[int, str]]:
+    """Headers, rows, and the rows (1-based) whose number of cells differs from the header's, with a message.
+    A row like that usually means a stray quote or comma, so its cells can't be trusted to be in their columns."""
     if len(data) > MAX_BYTES:
         raise CsvImportError("CSV is larger than 20 MB")
     if data.startswith((b"\xff\xfe", b"\xfe\xff")):
@@ -101,10 +108,16 @@ def read_csv(data: bytes) -> tuple[list[str], list[dict[str, str]]]:
     if not any(headers):
         raise CsvImportError("CSV has no header row")
     reader.fieldnames = headers
-    rows = []
+    rows, misshapen = [], {}
     for raw in reader:
+        extra = raw.get(None) or []
+        missing = sum(1 for k, v in raw.items() if k is not None and v is None)
+        if extra or missing:
+            cells = len(headers) + len(extra) - missing
+            misshapen[len(rows) + 1] = (f"has {cells} cell{'s' if cells != 1 else ''} but the header has "
+                                        f"{len(headers)}, so a quote or comma is probably out of place; row skipped")
         rows.append({k: (v or "").strip() if isinstance(v, str) else "" for k, v in raw.items() if k is not None})
-    return headers, rows
+    return headers, rows, misshapen
 
 
 def split_tags(cell: str) -> list[str]:
@@ -150,7 +163,7 @@ def _norm_title(s: str) -> str:
 
 def import_dovetail_csv(db: Session, project: Project, data: bytes, mapping: dict[str, str] | None = None,
                         dry_run: bool = False) -> ImportReport:
-    headers, rows = read_csv(data)
+    headers, rows, misshapen = _read_csv(data)
     m = detect_mapping(headers, mapping)
     col = lambda row, fld: row.get(m[fld], "") if fld in m else ""  # noqa: E731
 
@@ -163,11 +176,15 @@ def import_dovetail_csv(db: Session, project: Project, data: bytes, mapping: dic
     existing_refs = set(db.scalars(select(Highlight.source_ref).where(
         Highlight.project_id == project.id, Highlight.source == SOURCE, Highlight.source_ref.is_not(None))).all())
     tags = _TagCache(db, project)
+    normalized: dict = {}   # transcript bodies, normalized once for the whole file
 
     report = ImportReport(dry_run=dry_run, rows=len(rows), created=0, skipped_duplicates=0, linked_to_transcript=0,
                           unlinked=0, tags_created=[], mapping=m,
                           unmapped_headers=[h for h in headers if h and h not in m.values()], errors=[])
     for n, row in enumerate(rows, start=1):
+        if n in misshapen:
+            report.errors.append(ImportRowError(row=n, message=misshapen[n]))
+            continue
         text = col(row, "text")
         if not text:
             if any(row.values()):
@@ -183,7 +200,7 @@ def import_dovetail_csv(db: Session, project: Project, data: bytes, mapping: dic
         transcript, span = None, None
         candidates = [by_title[_norm_title(tname)]] if tname and _norm_title(tname) in by_title else (
             [] if tname else transcripts)
-        found = [(t, s) for t in candidates if (s := find_span(t.body, text))]
+        found = [(t, s) for t in candidates if (s := find_span(t.body, text, normalized))]
         if len(found) == 1:
             transcript, span = found[0]
 

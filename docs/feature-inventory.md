@@ -129,7 +129,7 @@ Checked by running `services.search` on the sample interviews (Postgres 16, 14 D
 | Capability | Status | Evidence |
 |---|---|---|
 | Transcripts from Dovetail as `.vtt` files | Available | File upload, `vtt.py` |
-| Highlights and tags from Dovetail's highlights CSV, with a preview, hand-mapped columns and re-import without duplicates | Experimental | `app/importers/dovetail_csv.py`, `tests/test_dovetail_csv.py`. Column names are guesses (`HEADER_ALIASES`): never checked against a real Dovetail export |
+| Highlights and tags from Dovetail's highlights CSV, with a preview, hand-mapped columns and re-import without duplicates | Experimental | `app/importers/dovetail_csv.py`, `tests/test_dovetail_csv.py`. Column names are guesses (`HEADER_ALIASES`): never checked against a real Dovetail export. Checked against large synthetic exports only: `docs/dovetail-import-validation.md` |
 | Placing a highlight on its passage | Only when the CSV row names the transcript or the quote appears in exactly one transcript; otherwise kept unlinked with its source | `dovetail_csv.py`, README "Importing from Dovetail" |
 | Dovetail notes, docs, insights, video | Not supported | Dovetail has no portable full export (CLAUDE.md) |
 | Import through Dovetail's API with a key | Planned (internal note only) | CLAUDE.md "API-key importer is next"; not promised publicly |
