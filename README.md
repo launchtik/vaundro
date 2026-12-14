@@ -61,7 +61,10 @@ Compared with Condens and Aurelius: [vaundro.com/vs-condens-aurelius](https://va
   `.json` or `.csv` files, or paste text. Exports from Zoom, Teams, Google
   Meet, Otter, Fireflies, Grain, Granola and Dovetail keep their speakers and
   timestamps, and the call's title and date when the file has them. Transcripts
-  copied from Fathom or tl;dv can be pasted.
+  copied from Fathom or tl;dv can be pasted. These are file and paste imports,
+  not live connections to those tools; the Fireflies, Grain and Granola layouts
+  haven't been checked against real files yet
+  ([docs/recorder-formats.md](docs/recorder-formats.md)).
 - **Recordings transcribed on your own server** (optional, see
   [Transcribing recordings](#transcribing-recordings)): upload audio or video and
   get a transcript with timestamps and speakers. Open speech models run on the
@@ -76,12 +79,16 @@ Compared with Condens and Aurelius: [vaundro.com/vs-condens-aurelius](https://va
   Vaundro stores only the link, never the recording.
 - **Tags**: workspace-wide or per project, with colours and counts.
 - **Search** across transcripts and highlights, in one project or the whole
-  workspace, with phrases (`"too slow"`), exclusions (`-pricing`) and `or`.
-  Filter to highlights with one tag.
+  workspace, with phrases (`"bank connection"`), exclusions (`-pricing`) and `or`.
+  Filter to highlights with one tag. Search matches English word forms, not
+  exact words: `pause` also finds "paused" and "pausing". Common words such as
+  "not" and "too" are ignored, partial words (`invoi`) don't match, and Korean
+  and other languages match whole words only.
 - **Import from Dovetail**: upload the project's transcripts (`.vtt`) and its
   highlights CSV. Highlights land on their exact passage in the transcript,
-  with their tags. Unknown column names can be mapped by hand, and running the
-  same import twice adds nothing new.
+  with their tags, when the transcript can be found. Unknown column names can be
+  mapped by hand, and running the same import twice adds nothing new. The
+  column names are a best guess until the importer meets a real Dovetail export.
 - **AI analysis on your own API key** (see below): themes across a project's
   highlights, interview summaries, and questions answered with cited quotes.
 - **MCP server** so Claude and other assistants can read your interviews.

@@ -14,6 +14,7 @@ someone sends a real file, add it to `tests/test_recorders.py` and fix the parse
 | Otter | `.txt`, `.docx`, `.srt`, `.pdf` ("Name  0:03" headers) | `transcripts.py`, `vtt.py` | Covered since v0.1 |
 | Fireflies | `.pdf`, `.docx`, `.srt`, `.csv`, `.json`, `.md` | `structured.py` for JSON/CSV, `transcripts.py` for MD/DOCX, `vtt.py` for SRT | **Unverified.** Fireflies doesn't document the files. JSON follows its API schema (`title`, `date`, `sentences[]` with `speaker_name`, `text`, `start_time`/`end_time` in seconds); CSV column names are guesses |
 | Grain | `.md` ("Best for AI": title, date, length, link, participants, earlier action items, then the transcript), `.docx`, `.pdf`, `.srt`, `.vtt`; bulk export is a zip of `.md` files | `transcripts.py`: front matter, `**bold**` names and links are read, everything above a "Transcript" heading becomes title/date | **Unverified.** Grain's page doesn't show the transcript lines |
+| Granola | Transcript copied or downloaded as text or `.docx` with `[00:00:00] Name: text` lines | `transcripts.py` (the same layout as the Google Meet Doc) | **Unverified.** No Granola-specific test or real file |
 | Fathom | No file; "Copy Transcript" to the clipboard | Paste box | Copied layout ("0:00 - Name") covered since v0.1 |
 | tl;dv | No file; copies the transcript as text | Paste box | Copied layout unverified |
 | Tactiq | `.txt` and `.pdf` with meeting details, speakers, highlights, then the transcript | `transcripts.py` (the "Transcript" heading split) | Unverified |
