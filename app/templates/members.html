@@ -12,7 +12,7 @@
 </div>
 {% endif %}
 <table class="list stack-sm">
-  <thead><tr><th>Person</th><th>Role</th><th></th></tr></thead>
+  <thead><tr><th>Person</th><th>Role</th><th><span class="visually-hidden">Actions</span></th></tr></thead>
   <tbody>
   {% for m in members %}
   <tr>
@@ -49,7 +49,7 @@
 {% if invites %}
 <h2>Open invite links</h2>
 <table class="list stack-sm">
-  <thead><tr><th>For</th><th>Role</th><th>Expires</th><th></th></tr></thead>
+  <thead><tr><th>For</th><th>Role</th><th>Expires</th><th><span class="visually-hidden">Actions</span></th></tr></thead>
   <tbody>
   {% for i in invites %}
   <tr><td class="who">{{ i.email or 'anyone with the link' }}</td><td data-label="Role">{{ i.role }}</td><td data-label="Expires">{{ i.expires_at.strftime('%Y-%m-%d') }}</td>
