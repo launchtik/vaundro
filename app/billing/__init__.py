@@ -35,7 +35,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.config import get_settings
-from app.models import BillingSubscription, Workspace, WorkspaceInvite, WorkspaceMember
+from app.models import BillingSubscription, User, Workspace, WorkspaceInvite, WorkspaceMember
 
 
 @dataclass(frozen=True)
@@ -273,6 +273,32 @@ def launch_offer_open(db: Session, plan_key: str | None = None) -> bool:
         return False
     limit = get_settings().launch_offer_limit
     return limit is None or founding_count(db) < limit
+
+
+def payer_leaving_problem(db: Session, ws: Workspace, member: User, *, self_: bool,
+                          demoting: bool = False) -> str | None:
+    """Why ``member`` can't leave ``ws``, be removed from it or stop being its owner: they pay for the plan
+    that covers it, the plan will renew, and only its payer (as an owner) can manage or cancel it. Fine
+    when they stay an owner of another workspace on the same plan, where they can still manage it."""
+    if not enabled() or ws.billing_subscription_id is None:
+        return None
+    sub = db.get(BillingSubscription, ws.billing_subscription_id)
+    if sub is None or sub.user_id != member.id or not subscription_pays(sub) or sub.cancel_at_period_end:
+        return None
+    elsewhere = db.scalar(select(func.count()).select_from(WorkspaceMember).join(
+        Workspace, Workspace.id == WorkspaceMember.workspace_id).where(
+        Workspace.billing_subscription_id == sub.id, Workspace.id != ws.id,
+        WorkspaceMember.user_id == member.id, WorkspaceMember.role == "owner"))
+    if elsewhere:
+        return None
+    plan = PLANS[sub.plan].name
+    what = "stop being an owner" if demoting else "leave"
+    if self_:
+        return (f"You pay for this workspace's {plan} plan, and it will keep renewing. Only you can change or "
+                f"cancel it, so cancel it under Billing (Manage billing) before you {what}.")
+    return (f"{member.email} pays for this workspace's {plan} plan, and it will keep renewing. Only they can "
+            f"change or cancel it, so they need to cancel it under Billing before they "
+            f"{'stop being an owner' if demoting else 'are removed'}.")
 
 
 def subscriptions_with_room(db: Session, user_id: uuid.UUID) -> list[BillingSubscription]:
