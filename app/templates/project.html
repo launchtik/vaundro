@@ -8,7 +8,9 @@
 <div class="cols">
 <section class="main-col">
   <h1>{{ project.name }}</h1>
-  {% if project.description %}<p class="lead">{{ project.description }}</p>{% endif %}
+  {% if project.description and project.description|length > 220 %}
+  <details class="lead-more"><summary><span class="lead">{{ project.description|truncate(200, killwords=False, end='…') }}</span> <span class="small">Show all</span></summary><p class="lead">{{ project.description }}</p></details>
+  {% elif project.description %}<p class="lead">{{ project.description }}</p>{% endif %}
   <p class="actions"><a class="button" href="/p/{{ project.id }}/highlights">All highlights</a>
     <a class="button" href="/p/{{ project.id }}/ai">AI analysis</a></p>
   {% if transcripts and can_edit and demo and sample_questions %}

@@ -42,9 +42,16 @@
     {% if ws %}
     <span class="ws-links">
       {%- set wl = [('/w/' ~ ws.slug, 'Projects'), ('/w/' ~ ws.slug ~ '/members', 'Members')] -%}
-      {%- if is_owner -%}{%- set wl = wl + [('/w/' ~ ws.slug ~ '/audit', 'Activity log'), ('/w/' ~ ws.slug ~ '/access', 'Transcript access'), ('/w/' ~ ws.slug ~ '/settings', 'Settings')] -%}{%- endif -%}
-      {%- if is_owner and plan_state and plan_state.hosted -%}{%- set wl = wl + [('/w/' ~ ws.slug ~ '/billing', 'Billing')] -%}{%- endif -%}
+      {%- set al = [('/w/' ~ ws.slug ~ '/audit', 'Activity log'), ('/w/' ~ ws.slug ~ '/access', 'Transcript access'), ('/w/' ~ ws.slug ~ '/settings', 'Settings')] if is_owner else [] -%}
+      {%- if is_owner and plan_state and plan_state.hosted -%}{%- set al = al + [('/w/' ~ ws.slug ~ '/billing', 'Billing')] -%}{%- endif -%}
       {% for href, label in wl %}<a href="{{ href }}"{% if path == href or (project and loop.first) %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
+      {%- if al %}
+      {%- set in_admin = al|selectattr('0', 'equalto', path)|list %}
+      <details class="admin-menu"{% if in_admin %} data-current{% endif %}>
+        <summary>Admin{% if in_admin %}<span class="visually-hidden">, now on {{ in_admin[0][1] }}</span>{% endif %}</summary>
+        <ul>{% for href, label in al %}<li><a href="{{ href }}"{% if path == href %} aria-current="page"{% endif %}>{{ label }}</a></li>{% endfor %}</ul>
+      </details>
+      {%- endif %}
     </span>
     {% endif %}
   </nav>
@@ -66,6 +73,7 @@
 <script src="{{ asset('drop.js') }}" defer></script>
 <script src="{{ asset('accordion.js') }}" defer></script>
 <script src="{{ asset('sheet.js') }}" defer></script>
+<script src="{{ asset('menu.js') }}" defer></script>
 {% block scripts %}{% endblock %}
 </body>
 </html>
