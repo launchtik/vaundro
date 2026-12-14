@@ -1,8 +1,8 @@
-{# A small sheet from a set of plans that floats in the corner, outside the page layout (on phones it sits in the
-   page after the form it points to, so templates call it after that form): where you are in the four
-   steps from nothing to insights. It can be closed (sheet.js remembers that per step). #}
+{# A small sheet from a set of plans, in the page at the top of the main column, under the page heading: where you
+   are in the four steps from nothing to insights. It can be closed; a small "Guide" button next to the heading
+   (an element with data-guide-slot) then brings it back (sheet.js remembers that per step). #}
 {% macro empty(now, title) -%}
-<aside class="empty floating" role="note" aria-label="Getting started" data-step="{{ now }}">
+<aside class="empty guide" id="guide-{{ now }}" role="note" aria-label="Getting started" data-step="{{ now }}">
   <button type="button" class="sheet-close link" aria-label="Close this guide" hidden>×</button>
   <p class="empty-cap">Sheet {{ now }} of 4</p>
   <p class="empty-title">{{ title }}</p>
@@ -15,9 +15,10 @@
 </aside>
 {%- endmacro %}
 
-{# The demo's "start here" sheet: four things to try, in the same floating sheet. Closable like the others. #}
+{# The demo's "start here" sheet: four things to try, in the same sheet. Closable like the others; it starts closed,
+   as just its "Start here" button next to the heading. #}
 {% macro tour(project, first) -%}
-<aside class="empty floating tour" role="note" aria-label="Start here" data-step="demo" data-tab="Start here" data-start="closed">
+<aside class="empty guide tour" id="guide-demo" role="note" aria-label="Start here" data-step="demo" data-tab="Start here" data-start="closed">
   <button type="button" class="sheet-close link" aria-label="Close this guide" hidden>×</button>
   <p class="empty-cap">Start here</p>
   <p class="empty-title">Four things to try in this demo.</p>

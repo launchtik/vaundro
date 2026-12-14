@@ -83,7 +83,7 @@ def detect_mapping(headers: list[str], overrides: dict[str, str] | None = None) 
             + ". Accepted names: " + ", ".join(HEADER_ALIASES["text"])
             + '. Or send a mapping such as {"text": "Your column"}.',
             web="Couldn't find the highlight text column. This file's columns are: " + found
-                + ". Under Highlight text below, type the one that holds the quotes.")
+                + ". Under Highlight text below, choose the one that holds the quotes.")
     return mapping
 
 

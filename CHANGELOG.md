@@ -41,6 +41,16 @@ What changed in each Vaundro release, newest first. Upgrading is described in
   projects (by name, the open one marked), Members and, for owners, the Admin
   pages. It can be folded to a narrow strip, and this browser remembers that.
   On phones and narrow windows it slides in from the left with a Menu button.
+- Deleting asks in a Vaundro box, not the browser's own. Tag suggestions,
+  date fields (a small calendar with a mouse; phones keep their own picker)
+  and tag colours (ten swatches and Default) match the rest of the app.
+- Edit tags saves every row with one Save tags button and warns before you
+  leave with changes not saved.
+- Long lists show 100 at a time with Show more; a project with many tags
+  shows the first ten and a More tags list. The Start here guide sits in the
+  page instead of floating over it.
+- Phones: activity and access logs as stacked entries, one search box on the
+  search page, and a wider reading column.
 
 ### Interviews
 

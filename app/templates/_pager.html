@@ -1,0 +1,17 @@
+{# Long lists come 100 to a page (web.py _pager). `count` says where this page is in the list; `more` is the
+   "Show more" link to the next page, a plain link that more.js turns into loading the next page in place. #}
+{% macro count(pager, noun) -%}
+{%- if pager.total > pager.last or pager.page > 1 -%}
+<p class="pager-count muted small" data-more-count data-total="{{ pager.total }}" data-first="{{ pager.first }}" aria-live="polite">
+  {%- if pager.page > 1 %}Showing {{ '{:,}'.format(pager.first) }}–{{ '{:,}'.format(pager.last) }} of {{ '{:,}'.format(pager.total) }} {{ noun }}
+  {%- else %}Showing {{ '{:,}'.format(pager.last) }} of {{ '{:,}'.format(pager.total) }} {{ noun }}{% endif %}</p>
+{%- endif %}
+{%- endmacro %}
+{% macro more(pager, items, label) -%}
+{%- if pager.next or pager.newest %}
+<nav class="pager" aria-label="{{ label }}" data-more-nav>
+  {% if pager.next %}<a class="button secondary show-more" href="{{ pager.next }}" data-more="{{ items }}">Show {{ [pager.per, pager.total - pager.last]|min }} more</a>{% endif %}
+  {% if pager.newest %}<a class="pager-newest small" href="{{ pager.newest }}">Back to the first page</a>{% endif %}
+</nav>
+{%- endif %}
+{%- endmacro %}

@@ -17,7 +17,7 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Vaundro: every customer interview, in one place you own. The open-source research repository.">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="stylesheet" href="style.css?v=d3dfc4a1">
+  <link rel="stylesheet" href="style.css?v=a3209e63">
   <script>document.documentElement.classList.add("js")</script>
   <style>
     /* Price cards: monthly/yearly switch and the launch-offer ticket. Kept here, not in
@@ -679,10 +679,10 @@
     <p>Vaundro is open source under the AGPL-3.0 license.</p>
   </footer>
 
-  <script src="objects.js?v=d3dfc4a1" defer></script>
-  <script src="smooth-scroll.js?v=d3dfc4a1" defer></script>
-  <script src="home.js?v=d3dfc4a1" defer></script>
-  <script src="connectors.js?v=d3dfc4a1" defer></script>
+  <script src="objects.js?v=a3209e63" defer></script>
+  <script src="smooth-scroll.js?v=a3209e63" defer></script>
+  <script src="home.js?v=a3209e63" defer></script>
+  <script src="connectors.js?v=a3209e63" defer></script>
   <script>
     // Monthly / yearly switch on the price cards. Without JavaScript the cards show monthly prices.
     (function () {
@@ -748,7 +748,7 @@
         var field = event.target;
         if (!field.hasAttribute("aria-invalid") || !field.validity.valid) { return; }
         mark(field, false);
-        if (field === complaint) { message.textContent = ""; complaint = null; }
+        if (field === complaint) { message.textContent = ""; message.classList.remove("is-error"); complaint = null; }
       }
       form.addEventListener("input", recheck);
       form.addEventListener("change", recheck);
@@ -783,11 +783,13 @@
         if (bad) {
           event.preventDefault();
           message.textContent = SAY[bad.id] ? SAY[bad.id](bad) : "Please fill in the marked field.";
+          message.classList.add("is-error");
           complaint = bad;
           bad.focus();
           return;
         }
         complaint = null;
+        message.classList.remove("is-error");
         var endpoint = form.getAttribute("data-endpoint") || "";
         var name = serviceFor(endpoint);
         if (endpoint.indexOf("REPLACE_WITH_FORM_ENDPOINT") !== -1 || !name) {
@@ -827,6 +829,7 @@
           })
           .catch(function () {
             message.textContent = "Something went wrong. Please try again.";
+            message.classList.add("is-error");
           });
       });
     })();

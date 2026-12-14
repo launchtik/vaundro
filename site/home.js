@@ -151,6 +151,7 @@
 
   /* ---------- Full-size screenshots ---------- */
   var dialog = null, opener = null;
+  var small = window.matchMedia("(max-width: 640px), (pointer: coarse) and (max-height: 500px)");
   function zoom(link) {
     var img = link.querySelector("img");
     var src = img.currentSrc || img.src;
@@ -179,6 +180,8 @@
     a.setAttribute("aria-label", "Show this screenshot full size");
     a.addEventListener("click", function (e) {
       if (typeof HTMLDialogElement !== "function") return; // old browsers: follow the link
+      // phones: the link opens the image itself, where pinch zoom works; a dialog would be no bigger than the screen
+      if (small.matches) return;
       e.preventDefault();
       zoom(a);
     });

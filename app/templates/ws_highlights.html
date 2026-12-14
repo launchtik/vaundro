@@ -1,17 +1,19 @@
 {% extends "base.html" %}
 {% from "_tag.html" import chip %}
+{% from "_tag_filters.html" import tag_filters %}
+{% import "_pager.html" as pg %}
 {% from "_recording.html" import play with context %}
 {% block title %}Highlights · {{ ws.name }}{% endblock %}
 {% block crumbs %}<span>/</span><span>Highlights</span>{% endblock %}
 {% block content %}
-<h1>{% if current %}{{ current.name }}{% else %}Highlights{% endif %} <small class="muted">{{ total }}</small></h1>
-<p class="muted small">{% if current and current.project_id %}Tagged in {{ project_names.get(current.project_id, 'one project') }}.{% else %}Across every project in {{ ws.name }}.{% endif %}
-  {%- if total > items|length %} Showing the newest {{ items|length }} of {{ total }}.{% if not current and tags %} Pick a tag to see fewer.{% endif %}{% endif %}</p>
+<h1>{% if current %}{{ current.name }}{% else %}Highlights{% endif %} <small class="muted">{{ '{:,}'.format(total) }}</small></h1>
+<p class="muted small">{% if current and current.project_id %}Tagged in {{ project_names.get(current.project_id, 'one project') }}.{% else %}Across every project in {{ ws.name }}.{% endif %}</p>
 <div class="chips filters">
   {{ chip({'name': 'All', 'color': None}, None, '/w/' ~ ws.slug ~ '/highlights', not tag_id) }}
-  {% for t in tags %}{{ chip(t, tag_counts.get(t.id, 0), '/w/' ~ ws.slug ~ '/highlights?tag=' ~ t.id, tag_id == t.id) }} {% endfor %}
+  {{ tag_filters(tags, tag_counts, '/w/' ~ ws.slug ~ '/highlights?tag=', tag_id) }}
 </div>
-<div class="hl-grid">
+{{ pg.count(pager, 'highlights') }}
+<div class="hl-grid" data-more-items>
 {% for h in items %}
   <article class="hl-card">
     <blockquote>{{ h.text }}</blockquote>
@@ -29,4 +31,6 @@
   <p class="muted">No highlights {% if current %}with this tag {% endif %}yet.</p>
 {% endfor %}
 </div>
+{{ pg.more(pager, 'highlights', 'More highlights') }}
 {% endblock %}
+{% block scripts %}{% if pager.next %}<script src="{{ asset('more.js') }}" defer></script>{% endif %}{% endblock %}
