@@ -96,3 +96,19 @@ def test_dark_mode_error_and_chip_text_reads(client):
         for bg in re.findall(r"--(?:bg|card|soft|accent-soft|rail): (#[0-9a-f]{6})", block):
             assert _contrast(danger, bg) >= 4.5 and _contrast(warn, bg) >= 4.5, (bg, danger, warn)
     assert "color: oklch(from var(--t) clamp(0, (0.56 - l) * 1000, 1) 0 0)" in css
+
+
+def test_long_unbroken_text_wraps(client):
+    """Names, descriptions, transcript text and tags typed without spaces wrap inside their box instead of
+    widening the page; the highlight popover's tag list scrolls; breadcrumbs end in "…" instead of being cut."""
+    css = client.get("/static/style.css").text
+    rule = re.search(r"/\* long words and links.*?\{ overflow-wrap: anywhere; \}", css, re.S).group(0)
+    for sel in ("h1", ".lead", ".lead-more", ".body", "main p", "main li", "main label", "table.list td"):
+        assert sel in rule, sel
+    assert re.search(r"\.chip \{[^}]*max-width: 100%; overflow-wrap: anywhere;", css)
+    assert ".popover .pick { max-height: min(12rem, 32vh); overflow-y: auto;" in css
+    assert ".crumbs > a:first-child, .crumbs > :last-child { flex-shrink: 1; max-width: 16rem; }" in css
+    long = "Supercalifragilisticexpialidocious" * 4
+    _, p_url, t_url = _transcript(client, body=f"Ana: see https://example.com/{'a/b' * 80} and {long}.", name="W" + long[:100])
+    page = client.get(p_url).text
+    assert '<table class="list stack-sm rows-link">' in page
