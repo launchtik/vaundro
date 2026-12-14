@@ -20,6 +20,21 @@ the README under [Upgrading](README.md#upgrading); migrations run on start.
 - Changing a workspace's AI provider or server removes its saved key unless a
   new one is entered, so a key is never sent somewhere new.
 
+### Fixes from an outside review
+
+- Notices at the top of a page (like "Saved.") are shown only when this
+  server made them. Before, anyone could write any text into a link's
+  `?msg=` and the page showed it as if it came from Vaundro.
+- Phones: the interview page switches between the transcript and the
+  highlights instead of stacking them, the top bar is shorter, page titles
+  are smaller, and the AI analysis page no longer scrolls sideways.
+- The tag box that opens after selecting text stays beside the selection
+  (above it when there's no room below) and moves with the transcript.
+- Demo: prepared questions are buttons, other wordings of them work, an
+  unsupported question suggests the closest prepared ones, and the prepared
+  answers and themes were checked against the interviews so they count
+  people, not quotes. A short "Start here" guide lists four things to try.
+
 ### Interviews
 
 - Recording links: an interview can link to the team's own copy of its

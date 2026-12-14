@@ -167,7 +167,7 @@ def test_checkout_sends_owner_to_polar(client, hosted):
     assert payload["external_customer_id"] == main_user_id() and payload["customer_email"] == MAIN_EMAIL
     assert payload["success_url"].endswith(f"/w/{ws['slug']}/billing?paid=1")
     assert client.post(f"/w/{ws['slug']}/billing/checkout", data={"plan": "gold"},
-                       follow_redirects=False).headers["location"].endswith("Pick%20one%20of%20the%20plans.")
+                       follow_redirects=False).headers["location"].split("&ms=")[0].endswith("Pick%20one%20of%20the%20plans.")
 
 
 def test_checkout_refused_when_polar_not_configured(client, hosted, monkeypatch):

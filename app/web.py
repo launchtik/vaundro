@@ -10,7 +10,6 @@ import json
 import re
 import uuid
 from datetime import date, datetime, timezone
-from urllib.parse import quote
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
@@ -25,7 +24,7 @@ from app.ai import analysis
 from app.ai import settings as ai_settings
 from app.ai.providers import AIError
 from app.api.deps import SessionDep
-from app import demo_mode
+from app import demo_mode, flash
 from app.config import get_settings
 from app.importers.dovetail_csv import FIELDS, CsvImportError, import_dovetail_csv
 from app.models import AIResult, Highlight, Project, Tag, Transcript, User, Workspace, WorkspaceMember
@@ -73,7 +72,7 @@ templates.env.globals["host_label"] = recording.host_label
 def _redirect(url: str, msg: str | None = None) -> RedirectResponse:
     if msg:
         url, _, frag = url.partition("#")
-        url += ("&" if "?" in url else "?") + "msg=" + quote(msg) + (f"#{frag}" if frag else "")
+        url += ("&" if "?" in url else "?") + flash.query(msg) + (f"#{frag}" if frag else "")
     return RedirectResponse(url, status_code=303)
 
 
@@ -83,7 +82,7 @@ def _back(request: Request, fallback: str) -> str:
 
 
 def _render(request: Request, name: str, status_code: int = 200, **ctx) -> HTMLResponse:
-    ctx.setdefault("msg", request.query_params.get("msg"))
+    ctx.setdefault("msg", flash.read(request))  # only notices this server signed; see app/flash.py
     user = getattr(request.state, "user", None)
     role = getattr(request.state, "role", None)
     ctx.setdefault("user", user)
@@ -362,7 +361,12 @@ def project(project_id: uuid.UUID, request: Request, user: User = WebUser, db: S
     h_counts = dict(db.execute(select(Highlight.transcript_id, func.count()).where(Highlight.project_id == p.id)
                                .group_by(Highlight.transcript_id)).all())
     tags = services.tags_for_project(db, p)
+    demo = demo_mode.enabled()
+    samples = demo_mode.sample_questions(p.name) if demo else []
+    # The demo's "start here" sheet points at the first interview in the sample project (Mina's).
+    tour_first = min(transcripts, key=lambda t: t.title) if demo and samples and transcripts else None
     return _render(request, "project.html", ws=ws, project=p, transcripts=transcripts, h_counts=h_counts,
+                   sample_questions=samples, tour_first=tour_first,
                    unlinked=h_counts.get(None, 0), tags=tags, tag_counts=services.tag_counts(db, ws.id, p.id),
                    fields=FIELDS, field_labels=FIELD_LABELS, jobs=transcription_jobs.jobs_for(db, p.id),
                    tx=transcription_jobs.info(), tx_worker=transcription_jobs.worker_running(db),
@@ -739,10 +743,21 @@ def ai_page(project_id: uuid.UUID, request: Request, user: User = WebUser, db: S
     selected = request.query_params.get("r")
     if selected:  # show the answer that was just asked first
         answers.sort(key=lambda a: str(a.id) != selected)
+    samples = demo_mode.sample_questions(p.name) if demo_mode.enabled() else []
+    # After a question the demo can't answer, the closest prepared ones (indexes, never the visitor's own text).
+    closest = [samples[i] for i in _ints(request.query_params.get("try"), len(samples))]
     return _render(request, "ai.html", ws=ws, project=p, themes=themes[0] if themes else None, answers=answers,
                    recordings={str(k): v for k, v in _transcript_names(db, p.id)[1].items()},
-                   ai=ai_settings.read(db, ws.id),
-                   sample_questions=demo_mode.sample_questions(p.name) if demo_mode.enabled() else [])
+                   ai=ai_settings.read(db, ws.id), sample_questions=closest + [q for q in samples if q not in closest],
+                   closest=closest)
+
+
+def _ints(raw: str | None, below: int, most: int = 3) -> list[int]:
+    out: list[int] = []
+    for part in (raw or "").split(",")[:most]:
+        if part.isdigit() and int(part) < below and int(part) not in out:
+            out.append(int(part))
+    return out
 
 
 @router.post("/p/{project_id}/ai/themes")
@@ -758,8 +773,18 @@ def ai_themes(request: Request, project_id: uuid.UUID, user: User = WebUser, db:
 @router.post("/p/{project_id}/ai/ask")
 def ai_ask(request: Request, project_id: uuid.UUID, question: str = Form(""), user: User = WebUser, db: Session = SessionDep):
     p, _ = _project(request, db, project_id, "editor")
+    if demo_mode.enabled():
+        # Prepared answers never change, so a question already answered here just opens that answer again.
+        script = demo_mode.match_question(question, demo_mode.questions(p.name))
+        same = script and next((a for a in _latest(db, p.id, "answer", limit=50)
+                                if demo_mode.match_question(a.result.get("question", ""), [script])), None)
+        if same:
+            return _redirect(f"/p/{p.id}/ai?r={same.id}#answers")
     try:
         r = analysis.ask(db, p, question)
+    except demo_mode.DemoNoAnswer as e:
+        near = demo_mode.suggest(question, p.name)
+        return _redirect(f"/p/{p.id}/ai" + (f"?try={','.join(map(str, near))}" if near else "") + "#answers", e.message)
     except AIError as e:
         return _redirect(f"/p/{p.id}/ai", e.message)
     return _redirect(f"/p/{p.id}/ai?r={r.id}#answers")

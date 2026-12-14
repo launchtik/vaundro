@@ -24,7 +24,7 @@
     pick.appendChild(c);
   });
 
-  function close() { pop.hidden = true; sel = null; }
+  function close() { pop.hidden = true; sel = null; range = null; }
 
   function onSelect() {
     setTimeout(() => {
@@ -43,13 +43,25 @@
       sel = { start, end };
       pop.querySelector(".quote").textContent = "“" + text.slice(start, end).slice(0, 240) + "”";
       pop.querySelector(".error").hidden = true;
-      const rect = r.getBoundingClientRect();
-      pop.style.top = (window.scrollY + rect.bottom + 8) + "px";
-      pop.style.left = Math.max(8, Math.min(window.scrollX + rect.left, window.innerWidth - 340)) + "px";
+      range = r.cloneRange();
       pop.hidden = false;
-      pop.querySelector(".new-tags").focus();
+      place();
+      // On touch screens the keyboard would open over the text, so focus only with a mouse or keyboard.
+      if (!window.matchMedia("(pointer: coarse)").matches) pop.querySelector(".new-tags").focus({ preventScroll: true });
     }, 0);
   }
+  // Keep the popover next to the selected text, never on top of it: below it, or above it when the
+  // space below is too small, and moved along when the transcript or page scrolls.
+  let range = null;
+  function place() {
+    if (pop.hidden || !range) return;
+    const rect = range.getBoundingClientRect(), h = pop.offsetHeight, w = pop.offsetWidth, gap = 8;
+    const above = rect.top - h - gap >= 8 && window.innerHeight - rect.bottom - gap < h;
+    pop.style.top = (window.scrollY + (above ? rect.top - h - gap : rect.bottom + gap)) + "px";
+    pop.style.left = (window.scrollX + Math.max(8, Math.min(rect.left, window.innerWidth - w - 8))) + "px";
+  }
+  window.addEventListener("scroll", place, { capture: true, passive: true });
+  window.addEventListener("resize", place);
   // Mouse, touch and keyboard (shift + arrows) selections all open the popover.
   body.addEventListener("mouseup", onSelect);
   body.addEventListener("touchend", onSelect);

@@ -171,12 +171,14 @@ class ScriptedProvider:
 
     def _answer(self, prompt: str) -> dict:
         q = re.search(r"^QUESTION: (.*)$", prompt, re.M).group(1)
-        script = next((qa for s in self.specs for qa in s.get("ai", {}).get("questions", [])
-                       if _norm(qa["question"]) == _norm(q)), None)
-        if script is None:
-            raise AIError("The demo can only answer its sample questions (listed under the question box). "
-                          "On your own copy, any question goes to your AI key.", 400)
         items = _items(prompt, "P")
+        # Only the questions of the sample project whose interviews are in this prompt (found by its quotes,
+        # so it still works after a visitor renames an interview).
+        scripts = [qa for s in self.specs if (qs := s.get("ai", {}).get("questions", []))
+                   and _find(items, qs[0]["citations"][0]["quote"]) for qa in qs]
+        script = match_question(q, scripts)
+        if script is None:
+            raise DemoNoAnswer()
         cites = []
         for c in script["citations"]:
             it = _find(items, c["quote"], c.get("transcript"))
@@ -184,11 +186,70 @@ class ScriptedProvider:
         return {"answer": script["answer"], "citations": cites}
 
 
-def sample_questions(project_name: str) -> list[str]:
+class DemoNoAnswer(AIError):
+    """A question the demo has no prepared answer for (the web page then suggests the closest ones)."""
+
+    def __init__(self):
+        super().__init__("The demo has prepared answers for the questions below only, and sends nothing to a model. "
+                         "On your own copy, any question goes to the AI you choose.", 400)
+
+
+# Words that say nothing about what a question is about, and words that mean the same here.
+_STOP = set("a an the of to in on for and or is are was were be been do does did would could should will can "
+            "have has had what which who why how when where about with if they them their people customers "
+            "customer users user person larder we our you your it this that there any most more much".split())
+_SAME = {"cancelled": "cancel", "canceled": "cancel", "cancelling": "cancel", "canceling": "cancel",
+         "cancellation": "cancel", "cancellations": "cancel", "leave": "cancel", "left": "cancel", "quit": "cancel",
+         "stop": "cancel", "stopped": "cancel", "churn": "cancel", "churned": "cancel", "leaving": "cancel",
+         "paused": "pause", "pausing": "pause", "skip": "pause", "skipping": "pause", "skipped": "pause",
+         "price": "price", "prices": "price", "pricing": "price", "cost": "price", "costs": "price",
+         "expensive": "price", "money": "price", "switch": "switch", "switched": "switch", "competitor": "switch",
+         "competitors": "switch", "rival": "switch", "rivals": "switch", "miss": "miss", "missed": "miss",
+         "like": "miss", "liked": "miss", "back": "back", "return": "back", "fix": "fix", "improve": "fix",
+         "problems": "problem", "issues": "problem", "issue": "problem", "complaints": "problem",
+         "complain": "problem", "reasons": "reason"}
+
+
+def _words(text: str) -> frozenset[str]:
+    return frozenset(_SAME.get(w, w) for w in _norm(text).split() if w not in _STOP)
+
+
+def match_question(question: str, scripts: list[dict]) -> dict | None:
+    """The prepared answer for a question: the same words as a sample question or one of its other
+    wordings ("also" in project.json), ignoring case, punctuation and filler words."""
+    asked = _norm(question)
+    for qa in scripts:
+        if any(_norm(x) == asked for x in [qa["question"], *qa.get("also", [])]):
+            return qa
+    key = _words(question)
+    if not key:
+        return None
+    for qa in scripts:
+        if any(_words(x) == key for x in [qa["question"], *qa.get("also", [])]):
+            return qa
+    return None
+
+
+def suggest(question: str, project_name: str, n: int = 3) -> list[int]:
+    """Indexes of the sample questions closest to an unanswered one, best first (at most n)."""
+    key = _words(question)
+    scored = []
+    for i, qa in enumerate(questions(project_name)):
+        best = max(len(key & _words(x)) for x in [qa["question"], *qa.get("also", [])])
+        if best:
+            scored.append((-best, i))
+    return [i for _, i in sorted(scored)[:n]]
+
+
+def questions(project_name: str) -> list[dict]:
     for _, spec in _load_projects():
         if spec["name"] == project_name:
-            return [qa["question"] for qa in spec.get("ai", {}).get("questions", [])]
+            return spec.get("ai", {}).get("questions", [])
     return []
+
+
+def sample_questions(project_name: str) -> list[str]:
+    return [qa["question"] for qa in questions(project_name)]
 
 
 # --- making and removing sandboxes ---------------------------------------------------------
@@ -222,7 +283,8 @@ def _load_project(db: Session, ws: Workspace, folder: Path, spec: dict, provider
         for t in sorted(project_transcripts(db, project), key=lambda t: t.title):
             if t.title in ai["summaries"]:
                 analysis.summarize(db, t, provider)
-    for qa in reversed(ai.get("questions", [])):  # newest first on the page = first in the file
+    # Only questions marked "preload" are answered up front; the rest wait as buttons on the AI page.
+    for qa in reversed([qa for qa in ai.get("questions", []) if qa.get("preload")]):  # newest first = first in file
         analysis.ask(db, project, qa["question"], provider)
     return project
 

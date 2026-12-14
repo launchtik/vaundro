@@ -7,8 +7,14 @@
 {% block content %}
 <div class="interview">
 <section class="hl-col">
+  <div class="t-head">
   <h1>{{ t.title }}</h1>
   <p class="muted">{% if t.participant %}{{ t.participant }} · {% endif %}{% if t.interview_date %}{{ t.interview_date }} · {% endif %}{{ t.source }}{% if t.source_ref %} ({{ t.source_ref }}){% endif %}{% if t.recording_url %} · <a href="{{ t.recording_url }}" target="_blank" rel="noopener noreferrer">Recording on {{ host_label(t.recording_url) }}</a>{% endif %}{% if is_owner %} · <a href="/w/{{ ws.slug }}/access?transcript={{ t.id }}">Who opened this</a>{% endif %}</p>
+  </div>
+  <div class="view-switch" role="group" aria-label="Show" hidden>
+    <button type="button" data-view="transcript" aria-pressed="false">Transcript</button>
+    <button type="button" data-view="highlights" aria-pressed="false">Highlights {{ items|length }}</button>
+  </div>
   {% if summary or can_edit %}
   <details id="summary" class="summary panel">
     <summary>AI summary{% if summary %} <small class="muted">{{ summary.result.key_points|length }} key point{{ 's' if summary.result.key_points|length != 1 }}</small>{% endif %}</summary>

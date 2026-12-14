@@ -72,7 +72,11 @@ def test_owner_actions_are_recorded(app, client, monkeypatch):
     assert find(ev, "workspace.created")
     # newest first, and no secret ever lands in the log
     assert [e["id"] for e in ev] == sorted((e["id"] for e in ev), reverse=True)
-    assert KEY not in str(ev) and "9876" not in str(ev)
+    assert KEY not in str(ev)
+    # nor its last four digits, in any field a key could be written to (ids and times are left out: a
+    # random id or a timestamp's microseconds can contain "9876" by chance, which once failed CI)
+    written = [{k: e.get(k) for k in ("action", "actor_email", "target", "details")} for e in ev]
+    assert "9876" not in str(written)
 
     # the revoke goes in the log too
     page = client.get(f"/w/{ws['slug']}/members").text

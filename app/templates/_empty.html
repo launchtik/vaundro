@@ -14,3 +14,19 @@
   {% if caller %}<div class="empty-more">{{ caller() }}</div>{% endif %}
 </aside>
 {%- endmacro %}
+
+{# The demo's "start here" sheet: four things to try, in the same floating sheet. Closable like the others. #}
+{% macro tour(project, first) -%}
+<aside class="empty floating tour" role="note" aria-label="Start here" data-step="demo" data-tab="Start here">
+  <button type="button" class="sheet-close link" aria-label="Close this guide" hidden>×</button>
+  <p class="empty-cap">Start here</p>
+  <p class="empty-title">Four things to try in this demo.</p>
+  <ol class="empty-steps">
+    <li><span>Open <a href="/p/{{ project.id }}/t/{{ first.id }}">{{ first.participant or first.title }}'s interview</a>.</span></li>
+    <li><span>Select a sentence and pick a tag to highlight it.</span></li>
+    <li><span>Search “pause” in the box at the top.</span></li>
+    <li><span>Ask one of the questions above and check its quotes.</span></li>
+  </ol>
+  <div class="empty-more">This copy is yours alone, so try anything. Nobody else sees your changes.</div>
+</aside>
+{%- endmacro %}

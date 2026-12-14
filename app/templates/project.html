@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% from "_tag.html" import chip %}
-{% from "_empty.html" import empty %}
+{% from "_empty.html" import empty, tour %}
 {% from "_drop.html" import drop %}
 {% block title %}{{ project.name }}{% endblock %}
 {% block content %}
@@ -11,7 +11,13 @@
   {% if project.description %}<p class="lead">{{ project.description }}</p>{% endif %}
   <p class="actions"><a class="button" href="/p/{{ project.id }}/highlights">All highlights</a>
     <a class="button" href="/p/{{ project.id }}/ai">AI analysis</a></p>
-  {% if transcripts and can_edit %}
+  {% if transcripts and can_edit and demo and sample_questions %}
+  <form method="post" action="/p/{{ project.id }}/ai/ask" class="q-choices" aria-label="Ask a prepared question">
+    <span class="muted small">Ask the interviews:</span>
+    {% for q in sample_questions[:3] %}<button name="question" value="{{ q }}" class="secondary q-choice">{{ q }}</button>
+    {% endfor %}<a class="small" href="/p/{{ project.id }}/ai#answers">More questions</a>
+  </form>
+  {% elif transcripts and can_edit %}
   <form method="post" action="/p/{{ project.id }}/ai/ask" class="inline ask-inline">
     <input name="question" maxlength="2000" required placeholder="Ask your interviews a question" aria-label="Ask your interviews a question">
     <button>Ask</button>
@@ -106,6 +112,7 @@
     </details>
   </div>
   {% endif %}
+  {% if tour_first %}{{ tour(project, tour_first) }}{% endif %}
   {% if not transcripts %}
   {% if can_edit %}{% call empty(3, 'Next: add interviews.') %}Upload transcript files or paste the text with the Upload and Paste boxes. Then select any passage to highlight and tag it.{% endcall %}{% endif %}
   {% endif %}

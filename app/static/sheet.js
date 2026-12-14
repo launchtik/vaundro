@@ -10,8 +10,9 @@
     var btn = sheet.querySelector(".sheet-close");
     var tab = document.createElement("button");
     tab.type = "button"; tab.className = "guide-tab";
-    tab.innerHTML = '<span aria-hidden="true"></span>Guide · ' + step + " of 4";
-    tab.setAttribute("aria-label", "Show the getting started guide");
+    var label = sheet.getAttribute("data-tab");
+    tab.innerHTML = '<span aria-hidden="true"></span>' + (label || "Guide · " + step + " of 4");
+    tab.setAttribute("aria-label", label ? "Show the " + label.toLowerCase() + " guide" : "Show the getting started guide");
     sheet.parentNode.insertBefore(tab, sheet.nextSibling);
     function show(open) {
       sheet.hidden = !open; tab.hidden = open;
