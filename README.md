@@ -15,12 +15,22 @@ Try it without installing anything: [demo.vaundro.com](https://demo.vaundro.com)
 <p align="center"><img src="docs/demo.gif" width="960" alt="Vaundro demo: upload a transcript, highlight and tag a quote, search across interviews, add your own AI key"></p>
 <p align="center"><sub>Made-up sample interviews (<code>python -m app.demo</code>). The AI step shows where your own key goes; no AI output is shown.</sub></p>
 
+<!-- release:if not released (off)
+> Status: v0.1, not released yet. Accounts, transcripts, highlights, tags,
+> search, AI analysis, the MCP server and transcribing recordings on your own
+> server work. AI runs on Anthropic, on a local model (Ollama, vLLM, LM Studio) or any
+> OpenAI-compatible server, or on Azure OpenAI. Not yet: SSO, sending email. Put it behind
+> HTTPS before you open it to the internet (see
+> [Running it on a server](#running-it-on-a-server)).
+release:end -->
+<!-- release:if released -->
 > Status: v0.1, first release. Accounts, transcripts, highlights, tags,
 > search, AI analysis, the MCP server and transcribing recordings on your own
 > server work. AI runs on Anthropic, on a local model (Ollama, vLLM, LM Studio) or any
 > OpenAI-compatible server, or on Azure OpenAI. Not yet: SSO, sending email. Put it behind
 > HTTPS before you open it to the internet (see
 > [Running it on a server](#running-it-on-a-server)).
+<!-- release:end -->
 
 ## Why Vaundro
 
