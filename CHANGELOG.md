@@ -3,71 +3,12 @@
 What changed in each Vaundro release, newest first. Upgrading is described in
 [docs/updating.md](docs/updating.md); migrations run on start.
 
-## Unreleased
-
-### AI
-
-- AI on a model of your choice: besides Anthropic, any OpenAI-compatible server
-  (Ollama, vLLM, LM Studio, llama.cpp, LiteLLM, OpenAI, OpenRouter …) and Azure
-  OpenAI, per workspace or server-wide. With a local model and transcription on
-  your own server, no interview text leaves your network. AWS Bedrock and Google
-  Vertex AI work through a LiteLLM proxy. See
-  [docs/ai-providers.md](docs/ai-providers.md).
-- Stricter with weaker models: an answer in the wrong shape is an error and
-  nothing is saved; a quote cited under the wrong passage is still found; answers
-  and summaries say how many quotes weren't found in the transcripts; themes that
-  point at no highlight are left out.
-- Changing a workspace's AI provider or server removes its saved key unless a
-  new one is entered, so a key is never sent somewhere new.
-
-### Fixes from an outside review
-
-- Notices at the top of a page (like "Saved.") are shown only when this
-  server made them. Before, anyone could write any text into a link's
-  `?msg=` and the page showed it as if it came from Vaundro.
-- Phones: the interview page switches between the transcript and the
-  highlights instead of stacking them, the top bar is shorter, page titles
-  are smaller, and the AI analysis page no longer scrolls sideways.
-- The tag box that opens after selecting text stays beside the selection
-  (above it when there's no room below) and moves with the transcript.
-- Demo: prepared questions are buttons, other wordings of them work, an
-  unsupported question suggests the closest prepared ones, and the prepared
-  answers and themes were checked against the interviews so they count
-  people, not quotes. A short "Start here" guide lists four things to try.
-
-### Interviews
-
-- Recording links: an interview can link to the team's own copy of its
-  recording, and highlights and AI quotes show "Play at 12:34". YouTube,
-  Vimeo, Loom and direct media file links open at that moment; other hosts
-  open the recording with the time shown. Only http and https links are
-  accepted. The link is in the API (`recording_url` on transcripts,
-  `recording_link` on highlights), the MCP tools and the workspace export.
-  Vaundro stores only the link. Migration 0011.
-
-### Running it
-
-- Docker Compose now passes every setting in `.env` to the app and the
-  transcription worker. Before, only the settings named in
-  `docker-compose.yml` reached them, so `.env` lines such as `SESSION_DAYS`,
-  `AI_EFFORT` or `AI_MAX_INPUT_CHARS` were ignored. Needs Docker Compose 2.24
-  or newer.
-- Launch counts for the public demo, off by default and never on in a self-hosted
-  install: daily totals of a few actions, no text and nothing about the visitor
-  ([docs/analytics.md](docs/analytics.md)).
-- `release.toml` and `scripts/release.py`: everything that may only appear once the
-  repository is public is switched from one file.
-- Documentation in `docs/`: installation, configuration (every setting),
-  updating, backups, local AI, imports, MCP, the API and troubleshooting.
-- Security policy: reports to security@vaundro.com with a reply within 7 days,
-  supported versions, and `/.well-known/security.txt` on vaundro.com.
-
-<!-- release:if not released -->
+<!-- release:if not released (off)
 ## 0.1.0 (not yet released)
-<!-- release:end -->
-<!-- release:if released (off)
-## 0.1.0 ({{release_date}})
 release:end -->
+<!-- release:if released | release_date=2026-12-15 -->
+## 0.1.0 (2026-12-15)
+<!-- release:end -->
 
 The first public release.
 
@@ -90,6 +31,10 @@ The first public release.
   column mapping, highlights placed on their passage where the transcript is
   known, and no duplicates on a second run. Column names are a best guess until
   it meets a real Dovetail export.
+- Recording links: an interview can link to the team's own copy of its
+  recording, and highlights and AI quotes show "Play at 12:34". YouTube,
+  Vimeo, Loom and direct media file links open at that moment; other hosts
+  open the recording with the time shown. Vaundro stores only the link.
 - Optional transcription of audio and video on your own server (Whisper
   large-v3-turbo or Parakeet v3, on the CPU, no GPU), with speakers told apart,
   marks on words to check, and a page to correct lines and rename speakers
@@ -102,8 +47,18 @@ The first public release.
 
 ### AI and Claude
 
-- Themes, interview summaries and answers with cited quotes, on your own
-  Anthropic key. Every quote is checked against the transcript.
+- Themes, interview summaries and answers with cited quotes, on a model of
+  your choice. Every quote is checked against the transcript.
+- Besides Anthropic, any OpenAI-compatible server (Ollama, vLLM, LM Studio,
+  llama.cpp, LiteLLM, OpenAI, OpenRouter …) and Azure OpenAI, per workspace or
+  server-wide. With a local model and transcription on your own server, no
+  interview text leaves your network. AWS Bedrock and Google Vertex AI work
+  through a LiteLLM proxy. See [docs/ai-providers.md](docs/ai-providers.md).
+- Strict with weaker models: an answer in the wrong shape is an error and
+  nothing is saved; answers and summaries say how many quotes weren't found in
+  the transcripts; themes that point at no highlight are left out.
+- Changing a workspace's AI provider or server removes its saved key unless a
+  new one is entered, so a key is never sent somewhere new.
 - A read-only MCP server so Claude and other assistants can search and quote
   your interviews.
 
@@ -119,12 +74,20 @@ The first public release.
 
 ### Running it
 
-- Docker Compose setup; migrations run on start.
+- Docker Compose setup; migrations run on start. Every setting in `.env`
+  reaches the app and the transcription worker (Docker Compose 2.24 or newer).
+- Documentation in `docs/`: installation, configuration (every setting),
+  updating, backups, local AI, imports, MCP, the API and troubleshooting.
+- Security policy: reports to security@vaundro.com with a reply within 7 days,
+  supported versions, and `/.well-known/security.txt` on vaundro.com.
 - Ready-made images for amd64 and arm64 at `ghcr.io/launchtik/vaundro`,
   published when a release is tagged, after the tests pass: a basic image
   (`0.1`) and one with transcription built in (`0.1-transcribe`). Speech models
   download on first use.
-- Public demo mode (`DEMO_MODE=true`).
+- Public demo mode (`DEMO_MODE=true`), with a short "Start here" guide and
+  launch counts that are off by default and never on in a self-hosted install:
+  daily totals of a few actions, no text and nothing about the visitor
+  ([docs/analytics.md](docs/analytics.md)).
 - Hosted plans ($29 / $89 / $199 a month or $290 / $890 / $1,990 a year, a
   launch price of $19 / $59 / $149 a month for founding customers' first 12
   months, and a 14-day free trial) and Polar billing code, off unless

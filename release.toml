@@ -6,8 +6,8 @@
 # every marked block. Order on release day: docs/release-checklist.md.
 
 version = "0.1.0"          # must match pyproject.toml
-released = false           # true on release day: CHANGELOG date, "first release" wording
-release_date = ""          # "YYYY-MM-DD", set together with released = true
+released = true           # true on release day: CHANGELOG date, "first release" wording
+release_date = "2026-12-15" # "YYYY-MM-DD", set together with released = true
 
 repo_public = false        # GitHub links, "Self-host for free" and install guide buttons, demo's install link
 image_public = false       # README "Ready-made image" section (after the v0.1.0 tag has published it)
