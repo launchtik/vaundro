@@ -111,8 +111,11 @@ The first public release.
 - Public demo mode (`DEMO_MODE=true`), with a short "Start here" guide and
   launch counts that are off by default and never on in a self-hosted install:
   daily totals of a few actions, no text and nothing about the visitor
-  ([docs/analytics.md](docs/analytics.md)).
+  ([docs/analytics.md](docs/analytics.md)). New demos are limited per visitor address
+  and per minute for everyone; on Railway the visitor's address comes from
+  `X-Real-IP` (`CLIENT_IP_HEADER`).
 - Hosted plans ($29 / $89 / $199 a month or $290 / $890 / $1,990 a year, a
   launch price of $19 / $59 / $149 a month for founding customers' first 12
-  months, and a 14-day free trial) and Polar billing code, off unless
+  months or $190 / $590 / $1,490 for their first year on a yearly plan, and a
+  14-day free trial) and Polar billing code, off unless
   `HOSTED=true`. Plans count editors only; viewers are free on every plan.

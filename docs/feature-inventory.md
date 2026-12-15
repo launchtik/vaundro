@@ -196,15 +196,16 @@ Checked by running `services.search` on the sample interviews (Postgres 16, 14 D
 
 Limits live in `PLANS` in `app/billing/__init__.py` and in `site/index.html`.
 
-| Plan | Monthly | Launch price (first 12 months) | Yearly | Workspaces | Editors | Viewers |
-|---|---|---|---|---|---|---|
-| Self-hosted | $0 | | | Unlimited | Unlimited | Unlimited |
-| Starter | $29 | $19 a month | $290 | 1 | 3 | Free, unlimited |
-| Team | $89 | $59 a month | $890 | 1 | Unlimited | Free, unlimited |
-| Business | $199 | $149 a month | $1,990 | Up to 5 | Unlimited | Free, unlimited |
+| Plan | Monthly | Launch price (first 12 months) | Yearly | Yearly launch price (first year) | Workspaces | Editors | Viewers |
+|---|---|---|---|---|---|---|---|
+| Self-hosted | $0 | | | | Unlimited | Unlimited | Unlimited |
+| Starter | $29 | $19 a month | $290 | $190 | 1 | 3 | Free, unlimited |
+| Team | $89 | $59 a month | $890 | $590 | 1 | Unlimited | Free, unlimited |
+| Business | $199 | $149 a month | $1,990 | $1,490 | Up to 5 | Unlimited | Free, unlimited |
 
-- Launch price: for founding customers on a monthly plan, for their first 12 months, while the
-  launch offer is open (Polar discounts, `POLAR_LAUNCH_DISCOUNT_*`). Billing shows "Founding customer".
+- Launch price: for founding customers, for their first 12 months on a monthly plan or their
+  first year on a yearly plan, while the launch offer is open (Polar discounts,
+  `POLAR_LAUNCH_DISCOUNT_*`; monthly and yearly share one limit). Billing shows "Founding customer".
 - Free trial: 14 days per new hosted workspace, Team limits, no card (`HOSTED_TRIAL_DAYS`).
 
 - AI is billed by the customer's own provider on every plan.

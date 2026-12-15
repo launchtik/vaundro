@@ -31,8 +31,8 @@ def demo(monkeypatch, client):
         c.close()
 
 
-def start(c) -> str:
-    r = c.post("/demo/start", follow_redirects=False)
+def start(c, headers=None) -> str:
+    r = c.post("/demo/start", follow_redirects=False, headers=headers)
     assert r.status_code == 303, r.text
     assert re.fullmatch(r"/p/[0-9a-f-]{36}", r.headers["location"])
     return r.headers["location"]
@@ -220,6 +220,52 @@ def test_start_limits(demo, monkeypatch):
     with SessionLocal() as db:
         monkeypatch.setattr(get_settings(), "demo_max_active", demo_mode.active_count(db))
     assert demo().post("/demo/start").status_code == 503
+
+
+def test_start_limit_ignores_made_up_forwarded_addresses(demo, monkeypatch):
+    """QC M2: a visitor-written X-Forwarded-For must not give a fresh allowance."""
+    s = get_settings()
+    monkeypatch.setattr(s, "demo_starts_per_hour", 2)
+    monkeypatch.setattr(s, "client_ip_header", "X-Real-IP")
+    real = {"X-Real-IP": "203.0.113.9"}
+    for n in range(2):
+        start(demo(), headers={**real, "X-Forwarded-For": f"198.51.100.{n}"})
+    r = demo().post("/demo/start", headers={**real, "X-Forwarded-For": "198.51.100.77"})
+    assert r.status_code == 429
+    start(demo(), headers={"X-Real-IP": "203.0.113.10"})  # someone else still can
+
+
+def test_client_ip_header_takes_the_proxys_entry(monkeypatch):
+    from starlette.requests import Request
+    from app import auth
+
+    def req(headers, host="10.0.0.1"):
+        return Request({"type": "http", "headers": [(k.lower().encode(), v.encode()) for k, v in headers.items()],
+                        "client": (host, 1234)})
+    s = get_settings()
+    monkeypatch.delenv("RAILWAY_ENVIRONMENT_ID", raising=False)
+    monkeypatch.setattr(s, "client_ip_header", "auto")
+    assert auth.client_ip(req({"X-Real-IP": "1.2.3.4"})) == "10.0.0.1"  # off outside Railway
+    monkeypatch.setenv("RAILWAY_ENVIRONMENT_ID", "x")
+    assert auth.client_ip(req({"X-Real-IP": "1.2.3.4"})) == "1.2.3.4"  # Railway's edge sets it
+    monkeypatch.setattr(s, "client_ip_header", "none")
+    assert auth.client_ip(req({"X-Real-IP": "1.2.3.4"})) == "10.0.0.1"
+    monkeypatch.setattr(s, "client_ip_header", "X-Forwarded-For")
+    assert auth.client_ip(req({"X-Forwarded-For": "6.6.6.6, 1.2.3.4"})) == "1.2.3.4"  # right-most = proxy's
+    assert auth.client_ip(req({})) == "10.0.0.1"
+
+
+def test_start_limiter_groups_ipv6_and_caps_everyone(monkeypatch):
+    s = get_settings()
+    monkeypatch.setattr(s, "demo_starts_per_hour", 1)
+    monkeypatch.setattr(s, "demo_starts_per_minute", 3)
+    lim = demo_mode.StartLimiter()
+    assert lim.allow("2001:db8:1:2::1")
+    assert not lim.allow("2001:db8:1:2:ffff::9")  # same /64
+    assert lim.allow("2001:db8:1:3::1")
+    assert lim.allow("::ffff:192.0.2.1") and not lim.allow("192.0.2.1")  # mapped IPv4 is the same address
+    assert not lim.allow("192.0.2.200")  # three starts this minute from everyone
+    assert not lim.allow("not-an-address")
 
 
 def test_demo_entry_title_and_start_here_guide(demo):

@@ -21,6 +21,7 @@ Turned on with DEMO_MODE=true. Meant for a separate instance with its own databa
 """
 from __future__ import annotations
 
+import ipaddress
 import json
 import logging
 import re
@@ -335,23 +336,46 @@ def active_count(db: Session) -> int:
     return db.scalar(select(func.count()).select_from(User).where(User.email.like(f"%@{EMAIL_DOMAIN}"))) or 0
 
 
+def _limit_key(ip: str) -> str:
+    """One allowance per IPv4 address, and per /64 for IPv6, since one home or server
+    usually holds a whole /64 and could otherwise pick a new address for every start."""
+    try:
+        addr = ipaddress.ip_address(ip)
+    except ValueError:
+        return ip
+    if addr.version == 6:
+        if addr.ipv4_mapped is not None:
+            return str(addr.ipv4_mapped)
+        return str(ipaddress.ip_network(f"{addr}/64", strict=False))
+    return str(addr)
+
+
 class StartLimiter:
-    """At most DEMO_STARTS_PER_HOUR new demos per IP address, kept in memory only."""
+    """At most DEMO_STARTS_PER_HOUR new demos per IP address (per /64 for IPv6), and at most
+    DEMO_STARTS_PER_MINUTE from everyone together, so nobody can fill DEMO_MAX_ACTIVE in
+    one burst. Kept in memory only."""
 
     def __init__(self):
         self._lock = threading.Lock()
         self._starts: dict[str, deque] = {}
+        self._recent: deque = deque()
 
     def allow(self, ip: str) -> bool:
-        limit = get_settings().demo_starts_per_hour
+        s = get_settings()
         t = time.monotonic()
+        key = _limit_key(ip)
         with self._lock:
-            q = self._starts.setdefault(ip, deque())
+            while self._recent and t - self._recent[0] > 60:
+                self._recent.popleft()
+            if len(self._recent) >= s.demo_starts_per_minute:
+                return False
+            q = self._starts.setdefault(key, deque())
             while q and t - q[0] > 3600:
                 q.popleft()
-            if len(q) >= limit:
+            if len(q) >= s.demo_starts_per_hour:
                 return False
             q.append(t)
+            self._recent.append(t)
             if len(self._starts) > 10_000:  # forget idle addresses
                 for k in [k for k, v in self._starts.items() if not v or t - v[-1] > 3600]:
                     del self._starts[k]

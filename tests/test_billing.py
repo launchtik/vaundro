@@ -24,7 +24,8 @@ from tests.conftest import MAIN_EMAIL
 SECRET = "whsec_" + base64.b64encode(b"a test secret for the webhook endpoint").decode()
 PRODUCTS = {"starter": "prod-starter", "team": "prod-team", "business": "prod-business",
             "starter_yearly": "prod-starter-y", "team_yearly": "prod-team-y", "business_yearly": "prod-business-y"}
-DISCOUNTS = {"starter": "disc-starter", "team": "disc-team", "business": "disc-business"}
+DISCOUNTS = {"starter": "disc-starter", "team": "disc-team", "business": "disc-business",
+             "starter_yearly": "disc-starter-y", "team_yearly": "disc-team-y", "business_yearly": "disc-business-y"}
 _n = itertools.count()
 
 
@@ -444,8 +445,8 @@ def launch(monkeypatch, hosted):
 
 def test_plan_prices():
     p = billing.PLANS
-    assert [(p[k].price_usd, p[k].launch_usd, p[k].yearly_usd) for k in ("starter", "team", "business")] == [
-        (29, 19, 290), (89, 59, 890), (199, 149, 1990)]
+    assert [(p[k].price_usd, p[k].launch_usd, p[k].yearly_usd, p[k].launch_yearly_usd)
+            for k in ("starter", "team", "business")] == [(29, 19, 290, 190), (89, 59, 890, 590), (199, 149, 1990, 1490)]
     assert billing.LAUNCH_MONTHS == 12
 
 
@@ -509,13 +510,63 @@ def test_launch_offer_checkout_and_founding_customer(client, launch):
                          .where(BillingSubscription.polar_subscription_id == ev["data"]["id"])) is True
 
 
-def test_launch_offer_not_on_yearly(client, launch, monkeypatch):
+def test_no_yearly_launch_offer_without_its_discounts(client, launch, monkeypatch):
     s = get_settings()
     for key in ("starter", "team", "business"):
         monkeypatch.setattr(s, f"polar_product_{key}_yearly", PRODUCTS[f"{key}_yearly"])
     ws = new_ws(client)
+    assert "for the first year" not in client.get(f"/w/{ws['slug']}/billing").text
     client.post(f"/w/{ws['slug']}/billing/checkout", data={"plan": "team", "interval": "year"}, follow_redirects=False)
     assert "discount_id" not in launch[-1][3]
+
+
+@pytest.fixture
+def yearly_launch(monkeypatch, launch):
+    s = get_settings()
+    for key in ("starter", "team", "business"):
+        monkeypatch.setattr(s, f"polar_product_{key}_yearly", PRODUCTS[f"{key}_yearly"])
+        monkeypatch.setattr(s, f"polar_launch_discount_{key}_yearly", DISCOUNTS[f"{key}_yearly"])
+    return launch
+
+
+def test_yearly_launch_offer_checkout_and_founding_customer(client, yearly_launch):
+    ws = new_ws(client)
+    page = client.get(f"/w/{ws['slug']}/billing").text
+    assert "<strong>$590</strong> for the first year, then $890 a year" in page
+    assert "<strong>$1,490</strong> for the first year, then $1,990 a year" in page
+    assert "or their first year on a yearly plan" in page
+    client.post(f"/w/{ws['slug']}/billing/checkout", data={"plan": "team", "interval": "year"}, follow_redirects=False)
+    payload = yearly_launch[-1][3]
+    assert payload["products"] == ["prod-team-y"]
+    assert payload["discount_id"] == "disc-team-y" and payload["allow_discount_codes"] is False
+    # the monthly checkout still takes the monthly discount
+    client.post(f"/w/{ws['slug']}/billing/checkout", data={"plan": "team"}, follow_redirects=False)
+    assert yearly_launch[-1][3]["discount_id"] == "disc-team"
+    ev = sub_event(ws["id"], plan="team_yearly", user_id=main_user_id())
+    ev["data"]["discount_id"] = "disc-team-y"
+    send_webhook(client, ev)
+    with SessionLocal() as db:
+        sub = db.scalar(select(BillingSubscription).where(BillingSubscription.polar_subscription_id == ev["data"]["id"]))
+        assert (sub.plan, sub.billing_interval, sub.founding) == ("team", "year", True)
+    page = client.get(f"/w/{ws['slug']}/billing").text
+    assert "$590 for the first year, then $890 a year" in page and "Founding customer" in page
+
+
+def test_monthly_and_yearly_share_the_launch_limit(client, yearly_launch, monkeypatch):
+    with SessionLocal() as db:
+        taken = billing.founding_count(db)
+    monkeypatch.setattr(get_settings(), "launch_offer_limit", taken + 1)
+    ws = new_ws(client)
+    ev = sub_event(ws["id"], plan="starter_yearly", user_id=main_user_id())
+    ev["data"]["discount_id"] = "disc-starter-y"
+    send_webhook(client, ev)
+    other = new_ws(client)
+    page = client.get(f"/w/{other['slug']}/billing").text
+    assert "Founding customers" not in page and "for the first year" not in page
+    for interval in ("month", "year"):
+        client.post(f"/w/{other['slug']}/billing/checkout", data={"plan": "starter", "interval": interval},
+                    follow_redirects=False)
+        assert "discount_id" not in yearly_launch[-1][3]
 
 
 def test_launch_offer_closes_at_the_limit(client, launch, monkeypatch):
