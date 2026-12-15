@@ -41,6 +41,9 @@ PORT=8000
   stops a stranger from claiming a new instance before its owner opens `/setup`.
 - `BASE_URL`, `FORWARDED_ALLOW_IPS`: Railway ends HTTPS in front of the app (see
   "Running it on a server" in the README).
+- Visitor addresses: on Railway the app reads `X-Real-IP` (`CLIENT_IP_HEADER=auto`), which
+  Railway's edge sets to the address it sees and replaces if a visitor sends one, so sign-in
+  throttling and the demo start limit count real visitors.
 - `PORT=8000`: the port Railway sends web traffic to.
 - Optional, left out on purpose: `AI_API_KEY` (each owner adds their own key later).
   Never put a real key, `RAILWAY_AUDIT_TOKEN` or any other secret in the template.

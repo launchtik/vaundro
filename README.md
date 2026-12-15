@@ -360,8 +360,15 @@ instance with its own empty database, never on one with real data.
   key is needed or used, even if the server has one.
 - No IP addresses go into the activity and access logs.
 
+- New demos are limited per visitor address per hour and for everyone together per
+  minute. The per-visitor limit needs the visitor's real address: on Railway the app
+  reads `X-Real-IP` by itself; behind another proxy that overwrites a
+  client-address header, name it in `CLIENT_IP_HEADER`, because
+  `FORWARDED_ALLOW_IPS=*` alone trusts an address the visitor can write.
+
 Its settings (`DEMO_MODE`, `DEMO_TTL_HOURS`, `DEMO_STARTS_PER_HOUR`,
-`DEMO_MAX_ACTIVE`) are in [docs/configuration.md](docs/configuration.md#public-demo).
+`DEMO_STARTS_PER_MINUTE`, `DEMO_MAX_ACTIVE`, `CLIENT_IP_HEADER`) are in
+[docs/configuration.md](docs/configuration.md#public-demo).
 
 ## Hosted version
 
