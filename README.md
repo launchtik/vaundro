@@ -134,7 +134,7 @@ Anthropic key) to `.env` before `docker compose up`, or set it up per workspace 
 **AI settings**. To use a local model instead, see
 [docs/local-ai.md](docs/local-ai.md). Without AI set up, everything except AI analysis works.
 
-<!-- release:if image_public (off)
+<!-- release:if image_public -->
 ### Ready-made image
 
 Release images for amd64 and arm64 are at `ghcr.io/launchtik/vaundro`. To use one instead
@@ -142,7 +142,7 @@ of building, replace `build: .` under `api` in `docker-compose.yml` with
 `image: ghcr.io/launchtik/vaundro:0.1` and run `docker compose up -d`. For
 [transcription](#transcribing-recordings), the `0.1-transcribe` image has the speech
 libraries built in: use it for the `worker` service (in place of its `build:` section).
-release:end -->
+<!-- release:end -->
 
 <!-- release:if railway_template (off)
 ### One click on Railway

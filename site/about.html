@@ -19,10 +19,13 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="style.css?v=a3209e63">
   <link rel="stylesheet" href="pages.css?v=a3209e63">
-  <!-- release:if analytics (off)
+  <!-- release:if analytics | counter_url=https://demo.vaundro.com/e
   <meta name="vaundro-counter" content="{{counter_url}}">
   <script src="/count.js" defer></script>
-  release:end -->
+  release:then -->
+  <meta name="vaundro-counter" content="https://demo.vaundro.com/e">
+  <script src="/count.js" defer></script>
+  <!-- release:end -->
 </head>
 <body>
   <header class="top">
@@ -35,9 +38,11 @@
         <a href="index.html#pricing">Pricing</a>
         <a href="index.html#waitlist">Waitlist</a>
         <a href="https://demo.vaundro.com/">Demo</a>
-        <!-- release:if repo_public (off)
+        <!-- release:if repo_public | repo_url=https://github.com/launchtik/vaundro
         <a href="{{repo_url}}">GitHub</a>
-        release:end -->
+        release:then -->
+        <a href="https://github.com/launchtik/vaundro">GitHub</a>
+        <!-- release:end -->
       </nav>
     </div>
   </header>
@@ -102,12 +107,14 @@
             server keeps working whatever happens to the project.</li>
           <li>There is no telemetry. The project doesn't know who runs Vaundro.</li>
         </ul>
-        <!-- release:if repo_public (off)
+        <!-- release:if repo_public | repo_url=https://github.com/launchtik/vaundro
         <p>The code is at <a href="{{repo_url}}">github.com/launchtik/vaundro</a>.</p>
-        release:end -->
-        <!-- release:if not repo_public -->
-        <p>The code goes public with the first release.</p>
+        release:then -->
+        <p>The code is at <a href="https://github.com/launchtik/vaundro">github.com/launchtik/vaundro</a>.</p>
         <!-- release:end -->
+        <!-- release:if not repo_public (off)
+        <p>The code goes public with the first release.</p>
+        release:end -->
       </section>
 
 
@@ -116,9 +123,11 @@
         <p>Email <strong>hello@vaundro.com</strong> for questions, feedback or anything on these
           pages that looks wrong. Security problems go to <strong>security@vaundro.com</strong>;
           the <a href="security.html#report">reporting steps</a> say what to include.</p>
-        <!-- release:if repo_public (off)
+        <!-- release:if repo_public | repo_url=https://github.com/launchtik/vaundro
         <p>Bug reports and feature ideas: <a href="{{repo_url}}/issues">GitHub issues</a>.</p>
-        release:end -->
+        release:then -->
+        <p>Bug reports and feature ideas: <a href="https://github.com/launchtik/vaundro/issues">GitHub issues</a>.</p>
+        <!-- release:end -->
       </section>
 
       <section id="contribute">

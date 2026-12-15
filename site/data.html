@@ -19,10 +19,13 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="style.css?v=a3209e63">
   <link rel="stylesheet" href="pages.css?v=a3209e63">
-  <!-- release:if analytics (off)
+  <!-- release:if analytics | counter_url=https://demo.vaundro.com/e
   <meta name="vaundro-counter" content="{{counter_url}}">
   <script src="/count.js" defer></script>
-  release:end -->
+  release:then -->
+  <meta name="vaundro-counter" content="https://demo.vaundro.com/e">
+  <script src="/count.js" defer></script>
+  <!-- release:end -->
 </head>
 <body>
   <header class="top">
@@ -35,9 +38,11 @@
         <a href="index.html#pricing">Pricing</a>
         <a href="index.html#waitlist">Waitlist</a>
         <a href="https://demo.vaundro.com/">Demo</a>
-        <!-- release:if repo_public (off)
+        <!-- release:if repo_public | repo_url=https://github.com/launchtik/vaundro
         <a href="{{repo_url}}">GitHub</a>
-        release:end -->
+        release:then -->
+        <a href="https://github.com/launchtik/vaundro">GitHub</a>
+        <!-- release:end -->
       </nav>
     </div>
   </header>
@@ -349,10 +354,10 @@
           <li>AI answers were prepared in advance. The demo sends nothing to any AI provider.</li>
           <li>No IP addresses are written to the demo's logs. The address is used only for a
             moment, in memory, to limit how many demos one address can start in an hour.</li>
-          <!-- release:if analytics (off)
+          <!-- release:if analytics -->
           <li>A few actions, such as starting a demo or opening a transcript, are counted as daily
             totals. Nothing that identifies a visitor, and nothing they type, is kept.</li>
-          release:end -->
+          <!-- release:end -->
         </ul>
       </section>
 

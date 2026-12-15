@@ -73,10 +73,13 @@
       .swap > *, .period .thumb, .period button, .ticket { transition: none !important; }
     }
   </style>
-  <!-- release:if analytics (off)
+  <!-- release:if analytics | counter_url=https://demo.vaundro.com/e
   <meta name="vaundro-counter" content="{{counter_url}}">
   <script src="/count.js" defer></script>
-  release:end -->
+  release:then -->
+  <meta name="vaundro-counter" content="https://demo.vaundro.com/e">
+  <script src="/count.js" defer></script>
+  <!-- release:end -->
 </head>
 <body>
   <!-- Faint drafting tools and grid points behind the page, drawn by objects.js. -->
@@ -92,9 +95,11 @@
         <a href="#pricing">Pricing</a>
         <a href="#waitlist">Waitlist</a>
         <a href="https://demo.vaundro.com/">Demo</a>
-        <!-- release:if repo_public (off)
+        <!-- release:if repo_public | repo_url=https://github.com/launchtik/vaundro
         <a href="{{repo_url}}">GitHub</a>
-        release:end -->
+        release:then -->
+        <a href="https://github.com/launchtik/vaundro">GitHub</a>
+        <!-- release:end -->
       </nav>
     </div>
   </header>
@@ -123,19 +128,25 @@
           their exact words.</p>
         <p class="lead-small">Self-host it for free, bring your own AI key, and keep your
           interviews on a server you choose.</p>
-        <!-- release:if not repo_public -->
+        <!-- release:if not repo_public (off)
         <div class="cta">
           <a class="btn primary" href="https://demo.vaundro.com/">Try the live demo</a>
           <a class="btn" href="#waitlist">Join the hosted waitlist</a>
         </div>
-        <!-- release:end -->
-        <!-- release:if repo_public (off)
+        release:end -->
+        <!-- release:if repo_public | repo_url=https://github.com/launchtik/vaundro
         <div class="cta">
           <a class="btn primary" href="https://demo.vaundro.com/">Try the live demo</a>
           <a class="btn" href="{{repo_url}}#quick-start-docker">Self-host for free</a>
         </div>
         <p class="cta-more"><a href="#waitlist">Or join the hosted waitlist</a></p>
-        release:end -->
+        release:then -->
+        <div class="cta">
+          <a class="btn primary" href="https://demo.vaundro.com/">Try the live demo</a>
+          <a class="btn" href="https://github.com/launchtik/vaundro#quick-start-docker">Self-host for free</a>
+        </div>
+        <p class="cta-more"><a href="#waitlist">Or join the hosted waitlist</a></p>
+        <!-- release:end -->
         <p class="cta-note">No signup required. You get your own private copy of a sample
           workspace.</p>
       </div>
@@ -396,9 +407,11 @@
             <li>Docker setup in one command</li>
             <li>Transcription and local AI, if you switch them on</li>
           </ul>
-          <!-- release:if repo_public (off)
+          <!-- release:if repo_public | repo_url=https://github.com/launchtik/vaundro
           <a class="btn" href="{{repo_url}}#quick-start-docker">Install guide</a>
-          release:end -->
+          release:then -->
+          <a class="btn" href="https://github.com/launchtik/vaundro#quick-start-docker">Install guide</a>
+          <!-- release:end -->
           <!-- release:if railway_template (off)
           <a class="btn" href="https://railway.com/new/template/{{railway_template}}">Deploy on Railway</a>
           release:end -->
@@ -609,9 +622,11 @@
             Hosted Vaundro opens in February 2027; join the waitlist and we'll email you when
             it does.</p>
           <a class="btn primary" href="https://demo.vaundro.com/">Try the live demo</a>
-          <!-- release:if repo_public (off)
+          <!-- release:if repo_public | repo_url=https://github.com/launchtik/vaundro
           <a class="btn" href="{{repo_url}}">View on GitHub</a>
-          release:end -->
+          release:then -->
+          <a class="btn" href="https://github.com/launchtik/vaundro">View on GitHub</a>
+          <!-- release:end -->
         </div>
       <!--
         Kit form "Vaundro waitlist" (new Kit account, 13 Dec 2026). To switch
@@ -665,10 +680,13 @@
       <a href="vs-condens-aurelius.html">Vaundro vs Condens and Aurelius</a>
       <a href="privacy.html">Waitlist privacy notice</a>
       <a href="mailto:hello@vaundro.com">Contact</a>
-      <!-- release:if repo_public (off)
+      <!-- release:if repo_public | repo_url=https://github.com/launchtik/vaundro
       <a href="{{repo_url}}">GitHub</a>
       <a href="{{repo_url}}/tree/main/docs#readme">Documentation</a>
-      release:end -->
+      release:then -->
+      <a href="https://github.com/launchtik/vaundro">GitHub</a>
+      <a href="https://github.com/launchtik/vaundro/tree/main/docs#readme">Documentation</a>
+      <!-- release:end -->
       <a href="security.html">Security</a>
       <a href="data.html">Data handling</a>
       <a href="about.html">About</a>

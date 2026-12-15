@@ -22,9 +22,9 @@ Evidence points at the code, a test or a document. "Checked" means it was run, n
 | Capability | Status | Evidence |
 |---|---|---|
 | AGPL-3.0-or-later license | Available | `LICENSE`, `pyproject.toml` |
-| Public source code | Planned (release day) | GitHub reports `launchtik/vaundro` as private; GitHub links on the site and README are hidden blocks switched by `repo_public` in `release.toml` |
-| Released version | Planned | `pyproject.toml` says `0.1.0`; no git tag or GitHub release yet; `CHANGELOG.md` "0.1.0 (not yet released)" |
-| Ready-made Docker images (`ghcr.io/launchtik/vaundro`) | Planned | `.github/workflows/docker-image.yml` runs on a `v*` tag; README section hidden until `image_public` in `release.toml` |
+| Public source code | Available | `launchtik/vaundro` is public on GitHub; `repo_public = true` in `release.toml` |
+| Released version | Available | `v0.1.0` tag and GitHub release; `CHANGELOG.md` "0.1.0" with its date |
+| Ready-made Docker images (`ghcr.io/launchtik/vaundro`) | Available | Published by `.github/workflows/docker-image.yml` from the `v0.1.0` tag (`0.1`, `0.1-transcribe`); package public; README section on (`image_public`) |
 | One-click Railway template | Planned | `docs/railway-template.md`; README and homepage buttons hidden until `railway_template` in `release.toml` |
 
 ## Self-hosting
