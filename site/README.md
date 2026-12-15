@@ -4,7 +4,8 @@ The static website, with the hosted Vaundro waitlist: `index.html` and `style.cs
 plus `dovetail-alternative.html` and `vs-condens-aurelius.html` (honest comparisons with
 Dovetail, Condens and Aurelius; recheck their facts against each company's own pages before
 each launch post, and update the date on each), and the trust pages `security.html`,
-`data.html`, `about.html` and `roadmap.html`, the waitlist privacy notice `privacy.html` and
+`data.html`, `about.html` and `roadmap.html`, the "Get Vaundro" page `get.html` (where the demo
+bar and the end of the demo's "Start here" sheet send people: self-host or the hosted waitlist), the waitlist privacy notice `privacy.html` and
 `404.html` (styled by `pages.css` on top of `style.css`;
 every claim on them comes from `docs/feature-inventory.md` and the code, so update them
 together), and `.well-known/security.txt` (renew its `Expires` date within a year),
@@ -125,7 +126,7 @@ sed -i -E "s/\?v=[0-9a-f]+/?v=$v/g" *.html
 ## Search engines
 
 `robots.txt` lets every crawler in and points to `sitemap.xml`. The sitemap lists the
-public pages (home, the two comparison pages and the four trust pages); `privacy.html` and `404.html` are `noindex` and left out.
+public pages (home, Get Vaundro, the two comparison pages and the four trust pages); `privacy.html` and `404.html` are `noindex` and left out.
 `404.html` is what Cloudflare Pages shows, with a 404 status, for any address that doesn't exist
 (without it, unknown addresses showed the home page). It uses root paths (`/style.css`, `/`)
 because it can be served at any depth; keep its `?v=` in step with the other pages.

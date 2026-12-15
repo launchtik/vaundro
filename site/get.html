@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Get Vaundro: self-host it free, or join the hosted waitlist</title>
+  <meta name="description" content="Two ways to use Vaundro, the open-source user research repository: run it free on your own server, or let us host it for you from February 2027.">
+  <link rel="canonical" href="https://vaundro.com/get">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Vaundro">
+  <meta property="og:title" content="Get Vaundro">
+  <meta property="og:description" content="Run Vaundro free on your own server, or join the waitlist for hosting.">
+  <meta property="og:url" content="https://vaundro.com/get">
+  <meta property="og:image" content="https://vaundro.com/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Vaundro: every customer interview, in one place you own. The open-source research repository.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="style.css?v=474c1a36">
+  <link rel="stylesheet" href="pages.css?v=474c1a36">
+  <style>
+    /* Get Vaundro: the two ways in, side by side. Uses the plan cards from style.css; the
+       struck price matches index.html's (kept inline there too, until the homepage update
+       moves it into style.css). */
+    :root { --strike: #d32f2f; }
+    @media (prefers-color-scheme: dark) { :root:not([data-mode=light]):not([data-theme=light]) { --strike: #f87171; } }
+    .get { padding-top: 44px; padding-bottom: 72px; }
+    .get-head { max-width: 46rem; margin-bottom: 2.2rem; }
+    .get-head h1 { font-size: clamp(2.2rem, 4.6vw, 3.4rem); text-wrap: balance; }
+    .get-head .lead { max-width: 40rem; margin-bottom: 0; }
+    .ways { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; max-width: 58rem; }
+    .ways .plan { padding: 26px 24px 24px; }
+    .ways .plan ul { align-content: start; }
+    .ways .plan h2 { font-size: .9rem; font-weight: 700; color: var(--accent); margin: 0 0 .4rem; }
+    .ways .price s { text-decoration: line-through 3px var(--strike); }
+    .ways .price small { font-family: var(--mono); font-size: .82rem; font-weight: 400; color: var(--muted); }
+    .ways .acts { display: flex; flex-wrap: wrap; gap: 12px; }
+    .ways .acts .btn { align-self: auto; }
+    .install { max-width: 46rem; margin-top: 64px; }
+    .install h2 { font-family: var(--serif); font-weight: 600; font-size: 1.7rem; line-height: 1.2; letter-spacing: -.01em; margin: .5rem 0 .8rem; }
+    .install p { color: var(--muted); }
+    .install pre { margin: 0 0 1rem; padding: 16px 18px; overflow-x: auto; background: var(--card); border: 1px solid var(--line);
+      border-left: 3px solid var(--accent); font: .86rem/1.7 var(--mono); }
+    .install pre code { background: none; padding: 0; font-size: inherit; }
+    @media (max-width: 760px) {
+      .ways { grid-template-columns: minmax(0, 1fr); }
+      .get { padding-top: 28px; }
+      .install { margin-top: 48px; }
+    }
+  </style>
+  <!-- release:if analytics | counter_url=https://demo.vaundro.com/e
+  <meta name="vaundro-counter" content="{{counter_url}}">
+  <script src="/count.js" defer></script>
+  release:then -->
+  <meta name="vaundro-counter" content="https://demo.vaundro.com/e">
+  <script src="/count.js" defer></script>
+  <!-- release:end -->
+</head>
+<body>
+  <header class="top">
+    <div class="wrap row">
+      <a class="logo" href="index.html" aria-label="Vaundro home">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>
+        Vaundro
+      </a>
+      <nav>
+        <a href="index.html#pricing">Pricing</a>
+        <a href="index.html#waitlist">Waitlist</a>
+        <a href="https://demo.vaundro.com/">Demo</a>
+        <!-- release:if repo_public | repo_url=https://github.com/launchtik/vaundro
+        <a href="{{repo_url}}">GitHub</a>
+        release:then -->
+        <a href="https://github.com/launchtik/vaundro">GitHub</a>
+        <!-- release:end -->
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap get">
+    <div class="get-head">
+      <p class="label">Get Vaundro</p>
+      <h1>Run it yourself, or let us run it.</h1>
+      <p class="lead">Both run the same open-source code. The difference is who looks after the
+        server.</p>
+    </div>
+
+    <!-- Prices match the plans on index.html and PLANS in app/billing/__init__.py: Starter $29 a
+         month, launch offer $19 a month for the first 12 months on a monthly plan. Change them together. -->
+    <div class="ways">
+      <section class="plan featured" aria-labelledby="self-host">
+        <h2 id="self-host">Self-host</h2>
+        <p class="price">$0</p>
+        <p class="per">free and open source (AGPL-3.0)</p>
+        <p class="limits">Unlimited workspaces, editors and viewers</p>
+        <ul>
+          <li>Runs on your own infrastructure, so interviews stay on your server</li>
+          <li>Docker setup in one command</li>
+          <li>Transcription and local AI, if you switch them on</li>
+        </ul>
+        <!-- release:if repo_public | repo_url=https://github.com/launchtik/vaundro
+        <div class="acts">
+          <a class="btn primary" href="{{repo_url}}/blob/main/docs/installation.md">Installation guide</a>
+          <a class="btn" href="{{repo_url}}">View on GitHub</a>
+        </div>
+        release:then -->
+        <div class="acts">
+          <a class="btn primary" href="https://github.com/launchtik/vaundro/blob/main/docs/installation.md">Installation guide</a>
+          <a class="btn" href="https://github.com/launchtik/vaundro">View on GitHub</a>
+        </div>
+        <!-- release:end -->
+      </section>
+
+      <section class="plan" aria-labelledby="hosted">
+        <h2 id="hosted">Managed hosting</h2>
+        <p class="price"><s>$29</s><span class="sr"> a month, now</span> $19 <small>a month</small></p>
+        <p class="per">Starter plan at the launch offer: $19 a month for your first 12 months on a monthly plan.
+          Team and Business cost more.</p>
+        <p class="limits">Limits depend on the plan: Starter has 3 editors, Team and Business unlimited</p>
+        <ul>
+          <li>Hosting, updates and nightly backups done for you</li>
+          <li>Viewers are always free</li>
+          <li>Opens in February 2027, with a 14-day free trial</li>
+        </ul>
+        <div class="acts">
+          <a class="btn" href="index.html#waitlist">Join the waitlist</a>
+          <a class="btn" href="index.html#pricing">Compare plans</a>
+        </div>
+      </section>
+    </div>
+
+    <section class="install" id="install" aria-labelledby="install-title">
+      <p class="label">Quick start</p>
+      <h2 id="install-title">Try it on your own machine</h2>
+      <p>You need Docker with Compose. In a terminal:</p>
+      <pre><code>git clone https://github.com/launchtik/vaundro.git
+cd vaundro
+echo "SECRET_KEY=$(openssl rand -hex 32)" &gt; .env
+docker compose up -d --build</code></pre>
+      <p>Then open <code>http://localhost:8000</code> and create the first account; you become the
+        owner. Keep the <code>.env</code> file with your backups. The
+        <!-- release:if repo_public | repo_url=https://github.com/launchtik/vaundro
+        <a href="{{repo_url}}/blob/main/docs/installation.md">installation guide</a>
+        release:then -->
+        <a href="https://github.com/launchtik/vaundro/blob/main/docs/installation.md">installation guide</a>
+        <!-- release:end -->
+        covers putting it on a server with HTTPS, and installing without Docker.</p>
+    </section>
+  </main>
+
+  <footer class="wrap">
+    <p><a href="index.html">Back to Vaundro</a> · <a href="security.html">Security</a> ·
+      <a href="data.html">Data handling</a> · <a href="roadmap.html">Roadmap</a> ·
+      <a href="privacy.html">Waitlist privacy notice</a></p>
+  </footer>
+</body>
+</html>
