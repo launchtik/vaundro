@@ -27,10 +27,11 @@
     @media (prefers-color-scheme: dark) { :root:not([data-mode=light]):not([data-theme=light]) { --strike: #f87171; } }
     .get { padding-top: 44px; padding-bottom: 72px; }
     .get-head { max-width: 46rem; margin-bottom: 2.2rem; }
-    .get-head h1 { font-size: clamp(2.2rem, 4.6vw, 3.4rem); }
+    .get-head h1 { font-size: clamp(2.2rem, 4.6vw, 3.4rem); text-wrap: balance; }
     .get-head .lead { max-width: 40rem; margin-bottom: 0; }
     .ways { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; max-width: 58rem; }
     .ways .plan { padding: 26px 24px 24px; }
+    .ways .plan ul { align-content: start; }
     .ways .plan h2 { font-size: .9rem; font-weight: 700; color: var(--accent); margin: 0 0 .4rem; }
     .ways .price s { text-decoration: line-through 3px var(--strike); }
     .ways .price small { font-family: var(--mono); font-size: .82rem; font-weight: 400; color: var(--muted); }
@@ -129,7 +130,7 @@
     </div>
 
     <section class="install" id="install" aria-labelledby="install-title">
-      <p class="label">Self-host</p>
+      <p class="label">Quick start</p>
       <h2 id="install-title">Try it on your own machine</h2>
       <p>You need Docker with Compose. In a terminal:</p>
       <pre><code>git clone https://github.com/launchtik/vaundro.git
