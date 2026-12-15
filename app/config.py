@@ -51,6 +51,11 @@ class Settings(BaseSettings):
     session_idle_minutes: int = 120
     # Session cookie "Secure" flag. Unset = on when the request came over https.
     cookie_secure: bool | None = None
+    # Header holding the visitor's address, set by a proxy that overwrites it on every
+    # request. "auto" = X-Real-IP on Railway (its edge replaces any copy a visitor sends),
+    # else the connection's address after FORWARDED_ALLOW_IPS; "none" = always the
+    # connection's address. Never name a header visitors can write themselves.
+    client_ip_header: str = "auto"
     # Public URL, e.g. https://research.example.com. Used for invite links and
     # to check the Origin of form posts. Unset = taken from the request.
     base_url: str | None = None
@@ -75,6 +80,7 @@ class Settings(BaseSettings):
     demo_mode: bool = False
     demo_ttl_hours: int = 24          # each visitor's copy is deleted this long after it was made
     demo_starts_per_hour: int = 5     # new demos per IP address per hour
+    demo_starts_per_minute: int = 30  # new demos per minute from everyone together
     demo_max_active: int = 500        # refuse new demos above this many live copies
     # Launch counts (app/usage.py): daily totals of a fixed list of 12 events, nothing else.
     # Works only together with DEMO_MODE=true, so a self-hosted install never counts anything.
@@ -99,10 +105,14 @@ class Settings(BaseSettings):
     polar_product_team_yearly: str | None = None
     polar_product_business_yearly: str | None = None
     # Launch offer: one Polar discount per monthly plan (fixed amount off for 12 months, limited to
-    # that plan's monthly product). Unset = no launch offer. docs/hosted.md has the amounts.
+    # that plan's monthly product), and one per yearly plan (fixed amount off once, limited to that
+    # plan's yearly product). Unset = no launch offer there. docs/hosted.md has the amounts.
     polar_launch_discount_starter: str | None = None
     polar_launch_discount_team: str | None = None
     polar_launch_discount_business: str | None = None
+    polar_launch_discount_starter_yearly: str | None = None
+    polar_launch_discount_team_yearly: str | None = None
+    polar_launch_discount_business_yearly: str | None = None
     # How many founding customers get the launch offer. Unset = no limit in Vaundro (Polar's own
     # "maximum redemptions" on the discounts still applies). Set it on the server, not in the repo.
     launch_offer_limit: int | None = None
@@ -141,7 +151,8 @@ class Settings(BaseSettings):
                      "railway_project_id", "polar_access_token", "polar_webhook_secret", "polar_product_starter",
                      "polar_product_team", "polar_product_business", "polar_product_starter_yearly",
                      "polar_product_team_yearly", "polar_product_business_yearly", "polar_launch_discount_starter",
-                     "polar_launch_discount_team", "polar_launch_discount_business", "launch_offer_limit", mode="before")
+                     "polar_launch_discount_team", "polar_launch_discount_business", "polar_launch_discount_starter_yearly",
+                     "polar_launch_discount_team_yearly", "polar_launch_discount_business_yearly", "launch_offer_limit", mode="before")
     @classmethod
     def _blank_is_unset(cls, v):
         # docker-compose passes unset variables as empty strings.

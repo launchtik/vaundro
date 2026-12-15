@@ -34,6 +34,7 @@ These are read by the web server or Docker Compose, not by Vaundro itself:
 | Variable | Default | Meaning |
 |---|---|---|
 | `FORWARDED_ALLOW_IPS` | `127.0.0.1` | Proxies whose `X-Forwarded-Proto` and `X-Forwarded-For` headers are trusted. Behind a proxy that handles HTTPS, set its address, or `*` if only the proxy can reach the app. Needed for correct IP addresses in the logs and for HTTPS-only headers |
+| `CLIENT_IP_HEADER` | `auto` | Header that holds the visitor's address, for a proxy that **overwrites** it on every request. `auto` uses `X-Real-IP` on Railway (its edge replaces any copy a visitor sends) and the connection's address elsewhere; `none` always uses the connection's address. Used for sign-in throttling, the demo start limit and the logs. Never name a header that visitors can reach the app without, or they could write any address |
 | `BIND_ADDRESS` | `0.0.0.0` | Docker Compose only: the host address port 8000 is published on. Use `127.0.0.1` when the proxy runs on the same machine |
 
 ## AI
@@ -97,7 +98,8 @@ public demo".
 |---|---|---|
 | `DEMO_MODE` | `false` | Turns the server into a public demo |
 | `DEMO_TTL_HOURS` | `24` | How long a visitor's copy lasts |
-| `DEMO_STARTS_PER_HOUR` | `5` | New demos per IP address per hour |
+| `DEMO_STARTS_PER_HOUR` | `5` | New demos per IP address per hour (per /64 for IPv6). Needs the visitor's real address (`CLIENT_IP_HEADER`) |
+| `DEMO_STARTS_PER_MINUTE` | `30` | New demos per minute from everyone together, so nobody can fill `DEMO_MAX_ACTIVE` in one burst |
 | `DEMO_MAX_ACTIVE` | `500` | Refuse new demos above this many live copies |
 | `USAGE_COUNTS` | `false` | Demo only: count a few actions as daily totals ([analytics.md](analytics.md)) |
 | `USAGE_VIEW_PASSWORD` | empty | Demo only: password for the `/usage` page; empty means no page |
@@ -124,7 +126,10 @@ Only for the paid hosted service. Self-hosted servers leave all of these unset. 
 | `POLAR_LAUNCH_DISCOUNT_STARTER` | none | Polar discount id of Starter's launch offer |
 | `POLAR_LAUNCH_DISCOUNT_TEAM` | none | Polar discount id of Team's launch offer |
 | `POLAR_LAUNCH_DISCOUNT_BUSINESS` | none | Polar discount id of Business's launch offer |
-| `LAUNCH_OFFER_LIMIT` | none | How many founding customers get the launch offer (none = only Polar's own limit) |
+| `POLAR_LAUNCH_DISCOUNT_STARTER_YEARLY` | none | Polar discount id of Starter's yearly launch offer (first year) |
+| `POLAR_LAUNCH_DISCOUNT_TEAM_YEARLY` | none | Polar discount id of Team's yearly launch offer (first year) |
+| `POLAR_LAUNCH_DISCOUNT_BUSINESS_YEARLY` | none | Polar discount id of Business's yearly launch offer (first year) |
+| `LAUNCH_OFFER_LIMIT` | none | How many founding customers get the launch offer, monthly and yearly together (none = only Polar's own limit) |
 
 ## Build options (Docker image)
 

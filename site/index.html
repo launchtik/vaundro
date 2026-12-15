@@ -47,7 +47,6 @@
     .swap .yr { opacity: 0; transform: translateY(14px); pointer-events: none; }
     .plans.yearly .swap .mo { opacity: 0; transform: translateY(-14px); pointer-events: none; }
     .plans.yearly .swap .yr { opacity: 1; transform: none; pointer-events: auto; }
-    .plans.yearly .swap .ticket { transform: translateY(-10px) rotate(-4deg) scale(.96); }
     .plan .price.swap { margin-bottom: .55rem; }
     .plan .price s { text-decoration: line-through 3px var(--strike); }
     .plan .price small { font-family: var(--mono); font-size: .82rem; font-weight: 400; color: var(--muted); }
@@ -66,11 +65,9 @@
       color: var(--accent-ink); border-left: 2px dashed var(--accent-soft); border-radius: 0 4px 4px 0; line-height: 1; }
     .ticket .off b { font-family: var(--serif); font-size: 1.3rem; font-weight: 600; }
     .ticket .off i { font-style: normal; font-size: .7rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; margin-top: .2rem; }
-    .yr-note { align-self: center; margin: 0 0 1rem; font-size: .82rem; color: var(--muted); }
-    .yr-note b { display: block; color: var(--fg); font-weight: 500; }
     @media (hover: hover) {
-      .plans:not(.yearly) .ticket { transition: transform .3s cubic-bezier(.3, 0, .2, 1.4), opacity .35s; }
-      .plans:not(.yearly) .plan:hover .ticket { transform: rotate(-2.5deg) translateY(-2px); }
+      .plans .swap .ticket { transition: transform .3s cubic-bezier(.3, 0, .2, 1.4), opacity .35s; }
+      .plans:not(.yearly) .plan:hover .ticket.mo, .plans.yearly .plan:hover .ticket.yr { transform: rotate(-2.5deg) translateY(-2px); }
     }
     @media (prefers-reduced-motion: reduce) {
       .swap > *, .period .thumb, .period button, .ticket { transition: none !important; }
@@ -379,7 +376,8 @@
 
       <!-- Prices and limits match PLANS in app/billing/__init__.py. Limits (decided 13 Dec 2026): viewers free, Starter 3 editors,
            Team and Business unlimited editors. Prices (decided 14 Dec 2026): $29/$89/$199 a month, $290/$890/$1,990 a year,
-           launch offer $19/$59/$149 a month on monthly plans, kept for 12 months by founding customers. Change both together. -->
+           launch offer $19/$59/$149 a month on monthly plans, kept for 12 months by founding customers, and (15 Dec 2026)
+           $190/$590/$1,490 for the first year of a yearly plan. Change both together. -->
       <div class="plan-switch">
       <div class="period" role="group" aria-label="Billing period">
         <span class="thumb" aria-hidden="true"></span>
@@ -407,10 +405,10 @@
         </div>
         <div class="plan">
           <h3>Starter</h3>
-          <p class="price swap"><span class="mo"><s>$29</s><span class="sr"> a month, now $19 at the launch offer</span></span><span class="yr" aria-hidden="true">$290 <small>a year</small></span></p>
+          <p class="price swap"><span class="mo"><s>$29</s><span class="sr"> a month, now $19 at the launch offer</span></span><span class="yr" aria-hidden="true"><s>$290</s><span class="sr"> a year, now $190 for the first year at the launch offer</span> <small>a year</small></span></p>
           <div class="swap">
             <p class="ticket mo"><span class="tk"><span>Launch offer</span><strong>$19</strong> <small>a month</small></span><span class="off"><b>34%</b><i>off</i></span></p>
-            <p class="yr-note yr" aria-hidden="true"><b>Billed once a year</b>Pay for 10 months, use 12</p>
+            <p class="ticket yr" aria-hidden="true"><span class="tk"><span>Launch offer</span><strong>$190</strong> <small>first year</small></span><span class="off"><b>34%</b><i>off</i></span></p>
           </div>
           <p class="limits">1 workspace, 3 editors, free viewers</p>
           <p class="fit">For a founder or a small research team.</p>
@@ -423,10 +421,10 @@
         </div>
         <div class="plan featured">
           <h3>Team</h3>
-          <p class="price swap"><span class="mo"><s>$89</s><span class="sr"> a month, now $59 at the launch offer</span></span><span class="yr" aria-hidden="true">$890 <small>a year</small></span></p>
+          <p class="price swap"><span class="mo"><s>$89</s><span class="sr"> a month, now $59 at the launch offer</span></span><span class="yr" aria-hidden="true"><s>$890</s><span class="sr"> a year, now $590 for the first year at the launch offer</span> <small>a year</small></span></p>
           <div class="swap">
             <p class="ticket mo"><span class="tk"><span>Launch offer</span><strong>$59</strong> <small>a month</small></span><span class="off"><b>34%</b><i>off</i></span></p>
-            <p class="yr-note yr" aria-hidden="true"><b>Billed once a year</b>Pay for 10 months, use 12</p>
+            <p class="ticket yr" aria-hidden="true"><span class="tk"><span>Launch offer</span><strong>$590</strong> <small>first year</small></span><span class="off"><b>34%</b><i>off</i></span></p>
           </div>
           <p class="limits">1 workspace, unlimited editors</p>
           <p class="fit">For a product team that shares its research.</p>
@@ -438,10 +436,10 @@
         </div>
         <div class="plan">
           <h3>Business</h3>
-          <p class="price swap"><span class="mo"><s>$199</s><span class="sr"> a month, now $149 at the launch offer</span></span><span class="yr" aria-hidden="true">$1,990 <small>a year</small></span></p>
+          <p class="price swap"><span class="mo"><s>$199</s><span class="sr"> a month, now $149 at the launch offer</span></span><span class="yr" aria-hidden="true"><s>$1,990</s><span class="sr"> a year, now $1,490 for the first year at the launch offer</span> <small>a year</small></span></p>
           <div class="swap">
             <p class="ticket mo"><span class="tk"><span>Launch offer</span><strong>$149</strong> <small>a month</small></span><span class="off"><b>25%</b><i>off</i></span></p>
-            <p class="yr-note yr" aria-hidden="true"><b>Billed once a year</b>Pay for 10 months, use 12</p>
+            <p class="ticket yr" aria-hidden="true"><span class="tk"><span>Launch offer</span><strong>$1,490</strong> <small>first year</small></span><span class="off"><b>25%</b><i>off</i></span></p>
           </div>
           <p class="limits">Up to 5 workspaces, unlimited editors</p>
           <p class="fit">For research across several products or clients.</p>
@@ -482,6 +480,7 @@
             <tr><th scope="row">Monthly</th><td>Free</td><td>$29</td><td class="hot">$89</td><td>$199</td></tr>
             <tr><th scope="row">Launch offer <em>(monthly plan, first 12 months)</em></th><td>Free</td><td>$19 a month</td><td class="hot">$59 a month</td><td>$149 a month</td></tr>
             <tr><th scope="row">Yearly</th><td>Free</td><td>$290</td><td class="hot">$890</td><td>$1,990</td></tr>
+            <tr><th scope="row">Launch offer <em>(yearly plan, first year)</em></th><td>Free</td><td>$190</td><td class="hot">$590</td><td>$1,490</td></tr>
             <tr><th scope="row">Free trial</th><td>Not needed</td><td>14 days</td><td class="hot">14 days</td><td>14 days</td></tr>
             <tr class="group"><th scope="rowgroup" colspan="5">People and workspaces</th></tr>
             <tr><th scope="row">Editors</th><td>Unlimited</td><td>3</td><td class="hot">Unlimited</td><td>Unlimited</td></tr>
@@ -506,9 +505,9 @@
           </tbody>
         </table>
       </div>
-      <p class="note">The launch offer is for founding customers on a monthly plan: you pay it for
-        your first 12 months, then the regular monthly price. A yearly plan costs the same as ten
-        months. Hosted plans aren't open yet; they're planned to open in February 2027,
+      <p class="note">The launch offer is for founding customers: on a monthly plan you pay it for
+        your first 12 months, and on a yearly plan for your first year, then the regular price. A
+        yearly plan costs the same as ten months. Hosted plans aren't open yet; they're planned to open in February 2027,
         with nightly backups, the MCP server and transcription from the first day. The monthly
         transcription hour limit for each plan is set before they open. Until then, prices,
         limits and features may still change.</p>
@@ -580,9 +579,9 @@
         <details>
           <summary>What is the launch offer?</summary>
           <p>While the launch offer is open, founding customers who start a monthly plan pay
-            $19, $59 or $149 a month instead of $29, $89 or $199. You keep that price for your
-            first 12 months; after that the plan costs the regular monthly price. Yearly plans
-            are $290, $890 or $1,990 a year and don't take the launch offer.</p>
+            $19, $59 or $149 a month instead of $29, $89 or $199, for their first 12 months.
+            On a yearly plan they pay $190, $590 or $1,490 for the first year instead of $290,
+            $890 or $1,990. After that the plan costs the regular price.</p>
         </details>
         <details>
           <summary>How does the free trial work?</summary>
@@ -644,7 +643,6 @@
         <label for="current_tool">What do you use for interviews today? <span class="opt">(optional)</span></label>
         <input id="current_tool" name="fields[current_tool]" type="text" maxlength="200" placeholder="Dovetail, Notion, spreadsheets…">
 
-        <!-- DRAFT consent wording: not legal advice, needs lawyer review before the page goes live. -->
         <label class="consent">
           <input id="consent" name="fields[waitlist_consent]" type="checkbox" value="yes" required>
           <span>I agree that Vaundro may use my email address (and the optional answers above)
