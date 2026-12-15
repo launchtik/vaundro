@@ -51,6 +51,11 @@ class Settings(BaseSettings):
     session_idle_minutes: int = 120
     # Session cookie "Secure" flag. Unset = on when the request came over https.
     cookie_secure: bool | None = None
+    # Header holding the visitor's address, set by a proxy that overwrites it on every
+    # request. "auto" = X-Real-IP on Railway (its edge replaces any copy a visitor sends),
+    # else the connection's address after FORWARDED_ALLOW_IPS; "none" = always the
+    # connection's address. Never name a header visitors can write themselves.
+    client_ip_header: str = "auto"
     # Public URL, e.g. https://research.example.com. Used for invite links and
     # to check the Origin of form posts. Unset = taken from the request.
     base_url: str | None = None
@@ -75,6 +80,7 @@ class Settings(BaseSettings):
     demo_mode: bool = False
     demo_ttl_hours: int = 24          # each visitor's copy is deleted this long after it was made
     demo_starts_per_hour: int = 5     # new demos per IP address per hour
+    demo_starts_per_minute: int = 30  # new demos per minute from everyone together
     demo_max_active: int = 500        # refuse new demos above this many live copies
     # Launch counts (app/usage.py): daily totals of a fixed list of 12 events, nothing else.
     # Works only together with DEMO_MODE=true, so a self-hosted install never counts anything.

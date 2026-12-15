@@ -14,6 +14,7 @@
 from __future__ import annotations
 
 import hashlib
+import os
 import secrets
 import threading
 import time
@@ -154,6 +155,17 @@ throttle = LoginThrottle()
 
 
 def client_ip(request: Request) -> str:
+    """The visitor's address: CLIENT_IP_HEADER when set (a proxy that overwrites it, such as
+    Railway's X-Real-IP), else the connection's address after FORWARDED_ALLOW_IPS."""
+    header = get_settings().client_ip_header.strip()
+    if header.lower() == "auto":
+        header = "X-Real-IP" if os.environ.get("RAILWAY_ENVIRONMENT_ID") else ""
+    elif header.lower() == "none":
+        header = ""
+    if header:
+        value = (request.headers.get(header) or "").split(",")[-1].strip()
+        if value:
+            return value[:64]
     return request.client.host if request.client else ""
 
 
