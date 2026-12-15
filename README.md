@@ -1,6 +1,6 @@
 # Vaundro
 
-**The open-source research repository. Self-host it free, keep interviews on your own server, and bring your own AI key. No AI credits.**
+**The open-source user research repository, and a self-hosted Dovetail alternative. Self-host it free, keep interviews on your own server, and bring your own AI key. No AI credits.**
 
 <!-- release:if railway_template (off)
 [![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/new/template/{{railway_template}}?utm_medium=integration&utm_source=button&utm_campaign=vaundro)

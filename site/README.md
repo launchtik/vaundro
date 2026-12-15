@@ -129,5 +129,10 @@ public pages (home, the two comparison pages and the four trust pages); `privacy
 `404.html` is what Cloudflare Pages shows, with a 404 status, for any address that doesn't exist
 (without it, unknown addresses showed the home page). It uses root paths (`/style.css`, `/`)
 because it can be served at any depth; keep its `?v=` in step with the other pages.
+The home page and the two comparison pages carry schema.org data in a `<script type="application/ld+json">`
+block in `<head>` (a `SoftwareApplication` with the id `https://vaundro.com/#software`; the comparison pages
+point to it). It repeats facts the page states (license, prices, features), so change it with them. Under
+the hero, a plain-text facts table (`.facts`) gives the key facts in words that search engines and AI
+assistants can quote; every value in it is stated elsewhere on the site.
 When you add a public page, add it to `sitemap.xml` with a `<link rel="canonical">` in its
 `<head>`, and update `<lastmod>` on a page when its content changes.
