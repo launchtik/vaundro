@@ -1,13 +1,13 @@
 # Legal drafts
 
 > **DRAFT — not legal advice, needs lawyer review.** None of these documents is published or in
-> force. Fill in every `[PLACEHOLDER]` and resolve every **OPEN** item first.
+> force, except the waitlist privacy notice (`site/privacy.html`), finalized 15 Dec 2026. Fill in every `[PLACEHOLDER]` and resolve every **OPEN** item first.
 
 Drafted 11 Dec 2026 from the PIPA checklist made the same day.
 
 | File | What it is | Needed by |
 |---|---|---|
-| `../../site/privacy.html` | Short waitlist privacy notice (English only; Korean text in `waitlist-korean-text.md`) | Waitlist goes live (early Jan) |
+| `../../site/privacy.html` | Short waitlist privacy notice (English only; Korean text in `waitlist-korean-text.md`). Finalized 15 Dec 2026 at the maintainer's request: no draft banner, no business details, effective 15 Dec 2026 | Live with the waitlist |
 | `../../site/index.html` | Required consent box under the waitlist form | Waitlist goes live |
 | `privacy-policy.en.md` / `privacy-policy.ko.md` | Full privacy policy (개인정보 처리방침) for the hosted service | Hosted plan takes money (by 15 Feb) |
 | `terms-of-service.md` | Terms of service for hosted workspaces | Hosted plan |
@@ -37,12 +37,14 @@ URLs, retention numbers in brackets.
 8. Liability cap enforceability (약관규제법) and data protection carve-out; court choice.
 9. Whether a Korean version of the terms is needed.
 10. Verify helpline numbers and URLs (KISA 118, kopico, police, prosecutors) and sub-processor
-    contact details.
+    contact details. KISA (privacy.kisa.or.kr, 118) and kopico (www.kopico.go.kr) checked
+    15 Dec 2026 against pipc.go.kr and easylaw.go.kr.
 11. Privacy officer and operator details. The maintainer asked (13 Dec 2026) to show the operator as
     "Vaundro" with contact hello@vaundro.com until the 개인사업자 is registered. PIPA asks for the
     privacy officer's name (or a responsible department) and contact; confirm what must be shown,
-    and whether a trade name alone is enough before registration. Business number and address
-    stay blank until registration.
+    and whether a trade name alone is enough before registration. On 15 Dec 2026 the maintainer
+    asked to remove business details from the waitlist notice entirely; it now names "Vaundro"
+    and hello@vaundro.com only, with no named privacy officer, department or phone number.
 12. Korean on the waitlist page. The site is English only since 13 Dec 2026 (the maintainer's request);
     the Korean consent sentence and notice summary are kept in `waitlist-korean-text.md`. Do
     Korean visitors need the consent and the privacy notice in Korean (or a Korean version
