@@ -100,6 +100,8 @@ h3 { font-size: 1rem; font-weight: 700; margin: 0 0 .4rem; }
 .facts td { color: var(--fg); padding-top: 2px; padding-bottom: 11px; }
 @media (max-width: 960px) {
   .facts, .facts tbody { display: block; }
+  .facts { border: 0; background: none; }
+  .facts tbody { border: 1px solid var(--accent); background: var(--card); }
   .facts thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   .facts tbody tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .facts td { display: block; padding: 9px 12px 11px; border-left: 1px solid var(--line); border-top: 1px solid var(--line); }
