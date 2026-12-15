@@ -46,8 +46,9 @@ Before publishing:
    form posts the names written in the HTML, which are Kit's.
 2. Done 14 Dec 2026: plan names, prices and limits are decided (HTML comment above the plans,
    and `PLANS` in `app/billing/__init__.py`; change both together).
-3. Fill in the placeholders in `privacy.html` (draft waitlist privacy notice) and get the
-   notice and the consent box under the form reviewed. See `docs/legal/`.
+3. Done 15 Dec 2026: the waitlist privacy notice `privacy.html` is final (no draft banner,
+   no business details). A lawyer review of it and the consent box is still suggested; see
+   `docs/legal/`.
 4. Everything that changes on release day (GitHub and install links, the Railway button,
    "before its first public release" wording, the analytics script) sits in marked blocks
    switched from one file, `release.toml` at the top of the repository. Change a value there
