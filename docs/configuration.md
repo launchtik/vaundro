@@ -124,7 +124,10 @@ Only for the paid hosted service. Self-hosted servers leave all of these unset. 
 | `POLAR_LAUNCH_DISCOUNT_STARTER` | none | Polar discount id of Starter's launch offer |
 | `POLAR_LAUNCH_DISCOUNT_TEAM` | none | Polar discount id of Team's launch offer |
 | `POLAR_LAUNCH_DISCOUNT_BUSINESS` | none | Polar discount id of Business's launch offer |
-| `LAUNCH_OFFER_LIMIT` | none | How many founding customers get the launch offer (none = only Polar's own limit) |
+| `POLAR_LAUNCH_DISCOUNT_STARTER_YEARLY` | none | Polar discount id of Starter's yearly launch offer (first year) |
+| `POLAR_LAUNCH_DISCOUNT_TEAM_YEARLY` | none | Polar discount id of Team's yearly launch offer (first year) |
+| `POLAR_LAUNCH_DISCOUNT_BUSINESS_YEARLY` | none | Polar discount id of Business's yearly launch offer (first year) |
+| `LAUNCH_OFFER_LIMIT` | none | How many founding customers get the launch offer, monthly and yearly together (none = only Polar's own limit) |
 
 ## Build options (Docker image)
 
