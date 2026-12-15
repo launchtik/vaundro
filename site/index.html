@@ -3,21 +3,119 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Vaundro: the open-source customer interview repository</title>
-  <meta name="description" content="The open-source research repository. Self-host it free, keep interviews on your own server, and bring your own AI key. No AI credits.">
+  <title>Vaundro: the open-source user research repository and Dovetail alternative</title>
+  <meta name="description" content="The open-source user research repository for customer interviews, and a self-hosted Dovetail alternative. Self-host it free, keep interviews on your own server, and bring your own AI key. No AI credits.">
   <link rel="canonical" href="https://vaundro.com/">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Vaundro">
   <meta property="og:title" content="Vaundro: the open-source customer interview repository">
-  <meta property="og:description" content="The open-source research repository. Self-host it free, keep interviews on your own server, and bring your own AI key. No AI credits.">
+  <meta property="og:description" content="The open-source user research repository for customer interviews. Self-host it free, keep interviews on your own server, and bring your own AI key. No AI credits.">
   <meta property="og:url" content="https://vaundro.com/">
   <meta property="og:image" content="https://vaundro.com/og.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Vaundro: every customer interview, in one place you own. The open-source research repository.">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="stylesheet" href="style.css?v=a3209e63">
+  <!-- Structured data for search engines and AI assistants. Only facts the page states;
+       prices match the plans below and PLANS in app/billing/__init__.py. -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "@id": "https://vaundro.com/#software",
+        "name": "Vaundro",
+        "url": "https://vaundro.com/",
+        "description": "Open-source user research repository for customer interviews and a self-hosted Dovetail alternative: upload transcripts, highlight and tag quotes, search every interview, and get AI themes, summaries and answers with quotes checked against the transcript, on your own AI key.",
+        "applicationCategory": "BusinessApplication",
+        "applicationSubCategory": "User research repository",
+        "operatingSystem": "Docker (Linux container images for amd64 and arm64)",
+        "softwareVersion": "0.1.0",
+        "datePublished": "2026-12-15",
+        "license": "https://www.gnu.org/licenses/agpl-3.0.html",
+        "isAccessibleForFree": true,
+        "image": "https://vaundro.com/og.png",
+        "sameAs": [
+          "https://github.com/launchtik/vaundro"
+        ],
+        "featureList": [
+          "Transcript upload and paste: VTT, SRT, DOCX, TXT, MD, JSON, CSV",
+          "Dovetail highlights importer (CSV)",
+          "Highlights and tags on transcripts",
+          "Search across every transcript and highlight",
+          "AI themes, summaries and answers with quotes checked against the transcript",
+          "AI on your own key: Anthropic, OpenAI-compatible servers, Azure OpenAI, or a local model",
+          "Optional transcription of recordings on your own server, with speakers told apart",
+          "Read-only MCP server and a JSON API",
+          "Workspace roles, audit log and transcript access log",
+          "Workspace export and deletion at any time"
+        ],
+        "offers": [
+          {
+            "@type": "Offer",
+            "name": "Self-hosted",
+            "price": "0",
+            "priceCurrency": "USD",
+            "description": "Run it yourself: unlimited workspaces, editors and viewers."
+          },
+          {
+            "@type": "Offer",
+            "name": "Starter (hosted)",
+            "price": "29",
+            "priceCurrency": "USD",
+            "description": "1 workspace, 3 editors, free viewers. Hosted plans open in February 2027.",
+            "priceSpecification": {
+              "@type": "UnitPriceSpecification",
+              "price": "29",
+              "priceCurrency": "USD",
+              "billingDuration": "P1M"
+            }
+          },
+          {
+            "@type": "Offer",
+            "name": "Team (hosted)",
+            "price": "89",
+            "priceCurrency": "USD",
+            "description": "1 workspace, unlimited editors. Hosted plans open in February 2027.",
+            "priceSpecification": {
+              "@type": "UnitPriceSpecification",
+              "price": "89",
+              "priceCurrency": "USD",
+              "billingDuration": "P1M"
+            }
+          },
+          {
+            "@type": "Offer",
+            "name": "Business (hosted)",
+            "price": "199",
+            "priceCurrency": "USD",
+            "description": "Up to 5 workspaces, unlimited editors. Hosted plans open in February 2027.",
+            "priceSpecification": {
+              "@type": "UnitPriceSpecification",
+              "price": "199",
+              "priceCurrency": "USD",
+              "billingDuration": "P1M"
+            }
+          }
+        ]
+      },
+      {
+        "@type": "SoftwareSourceCode",
+        "@id": "https://vaundro.com/#source",
+        "name": "Vaundro source code",
+        "codeRepository": "https://github.com/launchtik/vaundro",
+        "programmingLanguage": "Python",
+        "license": "https://www.gnu.org/licenses/agpl-3.0.html",
+        "targetProduct": {
+          "@id": "https://vaundro.com/#software"
+        }
+      }
+    ]
+  }
+  </script>
+  <link rel="stylesheet" href="style.css?v=e2a9bccc">
   <script>document.documentElement.classList.add("js")</script>
   <style>
     /* Price cards: monthly/yearly switch and the launch-offer ticket. Kept here, not in
@@ -152,6 +250,37 @@
       </div>
       <!-- Moving objects: drawn by objects.js. Decorative, so hidden from screen readers. -->
       <div class="stage hero-stage" id="stage" data-pace="1" aria-hidden="true"></div>
+
+      <!-- Key facts, like a drawing's title block. Plain text on purpose, so search engines and
+           AI assistants can read and quote them. Every value is stated elsewhere on the site
+           (pricing, privacy, imports, the comparison pages); change them together. -->
+      <table class="facts">
+        <caption>Vaundro is an open-source user research repository: a self-hosted Dovetail alternative for customer interviews.</caption>
+        <thead>
+          <tr>
+            <th scope="col">Price</th>
+            <th scope="col">License</th>
+            <th scope="col">AI</th>
+            <th scope="col">Transcription</th>
+            <th scope="col">Imports</th>
+            <th scope="col">Your data</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td data-label="Price">Free to self-host. Hosted from $29 a month, opening February 2027</td>
+            <!-- release:if repo_public | repo_url=https://github.com/launchtik/vaundro
+            <td data-label="License">AGPL-3.0, source on <a href="{{repo_url}}">GitHub</a></td>
+            release:then -->
+            <td data-label="License">AGPL-3.0, source on <a href="https://github.com/launchtik/vaundro">GitHub</a></td>
+            <!-- release:end -->
+            <td data-label="AI">Your own key: Anthropic, OpenAI-compatible, Azure, or a local model</td>
+            <td data-label="Transcription">Optional, on your own server, speakers told apart. 99 languages, tested in English</td>
+            <td data-label="Imports">Dovetail CSV, and transcripts as .vtt .srt .docx .txt .md .json .csv</td>
+            <td data-label="Your data">Your own Postgres database. Hosted: Railway, US East</td>
+          </tr>
+        </tbody>
+      </table>
     </section>
 
     <!-- 2. Research workflow on the demo's Larder interviews, with real screens of the app.
@@ -695,10 +824,10 @@
     <p>Vaundro is open source under the AGPL-3.0 license.</p>
   </footer>
 
-  <script src="objects.js?v=a3209e63" defer></script>
-  <script src="smooth-scroll.js?v=a3209e63" defer></script>
-  <script src="home.js?v=a3209e63" defer></script>
-  <script src="connectors.js?v=a3209e63" defer></script>
+  <script src="objects.js?v=e2a9bccc" defer></script>
+  <script src="smooth-scroll.js?v=e2a9bccc" defer></script>
+  <script src="home.js?v=e2a9bccc" defer></script>
+  <script src="connectors.js?v=e2a9bccc" defer></script>
   <script>
     // Monthly / yearly switch on the price cards. Without JavaScript the cards show monthly prices.
     (function () {

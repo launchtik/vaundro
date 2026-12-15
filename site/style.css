@@ -88,6 +88,28 @@ h3 { font-size: 1rem; font-weight: 700; margin: 0 0 .4rem; }
 .stage::after { bottom: -1px; right: -1px; }
 .stage-cap { position: absolute; z-index: 4; left: 12px; bottom: 8px; margin: 0; font-size: .7rem; color: var(--muted); pointer-events: none; }
 
+/* Hero key facts: a drawing's title block under the hero, one ruled row of cells. On a
+   phone the cells pair up in two columns, each with its own label (data-label). */
+.facts { grid-column: 1 / -1; width: 100%; border-collapse: collapse; table-layout: fixed; margin-top: 8px;
+  background: var(--card); border: 1px solid var(--accent); font-size: .78rem; line-height: 1.5; }
+.facts caption { caption-side: top; text-align: left; padding: 0 0 .6rem; font-size: .8rem; color: var(--muted); }
+.facts th, .facts td { text-align: left; vertical-align: top; padding: 9px 14px; border-left: 1px solid var(--line); }
+.facts th:first-child, .facts td:first-child { border-left: 0; }
+.facts th { font-size: .66rem; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--accent);
+  padding-bottom: 2px; }
+.facts td { color: var(--fg); padding-top: 2px; padding-bottom: 11px; }
+@media (max-width: 960px) {
+  .facts, .facts tbody { display: block; }
+  .facts thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .facts tbody tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .facts td { display: block; padding: 9px 12px 11px; border-left: 1px solid var(--line); border-top: 1px solid var(--line); }
+  .facts td:nth-child(odd) { border-left: 0; }
+  .facts td:nth-child(-n+2) { border-top: 0; }
+  .facts td::before { content: attr(data-label); display: block; margin-bottom: 2px; font-size: .66rem; font-weight: 500;
+    letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+  .facts caption { display: block; }
+}
+
 /* Feature sheets */
 .features { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--accent); background: var(--card); margin-bottom: 96px; }
 .feature { padding: 26px 24px 28px; border-left: 1px solid var(--line); }
