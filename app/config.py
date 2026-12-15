@@ -99,10 +99,14 @@ class Settings(BaseSettings):
     polar_product_team_yearly: str | None = None
     polar_product_business_yearly: str | None = None
     # Launch offer: one Polar discount per monthly plan (fixed amount off for 12 months, limited to
-    # that plan's monthly product). Unset = no launch offer. docs/hosted.md has the amounts.
+    # that plan's monthly product), and one per yearly plan (fixed amount off once, limited to that
+    # plan's yearly product). Unset = no launch offer there. docs/hosted.md has the amounts.
     polar_launch_discount_starter: str | None = None
     polar_launch_discount_team: str | None = None
     polar_launch_discount_business: str | None = None
+    polar_launch_discount_starter_yearly: str | None = None
+    polar_launch_discount_team_yearly: str | None = None
+    polar_launch_discount_business_yearly: str | None = None
     # How many founding customers get the launch offer. Unset = no limit in Vaundro (Polar's own
     # "maximum redemptions" on the discounts still applies). Set it on the server, not in the repo.
     launch_offer_limit: int | None = None
@@ -141,7 +145,8 @@ class Settings(BaseSettings):
                      "railway_project_id", "polar_access_token", "polar_webhook_secret", "polar_product_starter",
                      "polar_product_team", "polar_product_business", "polar_product_starter_yearly",
                      "polar_product_team_yearly", "polar_product_business_yearly", "polar_launch_discount_starter",
-                     "polar_launch_discount_team", "polar_launch_discount_business", "launch_offer_limit", mode="before")
+                     "polar_launch_discount_team", "polar_launch_discount_business", "polar_launch_discount_starter_yearly",
+                     "polar_launch_discount_team_yearly", "polar_launch_discount_business_yearly", "launch_offer_limit", mode="before")
     @classmethod
     def _blank_is_unset(cls, v):
         # docker-compose passes unset variables as empty strings.

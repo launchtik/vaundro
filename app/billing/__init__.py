@@ -7,15 +7,16 @@ banners, no billing pages.
 When hosted, each workspace is paid for by one subscription (``workspaces.billing_subscription_id``).
 The limits match the pricing on vaundro.com:
 
-    Plan      Monthly  Launch offer (monthly, 12 months)  Yearly   Limits
-    Starter   $29      $19                                $290     1 workspace, 3 editors
-    Team      $89      $59                                $890     1 workspace, any number of editors
-    Business  $199     $149                               $1,990   up to 5 workspaces, any number of editors
+    Plan      Monthly  Launch (monthly, 12 months)  Yearly   Launch (yearly, first year)  Limits
+    Starter   $29      $19                          $290     $190                         1 workspace, 3 editors
+    Team      $89      $59                          $890     $590                         1 workspace, any number of editors
+    Business  $199     $149                         $1,990   $1,490                       up to 5 workspaces, any number of editors
 
-The launch offer is a Polar discount on the monthly products (one per plan, POLAR_LAUNCH_DISCOUNT_*).
-A subscription that used it is a "founding customer" subscription; it pays the launch price for its
-first LAUNCH_MONTHS months, then the monthly price. LAUNCH_OFFER_LIMIT (server setting) caps how many
-founding subscriptions there can be. New workspaces get HOSTED_TRIAL_DAYS free first (14 by default).
+The launch offer is a Polar discount on each plan's products: on a monthly plan for its first
+LAUNCH_MONTHS months (POLAR_LAUNCH_DISCOUNT_*), on a yearly plan for its first year
+(POLAR_LAUNCH_DISCOUNT_*_YEARLY). A subscription that used one is a "founding customer" subscription;
+after the launch period it pays the regular price. LAUNCH_OFFER_LIMIT (server setting) caps how many
+founding subscriptions there can be, monthly and yearly together. New workspaces get HOSTED_TRIAL_DAYS free first (14 by default).
 
 "Editors" means everyone who can change research: owners and editors. Viewers (read-only
 members) are free on every plan and never count toward a limit (FREE_VIEWERS below).
@@ -45,17 +46,18 @@ class Plan:
     price_usd: int            # a month, regular price
     launch_usd: int           # a month, launch offer for founding customers (first LAUNCH_MONTHS months)
     yearly_usd: int           # a year
+    launch_yearly_usd: int    # the first year of a yearly plan, launch offer for founding customers
     max_members: int | None   # editors (owners + editors) allowed; None = any number. Viewers never count.
     max_workspaces: int
     blurb: str
 
 
 PLANS: dict[str, Plan] = {
-    "starter": Plan("starter", "Starter", 29, 19, 290, 3, 1, "For a founder or a small research team"),
-    "team": Plan("team", "Team", 89, 59, 890, None, 1, "For a product team sharing research"),
-    "business": Plan("business", "Business", 199, 149, 1990, None, 5, "For research across several products"),
+    "starter": Plan("starter", "Starter", 29, 19, 290, 190, 3, 1, "For a founder or a small research team"),
+    "team": Plan("team", "Team", 89, 59, 890, 590, None, 1, "For a product team sharing research"),
+    "business": Plan("business", "Business", 199, 149, 1990, 1490, None, 5, "For research across several products"),
 }
-LAUNCH_MONTHS = 12  # how long a founding customer pays the launch price (decided 14 Dec 2026)
+LAUNCH_MONTHS = 12  # how long a founding customer pays the launch price (decided 14 Dec 2026; yearly: the first year, 15 Dec)
 INTERVALS = ("month", "year")
 # Plan prices and limits live only here and in the site's pricing table (site/index.html); change both together.
 # FREE_VIEWERS: when True, read-only members (role "viewer") and viewer invite links don't count toward
@@ -64,7 +66,7 @@ INTERVALS = ("month", "year")
 FREE_VIEWERS = True
 
 # What a new workspace can do during HOSTED_TRIAL_DAYS (14 by default; 0 turns the trial off).
-TRIAL = Plan("trial", "Trial", 0, 0, 0, None, 1, "Free trial")  # Team limits
+TRIAL = Plan("trial", "Trial", 0, 0, 0, 0, None, 1, "Free trial")  # Team limits
 
 # Polar subscription statuses that pay for the workspace. past_due is a failed payment that
 # Polar is still retrying: the workspace keeps working, with a warning, until Polar gives up
@@ -254,12 +256,21 @@ def yearly_ready() -> bool:
     return configured() and all(product_for(k, "year") for k in PLANS)
 
 
-def launch_discounts() -> dict[str, str]:
-    """Plan key -> the Polar discount id of its launch offer, for the plans that have one set."""
+def launch_discounts(interval: str = "month") -> dict[str, str]:
+    """Plan key -> the Polar discount id of its launch offer for monthly or yearly billing, for the plans that have one set."""
     s = get_settings()
-    pairs = [("starter", s.polar_launch_discount_starter), ("team", s.polar_launch_discount_team),
-             ("business", s.polar_launch_discount_business)]
+    if interval == "year":
+        pairs = [("starter", s.polar_launch_discount_starter_yearly), ("team", s.polar_launch_discount_team_yearly),
+                 ("business", s.polar_launch_discount_business_yearly)]
+    else:
+        pairs = [("starter", s.polar_launch_discount_starter), ("team", s.polar_launch_discount_team),
+                 ("business", s.polar_launch_discount_business)]
     return {key: did for key, did in pairs if did}
+
+
+def launch_discount_ids() -> set[str]:
+    """Every launch offer discount id, monthly and yearly (a subscription with one is a founding customer)."""
+    return set(launch_discounts("month").values()) | set(launch_discounts("year").values())
 
 
 def founding_count(db: Session) -> int:
@@ -268,9 +279,11 @@ def founding_count(db: Session) -> int:
                      .where(BillingSubscription.founding.is_(True))) or 0
 
 
-def launch_offer_open(db: Session, plan_key: str | None = None) -> bool:
-    """Whether new monthly checkouts get the launch offer (for one plan, or for any plan)."""
-    discounts = launch_discounts()
+def launch_offer_open(db: Session, plan_key: str | None = None, interval: str = "month") -> bool:
+    """Whether new checkouts at ``interval`` get the launch offer (for one plan, or for any plan).
+
+    Monthly and yearly founding customers share one LAUNCH_OFFER_LIMIT."""
+    discounts = launch_discounts(interval)
     if not discounts or (plan_key is not None and plan_key not in discounts):
         return False
     limit = get_settings().launch_offer_limit

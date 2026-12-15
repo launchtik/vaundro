@@ -85,7 +85,7 @@ def create_checkout(plan_key: str, ws: Workspace, user: User, success_url: str, 
                     interval: str = "month", launch_offer: bool = False) -> str:
     """Start a Polar checkout for one plan and return the URL to send the customer to.
 
-    With ``launch_offer`` (monthly only), the plan's launch discount is applied and the customer
+    With ``launch_offer``, the plan's launch discount for that interval is applied and the customer
     can't swap it for a code. The free trial happens in Vaundro before checkout (HOSTED_TRIAL_DAYS),
     so a trial set on the Polar product is switched off here: nobody gets two."""
     product = billing.product_for(plan_key, interval)
@@ -100,7 +100,7 @@ def create_checkout(plan_key: str, ws: Workspace, user: User, success_url: str, 
         "allow_trial": False,
         "metadata": {"vaundro_workspace_id": str(ws.id), "vaundro_user_id": str(user.id)},
     }
-    discount = billing.launch_discounts().get(plan_key) if launch_offer and interval == "month" else None
+    discount = billing.launch_discounts(interval).get(plan_key) if launch_offer else None
     if discount:
         payload["discount_id"] = discount
         payload["allow_discount_codes"] = False
@@ -193,7 +193,7 @@ def apply_subscription(db: Session, data: dict) -> str:
     plan = billing.product_ids().get(product_id)
     interval = billing.product_interval(product_id)
     discount_id = _str(data.get("discount_id")) or _str(_obj(data.get("discount")).get("id"))
-    founding = bool(discount_id) and discount_id in billing.launch_discounts().values()
+    founding = bool(discount_id) and discount_id in billing.launch_discount_ids()
     modified = _when(data.get("modified_at")) or _when(data.get("created_at"))
     metadata = _obj(data.get("metadata"))
     customer = _obj(data.get("customer"))

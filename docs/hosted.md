@@ -17,15 +17,16 @@ if `HOSTED=true` is set.
   setting can't be used to reach the server's own network.
 - Plans match the pricing on the site:
 
-  | Plan | Monthly | Launch price | Yearly | Workspaces | Editors | Viewers |
-  |---|---|---|---|---|---|---|
-  | Starter | $29 | $19 a month | $290 | 1 | 3 | free, any number |
-  | Team | $89 | $59 a month | $890 | 1 | any number | free, any number |
-  | Business | $199 | $149 a month | $1,990 | up to 5 | any number | free, any number |
+  | Plan | Monthly | Launch price | Yearly | Yearly launch price | Workspaces | Editors | Viewers |
+  |---|---|---|---|---|---|---|---|
+  | Starter | $29 | $19 a month | $290 | $190 first year | 1 | 3 | free, any number |
+  | Team | $89 | $59 a month | $890 | $590 first year | 1 | any number | free, any number |
+  | Business | $199 | $149 a month | $1,990 | $1,490 first year | up to 5 | any number | free, any number |
 
-  The launch price is for founding customers on a monthly plan: they pay it
-  for their first 12 months (`LAUNCH_MONTHS`), then the monthly price. Yearly
-  plans don't get it. Billing marks those subscriptions "Founding customer"
+  The launch price is for founding customers: on a monthly plan they pay it
+  for their first 12 months (`LAUNCH_MONTHS`), then the monthly price; on a
+  yearly plan they pay it for their first year, then the yearly price. Monthly
+  and yearly founding customers count toward the same `LAUNCH_OFFER_LIMIT`. Billing marks those subscriptions "Founding customer"
   (`billing_subscriptions.founding`, migration 0012); the mark stays after the
   12 months and after cancelling.
 
@@ -68,8 +69,11 @@ events that arrive out of order are ignored by `modified_at`.
    three are set.
    For the launch offer, create three discounts without a code: fixed amount,
    USD, duration "several months", 12 months, each limited to one monthly
-   product: Starter $10 off, Team $30 off, Business $50 off. Set each one's
-   maximum redemptions to the number of founding places.
+   product: Starter $10 off, Team $30 off, Business $50 off. For the yearly
+   launch offer, create three more: fixed amount, USD, duration "once", each
+   limited to one yearly product: Starter $100 off, Team $300 off, Business
+   $500 off. Set each discount's maximum redemptions to the number of founding
+   places.
 2. Create an organization access token with `checkouts:write` and
    `customer_sessions:write`.
 3. Add a webhook endpoint `https://YOUR_HOST/billing/polar/webhook`, format
@@ -80,11 +84,14 @@ events that arrive out of order are ignored by `modified_at`.
    and for yearly plans `POLAR_PRODUCT_STARTER_YEARLY`, `POLAR_PRODUCT_TEAM_YEARLY`,
    `POLAR_PRODUCT_BUSINESS_YEARLY`. For the launch offer set
    `POLAR_LAUNCH_DISCOUNT_STARTER`, `POLAR_LAUNCH_DISCOUNT_TEAM`,
-   `POLAR_LAUNCH_DISCOUNT_BUSINESS` and `LAUNCH_OFFER_LIMIT` (the number of
-   founding places, the same as the discounts' maximum redemptions). Keep the
+   `POLAR_LAUNCH_DISCOUNT_BUSINESS`, for the yearly launch offer
+   `POLAR_LAUNCH_DISCOUNT_STARTER_YEARLY`, `POLAR_LAUNCH_DISCOUNT_TEAM_YEARLY`,
+   `POLAR_LAUNCH_DISCOUNT_BUSINESS_YEARLY`, and `LAUNCH_OFFER_LIMIT` (the number
+   of founding places, the same as the discounts' maximum redemptions; monthly
+   and yearly sign-ups share it). Keep the
    limit in the server's settings only. Once that many subscriptions have used
    the offer, Billing stops showing and applying it. To end the offer, unset the
-   three discount ids.
+   discount ids.
    Until the token, webhook secret and monthly products are set, Billing says
    payments aren't set up and offers no checkout.
 5. Run a test purchase in the sandbox and check the plan shows on Billing.

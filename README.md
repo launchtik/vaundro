@@ -32,7 +32,7 @@ Competitors as of December 2026:
 
 | | **Vaundro** | Dovetail | Condens | Marvin |
 |---|---|---|---|---|
-| **Price** | Free to self-host. Hosted: $29 / $89 / $199 a month or $290 / $890 / $1,990 a year, flat, viewers free, 14-day free trial (planned; launch price $19 / $59 / $149 a month for the first 12 months) | No free plan (30-day trial). Bronze: $4,800/year for 5 users, plus AI credits at 15¢ each (the Bronze plan is marked "coming soon"). Silver and Gold: talk to sales | Lite: from €15/month (€165/year) for 1 contributor, €15/month per extra one. Business: from €500/month billed yearly for 5 contributors, €85/month per extra one. Enterprise: contact sales | Free plan with core features. Starter, Pro and Enterprise: no prices published |
+| **Price** | Free to self-host. Hosted: $29 / $89 / $199 a month or $290 / $890 / $1,990 a year, flat, viewers free, 14-day free trial (planned; launch price $19 / $59 / $149 a month for the first 12 months, or $190 / $590 / $1,490 for the first year) | No free plan (30-day trial). Bronze: $4,800/year for 5 users, plus AI credits at 15¢ each (the Bronze plan is marked "coming soon"). Silver and Gold: talk to sales | Lite: from €15/month (€165/year) for 1 contributor, €15/month per extra one. Business: from €500/month billed yearly for 5 contributors, €85/month per extra one. Enterprise: contact sales | Free plan with core features. Starter, Pro and Enterprise: no prices published |
 | **Self-hosting** | Yes, one `docker compose up` | Not listed¹ | Not listed¹ (cloud in the EU or US) | Not listed¹ |
 | **Your own AI key** | Yes: Anthropic, Azure OpenAI, or any OpenAI-compatible server, including a local model (Ollama, vLLM) | Not listed¹ (Gold lets you choose which models process your data) | Not listed¹ (Enterprise can connect a company LLM through a custom MCP connection) | Not listed¹ |
 | **Open source** | Yes, AGPL-3.0 | No | No | No |
@@ -367,8 +367,9 @@ Its settings (`DEMO_MODE`, `DEMO_TTL_HOURS`, `DEMO_STARTS_PER_HOUR`,
 
 Don't want to run a server? A hosted Vaundro is planned to open in February
 2027, at $29, $89 and $199 a month, or $290, $890 and $1,990 a year, with a
-14-day free trial. Founding customers on a monthly plan pay a launch price of
-$19, $59 and $149 a month for their first 12 months. One flat price per plan,
+14-day free trial. Founding customers pay a launch price of $19, $59 and $149
+a month for their first 12 months, or $190, $590 and $1,490 for the first year
+on a yearly plan. One flat price per plan,
 never per seat, with viewers free on every plan, still using your own AI key.
 Join the waitlist at [vaundro.com](https://vaundro.com#waitlist); the page's
 source lives in [`site/`](site/).
