@@ -64,7 +64,7 @@ def test_release_day_switch_and_back(tmp_path):
     assert "railway.com/new/template/abc123" in visible and "{{" not in visible.replace("{{ ", "")
     assert '<meta name="vaundro-counter" content="https://demo.vaundro.com/e">' in index
     assert "## 0.1.0 (2027-01-12)" in (repo / "CHANGELOG.md").read_text()
-    assert "Install {{ app_name }} on your own server" in (repo / "app/templates/base.html").read_text()
+    assert '<a href="https://vaundro.com/get">Get {{ app_name }} for your team</a>' in (repo / "app/templates/base.html").read_text()
     assert "Cloudflare Web Analytics" in (repo / "site/privacy.html").read_text()
     # everything off
     set_values(repo, released=False, release_date="", repo_public=False, image_public=False,

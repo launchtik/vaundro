@@ -88,10 +88,8 @@
 {# release:if not repo_public (off)
 <a href="https://vaundro.com">Get {{ app_name }}</a>
 release:end #}
-{# release:if repo_public | repo_url=https://github.com/launchtik/vaundro
-<a href="{{repo_url}}#quick-start-docker">Install {{ app_name }} on your own server</a>
-release:then #}
-<a href="https://github.com/launchtik/vaundro#quick-start-docker">Install {{ app_name }} on your own server</a>
+{# release:if repo_public #}
+<a href="https://vaundro.com/get">Get {{ app_name }} for your team</a>
 {# release:end #}
 </p>
 {% endif %}

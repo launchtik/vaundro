@@ -79,8 +79,8 @@ Written 14 December 2026, after transcription (#22) was merged; decisions update
    - `repo_public = true`: the GitHub links in the nav and footer of every page in
      `site/`, the "Self-host for free" buttons (homepage hero and both comparison pages),
      the homepage install guide, the final "View on GitHub", the issues paragraphs on
-     `about.html` and `roadmap.html`, and "Install Vaundro on your own server" in the
-     demo bar (`app/templates/base.html`).
+     `about.html` and `roadmap.html`, and the "Get Vaundro" link to
+     `site/get.html` in the demo bar (`app/templates/base.html`).
    - `image_public = true`: the "Ready-made image" section of `README.md`, which already
      names the `-transcribe` image for the worker.
    Then `python scripts/release.py apply` and `python scripts/release.py check`.
