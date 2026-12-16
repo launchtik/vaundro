@@ -3,7 +3,8 @@
 Works for any transcript whose body is exactly its segments' "Speaker: text" lines (recordings
 transcribed here, and .vtt/.srt/recorder imports). Highlights keep pointing at the same words:
 every highlight's character offsets are carried through the edit, and its quoted text is
-re-read from the new body.
+re-read from the new body. A highlight whose words were replaced by unrelated words is not moved onto
+them: it keeps its quote and loses its place, and gets it back if a later edit of the line brings the words back.
 """
 from __future__ import annotations
 
@@ -15,6 +16,8 @@ from fastapi import HTTPException
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app import textmatch
+from app.importers.common import safe_ms
 from app.models import Highlight, Transcript
 from app.transcription.build import label_len
 
@@ -50,7 +53,10 @@ class _Map:
 
     The two texts are lined up word by word first, and letter by letter only inside the words that
     changed: a letter diff of the whole line can match a repeated word with the wrong copy, which moved
-    highlights next to an edit onto other words. Words that are the same on both sides keep their places."""
+    highlights next to an edit onto other words. Words that are the same on both sides keep their places.
+    Letters are lined up only where the old and new words look alike ("slides" -> "a slide deck"); between
+    unrelated words a letter diff only finds stray single letters, and a highlight followed one of those
+    onto words it had nothing to do with."""
 
     def __init__(self, old: str, new: str):
         a, ao = _tokens(old)
@@ -58,7 +64,7 @@ class _Map:
         self.ops = []
         for tag, i1, i2, j1, j2 in difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes():
             oa, ob, na, nb = ao[i1], ao[i2], bo[j1], bo[j2]
-            if tag == "replace":  # inside words that changed, line up their letters ("slides" -> "a slide deck")
+            if tag == "replace" and _alike(old[oa:ob], new[na:nb]):  # line up their letters
                 self.ops += [(t, oa + x1, oa + x2, na + y1, na + y2) for t, x1, x2, y1, y2 in difflib.SequenceMatcher(
                     None, old[oa:ob], new[na:nb], autojunk=False).get_opcodes()]
             else:
@@ -81,6 +87,16 @@ class _Map:
     def touched(self, a: int, b: int) -> bool:
         """Did anything change inside old [a, b)?"""
         return any(tag != "equal" and i1 < b and a < max(i2, i1 + 1) for tag, i1, i2, j1, j2 in self.ops)
+
+
+def _alike(a: str, b: str) -> bool:
+    """Do two pieces of text read like the same words, corrected ("forty dollars" / "fourteen dollars"), rather than
+    other words put in their place ("bank sync failed" / "fine")? Half their letters line up, or they share a word."""
+    a, b = a.lower(), b.lower()
+    if difflib.SequenceMatcher(None, a, b, autojunk=False).ratio() >= 0.5:
+        return True
+    words = set(re.findall(r"\w{3,}", a))
+    return any(w in words for w in re.findall(r"\w{3,}", b))
 
 
 def _identity(text: str) -> _Map:
@@ -114,6 +130,7 @@ class Moved:
     when they lost every word and were unpinned)."""
     reworded: list[str] = field(default_factory=list)
     unpinned: list[str] = field(default_factory=list)
+    repinned: list[str] = field(default_factory=list)
 
 
 def _rebuild(db: Session, t: Transcript, new_segments: list[dict], maps: list[_Map]) -> Moved:
@@ -142,6 +159,15 @@ def _rebuild(db: Session, t: Transcript, new_segments: list[dict], maps: list[_M
                 return new_starts[k][1] + maps[k].pos(pos - text_start, side)
         return 0
 
+    def words_changed(a: int, b: int) -> bool:
+        """Did the edit change any of the words (not just a speaker name) in old body [a, b)?"""
+        for k, seg in enumerate(old_segments):
+            text_start = old_starts[k][1]
+            lo, hi = max(a, text_start), min(b, text_start + len(seg["text"]))
+            if lo < hi and maps[k].touched(lo - text_start, hi - text_start):
+                return True
+        return False
+
     body_parts, o = [], 0
     for seg in new_segments:
         if body_parts:
@@ -168,12 +194,13 @@ def _rebuild(db: Session, t: Transcript, new_segments: list[dict], maps: list[_M
         while e > s and new_body[e - 1].isspace():
             e -= 1
         old_text = t.body[h.start_offset:h.end_offset]
-        if e > s:
+        if e > s and (not words_changed(h.start_offset, h.end_offset) or _alike(old_text, new_body[s:e])):
             h.start_offset, h.end_offset, h.text = s, e, new_body[s:e]
             if h.text != old_text:
                 moved.reworded.append(h.text)
-        else:  # every word of the highlight was deleted: keep the quote, unpinned
+        else:  # every word of the highlight was deleted, or other words put in their place: keep the quote, unpinned
             h.start_offset = h.end_offset = None
+            h.text = old_text
             moved.unpinned.append(h.text)
     t.body = new_body
     t.segments = new_segments
@@ -214,7 +241,27 @@ def edit_line(db: Session, t: Transcript, index: int, text: str, speaker: str | 
     maps[index] = m
     segs[index] = dict(old, text=text, speaker=speaker,
                        parts=_remap_parts(old, m, checked=True), edited=True)
-    return _rebuild(db, t, segs, maps)
+    moved = _rebuild(db, t, segs, maps)
+    _repin(db, t, segs[index], moved)
+    return moved
+
+
+def _repin(db: Session, t: Transcript, seg: dict, moved: Moved) -> None:
+    """Point highlights that lost their place back at their words when an edited line now has them once
+    (a line put back the way it was, or words moved within the line)."""
+    line = t.body[seg["offset"]:seg["offset"] + seg["length"]]
+    for h in db.scalars(select(Highlight).where(Highlight.transcript_id == t.id, Highlight.start_offset.is_(None))):
+        span = textmatch.find_span(line, h.text or "")
+        if span is None or textmatch.find_span(line[span[1]:], h.text) is not None:
+            continue  # not there, or there twice: which one is meant can't be told
+        s, e = seg["offset"] + span[0], seg["offset"] + span[1]
+        h.start_offset, h.end_offset, h.text = s, e, t.body[s:e]
+        if h.start_ms is None:
+            h.start_ms = safe_ms(textmatch.ms_at_offset(t.segments, s))
+        if h.text in moved.unpinned:
+            moved.unpinned.remove(h.text)  # moved within the line, not lost
+        else:
+            moved.repinned.append(h.text)
 
 
 def rename_speaker(db: Session, t: Transcript, old: str, new: str) -> int:

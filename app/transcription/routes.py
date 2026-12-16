@@ -181,18 +181,22 @@ def _quote(text: str, limit: int = 80) -> str:
 
 
 def _moved_notice(moved: correct.Moved) -> str | None:
-    """Tell the person when a highlight's own words changed with their correction."""
+    """Tell the person when a highlight's own words changed with their correction, or it found them again."""
     notes = []
     if len(moved.reworded) == 1:
         notes.append(f"A highlight on these words now reads {_quote(moved.reworded[0])}.")
     elif moved.reworded:
         notes.append(f"{len(moved.reworded)} highlights on these words now read as corrected.")
     if len(moved.unpinned) == 1:
-        notes.append(f"The words of the highlight {_quote(moved.unpinned[0])} were removed, so it no longer "
+        notes.append(f"The words of the highlight {_quote(moved.unpinned[0])} were removed or replaced, so it no longer "
                      "points at a place in the transcript. It is still listed with this interview's highlights.")
     elif moved.unpinned:
-        notes.append(f"The words of {len(moved.unpinned)} highlights were removed, so they no longer point at a "
+        notes.append(f"The words of {len(moved.unpinned)} highlights were removed or replaced, so they no longer point at a "
                      "place in the transcript. They are still listed with this interview's highlights.")
+    if len(moved.repinned) == 1:
+        notes.append(f"The highlight {_quote(moved.repinned[0])} points at its words in this line again.")
+    elif moved.repinned:
+        notes.append(f"{len(moved.repinned)} highlights point at their words in this line again.")
     return ("Saved. " + " ".join(notes)) if notes else None
 
 
