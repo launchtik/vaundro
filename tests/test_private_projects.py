@@ -6,6 +6,7 @@ self-hosted server has it.
 """
 import asyncio
 import os
+import uuid
 from datetime import datetime, timedelta, timezone
 
 import pytest
@@ -103,6 +104,18 @@ def test_private_project_is_hidden_from_everyone_not_on_it(client, setup):
     assert s["ed"].get(f"/w/{s['ws']['slug']}/highlights", params={"tag": tag_id}).status_code == 404
     assert s["ed"].get(f"/p/{s['secret']['id']}/t/{s['t']['id']}").status_code == 404
     assert s["ed"].post(f"/p/{s['secret']['id']}/shared", follow_redirects=False).status_code == 404
+    # the tags endpoint answers the same for a private project as for one that doesn't exist
+    assert s["ed"].get(f"/api/v1/workspaces/{ws_id}/tags", params={"project_id": s["secret"]["id"]}).status_code == 404
+    assert s["ed"].get(f"/api/v1/workspaces/{ws_id}/tags",
+                       params={"project_id": "00000000-0000-0000-0000-000000000000"}).status_code == 404
+    # the workspaces overview counts only what they can see: one project, its one tag
+    from app.web import _workspace_overview
+    wid = uuid.UUID(ws_id)
+    with SessionLocal() as db:
+        hidden = auth.hidden_project_ids(db, db.get(User, uuid.UUID(s["ed"].uid)), [wid])
+        o = _workspace_overview(db, [wid], hidden)[wid]
+        everything = _workspace_overview(db, [wid], [])[wid]
+    assert (o["projects"], o["tags"]) == (1, 1) and (everything["projects"], everything["tags"]) == (2, 2)
     # the owner's page says it is private; the editor who made it private would be listed, the owner isn't
     page = client.get(f"/p/{s['secret']['id']}").text
     assert "Private</span>" in page and "Workspace owners only." in page
@@ -204,6 +217,10 @@ def test_hosted_plans(client, hosted, new_client):
     assert ed.get(f"/p/{p['id']}").status_code == 404
     page = client.get(f"/p/{p['id']}").text
     assert "Adding people" in page and "Show to the whole workspace" in page
+    # after the plan ends the workspace is read-only, but access can still be narrowed and opened again
+    client.post(f"/p/{p['id']}/private")
+    end_plan(client, ws["id"], sid, "starter")
+    page = client.get(f"/p/{p['id']}").text
+    assert "Show to the whole workspace" in page
     assert client.post(f"/p/{p['id']}/shared", follow_redirects=False).status_code == 303
     assert ed.get(f"/p/{p['id']}").status_code == 200
-    end_plan(client, ws["id"], sid, "starter")

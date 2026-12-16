@@ -186,32 +186,36 @@
       <label>Description <textarea name="description" rows="2" placeholder="What is this study about? (optional)">{{ project.description or '' }}</textarea></label>
       <button>Save</button>
     </form>
-    <div id="access" class="stack small">
-      <h3 class="small">Who can see it</h3>
+    <form method="post" action="/p/{{ project.id }}/delete" class="stack small">
+      <input name="confirm" placeholder="Type the project name to delete it" aria-label="Confirm project name">
+      <button class="danger">Delete project</button>
+    </form>
+  </details>
+  {% endif %}
+  {% if role in ("editor", "owner") %}
+  <details class="settings" id="access"{% if project.private %} open{% endif %}>
+    <summary class="muted">Who can see it</summary>
+    <div class="stack small">
       {% if not project.private %}
       <p class="muted">Everyone in the workspace.</p>
-      {% if access.allowed %}
+      {% if access.allowed and can_edit %}
       <form method="post" action="/p/{{ project.id }}/private" data-confirm="Make “{{ project.name }}” private?" data-confirm-text="Only workspace owners and the people you add will see it. You stay on it." data-confirm-action="Make private"><button class="secondary">Make private</button></form>
-      {% else %}<p class="muted">Private projects {{ plan_note(plan_state, "private_projects") }}</p>{% endif %}
+      {% elif not access.allowed %}<p class="muted">Private projects {{ plan_note(plan_state, "private_projects") }}</p>{% endif %}
       {% else %}
       <p class="muted">Workspace owners{% if access.people %}, and:{% else %} only.{% endif %}</p>
       {% if access.people %}<ul class="plain">
         {% for m in access.people %}<li>{{ m.user.email }} <span class="muted">{{ m.role }}</span>
           <form method="post" action="/p/{{ project.id }}/people/{{ m.user_id }}/remove" class="inline"><button class="secondary small">Remove</button></form></li>{% endfor %}
       </ul>{% endif %}
-      {% if access.allowed and access.addable %}
+      {% if access.allowed and can_edit and access.addable %}
       <form method="post" action="/p/{{ project.id }}/people" class="row">
         <select name="user_id" aria-label="Person to add">{% for m in access.addable %}<option value="{{ m.user_id }}">{{ m.user.email }} ({{ m.role }})</option>{% endfor %}</select>
         <button class="secondary">Add</button>
       </form>
-      {% elif not access.allowed %}<p class="muted">Adding people {{ plan_note(plan_state, "private_projects") }}</p>{% endif %}
+      {% elif not access.allowed and can_edit %}<p class="muted">Adding people {{ plan_note(plan_state, "private_projects") }}</p>{% endif %}
       <form method="post" action="/p/{{ project.id }}/shared" data-confirm="Open “{{ project.name }}” to the whole workspace?" data-confirm-text="Everyone in the workspace will see its interviews and highlights." data-confirm-action="Open it"><button class="secondary">Show to the whole workspace</button></form>
       {% endif %}
     </div>
-    <form method="post" action="/p/{{ project.id }}/delete" class="stack small">
-      <input name="confirm" placeholder="Type the project name to delete it" aria-label="Confirm project name">
-      <button class="danger">Delete project</button>
-    </form>
   </details>
   {% endif %}
 </aside>

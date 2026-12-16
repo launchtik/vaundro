@@ -41,7 +41,8 @@ if `HOSTED=true` is set.
   follows one with them, private projects stay private and their people keep
   seeing them, so a plan change never shows anyone more than before. Only
   making a project private and adding people need the feature; taking people
-  off and opening a project to the whole workspace never do.
+  off and opening a project to the whole workspace never do, even while the
+  workspace is read-only because its plan ended.
 
   The launch price is for founding customers: on a monthly plan they pay it
   for their first 12 months (`LAUNCH_MONTHS`), then the monthly price; on a

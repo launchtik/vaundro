@@ -305,7 +305,9 @@ def _workspace_overview(db: Session, ws_ids: list[uuid.UUID], hidden: list[uuid.
         for i, n, last in rows:
             out[i][key] = n
             later(i, last)
-    for i, n in db.execute(select(Tag.workspace_id, func.count()).where(Tag.workspace_id.in_(ws_ids)).group_by(Tag.workspace_id)):
+    for i, n in db.execute(select(Tag.workspace_id, func.count())
+                           .where(Tag.workspace_id.in_(ws_ids), Tag.project_id.is_(None) | Tag.project_id.notin_(hidden))
+                           .group_by(Tag.workspace_id)):
         out[i]["tags"] = n
     for i in ws_ids:
         counts = services.tag_counts(db, i, hidden=hidden)
@@ -640,9 +642,18 @@ def make_private(request: Request, project_id: uuid.UUID, user: User = WebUser, 
     return _redirect(f"/p/{p.id}#access", "Private now: only workspace owners and the people you add can see it.")
 
 
+def _project_access_change(request: Request, db: Session, project_id: uuid.UUID) -> tuple[Project, Workspace]:
+    """For taking people off and opening a project up: editors, also while the workspace is read-only because
+    of its plan, so access can always be narrowed back."""
+    p, ws = _project(request, db, project_id, "viewer")
+    if not auth.has_role(request.state.role, "editor"):
+        raise HTTPException(403, f"this needs the editor role in the workspace (you are {request.state.role})")
+    return p, ws
+
+
 @router.post("/p/{project_id}/shared")
 def make_shared(request: Request, project_id: uuid.UUID, user: User = WebUser, db: Session = SessionDep):
-    p, ws = _project(request, db, project_id, "editor")
+    p, ws = _project_access_change(request, db, project_id)
     if p.private:
         p.private = False
         db.execute(ProjectMember.__table__.delete().where(ProjectMember.project_id == p.id))
@@ -674,7 +685,7 @@ def add_project_person(request: Request, project_id: uuid.UUID, user_id: str = F
 @router.post("/p/{project_id}/people/{user_id}/remove")
 def remove_project_person(request: Request, project_id: uuid.UUID, user_id: uuid.UUID, user: User = WebUser,
                           db: Session = SessionDep):
-    p, ws = _project(request, db, project_id, "editor")
+    p, ws = _project_access_change(request, db, project_id)
     pm = db.get(ProjectMember, (p.id, user_id))
     if pm is None:
         raise HTTPException(404, "not on this project")

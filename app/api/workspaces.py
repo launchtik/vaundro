@@ -113,8 +113,9 @@ def list_tags(request: Request, project_id: uuid.UUID | None = None, ws: Workspa
               db: Session = SessionDep):
     """All tags in the workspace, or (with project_id) the tags usable in that project, with highlight counts."""
     hidden = auth.hidden_project_ids(db, request.state.user, [ws.id])
-    if project_id in hidden:
-        raise HTTPException(404, "project not found")
+    if project_id is not None and (project_id in hidden or (p := db.get(Project, project_id)) is None
+                                   or p.workspace_id != ws.id):
+        raise HTTPException(404, "project not found")  # the same for a private project as for no project
     q = select(Tag).where(Tag.workspace_id == ws.id)
     if hidden:
         q = q.where(Tag.project_id.is_(None) | Tag.project_id.notin_(hidden))
