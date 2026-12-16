@@ -87,6 +87,8 @@
       <form method="post" action="/p/{{ project.id }}/recordings" enctype="multipart/form-data" class="stack">
         {{ drop('file', tx.accept, 'Recording', max_bytes=tx.max_bytes) }}
         <p class="muted">Audio or video, up to {{ tx.max_mb }} MB and {{ tx.max_minutes }} minutes. It's transcribed on this server with {{ tx.label }}, so the recording never goes to another company, and it's deleted once the transcript is made.</p>
+        {% if tx_hours %}<p class="small"><meter class="hours" min="0" max="100" value="{{ tx_hours.percent }}" aria-hidden="true"></meter> {{ tx_hours.summary }}</p>
+        {% if tx_hours.left_s < 60 %}<p class="warn small">There's no transcription time left {{ tx_hours.period }}. {{ tx_hours.after() }}</p>{% endif %}{% endif %}
         {% if not tx_worker %}<p class="warn small">Nothing is transcribing on this server right now, so the recording will wait until the transcription worker starts.</p>{% endif %}
         <input name="title" placeholder="Title (optional, else the file name)" aria-label="Title">
         <div class="grid2"><label>Participant (optional) <input name="participant"></label>

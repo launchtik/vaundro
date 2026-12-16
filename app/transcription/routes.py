@@ -112,7 +112,8 @@ async def upload_recording(project_id: uuid.UUID, request: Request, file: Upload
                                     interview_date=_date_or_none(interview_date), num_speakers=_int_or_none(speakers),
                                     language=language)
     except HTTPException as e:
-        return _redirect(f"/p/{p.id}#recordings", str(e.detail)[:1].upper() + str(e.detail)[1:] + ".")
+        detail = str(e.detail)
+        return _redirect(f"/p/{p.id}#recordings", detail[:1].upper() + detail[1:] + ("" if detail.endswith(".") else "."))
     return _redirect(f"/p/{p.id}#recordings", f"Uploaded {job.filename}. It's being transcribed on this server.")
 
 

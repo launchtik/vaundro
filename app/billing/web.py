@@ -12,6 +12,7 @@ from app.api.deps import SessionDep
 from app.billing import polar
 from app.db import SessionLocal
 from app.models import BillingSubscription, User, Workspace
+from app.billing import usage
 from app.web import WebUser, _redirect, _render, _ws
 
 router = APIRouter()
@@ -43,6 +44,7 @@ def billing_page(slug: str, request: Request, user: User = WebUser, db: Session 
         s for s in billing.subscriptions_with_room(db, user.id) if s.id != ws.billing_subscription_id]
     return _render(request, "billing.html", ws=ws, st=st, sub=sub, plans=list(billing.PLANS.values()), plans_by_key=billing.PLANS,
                    free_viewers=billing.FREE_VIEWERS, built_features=billing.built_features,
+                   hours=usage.allowance(db, ws, st),
                    linked=linked, covered=covered, room=room, ready=billing.configured(),
                    yearly=billing.yearly_ready(), launch_keys=set(billing.launch_discounts("month")) if billing.launch_offer_open(db) else set(),
                    launch_keys_yearly=set(billing.launch_discounts("year")) if billing.launch_offer_open(db, interval="year") else set(),
