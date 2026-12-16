@@ -455,6 +455,8 @@ def check_origin(request: Request) -> bool:
     """
     if request.method in SAFE_METHODS:
         return True
+    if request.url.path == "/mcp":  # the MCP server takes only Bearer tokens, never the session cookie
+        return True
     if bearer(request) and request.url.path.startswith("/api/"):  # web routes never accept tokens
         return True
     source = request.headers.get("origin") or request.headers.get("referer")

@@ -18,6 +18,7 @@ under Account in the web UI; a read token is enough):
 Every tool only sees the workspaces that the token's owner is a member of.
 """
 import argparse
+import contextvars
 import html
 import os
 import re
@@ -67,11 +68,18 @@ class VaundroTokens(TokenVerifier):
 
 
 _http_mode = False
+# Set for requests that reach the server through the web app's /mcp (MCP_HTTP=true), so the same
+# process can also run the stdio server (tests do).
+_via_web: contextvars.ContextVar[bool] = contextvars.ContextVar("vaundro_mcp_via_web", default=False)
+
+
+def _over_http() -> bool:
+    return _http_mode or _via_web.get()
 
 
 def _user(db: Session) -> User:
     """Who the tools act for: the HTTP Bearer token's owner, or VAUNDRO_TOKEN's on stdio."""
-    if _http_mode:
+    if _over_http():
         at = get_access_token()
         user = db.get(User, uuid.UUID(at.claims["user_id"])) if at and at.claims.get("user_id") else None
     else:
@@ -87,7 +95,7 @@ def _allowed(db: Session) -> set[uuid.UUID]:
     """The workspaces the tools may read. Every tool calls this once, so it also counts the call against a
     hosted plan's requests a minute (HTTP only; billing is off for a local stdio server)."""
     user = _user(db)
-    if _http_mode:
+    if _over_http():
         at = get_access_token()
         if at is not None and at.client_id:
             from app.billing import ratelimit
@@ -288,6 +296,42 @@ def get_highlights(project_id: str, tag: str | None = None, limit: int = 200) ->
         titles = {t.id: t for t in db.scalars(select(Transcript).where(Transcript.project_id == p.id)).all()}
         return {"project": p.name, "tag": tag_name, "count": len(rows),
                 "highlights": [_highlight_dict(h, titles) for h in rows]}
+
+
+# --- inside the web app ---------------------------------------------------------------------
+
+WEB_PATH = "/mcp"
+
+
+def web_app():
+    """A new ASGI app for the MCP server at the web app's /mcp, Bearer tokens required. Its lifespan
+    must run (app.main does that while MCP_HTTP is on). Stateless, with plain JSON answers: each
+    request stands alone, so it works behind any proxy and with more than one web process."""
+    return mcp.http_app(path="/", stateless_http=True, json_response=True, auth=VaundroTokens())
+
+
+class WebMount:
+    """Serves /mcp (and anything under it) from the MCP app that app.main started, or 404 when MCP_HTTP is
+    off. Mounted as a plain route, so /mcp itself works without a redirect to /mcp/."""
+
+    def __init__(self):
+        self.app = None
+
+    async def __call__(self, scope, receive, send):
+        if self.app is None:
+            from starlette.responses import JSONResponse
+            await JSONResponse({"detail": "Not Found"}, status_code=404)(scope, receive, send)
+            return
+        sub = scope["path"][len(WEB_PATH):] or "/"
+        scope = dict(scope, path=sub, raw_path=sub.encode(), root_path=scope.get("root_path", "") + WEB_PATH)
+        token = _via_web.set(True)
+        try:
+            await self.app(scope, receive, send)
+        finally:
+            _via_web.reset(token)
+
+
+web_mount = WebMount()
 
 
 def main() -> None:

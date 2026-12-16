@@ -59,6 +59,11 @@ python -m app.mcp_server --http --port 8001
 Each client then sends its own token as `Authorization: Bearer vd_...`; requests without a
 valid token get 401. Put it behind HTTPS like the app if anything outside the machine uses it.
 
+Or let the web app serve it, with no second process: set `MCP_HTTP=true` and it answers at
+`https://research.example.com/mcp`, behind the app's own HTTPS. Clients send their token the same
+way. It is stateless and answers in plain JSON, so it works behind any proxy and with more than
+one web process.
+
 ## Try it
 
 Ask things like *"What did people in the invoicing study say about bank connections? Quote
@@ -67,5 +72,5 @@ them."*
 ## Limits
 
 - Read only: the assistant can't add highlights or tags.
-- The planned hosted service will get its own MCP connection at its launch; it isn't
-  available yet.
+- On the hosted service the MCP server will be at `https://app.vaundro.com/mcp` from its launch.
+  Each API token can make as many MCP and API requests a minute as its plan allows.
