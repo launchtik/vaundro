@@ -19,6 +19,11 @@ from app.config import get_settings
 from app.models import Transcript, TranscriptView, User
 
 
+# How a transcript can be opened, as stored in transcript_views.via, with words for the filter.
+VIAS = {"web": "On the web page", "API": "API (signed in)", "API token": "API token", "MCP": "MCP server",
+        "export": "Workspace export"}
+
+
 def via_for(request: Request) -> str:
     if request.url.path.startswith("/api/"):
         return "API token" if request.headers.get("authorization") else "API"
@@ -42,8 +47,11 @@ def record_request_view(db: Session, request: Request, t: Transcript, workspace_
 
 
 def for_workspace(db: Session, workspace_id: uuid.UUID, limit: int = 100, before: int | None = None,
-                  transcript_id: uuid.UUID | None = None) -> list[TranscriptView]:
+                  transcript_id: uuid.UUID | None = None, filt=None) -> list[TranscriptView]:
+    """Newest first. ``filt`` is an app.log_tools.LogFilter (what = how it was opened: web, API, MCP...)."""
     q = select(TranscriptView).where(TranscriptView.workspace_id == workspace_id)
+    if filt is not None:
+        q = filt.apply(q, TranscriptView, TranscriptView.via)
     if transcript_id is not None:
         q = q.where(TranscriptView.transcript_id == transcript_id)
     if before is not None:

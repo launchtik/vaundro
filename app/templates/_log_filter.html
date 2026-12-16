@@ -1,0 +1,22 @@
+{#- Filters and CSV download for the activity and access logs (app/log_tools.py). `path` is the log page,
+    `extra` any query to keep (the access log's transcript). Without the plan feature: a note instead. -#}
+{% from "_plan_note.html" import plan_note %}
+{% macro log_filter(path, f, log_tools, people, whats, what_label, extra='') -%}
+{% if log_tools %}
+<form method="get" action="{{ path }}" class="log-filter row" aria-label="Filter entries">
+  {% if extra %}{% for k, v in extra.items() %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endfor %}{% endif %}
+  <label class="small">Who <input name="who" value="{{ f.who }}" list="log-people" placeholder="Email or part of it"></label>
+  <label class="small">{{ what_label }} <select name="what"><option value="">Any</option>
+    {%- for key, words in whats %}<option value="{{ key }}"{% if f.what == key %} selected{% endif %}>{{ words }}</option>{% endfor %}</select></label>
+  <label class="small">From <input type="date" name="from" value="{{ f.since.isoformat() if f.since else '' }}"></label>
+  <label class="small">To <input type="date" name="to" value="{{ f.until.isoformat() if f.until else '' }}"></label>
+  <button class="secondary">Filter</button>
+  {% if f.active %}<a href="{{ path }}{% if extra %}?{{ extra|urlencode }}{% endif %}" class="small">Clear filters</a>{% endif %}
+</form>
+<datalist id="log-people">{% for e in people %}<option value="{{ e }}">{% endfor %}</datalist>
+{%- set q = [extra|urlencode if extra else '', f.query] | select | join('&') %}
+<p class="small"><a href="{{ path }}.csv{% if q %}?{{ q }}{% endif %}" download>Download {{ 'these entries' if f.active else 'the log' }} as CSV</a></p>
+{% elif plan_state and plan_state.hosted %}
+<p class="small muted">Filters and CSV download {{ plan_note(plan_state, "log_tools") }}</p>
+{% endif %}
+{%- endmacro %}

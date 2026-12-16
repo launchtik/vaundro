@@ -54,6 +54,7 @@ LABELS = {
     "billing.checkout_started": "Checkout started",
     "billing.changed": "Plan or payment status changed",
     "billing.workspace_added": "Workspace added to a plan",
+    "log.exported": "Log downloaded as CSV",
 }
 
 
@@ -76,8 +77,10 @@ def record(db: Session, action: str, *, request: Request | None = None, actor: U
     return ev
 
 
-def for_workspace(db: Session, workspace_id: uuid.UUID, limit: int = 100, before: int | None = None) -> list[AuditEvent]:
-    """Events in a workspace plus sign-in and account events of its current members, newest first."""
+def for_workspace(db: Session, workspace_id: uuid.UUID, limit: int = 100, before: int | None = None,
+                  filt=None) -> list[AuditEvent]:
+    """Events in a workspace plus sign-in and account events of its current members, newest first.
+    ``filt`` is an app.log_tools.LogFilter (what = an action key)."""
     members = select(WorkspaceMember.user_id).where(WorkspaceMember.workspace_id == workspace_id)
     q = select(AuditEvent).where(or_(
         AuditEvent.workspace_id == workspace_id,
@@ -85,6 +88,8 @@ def for_workspace(db: Session, workspace_id: uuid.UUID, limit: int = 100, before
          & AuditEvent.action.in_(MEMBER_ACCOUNT_ACTIONS))))
     if before is not None:
         q = q.where(AuditEvent.id < before)
+    if filt is not None:
+        q = filt.apply(q, AuditEvent, AuditEvent.action)
     return list(db.scalars(q.order_by(AuditEvent.id.desc()).limit(limit)).all())
 
 

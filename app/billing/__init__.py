@@ -60,7 +60,7 @@ class Feature:
 # audit and access logs, export, deletion) is on every plan. A feature listed here may not be built yet:
 # it is listed so the plan it belongs to is decided in one place, and ``require()`` is called where it is built.
 FEATURES: dict[str, Feature] = {f.key: f for f in (
-    Feature("log_tools", "Filters and CSV export for the audit and access logs", True),
+    Feature("log_tools", "Filters and CSV export for the activity and access logs", True, built=True),
     Feature("private_projects", "Private projects", True),
     Feature("org_admin", "Organization admin across workspaces", False),
     Feature("sso", "Single sign-on and SCIM", False),

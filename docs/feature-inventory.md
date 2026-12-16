@@ -163,6 +163,7 @@ Checked by running `services.search` on the sample interviews (Postgres 16, 14 D
 | Roles per workspace (owner, editor, viewer); non-members get 404 | Available | `app/api/deps.py`, `tests/test_auth.py` |
 | Same-site check on browser form posts; security headers | Available | `app/main.py` |
 | Activity (audit) log and transcript access log, append-only for a year | Available | `app/audit.py`, `app/access_log.py`, migrations 0005–0006 |
+| Log filters (who, what, dates) and CSV download for both logs; on the hosted service, Team and Business plans only | Available | `app/log_tools.py`, `/w/{slug}/audit.csv`, `/w/{slug}/access.csv` |
 | Railway audit log copy | Available with configuration (`RAILWAY_AUDIT_TOKEN`) | `app/railway_audit.py`. No alert if a copy fails |
 | No telemetry, analytics or update checks | Available | Outbound calls only in AI providers, Railway audit copy, Polar billing and the model download (`grep` of `httpx` use) |
 | Single sign-on (SAML/OIDC), SCIM | Planned (Business) | Not in the code |

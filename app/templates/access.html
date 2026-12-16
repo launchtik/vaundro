@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_log_filter.html" import log_filter with context %}
 {% block title %}Transcript access log · {{ ws.name }}{% endblock %}
 {% block crumbs %}<span>/</span><span>Transcript access log</span>{% endblock %}
 {% block content %}
@@ -8,6 +9,7 @@
   deleted, and are kept for at least a year, also after the transcript is deleted. Times are UTC.
   See also the <a href="/w/{{ ws.slug }}/audit">activity log</a>.</p>
 {% if transcript %}<p><a href="/w/{{ ws.slug }}/access">Show all transcripts</a></p>{% endif %}
+{{ log_filter("/w/" ~ ws.slug ~ "/access", f, log_tools, people, whats, "How", {"transcript": transcript} if transcript else '') }}
 {% if views %}
 <div class="table-scroll" tabindex="0" role="region" aria-label="Transcript access entries">
 <table class="list log-stack">
@@ -25,8 +27,8 @@
   </tbody>
 </table>
 </div>
-{% if older %}<p><a href="/w/{{ ws.slug }}/access?before={{ older }}{% if transcript %}&amp;transcript={{ transcript }}{% endif %}">Older entries</a></p>{% endif %}
+{% if older %}<p><a href="/w/{{ ws.slug }}/access?before={{ older }}{% if transcript %}&amp;transcript={{ transcript }}{% endif %}{% if f and f.query %}&amp;{{ f.query }}{% endif %}">Older entries</a></p>{% endif %}
 {% else %}
-<p>Nothing recorded yet.</p>
+<p>{{ 'No entries match these filters.' if f and f.active else 'Nothing recorded yet.' }}</p>
 {% endif %}
 {% endblock %}
