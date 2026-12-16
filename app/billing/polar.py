@@ -221,6 +221,7 @@ def apply_subscription(db: Session, data: dict) -> str:
         sub.founding = True  # never unset: it took one of the launch offer's places
     sub.status = _str(data.get("status")) or sub.status
     sub.polar_customer_id = _str(data.get("customer_id")) or _str(customer.get("id")) or sub.polar_customer_id
+    sub.current_period_start = _when(data.get("current_period_start"))
     sub.current_period_end = _when(data.get("current_period_end"))
     sub.cancel_at_period_end = bool(data.get("cancel_at_period_end"))
     sub.ended_at = _when(data.get("ended_at"))

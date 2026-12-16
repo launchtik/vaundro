@@ -23,7 +23,8 @@ from sqlalchemy.orm import Session
 
 from app import services
 from app.config import get_settings
-from app.models import Project, Transcript, TranscriptionJob, User
+from app.billing import usage
+from app.models import Project, Transcript, TranscriptionJob, User, Workspace
 from app.transcription import models as mdl
 
 log = logging.getLogger(__name__)
@@ -105,6 +106,10 @@ async def create_job(db: Session, project: Project, user: User, file: UploadFile
     language = (language or "").strip().lower()[:8]
     if language and language not in LANGUAGES:
         raise HTTPException(422, "unknown language")
+    ws = db.get(Workspace, project.workspace_id)
+    problem = usage.upload_problem(db, ws) if ws is not None else None
+    if problem:
+        raise HTTPException(402, problem)
     job = TranscriptionJob(project_id=project.id, created_by=user.id, filename=name, model=model_name(),
                            title=(title.strip() or services.title_from_filename(name))[:300],
                            participant=participant.strip()[:200] or None, interview_date=interview_date,
@@ -303,6 +308,13 @@ class Worker:
             audio = engine.decode_audio(path, max_seconds=s.transcribe_max_minutes * 60)
             os.unlink(path)
             path = None
+            with self.session_factory() as db:  # hosted plans: does it fit in the hours left?
+                job = db.get(TranscriptionJob, job_id)
+                project = db.get(Project, job.project_id) if job is not None else None
+                ws = db.get(Workspace, project.workspace_id) if project is not None else None
+                problem = usage.length_problem(db, ws, len(audio) / engine.SAMPLE_RATE) if ws is not None else None
+            if problem:
+                raise engine.TranscriptionError(problem)
             if model not in mdl.MODELS:
                 model = model_name()
             if (model, language) not in self._transcribers and self.transcriber_factory is _real_transcriber:
@@ -326,6 +338,9 @@ class Worker:
                 db.flush()
                 job.status, job.stage, job.progress, job.transcript_id = "done", None, 1.0, t.id
                 job.duration_s, job.finished_at = result.duration_s, _now(db)
+                ws = db.get(Workspace, project.workspace_id)
+                if ws is not None:
+                    usage.record(db, ws, job.id, result.duration_s)
                 db.execute(text("DELETE FROM transcription_audio WHERE job_id = :j"), {"j": job_id})
                 db.commit()
             log.info("transcribed %s: %.0f s of audio", job_id, result.duration_s)

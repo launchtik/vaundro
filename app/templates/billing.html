@@ -33,7 +33,8 @@
     <td>{{ st.members }}{% if st.plan and st.plan.max_members %} of {{ st.plan.max_members }}{% endif %}{% if free_viewers %}, viewers are free{% endif %} · <a href="/w/{{ ws.slug }}/members">Manage members</a></td></tr>
   {% if st.plan and st.plan.transcription_hours %}
   <tr><th scope="row">Transcription</th>
-    <td>{{ st.plan.transcription_hours }} hour{{ '' if st.plan.transcription_hours == 1 else 's' }} a month{% if st.plan.max_workspaces > 1 %}, shared by the plan's workspaces{% endif %}{% if st.status == 'trial' %} during the trial{% endif %}</td></tr>
+    <td>{{ st.plan.transcription_hours }} hour{{ '' if st.plan.transcription_hours == 1 else 's' }} a month{% if st.plan.max_workspaces > 1 %}, shared by the plan's workspaces{% endif %}{% if st.status == 'trial' %} during the trial{% endif %}
+      {%- if hours %}<br><meter class="hours" min="0" max="100" value="{{ hours.percent }}" aria-hidden="true"></meter> <span class="small">{{ hours.summary }}</span>{% endif %}</td></tr>
   {% endif %}
   {% if sub and st.plan and st.plan.max_workspaces > 1 %}
   <tr><th scope="row">Workspaces on this plan</th><td>{{ linked }} of {{ st.plan.max_workspaces }}</td></tr>

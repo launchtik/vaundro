@@ -31,6 +31,7 @@ from app.config import get_settings
 from app.importers.dovetail_csv import FIELDS, CsvImportError, import_dovetail_csv
 from app.importers.dovetail_csv import read_csv as read_dovetail_csv
 from app.models import AIResult, Highlight, Project, Tag, Transcript, User, Workspace, WorkspaceMember
+from app.billing import usage as plan_usage
 from app.transcription import correct
 from app.transcription import jobs as transcription_jobs
 from app.transcription.build import to_check
@@ -564,6 +565,7 @@ def _project_page(request: Request, db: Session, p: Project, ws: Workspace, stat
                    unlinked=h_counts.get(None, 0), tags=tags, tag_counts=services.tag_counts(db, ws.id, p.id),
                    fields=FIELDS, field_labels=FIELD_LABELS, jobs=transcription_jobs.jobs_for(db, p.id),
                    tx=transcription_jobs.info(), tx_worker=transcription_jobs.worker_running(db),
+                   tx_hours=plan_usage.allowance(db, ws, getattr(request.state, "plan_state", None)),
                    languages=transcription_jobs.LANGUAGES)
 
 

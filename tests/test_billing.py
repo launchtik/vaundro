@@ -71,12 +71,13 @@ def signed_headers(body: bytes, msg_id=None, ts=None, secret=SECRET, standard=Tr
 
 
 def sub_event(ws_id=None, *, sid=None, plan="team", status="active", modified=None, cancel=False,
-              user_id=None, etype="subscription.updated", period_end=None):
+              user_id=None, etype="subscription.updated", period_end=None, period_start=None):
     modified = modified or datetime.now(timezone.utc)
     data = {
         "id": sid or f"sub_{uuid.uuid4().hex[:12]}", "status": status, "product_id": PRODUCTS[plan],
         "customer_id": "cus_1", "customer": {"id": "cus_1", "external_id": user_id},
         "current_period_end": (period_end or datetime.now(timezone.utc) + timedelta(days=30)).isoformat(),
+        **({"current_period_start": period_start.isoformat()} if period_start else {}),
         "cancel_at_period_end": cancel, "ended_at": None, "modified_at": modified.isoformat(),
         "metadata": {"vaundro_workspace_id": ws_id, "vaundro_user_id": user_id} if ws_id else {},
     }

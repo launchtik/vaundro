@@ -59,6 +59,17 @@ if `HOSTED=true` is set.
   protected: only new use of it is refused. In templates,
   `{{ plan_note(plan_state, "feature") }}` from `_plan_note.html` shows a
   small "Team plan" or "Business plan" note beside a locked control.
+- Transcription hours (`app/billing/usage.py`, migration 0015): each finished
+  transcription adds its length to `transcription_usage`, with the workspace
+  and the subscription that paid for it. A plan's month runs from the day
+  Polar's billing period started (`current_period_start`) and resets on that
+  day each month, yearly plans included. A Business plan's workspaces share
+  one pool; the trial's 2 hours are the workspace's own use before it had a
+  plan. Failed and stopped recordings use nothing, and deleting a project or a
+  transcript gives nothing back. Uploads are refused once no time is left, and
+  the worker refuses a recording longer than what's left before transcribing
+  it (the web app can't read a recording's length). The upload box and Billing
+  show "6 of 10 hours used this month". With `HOSTED` off nothing is limited.
 - Over the editor limit (after a downgrade, say) the workspace is read-only
   until someone is made a viewer or removed, or the plan changes. New editor
   invites and invite links are refused while the workspace is full; viewers
@@ -102,7 +113,8 @@ events that arrive out of order are ignored by `modified_at`.
    `customer_sessions:write`.
 3. Add a webhook endpoint `https://YOUR_HOST/billing/polar/webhook`, format
    Raw, subscribed to all `subscription.*` events. Copy its secret.
-4. Set on the server: `HOSTED=true`, `ALLOW_SIGNUP=true`, `BASE_URL`,
+4. Set on the server (and on the transcription worker, which checks the hours
+   left): `HOSTED=true`, `ALLOW_SIGNUP=true`, `BASE_URL`,
    `POLAR_SERVER`, `POLAR_ACCESS_TOKEN`, `POLAR_WEBHOOK_SECRET`,
    `POLAR_PRODUCT_STARTER`, `POLAR_PRODUCT_TEAM`, `POLAR_PRODUCT_BUSINESS`,
    and for yearly plans `POLAR_PRODUCT_STARTER_YEARLY`, `POLAR_PRODUCT_TEAM_YEARLY`,

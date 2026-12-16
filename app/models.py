@@ -260,6 +260,7 @@ class BillingSubscription(Base):
     billing_interval: Mapped[str] = mapped_column(Text, server_default="month")  # month | year (migration 0012)
     founding: Mapped[bool] = mapped_column(Boolean, server_default="false")  # used the launch offer (0012)
     status: Mapped[str] = mapped_column(Text)  # Polar's status: active, trialing, past_due, canceled, unpaid, ...
+    current_period_start: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))  # migration 0015
     current_period_end: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     cancel_at_period_end: Mapped[bool] = mapped_column(Boolean, server_default="false")
     ended_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
@@ -274,6 +275,18 @@ class BillingWebhookEvent(Base):
     event_type: Mapped[str] = mapped_column(Text)
     polar_subscription_id: Mapped[str | None] = mapped_column(Text)
     received_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class TranscriptionUsage(Base):
+    """Seconds of audio one finished transcription used, for hosted plans' hours (migration 0015)."""
+    __tablename__ = "transcription_usage"
+    id: Mapped[uuid.UUID] = _pk()
+    workspace_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("workspaces.id", ondelete="SET NULL"))
+    billing_subscription_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("billing_subscriptions.id", ondelete="SET NULL"))
+    job_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))
+    seconds: Mapped[float] = mapped_column(Float)
+    recorded_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
 class TranscriptionJob(Base):
