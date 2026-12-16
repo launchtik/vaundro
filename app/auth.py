@@ -314,6 +314,9 @@ def resolve(request: Request, db: Session) -> User | None:
             raise HTTPException(401, "invalid API token", headers={"WWW-Authenticate": "Bearer"})
         user, tok = found
         scope = tok.scope
+        from app.billing import ratelimit  # hosted plans only; imported here to avoid an import cycle
+        if (over := ratelimit.hit(db, tok.id, user)) is not None:
+            raise HTTPException(429, over.message, headers={"Retry-After": str(over.retry_after)})
     elif cookie := request.cookies.get(SESSION_COOKIE):
         user = user_for_session(db, cookie)
         scope = "write" if user else None

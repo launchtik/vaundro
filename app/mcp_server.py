@@ -84,7 +84,16 @@ def _user(db: Session) -> User:
 
 
 def _allowed(db: Session) -> set[uuid.UUID]:
-    return set(auth.workspace_ids_for(db, _user(db)))
+    """The workspaces the tools may read. Every tool calls this once, so it also counts the call against a
+    hosted plan's requests a minute (HTTP only; billing is off for a local stdio server)."""
+    user = _user(db)
+    if _http_mode:
+        at = get_access_token()
+        if at is not None and at.client_id:
+            from app.billing import ratelimit
+            if (over := ratelimit.hit(db, uuid.UUID(at.client_id), user)) is not None:
+                raise ToolError(over.message[:1].upper() + over.message[1:] + ".")
+    return set(auth.workspace_ids_for(db, user))
 
 
 def _uuid(value: str, what: str) -> uuid.UUID:

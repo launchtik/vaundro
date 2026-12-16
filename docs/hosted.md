@@ -70,6 +70,13 @@ if `HOSTED=true` is set.
   the worker refuses a recording longer than what's left before transcribing
   it (the web app can't read a recording's length). The upload box and Billing
   show "6 of 10 hours used this month". With `HOSTED` off nothing is limited.
+- API and MCP requests a minute (`app/billing/ratelimit.py`, migration 0016)
+  are counted per API token and clock minute in Postgres (`api_rate_counts`,
+  unlogged), so every process serving the API or MCP shares one count. A
+  token gets the highest limit among its account's workspaces' plans
+  (Starter's with none), cached for a minute. Over it, the API answers `429`
+  with `Retry-After`, and an MCP tool call fails with the same message.
+  Browser pages aren't counted. With `HOSTED` off nothing is counted.
 - Over the editor limit (after a downgrade, say) the workspace is read-only
   until someone is made a viewer or removed, or the plan changes. New editor
   invites and invite links are refused while the workspace is full; viewers

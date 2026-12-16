@@ -23,6 +23,10 @@ curl -H "Authorization: Bearer vd_..." https://research.example.com/api/v1/me
   **Account** when you no longer need it.
 - Token creation and deletion are written to the activity log; every transcript read
   through the API is written to the transcript access log.
+- On Vaundro's hosted plans, each token can make 60 (Starter), 120 (Team and the free trial) or
+  300 (Business) API and MCP requests a minute, the highest of its account's workspaces' plans.
+  Past that, requests get `429` with a `Retry-After` header in seconds. Self-hosted servers have
+  no limit.
 
 From a browser session, pages can also call the API; writes must come from the same site.
 
