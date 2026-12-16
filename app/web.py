@@ -69,6 +69,8 @@ def fmt_ms(ms: int | None) -> str:
 
 templates.env.filters["ms"] = fmt_ms
 templates.env.globals["play_link"] = recording.play_link
+# "Team plan" / "Business plan": the cheapest hosted plan with a feature, for _plan_note.html.
+templates.env.globals["plan_names"] = lambda feature: f"{billing.cheapest_plan_with(feature).name} plan"
 templates.env.globals["host_label"] = recording.host_label
 
 

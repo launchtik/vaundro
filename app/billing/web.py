@@ -42,7 +42,7 @@ def billing_page(slug: str, request: Request, user: User = WebUser, db: Session 
     room = [] if billing.subscription_pays(sub) and st.status != "over_workspaces" else [
         s for s in billing.subscriptions_with_room(db, user.id) if s.id != ws.billing_subscription_id]
     return _render(request, "billing.html", ws=ws, st=st, sub=sub, plans=list(billing.PLANS.values()), plans_by_key=billing.PLANS,
-                   free_viewers=billing.FREE_VIEWERS,
+                   free_viewers=billing.FREE_VIEWERS, built_features=billing.built_features,
                    linked=linked, covered=covered, room=room, ready=billing.configured(),
                    yearly=billing.yearly_ready(), launch_keys=set(billing.launch_discounts("month")) if billing.launch_offer_open(db) else set(),
                    launch_keys_yearly=set(billing.launch_discounts("year")) if billing.launch_offer_open(db, interval="year") else set(),

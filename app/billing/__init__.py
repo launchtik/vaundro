@@ -21,6 +21,12 @@ founding subscriptions there can be, monthly and yearly together. New workspaces
 "Editors" means everyone who can change research: owners and editors. Viewers (read-only
 members) are free on every plan and never count toward a limit (FREE_VIEWERS below).
 
+Beyond editors and workspaces, plans differ in transcription hours a month, API and MCP requests a minute,
+support reply times, and a few features (FEATURES below). ``allows()`` and ``require()`` are the one place that
+decides whether a workspace's plan includes a feature; like everything here, they allow everything when
+HOSTED is off, so self-hosted installs get every feature with no limits. The numbers were decided on
+16 Dec 2026 (the Plan limits doc); the site's pricing table gets them before hosted plans open.
+
 A workspace that has no working plan, or has more editors than its plan allows,
 becomes read-only: people can still sign in, read, search, export and delete,
 and owners can still manage members and billing. Nothing is ever deleted because
@@ -40,6 +46,33 @@ from app.models import BillingSubscription, User, Workspace, WorkspaceInvite, Wo
 
 
 @dataclass(frozen=True)
+class Feature:
+    key: str
+    name: str        # starts a sentence: "Private projects are on the Team and Business plans."
+    plural: bool     # "are" rather than "is" after the name
+    built: bool = False  # shown on Billing only once it exists, so a plan never lists something not there yet
+
+
+# Gating a feature must never weaken privacy: when a plan ends or changes, only *using* the feature is refused
+# (making a new private project, say); what it already protects stays protected.
+#
+# Features that only some hosted plans include. Everything else (AI on your own key, MCP, importers, roles,
+# audit and access logs, export, deletion) is on every plan. A feature listed here may not be built yet:
+# it is listed so the plan it belongs to is decided in one place, and ``require()`` is called where it is built.
+FEATURES: dict[str, Feature] = {f.key: f for f in (
+    Feature("log_tools", "Filters and CSV export for the audit and access logs", True),
+    Feature("private_projects", "Private projects", True),
+    Feature("org_admin", "Organization admin across workspaces", False),
+    Feature("sso", "Single sign-on and SCIM", False),
+    Feature("retention", "Retention rules", True),
+    Feature("audit_streaming", "Audit log streaming and alerts", False),
+    Feature("custom_roles", "Custom roles", True),
+)}
+TEAM_FEATURES = frozenset({"log_tools", "private_projects"})
+BUSINESS_FEATURES = TEAM_FEATURES | {"org_admin", "sso", "retention", "audit_streaming", "custom_roles"}
+
+
+@dataclass(frozen=True)
 class Plan:
     key: str
     name: str
@@ -50,13 +83,21 @@ class Plan:
     max_members: int | None   # editors (owners + editors) allowed; None = any number. Viewers never count.
     max_workspaces: int
     blurb: str
+    transcription_hours: int = 0     # a month; Business shares its hours across its workspaces
+    api_per_minute: int = 0          # API and MCP requests a minute, per token (abuse protection)
+    support_days: int = 0            # email reply within this many Korean business days
+    features: frozenset[str] = frozenset()
 
 
 PLANS: dict[str, Plan] = {
-    "starter": Plan("starter", "Starter", 29, 19, 290, 190, 3, 1, "For a founder or a small research team"),
-    "team": Plan("team", "Team", 89, 59, 890, 590, None, 1, "For a product team sharing research"),
-    "business": Plan("business", "Business", 199, 149, 1990, 1490, None, 5, "For research across several products"),
+    "starter": Plan("starter", "Starter", 29, 19, 290, 190, 3, 1, "For a founder or a small research team",
+                    transcription_hours=10, api_per_minute=60, support_days=3),
+    "team": Plan("team", "Team", 89, 59, 890, 590, None, 1, "For a product team sharing research",
+                 transcription_hours=40, api_per_minute=120, support_days=2, features=TEAM_FEATURES),
+    "business": Plan("business", "Business", 199, 149, 1990, 1490, None, 5, "For research across several products",
+                     transcription_hours=150, api_per_minute=300, support_days=1, features=BUSINESS_FEATURES),
 }
+assert all(f in FEATURES for p in PLANS.values() for f in p.features)
 LAUNCH_MONTHS = 12  # how long a founding customer pays the launch price (decided 14 Dec 2026; yearly: the first year, 15 Dec)
 INTERVALS = ("month", "year")
 # Plan prices and limits live only here and in the site's pricing table (site/index.html); change both together.
@@ -66,7 +107,9 @@ INTERVALS = ("month", "year")
 FREE_VIEWERS = True
 
 # What a new workspace can do during HOSTED_TRIAL_DAYS (14 by default; 0 turns the trial off).
-TRIAL = Plan("trial", "Trial", 0, 0, 0, 0, None, 1, "Free trial")  # Team limits
+# Team limits, but only 2 transcription hours, so a trial isn't a free transcription service.
+TRIAL = Plan("trial", "Trial", 0, 0, 0, 0, None, 1, "Free trial", transcription_hours=2, api_per_minute=120,
+             support_days=2, features=TEAM_FEATURES)
 
 # Polar subscription statuses that pay for the workspace. past_due is a failed payment that
 # Polar is still retrying: the workspace keeps working, with a warning, until Polar gives up
@@ -81,6 +124,14 @@ class PlanLocked(Exception):
     def __init__(self, ws: Workspace, message: str):
         super().__init__(message)
         self.ws, self.message = ws, message
+
+
+class FeatureLocked(Exception):
+    """A feature the workspace's plan doesn't include. main.py turns it into a 402 or a page with the reason."""
+
+    def __init__(self, ws: Workspace, feature: str, message: str):
+        super().__init__(message)
+        self.ws, self.feature, self.message = ws, feature, message
 
 
 def enabled() -> bool:
@@ -109,6 +160,18 @@ class PlanState:
     @property
     def hosted(self) -> bool:
         return self.status != "unlimited"
+
+    def allows(self, feature: str) -> bool:
+        """Whether this workspace's plan includes ``feature`` (always, when not hosted)."""
+        if feature not in FEATURES:
+            raise KeyError(feature)
+        if not self.hosted:
+            return True
+        # A plan that has ended, or that doesn't cover this workspace, includes nothing. Over the editor
+        # limit, or with a failed payment Polar is still retrying, the plan's features stay.
+        if self.plan is None or self.status in ("lapsed", "none", "over_workspaces"):
+            return False
+        return feature in self.plan.features
 
 
 def member_count(db: Session, workspace_id: uuid.UUID) -> int:
@@ -328,3 +391,50 @@ def subscriptions_with_room(db: Session, user_id: uuid.UUID) -> list[BillingSubs
         if linked < PLANS[sub.plan].max_workspaces:
             out.append(sub)
     return out
+
+
+# --- features by plan ------------------------------------------------------------------------------
+
+def built_features(plan: Plan) -> list[Feature]:
+    """The plan's own features that exist today, for the Billing page."""
+    return [f for f in FEATURES.values() if f.key in plan.features and f.built]
+
+
+def cheapest_plan_with(feature: str) -> Plan | None:
+    return next((p for p in sorted(PLANS.values(), key=lambda p: p.price_usd) if feature in p.features), None)
+
+
+def plans_with(feature: str) -> list[Plan]:
+    return [p for p in sorted(PLANS.values(), key=lambda p: p.price_usd) if feature in p.features]
+
+
+def plans_label(feature: str) -> str:
+    """ "the Team and Business plans", "the Business plan" """
+    names = [p.name for p in plans_with(feature)]
+    if not names:
+        return "no plan"
+    return f"the {names[0]} plan" if len(names) == 1 else f"the {', '.join(names[:-1])} and {names[-1]} plans"
+
+
+def allows(db: Session, ws: Workspace, feature: str, st: PlanState | None = None) -> bool:
+    """Whether ``ws``'s plan includes ``feature``. Always True when HOSTED is off (self-hosted, demo)."""
+    if feature not in FEATURES:
+        raise KeyError(feature)
+    if not enabled():
+        return True
+    return (st or state(db, ws)).allows(feature)
+
+
+def feature_problem(db: Session, ws: Workspace, feature: str, st: PlanState | None = None) -> str | None:
+    """Why ``ws`` can't use ``feature`` (None if it can), in words for the page."""
+    if allows(db, ws, feature, st):
+        return None
+    f = FEATURES[feature]
+    return (f"{f.name} {'are' if f.plural else 'is'} on {plans_label(feature)}. "
+            "A workspace owner can change the plan under Billing.")
+
+
+def require(db: Session, ws: Workspace, feature: str, st: PlanState | None = None) -> None:
+    """Raise FeatureLocked if ``ws``'s plan doesn't include ``feature``. Does nothing when HOSTED is off."""
+    if problem := feature_problem(db, ws, feature, st):
+        raise FeatureLocked(ws, feature, problem)
