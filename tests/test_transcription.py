@@ -1015,3 +1015,24 @@ function freshRow(text, speaker) { const r = line("x", text, speaker); return r;
     assert refused == [False, "second line, fixed", False]
     assert offline == [True]
 
+
+
+def test_workspaces_take_turns_in_the_queue(client, tx_on):
+    """One workspace uploading several recordings doesn't make another wait for all of them."""
+    _, busy = make_project(client, "Busy")
+    _, other = make_project(client, "Other")
+    busy_jobs = []
+    for i in range(3):
+        _upload(client, busy["id"], name=f"busy {i}.m4a")
+        busy_jobs.append(client.get(f"/p/{busy['id']}/recordings.json").json()["jobs"][-1]["id"])
+    _upload(client, other["id"], name="other.m4a")
+    other_job = client.get(f"/p/{other['id']}/recordings.json").json()["jobs"][0]["id"]
+
+    order = []
+    worker = _worker(FakeTranscriber())
+    while worker.run_once():
+        with SessionLocal() as db:
+            done = db.scalars(select(TranscriptionJob.id).where(TranscriptionJob.status == "done")
+                              .order_by(TranscriptionJob.started_at)).all()
+        order = [str(j) for j in done]
+    assert order == [busy_jobs[0], other_job, busy_jobs[1], busy_jobs[2]]
