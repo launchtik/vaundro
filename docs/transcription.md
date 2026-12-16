@@ -94,6 +94,9 @@ With Whisper, the upload form offers a language; leaving it on "Work it out" let
   words come back.
 - Progress shows on the project page while a recording waits or is transcribed. A recording that
   can't be transcribed (no sound track, too long, no speech found) shows why, and is deleted.
+- Workspaces take turns in the queue: the next recording comes from the workspace with the fewest being
+  transcribed, then the one whose turn was longest ago. One workspace uploading twenty recordings
+  doesn't hold everyone else up; within a workspace, recordings go in the order they were uploaded.
 
 The JSON API has the same queue: `POST /api/v1/projects/{id}/recordings` (multipart: `file`, and
 optional `title`, `participant`, `interview_date`, `speakers`, `language`), then

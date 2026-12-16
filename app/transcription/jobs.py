@@ -266,11 +266,26 @@ class Worker:
         db.commit()
 
     def _claim(self, db: Session) -> uuid.UUID | None:
+        # Fair between workspaces: the next recording comes from the workspace with the fewest being
+        # transcribed now, then the one whose turn was longest ago (or never), then the oldest upload. So
+        # one workspace uploading twenty recordings doesn't make everyone else wait for all twenty; the
+        # workspaces take turns. Within a workspace, recordings go in the order they were uploaded.
         row = db.execute(text("""
-            UPDATE transcription_jobs SET status = 'running', started_at = now(), heartbeat_at = now(),
-                   attempts = attempts + 1, stage = 'load', progress = 0
-            WHERE id = (SELECT id FROM transcription_jobs WHERE status = 'queued'
-                        ORDER BY created_at FOR UPDATE SKIP LOCKED LIMIT 1)
+            WITH turns AS (
+                SELECT p.workspace_id,
+                       count(*) FILTER (WHERE j.status = 'running') AS running,
+                       max(j.started_at) AS last_turn
+                FROM transcription_jobs j JOIN projects p ON p.id = j.project_id
+                WHERE j.status IN ('queued', 'running') OR j.started_at > now() - interval '1 day'
+                GROUP BY p.workspace_id)
+            UPDATE transcription_jobs SET status = 'running', started_at = clock_timestamp(),
+                   heartbeat_at = now(), attempts = attempts + 1, stage = 'load', progress = 0
+            WHERE id = (SELECT j.id FROM transcription_jobs j
+                        JOIN projects p ON p.id = j.project_id
+                        LEFT JOIN turns t ON t.workspace_id = p.workspace_id
+                        WHERE j.status = 'queued'
+                        ORDER BY coalesce(t.running, 0), t.last_turn NULLS FIRST, j.created_at
+                        FOR UPDATE OF j SKIP LOCKED LIMIT 1)
             RETURNING id""")).first()
         db.commit()
         return row[0] if row else None
