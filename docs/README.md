@@ -8,6 +8,7 @@ is protected, is explained on the website: [security](https://vaundro.com/securi
 
 - [Installation](installation.md): Docker Compose, the first account, HTTPS, without Docker
 - [Configuration](configuration.md): every setting
+- [Email](email.md): password reset links, the sign-up address check, billing notices
 - [Updating](updating.md)
 - [Backups and restoring](backups.md)
 - [Troubleshooting](troubleshooting.md)

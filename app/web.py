@@ -125,6 +125,11 @@ class LoginRequired(Exception):
     """Raised by web routes when nobody is signed in; main.py turns it into a redirect."""
 
 
+class EmailNotConfirmed(Exception):
+    """Raised by web routes for an account from open sign-up that hasn't confirmed its address yet
+    (app/mail.py); main.py sends it to /confirm-email."""
+
+
 def web_user(request: Request, db: Session = SessionDep) -> User:
     """Web pages and forms act only for a browser session. API tokens (even valid ones) are
     for /api/v1 and MCP: a read token must never reach a web form that writes."""
@@ -134,6 +139,8 @@ def web_user(request: Request, db: Session = SessionDep) -> User:
     user = auth.resolve(request, db)
     if user is None:
         raise LoginRequired()
+    if auth.must_confirm_email(user):
+        raise EmailNotConfirmed()
     return user
 
 

@@ -74,6 +74,21 @@ class Settings(BaseSettings):
     railway_audit_interval_minutes: int = 360  # 0 = no background copying (use `vaundro railway-audit copy`)
     railway_api_url: str = "https://backboard.railway.com/graphql/v2"
 
+    # Email (docs/email.md): password resets by email, an address check for open sign-up, and
+    # billing notices on a hosted server. Off until SMTP_HOST is set; then "Forgot your password?"
+    # sends a link instead of pointing at `vaundro reset-password`. Any SMTP service works.
+    smtp_host: str | None = None
+    smtp_port: int = 587
+    smtp_security: str = "starttls"       # starttls | ssl | none (none only for a relay on the same machine)
+    smtp_username: str | None = None
+    smtp_password: SecretStr | None = None
+    mail_from: str | None = None          # e.g. "Vaundro <no-reply@example.com>"; must be allowed by the service
+    mail_reply_to: str | None = None      # where replies go, e.g. a support address
+    mail_backend: str = "smtp"            # smtp | memory (tests: kept in app.mail.outbox, nothing is sent)
+    # New accounts from open sign-up (ALLOW_SIGNUP) confirm their address before they can use the app.
+    # Unset = on whenever email is set up. Accounts from invites and /setup are not asked.
+    email_check_signups: bool | None = None
+
     # Public demo (see app/demo_mode.py). Only on a separate instance with its own, empty
     # database: each visitor gets a throwaway copy of the sample workspace, AI answers come
     # from prepared results, and uploads, invites, tokens and passwords are off.

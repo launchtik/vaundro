@@ -26,6 +26,6 @@
   <button>Log in</button>
 </form>
 <p class="muted small">{% if allow_signup %}New here? <a href="/signup">Create an account</a>.{% else %}New here? Ask a workspace owner for an invite link.{% endif %}
-  Forgot your password? Ask whoever runs this server to reset it (<code>vaundro reset-password</code>).</p>
+  {% if mail_on %}<a href="/forgot">Forgot your password?</a>{% else %}Forgot your password? Ask whoever runs this server to reset it (<code>vaundro reset-password</code>).{% endif %}</p>
 {% endif %}
 {% endblock %}

@@ -20,7 +20,9 @@ from app.models import AuditEvent, User, WorkspaceMember
 
 # Account-level events (no workspace) that a workspace owner also sees for their members.
 MEMBER_ACCOUNT_ACTIONS = ("login.success", "login.failed", "login.blocked", "account.password_changed",
-                          "account.password_reset", "account.sessions_ended", "token.created", "token.revoked")
+                          "account.password_reset", "account.password_reset_by_email",
+                          "account.password_reset_requested", "account.sessions_ended", "token.created",
+                          "token.revoked")
 
 LABELS = {
     "account.created": "Account created",
@@ -30,6 +32,9 @@ LABELS = {
     "logout": "Signed out",
     "account.password_changed": "Password changed",
     "account.password_reset": "Password reset by an administrator",
+    "account.password_reset_requested": "Password reset link sent by email",
+    "account.password_reset_by_email": "Password reset with an emailed link",
+    "account.email_confirmed": "Email address confirmed",
     "account.sessions_ended": "Signed out of all other devices",
     "token.created": "API token created",
     "token.revoked": "API token revoked",
@@ -57,6 +62,7 @@ LABELS = {
     "tag.deleted": "Tag deleted",
     "billing.checkout_started": "Checkout started",
     "billing.changed": "Plan or payment status changed",
+    "billing.notice_sent": "Billing email sent to the owners",
     "billing.workspace_added": "Workspace added to a plan",
     "log.exported": "Log downloaded as CSV",
 }

@@ -1,0 +1,52 @@
+# Email
+
+Vaundro sends no email until you set it up. With it set up, it sends:
+
+- **Password reset links.** "Forgot your password?" on the log-in page sends a link that works once,
+  for one hour. Using it logs the account out everywhere. Without email, an administrator resets
+  passwords with `vaundro reset-password EMAIL`.
+- **An address check at open sign-up.** With `ALLOW_SIGNUP=true`, a new account confirms its address
+  through a link (valid 3 days) before it can use the app or the API. Accounts made from invite links
+  or at `/setup` are not asked. `EMAIL_CHECK_SIGNUPS=false` turns the check off.
+- **Billing notices** (hosted service only, `HOSTED=true`): to a workspace's owners 3 days before its
+  free trial ends if it has no plan yet, and when Polar reports a failed payment. Each goes once per
+  trial or billing period.
+
+Nothing else: no newsletters, no activity digests. Every email is plain text.
+
+## Setting it up
+
+Email needs an SMTP service and `BASE_URL` (links in emails always use `BASE_URL`, never the address a
+request came in on). Set these on the server; the [configuration](configuration.md#email) page lists
+them all.
+
+```
+BASE_URL=https://research.example.com
+SMTP_HOST=smtp.example.com
+SMTP_PORT=587
+SMTP_USERNAME=...
+SMTP_PASSWORD=...
+MAIL_FROM=Research <no-reply@research.example.com>
+MAIL_REPLY_TO=support@example.com
+```
+
+Most services want you to prove you own the sending domain first, with DNS records (SPF, DKIM, and
+often a return-path record) that they show you. Add those before sending, or mail lands in spam.
+
+| Service | `SMTP_HOST` | `SMTP_USERNAME` | `SMTP_PASSWORD` |
+|---|---|---|---|
+| Resend | `smtp.resend.com` | `resend` | An API key with sending access |
+| Postmark | `smtp.postmarkapp.com` | A server API token | The same server API token |
+| Amazon SES | `email-smtp.REGION.amazonaws.com` | SMTP credentials made in the SES console (not your AWS keys) | |
+| Your own mail server or relay | its host name | its user, if any | its password, if any |
+
+## How it's sent
+
+Messages are sent after the change that caused them is saved, from a background thread, so a slow or
+unreachable mail service never holds up a page. If sending fails, the server log says so (without the
+recipient's address) and nothing is retried; the person can ask for a new link.
+
+Reset and confirmation links are stored only as a SHA-256 hash, stop working once used, once a newer
+link of the same kind is sent, or if the account's address changes. "Forgot your password?" answers
+the same way whether or not an account uses the address, and accepts 5 requests per address and 30
+per IP address in 15 minutes.

@@ -1,0 +1,19 @@
+{% extends "_auth_base.html" %}
+{% block title %}Choose a new password{% endblock %}
+{% block card %}
+{% if valid %}
+<h1>Choose a new password</h1>
+<p>For {{ account }}. Every device logged in to this account will be logged out.</p>
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+<form method="post" action="/reset/{{ token }}" class="stack">
+  <input type="email" name="email" value="{{ account }}" autocomplete="username" hidden>
+  <label>New password <input type="password" name="password" required minlength="10" autofocus autocomplete="new-password">
+    <small class="muted">At least 10 characters.</small></label>
+  <button>Save the new password</button>
+</form>
+{% else %}
+<h1>This link doesn't work</h1>
+<p>It has expired, was already used, or a newer link was sent. Reset links work once, for one hour.</p>
+<p><a href="/forgot">Send a new link</a></p>
+{% endif %}
+{% endblock %}

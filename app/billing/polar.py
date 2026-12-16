@@ -244,6 +244,9 @@ def apply_subscription(db: Session, data: dict) -> str:
             outcome += ", not linked (workspace already has a plan)"
 
     after = (sub.plan, sub.status, sub.cancel_at_period_end)
+    if sub.status in billing.GRACE_STATUSES and (before is None or before[1] not in billing.GRACE_STATUSES):
+        from app.billing import notices  # email to the owners; a no-op without email set up
+        notices.payment_failed(db, sub)
     if after != before:
         linked = db.scalars(select(Workspace).where(Workspace.billing_subscription_id == sub.id)).all()
         for w in linked:

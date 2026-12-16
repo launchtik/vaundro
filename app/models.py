@@ -50,6 +50,29 @@ class ProjectMember(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
+class EmailLink(Base):
+    """A one-time link sent by email (migration 0018): a password reset or the sign-up address check.
+    Only the token's hash is kept; ``email`` is the address it went to, so a link stops working if the
+    account's address changes."""
+    __tablename__ = "email_links"
+    token_hash: Mapped[str] = mapped_column(Text, primary_key=True)
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    purpose: Mapped[str] = mapped_column(Text)  # reset | confirm
+    email: Mapped[str] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class BillingNotice(Base):
+    """A billing email already sent to a workspace's owners (app/billing/notices.py), so each goes once."""
+    __tablename__ = "billing_notices"
+    workspace_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("workspaces.id", ondelete="CASCADE"), primary_key=True)
+    kind: Mapped[str] = mapped_column(Text, primary_key=True)        # trial_ending | payment_failed
+    period_key: Mapped[str] = mapped_column(Text, primary_key=True)  # which trial or billing period
+    sent_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
 class Transcript(Base):
     __tablename__ = "transcripts"
     id: Mapped[uuid.UUID] = _pk()
@@ -154,6 +177,8 @@ class User(Base):
     password_hash: Mapped[str | None] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     last_login_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # NULL: signed up openly and hasn't used the link in the confirmation email yet (app/mail.py).
+    email_confirmed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
     @property
     def display_name(self) -> str:
