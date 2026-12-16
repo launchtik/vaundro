@@ -83,15 +83,19 @@ def create_project(body: ProjectIn, ws: Workspace = Depends(get_workspace), db: 
 
 
 @router.get("/{workspace_id}/projects", response_model=list[ProjectOut])
-def list_projects(ws: Workspace = Depends(get_workspace), db: Session = SessionDep):
-    return db.scalars(select(Project).where(Project.workspace_id == ws.id).order_by(Project.created_at)).all()
+def list_projects(request: Request, ws: Workspace = Depends(get_workspace), db: Session = SessionDep):
+    """The workspace's projects, less private ones this account may not see."""
+    hidden = auth.hidden_project_ids(db, request.state.user, [ws.id])
+    return db.scalars(select(Project).where(Project.workspace_id == ws.id, Project.id.notin_(hidden))
+                      .order_by(Project.created_at)).all()
 
 
 @router.post("/{workspace_id}/tags", response_model=TagWithCount, status_code=201)
-def create_tag(body: TagIn, ws: Workspace = Depends(get_workspace), db: Session = SessionDep):
+def create_tag(body: TagIn, request: Request, ws: Workspace = Depends(get_workspace), db: Session = SessionDep):
     if body.project_id is not None:
         project = db.get(Project, body.project_id)
-        if project is None or project.workspace_id != ws.id:
+        if (project is None or project.workspace_id != ws.id
+                or project.id in auth.hidden_project_ids(db, request.state.user, [ws.id])):
             raise HTTPException(422, "project_id is not in this workspace")
     tag = Tag(workspace_id=ws.id, project_id=body.project_id, name=body.name.strip(), color=body.color, description=body.description)
     db.add(tag)
@@ -105,26 +109,35 @@ def create_tag(body: TagIn, ws: Workspace = Depends(get_workspace), db: Session 
 
 
 @router.get("/{workspace_id}/tags", response_model=list[TagWithCount])
-def list_tags(project_id: uuid.UUID | None = None, ws: Workspace = Depends(get_workspace), db: Session = SessionDep):
+def list_tags(request: Request, project_id: uuid.UUID | None = None, ws: Workspace = Depends(get_workspace),
+              db: Session = SessionDep):
     """All tags in the workspace, or (with project_id) the tags usable in that project, with highlight counts."""
+    hidden = auth.hidden_project_ids(db, request.state.user, [ws.id])
+    if project_id is not None and (project_id in hidden or (p := db.get(Project, project_id)) is None
+                                   or p.workspace_id != ws.id):
+        raise HTTPException(404, "project not found")  # the same for a private project as for no project
     q = select(Tag).where(Tag.workspace_id == ws.id)
+    if hidden:
+        q = q.where(Tag.project_id.is_(None) | Tag.project_id.notin_(hidden))
     if project_id is not None:
         q = q.where((Tag.project_id.is_(None)) | (Tag.project_id == project_id))
-    counts = services.tag_counts(db, ws.id, project_id)
+    counts = services.tag_counts(db, ws.id, project_id, hidden=hidden)
     return [TagWithCount.model_validate(t).model_copy(update={"highlight_count": counts.get(t.id, 0)})
             for t in services.sort_tags(db.scalars(q).all())]
 
 
-def _tag(db: Session, ws: Workspace, tag_id: uuid.UUID) -> Tag:
+def _tag(request: Request, db: Session, ws: Workspace, tag_id: uuid.UUID) -> Tag:
     tag = db.get(Tag, tag_id)
-    if tag is None or tag.workspace_id != ws.id:
+    if (tag is None or tag.workspace_id != ws.id
+            or (tag.project_id and tag.project_id in auth.hidden_project_ids(db, request.state.user, [ws.id]))):
         raise HTTPException(404, "tag not found")
     return tag
 
 
 @router.patch("/{workspace_id}/tags/{tag_id}", response_model=TagWithCount)
-def update_tag(tag_id: uuid.UUID, body: TagUpdate, ws: Workspace = Depends(get_workspace), db: Session = SessionDep):
-    tag = _tag(db, ws, tag_id)
+def update_tag(tag_id: uuid.UUID, body: TagUpdate, request: Request, ws: Workspace = Depends(get_workspace),
+               db: Session = SessionDep):
+    tag = _tag(request, db, ws, tag_id)
     for k, v in body.model_dump(exclude_unset=True).items():
         setattr(tag, k, v.strip() if k == "name" and v else v)
     try:
@@ -138,7 +151,7 @@ def update_tag(tag_id: uuid.UUID, body: TagUpdate, ws: Workspace = Depends(get_w
 
 @router.delete("/{workspace_id}/tags/{tag_id}", status_code=204)
 def delete_tag(tag_id: uuid.UUID, request: Request, ws: Workspace = Depends(get_workspace), db: Session = SessionDep):
-    tag = _tag(db, ws, tag_id)
+    tag = _tag(request, db, ws, tag_id)
     audit.record(db, "tag.deleted", request=request, workspace_id=ws.id, target=tag.name)
     db.delete(tag)
     db.commit()
@@ -146,10 +159,11 @@ def delete_tag(tag_id: uuid.UUID, request: Request, ws: Workspace = Depends(get_
 
 
 @router.get("/{workspace_id}/search", response_model=list[SearchHit])
-def search_workspace(q: str = Query(min_length=1, max_length=200), tag_id: uuid.UUID | None = None,
+def search_workspace(request: Request, q: str = Query(min_length=1, max_length=200), tag_id: uuid.UUID | None = None,
                      limit: int = Query(20, ge=1, le=100), ws: Workspace = Depends(get_workspace), db: Session = SessionDep):
-    """Full-text search across every project in the workspace."""
-    return services.search(db, q, workspace_id=ws.id, tag_id=tag_id, limit=limit)
+    """Full-text search across every project in the workspace this account can see."""
+    return services.search(db, q, workspace_id=ws.id, tag_id=tag_id, limit=limit,
+                           hidden=auth.hidden_project_ids(db, request.state.user, [ws.id]))
 
 
 @router.get("/{workspace_id}/audit", response_model=list[AuditEventOut])

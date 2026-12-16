@@ -135,7 +135,7 @@ def build_export(db: Session, ws: Workspace, who: User) -> tuple[bytes, list[Tra
                 z.writestr(f"{pdir}/{t_files[t.id]}", t.body)
             all_transcripts.extend(transcripts)
             z.writestr(f"{pdir}/project.json", _dump({
-                "id": p.id, "name": p.name, "description": p.description, "created_at": p.created_at,
+                "id": p.id, "name": p.name, "description": p.description, "private": p.private, "created_at": p.created_at,
                 "transcripts": [{"id": t.id, "title": t.title, "participant": t.participant,
                                  "interview_date": t.interview_date, "source": t.source, "source_ref": t.source_ref,
                                  "recording_url": t.recording_url, "created_at": t.created_at, "file": t_files[t.id], "body": t.body,

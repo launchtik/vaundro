@@ -161,6 +161,7 @@ Checked by running `services.search` on the sample interviews (Postgres 16, 14 D
 | Passwords hashed with Argon2id; login throttle (10 tries in 15 min per email or IP, in memory) | Available | `app/auth.py`, README |
 | Sessions: 30 days max, 2 hours idle; HttpOnly, SameSite=Lax, Secure over HTTPS; only SHA-256 hashes stored | Available | `app/auth.py` |
 | Roles per workspace (owner, editor, viewer); non-members get 404 | Available | `app/api/deps.py`, `tests/test_auth.py` |
+| Private projects: only workspace owners and the people added see them, in every page, search, tag count, API call and MCP tool; on the hosted service, making one private and adding people is Team and Business | Available | `auth.can_see_project`, `auth.hidden_project_ids`, migration 0017, `tests/test_private_projects.py` |
 | Same-site check on browser form posts; security headers | Available | `app/main.py` |
 | Activity (audit) log and transcript access log, append-only for a year | Available | `app/audit.py`, `app/access_log.py`, migrations 0005–0006 |
 | Log filters (who, what, dates) and CSV download for both logs; on the hosted service, Team and Business plans only | Available | `app/log_tools.py`, `/w/{slug}/audit.csv`, `/w/{slug}/access.csv` |

@@ -219,8 +219,8 @@ def test_billing_page_shows_transcription_hours(client, hosted):
     ws = new_ws(client)
     page = client.get(f"/w/{ws['slug']}/billing").text
     assert "10 hours a month" in page and "40 hours a month" in page and "150 hours a month, shared" in page
-    # features that aren't built yet are not listed on the plans
-    assert "Private projects" not in page and "Single sign-on" not in page
+    # built features are listed on the plans; ones that aren't built yet are not
+    assert "Private projects" in page and "Single sign-on" not in page
     sid = put_on_plan(client, ws["id"], plan="business")
     assert "150 hours a month, shared by the plan" in client.get(f"/w/{ws['slug']}/billing").text
     end_plan(client, ws["id"], sid, "business")

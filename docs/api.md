@@ -39,6 +39,11 @@ curl -H "Authorization: Bearer $TOKEN" $URL/api/v1/workspaces
 curl -H "Authorization: Bearer $TOKEN" $URL/api/v1/workspaces/WORKSPACE_ID/projects
 ```
 
+Each project has `private`. A private project is seen only by the workspace's owners and the
+people added to it, so other accounts don't get it in lists, searches or tag counts, and its
+own routes answer 404 for them. Who can see a project is changed on its page under Project
+settings.
+
 Add a transcript to a project (with a write token):
 
 ```sh

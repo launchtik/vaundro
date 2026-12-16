@@ -173,6 +173,7 @@ details[open] > summary::before { background: var(--accent); }
 .side-list { list-style: none; margin: 0; padding: 0; }
 .side-list a { display: block; padding: .36rem 1.2rem .36rem 1.35rem; color: var(--muted); border-left: 3px solid transparent; text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; outline-offset: -3px; }
 /* project names wrap to two lines at most; the full name is in the tooltip and on the page */
+.side-private { font-size: .72rem; color: var(--muted); letter-spacing: .03em; }
 .side-projects a { font-family: var(--font-body); font-size: .98rem; line-height: 1.35; color: var(--fg); white-space: normal; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .side-list a:hover { color: var(--accent); }
 .side-list a[aria-current] { color: var(--fg); border-left-color: var(--accent); background: var(--accent-soft); }

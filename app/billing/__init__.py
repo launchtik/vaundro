@@ -61,7 +61,7 @@ class Feature:
 # it is listed so the plan it belongs to is decided in one place, and ``require()`` is called where it is built.
 FEATURES: dict[str, Feature] = {f.key: f for f in (
     Feature("log_tools", "Filters and CSV export for the activity and access logs", True, built=True),
-    Feature("private_projects", "Private projects", True),
+    Feature("private_projects", "Private projects", True, built=True),
     Feature("org_admin", "Organization admin across workspaces", False),
     Feature("sso", "Single sign-on and SCIM", False),
     Feature("retention", "Retention rules", True),

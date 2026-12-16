@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import re
 import uuid
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from datetime import date
 
@@ -122,7 +123,8 @@ def passages(t: Transcript) -> list[tuple[int, int, int | None]]:
 
 
 def search(db: Session, q: str, *, project_id: uuid.UUID | None = None, workspace_id: uuid.UUID | None = None,
-           tag_id: uuid.UUID | None = None) -> Results:
+           tag_id: uuid.UUID | None = None, hidden: Sequence[uuid.UUID] = ()) -> Results:
+    """``hidden``: projects left out (private ones the reader may not see; auth.hidden_project_ids)."""
     if (project_id is None) == (workspace_id is None):
         raise ValueError("pass exactly one of project_id or workspace_id")
     q = q.strip()[:200]
@@ -142,11 +144,11 @@ def search(db: Session, q: str, *, project_id: uuid.UUID | None = None, workspac
                ts_headline('english', coalesce(h.note, ''), {tsq}, 'HighlightAll=true,StartSel=<mark>,StopSel=</mark>') AS note_hl,
                ts_rank(h.search, {tsq}) * 1.2 AS rank
           FROM highlights h JOIN projects p ON p.id = h.project_id
-         WHERE p.{'id' if project_id else 'workspace_id'} = :scope AND h.search @@ {tsq}
+         WHERE p.{'id' if project_id else 'workspace_id'} = :scope AND p.id <> ALL(CAST(:hidden AS uuid[])) AND h.search @@ {tsq}
            AND (CAST(:tag_id AS uuid) IS NULL OR EXISTS (
                 SELECT 1 FROM highlight_tags ht WHERE ht.highlight_id = h.id AND ht.tag_id = CAST(:tag_id AS uuid)))
          ORDER BY rank DESC LIMIT :lim
-    """), {"q": q, "scope": scope, "tag_id": tag_id, "lim": MAX_HIGHLIGHTS}).mappings().all()
+    """), {"q": q, "scope": scope, "tag_id": tag_id, "lim": MAX_HIGHLIGHTS, "hidden": list(hidden)}).mappings().all()
     hl_info = {r["id"]: r for r in hl_rows}
     hls = db.scalars(select(Highlight).where(Highlight.id.in_(list(hl_info)))
                      .options(selectinload(Highlight.tags))).all() if hl_info else []
@@ -155,9 +157,9 @@ def search(db: Session, q: str, *, project_id: uuid.UUID | None = None, workspac
     ts_rows = [] if tag_id else db.execute(text(f"""
         SELECT t.id, ts_rank(t.search, {tsq}) AS rank, to_tsvector('english', t.body) @@ {tsq} AS in_body
           FROM transcripts t JOIN projects p ON p.id = t.project_id
-         WHERE p.{'id' if project_id else 'workspace_id'} = :scope AND t.search @@ {tsq}
+         WHERE p.{'id' if project_id else 'workspace_id'} = :scope AND p.id <> ALL(CAST(:hidden AS uuid[])) AND t.search @@ {tsq}
          ORDER BY rank DESC LIMIT :lim
-    """), {"q": q, "scope": scope, "lim": MAX_INTERVIEWS + 1}).mappings().all()
+    """), {"q": q, "scope": scope, "lim": MAX_INTERVIEWS + 1, "hidden": list(hidden)}).mappings().all()
     capped = len(ts_rows) > MAX_INTERVIEWS
     ts_rows = ts_rows[:MAX_INTERVIEWS]
     ts_info = {r["id"]: r for r in ts_rows}
