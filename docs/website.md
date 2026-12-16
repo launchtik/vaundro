@@ -1,5 +1,8 @@
 # Website (vaundro.com)
 
+Notes for the static site in `site/`. They live here, outside `site/`, because Cloudflare Pages
+publishes every file in that folder. File names below are relative to `site/`.
+
 The static website, with the hosted Vaundro waitlist: `index.html` and `style.css`,
 plus `dovetail-alternative.html` and `vs-condens-aurelius.html` (honest comparisons with
 Dovetail, Condens and Aurelius; recheck their facts against each company's own pages before
@@ -11,7 +14,7 @@ every claim on them comes from `docs/feature-inventory.md` and the code, so upda
 together), and `.well-known/security.txt` (renew its `Expires` date within a year),
 no build step and no external scripts, fonts or trackers (`objects.js`, `home.js`, `connectors.js` and the fonts are local files).
 From release day, Cloudflare Web Analytics and `count.js` count visits without cookies
-(`analytics` in `release.toml`, [docs/analytics.md](../docs/analytics.md)).
+(`analytics` in `release.toml`, [docs/analytics.md](analytics.md)).
 
 The home page runs in this order: hero, how it works (four steps on the demo's Larder
 interviews, each with a real screen of the app), AI analysis, privacy, imports and Dovetail

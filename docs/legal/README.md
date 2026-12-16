@@ -12,7 +12,6 @@ Drafted 11 Dec 2026 from the PIPA checklist made the same day.
 | `privacy-policy.en.md` / `privacy-policy.ko.md` | Full privacy policy (개인정보 처리방침) for the hosted service | Hosted plan takes money (by 15 Feb) |
 | `terms-of-service.md` | Terms of service for hosted workspaces | Hosted plan |
 | `data-processing-agreement.md` | DPA: Vaundro as processor of Customer Content, sub-processor list | Hosted plan |
-| `breach-response-plan.md` | Internal breach plan using the audit log (do not publish) | Hosted plan |
 
 ## Placeholders to fill in
 
