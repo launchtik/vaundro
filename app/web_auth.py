@@ -8,7 +8,7 @@ from fastapi.responses import HTMLResponse
 from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
-from app import access_log, audit, auth, billing, deletion, demo_mode, export, usage
+from app import access_log, audit, auth, billing, deletion, demo_mode, export, log_tools, usage
 from app.api.deps import SessionDep
 from app.config import get_settings
 from app.models import ApiToken, User, Workspace, WorkspaceInvite, WorkspaceMember
@@ -463,23 +463,70 @@ def revoke_invite(slug: str, invite_id: uuid.UUID, request: Request, user: User 
 
 
 # --- audit log ---------------------------------------------------------------------------------------------
+# Filters and CSV export (app/log_tools.py) are the billing feature "log_tools": Team and Business on the hosted
+# service, always on a self-hosted server. Without it the pages show the newest entries, unfiltered.
+
+def _log_filter(request: Request, db: Session, ws: Workspace) -> tuple[log_tools.LogFilter | None, bool]:
+    allowed = billing.allows(db, ws, "log_tools", getattr(request.state, "plan_state", None))
+    return (log_tools.LogFilter.from_request(request) if allowed else None), allowed
+
+
+def _people(db: Session, ws: Workspace) -> list[str]:
+    return list(db.scalars(select(User.email).join(WorkspaceMember, WorkspaceMember.user_id == User.id)
+                           .where(WorkspaceMember.workspace_id == ws.id).order_by(User.email)))
+
 
 @router.get("/w/{slug}/audit", response_class=HTMLResponse)
 def audit_log(slug: str, request: Request, before: int | None = None, user: User = WebUser, db: Session = SessionDep):
     ws = _ws(request, db, slug, "owner")
-    events = audit.for_workspace(db, ws.id, limit=101, before=before)
+    f, tools = _log_filter(request, db, ws)
+    events = audit.for_workspace(db, ws.id, limit=101, before=before, filt=f)
     more = len(events) > 100
     events = events[:100]
     return _render(request, "audit.html", ws=ws, events=events, label=audit.label,
-                   older=events[-1].id if more else None)
+                   older=events[-1].id if more else None, f=f, log_tools=tools, people=_people(db, ws) if tools else [],
+                   whats=sorted(audit.LABELS.items(), key=lambda kv: kv[1]))
+
+
+@router.get("/w/{slug}/audit.csv")
+def audit_log_csv(slug: str, request: Request, user: User = WebUser, db: Session = SessionDep):
+    ws = _ws(request, db, slug, "owner")
+    billing.require(db, ws, "log_tools", getattr(request.state, "plan_state", None))
+    f = log_tools.LogFilter.from_request(request)
+    events = log_tools.all_rows(lambda before, limit: audit.for_workspace(db, ws.id, limit=limit, before=before, filt=f))
+    audit.record(db, "log.exported", request=request, actor=user, workspace_id=ws.id, target="Activity log",
+                 entries=len(events), filter=f.query or None)
+    db.commit()
+    rows = ((e.created_at.isoformat(), audit.label(e.action), e.action, e.target, e.actor_email,
+             "; ".join(f"{k}: {v}" for k, v in e.details.items()), e.ip) for e in events)
+    return log_tools.csv_response(f"{ws.slug}-activity-log.csv",
+                                  ["when_utc", "what", "action", "target", "who", "details", "ip"], rows)
 
 
 @router.get("/w/{slug}/access", response_class=HTMLResponse)
 def transcript_access_log(slug: str, request: Request, before: int | None = None, transcript: uuid.UUID | None = None,
                           user: User = WebUser, db: Session = SessionDep):
     ws = _ws(request, db, slug, "owner")
-    views = access_log.for_workspace(db, ws.id, limit=101, before=before, transcript_id=transcript)
+    f, tools = _log_filter(request, db, ws)
+    views = access_log.for_workspace(db, ws.id, limit=101, before=before, transcript_id=transcript, filt=f)
     more = len(views) > 100
     views = views[:100]
     return _render(request, "access.html", ws=ws, views=views, transcript=transcript,
-                   older=views[-1].id if more else None)
+                   older=views[-1].id if more else None, f=f, log_tools=tools, people=_people(db, ws) if tools else [],
+                   whats=list(access_log.VIAS.items()))
+
+
+@router.get("/w/{slug}/access.csv")
+def transcript_access_log_csv(slug: str, request: Request, transcript: uuid.UUID | None = None,
+                              user: User = WebUser, db: Session = SessionDep):
+    ws = _ws(request, db, slug, "owner")
+    billing.require(db, ws, "log_tools", getattr(request.state, "plan_state", None))
+    f = log_tools.LogFilter.from_request(request)
+    views = log_tools.all_rows(lambda before, limit: access_log.for_workspace(
+        db, ws.id, limit=limit, before=before, transcript_id=transcript, filt=f))
+    audit.record(db, "log.exported", request=request, actor=user, workspace_id=ws.id, target="Transcript access log",
+                 entries=len(views), filter=f.query or None)
+    db.commit()
+    rows = ((v.created_at.isoformat(), v.transcript_title, v.transcript_id, v.actor_email, v.via, v.ip) for v in views)
+    return log_tools.csv_response(f"{ws.slug}-transcript-access-log.csv",
+                                  ["when_utc", "transcript", "transcript_id", "who", "how", "ip"], rows)

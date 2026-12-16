@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_log_filter.html" import log_filter with context %}
 {% block title %}Activity log · {{ ws.name }}{% endblock %}
 {% block crumbs %}<span>/</span><a href="/w/{{ ws.slug }}/members">Members</a><span>/</span><span>Activity log</span>{% endblock %}
 {% block content %}
@@ -6,6 +7,7 @@
 <p class="muted">Sign-ins of this workspace's members, and changes to members, invites, the AI key, and deletions.
   Owners only. Entries cannot be edited or deleted, and are kept for at least a year. Times are UTC.
   Who opened which transcript is in the <a href="/w/{{ ws.slug }}/access">transcript access log</a>.</p>
+{{ log_filter("/w/" ~ ws.slug ~ "/audit", f, log_tools, people, whats, "What") }}
 {% if events %}
 <div class="table-scroll" tabindex="0" role="region" aria-label="Activity log entries">
 <table class="list log-stack">
@@ -23,8 +25,8 @@
   </tbody>
 </table>
 </div>
-{% if older %}<p><a href="/w/{{ ws.slug }}/audit?before={{ older }}">Older entries</a></p>{% endif %}
+{% if older %}<p><a href="/w/{{ ws.slug }}/audit?before={{ older }}{% if f and f.query %}&amp;{{ f.query }}{% endif %}">Older entries</a></p>{% endif %}
 {% else %}
-<p>Nothing recorded yet.</p>
+<p>{{ 'No entries match these filters.' if f and f.active else 'Nothing recorded yet.' }}</p>
 {% endif %}
 {% endblock %}
