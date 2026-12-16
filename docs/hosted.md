@@ -77,6 +77,9 @@ if `HOSTED=true` is set.
   (Starter's with none), cached for a minute. Over it, the API answers `429`
   with `Retry-After`, and an MCP tool call fails with the same message.
   Browser pages aren't counted. With `HOSTED` off nothing is counted.
+- MCP for hosted customers: set `MCP_HTTP=true` on the web app and the MCP
+  server answers at `/mcp` with the customer's API token. Tool calls count
+  toward the token's requests a minute.
 - Over the editor limit (after a downgrade, say) the workspace is read-only
   until someone is made a viewer or removed, or the plan changes. New editor
   invites and invite links are refused while the workspace is full; viewers

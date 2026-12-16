@@ -74,6 +74,7 @@ Details: [transcription.md](transcription.md).
 | Variable | Default | Meaning |
 |---|---|---|
 | `VAUNDRO_TOKEN` | none | For the MCP server on stdio: the API token of the account it acts as. See [mcp.md](mcp.md) |
+| `MCP_HTTP` | `false` | Serve the MCP server inside the web app at `BASE_URL/mcp`, for clients that connect over HTTP with an API token. Not in the demo. See [mcp.md](mcp.md) |
 
 ## Railway audit log copy
 

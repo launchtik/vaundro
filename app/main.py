@@ -1,4 +1,4 @@
-from contextlib import asynccontextmanager
+from contextlib import AsyncExitStack, asynccontextmanager
 from pathlib import Path
 from urllib.parse import quote, urlsplit
 
@@ -10,7 +10,7 @@ from fastapi.staticfiles import StaticFiles
 from sqlalchemy import text
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from app import auth, billing, demo_mode, flash, railway_audit, usage_web, web, web_auth
+from app import auth, billing, demo_mode, flash, mcp_server, railway_audit, usage_web, web, web_auth
 from app.billing import web as billing_web
 from app.ai.providers import AIError
 from app.api import account, ai, projects, workspaces
@@ -26,7 +26,13 @@ async def lifespan(app: FastAPI):
     railway_audit.start_background()  # only when RAILWAY_AUDIT_TOKEN is set
     demo_mode.start_background()      # only when DEMO_MODE=true
     transcription_jobs.start_background()  # only when TRANSCRIBE=app
-    yield
+    async with AsyncExitStack() as stack:
+        if get_settings().mcp_http and not get_settings().demo_mode:  # MCP at /mcp (docs/mcp.md)
+            mcp_app = mcp_server.web_app()
+            await stack.enter_async_context(mcp_app.router.lifespan_context(mcp_app))
+            mcp_server.web_mount.app = mcp_app
+            stack.callback(setattr, mcp_server.web_mount, "app", None)
+        yield
     transcription_jobs.stop_background()
     demo_mode.stop_background()
     railway_audit.stop_background()
@@ -43,6 +49,8 @@ app.include_router(web.router)
 app.include_router(transcription_routes.router)
 app.include_router(billing_web.router)
 app.include_router(usage_web.router)
+app.add_route(mcp_server.WEB_PATH, mcp_server.web_mount, methods=["GET", "POST", "DELETE"],
+              include_in_schema=False)
 app.mount("/static", StaticFiles(directory=Path(__file__).parent / "static"), name="static")
 # Added before same_origin_writes, which so wraps it: a cross-site post is refused before its size is looked at.
 app.add_middleware(transcription_routes.UploadLimit)

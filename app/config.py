@@ -88,6 +88,10 @@ class Settings(BaseSettings):
     usage_view_password: str = ""     # unset = no /usage page
     usage_keep_days: int = 400        # daily totals older than this are deleted
 
+    # Serve the read-only MCP server inside the web app at BASE_URL/mcp, for MCP clients that connect over
+    # HTTP with an API token (docs/mcp.md). Off by default; `python -m app.mcp_server --http` still works.
+    mcp_http: bool = False
+
     # Hosted plans (app.vaundro.com). Off by default: self-hosted installs have no plans,
     # limits or billing pages, and none of the settings below are read. See docs/hosted.md.
     hosted: bool = False
