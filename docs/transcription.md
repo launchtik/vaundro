@@ -89,7 +89,9 @@ With Whisper, the upload form offers a language; leaving it on "Work it out" let
   with dots (Parakeet), and stretches that look wrong are shaded (any model: the same words
   repeating, far fewer words than the length of speech, or more words than fit it).
 - **Correct** (on any transcript page, for editors) lists every line, or only the ones to check.
-  Saving a line marks it as checked. Highlights stay on the same words when lines change.
+  Saving a line marks it as checked. Highlights stay on the same words when lines change. If you replace
+  a highlight's words with other words, it keeps its quote and loses its place in the transcript until the
+  words come back.
 - Progress shows on the project page while a recording waits or is transcribed. A recording that
   can't be transcribed (no sound track, too long, no speech found) shows why, and is deleted.
 

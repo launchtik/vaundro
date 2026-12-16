@@ -545,6 +545,12 @@ def test_highlights_that_take_in_a_speaker_name_stay_put(client, monkeypatch):
     # renaming carries the new name into a highlight that starts with the old one
     client.post(f"/p/{pid}/t/{tid}/speakers", data={"old": "Speaker 1", "new": "Researcher"})
     assert _highlight(whole).text == "Researcher: Why not?"
+    # a highlight of just a speaker's name follows the new name; it is not taken for other words
+    client.post(f"/p/{pid}/t/{tid}/speakers", data={"old": "Speaker 2", "new": "Ana"})
+    assert _highlight(label).text == "Ana:" and _highlight(label).start_offset is not None
+    client.post(f"/p/{pid}/t/{tid}/lines/1", data={"text": _body(client, pid, tid)["body"].splitlines()[1][5:],
+                                                  "speaker": "Bo"})
+    assert _highlight(label).text == "Bo:"
 
 
 def test_correcting_highlighted_words_says_what_became_of_the_highlight(client, monkeypatch):
@@ -579,6 +585,76 @@ def test_line_map_keeps_unchanged_words_in_place():
     m = _Map("Why not?", "Why not then?")
     assert m.pos(0, "end") == 0 and m.pos(0, "start") == 0
     assert _Map("not?", "So, not?").pos(0, "start") == 4
+
+
+def test_other_words_in_place_of_a_highlight_unpin_it_instead_of_moving_it(client, monkeypatch):
+    """QC B3: rewriting a highlighted passage with unrelated words moved the highlight onto those words (a letter
+    diff lined up stray single letters), and its quote was overwritten. Putting the line back then pinned it on
+    other words again. The quote must be kept, unpinned, and come back to its words when they come back."""
+    monkeypatch.setattr(engine, "decode_audio", lambda path, max_seconds=None: [0.0])
+    pid, tid = _transcribed(client)
+    hid = _hl(client, pid, tid, "slides on Friday")
+    other = _hl(client, pid, tid, "Why not?")
+    original = _body(client, pid, tid)["body"].splitlines()[1].split(": ", 1)[1]
+    r = client.post(f"/p/{pid}/t/{tid}/lines/1", data={"text": "<script>alert(1)</script> fine", "speaker": "Speaker 2"})
+    h = _highlight(hid)
+    assert h.start_offset is None and h.end_offset is None and h.text == "slides on Friday"
+    assert "The words of the highlight “slides on Friday” were removed or replaced" in r.text
+    assert _highlight(other).text == "Why not?"
+    # the line put back: the highlight is on its own words again
+    r = client.post(f"/p/{pid}/t/{tid}/lines/1", data={"text": original, "speaker": "Speaker 2"})
+    body = _body(client, pid, tid)["body"]
+    h = _highlight(hid)
+    assert h.text == "slides on Friday" and body[h.start_offset:h.end_offset] == "slides on Friday"
+    assert "The highlight “slides on Friday” points at its words in this line again." in r.text
+    o = _highlight(other)
+    assert body[o.start_offset:o.end_offset] == o.text == "Why not?"
+
+
+def test_a_corrected_word_is_still_followed_but_unrelated_words_are_not(client, monkeypatch):
+    monkeypatch.setattr(engine, "decode_audio", lambda path, max_seconds=None: [0.0])
+    pid, tid = _transcribed(client)
+    hid = _hl(client, pid, tid, "slides on Friday")
+    client.post(f"/p/{pid}/t/{tid}/lines/1", data={"text": "Mostly in slots on Friday. Nobody reads them though.",
+                                                  "speaker": "Speaker 2"})
+    assert _highlight(hid).text == "slots on Friday"  # a misheard word fixed: the highlight follows it
+    client.post(f"/p/{pid}/t/{tid}/lines/1", data={"text": "Mostly in emails. Nobody reads them though.",
+                                                  "speaker": "Speaker 2"})
+    h = _highlight(hid)
+    assert h.start_offset is None and h.text == "slots on Friday"  # other words: the quote is kept as it was
+
+
+def test_words_moved_within_a_line_keep_their_highlight(client, monkeypatch):
+    monkeypatch.setattr(engine, "decode_audio", lambda path, max_seconds=None: [0.0])
+    pid, tid = _transcribed(client)
+    hid = _hl(client, pid, tid, "Nobody reads them though.")
+    r = client.post(f"/p/{pid}/t/{tid}/lines/1", data={"text": "Nobody reads them though. Mostly in slides on Friday.",
+                                                       "speaker": "Speaker 2"})
+    body = _body(client, pid, tid)["body"]
+    h = _highlight(hid)
+    assert h.start_offset is not None and body[h.start_offset:h.end_offset] == "Nobody reads them though."
+    assert "removed" not in r.text
+
+
+def test_a_lost_quote_is_not_pinned_where_it_shows_up_twice(client, monkeypatch):
+    monkeypatch.setattr(engine, "decode_audio", lambda path, max_seconds=None: [0.0])
+    pid, tid = _transcribed(client)
+    hid = _hl(client, pid, tid, "Nobody reads them")
+    client.post(f"/p/{pid}/t/{tid}/lines/1", data={"text": "Mostly in slides on Friday.", "speaker": "Speaker 2"})
+    client.post(f"/p/{pid}/t/{tid}/lines/1", data={"text": "Nobody reads them. Really, nobody reads them.",
+                                                  "speaker": "Speaker 2"})
+    assert _highlight(hid).start_offset is None  # which copy was meant can't be told
+
+
+def test_alike_tells_corrections_from_other_words():
+    from app.transcription.correct import _alike
+
+    for a, b in [("forty dollars", "fourteen dollars"), ("slides", "a slide deck"), ("their", "there"),
+                 ("배송비가 문제예요", "배송비가 문제에요"), ("bank sync failed", "bank sink failed")]:
+        assert _alike(a, b), (a, b)
+    for a, b in [("bank sync failed", "<script>alert(1)</script> fine"), ("bank sync failed", "export broke"),
+                 ("bank sync failed", "different words here"), ("bank sync failed on Friday", "export broke on Monday")]:
+        assert not _alike(a, b), (a, b)
 
 
 def test_two_corrections_at_once_both_count(client, monkeypatch):
