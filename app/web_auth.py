@@ -442,6 +442,7 @@ def remove_member(slug: str, user_id: uuid.UUID, request: Request, user: User = 
     email = m.user.email
     audit.record(db, "member.left" if leaving_self else "member.removed", request=request, actor=user,
                  workspace_id=ws.id, target=email, role=m.role)
+    auth.forget_project_access(db, ws.id, user_id)
     db.delete(m)
     db.commit()
     if leaving_self:

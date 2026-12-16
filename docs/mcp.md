@@ -10,7 +10,8 @@ data and never calls an AI provider itself.
 ## What the assistant can see
 
 The server acts as one Vaundro account, through that account's API token. The assistant sees
-exactly the workspaces that account sees, and nothing else. Anything it reads goes to the
+exactly the workspaces that account sees, and nothing else. Private projects that account
+isn't on stay hidden from it here too. Anything it reads goes to the
 assistant's own AI provider under that assistant's terms, not Vaundro's: think of it like
 copying the text into that assistant yourself. Each `get_transcript` call is recorded in the
 workspace's transcript access log. The [data page](https://vaundro.com/data#mcp) says more.

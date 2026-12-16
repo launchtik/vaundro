@@ -3,6 +3,7 @@
 {% from "_empty.html" import empty, tour %}
 {% from "_drop.html" import drop %}
 {% import "_pager.html" as pg %}
+{% from "_plan_note.html" import plan_note %}
 {% block title %}{{ project.name }}{% endblock %}
 {% block content %}
 {% macro stage_text(j) %}{{ tx.stages.get(j.stage, 'Starting') }}{% if j.stage != 'download' %} · {{ ((j.progress or 0) * 100)|round|int }}%{% endif %}{% endmacro %}
@@ -14,6 +15,7 @@
   {% if project.description and project.description|length > 220 %}
   <details class="lead-more"><summary><span class="lead">{{ project.description|truncate(200, killwords=False, end='…') }}</span> <span class="small">Show all</span></summary><p class="lead">{{ project.description }}</p></details>
   {% elif project.description %}<p class="lead">{{ project.description }}</p>{% endif %}
+  {% if project.private %}<p class="small muted"><span class="badge">Private</span> Only workspace owners{% if access.people %} and {{ access.people|length }} other {{ 'person' if access.people|length == 1 else 'people' }}{% endif %} can see this project.</p>{% endif %}
   {% if tour_first %}{{ tour(project, tour_first) }}
   {% elif not transcripts and can_edit %}{% call empty(3, 'Next: add interviews.') %}Upload transcript files or paste the text with the Upload and Paste boxes below. Then select any passage to highlight and tag it.{% endcall %}{% endif %}
   <p class="actions"><a class="button" href="/p/{{ project.id }}/highlights">All highlights</a>
@@ -184,6 +186,28 @@
       <label>Description <textarea name="description" rows="2" placeholder="What is this study about? (optional)">{{ project.description or '' }}</textarea></label>
       <button>Save</button>
     </form>
+    <div id="access" class="stack small">
+      <h3 class="small">Who can see it</h3>
+      {% if not project.private %}
+      <p class="muted">Everyone in the workspace.</p>
+      {% if access.allowed %}
+      <form method="post" action="/p/{{ project.id }}/private" data-confirm="Make “{{ project.name }}” private?" data-confirm-text="Only workspace owners and the people you add will see it. You stay on it." data-confirm-action="Make private"><button class="secondary">Make private</button></form>
+      {% else %}<p class="muted">Private projects {{ plan_note(plan_state, "private_projects") }}</p>{% endif %}
+      {% else %}
+      <p class="muted">Workspace owners{% if access.people %}, and:{% else %} only.{% endif %}</p>
+      {% if access.people %}<ul class="plain">
+        {% for m in access.people %}<li>{{ m.user.email }} <span class="muted">{{ m.role }}</span>
+          <form method="post" action="/p/{{ project.id }}/people/{{ m.user_id }}/remove" class="inline"><button class="secondary small">Remove</button></form></li>{% endfor %}
+      </ul>{% endif %}
+      {% if access.allowed and access.addable %}
+      <form method="post" action="/p/{{ project.id }}/people" class="row">
+        <select name="user_id" aria-label="Person to add">{% for m in access.addable %}<option value="{{ m.user_id }}">{{ m.user.email }} ({{ m.role }})</option>{% endfor %}</select>
+        <button class="secondary">Add</button>
+      </form>
+      {% elif not access.allowed %}<p class="muted">Adding people {{ plan_note(plan_state, "private_projects") }}</p>{% endif %}
+      <form method="post" action="/p/{{ project.id }}/shared" data-confirm="Open “{{ project.name }}” to the whole workspace?" data-confirm-text="Everyone in the workspace will see its interviews and highlights." data-confirm-action="Open it"><button class="secondary">Show to the whole workspace</button></form>
+      {% endif %}
+    </div>
     <form method="post" action="/p/{{ project.id }}/delete" class="stack small">
       <input name="confirm" placeholder="Type the project name to delete it" aria-label="Confirm project name">
       <button class="danger">Delete project</button>

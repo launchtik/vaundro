@@ -33,9 +33,9 @@
   </div>
   <h2 class="side-h"><a href="/w/{{ ws.slug }}"{% if path == '/w/' ~ ws.slug %} aria-current="page"{% elif path in ['/w/' ~ ws.slug ~ '/highlights', '/w/' ~ ws.slug ~ '/search'] %} aria-current="true"{% endif %}>Projects</a> <span class="side-n">{{ nav_projects|length }}</span></h2>
   <ul class="side-list side-projects">
-    {%- for pid, pname in nav_projects %}
+    {%- for pid, pname, pprivate in nav_projects %}
     {%- set here = project and project.id == pid %}
-    <li><a href="/p/{{ pid }}" title="{{ pname }}"{% if here and path == '/p/' ~ pid %} aria-current="page"{% elif here %} aria-current="true"{% endif %}>{{ pname }}</a></li>
+    <li><a href="/p/{{ pid }}" title="{{ pname }}{{ ' (private)' if pprivate }}"{% if here and path == '/p/' ~ pid %} aria-current="page"{% elif here %} aria-current="true"{% endif %}>{{ pname }}{% if pprivate %} <span class="side-private">private</span>{% endif %}</a></li>
     {%- endfor %}
     {%- if can_edit %}
     <li class="side-new"><a href="/w/{{ ws.slug }}#new-project">+ New project</a></li>

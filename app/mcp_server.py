@@ -125,15 +125,29 @@ def _workspace(db: Session, ref: str, allowed: set[uuid.UUID]) -> Workspace:
 
 def _project(db: Session, project_id: str, allowed: set[uuid.UUID]) -> Project:
     p = db.get(Project, _uuid(project_id, "project_id"))
-    if p is None or p.workspace_id not in allowed:
+    if p is None or p.workspace_id not in allowed or not _sees(db, p):
         raise ToolError(f"project {project_id} not found")
     return p
+
+
+def _sees(db: Session, p: Project) -> bool:
+    """Private projects: only the workspace's owners and the project's people (auth.can_see_project)."""
+    if not p.private:
+        return True
+    user = _user(db)
+    return auth.can_see_project(db, user, p, auth.role_in(db, user, p.workspace_id))
+
+
+def _hidden(db: Session, ws_ids) -> list[uuid.UUID]:
+    return auth.hidden_project_ids(db, _user(db), ws_ids)
 
 
 def _tag(db: Session, tag: str, workspace_id: uuid.UUID, project_id: uuid.UUID | None) -> Tag:
     q = select(Tag).where(Tag.workspace_id == workspace_id)
     if project_id:
         q = q.where((Tag.project_id.is_(None)) | (Tag.project_id == project_id))
+    elif hidden := _hidden(db, [workspace_id]):
+        q = q.where(Tag.project_id.is_(None) | Tag.project_id.notin_(hidden))
     try:
         found = db.scalar(q.where(Tag.id == uuid.UUID(tag)))
     except ValueError:
@@ -174,11 +188,13 @@ def list_projects(workspace: str | None = None) -> dict:
             select(Workspace).where(Workspace.id.in_(allowed)).order_by(Workspace.created_at)).all()
         t_counts = dict(db.execute(select(Transcript.project_id, func.count()).group_by(Transcript.project_id)).all())
         h_counts = dict(db.execute(select(Highlight.project_id, func.count()).group_by(Highlight.project_id)).all())
+        hidden = _hidden(db, [ws.id for ws in wss])
         out = []
         for ws in wss:
-            projects = db.scalars(select(Project).where(Project.workspace_id == ws.id).order_by(Project.created_at)).all()
+            projects = db.scalars(select(Project).where(Project.workspace_id == ws.id, Project.id.notin_(hidden))
+                                  .order_by(Project.created_at)).all()
             out.append({"workspace": ws.name, "workspace_slug": ws.slug, "workspace_id": str(ws.id), "projects": [
-                {"id": str(p.id), "name": p.name, "description": p.description,
+                {"id": str(p.id), "name": p.name, "description": p.description, "private": p.private,
                  "transcripts": t_counts.get(p.id, 0), "highlights": h_counts.get(p.id, 0)} for p in projects]})
         return {"workspaces": out}
 
@@ -220,7 +236,7 @@ def search(query: str, project_id: str | None = None, workspace: str | None = No
         for kind, scope_id, ws_id in scopes:
             tag_id = _tag(db, tag, ws_id, scope_id if kind == "project" else None).id if tag else None
             kw = {"project_id": scope_id} if kind == "project" else {"workspace_id": scope_id}
-            hits += services.search(db, query, tag_id=tag_id, limit=limit, **kw)
+            hits += services.search(db, query, tag_id=tag_id, limit=limit, hidden=_hidden(db, [ws_id]), **kw)
         hits.sort(key=lambda h: -h.rank)
         titles = {t.id: t for t in db.scalars(select(Transcript).where(
             Transcript.id.in_([h.transcript_id for h in hits if h.transcript_id]))).all()}
@@ -241,8 +257,9 @@ def get_transcript(transcript_id: str, offset: int = 0, max_chars: int = 40_000)
     max_chars = max(200, min(max_chars, MAX_CHARS))
     with SessionLocal() as db:
         t = db.get(Transcript, _uuid(transcript_id, "transcript_id"))
-        ws_id = db.get(Project, t.project_id).workspace_id if t is not None else None
-        if t is None or ws_id not in _allowed(db):
+        p = db.get(Project, t.project_id) if t is not None else None
+        ws_id = p.workspace_id if p is not None else None
+        if t is None or ws_id not in _allowed(db) or not _sees(db, p):
             raise ToolError(f"transcript {transcript_id} not found")
         access_log.record_view(db, t, ws_id, _user(db), "MCP")
         db.commit()
@@ -271,8 +288,12 @@ def list_tags(project_id: str | None = None, workspace: str | None = None) -> di
             tags, counts, ws_id = services.tags_for_project(db, p), services.tag_counts(db, p.workspace_id, p.id), p.workspace_id
         elif workspace:
             ws = _workspace(db, workspace, allowed)
-            tags = services.sort_tags(db.scalars(select(Tag).where(Tag.workspace_id == ws.id)).all())
-            counts, ws_id = services.tag_counts(db, ws.id), ws.id
+            hidden = _hidden(db, [ws.id])
+            q = select(Tag).where(Tag.workspace_id == ws.id)
+            if hidden:
+                q = q.where(Tag.project_id.is_(None) | Tag.project_id.notin_(hidden))
+            tags = services.sort_tags(db.scalars(q).all())
+            counts, ws_id = services.tag_counts(db, ws.id, hidden=hidden), ws.id
         else:
             raise ToolError("pass project_id or workspace")
         return {"tags": [{"id": str(t.id), "name": t.name, "description": t.description,

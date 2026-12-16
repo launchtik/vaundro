@@ -2,6 +2,7 @@
 import logging
 import re
 import uuid
+from collections.abc import Sequence
 
 from fastapi import HTTPException
 from sqlalchemy import func, select, text
@@ -166,9 +167,13 @@ def create_highlight(db: Session, project: Project, transcript: Transcript, star
     return h
 
 
-def tag_counts(db: Session, workspace_id: uuid.UUID, project_id: uuid.UUID | None = None) -> dict[uuid.UUID, int]:
+def tag_counts(db: Session, workspace_id: uuid.UUID, project_id: uuid.UUID | None = None,
+               hidden: Sequence[uuid.UUID] = ()) -> dict[uuid.UUID, int]:
+    """Highlights per tag. ``hidden``: projects whose highlights aren't counted (auth.hidden_project_ids)."""
     q = (select(HighlightTag.tag_id, func.count()).join(Highlight, Highlight.id == HighlightTag.highlight_id)
          .join(Tag, Tag.id == HighlightTag.tag_id).where(Tag.workspace_id == workspace_id))
+    if hidden:
+        q = q.where(Highlight.project_id.notin_(list(hidden)))
     if project_id is not None:
         q = q.where(Highlight.project_id == project_id)
     return dict(db.execute(q.group_by(HighlightTag.tag_id)).all())
@@ -182,14 +187,14 @@ _SEARCH_SQL = """
                            'MaxFragments=2,MinWords=5,MaxWords=20,StartSel=<mark>,StopSel=</mark>') AS snippet,
                ts_rank(t.search, query.tsq) AS rank
           FROM transcripts t JOIN projects p ON p.id = t.project_id, query
-         WHERE {scope} AND t.search @@ query.tsq AND NOT :tagged_only
+         WHERE {scope} AND p.id <> ALL(CAST(:hidden AS uuid[])) AND t.search @@ query.tsq AND NOT :tagged_only
         UNION ALL
         SELECT 'highlight', h.id, h.project_id, h.transcript_id, left(h.text, 80),
                ts_headline('english', h.text || coalesce(' / ' || h.note, ''), query.tsq,
                            'HighlightAll=true,StartSel=<mark>,StopSel=</mark>') AS snippet,
                ts_rank(h.search, query.tsq) * 1.2
           FROM highlights h JOIN projects p ON p.id = h.project_id, query
-         WHERE {scope} AND h.search @@ query.tsq
+         WHERE {scope} AND p.id <> ALL(CAST(:hidden AS uuid[])) AND h.search @@ query.tsq
            AND (CAST(:tag_id AS uuid) IS NULL
                 OR EXISTS (SELECT 1 FROM highlight_tags ht WHERE ht.highlight_id = h.id AND ht.tag_id = CAST(:tag_id AS uuid)))
     ) hits
@@ -199,17 +204,18 @@ _SEARCH_SQL = """
 
 
 def search(db: Session, q: str, *, project_id: uuid.UUID | None = None, workspace_id: uuid.UUID | None = None,
-           tag_id: uuid.UUID | None = None, limit: int = 20) -> list[SearchHit]:
+           tag_id: uuid.UUID | None = None, limit: int = 20, hidden: Sequence[uuid.UUID] = ()) -> list[SearchHit]:
     """Full-text search over transcripts and highlights (websearch syntax: "quoted", -exclude, or).
 
     Snippets are HTML-escaped text with <mark> around matches, safe to render as-is.
-    With tag_id, only highlights carrying that tag are returned.
+    With tag_id, only highlights carrying that tag are returned. Projects in ``hidden`` are left out
+    (private ones the reader may not see; auth.hidden_project_ids).
     """
     if (project_id is None) == (workspace_id is None):
         raise ValueError("pass exactly one of project_id or workspace_id")
     scope = "p.id = :scope" if project_id else "p.workspace_id = :scope"
     params = {"q": q, "scope": project_id or workspace_id, "limit": limit, "tag_id": tag_id,
-              "tagged_only": tag_id is not None}
+              "tagged_only": tag_id is not None, "hidden": list(hidden)}
     rows = db.execute(text(_SEARCH_SQL.format(scope=scope)), params).mappings().all()
     return [SearchHit(**{**r, "snippet": _safe_snippet(r["snippet"])}) for r in rows]
 

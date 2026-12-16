@@ -69,6 +69,7 @@ class ProjectOut(ORM):
     workspace_id: uuid.UUID
     name: str
     description: str | None
+    private: bool = False  # only workspace owners and the people on the project see it
     created_at: datetime
 
 

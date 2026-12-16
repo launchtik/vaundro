@@ -31,7 +31,7 @@ from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
 from app.config import get_settings
-from app.models import ApiToken, Project, User, UserSession, Workspace, WorkspaceInvite, WorkspaceMember
+from app.models import ApiToken, Project, ProjectMember, User, UserSession, Workspace, WorkspaceInvite, WorkspaceMember
 
 SESSION_COOKIE = "vaundro_session"
 TOKEN_PREFIX = "vd_"
@@ -390,10 +390,53 @@ def adopt_orphan_workspaces(db: Session, user: User) -> int:
 
 
 def project_workspace_role(db: Session, user: User, project_id: uuid.UUID, need: str) -> tuple[Project, str]:
+    """The project and the user's workspace role, if they may see it (404 if not, as if it didn't exist)."""
     p = db.get(Project, project_id)
     if p is None:
         raise HTTPException(404, "project not found")
-    return p, check_role(db, user, p.workspace_id, need, "project not found")
+    role = role_in(db, user, p.workspace_id)
+    if role is None or not can_see_project(db, user, p, role):
+        raise HTTPException(404, "project not found")
+    if not has_role(role, need):
+        raise HTTPException(403, f"this needs the {need} role in the workspace (you are {role})")
+    return p, role
+
+
+# --- private projects ---------------------------------------------------------------------------
+# A private project is seen only by the workspace's owners and the people listed in project_members, who must
+# also still be members of the workspace. Everything that lists or searches projects, transcripts, highlights
+# or tags across a workspace leaves out hidden_project_ids(). Making a project private, and adding people to
+# one, is the hosted plans' "private_projects" feature (app/billing); a project stays private, and hidden,
+# whatever the plan, so a lapsed plan never shows anyone what they could not see before.
+
+def is_project_member(db: Session, user: User, project_id: uuid.UUID) -> bool:
+    return db.get(ProjectMember, (project_id, user.id)) is not None
+
+
+def can_see_project(db: Session, user: User, p: Project, role: str | None) -> bool:
+    if role is None:
+        return False
+    return not p.private or role == "owner" or is_project_member(db, user, p.id)
+
+
+def forget_project_access(db: Session, workspace_id: uuid.UUID, user_id: uuid.UUID) -> None:
+    """Take someone off every private project in a workspace they are leaving, so rejoining later
+    doesn't quietly give them those projects back."""
+    db.execute(delete(ProjectMember).where(ProjectMember.user_id == user_id, ProjectMember.project_id.in_(
+        select(Project.id).where(Project.workspace_id == workspace_id))))
+
+
+def hidden_project_ids(db: Session, user: User, workspace_ids) -> list[uuid.UUID]:
+    """Private projects in these workspaces that ``user`` may not see. Usually empty."""
+    ids = list(workspace_ids)
+    if not ids:
+        return []
+    owner = select(WorkspaceMember.user_id).where(WorkspaceMember.workspace_id == Project.workspace_id,
+                                                 WorkspaceMember.user_id == user.id, WorkspaceMember.role == "owner")
+    member = select(ProjectMember.user_id).where(ProjectMember.project_id == Project.id,
+                                                ProjectMember.user_id == user.id)
+    return list(db.scalars(select(Project.id).where(Project.workspace_id.in_(ids), Project.private.is_(True),
+                                                    ~owner.exists(), ~member.exists())))
 
 
 # --- invites ------------------------------------------------------------------------------------

@@ -37,6 +37,12 @@ if `HOSTED=true` is set.
   `app/billing/__init__.py` lists them with the plans they belong to, and the
   Billing page only names the ones marked `built`.
 
+  Team's two features are built. When a plan without private projects
+  follows one with them, private projects stay private and their people keep
+  seeing them, so a plan change never shows anyone more than before. Only
+  making a project private and adding people need the feature; taking people
+  off and opening a project to the whole workspace never do.
+
   The launch price is for founding customers: on a monthly plan they pay it
   for their first 12 months (`LAUNCH_MONTHS`), then the monthly price; on a
   yearly plan they pay it for their first year, then the yearly price. Monthly

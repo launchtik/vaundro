@@ -15,7 +15,7 @@
   {% if projects %}
   <ul class="cards">
     {% for p in projects %}
-    <li><a href="/p/{{ p.id }}" class="card-link"><strong>{{ p.name }}</strong></a>
+    <li><a href="/p/{{ p.id }}" class="card-link"><strong>{{ p.name }}</strong></a>{% if p.private %} <span class="badge">Private</span>{% endif %}
       {%- set nt, nh = t_counts.get(p.id, 0), h_counts.get(p.id, 0) %}
       <span class="muted">{{ nt }} transcript{{ 's' if nt != 1 }} · {{ nh }} highlight{{ 's' if nh != 1 }}</span>
       {% if p.description %}<p>{{ p.description|truncate(200, killwords=False, end='…') if p.description|length > 220 else p.description }}</p>{% endif %}</li>

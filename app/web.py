@@ -30,7 +30,7 @@ from app import demo_mode, flash
 from app.config import get_settings
 from app.importers.dovetail_csv import FIELDS, CsvImportError, import_dovetail_csv
 from app.importers.dovetail_csv import read_csv as read_dovetail_csv
-from app.models import AIResult, Highlight, Project, Tag, Transcript, User, Workspace, WorkspaceMember
+from app.models import AIResult, Highlight, Project, ProjectMember, Tag, Transcript, User, Workspace, WorkspaceMember
 from app.billing import usage as plan_usage
 from app.transcription import correct
 from app.transcription import jobs as transcription_jobs
@@ -158,10 +158,29 @@ def _project(request: Request, db: Session, project_id: uuid.UUID, need: str = "
     return p, ws
 
 
+def _hidden(request: Request, db: Session, ws: Workspace) -> list[uuid.UUID]:
+    """Private projects in ``ws`` that this reader may not see (auth.hidden_project_ids), once per request."""
+    cache = getattr(request.state, "hidden_projects", None)
+    if cache is None or cache[0] != ws.id:
+        cache = (ws.id, auth.hidden_project_ids(db, request.state.user, [ws.id]))
+        request.state.hidden_projects = cache
+    return cache[1]
+
+
+def _visible_tags(request: Request, db: Session, ws: Workspace, q) -> list[Tag]:
+    """Tags of ``q`` (a select of Tag), less the project tags of projects this reader may not see."""
+    hidden = _hidden(request, db, ws)
+    if hidden:
+        q = q.where(Tag.project_id.is_(None) | Tag.project_id.notin_(hidden))
+    return services.sort_tags(db.scalars(q).all())
+
+
 def _nav(request: Request, db: Session, ws: Workspace) -> None:
     """The workspace's projects for the sidebar, by name. Only called once the member's role is checked."""
     request.state.nav_projects = db.execute(
-        select(Project.id, Project.name).where(Project.workspace_id == ws.id).order_by(func.lower(Project.name), Project.created_at)
+        select(Project.id, Project.name, Project.private)
+        .where(Project.workspace_id == ws.id, Project.id.notin_(_hidden(request, db, ws)))
+        .order_by(func.lower(Project.name), Project.created_at)
     ).all()
 
 
@@ -237,7 +256,8 @@ def index(request: Request, user: User = WebUser, db: Session = SessionDep):
     if len(memberships) == 1 and not request.query_params.get("all"):
         return _redirect(f"/w/{memberships[0][0].slug}")
     return _render(request, "index.html", memberships=memberships,
-                   overview=_workspace_overview(db, [w.id for w, _ in memberships]))
+                   overview=_workspace_overview(db, [w.id for w, _ in memberships],
+                                                auth.hidden_project_ids(db, user, [w.id for w, _ in memberships])))
 
 
 def _ago(when: datetime | None) -> str:
@@ -258,9 +278,9 @@ def _ago(when: datetime | None) -> str:
 templates.env.filters["ago"] = _ago
 
 
-def _workspace_overview(db: Session, ws_ids: list[uuid.UUID]) -> dict[uuid.UUID, dict]:
+def _workspace_overview(db: Session, ws_ids: list[uuid.UUID], hidden: list[uuid.UUID]) -> dict[uuid.UUID, dict]:
     """What the workspaces page shows about each workspace. A team has only a few, so a handful of grouped
-    queries covers all of them."""
+    queries covers all of them. ``hidden``: private projects the reader may not see, left out of everything."""
     if not ws_ids:
         return {}
     out = {i: {"projects": 0, "transcripts": 0, "highlights": 0, "tags": 0, "recent": [], "top_tags": [],
@@ -270,7 +290,8 @@ def _workspace_overview(db: Session, ws_ids: list[uuid.UUID]) -> dict[uuid.UUID,
         if when is not None and (out[i]["last"] is None or when > out[i]["last"]):
             out[i]["last"] = when
 
-    for p in db.scalars(select(Project).where(Project.workspace_id.in_(ws_ids)).order_by(Project.updated_at.desc())):
+    for p in db.scalars(select(Project).where(Project.workspace_id.in_(ws_ids), Project.id.notin_(hidden))
+                        .order_by(Project.updated_at.desc())):
         o = out[p.workspace_id]
         o["projects"] += 1
         if len(o["recent"]) < 3:
@@ -279,14 +300,15 @@ def _workspace_overview(db: Session, ws_ids: list[uuid.UUID]) -> dict[uuid.UUID,
     for model, key in ((Transcript, "transcripts"), (Highlight, "highlights")):
         rows = db.execute(select(Project.workspace_id, func.count(), func.max(model.created_at))
                           .join(Project, Project.id == model.project_id)
-                          .where(Project.workspace_id.in_(ws_ids)).group_by(Project.workspace_id))
+                          .where(Project.workspace_id.in_(ws_ids), Project.id.notin_(hidden))
+                          .group_by(Project.workspace_id))
         for i, n, last in rows:
             out[i][key] = n
             later(i, last)
     for i, n in db.execute(select(Tag.workspace_id, func.count()).where(Tag.workspace_id.in_(ws_ids)).group_by(Tag.workspace_id)):
         out[i]["tags"] = n
     for i in ws_ids:
-        counts = services.tag_counts(db, i)
+        counts = services.tag_counts(db, i, hidden=hidden)
         top = sorted(((n, t) for t, n in counts.items() if n), key=lambda x: -x[0])[:5]
         tags = {t.id: t for t in db.scalars(select(Tag).where(Tag.id.in_([t for _, t in top])))} if top else {}
         out[i]["top_tags"] = [(tags[t], n) for n, t in top if t in tags]
@@ -322,19 +344,21 @@ def create_workspace(request: Request, name: str = Form(...), user: User = WebUs
 @router.get("/w/{slug}", response_class=HTMLResponse)
 def workspace(slug: str, request: Request, user: User = WebUser, db: Session = SessionDep):
     ws = _ws(request, db, slug, "viewer")
-    projects = db.scalars(select(Project).where(Project.workspace_id == ws.id).order_by(Project.created_at.desc())).all()
+    hidden = _hidden(request, db, ws)
+    projects = db.scalars(select(Project).where(Project.workspace_id == ws.id, Project.id.notin_(hidden))
+                          .order_by(Project.created_at.desc())).all()
     t_counts = dict(db.execute(select(Transcript.project_id, func.count()).join(Project)
                                .where(Project.workspace_id == ws.id).group_by(Transcript.project_id)).all())
     h_counts = dict(db.execute(select(Highlight.project_id, func.count()).join(Project)
                                .where(Project.workspace_id == ws.id).group_by(Highlight.project_id)).all())
-    tags = services.sort_tags(db.scalars(select(Tag).where(Tag.workspace_id == ws.id)).all())
+    tags = _visible_tags(request, db, ws, select(Tag).where(Tag.workspace_id == ws.id))
     shared = [t for t in tags if t.project_id is None]
     by_project: dict[uuid.UUID, list[Tag]] = {}
     for t in tags:
         if t.project_id is not None:
             by_project.setdefault(t.project_id, []).append(t)
     return _render(request, "workspace.html", ws=ws, projects=projects, t_counts=t_counts, h_counts=h_counts,
-                   shared_tags=shared, project_tags=by_project, tag_counts=services.tag_counts(db, ws.id),
+                   shared_tags=shared, project_tags=by_project, tag_counts=services.tag_counts(db, ws.id, hidden=hidden),
                    ai=ai_settings.read(db, ws.id))
 
 
@@ -347,22 +371,24 @@ def workspace_highlights(slug: str, request: Request, tag: str = "", user: User 
     except ValueError:
         raise HTTPException(404)
     current = db.get(Tag, tag_id) if tag_id else None
-    if tag_id and (current is None or current.workspace_id != ws.id):
+    hidden = _hidden(request, db, ws)
+    if tag_id and (current is None or current.workspace_id != ws.id or current.project_id in hidden):
         raise HTTPException(404)
-    q = select(Highlight).join(Project).where(Project.workspace_id == ws.id)
+    q = select(Highlight).join(Project).where(Project.workspace_id == ws.id, Project.id.notin_(hidden))
     if tag_id:
         q = q.where(Highlight.tags.any(Tag.id == tag_id))
     total = db.scalar(select(func.count()).select_from(q.subquery()))
     page = _page_of(request, total)
     items = _paged(db, q.order_by(Highlight.created_at.desc(), Highlight.id.desc()), page)
-    projects = dict(db.execute(select(Project.id, Project.name).where(Project.workspace_id == ws.id)).all())
+    projects = dict(db.execute(select(Project.id, Project.name).where(Project.workspace_id == ws.id,
+                                                                      Project.id.notin_(hidden))).all())
     rows = db.execute(select(Transcript.id, Transcript.title, Transcript.recording_url).join(Project)
-                      .where(Project.workspace_id == ws.id)).all()
+                      .where(Project.workspace_id == ws.id, Project.id.notin_(hidden))).all()
     titles, recordings = {r.id: r.title for r in rows}, {r.id: r.recording_url for r in rows if r.recording_url}
     shared = services.sort_tags(db.scalars(select(Tag).where(Tag.workspace_id == ws.id, Tag.project_id.is_(None))).all())
     return _render(request, "ws_highlights.html", ws=ws, items=items, total=total, titles=titles, recordings=recordings,
                    project_names=projects, pager=_pager(request, page, total, len(items)),
-                   tags=shared, current=current, tag_id=tag_id, tag_counts=services.tag_counts(db, ws.id))
+                   tags=shared, current=current, tag_id=tag_id, tag_counts=services.tag_counts(db, ws.id, hidden=hidden))
 
 
 @router.post("/w/{slug}/projects")
@@ -382,7 +408,7 @@ def create_tag(slug: str, request: Request, name: str = Form(...), color: str = 
     ws = _ws(request, db, slug, "editor")
     back = _back(request, f"/w/{slug}")
     pid = _uuid(project_id) if project_id else None
-    if pid and ((p := db.get(Project, pid)) is None or p.workspace_id != ws.id):
+    if pid and ((p := db.get(Project, pid)) is None or p.workspace_id != ws.id or pid in _hidden(request, db, ws)):
         raise HTTPException(422, "project is not in this workspace")
     if not name.strip():
         return _redirect(back, "Give the tag a name.")
@@ -396,9 +422,9 @@ def create_tag(slug: str, request: Request, name: str = Form(...), color: str = 
     return _redirect(back)
 
 
-def _tag(db: Session, ws: Workspace, tag_id: uuid.UUID) -> Tag:
+def _tag(request: Request, db: Session, ws: Workspace, tag_id: uuid.UUID) -> Tag:
     tag = db.get(Tag, tag_id)
-    if tag is None or tag.workspace_id != ws.id:
+    if tag is None or tag.workspace_id != ws.id or (tag.project_id and tag.project_id in _hidden(request, db, ws)):
         raise HTTPException(404, "tag not found")
     return tag
 
@@ -416,7 +442,7 @@ templates.env.globals["tag_colors"] = TAG_COLORS
 def edit_tag(slug: str, tag_id: uuid.UUID, request: Request, name: str = Form(...), color: str = Form(""),
              user: User = WebUser, db: Session = SessionDep):
     ws = _ws(request, db, slug, "editor")
-    tag = _tag(db, ws, tag_id)
+    tag = _tag(request, db, ws, tag_id)
     back = _back(request, f"/w/{slug}")
     if name.strip():
         tag.name = name.strip()[:120]
@@ -505,7 +531,7 @@ async def save_tags(project_id: uuid.UUID, request: Request, user: User = WebUse
 @router.post("/w/{slug}/tags/{tag_id}/delete")
 def delete_tag(slug: str, tag_id: uuid.UUID, request: Request, user: User = WebUser, db: Session = SessionDep):
     ws = _ws(request, db, slug, "editor")
-    tag = _tag(db, ws, tag_id)
+    tag = _tag(request, db, ws, tag_id)
     name = tag.name
     audit.record(db, "tag.deleted", request=request, actor=user, workspace_id=ws.id, target=name)
     db.delete(tag)
@@ -517,11 +543,13 @@ def delete_tag(slug: str, tag_id: uuid.UUID, request: Request, user: User = WebU
 def workspace_search(slug: str, request: Request, q: str = "", tag: str = "", user: User = WebUser, db: Session = SessionDep):
     ws = _ws(request, db, slug, "viewer")
     tag_id = _uuid_or_none(tag)
-    results = search_view.search(db, q, workspace_id=ws.id, tag_id=tag_id)
+    hidden = _hidden(request, db, ws)
+    results = search_view.search(db, q, workspace_id=ws.id, tag_id=tag_id, hidden=hidden)
     if q.strip():
         usage.record("search", ws.id)  # that a search ran; never what was searched
-    projects = {p.id: p.name for p in db.scalars(select(Project).where(Project.workspace_id == ws.id))}
-    tags = services.sort_tags(db.scalars(select(Tag).where(Tag.workspace_id == ws.id)).all())
+    projects = {p.id: p.name for p in db.scalars(select(Project).where(Project.workspace_id == ws.id,
+                                                                        Project.id.notin_(hidden)))}
+    tags = _visible_tags(request, db, ws, select(Tag).where(Tag.workspace_id == ws.id))
     return _render(request, "search.html", ws=ws, project=None, q=q, tag_id=tag_id, results=results, projects=projects,
                    tags=tags)
 
@@ -566,7 +594,22 @@ def _project_page(request: Request, db: Session, p: Project, ws: Workspace, stat
                    fields=FIELDS, field_labels=FIELD_LABELS, jobs=transcription_jobs.jobs_for(db, p.id),
                    tx=transcription_jobs.info(), tx_worker=transcription_jobs.worker_running(db),
                    tx_hours=plan_usage.allowance(db, ws, getattr(request.state, "plan_state", None)),
-                   languages=transcription_jobs.LANGUAGES)
+                   languages=transcription_jobs.LANGUAGES, access=_access(request, db, p, ws))
+
+
+def _access(request: Request, db: Session, p: Project, ws: Workspace) -> dict:
+    """Who can see the project, for its settings: the private_projects plan feature, and for a private
+    project its people and the workspace members who could be added."""
+    out = {"allowed": billing.allows(db, ws, "private_projects", getattr(request.state, "plan_state", None)),
+           "people": [], "addable": []}
+    if p.private:
+        listed = set(db.scalars(select(ProjectMember.user_id).where(ProjectMember.project_id == p.id)))
+        for m in db.scalars(select(WorkspaceMember).where(WorkspaceMember.workspace_id == ws.id)
+                            .order_by(WorkspaceMember.created_at)):
+            if m.role == "owner":
+                continue  # owners see every project, so they are never listed
+            (out["people"] if m.user_id in listed else out["addable"]).append(m)
+    return out
 
 
 @router.post("/p/{project_id}/edit")
@@ -577,6 +620,72 @@ def edit_project(request: Request, project_id: uuid.UUID, name: str = Form(...),
     p.description = description.strip() or None
     db.commit()
     return _redirect(f"/p/{p.id}", "Saved.")
+
+
+# --- private projects (auth.can_see_project; the hosted plans' "private_projects" feature) ---------------------
+# Editors who can see a project choose who else sees it. Making it private, and adding people, needs the plan
+# feature; taking people off and opening it to the workspace again never do.
+
+@router.post("/p/{project_id}/private")
+def make_private(request: Request, project_id: uuid.UUID, user: User = WebUser, db: Session = SessionDep):
+    p, ws = _project(request, db, project_id, "editor")
+    billing.require(db, ws, "private_projects", getattr(request.state, "plan_state", None))
+    if not p.private:
+        p.private = True
+        if request.state.role != "owner" and not auth.is_project_member(db, user, p.id):
+            db.add(ProjectMember(project_id=p.id, user_id=user.id, added_by=user.id))
+        audit.record(db, "project.made_private", request=request, actor=user, workspace_id=ws.id, target=p.name,
+                     project_id=str(p.id))
+        db.commit()
+    return _redirect(f"/p/{p.id}#access", "Private now: only workspace owners and the people you add can see it.")
+
+
+@router.post("/p/{project_id}/shared")
+def make_shared(request: Request, project_id: uuid.UUID, user: User = WebUser, db: Session = SessionDep):
+    p, ws = _project(request, db, project_id, "editor")
+    if p.private:
+        p.private = False
+        db.execute(ProjectMember.__table__.delete().where(ProjectMember.project_id == p.id))
+        audit.record(db, "project.made_shared", request=request, actor=user, workspace_id=ws.id, target=p.name,
+                     project_id=str(p.id))
+        db.commit()
+    return _redirect(f"/p/{p.id}#access", "Everyone in the workspace can see this project now.")
+
+
+@router.post("/p/{project_id}/people")
+def add_project_person(request: Request, project_id: uuid.UUID, user_id: str = Form(""), user: User = WebUser,
+                       db: Session = SessionDep):
+    p, ws = _project(request, db, project_id, "editor")
+    billing.require(db, ws, "private_projects", getattr(request.state, "plan_state", None))
+    if not p.private:
+        return _redirect(f"/p/{p.id}#access", "Make the project private first.")
+    uid = _uuid_or_none(user_id)
+    m = db.get(WorkspaceMember, (ws.id, uid)) if uid else None
+    if m is None:
+        return _redirect(f"/p/{p.id}#access", "Pick someone from the workspace.")
+    if m.role != "owner" and not auth.is_project_member(db, m.user, p.id):
+        db.add(ProjectMember(project_id=p.id, user_id=m.user_id, added_by=user.id))
+        audit.record(db, "project.person_added", request=request, actor=user, workspace_id=ws.id, target=m.user.email,
+                     project=p.name, project_id=str(p.id))
+        db.commit()
+    return _redirect(f"/p/{p.id}#access", f"{m.user.email} can see this project now.")
+
+
+@router.post("/p/{project_id}/people/{user_id}/remove")
+def remove_project_person(request: Request, project_id: uuid.UUID, user_id: uuid.UUID, user: User = WebUser,
+                          db: Session = SessionDep):
+    p, ws = _project(request, db, project_id, "editor")
+    pm = db.get(ProjectMember, (p.id, user_id))
+    if pm is None:
+        raise HTTPException(404, "not on this project")
+    gone = db.get(User, user_id)
+    audit.record(db, "project.person_removed", request=request, actor=user, workspace_id=ws.id,
+                 target=gone.email if gone else None, project=p.name, project_id=str(p.id))
+    db.delete(pm)
+    db.commit()
+    if user_id == user.id and request.state.role != "owner":
+        return _redirect(f"/w/{ws.slug}", f"You took yourself off “{p.name}”, so it's hidden from you now.")
+    return _redirect(f"/p/{p.id}#access", f"{gone.email if gone else 'They'} can no longer see this project.")
 
 
 @router.post("/p/{project_id}/delete")
