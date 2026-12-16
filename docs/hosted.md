@@ -23,6 +23,20 @@ if `HOSTED=true` is set.
   | Team | $89 | $59 a month | $890 | $590 first year | 1 | any number | free, any number |
   | Business | $199 | $149 a month | $1,990 | $1,490 first year | up to 5 | any number | free, any number |
 
+  Limits and features by plan (decided 16 Dec 2026). The numbers live in
+  `PLANS`; the site's pricing table gets them before hosted plans open.
+
+  | Plan | Transcription | API and MCP requests | Support reply | Features beyond every plan's |
+  |---|---|---|---|---|
+  | Starter | 10 hours a month | 60 a minute | 3 Korean business days | none |
+  | Team | 40 hours a month | 120 a minute | 2 days | log filters and CSV export, private projects |
+  | Business | 150 hours a month, shared by its workspaces | 300 a minute | 1 day | Team's, plus organization admin, single sign-on and SCIM, retention rules, audit streaming and alerts, custom roles |
+  | Trial | 2 hours | 120 a minute | 2 days | Team's |
+
+  Not all of these features are built yet. `FEATURES` in
+  `app/billing/__init__.py` lists them with the plans they belong to, and the
+  Billing page only names the ones marked `built`.
+
   The launch price is for founding customers: on a monthly plan they pay it
   for their first 12 months (`LAUNCH_MONTHS`), then the monthly price; on a
   yearly plan they pay it for their first year, then the yearly price. Monthly
@@ -35,6 +49,16 @@ if `HOSTED=true` is set.
   the limit. Limits live in `PLANS` in `app/billing/__init__.py` (keep them in
   step with `site/index.html`). A Business plan covers the
   five oldest workspaces linked to it; the owner adds more from Billing.
+- Features that only some plans include are checked in one place:
+  `billing.allows(db, ws, "private_projects")` answers yes or no, and
+  `billing.require(...)` refuses with a message naming the plans that have
+  it (a `402` with `feature` and `plans` on the API, a page or a notice in
+  the browser). Both always allow everything when `HOSTED` is off. A plan
+  that has ended includes no features; a failed payment that Polar is still
+  retrying keeps them. Turning a feature off never makes protected data less
+  protected: only new use of it is refused. In templates,
+  `{{ plan_note(plan_state, "feature") }}` from `_plan_note.html` shows a
+  small "Team plan" or "Business plan" note beside a locked control.
 - Over the editor limit (after a downgrade, say) the workspace is read-only
   until someone is made a viewer or removed, or the plan changes. New editor
   invites and invite links are refused while the workspace is full; viewers

@@ -1,0 +1,9 @@
+{#- Hosted plans only: a short note beside a feature the workspace's plan doesn't include.
+    Self-hosted installs (no plan_state, or plan_state.hosted false) never show it. The route's
+    billing.require() is what refuses the feature; this only explains it.
+    Use: {% from "_plan_note.html" import plan_note %} ... {{ plan_note(plan_state, "private_projects") }} -#}
+{% macro plan_note(plan_state, feature) -%}
+{%- if plan_state and plan_state.hosted and not plan_state.allows(feature) -%}
+<span class="badge plan-note">{{ plan_names(feature) }}</span>
+{%- endif -%}
+{%- endmacro %}

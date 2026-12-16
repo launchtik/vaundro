@@ -31,6 +31,10 @@
     </td></tr>
   <tr><th scope="row">{{ 'Editors' if free_viewers else 'Members' }}</th>
     <td>{{ st.members }}{% if st.plan and st.plan.max_members %} of {{ st.plan.max_members }}{% endif %}{% if free_viewers %}, viewers are free{% endif %} · <a href="/w/{{ ws.slug }}/members">Manage members</a></td></tr>
+  {% if st.plan and st.plan.transcription_hours %}
+  <tr><th scope="row">Transcription</th>
+    <td>{{ st.plan.transcription_hours }} hour{{ '' if st.plan.transcription_hours == 1 else 's' }} a month{% if st.plan.max_workspaces > 1 %}, shared by the plan's workspaces{% endif %}{% if st.status == 'trial' %} during the trial{% endif %}</td></tr>
+  {% endif %}
   {% if sub and st.plan and st.plan.max_workspaces > 1 %}
   <tr><th scope="row">Workspaces on this plan</th><td>{{ linked }} of {{ st.plan.max_workspaces }}</td></tr>
   {% endif %}
@@ -63,11 +67,12 @@
 <p class="muted">One flat price, not per person.{% if yearly %} Paying yearly costs the same as ten months.{% endif %}{% if launch_keys and launch_keys_yearly %} Founding customers pay the launch price for their first {{ launch_months }} months on a monthly plan, or their first year on a yearly plan.{% elif launch_keys %} Founding customers pay the launch price on a monthly plan for their first {{ launch_months }} months.{% elif launch_keys_yearly %} Founding customers pay the launch price for the first year of a yearly plan.{% endif %}{% if free_viewers %} Viewers, who can read and search but not change anything, are free on every plan.{% endif %} Every plan includes AI on your own key, the MCP server, the
   Dovetail importer, and export and deletion whenever you want.</p>
 <table class="list stack-sm">
-  <thead><tr><th>Plan</th><th>Price</th><th>Workspaces</th><th>{{ 'Editors' if free_viewers else 'Members' }}</th><th></th></tr></thead>
+  <thead><tr><th>Plan</th><th>Price</th><th>Workspaces</th><th>{{ 'Editors' if free_viewers else 'Members' }}</th><th>Transcription</th><th></th></tr></thead>
   <tbody>
   {% for p in plans %}
   <tr>
-    <td class="who">{{ p.name }} <span class="muted small">{{ p.blurb }}</span></td>
+    <td class="who">{{ p.name }} <span class="muted small">{{ p.blurb }}</span>
+      {%- for f in built_features(p) %}<br><span class="small">{{ f.name }}</span>{% endfor %}</td>
     <td data-label="Price">
       {%- if p.key in launch_keys %}<strong>${{ p.launch_usd }} a month</strong> for {{ launch_months }} months, then ${{ p.price_usd }}
       {%- else %}${{ p.price_usd }} a month{% endif %}
@@ -75,6 +80,7 @@
       {%- elif yearly %}<br><span class="muted small">or ${{ '{:,}'.format(p.yearly_usd) }} a year</span>{% endif %}</td>
     <td data-label="Workspaces">{{ 'Up to ' ~ p.max_workspaces if p.max_workspaces > 1 else '1' }}</td>
     <td data-label="{{ 'Editors' if free_viewers else 'Members' }}">{{ p.max_members if p.max_members else 'Any number' }}</td>
+    <td data-label="Transcription">{{ p.transcription_hours }} hours a month{% if p.max_workspaces > 1 %}, shared{% endif %}</td>
     <td>
       {% if ready %}
       <form method="post" action="/w/{{ ws.slug }}/billing/checkout"><input type="hidden" name="plan" value="{{ p.key }}"><button>Choose {{ p.name }}{% if yearly %} monthly{% endif %}</button></form>

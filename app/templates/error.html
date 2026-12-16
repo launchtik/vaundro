@@ -3,5 +3,6 @@
 {% block content %}
 <h1>{{ heading }}</h1>
 <p class="muted">{{ message }}</p>
+{% if billing_url and is_owner %}<p><a href="{{ billing_url }}">See the plans under Billing</a></p>{% endif %}
 <p><a href="/">Go to the start page</a></p>
 {% endblock %}

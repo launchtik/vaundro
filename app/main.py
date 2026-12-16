@@ -132,6 +132,20 @@ def plan_locked(request: Request, exc: billing.PlanLocked):
     return RedirectResponse(to + "?" + flash.query("Not saved. " + exc.message), status_code=303)
 
 
+@app.exception_handler(billing.FeatureLocked)
+def feature_locked(request: Request, exc: billing.FeatureLocked):
+    """A feature the workspace's plan doesn't include (hosted servers only; self-hosted installs have them all)."""
+    if request.url.path.startswith("/api/"):
+        return JSONResponse({"detail": exc.message, "feature": exc.feature,
+                             "plans": [p.key for p in billing.plans_with(exc.feature)]}, status_code=402)
+    if request.method == "GET":
+        return web._render(request, "error.html", status_code=402, heading="Not on this workspace's plan",
+                           message=exc.message, billing_url=f"/w/{exc.ws.slug}/billing")
+    back = urlsplit(request.headers.get("referer") or "")
+    to = back.path if back.netloc == request.url.netloc and back.path.startswith("/") else f"/w/{exc.ws.slug}"
+    return RedirectResponse(to + "?" + flash.query("Not saved. " + exc.message), status_code=303)
+
+
 @app.exception_handler(web.LoginRequired)
 def login_required(request: Request, exc: web.LoginRequired):
     with SessionLocal() as db:
