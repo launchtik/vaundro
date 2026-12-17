@@ -2,6 +2,7 @@
 
     vaundro create-user EMAIL [--name NAME]          # asks for a password
     vaundro reset-password EMAIL                     # asks for a new password, logs out everywhere
+    vaundro reset-2fa EMAIL                          # turns off two-factor sign-in (lost phone and codes)
     vaundro add-member WORKSPACE_SLUG EMAIL [--role owner|editor|viewer]
     vaundro create-token EMAIL [--name NAME] [--scope read|write]   # prints a token once
     vaundro list-users
@@ -21,7 +22,7 @@ import sys
 
 from sqlalchemy import delete, func, select
 
-from app import alerts, audit, auth, backups, railway_audit
+from app import alerts, audit, auth, backups, railway_audit, two_factor
 from app.db import SessionLocal
 from app.models import AuditEvent, BackupRun, RailwayAuditEvent, RailwayAuditRun, TranscriptView, User, Workspace
 
@@ -57,6 +58,8 @@ def main(argv: list[str] | None = None) -> None:
     c.add_argument("--name")
     r = sub.add_parser("reset-password")
     r.add_argument("email")
+    r2 = sub.add_parser("reset-2fa")
+    r2.add_argument("email")
     m = sub.add_parser("add-member")
     m.add_argument("workspace")
     m.add_argument("email")
@@ -113,6 +116,17 @@ def main(argv: list[str] | None = None) -> None:
             audit.record(db, "account.password_reset", actor_email=CLI, target=user.email, via="command line")
             db.commit()
             print(f"Password reset for {user.email}; their sessions were ended.")
+        elif args.cmd == "reset-2fa":
+            user = _user(db, args.email)
+            if not two_factor.is_on(user):
+                print(f"Two-factor sign-in is not on for {user.email}. Nothing changed.")
+            else:
+                two_factor.turn_off(db, user)
+                auth.end_all_sessions(db, user.id)
+                audit.record(db, "account.2fa_reset", actor_email=CLI, target=user.email, via="command line")
+                db.commit()
+                print(f"Two-factor sign-in is off for {user.email}; their sessions were ended. "
+                      "They log in with their password and can turn it on again on their account page.")
         elif args.cmd == "add-member":
             ws = db.scalar(select(Workspace).where(Workspace.slug == args.workspace))
             if ws is None:

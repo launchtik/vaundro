@@ -35,6 +35,14 @@ server: `docker compose exec api vaundro reset-password you@example.com`.
 
 ## Signing in
 
+**I lost the phone with my authenticator app.**
+Type one of your recovery codes where the log-in page asks for the code. If you have none left, whoever
+runs the server turns two-factor sign-in off for you: `docker compose exec api vaundro reset-2fa you@example.com`.
+Then log in with your password and turn it on again on the Account page.
+
+**"That code isn't right" although the app shows it.**
+Codes depend on the time. Set your phone's clock to update automatically, and check the server's clock too.
+
 **"Too many failed attempts. Wait 15 minutes and try again."**
 Ten wrong passwords in 15 minutes for one email, or from one IP address. Wait, or restart the
 app, which clears the counter. Behind a proxy without `FORWARDED_ALLOW_IPS`, everyone looks

@@ -600,3 +600,10 @@ button.guide-open[hidden] { display: none; }
 /* First run: the sample-project offer on sheets 2 and 3, a plain line under the sheet's note. */
 .sample-start { margin: .6rem 0 0; }
 .sample-start button.link { font: inherit; text-decoration: underline; text-underline-offset: .15em; }
+
+/* two-factor setup and recovery codes */
+.narrow { max-width: 38rem; }
+.steps li { margin-bottom: .8rem; }
+.qr svg { display: block; width: 12rem; height: auto; margin: .6rem 0; background: #fff; }
+.key, .codes { font-family: var(--font-mono); letter-spacing: .04em; }
+.codes { background: var(--soft); padding: .8rem 1rem; columns: 2; max-width: 22rem; line-height: 1.8; }

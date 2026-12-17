@@ -17,12 +17,30 @@ class KeyStoreError(Exception):
     pass
 
 
-def _fernet() -> Fernet:
+def available() -> bool:
+    """SECRET_KEY is set, so secrets can be stored encrypted."""
+    secret = get_settings().secret_key
+    return secret is not None and bool(secret.get_secret_value())
+
+
+def _fernet(purpose: bytes = b"vaundro-ai-key:") -> Fernet:
+    """A Fernet key derived from SECRET_KEY, separate for each purpose (AI keys, two-factor secrets)."""
     secret = get_settings().secret_key
     if secret is None or not secret.get_secret_value():
         raise KeyStoreError("Set SECRET_KEY on the server before saving an API key in a workspace.")
-    digest = hashlib.sha256(b"vaundro-ai-key:" + secret.get_secret_value().encode()).digest()
+    digest = hashlib.sha256(purpose + secret.get_secret_value().encode()).digest()
     return Fernet(base64.urlsafe_b64encode(digest))
+
+
+def encrypt_secret(plain: str, purpose: bytes) -> str:
+    return _fernet(purpose).encrypt(plain.encode()).decode()
+
+
+def decrypt_secret(token: str, purpose: bytes) -> str:
+    try:
+        return _fernet(purpose).decrypt(token.encode()).decode()
+    except InvalidToken:
+        raise KeyStoreError("A saved secret cannot be read (SECRET_KEY changed?).")
 
 
 def encrypt_key(plain: str) -> str:
