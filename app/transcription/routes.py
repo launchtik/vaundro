@@ -19,10 +19,10 @@ from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from sqlalchemy.orm import Session
 from starlette.datastructures import Headers
 
-from app import access_log, flash
+from app import access_log, auth, billing, flash
 from app.config import get_settings
 from app.api.deps import SessionDep, get_project
-from app.models import Project, User
+from app.models import Project, User, Workspace
 from app.transcription import correct, jobs
 from app.transcription.build import FLAG_TEXT
 from app.web import WebUser, _project, _redirect, _render, _transcript
@@ -127,11 +127,18 @@ def recordings_json(project_id: uuid.UUID, request: Request, user: User = WebUse
 @router.post("/p/{project_id}/recordings/{job_id}/remove")
 def remove_recording(project_id: uuid.UUID, job_id: uuid.UUID, request: Request, user: User = WebUser,
                      db: Session = SessionDep):
-    p, _ = _project(request, db, project_id, "editor")
+    # A failed or waiting recording can be removed while the workspace is read-only because of its plan:
+    # deleting is always allowed, and a held recording may be waiting for exactly that plan.
+    p, _ = _project(request, db, project_id, "viewer")
+    if not auth.has_role(request.state.role, "editor"):
+        raise HTTPException(403, f"this needs the editor role in the workspace (you are {request.state.role})")
     job = jobs.get_job(db, p, job_id)
     was = job.status
+    if was not in ("failed", jobs.HELD):
+        billing.check_writable(db, db.get(Workspace, p.workspace_id))
     jobs.cancel(db, job)
-    return _redirect(f"/p/{p.id}#recordings", "Removed." if was == "failed" else "Stopped and removed the recording.")
+    return _redirect(f"/p/{p.id}#recordings", {"failed": "Removed.", jobs.HELD: "Deleted the waiting recording."}
+                     .get(was, "Stopped and removed the recording."))
 
 
 # --- web: correcting ----------------------------------------------------------------------
@@ -222,7 +229,8 @@ async def api_upload(request: Request, file: UploadFile = File(...), title: str 
                      interview_date: str = Form(""), speakers: str = Form(""), language: str = Form(""),
                      project: Project = Depends(get_project), db: Session = SessionDep):
     """Upload an audio or video recording to be transcribed on this server. Returns the job; poll it until
-    `status` is `done` (then `transcript_id` is set) or `failed` (then `error` says why)."""
+    `status` is `done` (then `transcript_id` is set) or `failed` (then `error` says why). On a hosted plan it can
+    also be `held`: kept and waiting for transcription hours or a plan (`error` says which)."""
     if not jobs.enabled():
         raise HTTPException(403, "transcribing recordings is off on this server (TRANSCRIBE=off)")
     job = await jobs.create_job(db, project, request.state.user, file, title=title, participant=participant,

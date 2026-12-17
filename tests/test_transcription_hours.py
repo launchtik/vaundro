@@ -141,7 +141,12 @@ def test_hours_left_show_and_a_recording_that_fits_is_counted(client, hosted, tx
     assert len(counted) == 1 and counted[0].seconds == 12.0 and counted[0].billing_subscription_id == sub.id
 
 
-def test_a_recording_longer_than_whats_left_is_refused_before_transcribing(client, hosted, tx):
+def audio_rows(job_id):
+    with SessionLocal() as db:
+        return db.scalar(text("SELECT count(*) FROM transcription_audio WHERE job_id = :j"), {"j": job_id})
+
+
+def test_a_recording_longer_than_whats_left_waits_and_is_kept(client, hosted, tx):
     ws, proj, sid = planned_project(client, "starter")
     add_usage(ws["id"], 9.5 * HOUR, sub_row(sid).id)
     tx["s"] = 2 * HOUR
@@ -151,16 +156,78 @@ def test_a_recording_longer_than_whats_left_is_refused_before_transcribing(clien
     assert fake.calls == []  # never transcribed
     with SessionLocal() as db:
         job = db.scalar(select(TranscriptionJob).where(TranscriptionJob.project_id == proj["id"]))
-    assert job.status == "failed"
-    assert job.error.startswith("The recording is 2 h long, and this workspace has 30 min of "
+    assert job.status == "held" and job.duration_s == 2 * HOUR
+    assert job.error.startswith("Waiting: the recording is 2 h long, and this workspace has 30 min of "
                                 "transcription left this month. They reset on ")
-    assert "an owner can change the plan under Billing" in job.error
-    assert len(usage_rows(ws["id"])) == 1  # a failed recording uses nothing
+    assert job.error.endswith("The recording is kept until then.")
+    assert audio_rows(job.id) > 0  # the recording is kept, not deleted
+    assert len(usage_rows(ws["id"])) == 1  # a waiting recording uses nothing
+    page = client.get(f"/p/{proj['id']}").text
+    assert "Waiting: the recording is 2 h long" in page and "Delete this waiting recording?" in page
 
-    # a recording that fits, with a minute to spare for rounding, goes through
+    # still too long: a worker's periodic check leaves it waiting
+    with SessionLocal() as db:
+        assert jobs.release_held(db) == 0
+        db.commit()
+
+    # a recording that fits, with a minute to spare for rounding, goes through meanwhile
     tx["s"] = 30 * 60 + 50
     _upload(client, proj["id"])
     assert run_job().status == "done"
+
+    # a bigger plan: the waiting recording goes back in the queue by itself and is transcribed
+    send_webhook(client, sub_event(proj["workspace_id"], sid=sid, plan="team", user_id=main_user_id(),
+                                   modified=datetime.now(timezone.utc) + timedelta(seconds=5)))
+    with SessionLocal() as db:
+        assert jobs.release_held(db) == 1
+        db.commit()
+    tx["s"] = 2 * HOUR
+    with SessionLocal() as db:
+        assert db.get(TranscriptionJob, job.id).status == "queued"
+    fake = FakeTranscriber()
+    assert _worker(fake).run_once() is True
+    with SessionLocal() as db:
+        assert db.get(TranscriptionJob, job.id).status == "done"
+    assert audio_rows(job.id) == 0
+    end_plan(client, proj["workspace_id"], sid, "team")
+
+
+def test_a_recording_waits_while_the_plan_has_ended(client, hosted, tx):
+    ws, proj, sid = planned_project(client, "starter")
+    assert _upload(client, proj["id"]).status_code == 303
+    end_plan(client, ws["id"], sid, "starter")  # the plan ends before the worker gets to it
+    fake = FakeTranscriber()
+    assert _worker(fake).run_once() is True
+    assert fake.calls == []
+    with SessionLocal() as db:
+        job = db.scalar(select(TranscriptionJob).where(TranscriptionJob.project_id == proj["id"]))
+    assert job.status == "held" and "read-only because of its plan" in job.error and audio_rows(job.id) > 0
+    # the queue's periodic check leaves it alone while there's no plan
+    w = _worker(FakeTranscriber())
+    assert w.run_once() is False
+    with SessionLocal() as db:
+        assert db.get(TranscriptionJob, job.id).status == "held"
+    # an editor can still delete it while the workspace is read-only
+    r = client.post(f"/p/{proj['id']}/recordings/{job.id}/remove", follow_redirects=False)
+    assert r.status_code == 303 and "Deleted%20the%20waiting%20recording" in r.headers["location"]
+    with SessionLocal() as db:
+        assert db.get(TranscriptionJob, job.id) is None
+    assert audio_rows(job.id) == 0
+
+
+def test_a_waiting_recording_is_queued_again_when_a_plan_returns(client, hosted, tx):
+    ws, proj, sid = planned_project(client, "starter")
+    assert _upload(client, proj["id"]).status_code == 303
+    end_plan(client, ws["id"], sid, "starter")
+    _worker(FakeTranscriber()).run_once()
+    sid2 = put_on_plan(client, ws["id"], plan="starter")
+    fake = FakeTranscriber()
+    w = _worker(fake)
+    assert w.run_once() is True  # the first pass releases it, then takes it
+    with SessionLocal() as db:
+        job = db.scalar(select(TranscriptionJob).where(TranscriptionJob.project_id == proj["id"]))
+    assert job.status == "done" and len(fake.calls) == 1
+    end_plan(client, ws["id"], sid2, "starter")
 
 
 def test_uploads_are_refused_once_the_hours_are_used(client, hosted, tx):
@@ -224,8 +291,8 @@ def test_trial_has_two_hours(client, hosted, tx, monkeypatch):
     tx["s"] = 3 * HOUR
     _upload(client, proj["id"])
     job = run_job()
-    assert job.status == "failed"
-    assert "The recording is 3 h long, and this workspace has 2 h of transcription left in the free trial." in job.error
+    assert job.status == "held"
+    assert "the recording is 3 h long, and this workspace has 2 h of transcription left in the free trial." in job.error
     assert "An owner can pick a plan under Billing to get more." in job.error
 
     tx["s"] = 60

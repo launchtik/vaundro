@@ -68,7 +68,7 @@ class BillingNotice(Base):
     """A billing email already sent to a workspace's owners (app/billing/notices.py), so each goes once."""
     __tablename__ = "billing_notices"
     workspace_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("workspaces.id", ondelete="CASCADE"), primary_key=True)
-    kind: Mapped[str] = mapped_column(Text, primary_key=True)        # trial_ending | payment_failed
+    kind: Mapped[str] = mapped_column(Text, primary_key=True)        # trial_ending | payment_failed | plan_ended | plan_limits
     period_key: Mapped[str] = mapped_column(Text, primary_key=True)  # which trial or billing period
     sent_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
@@ -354,7 +354,7 @@ class TranscriptionJob(Base):
     model: Mapped[str] = mapped_column(Text)
     language: Mapped[str | None] = mapped_column(Text)
     num_speakers: Mapped[int | None] = mapped_column(Integer)
-    status: Mapped[str] = mapped_column(Text, server_default="uploading")  # uploading|queued|running|done|failed
+    status: Mapped[str] = mapped_column(Text, server_default="uploading")  # uploading|queued|running|held|done|failed
     stage: Mapped[str | None] = mapped_column(Text)
     progress: Mapped[float] = mapped_column(Float, server_default="0")
     error: Mapped[str | None] = mapped_column(Text)
