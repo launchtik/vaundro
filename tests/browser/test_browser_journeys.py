@@ -82,7 +82,7 @@ def test_browser_02_paste_highlight_tag_search(new_page, client):
     form.locator("xpath=ancestor::details[1]/summary").click()
     form.locator('input[name="title"]').fill("Priya call")
     form.locator('textarea[name="body"]').fill(INTERVIEW)
-    form.locator("button").click()
+    form.get_by_role("button", name="Add transcript").click()
     expect(page).to_have_url(re.compile(rf"/p/{pid}/t/[\w-]+"))
     tid = re.search(rf"/p/{pid}/t/([\w-]+)", page.url).group(1)
 
@@ -113,8 +113,8 @@ def test_browser_05_invite_accept_collaborate(new_page, live_settings, live_url,
     owner.goto(f"/w/{slug}/members")
     form = owner.locator(f'form[action="/w/{slug}/members/invite"]')
     form.locator('input[name="email"]').fill(email)
-    form.locator('select[name="role"]').select_option("editor")
-    form.locator("button").click()
+    expect(form.locator('select[name="role"]')).to_have_value("editor")  # the first choice
+    form.get_by_role("button", name="Invite").click()
     link = re.search(rf"{re.escape(live_url)}/invite/[\w-]+", owner.content())
     assert link, "the invite page shows no link"
 
@@ -149,7 +149,8 @@ def test_browser_06_private_project(new_page, client, new_client):
     owner.locator("details#access > summary").click()
     owner.get_by_role("button", name="Make private").click()
     owner.locator(".vd-confirm-go").click()  # the confirm box
-    expect(owner.get_by_text("Only workspace owners")).to_be_visible()
+    expect(owner.locator(".flash")).to_contain_text("Private now")
+    expect(owner.locator(".badge", has_text="Private")).to_be_visible()
 
     other = new_page()
     log_in(other, editor.email, "another long password")
