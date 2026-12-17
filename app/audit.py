@@ -71,6 +71,7 @@ LABELS = {
     "transcript.deleted": "Transcript deleted",
     "highlight.deleted": "Highlight deleted",
     "tag.deleted": "Tag deleted",
+    "report.deleted": "Report deleted",
     "billing.checkout_started": "Checkout started",
     "billing.changed": "Plan or payment status changed",
     "billing.notice_sent": "Billing email sent to the owners",

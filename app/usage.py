@@ -38,6 +38,8 @@ DEMO_EVENTS = {
     "sample_question": "AI sample question picked",
     "citation_opened": "Transcript opened from an AI citation",
     "search": "Search run",
+    "report_created": "Report started",
+    "report_pdf": "Report downloaded as PDF",
 }
 EVENTS = {**SITE_EVENTS, **DEMO_EVENTS}
 SITE_DAILY_CAP = 50_000  # per event per day: a script hammering /e can't push numbers past this

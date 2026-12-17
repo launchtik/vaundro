@@ -393,3 +393,46 @@ class TranscriptionJob(Base):
     started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     heartbeat_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+# --- research reports (migration 0024, app/reports.py) ------------------------------
+
+class Report(Base):
+    __tablename__ = "reports"
+    id: Mapped[uuid.UUID] = _pk()
+    project_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("projects.id", ondelete="CASCADE"))
+    title: Mapped[str] = mapped_column(Text)
+    summary: Mapped[str] = mapped_column(Text, server_default="", default="")
+    objectives: Mapped[str] = mapped_column(Text, server_default="", default="")
+    limitations: Mapped[str] = mapped_column(Text, server_default="", default="")
+    recommendations: Mapped[str] = mapped_column(Text, server_default="", default="")
+    created_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
+
+
+class ReportFinding(Base):
+    __tablename__ = "report_findings"
+    id: Mapped[uuid.UUID] = _pk()
+    report_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("reports.id", ondelete="CASCADE"))
+    position: Mapped[int] = mapped_column(Integer)
+    title: Mapped[str] = mapped_column(Text)
+    body: Mapped[str] = mapped_column(Text, server_default="", default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class ReportQuote(Base):
+    """A highlight used in a report. Its words, interview and participant are copied in when it is added, so the
+    report still reads right if the highlight is deleted later (``highlight_id`` is then NULL)."""
+    __tablename__ = "report_quotes"
+    id: Mapped[uuid.UUID] = _pk()
+    report_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("reports.id", ondelete="CASCADE"))
+    finding_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("report_findings.id", ondelete="CASCADE"))
+    highlight_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("highlights.id", ondelete="SET NULL"))
+    stance: Mapped[str] = mapped_column(Text, server_default="supports", default="supports")  # supports | contradicts
+    position: Mapped[int] = mapped_column(Integer)
+    quote: Mapped[str] = mapped_column(Text)
+    transcript_title: Mapped[str | None] = mapped_column(Text)
+    participant: Mapped[str | None] = mapped_column(Text)
+    interview_date: Mapped[date | None] = mapped_column(Date)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

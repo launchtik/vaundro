@@ -23,6 +23,7 @@ dependencies = [
   "argon2-cffi>=23.1",
   "fastmcp>=4.2",
   "segno>=1.6",
+  "fpdf2>=2.8.1",  # research reports as PDF (app/report_pdf.py); pulls in fonttools
 ]
 
 [project.scripts]
@@ -43,4 +44,4 @@ testpaths = ["tests"]
 pythonpath = ["."]
 
 [tool.setuptools.package-data]
-app = ["templates/*.html", "static/*"]
+app = ["templates/*.html", "static/*", "static/fonts/*", "fonts/*"]

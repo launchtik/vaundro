@@ -5,8 +5,9 @@ WORKDIR /srv
 ARG EXTRAS=""
 ARG PRELOAD_MODEL=""
 ENV TRANSCRIBE_MODEL_DIR=/models
-# pg_dump and age for the nightly encrypted off-site copy (docs/backups.md).
-RUN apt-get update && apt-get install -y --no-install-recommends postgresql-client age \
+# pg_dump and age for the nightly encrypted off-site copy (docs/backups.md). fonts-nanum (about 34 MB) lets
+# PDF reports draw Korean; other CJK languages need fonts-noto-cjk (docs/reports.md).
+RUN apt-get update && apt-get install -y --no-install-recommends postgresql-client age fonts-nanum \
     && rm -rf /var/lib/apt/lists/*
 COPY pyproject.toml ./
 COPY app ./app
