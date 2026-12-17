@@ -396,8 +396,12 @@ def accept_invite(token: str, request: Request, user: User = WebUser, db: Sessio
 
 def _account(request: Request, db: Session, user: User, **extra):
     tokens = db.scalars(select(ApiToken).where(ApiToken.user_id == user.id).order_by(ApiToken.created_at.desc())).all()
-    n_sessions = auth.live_session_count(db, user.id)
-    return _render(request, "account.html", tokens=tokens, n_sessions=n_sessions,
+    current = auth.sha256(request.cookies.get(auth.SESSION_COOKIE) or "")
+    sessions = [dict(handle=auth.session_handle(s), device=auth.device_label(s.user_agent), created_at=s.created_at,
+                     last_seen_at=s.last_seen_at, current=s.token_hash == current)
+                for s in auth.live_sessions(db, user.id)]
+    sessions.sort(key=lambda s: not s["current"])  # this device first
+    return _render(request, "account.html", tokens=tokens, n_sessions=len(sessions), sessions=sessions,
                    memberships=auth.workspaces_for(db, user), base=auth.base_url(request),
                    plan=deletion.account_plan(db, user), **extra)
 
@@ -449,6 +453,18 @@ def account_end_sessions(request: Request, user: User = WebUser, db: Session = S
     audit.record(db, "account.sessions_ended", request=request, actor=user, target=user.email)
     db.commit()
     return _redirect("/account", "Logged out everywhere else.")
+
+
+@router.post("/account/sessions/{handle}/end")
+def account_end_session(handle: str, request: Request, user: User = WebUser, db: Session = SessionDep):
+    current = auth.sha256(request.cookies.get(auth.SESSION_COOKIE) or "")
+    if current.startswith(handle.lower()):
+        return _redirect("/account#sessions", "That is this device. Use Log out to leave it.")
+    if not auth.end_session_by_handle(db, user.id, handle):
+        return _redirect("/account#sessions", "That device was already logged out.")
+    audit.record(db, "account.session_ended", request=request, actor=user, target=user.email)
+    db.commit()
+    return _redirect("/account#sessions", "That device is logged out.")
 
 
 @router.post("/account/tokens", response_class=HTMLResponse)
@@ -598,6 +614,7 @@ def change_role(slug: str, user_id: uuid.UUID, request: Request, role: str = For
     old = m.role
     m.role = role
     if old != role:
+        m.paused_role = None  # an owner set the role by hand, so there is nothing to give back later
         audit.record(db, "member.role_changed", request=request, actor=user, workspace_id=ws.id,
                      target=m.user.email, old_role=old, new_role=role)
     db.commit()

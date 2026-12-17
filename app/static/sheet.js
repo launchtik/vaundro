@@ -13,7 +13,7 @@
     var label = sheet.getAttribute("data-tab");
     var tab = document.createElement("button");
     tab.type = "button"; tab.className = "guide-open";
-    tab.textContent = label || "Guide · " + step + " of 4";
+    tab.textContent = label || (Number(step) > 4 ? "Guide" : "Guide · " + step + " of 4");
     tab.setAttribute("aria-label", label ? "Show the " + label.toLowerCase() + " guide" : "Show the getting started guide");
     if (sheet.id) tab.setAttribute("aria-controls", sheet.id);
     var slot = document.querySelector("[data-guide-slot]");

@@ -419,6 +419,35 @@ def create_project(request: Request, slug: str, name: str = Form(...), descripti
     return _redirect(f"/p/{p.id}")
 
 
+SAMPLE_DIR = __import__("pathlib").Path(__file__).resolve().parent.parent / "examples" / "sample-interviews"
+SAMPLE_NAME = "Sample study: invoicing interviews"
+templates.env.globals["sample_name"] = SAMPLE_NAME
+SAMPLE_DESCRIPTION = ("Six made-up interviews with small-business owners about invoicing, to try Vaundro on. "
+                      "Delete the project when you're done.")
+
+
+@router.post("/w/{slug}/sample-project")
+def sample_project(request: Request, slug: str, user: User = WebUser, db: Session = SessionDep):
+    """First run: a project with the six sample interviews (examples/sample-interviews), transcripts only, so a new
+    team can try highlighting before it has interviews of its own. Pressed twice, it opens the one already made."""
+    ws = _ws(request, db, slug, "editor")
+    hidden = _hidden(request, db, ws)
+    existing = db.scalar(select(Project).where(Project.workspace_id == ws.id, Project.name == SAMPLE_NAME,
+                                               Project.id.notin_(hidden)).order_by(Project.created_at).limit(1))
+    if existing is not None:
+        return _redirect(f"/p/{existing.id}")
+    p = Project(workspace_id=ws.id, name=SAMPLE_NAME, description=SAMPLE_DESCRIPTION)
+    db.add(p)
+    db.flush()
+    from app.importers.transcripts import SUPPORTED_EXTENSIONS
+    for f in sorted(SAMPLE_DIR.iterdir()):
+        if f.suffix.lower() in SUPPORTED_EXTENSIONS and f.suffix.lower() not in (".csv", ".json") \
+                and f.name.lower() != "readme.md":
+            services.transcript_from_upload(db, p, f.name, f.read_bytes())
+    db.commit()
+    return _redirect(f"/p/{p.id}", "Six sample interviews are in. Open one and select a passage to highlight it.")
+
+
 @router.post("/w/{slug}/tags")
 def create_tag(slug: str, request: Request, name: str = Form(...), color: str = Form(""),
                project_id: str = Form(""), user: User = WebUser, db: Session = SessionDep):
@@ -605,6 +634,7 @@ def _project_page(request: Request, db: Session, p: Project, ws: Workspace, stat
         tour_first = min(db.scalars(select(Transcript).options(defer(Transcript.body), defer(Transcript.segments))
                                     .where(Transcript.project_id == p.id)).all(), key=lambda t: t.title)
     return _render(request, "project.html", status_code=status_code, ws=ws, project=p, transcripts=transcripts,
+                   first_run=_first_run(request, db, p, ws, n_transcripts, h_counts),
                    n_transcripts=n_transcripts, pager=_pager(request, page, n_transcripts, len(transcripts)),
                    h_counts=h_counts, sample_questions=samples, tour_first=tour_first, **extra,
                    unlinked=h_counts.get(None, 0), tags=tags, tag_counts=spread.by_tag(db, ws.id, p.id),
@@ -612,6 +642,23 @@ def _project_page(request: Request, db: Session, p: Project, ws: Workspace, stat
                    tx=transcription_jobs.info(), tx_worker=transcription_jobs.worker_running(db),
                    tx_hours=plan_usage.allowance(db, ws, getattr(request.state, "plan_state", None)),
                    languages=transcription_jobs.LANGUAGES, access=_access(request, db, p, ws))
+
+
+def _first_run(request: Request, db: Session, p: Project, ws: Workspace, n_transcripts: int,
+               h_counts: dict) -> dict | None:
+    """Which getting-started sheet the project page shows an editor after the first upload: 4 (highlight) while the
+    project has transcripts but no highlights, 5 (ask a question) once it has highlights and no AI answer yet.
+    Sheet 3 (no transcripts) is decided in the template. None in the demo, which has its own Start here sheet."""
+    if demo_mode.enabled() or not n_transcripts:
+        return None
+    role, st = getattr(request.state, "role", None), getattr(request.state, "plan_state", None)
+    if not auth.has_role(role, "editor") or (st is not None and not st.writable):
+        return None
+    if not sum(h_counts.values()):
+        return {"step": 4}
+    if db.scalar(select(AIResult.id).where(AIResult.project_id == p.id, AIResult.kind == "answer").limit(1)):
+        return None
+    return {"step": 5, "ai_ready": ai_settings.read(db, ws.id).source != "none"}
 
 
 def _access(request: Request, db: Session, p: Project, ws: Workspace) -> dict:

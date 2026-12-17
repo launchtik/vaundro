@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Choose active editors · {{ ws.name }}{% endblock %}
+{% block crumbs %}<span>/</span><a href="/w/{{ ws.slug }}/billing">Billing</a><span>/</span><span>Active editors</span>{% endblock %}
+{% block content %}
+<h1>Choose who stays active</h1>
+<p>The {{ st.plan.name }} plan includes {{ st.plan.max_members }} editors, and {{ ws.name }} has {{ st.members }}.
+  Pick up to {{ st.plan.max_members }}. Everyone else becomes a viewer for now.</p>
+<p class="muted small">Viewers are free. They keep reading and searching everything they could before, private
+  projects included, but can't change anything. Nobody is removed and nothing is deleted. They get their role back
+  by themselves when the plan has room again, and you can give someone their role back on the Members page.</p>
+<form method="post" action="/w/{{ ws.slug }}/billing/editors" class="stack-sm">
+  <fieldset>
+    <legend>Owners and editors</legend>
+    {% for m in editors %}
+    <label class="check">
+      {% if m.user_id in required %}
+      <input type="checkbox" checked disabled><input type="hidden" name="keep" value="{{ m.user_id }}">
+      {% else %}
+      <input type="checkbox" name="keep" value="{{ m.user_id }}">
+      {% endif %}
+      {{ m.user.display_name }}{% if m.user.name %} <span class="muted">{{ m.user.email }}</span>{% endif %}
+      <span class="muted small">{{ m.role }}{% if m.user_id == user.id %}, you{% elif m.user_id in required %}, pays for the plan{% endif %}</span>
+    </label>
+    {% endfor %}
+  </fieldset>
+  <p class="muted small">You, and the person who pays for the plan, stay active.</p>
+  <button>Keep these active</button>
+</form>
+{% endblock %}

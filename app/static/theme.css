@@ -619,3 +619,6 @@ button.guide-open[hidden] { display: none; }
 .answer-text .cite { scroll-margin-block: 35vh; border-radius: 3px; }
 .answer-text .cite:target { animation: cite-light 2.8s ease-out 1; outline: 2px solid var(--accent); outline-offset: 1px; }
 .citations li, .key-point { scroll-margin-block: 20vh; }
+/* First run: the sample-project offer on sheets 2 and 3, a plain line under the sheet's note. */
+.sample-start { margin: .6rem 0 0; }
+.sample-start button.link { font: inherit; text-decoration: underline; text-underline-offset: .15em; }
