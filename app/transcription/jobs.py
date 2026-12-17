@@ -2,7 +2,10 @@
 
 Everything goes through Postgres, so the worker can be the web app itself (TRANSCRIBE=app) or a
 separate container that shares only the database (TRANSCRIBE=worker). The recording is stored in
-`transcription_audio` while its job waits and deleted as soon as the job is done or has failed.
+`transcription_audio` while its job waits and deleted as soon as the job is done or has failed, or someone
+removes it. On hosted plans a job can also be "held": the recording didn't fit in the transcription hours
+left, or the workspace was read-only because of its plan. A held job keeps its recording and goes back in the
+queue by itself once it fits (``release_held``).
 
 This module imports no speech libraries; the worker loads app.transcription.engine when it starts.
 """
@@ -41,6 +44,8 @@ UPLOAD_ABANDONED_S = 60 * 60  # an upload still being stored after this long was
 MODEL_UNAVAILABLE = ("The speech model on this server couldn't be downloaded or checked, so this recording wasn't "
                      "transcribed. Whoever runs this server can find the reason in its log.")
 ACTIVE = ("uploading", "queued", "running")
+HELD = "held"
+RELEASE_EVERY_S = 5 * 60     # how often a worker checks whether held recordings fit now
 
 STAGES = {  # stage key -> (words shown, share of the progress bar before it, share it takes)
     "download": ("Downloading the speech model (only the first time)", 0.0, 0.0),
@@ -144,7 +149,7 @@ async def create_job(db: Session, project: Project, user: User, file: UploadFile
 def jobs_for(db: Session, project_id: uuid.UUID) -> list[TranscriptionJob]:
     """Jobs to show on the project page: waiting, running, and failed ones not yet dismissed."""
     return list(db.scalars(select(TranscriptionJob).where(TranscriptionJob.project_id == project_id,
-                                                          TranscriptionJob.status.in_(ACTIVE + ("failed",)))
+                                                          TranscriptionJob.status.in_(ACTIVE + (HELD, "failed")))
                            .order_by(TranscriptionJob.created_at)))
 
 
@@ -182,6 +187,24 @@ class Cancelled(Exception):
     pass
 
 
+class Held(Exception):
+    pass
+
+
+def release_held(db: Session) -> int:
+    """Put held recordings back in the queue once they fit: the workspace can be changed again and the hours
+    left cover the recording's length. Returns how many went back. The caller commits."""
+    released = 0
+    for job in db.scalars(select(TranscriptionJob).where(TranscriptionJob.status == HELD)
+                          .order_by(TranscriptionJob.created_at).with_for_update(skip_locked=True)):
+        project = db.get(Project, job.project_id)
+        ws = db.get(Workspace, project.workspace_id) if project is not None else None
+        if ws is None or usage.hold_reason(db, ws, job.duration_s or 0) is None:
+            job.status, job.error, job.stage, job.progress = "queued", None, None, 0
+            released += 1
+    return released
+
+
 class Worker:
     """Takes queued jobs one at a time. Keeps loaded models between jobs, and frees them after
     TRANSCRIBE_IDLE_UNLOAD_MINUTES without work (a loaded model holds 1 to 2.5 GB; reloading it
@@ -198,12 +221,18 @@ class Worker:
         self._transcribers: dict[tuple[str, str], object] = {}
         self._clock = clock
         self._last_work = clock()
+        self._last_release = None
 
     # one pass of the loop; returns True when it did a job
     def run_once(self) -> bool:
         with self.session_factory() as db:
             self._check_in(db)
             self._requeue_stale(db)
+            now = self._clock()
+            if self._last_release is None or now - self._last_release >= RELEASE_EVERY_S:
+                self._last_release = now
+                if release_held(db):
+                    db.commit()
             job_id = self._claim(db)
         if job_id is None:
             self.unload_if_idle()
@@ -323,13 +352,19 @@ class Worker:
             audio = engine.decode_audio(path, max_seconds=s.transcribe_max_minutes * 60)
             os.unlink(path)
             path = None
-            with self.session_factory() as db:  # hosted plans: does it fit in the hours left?
-                job = db.get(TranscriptionJob, job_id)
+            with self.session_factory() as db:  # hosted plans: does it fit in the hours left, may it be added?
+                job = db.get(TranscriptionJob, job_id, with_for_update=True)
                 project = db.get(Project, job.project_id) if job is not None else None
                 ws = db.get(Workspace, project.workspace_id) if project is not None else None
-                problem = usage.length_problem(db, ws, len(audio) / engine.SAMPLE_RATE) if ws is not None else None
-            if problem:
-                raise engine.TranscriptionError(problem)
+                seconds = len(audio) / engine.SAMPLE_RATE
+                reason = usage.hold_reason(db, ws, seconds) if ws is not None else None
+                if reason:
+                    # Keep the recording and wait; release_held queues it again once it fits.
+                    job.status, job.error, job.stage, job.progress = HELD, reason, None, 0
+                    job.duration_s = seconds
+                    db.commit()
+                    raise Held()
+                db.commit()
             if model not in mdl.MODELS:
                 model = model_name()
             if (model, language) not in self._transcribers and self.transcriber_factory is _real_transcriber:
@@ -361,6 +396,8 @@ class Worker:
             log.info("transcribed %s: %.0f s of audio", job_id, result.duration_s)
         except Cancelled:
             log.info("transcription %s was cancelled", job_id)
+        except Held:
+            log.info("transcription %s is held until the workspace's plan has room for it", job_id)
         except Exception as e:
             if isinstance(e, engine.TranscriptionError):
                 message = str(e)
