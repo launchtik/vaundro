@@ -378,3 +378,17 @@ def export_rows(db: Session, project_id: uuid.UUID) -> list[dict]:
                         "interview_date": q.interview_date} for q in quotes],
         })
     return out
+
+
+def highlight_attribution(db: Session, h: Highlight) -> str:
+    """'Mina Park, Onboarding call, 3 Dec 2026' for a highlight, as a report quote shows it. Transcript names are read
+    once per transcript per request (kept in the session), so a page of highlights costs one query per interview."""
+    if h.transcript_id is None:
+        return "Not linked to an interview"
+    seen = db.info.setdefault("report_attribution", {})
+    if h.transcript_id not in seen:
+        row = db.execute(select(Transcript.title, Transcript.participant, Transcript.interview_date)
+                         .where(Transcript.id == h.transcript_id)).first()
+        seen[h.transcript_id] = ", ".join(p for p in (row.participant, row.title, _day(row.interview_date)) if p) \
+            if row else "Not linked to an interview"
+    return seen[h.transcript_id]

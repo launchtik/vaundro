@@ -273,3 +273,68 @@ def test_reports_are_in_the_workspace_export(client, study, built):
     assert rep["summary"] == "Import is where new teams stall."
     assert [f["title"] for f in rep["findings"]] == ["Imports stall without an owner", "Pricing is not the blocker"]
     assert {q["stance"] for q in rep["quotes"]} == {"supports", "contradicts"}
+
+
+# --- Markdown and "Copy with source" ------------------------------------------------------------------
+
+def test_markdown_download_holds_the_report(client, study, built):
+    r = client.get(f"/p/{study['pid']}/r/{built['rid']}/md")
+    assert r.status_code == 200
+    assert r.headers["content-type"].startswith("text/markdown")
+    assert 'filename="onboarding-readout.md"' in r.headers["content-disposition"]
+    md = r.text
+    assert md.startswith("# Onboarding readout\n")
+    for text in ("## Summary", "Import is where new teams stall.", "### 1. Imports stall without an owner",
+                 "*Evidence: 3 highlights · 3 interviews · 2 participants*",
+                 "*Against this finding: 1 highlight · 1 interview · 1 participant*",
+                 "> “We set it up in an afternoon”", "## Sources", "| Mina Park |"):
+        assert text in md, text
+    assert md.index("## Findings") < md.index("## Limitations") < md.index("## Sources")
+    assert re.search(rf"\[S\d\]\(http://testserver/p/{study['pid']}/t/[0-9a-f-]+\?at=\d+-\d+#found\)", md)
+
+
+def test_markdown_keeps_table_cells_and_quote_lines_intact():
+    from types import SimpleNamespace as N
+
+    from app import report_md
+    from app.spread import Spread
+
+    src = reports.Source(n=1, title="A | B", participant="Mina", interview_date=None, transcript_id=None)
+    q = reports.QuoteView(q=N(stance="supports"), text="line one\n\nline two", removed=True, source=src)
+    rv = reports.ReportView(report=N(title="T", project_id=uuid.uuid4(), summary="", objectives="", limitations="",
+                                     recommendations=""),
+                            findings=[], quotes=[q], sources=[src],
+                            participants=[reports.Participant("Mina", ["A | B"], 1)], total=Spread(), removed=1)
+    md = report_md.render(rv, "P", "https://x.example")
+    assert "| Mina | A \\| B | 1 |" in md
+    assert "> “line one\n>\n> line two”\n>\n> — Mina, A | B (since removed from the project) [S1]" in md
+
+
+def test_viewers_can_download_markdown(client, new_client, study, built):
+    viewer = new_client()
+    add_member(client, study["ws"], viewer.email, "viewer")
+    assert viewer.get(f"/p/{study['pid']}/r/{built['rid']}/md").text.startswith("# Onboarding readout")
+    assert new_client().get(f"/p/{study['pid']}/r/{built['rid']}/md").status_code == 404
+
+
+def _copy_buttons(html):
+    import html as h
+    return [(h.unescape(t), link) for t, link in
+            re.findall(r'data-copy="([^"]*)" data-link="([^"]*)">Copy with source', html)]
+
+
+def test_highlight_cards_copy_the_quote_with_its_source(client, study):
+    buttons = _copy_buttons(client.get(f"/p/{study['pid']}/highlights").text)
+    slow = next(b for b in buttons if "Setup took three weeks" in b[0])
+    assert slow[0] == "“Setup took three weeks”\n— Mina Park, Mina, first call"
+    assert re.fullmatch(rf"/p/{study['pid']}/t/[0-9a-f-]+\?at=\d+-\d+#found", slow[1])
+    anon = next(b for b in buttons if "finance team" in b[0])
+    assert anon[0].endswith("\n— Call 4")
+    ws_buttons = _copy_buttons(client.get(f"/w/{study['ws']['slug']}/highlights").text)
+    assert any(b[0] == slow[0] for b in ws_buttons)
+
+
+def test_report_quotes_copy_with_source(client, study, built):
+    buttons = _copy_buttons(client.get(f"/p/{study['pid']}/r/{built['rid']}").text)
+    assert ("“We set it up in an afternoon”\n— Ben Ito, Ben") in [b[0] for b in buttons]
+    assert all(b[1].startswith(f"/p/{study['pid']}/t/") for b in buttons)

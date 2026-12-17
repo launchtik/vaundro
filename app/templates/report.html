@@ -15,6 +15,7 @@
     {%- else %}<span class="muted">{{ qv.attribution }}</span>{% endif %}
     {%- if qv.removed %} <span class="badge">Removed from the project</span>{% endif %}
     {%- if qv.play %} · <a class="play" href="{{ qv.play }}" target="_blank" rel="noopener noreferrer">Recording</a>{% endif %}
+    {%- set cp = copy_quote(qv) %} · <button type="button" class="link copy-quote" data-copy="{{ cp.text }}" data-link="{{ cp.link }}">Copy with source</button>
   </p>
   {% if can_edit %}
   <div class="rq-tools small">
@@ -39,6 +40,7 @@
   {% if rv.removed %}<p class="small muted">{{ rv.removed }} quote{{ 's' if rv.removed != 1 }} {{ 'were' if rv.removed != 1 else 'was' }} removed from the project after {{ 'they were' if rv.removed != 1 else 'it was' }} added. {{ 'They are' if rv.removed != 1 else 'It is' }} kept as {{ 'they were' if rv.removed != 1 else 'it was' }} and not counted.</p>{% endif %}
   <p class="actions">
     <a class="button" href="{{ base }}/pdf" download>Download PDF</a>
+    <a class="button secondary" href="{{ base }}/md" download>Markdown</a>
     {% if can_edit %}<a class="button secondary" href="{{ base }}/add">Add quotes</a>{% endif %}
   </p>
   {% if missing %}<p class="small warn-note">The PDF can't show some characters on this server ({{ missing|join(' ') }}). They are left out of the PDF but stay in the report. See docs/reports.md for adding a font.</p>{% endif %}
