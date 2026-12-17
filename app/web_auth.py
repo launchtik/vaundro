@@ -58,7 +58,11 @@ def setup(request: Request, email: str = Form(""), name: str = Form(""), passwor
         return _render(request, "setup.html", status_code=400, error=error, email=email, name=name,
                        needs_token=expected is not None, user=None)
 
+    ip = f"ip:{auth.client_ip(request)}"
+    if setup_throttle.blocked(ip):
+        return again("Too many wrong setup tokens. Wait 15 minutes and try again.")
     if expected is not None and not secrets.compare_digest(setup_token.strip(), expected.get_secret_value()):
+        setup_throttle.fail(ip)
         return again("The setup token does not match SETUP_TOKEN on the server.")
     try:
         user = auth.create_user(db, email, password, name)
@@ -203,6 +207,10 @@ def logout(request: Request, db: Session = SessionDep):
 
 
 # --- password reset and the sign-up address check (only with email set up: app/mail.py) --------------
+
+# New accounts from one address (open sign-up and invites), and guesses at SETUP_TOKEN.
+signup_throttle = auth.LoginThrottle(limit=20, window=60 * 60)
+setup_throttle = auth.LoginThrottle(limit=10, window=15 * 60)
 
 # Separate from the log-in throttle: asking for reset links must not lock anyone out of logging in.
 # 5 emails per address (or account) and 30 requests per IP address in 15 minutes.
@@ -385,10 +393,14 @@ def signup(request: Request, email: str = Form(""), name: str = Form(""), passwo
                          "Sign-up is by invite. Ask a workspace owner for an invite link.")
     if inv and inv.email:
         email = inv.email
+    ip = f"ip:{auth.client_ip(request)}"
     try:
+        if signup_throttle.blocked(ip):
+            raise ValueError("Too many new accounts from your network in the last hour. Try again later.")
         if terms.enabled() and not agree_terms:
             raise ValueError("Tick the box to agree to the terms before you create your account.")
         user = auth.create_user(db, email, password, name)
+        signup_throttle.fail(ip)  # counts accounts made, not mistakes in the form
         audit.record(db, "account.created", request=request, actor=user, target=user.email,
                      via="invite" if inv else "open sign-up")
         if terms.enabled():
@@ -524,6 +536,7 @@ def account_password(request: Request, current: str = Form(""), new: str = Form(
         return _account(request, db, user, pw_error=problem)
     user.password_hash = auth.hash_password(new)
     auth.end_all_sessions(db, user.id, keep_token=request.cookies.get(auth.SESSION_COOKIE))
+    email_links.end_open(db, user.id, "reset")  # a reset link mailed earlier must not undo this change
     audit.record(db, "account.password_changed", request=request, actor=user, target=user.email)
     db.commit()
     return _redirect("/account", "Password changed. Other devices are logged out.")

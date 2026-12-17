@@ -132,8 +132,10 @@
           <li><strong>API tokens</strong> are created per account, read-only or read and write,
             and act as that account. Only their hashes are stored.</li>
           <li><strong>Forms</strong> posted from the browser must come from Vaundro's own
-            address. Pages can't be framed by other sites, and over HTTPS the server asks
-            browsers to keep using HTTPS.</li>
+            address. Pages can't be framed by other sites, load scripts only from Vaundro itself
+            (a Content Security Policy), and over HTTPS the server asks browsers to keep using HTTPS.</li>
+          <li><strong>New accounts</strong>: one network address can make at most 20 accounts an
+            hour.</li>
         </ul>
         <p>There is no single sign-on yet, and workspace owners can't yet require two-factor sign-in
           for their members. See <a href="#limits">known limits</a>.</p>
@@ -213,7 +215,7 @@
           <li><strong>Recordings</strong> sent for transcription are kept in the database only
             until their transcript is made, or the job fails, and then deleted. Vaundro keeps only
             a link if you add one to your own copy.</li>
-          <li><strong>AI keys</strong> are encrypted with a key made from the server's
+          <li><strong>AI keys</strong> and two-factor secrets are encrypted with a key made from the server's
             <code>SECRET_KEY</code>. They are never shown again (only the last four characters),
             never logged and never exported.</li>
           <li><strong>Interview text is not encrypted by Vaundro.</strong> It sits in Postgres

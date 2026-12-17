@@ -90,6 +90,17 @@ async def invalid_form_page(request: Request, exc: RequestValidationError):
         return JSONResponse({"detail": errors}, status_code=422)
 
 
+# Scripts and styles only from this server: every page's scripts are files in /static (the transcript's tag list
+# is a JSON data block, which CSP leaves alone). Inline style attributes stay allowed for tag colours (--c).
+# form-action lists Polar because the checkout and billing forms redirect there after the post.
+CSP = "; ".join((
+    "default-src 'self'", "script-src 'self'", "style-src 'self' 'unsafe-inline'", "img-src 'self' data: blob:",
+    "media-src 'self' blob:", "font-src 'self'", "connect-src 'self'", "object-src 'none'", "base-uri 'self'",
+    "frame-ancestors 'none'", "form-action 'self' https://polar.sh https://*.polar.sh",
+))
+PERMISSIONS = "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+
+
 @app.middleware("http")
 async def same_origin_writes(request: Request, call_next):
     """Refuse state-changing browser requests that come from another site (CSRF)."""
@@ -113,6 +124,9 @@ async def same_origin_writes(request: Request, call_next):
     response.headers.setdefault("X-Frame-Options", "DENY")
     response.headers.setdefault("X-Content-Type-Options", "nosniff")
     response.headers.setdefault("Referrer-Policy", "same-origin")
+    response.headers.setdefault("Content-Security-Policy", CSP)
+    response.headers.setdefault("Permissions-Policy", PERMISSIONS)
+    response.headers.setdefault("Cross-Origin-Opener-Policy", "same-origin")
     if not request.url.path.startswith("/static/"):  # private pages must not come back from the cache after log out
         response.headers.setdefault("Cache-Control", "no-store")
     if request.url.scheme == "https":  # behind a TLS proxy this needs FORWARDED_ALLOW_IPS (see README)
