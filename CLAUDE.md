@@ -41,6 +41,9 @@ Product name: Vaundro (picked by the maintainer on 11 Dec 2026). The name appear
 - `app/spread.py` evidence spread: highlights · interviews · participants (`by_tag`, `of_query`, `of_highlights`,
   `of_transcripts`, `from_interviews`). Any new place that counts highlights (reports, collections, cross-project
   views) shows these three together from here, so one vocal participant can't look like many.
+- `app/reports.py` research reports (findings, evidence for/against, sources; quotes keep a snapshot of the
+  highlight), `app/reports_web.py` routes under `/p/{id}/reports` and `/p/{id}/r/{rid}`, `app/report_pdf.py` PDF
+  via fpdf2 with fonts in `app/fonts/` (docs/reports.md). No outside sharing yet.
 - `app/ai/` AI analysis: `providers.py` (AIProvider protocol, AnthropicProvider, FakeProvider for tests,
   `get_provider`: a workspace's own settings (key, or an `openai`/`azure` server URL) win and then use only the
   workspace's key; otherwise env `AI_*` with `AI_API_KEY` > `ANTHROPIC_API_KEY`/`OPENAI_API_KEY`/`AZURE_OPENAI_API_KEY`),

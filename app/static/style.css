@@ -306,3 +306,43 @@ dialog.vd-confirm h2.vd-confirm-title::before { display: none; }
 .hl-actions > form.hl-delete { flex: none; margin: 0; }
 .hl-delete button.quiet-danger { padding: 0 .1rem; font-size: .88rem; color: var(--muted); }
 .hl-delete button.quiet-danger:hover, .hl-delete button.quiet-danger:focus-visible { color: var(--danger); text-decoration: underline; }
+
+/* Research reports (report.html, report_add.html). Reads like a document: the quotes carry a rule on the left,
+   evidence against a finding a dashed warm one, so for and against can't be confused at a glance. */
+.report { max-width: 46rem; }
+.report-kicker, .finding-n { margin: 0; font-family: var(--font-mono); font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--accent); }
+.report-head h1 { margin: .2rem 0 .4rem; }
+.report-new input[name=title] { width: min(28rem, 100%); }
+.report-sec { margin-top: 2rem; border-top: 1px solid var(--line); padding-top: .9rem; }
+.report-sec > h2 { font-size: .8rem; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); margin: 0 0 .8rem; }
+.report-prose { white-space: pre-wrap; font-family: var(--font-body); font-size: 1.02rem; line-height: 1.7; }
+.report-prose.lead-prose { font-size: 1.12rem; }
+.finding { margin: 0 0 1.8rem; }
+.finding h3 { font-family: var(--font-body); font-weight: 600; font-size: 1.3rem; line-height: 1.3; margin: .15rem 0 .5rem; }
+.rq-list { list-style: none; padding: 0; margin: .5rem 0 1rem; }
+.rq { border-left: 3px solid var(--hl-mark); padding: .1rem 0 .1rem .8rem; margin: 0 0 .9rem; }
+.rq.against { border-left: 3px dashed var(--warn); }
+.rq.gone blockquote { color: var(--muted); }
+.rq blockquote { margin: 0; font-family: var(--font-body); font-size: 1rem; line-height: 1.6; }
+.rq-src { margin: .25rem 0 0; color: var(--muted); }
+.src-n { font-family: var(--font-mono); font-weight: 700; font-size: .75rem; color: var(--accent); }
+.rq.against .src-n, .against-line { color: var(--warn); }
+.rq-tools, .finding-tools { display: flex; flex-wrap: wrap; gap: .4rem 1rem; align-items: baseline; margin-top: .3rem; }
+.finding-edit { flex-basis: 100%; }
+.finding-edit > summary { color: var(--accent); cursor: pointer; display: inline; }
+.new-finding { margin-top: 1rem; }
+.report-text { margin: 1.2rem 0 0; max-width: 46rem; }
+.sources { padding-left: 0; list-style: none; }
+.sources li { margin: 0 0 .35rem; }
+.sources .src-n { display: inline-block; min-width: 2.2rem; }
+.warn-note { color: var(--warn); }
+.pick-list { list-style: none; padding: 0; margin: .5rem 0 6rem; }
+.pick { display: flex; gap: .7rem; align-items: flex-start; background: var(--card); border: var(--border); border-radius: var(--radius); padding: .6rem .8rem; margin-bottom: .5rem; cursor: pointer; }
+.pick:has(input:checked) { border-color: var(--accent); box-shadow: inset 3px 0 0 var(--accent); }
+.pick.used { opacity: .7; }
+.pick input { margin-top: .3rem; }
+.pick > span { display: flex; flex-direction: column; gap: .2rem; }
+.pick-text { font-family: var(--font-body); }
+.pick-bar { position: sticky; bottom: 0; display: flex; flex-wrap: wrap; gap: .6rem 1rem; align-items: center; background: var(--bg); border-top: 1px solid var(--line); padding: .7rem 0; }
+.pick-bar select { max-width: 22rem; }
+.inline-radios { border: 0; padding: 0; margin: 0; display: flex; gap: .8rem; }

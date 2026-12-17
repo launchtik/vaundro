@@ -26,6 +26,8 @@ kept: no IP address, no user agent, no cookie, no text the visitor typed.
 | `tag_applied` | demo | A tag was put on a highlight |
 | `sample_question` | demo | One of the prepared AI questions was asked |
 | `search` | demo | A search was run (the words searched for are not kept) |
+| `report_created` | demo | A research report was started |
+| `report_pdf` | demo | A report was downloaded as PDF |
 
 For the demo events there are two numbers a day: `total` (every time it happened) and
 `firsts` (demo copies where it happened for the first time). `firsts` divided by the day's
