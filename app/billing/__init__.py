@@ -116,6 +116,9 @@ TRIAL = Plan("trial", "Trial", 0, 0, 0, 0, None, 1, "Free trial", transcription_
 # (the subscription then becomes canceled or unpaid).
 PAID_STATUSES = {"active", "trialing"}
 GRACE_STATUSES = {"past_due"}
+# A checkout whose first payment hasn't gone through (or never will). It never paid for anything, so it
+# neither ends a free trial nor counts as a plan that ended: the workspace is treated as having no plan yet.
+NEVER_STARTED_STATUSES = {"incomplete", "incomplete_expired"}
 
 
 class PlanLocked(Exception):
@@ -213,6 +216,8 @@ def state(db: Session, ws: Workspace) -> PlanState:
         return PlanState.unlimited()
     members = member_count(db, ws.id)
     sub = db.get(BillingSubscription, ws.billing_subscription_id) if ws.billing_subscription_id else None
+    if sub is not None and sub.status in NEVER_STARTED_STATUSES:
+        sub = None  # an unpaid checkout: the trial (or "no plan yet") goes on
 
     if subscription_pays(sub):
         plan = PLANS[sub.plan]

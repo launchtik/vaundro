@@ -1,10 +1,14 @@
 """Billing emails to a workspace's owners (hosted only, and only with email set up: app/mail.py).
 
-Two notices, each sent once per trial or billing period (billing_notices):
+Four notices, each sent once per trial, billing period or plan change (billing_notices):
 - trial_ending: TRIAL_NOTICE_DAYS before a free trial ends, if the workspace still has no plan.
   A background thread checks once an hour (``start_background``).
 - payment_failed: when Polar reports a failed payment (the subscription turns past_due). Called from
   app/billing/polar.py as the webhook is applied.
+- plan_ended: when a plan that was paying ends (cancelled at the end of its period, unpaid after Polar's
+  retries, revoked). The workspace is read-only now; nothing was deleted and it can be exported.
+- plan_limits: when a plan changes to one that no longer fits the workspace (more editors than the new
+  plan includes, or more workspaces than it covers). Says what an owner can choose.
 
 Polar, as merchant of record, sends its own receipts and payment emails too; these say what it means
 for the workspace in Vaundro (it keeps working while Polar retries, it becomes read-only after the trial).
@@ -120,6 +124,61 @@ You're getting this because you own {ws.name}.
 """
         if _send(db, ws, "payment_failed", period, f"Payment for {ws.name} on {name} didn't go through", body):
             sent += 1
+    return sent
+
+
+def plan_changed(db: Session, sub: BillingSubscription, before: tuple | None) -> int:
+    """Queue plan_ended or plan_limits for the workspaces linked to ``sub`` after a webhook changed its plan,
+    status or cancellation. ``before`` is (plan, status, cancel_at_period_end) before the change, None for a
+    new subscription. The caller commits."""
+    if not enabled() or before is None:
+        return 0
+    was_paying = before[1] in billing.PAID_STATUSES | billing.GRACE_STATUSES
+    name = get_settings().app_name
+    sent = 0
+    linked = db.scalars(select(Workspace).where(Workspace.billing_subscription_id == sub.id)
+                        .order_by(Workspace.created_at)).all()
+    for ws in linked:
+        st = billing.state(db, ws)
+        link = _billing_link(ws)
+        if was_paying and not billing.subscription_pays(sub):
+            body = f"""Hi,
+
+The plan for {ws.name} on {name} has ended, so the workspace is read-only now.
+
+Nothing has been deleted. Everyone in the workspace can still read, search and export it, private
+projects stay private, and owners can still manage members and billing. To make changes again, an
+owner can pick a plan here:
+{link}
+
+You're getting this because you own {ws.name}.
+"""
+            key = f"{sub.id}:{(sub.ended_at or billing.now()).date().isoformat()}"
+            if _send(db, ws, "plan_ended", key, f"The plan for {ws.name} on {name} has ended", body):
+                sent += 1
+        elif st.status in ("over_members", "over_workspaces") and before[0] != sub.plan:
+            plan = billing.PLANS[sub.plan]
+            if st.status == "over_members":
+                what = (f"it has {st.members} editors and the {plan.name} plan includes {plan.max_members}. An "
+                        "owner can make someone a viewer (viewers are free), remove someone, or change the plan.")
+            else:
+                what = (f"the {plan.name} plan covers {plan.max_workspaces} workspace"
+                        f"{'s' if plan.max_workspaces != 1 else ''}, and others use it. An owner can pick "
+                        "another plan for this workspace.")
+            body = f"""Hi,
+
+The plan for {ws.name} on {name} changed to {plan.name}, and {ws.name} is read-only until it fits:
+{what}
+
+Nothing has been deleted, private projects stay private, and the workspace can still be read and exported.
+Choose here:
+{link}
+
+You're getting this because you own {ws.name}.
+"""
+            if _send(db, ws, "plan_limits", f"{sub.id}:{sub.plan}:{billing.now().date().isoformat()}",
+                     f"{ws.name} on {name} needs a choice after the plan change", body):
+                sent += 1
     return sent
 
 
