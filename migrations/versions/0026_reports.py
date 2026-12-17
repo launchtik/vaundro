@@ -7,14 +7,14 @@
   participant are copied in when it is added, so a report still reads correctly after the highlight is deleted;
   highlight_id then becomes NULL and the page says the quote was removed from the project.
 
-Revision ID: 0025
-Revises: 0024
+Revision ID: 0026
+Revises: 0025
 Create Date: 2026-12-17
 """
 from alembic import op
 
-revision = "0025"
-down_revision = "0024"
+revision = "0026"
+down_revision = "0025"
 branch_labels = None
 depends_on = None
 
