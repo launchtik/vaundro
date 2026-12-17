@@ -26,7 +26,7 @@ from fastapi.responses import Response
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app import access_log, audit, reports
+from app import access_log, audit, decisions, reports
 from app.recording import play_link
 from app.models import (AIResult, Highlight, HighlightTag, Project, Tag, Transcript, User, Workspace,
                         WorkspaceAISettings, WorkspaceMember)
@@ -46,7 +46,8 @@ tags.csv         Every tag, its scope (a project, or the whole workspace) and ho
 projects/        One folder per project:
   project.json     Full transcripts (text and timed segments), highlights with their tags
                    and positions, saved AI results (themes, summaries, answers), and
-                   research reports with their findings and quotes.
+                   research reports with their findings and quotes, and decision
+                   notes with their evidence, linked reports and history.
   highlights.csv   One row per highlight, for spreadsheets.
   transcripts/     Each transcript as a plain UTF-8 text file.
 
@@ -149,6 +150,7 @@ def build_export(db: Session, ws: Workspace, who: User) -> tuple[bytes, list[Tra
                                 "result": r.result, "provider": r.provider, "model": r.model,
                                 "created_at": r.created_at} for r in results],
                 "reports": reports.export_rows(db, p.id),
+                "decisions": decisions.export_rows(db, p.id),
             }))
             z.writestr(f"{pdir}/highlights.csv", _csv(
                 [[h.id, titles[h.transcript_id].title if h.transcript_id in titles else "",

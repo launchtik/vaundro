@@ -27,7 +27,8 @@
   {% endif %}
   <p class="actions"><a class="button" href="/p/{{ project.id }}/highlights">All highlights</a>
     <a class="button secondary" href="/p/{{ project.id }}/ai">AI analysis</a>
-    <a class="button secondary" href="/p/{{ project.id }}/reports">Reports</a></p>
+    <a class="button secondary" href="/p/{{ project.id }}/reports">Reports</a>
+    <a class="button secondary" href="/p/{{ project.id }}/decisions">Decisions</a></p>
   {% if transcripts and can_edit and demo and sample_questions %}
   <form method="post" action="/p/{{ project.id }}/ai/ask" class="q-list" aria-labelledby="q-list-label">
     <input type="hidden" name="via" value="sample">

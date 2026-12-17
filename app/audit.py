@@ -72,6 +72,7 @@ LABELS = {
     "highlight.deleted": "Highlight deleted",
     "tag.deleted": "Tag deleted",
     "report.deleted": "Report deleted",
+    "decision.deleted": "Decision note deleted",
     "billing.checkout_started": "Checkout started",
     "billing.changed": "Plan or payment status changed",
     "billing.notice_sent": "Billing email sent to the owners",
@@ -81,6 +82,8 @@ LABELS = {
     "member.paused": "Editor paused after a plan change",
     "member.restored": "Paused editor's role given back",
     "log.exported": "Log downloaded as CSV",
+    "operator.dashboard_opened": "Operator dashboard opened",
+    "operator.restore_drill_recorded": "Restore drill recorded",
 }
 
 

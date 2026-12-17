@@ -237,7 +237,9 @@ def test_health_flags_setup_that_cant_run(clean, monkeypatch):
     assert "pg_dump is not installed" in found["backup_setup"] and "backup_stale" in found
 
 
-def test_health_is_quiet_when_backups_are_off(clean):
+def test_health_is_quiet_when_backups_are_off(clean, monkeypatch):
+    """Self-hosters who never set up backups get no backup email, even without pg_dump or age installed."""
+    monkeypatch.setattr(backups.shutil, "which", lambda tool: None)
     with SessionLocal() as db:
         assert backups.health(db, _settings(None, None)) == []
 

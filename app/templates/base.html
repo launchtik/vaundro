@@ -60,6 +60,12 @@
     <li><a href="/?all=1"{% if path == '/' %} aria-current="page"{% endif %}>Workspaces</a></li>
   </ul>
   {% endif %}
+  {% if operator %}
+  <h2 class="side-h">This server</h2>
+  <ul class="side-list">
+    <li><a href="/ops"{% if path == '/ops' %} aria-current="page"{% endif %}>Operator dashboard</a></li>
+  </ul>
+  {% endif %}
   <div class="side-foot">
     {%- set shown_name = user.name or user.email %}
     <a href="/account" class="user-name" aria-label="{{ shown_name }}, your account{% if user.name %} ({{ user.email }}){% endif %}" title="{{ shown_name }}"{% if path == '/account' %} aria-current="page"{% endif %}>{{ shown_name }}</a>

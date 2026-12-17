@@ -41,6 +41,7 @@ DEMO_EVENTS = {
     "report_created": "Report started",
     "report_pdf": "Report downloaded as PDF",
     "report_markdown": "Report downloaded as Markdown",
+    "decision_created": "Decision note started",
 }
 EVENTS = {**SITE_EVENTS, **DEMO_EVENTS}
 SITE_DAILY_CAP = 50_000  # per event per day: a script hammering /e can't push numbers past this

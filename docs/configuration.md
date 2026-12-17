@@ -167,6 +167,7 @@ public demo".
 | `USAGE_COUNTS` | `false` | Demo only: count a few actions as daily totals ([analytics.md](analytics.md)) |
 | `USAGE_VIEW_PASSWORD` | empty | Demo only: password for the `/usage` page; empty means no page |
 | `USAGE_KEEP_DAYS` | `400` | Demo only: days of counts to keep |
+| `OPERATOR_EMAILS` | empty | Accounts (comma-separated email addresses) that may open the operator dashboard at `/ops`; they also need two-factor sign-in. Empty means no dashboard ([admin-dashboard.md](admin-dashboard.md)) |
 
 ## Hosted service
 

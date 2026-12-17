@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+{% block title %}Operator dashboard{% endblock %}
+{% block head %}<meta name="robots" content="noindex">{% endblock %}
+{% block crumbs %}<span>Operator dashboard</span>{% endblock %}
+{% block content %}
+{%- set ymd = '%Y-%m-%d' -%}
+{#- What needs a look, worst first. Built here from the numbers below so the two never disagree. -#}
+{%- set flags = [] -%}
+{%- for title, since in infra.open_alerts %}{% set _ = flags.append(('Alert open since ' ~ since.strftime('%Y-%m-%d %H:%M') ~ ' UTC: ' ~ title, '#infrastructure')) %}{% endfor -%}
+{%- for p in infra.backup_problems %}{% set _ = flags.append((p, '#infrastructure')) %}{% endfor -%}
+{%- if infra.drill_due %}{% set _ = flags.append(('No restore drill in the last ' ~ drill_due_days ~ ' days' if infra.last_drill else 'No restore drill recorded yet', '#infrastructure')) %}{% endif -%}
+{%- if infra.jobs.get('queued') and not (infra.workers|selectattr(2)|list) and infra.transcribe == 'worker' %}{% set _ = flags.append((infra.jobs.queued ~ ' recording(s) queued and no transcription worker checked in for 5 minutes', '#infrastructure')) %}{% endif -%}
+{%- if rev.past_due %}{% set _ = flags.append((rev.past_due ~ ' plan(s) with a failed payment (' ~ money(rev.past_due_mrr) ~ ' a month at risk)', '#customers')) %}{% endif -%}
+{%- set over = rows|selectattr('status', 'in', ['over_members', 'over_workspaces'])|list -%}
+{%- if over %}{% set _ = flags.append((over|length ~ ' workspace(s) read-only over a plan limit', '#customers')) %}{% endif -%}
+{%- set near = rows|selectattr('hours_percent')|selectattr('hours_percent', 'ge', 80)|list -%}
+{%- if near %}{% set _ = flags.append((near|length ~ ' workspace(s) at 80% or more of their transcription hours', '#customers')) %}{% endif -%}
+
+<div class="ops-head">
+  <h1>Operator dashboard</h1>
+  <p class="muted small">This server, {{ now.strftime('%Y-%m-%d %H:%M') }} UTC. Account details, counts and sizes only: no interview content is read for this page. Each visit is in the server's activity log.</p>
+</div>
+
+<section class="ops-attn" aria-labelledby="attn-h">
+  <h2 id="attn-h" class="visually-hidden">Needs a look</h2>
+  {% if flags %}
+  <ul>{% for text, href in flags %}<li><a href="{{ href }}">{{ text }}</a></li>{% endfor %}</ul>
+  {% else %}
+  <p>Nothing needs a look right now.</p>
+  {% endif %}
+</section>
+
+<h2 id="revenue">Revenue</h2>
+{% if not hosted %}
+<p class="muted">Billing is off on this server (<code>HOSTED</code> is not <code>true</code>), so there are no plans or revenue to show.</p>
+{% else %}
+<dl class="ops-figures">
+  <div><dt>Monthly recurring</dt><dd>{{ money(rev.mrr) }}</dd></div>
+  <div><dt>Yearly run rate</dt><dd>{{ money(rev.arr) }}</dd></div>
+  <div><dt>Paying plans</dt><dd>{{ rev.paying }}</dd></div>
+  <div><dt>Trial to paid, 90 days</dt><dd>{% if rev.conversion is not none %}{{ rev.conversion }}%<small> {{ rev.trial_converted_90 }} of {{ rev.trial_ended_90 }}</small>{% else %}–{% endif %}</dd></div>
+  <div><dt>New, 30 days</dt><dd>{{ rev.new_30 }}</dd></div>
+  <div><dt>Ended, 30 days</dt><dd>{{ rev.ended_30 }}</dd></div>
+  <div><dt>Cancelled, still paid up</dt><dd>{{ rev.ending }}{% if rev.ending %}<small> {{ money(rev.ending_mrr) }}/mo</small>{% endif %}</dd></div>
+  <div{% if rev.past_due %} class="ops-bad"{% endif %}><dt>Failed payment</dt><dd>{{ rev.past_due }}{% if rev.past_due %}<small> {{ money(rev.past_due_mrr) }}/mo</small>{% endif %}</dd></div>
+</dl>
+<p class="muted small">Worked out from each plan's list price (the launch price for a founding customer's first 12 months; yearly plans over 12). Failed payments are left out of the monthly figure. Amounts actually charged, refunds, upgrades and tax are in Polar's dashboard.
+  Founding places used: {{ rev.founding_used }}{% if rev.founding_limit is not none %} of {{ rev.founding_limit }}{% endif %}.</p>
+
+{% if rev.lines %}
+<div class="table-scroll" tabindex="0" role="region" aria-label="Revenue by plan">
+<table class="list ops-num">
+  <thead><tr><th>Plan</th><th>Billed</th><th>Plans</th><th>Founding</th><th>A month</th></tr></thead>
+  <tbody>
+  {% for ln in rev.lines %}
+  <tr><td>{{ ln.plan }}</td><td>{{ 'Yearly' if ln.interval == 'year' else 'Monthly' }}</td><td>{{ ln.count }}</td><td>{{ ln.founding }}</td><td>{{ money(ln.mrr) }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endif %}
+
+<h3>Renewals in the next {{ renewal_days }} days</h3>
+{% if rev.renewals %}
+<div class="table-scroll" tabindex="0" role="region" aria-label="Renewals">
+<table class="list ops-num">
+  <thead><tr><th>Date</th><th>Plan</th><th>Charge</th><th>Paid by</th></tr></thead>
+  <tbody>
+  {% for r in rev.renewals %}
+  <tr><td>{{ r.when.strftime(ymd) }}</td><td>{{ r.plan }}, {{ 'yearly' if r.interval == 'year' else 'monthly' }}</td><td>{{ money(r.amount) }}</td><td>{{ r.payer }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<p class="muted">None.</p>
+{% endif %}
+{% endif %}
+
+<h2 id="customers">Customers and usage</h2>
+<p>{{ total }} workspace{{ '' if total == 1 else 's' }}{% if counts %}: {% for label, n in counts %}{{ n }} {{ label|lower }}{{ ', ' if not loop.last }}{% endfor %}{% endif %}.
+  {% if total > rows|length %}<span class="muted">The newest {{ rows|length }} are listed.</span>{% endif %}</p>
+<p class="small">How far the {{ funnel.workspaces }} workspace{{ '' if funnel.workspaces == 1 else 's' }} got:
+  {% for col, label in steps %}{{ label }} <strong>{{ funnel[col] }}</strong>{{ ' · ' if not loop.last }}{% endfor %}
+  · Opened the sample <strong>{{ funnel.sample_opened_at }}</strong></p>
+{% if rows %}
+<div class="table-scroll" tabindex="0" role="region" aria-label="Workspaces">
+<table class="list ops-num ops-customers log-stack">
+  <thead><tr><th>Workspace</th><th>Contact</th><th>Status</th><th>Plan</th><th>Until</th><th>Editors</th><th>Viewers</th><th>Hours</th><th>Stored</th><th>Steps</th><th>Since</th></tr></thead>
+  <tbody>
+  {% for c in rows %}
+  <tr{% if c.attention %} class="ops-flag"{% endif %}>
+    <td data-label="Workspace">{{ c.name }}</td>
+    <td data-label="Contact" class="small">{{ c.contact }}</td>
+    <td data-label="Status">{{ c.label }}</td>
+    <td data-label="Plan">{% if c.plan %}{{ c.plan }}{% if c.interval == 'year' %}, yearly{% endif %}{% if c.founding %} <span class="badge" title="Founding customer">F</span>{% endif %}{% else %}–{% endif %}</td>
+    <td data-label="Until">{{ c.until.strftime(ymd) if c.until else '–' }}</td>
+    <td data-label="Editors">{{ c.editors }}{% if c.editor_limit is not none %}/{{ c.editor_limit }}{% endif %}</td>
+    <td data-label="Viewers">{{ c.viewers }}</td>
+    <td data-label="Hours">{% if c.hours_limit %}{{ c.hours_used }}/{{ c.hours_limit }}{% else %}–{% endif %}</td>
+    <td data-label="Stored">{{ size(c.stored_bytes) }}</td>
+    <td data-label="Steps" title="{{ c.steps }} of {{ steps|length }} getting-started steps{{ ', sample opened' if c.sample }}">{{ c.steps }}/{{ steps|length }}</td>
+    <td data-label="Since">{{ c.created_at.strftime(ymd) }}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+<p class="muted small">Editors are owners and editors, against the plan's limit; viewers are free. Hours are transcription hours this plan month (the whole trial, for a trial). Stored is the size of the workspace's transcripts in the database. Steps: first project, first interview, first highlight, first AI answer.</p>
+{% endif %}
+
+<h2 id="infrastructure">Server</h2>
+<table class="list ops-kv">
+  <tbody>
+  <tr><th scope="row">Database</th><td>{{ size(infra.db_bytes) }}</td></tr>
+  <tr><th scope="row">Transcription</th><td>
+    {%- if infra.transcribe == 'off' %}Off on this server
+    {%- else %}{{ 'Separate worker' if infra.transcribe == 'worker' else 'In the web app' }}.
+      {% for wid, seen, alive in infra.workers %}<span class="{{ '' if alive else 'warn' }}">{{ wid }}: {{ ago(seen, now) }}</span>{{ '; ' if not loop.last }}{% else %}<span class="warn">No worker has checked in this week.</span>{% endfor %}{% endif %}</td></tr>
+  <tr><th scope="row">Recordings in progress</th><td>
+    {%- if infra.jobs %}{% for st, n in infra.jobs|dictsort %}{{ n }} {{ st }}{{ ', ' if not loop.last }}{% endfor %}{% else %}None{% endif %}
+    {%- if infra.oldest_queued %}. Oldest queued {{ ago(infra.oldest_queued, now) }}{% endif %}</td></tr>
+  <tr><th scope="row">Last 7 days</th><td>{{ infra.done_7d }} transcribed, <span class="{{ 'warn' if infra.failed_7d else '' }}">{{ infra.failed_7d }} failed</span></td></tr>
+  <tr><th scope="row">Nightly copy</th><td>
+    {%- if not infra.backups.enabled %}<span class="warn">Not set up</span> (docs/backups.md)
+    {%- else %}Last success {{ infra.backups.last_success.replace('T', ' ')[:16] ~ ' UTC' if infra.backups.last_success else 'never' }}
+      {%- if infra.backups.last_size_bytes %}, {{ size(infra.backups.last_size_bytes) }}{% endif %}
+      {%- if infra.backups.last_error %}. <span class="warn">Last run failed: {{ infra.backups.last_error }}</span>{% endif %}{% endif %}</td></tr>
+  <tr><th scope="row">Restore drill</th><td>
+    <span class="{{ 'warn' if infra.drill_due else '' }}">{% if infra.last_drill %}Last {{ infra.last_drill.done_at.strftime(ymd) }} ({{ ago(infra.last_drill.done_at, now) }}){% if infra.last_drill.copy_key %}, copy {{ infra.last_drill.copy_key }}{% endif %}{% else %}None recorded{% endif %}</span>
+    <form method="post" action="/ops/restore-drill" class="ops-drill">
+      <label>Did one today? Copy restored <small class="muted">(optional)</small> <input name="copy_key" maxlength="300" autocomplete="off"></label>
+      <button>Record a drill today</button>
+    </form></td></tr>
+  <tr><th scope="row">Alert emails</th><td>
+    {%- if infra.alerts_on %}On{% else %}<span class="warn">Off</span> (set <code>ALERT_EMAIL</code>, docs/alerts.md){% endif %}
+    {%- if infra.open_alerts %}. {{ infra.open_alerts|length }} open{% endif %}</td></tr>
+  <tr><th scope="row">Email</th><td>{% if infra.mail_on %}Can send ({{ infra.mail_backend }}){% else %}<span class="warn">Not set up</span>{% endif %}. Failed sends are in the app's logs.</td></tr>
+  <tr><th scope="row">Railway audit copy</th><td>
+    {%- if not infra.railway.enabled %}Off
+    {%- else %}<span class="{{ 'warn' if infra.railway.stale else '' }}">Last success {{ infra.railway.last_success.replace('T', ' ')[:16] ~ ' UTC' if infra.railway.last_success else 'never' }}</span>, {{ infra.railway.entries_kept }} entries kept{% endif %}</td></tr>
+  </tbody>
+</table>
+{% endblock %}
