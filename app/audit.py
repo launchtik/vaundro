@@ -67,6 +67,10 @@ LABELS = {
     "billing.changed": "Plan or payment status changed",
     "billing.notice_sent": "Billing email sent to the owners",
     "billing.workspace_added": "Workspace added to a plan",
+    "billing.workspace_chosen": "Workspace chosen for the plan",
+    "billing.workspace_uncovered": "Plan moved to another workspace",
+    "member.paused": "Editor paused after a plan change",
+    "member.restored": "Paused editor's role given back",
     "log.exported": "Log downloaded as CSV",
 }
 

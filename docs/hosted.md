@@ -124,15 +124,16 @@ if `HOSTED=true` is set.
 A subscription change never silently exposes or deletes customer data. Ending
 or shrinking a plan only refuses new changes; owners are emailed what changed
 and what they can choose (`plan_ended`, `plan_limits` in
-`app/billing/notices.py`). `tests/test_billing_lifecycle.py` checks each row.
+`app/billing/notices.py`). `tests/test_billing_lifecycle.py` and
+`tests/test_billing_downgrade_choices.py` check each row.
 
 | Change | What happens |
 | --- | --- |
 | Checkout started, first payment not through (`incomplete`) | Nothing: the trial, or the plan that ended, goes on as before |
 | Trial ends, or the plan ends (`canceled`, `unpaid`, `revoked`) | Read-only. Everyone reads and searches what they could before; owners export, manage members and billing, and can still narrow access to private projects |
 | Team (or the trial) to Starter | Private projects stay private and hidden from everyone not on them; people on them keep access. Making projects private or adding people needs Team again; taking people off and opening a project up never needs a plan |
-| More editors than the new plan includes | Read-only until it fits: an owner makes someone a viewer (free) or removes them, or changes the plan |
-| Business to Team | The plan covers its oldest workspace; the others are read-only with everything kept, exportable, and writable again on Business |
+| More editors than the new plan includes (Team to Starter with ten editors) | Read-only until an owner chooses who stays active (Billing, Choose who stays active). The owner choosing and the person who pays always stay. Everyone else becomes a free viewer for now: they keep reading everything they could, private projects included, and get their role back by themselves when the plan has room again. Nobody is removed |
+| Business to Team | The plan covers the workspace its payer chose (Billing, Cover this workspace), otherwise the oldest one. The others are read-only with everything kept and exportable, their owners are emailed when the payer moves the plan, and they are writable again on Business |
 | Fewer transcription hours | Existing transcripts stay; new recordings wait for next month's hours or a bigger plan |
 | Retention rules end | Not built yet. When built, rules stop deleting anything once the plan no longer includes them |
 | Shared reports lose eligibility | No external sharing exists yet. When built, links switch off (never delete the report) |

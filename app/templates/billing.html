@@ -42,6 +42,24 @@
   </tbody>
 </table>
 
+{% if st.status == 'over_members' %}
+<h2>Fewer editors on this plan</h2>
+<p>The {{ st.plan.name }} plan includes {{ st.plan.max_members }} editors. Choose who stays active, and everyone
+  else becomes a free viewer until the plan has room. Nobody is removed and nothing is deleted.</p>
+<p><a class="button" href="/w/{{ ws.slug }}/billing/editors">Choose who stays active</a></p>
+{% endif %}
+
+{% if st.status == 'over_workspaces' and pays_here %}
+<h2>Use your plan here instead</h2>
+<form method="post" action="/w/{{ ws.slug }}/billing/cover" class="inline"
+  data-confirm="Move your {{ st.plan.name }} plan to {{ ws.name }}?"
+  data-confirm-text="{% if would_drop %}{{ would_drop.name }} becomes read-only. Nothing in it is deleted, it can still be read and exported, and its owners get an email.{% endif %}"
+  data-confirm-action="Move the plan">
+  <button>Cover this workspace</button>
+  <span class="muted small">{% if would_drop %}Your plan covers {{ would_drop.name }} now.{% endif %}</span>
+</form>
+{% endif %}
+
 {% if sub and st.status not in ('lapsed', 'none') %}
 {% if pays_here %}
 <form method="post" action="/w/{{ ws.slug }}/billing/portal" class="inline">

@@ -26,6 +26,8 @@ class Workspace(Base):
     # Hosted plans only (HOSTED=true): the Polar subscription that pays for this workspace.
     billing_subscription_id: Mapped[uuid.UUID | None] = mapped_column(
         ForeignKey("billing_subscriptions.id", ondelete="SET NULL"))
+    # When the payer chose this workspace to be one its plan covers (migration 0023); chosen ones come first.
+    billing_chosen_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
 class Project(Base):
@@ -192,6 +194,8 @@ class WorkspaceMember(Base):
     workspace_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("workspaces.id", ondelete="CASCADE"), primary_key=True)
     user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
     role: Mapped[str] = mapped_column(Text)  # owner | editor | viewer
+    # Hosted plans (migration 0023): the owner or editor role this viewer gets back when the plan has room.
+    paused_role: Mapped[str | None] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
     user: Mapped[User] = relationship(lazy="joined")

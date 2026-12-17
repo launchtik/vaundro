@@ -614,6 +614,7 @@ def change_role(slug: str, user_id: uuid.UUID, request: Request, role: str = For
     old = m.role
     m.role = role
     if old != role:
+        m.paused_role = None  # an owner set the role by hand, so there is nothing to give back later
         audit.record(db, "member.role_changed", request=request, actor=user, workspace_id=ws.id,
                      target=m.user.email, old_role=old, new_role=role)
     db.commit()

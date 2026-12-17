@@ -423,6 +423,7 @@ def add_member(db: Session, workspace_id: uuid.UUID, user_id: uuid.UUID, role: s
         db.add(m)
     elif ROLE_RANK[role] > ROLE_RANK[m.role]:  # joining again never lowers a role
         m.role = role
+        m.paused_role = None  # paused after a plan change (app/billing) and given a role again
     db.flush()
     return m
 
