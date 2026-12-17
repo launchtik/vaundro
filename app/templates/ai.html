@@ -50,6 +50,8 @@
       </li>
       {% endfor %}
     </ol>
+    {%- set s = answer_spreads.get(a.id) %}
+    {% if s and s.interviews %}<p class="spread muted small"{% if s.note %} title="{{ s.note }}"{% endif %}>Quoted from {{ s.people }}</p>{% endif %}
     {% endif %}
     <p class="muted small">{{ a.created_at.strftime('%Y-%m-%d %H:%M') }} · {{ a.model }}</p>
   </article>
@@ -72,7 +74,9 @@
   <div class="themes">
   {% for th in themes.result.themes %}
     <article class="panel theme">
-      <h3>{{ th.name }} <small class="muted">{{ th.highlights|length }}</small></h3>
+      {%- set s = theme_spreads[loop.index0] if theme_spreads|length > loop.index0 else none %}
+      <h3>{{ th.name }}</h3>
+      <p class="spread muted small"{% if s and s.note %} title="{{ s.note }}"{% endif %}>{{ s.label if s else (th.highlights|length ~ ' highlights') }}</p>
       <p>{{ th.description }}</p>
       <ul class="theme-quotes">
         {% for h in th.highlights %}

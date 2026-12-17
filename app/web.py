@@ -21,7 +21,7 @@ from sqlalchemy.orm import Session, defer
 
 from app.importers.common import clean_text
 from app import textmatch
-from app import access_log, audit, auth, billing, citations, recording, search_view, services, terms, usage
+from app import access_log, audit, auth, billing, citations, recording, search_view, services, spread, terms, usage
 from app.ai import analysis
 from app.ai import settings as ai_settings
 from app.ai.providers import AIError
@@ -374,7 +374,7 @@ def workspace(slug: str, request: Request, user: User = WebUser, db: Session = S
         if t.project_id is not None:
             by_project.setdefault(t.project_id, []).append(t)
     return _render(request, "workspace.html", ws=ws, projects=projects, t_counts=t_counts, h_counts=h_counts,
-                   shared_tags=shared, project_tags=by_project, tag_counts=services.tag_counts(db, ws.id, hidden=hidden),
+                   shared_tags=shared, project_tags=by_project, tag_counts=spread.by_tag(db, ws.id, hidden=hidden),
                    ai=ai_settings.read(db, ws.id))
 
 
@@ -403,8 +403,9 @@ def workspace_highlights(slug: str, request: Request, tag: str = "", user: User 
     titles, recordings = {r.id: r.title for r in rows}, {r.id: r.recording_url for r in rows if r.recording_url}
     shared = services.sort_tags(db.scalars(select(Tag).where(Tag.workspace_id == ws.id, Tag.project_id.is_(None))).all())
     return _render(request, "ws_highlights.html", ws=ws, items=items, total=total, titles=titles, recordings=recordings,
+                   filtered=spread.of_query(db, q) if tag_id else None,
                    project_names=projects, pager=_pager(request, page, total, len(items)),
-                   tags=shared, current=current, tag_id=tag_id, tag_counts=services.tag_counts(db, ws.id, hidden=hidden))
+                   tags=shared, current=current, tag_id=tag_id, tag_counts=spread.by_tag(db, ws.id, hidden=hidden))
 
 
 @router.post("/w/{slug}/projects")
@@ -606,7 +607,7 @@ def _project_page(request: Request, db: Session, p: Project, ws: Workspace, stat
     return _render(request, "project.html", status_code=status_code, ws=ws, project=p, transcripts=transcripts,
                    n_transcripts=n_transcripts, pager=_pager(request, page, n_transcripts, len(transcripts)),
                    h_counts=h_counts, sample_questions=samples, tour_first=tour_first, **extra,
-                   unlinked=h_counts.get(None, 0), tags=tags, tag_counts=services.tag_counts(db, ws.id, p.id),
+                   unlinked=h_counts.get(None, 0), tags=tags, tag_counts=spread.by_tag(db, ws.id, p.id),
                    fields=FIELDS, field_labels=FIELD_LABELS, jobs=transcription_jobs.jobs_for(db, p.id),
                    tx=transcription_jobs.info(), tx_worker=transcription_jobs.worker_running(db),
                    tx_hours=plan_usage.allowance(db, ws, getattr(request.state, "plan_state", None)),
@@ -835,8 +836,9 @@ def highlights(project_id: uuid.UUID, request: Request, tag: str = "", untagged:
     titles, recordings = _transcript_names(db, p.id)
     tags = services.tags_for_project(db, p)
     return _render(request, "highlights.html", ws=ws, project=p, items=items, titles=titles, recordings=recordings,
+                   filtered=spread.of_query(db, q) if tag_id or untagged else None,
                    tags=tags, total=total, pager=_pager(request, page, total, len(items)),
-                   tag_id=tag_id, untagged=bool(untagged), tag_counts=services.tag_counts(db, ws.id, p.id))
+                   tag_id=tag_id, untagged=bool(untagged), tag_counts=spread.by_tag(db, ws.id, p.id))
 
 
 @router.get("/p/{project_id}/search", response_class=HTMLResponse)
@@ -1218,7 +1220,13 @@ def ai_page(project_id: uuid.UUID, request: Request, user: User = WebUser, db: S
     # An empty project can't be asked or grouped yet: the page says what is needed first instead of offering it.
     n_transcripts = db.scalar(select(func.count()).select_from(Transcript).where(Transcript.project_id == p.id))
     n_highlights = db.scalar(select(func.count()).select_from(Highlight).where(Highlight.project_id == p.id))
+    # How widely each theme and answer is spread, from today's highlights and participant names (app/spread.py).
+    theme_spreads = [spread.of_highlights(db, p.id, [h.get("id") for h in th.get("highlights", [])])
+                     for th in themes[0].result.get("themes", [])] if themes else []
+    answer_spreads = {a.id: spread.of_transcripts(db, p.id, [c.get("transcript_id") for c in a.result.get("citations", [])
+                                                             if c.get("verified")]) for a in answers}
     return _render(request, "ai.html", ws=ws, project=p, themes=themes[0] if themes else None, answers=answers,
+                   theme_spreads=theme_spreads, answer_spreads=answer_spreads,
                    n_transcripts=n_transcripts, n_highlights=n_highlights, places=citations.places(db, p.id, answers),
                    recordings={str(k): v for k, v in _transcript_names(db, p.id)[1].items()},
                    ai=ai_settings.read(db, ws.id), sample_questions=closest + [q for q in samples if q not in closest],

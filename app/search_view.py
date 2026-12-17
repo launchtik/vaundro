@@ -21,6 +21,7 @@ from sqlalchemy.orm import Session, selectinload
 
 from app.models import Highlight, Project, Tag, Transcript
 from app.services import natural_key
+from app.spread import Spread, from_interviews
 
 MAX_INTERVIEWS = 100       # transcripts looked at, best first
 MAX_HIGHLIGHTS = 500
@@ -86,6 +87,17 @@ class Results:
     @property
     def unlinked_count(self) -> int:
         return sum(g.total for g in self.groups if not g.transcript_id)
+
+    @property
+    def spread(self) -> Spread:
+        """Interviews and participants the matches come from (app/spread.py), so many matches from one talkative
+        participant read as one person."""
+        return from_interviews(((g.transcript_id, g.participant) for g in self.groups),
+                               unlinked=self.unlinked_count)
+
+    @property
+    def participant_count(self) -> int:
+        return self.spread.participants
 
 
 def _marked(s: str | None) -> Markup:

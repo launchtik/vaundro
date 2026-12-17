@@ -14,6 +14,7 @@
   {{ chip({'name': 'Untagged', 'color': None}, None, '/p/' ~ project.id ~ '/highlights?untagged=1', untagged) }}
   {{ tag_filters(tags, tag_counts, '/p/' ~ project.id ~ '/highlights?tag=', tag_id) }}
 </div>
+{% if filtered and filtered.highlights %}<p class="spread-line"><strong>{{ filtered.label }}</strong>{% if filtered.note %} <span class="muted small">{{ filtered.note }}</span>{% endif %}</p>{% endif %}
 {{ pg.count(pager, 'highlights') }}
 <div class="hl-grid" data-more-items>
 {% for h in items %}

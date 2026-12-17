@@ -31,7 +31,7 @@ from fastmcp.server.dependencies import get_access_token
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app import access_log, auth, services
+from app import access_log, auth, services, spread
 from app.db import SessionLocal
 from app.models import Highlight, HighlightTag, Project, Tag, Transcript, User, Workspace
 from app.recording import play_link
@@ -278,14 +278,21 @@ def get_transcript(transcript_id: str, offset: int = 0, max_chars: int = 40_000)
                                if h.start_offset is None or offset <= h.start_offset < end]}
 
 
+def _spread_fields(s: "spread.Spread | None") -> dict:
+    """A tag's counts: highlights, and the interviews and participants they come from (app/spread.py)."""
+    s = s or spread.Spread()
+    return {"highlights": s.highlights, "interviews": s.interviews, "participants": s.participants}
+
+
 @mcp.tool(annotations=READ_ONLY)
 def list_tags(project_id: str | None = None, workspace: str | None = None) -> dict:
-    """List tags with how many highlights carry each. Pass a project_id or a workspace (slug or id)."""
+    """List tags with how many highlights carry each, from how many interviews and participants (a tag one person
+    repeated is weaker evidence than one many people raised). Pass a project_id or a workspace (slug or id)."""
     with SessionLocal() as db:
         allowed = _allowed(db)
         if project_id:
             p = _project(db, project_id, allowed)
-            tags, counts, ws_id = services.tags_for_project(db, p), services.tag_counts(db, p.workspace_id, p.id), p.workspace_id
+            tags, counts, ws_id = services.tags_for_project(db, p), spread.by_tag(db, p.workspace_id, p.id), p.workspace_id
         elif workspace:
             ws = _workspace(db, workspace, allowed)
             hidden = _hidden(db, [ws.id])
@@ -293,11 +300,12 @@ def list_tags(project_id: str | None = None, workspace: str | None = None) -> di
             if hidden:
                 q = q.where(Tag.project_id.is_(None) | Tag.project_id.notin_(hidden))
             tags = services.sort_tags(db.scalars(q).all())
-            counts, ws_id = services.tag_counts(db, ws.id, hidden=hidden), ws.id
+            counts, ws_id = spread.by_tag(db, ws.id, hidden=hidden), ws.id
         else:
             raise ToolError("pass project_id or workspace")
         return {"tags": [{"id": str(t.id), "name": t.name, "description": t.description,
-                          "scope": "project" if t.project_id else "workspace", "highlights": counts.get(t.id, 0)}
+                          "scope": "project" if t.project_id else "workspace",
+                          **_spread_fields(counts.get(t.id))}
                          for t in tags]}
 
 
