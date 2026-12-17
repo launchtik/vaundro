@@ -233,7 +233,11 @@ def apply_subscription(db: Session, data: dict) -> str:
     ws = db.get(Workspace, ws_id) if ws_id else None
     if ws is not None and ws.billing_subscription_id != sub.id:
         current = db.get(BillingSubscription, ws.billing_subscription_id) if ws.billing_subscription_id else None
-        if (current is None or not billing.subscription_pays(current)
+        if current is not None and sub.status in billing.NEVER_STARTED_STATUSES:
+            # An unpaid checkout doesn't replace the plan the workspace had (ended or not); it is linked
+            # once Polar reports it paid.
+            outcome += ", not linked yet (first payment not through)"
+        elif (current is None or not billing.subscription_pays(current)
                 or ws.id not in billing.covered_workspace_ids(db, current)):
             ws.billing_subscription_id = sub.id
             outcome += ", linked to workspace"
@@ -244,10 +248,13 @@ def apply_subscription(db: Session, data: dict) -> str:
             outcome += ", not linked (workspace already has a plan)"
 
     after = (sub.plan, sub.status, sub.cancel_at_period_end)
+    from app.billing import notices  # email to the owners; a no-op without email set up
     if sub.status in billing.GRACE_STATUSES and (before is None or before[1] not in billing.GRACE_STATUSES):
-        from app.billing import notices  # email to the owners; a no-op without email set up
         notices.payment_failed(db, sub)
     if after != before:
+        from app.billing import ratelimit
+        ratelimit.forget()  # API and MCP limits follow the new plan from the next request, not a minute later
+        notices.plan_changed(db, sub, before)
         linked = db.scalars(select(Workspace).where(Workspace.billing_subscription_id == sub.id)).all()
         for w in linked:
             audit.record(db, "billing.changed", actor_email="Polar", workspace_id=w.id,
