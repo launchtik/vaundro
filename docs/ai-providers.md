@@ -113,7 +113,7 @@ Every AI setting (`AI_PROVIDER`, `AI_API_KEY`, `AI_MODEL`, `AI_BASE_URL`, `AI_AP
 Nothing goes to a provider until someone presses an AI button. Then Vaundro sends the
 interview text that the request needs: a project's highlights for themes, one transcript for a
 summary, whole transcripts for a question, and the highlights and transcripts of the chosen
-projects for a question across projects (only projects the person asking can see). The [data page](https://vaundro.com/data#external-ai)
+projects for a question across projects or an evidence check (only projects the person asking can see). The [data page](https://vaundro.com/data#external-ai)
 lists exactly what is in each request.
 
 ## Keys and addresses

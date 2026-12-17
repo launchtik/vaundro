@@ -131,8 +131,10 @@ def _highlight_line(item: _Item) -> str:
     return f"[{item.hid}] " + " | ".join(header) + "\n" + item.highlight.text
 
 
-def _material(db: Session, projects: list[Project], question: str, budget: int):
-    """What to send: highlights and transcripts within the budget, and the totals, per project."""
+def _material(db: Session, projects: list[Project], question: str, budget: int,
+              pinned: frozenset[uuid.UUID] = frozenset()):
+    """What to send: highlights and transcripts within the budget, and the totals, per project. Highlights in
+    ``pinned`` (a decision's evidence, say) go first when not everything fits."""
     names = {p.id: p for p in projects}
     pids = list(names)
     transcripts = {p: [] for p in pids}
@@ -155,6 +157,7 @@ def _material(db: Session, projects: list[Project], question: str, budget: int):
         chosen_h = all_h
     else:
         order = _round_robin([_ranked(db, _RANK_H, highlights[p], question, p) for p in pids])
+        order = [h for h in order if h.id in pinned] + [h for h in order if h.id not in pinned]
         chosen_h, used = [], 0
         for h in order:
             if used + h_cost(h) <= budget * HIGHLIGHT_SHARE:
@@ -184,24 +187,18 @@ def _material(db: Session, projects: list[Project], question: str, budget: int):
     return items, chosen_t, per_project
 
 
-def _prompt(question: str, projects: list[Project], items: list[_Item], passages: list[Passage],
-            per_project: dict, names: dict) -> str:
+def left_out_line(projects: list[Project], per_project: dict) -> list[str]:
+    """The prompt line that says which projects were read only in part (none when everything fit)."""
     left_out = [p.name for p in projects
                 if per_project[p.id]["interviews_sent"] < per_project[p.id]["interviews_total"]
                 or per_project[p.id]["highlights_sent"] < per_project[p.id]["highlights_total"]]
-    lines = [
-        "TASK: cross-project answer",
-        f"QUESTION: {question}",
-        "PROJECTS: " + "; ".join(p.name for p in projects),
-        "Answer from the highlights and interviews below, which come from several research projects. Cite every "
-        "claim with an exact quote from the highlight or passage you name. Say which projects a finding comes from, "
-        "and how many participants said it, when that matters; a finding heard in only one project is not a pattern. "
-        "If the material does not answer the question, say so and cite nothing. Under limitations, say what this "
-        "material can't tell (for example a project with nothing on the question, or very few participants).",
-    ]
-    if left_out:
-        lines.append("(Not all material fit: only the parts that best match the question are included for: "
-                     + "; ".join(left_out) + ".)")
+    return (["(Not all material fit: only the parts that best match the question are included for: "
+             + "; ".join(left_out) + ".)"] if left_out else [])
+
+
+def material_lines(items: list[_Item], passages: list[Passage], names: dict) -> list[str]:
+    """The highlights and interview passages, numbered [H1] … and [P1] …, as the prompt shows them."""
+    lines = []
     if items:
         lines.append("<highlights>")
         lines.extend(_highlight_line(it) for it in items)
@@ -216,6 +213,23 @@ def _prompt(question: str, projects: list[Project], items: list[_Item], passages
             lines.append(f"[{p.pid}] {p.speaker or ''}".rstrip())
             lines.append(p.text)
         lines.append("</interviews>")
+    return lines
+
+
+def _prompt(question: str, projects: list[Project], items: list[_Item], passages: list[Passage],
+            per_project: dict, names: dict) -> str:
+    lines = [
+        "TASK: cross-project answer",
+        f"QUESTION: {question}",
+        "PROJECTS: " + "; ".join(p.name for p in projects),
+        "Answer from the highlights and interviews below, which come from several research projects. Cite every "
+        "claim with an exact quote from the highlight or passage you name. Say which projects a finding comes from, "
+        "and how many participants said it, when that matters; a finding heard in only one project is not a pattern. "
+        "If the material does not answer the question, say so and cite nothing. Under limitations, say what this "
+        "material can't tell (for example a project with nothing on the question, or very few participants).",
+        *left_out_line(projects, per_project),
+        *material_lines(items, passages, names),
+    ]
     return "\n".join(lines)
 
 
@@ -242,6 +256,41 @@ def _source(project: Project | None, t: Transcript | None) -> dict:
 
 def _clean(s: str, limit: int) -> str:
     return " ".join(_IDS.sub("", s or "").split())[:limit]
+
+
+class Checker:
+    """Looks up a quote the model cited, by the H or P id it gave, in what was sent (shared with app/ai/evidence.py).
+
+    The result names the project, interview and participant, and says whether the quote was found word for word.
+    A wrong id (smaller models mix them up) doesn't make a real quote false: it is then looked for in everything
+    that was sent. Never the other way round: a quote found nowhere stays unverified."""
+
+    def __init__(self, items: list[_Item], passages: list[Passage], transcripts: list[Transcript], names: dict):
+        self.items, self.transcripts, self.names = items, transcripts, names
+        self.h_by_id = {it.hid: it for it in items}
+        self.p_by_id = {p.pid: p for p in passages}
+
+    def cite(self, source_id: str, quote: str) -> dict:
+        sid = source_id.strip("[] ")
+        cite: dict | None = None
+        if sid in self.h_by_id:
+            cite = {"kind": "highlight", **_cite_highlight(self.h_by_id[sid], quote)}
+        elif sid in self.p_by_id:
+            p = self.p_by_id[sid]
+            cite = {"kind": "passage", **_source(self.names[p.transcript.project_id], p.transcript),
+                    **_locate(quote, p, None)}
+        if cite is None or not cite["verified"]:
+            found = next(({"kind": "highlight", **_cite_highlight(it, quote)} for it in self.items
+                          if quote and find_span(it.highlight.text, quote) is not None), None)
+            if found is None and quote:
+                for t in self.transcripts:
+                    w = _locate(quote, None, t)
+                    if w["verified"]:
+                        found = {"kind": "passage", **_source(self.names[t.project_id], t), **w}
+                        break
+            cite = found or cite or {"kind": "unknown", **_source(None, None), "verified": False,
+                                     "start_offset": None, "end_offset": None, "start_ms": None}
+        return cite
 
 
 def ask(db: Session, ws: Workspace, user: User, question: str, project_ids: list[uuid.UUID] | None = None,
@@ -278,33 +327,11 @@ def ask(db: Session, ws: Workspace, user: User, question: str, project_ids: list
     data = provider.generate_json(system=SYSTEM, prompt=_prompt(question, projects, items, passages, per_project, names),
                                   schema=ANSWER_SCHEMA)
 
-    h_by_id = {it.hid: it for it in items}
-    p_by_id = {p.pid: p for p in passages}
+    check = Checker(items, passages, transcripts, names)
     citations = []
     for i, c in enumerate(data.get("citations", []) or [], 1):
         quote = str(c.get("quote", "")).strip()
-        sid = str(c.get("source_id", "")).strip("[] ")
-        cite: dict | None = None
-        if sid in h_by_id:
-            cite = _cite_highlight(h_by_id[sid], quote)
-            cite["kind"] = "highlight"
-        elif sid in p_by_id:
-            p = p_by_id[sid]
-            cite = {"kind": "passage", **_source(names[p.transcript.project_id], p.transcript),
-                    **_locate(quote, p, None)}
-        if cite is None or not cite["verified"]:
-            # A wrong id (smaller models mix them up) doesn't make a real quote false: look for it in everything
-            # that was sent. Never the other way round: a quote found nowhere stays unverified.
-            found = next(({"kind": "highlight", **_cite_highlight(it, quote)} for it in items
-                          if find_span(it.highlight.text, quote) is not None), None)
-            if found is None:
-                for t in transcripts:
-                    w = _locate(quote, None, t)
-                    if w["verified"]:
-                        found = {"kind": "passage", **_source(names[t.project_id], t), **w}
-                        break
-            cite = found or cite or {"kind": "unknown", **_source(None, None), "verified": False,
-                                     "start_offset": None, "end_offset": None, "start_ms": None}
+        cite = check.cite(str(c.get("source_id", "")), quote)
         citations.append({"n": i, "quote": quote, **cite})
 
     answer = re.sub(r"\[(\d{1,3})\]", lambda m: m.group(0) if 1 <= int(m.group(1)) <= len(citations) else "",

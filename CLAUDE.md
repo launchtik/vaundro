@@ -69,6 +69,11 @@ Product name: Vaundro (picked by the maintainer on 11 Dec 2026). The name appear
   least two; answers in `cross_answers` (migration 0030; a trigger deletes answers when one of their projects is
   deleted) and shown only to people who can see every project they read. Routes in `app/cross_web.py`
   (`/w/{slug}/ask`, `/api/v1/workspaces/{id}/ai/ask` and `/ai/answers`).
+  `evidence.py` evidence checks (plan feature `evidence_ai`): a claim or a decision note weighed against the
+  chosen projects, reusing `cross.py`'s material, `Checker` and privacy rules; per-interview counts keep
+  explicit, inferred, both-ways and not-discussed apart (never percentages); a contradiction is kept only if
+  both quotes are found. Saved in `evidence_checks` (migration 0032). Routes in `app/evidence_web.py`
+  (`/w/{slug}/evidence`, `/api/v1/workspaces/{id}/ai/evidence`); decision notes link in via `#weigh`.
 - `app/audit.py` audit log: `record()` adds an `audit_events` row in the caller's transaction (sign-ins, account,
   token, member/invite/role, AI key changes, deletions; never secrets). Owners read it at `/w/{slug}/audit` and
   `GET /api/v1/workspaces/{id}/audit`; `vaundro audit` for the server. New owner/admin actions must call it.

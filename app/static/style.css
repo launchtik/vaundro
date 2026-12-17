@@ -448,3 +448,15 @@ button.link.copy-quote { font: inherit; min-width: 7.5em; text-align: left; }
 .inbox-meta { font-size: .78rem; color: var(--muted); }
 .side-inbox { margin-top: .3rem; }
 .side-count { display: inline-block; min-width: 1.3rem; margin-left: .4rem; padding: 0 .3rem; background: var(--accent); color: var(--accent-ink); font-family: var(--font-mono); font-size: .7rem; line-height: 1.3rem; text-align: center; border-radius: var(--radius); }
+
+/* Evidence checks (evidence_check.html): where the interviews stand, and quotes that contradict each other. */
+.evidence-check h1.claim { font-size: 1.45rem; margin-bottom: .3rem; }
+.stance-table th.num, .stance-table td.num { text-align: right; font-variant-numeric: tabular-nums; width: 7rem; }
+.flags { padding-left: 1.4rem; }
+.flags > li { margin-bottom: 1.1rem; }
+.flags > li > p:first-child { margin: 0 0 .4rem; }
+.flag-sides { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem 1rem; }
+.flag-sides > div { border-left: 3px solid var(--line); padding-left: .7rem; }
+.flag-sides blockquote { margin: 0; font-family: var(--font-body); }
+.flag-sides p { margin: .2rem 0; }
+@media (max-width: 640px) { .flag-sides { grid-template-columns: 1fr; } }

@@ -14,6 +14,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app import audit, billing, comments, comments_web, decisions, services, spread, usage
+from app.ai import evidence
 from app.api.deps import SessionDep
 from app.models import Decision, Highlight, Project, Tag, User, Workspace
 from app.web import (WebUser, _page_of, _paged, _pager, _project, _redirect, _render, _tag_param,
@@ -79,6 +80,8 @@ def decision_page(project_id: uuid.UUID, decision_id: uuid.UUID, request: Reques
     titles = _transcript_names(db, p.id)[0] if dv.new_evidence else {}
     talk = comments_web.discussion(request, db, p, ws, comments.target(db, p, "decision", d.id), user)
     return _render(request, "decision.html", ws=ws, project=p, d=d, dv=dv, tracking=tracking, titles=titles, talk=talk,
+                   checks=evidence.checks_for(db, ws, user, 5, d.id),
+                   weigh=evidence.allowed(db, ws, getattr(request.state, "plan_state", None)),
                    statuses=decisions.STATUSES, hints=decisions.STATUS_HINTS,
                    owners=decisions.possible_owners(db, p) if tracking else [],
                    link_choices=decisions.link_choices(db, p.id))

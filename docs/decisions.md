@@ -53,6 +53,19 @@ of the hosted service:
 On the Starter plan, notes keep everything above except these three, and
 anything set while the workspace had a bigger plan stays as it was.
 
+## Weighing the evidence with AI
+
+With an AI provider set up, an editor can press **Weigh the evidence with AI** on a
+note. Vaundro reads the note's project (the note's own evidence first) and returns
+quotes for and against the decision, each marked as said outright or inferred,
+pairs of quotes that contradict each other, and how many interviews fall on each
+side, including interviews read in full that never discussed it. These are counts
+of interviews, not a survey: they never show how common a view is. Every quote is
+checked against the text; a contradiction is shown only when both of its quotes
+are found. Quotes the check reads differently from the note are pointed out, and
+new ones can be added to the note from the check. Checks stay when the note is
+deleted. On the hosted service, Team and Business.
+
 ## Export
 
 The workspace export (`project.json`, under `decisions`) holds each note's text,
