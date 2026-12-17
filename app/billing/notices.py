@@ -8,7 +8,8 @@ Four notices, each sent once per trial, billing period or plan change (billing_n
 - plan_ended: when a plan that was paying ends (cancelled at the end of its period, unpaid after Polar's
   retries, revoked). The workspace is read-only now; nothing was deleted and it can be exported.
 - plan_limits: when a plan changes to one that no longer fits the workspace (more editors than the new
-  plan includes, or more workspaces than it covers). Says what an owner can choose.
+  plan includes, or more workspaces than it covers). Says what an owner can choose. Also sent to a
+  workspace's owners when the payer chooses another workspace for the plan instead (``coverage_moved``).
 
 Polar, as merchant of record, sends its own receipts and payment emails too; these say what it means
 for the workspace in Vaundro (it keeps working while Polar retries, it becomes read-only after the trial).
@@ -160,11 +161,13 @@ You're getting this because you own {ws.name}.
             plan = billing.PLANS[sub.plan]
             if st.status == "over_members":
                 what = (f"it has {st.members} editors and the {plan.name} plan includes {plan.max_members}. An "
-                        "owner can make someone a viewer (viewers are free), remove someone, or change the plan.")
+                        f"owner can choose which {plan.max_members} stay active; the others become viewers, keep "
+                        "reading everything they could before, and get their role back when the plan has room. "
+                        "Or change the plan.")
             else:
                 what = (f"the {plan.name} plan covers {plan.max_workspaces} workspace"
-                        f"{'s' if plan.max_workspaces != 1 else ''}, and others use it. An owner can pick "
-                        "another plan for this workspace.")
+                        f"{'s' if plan.max_workspaces != 1 else ''}, and others use it. The person who pays can "
+                        "choose this workspace instead, or an owner can pick another plan for it.")
             body = f"""Hi,
 
 The plan for {ws.name} on {name} changed to {plan.name}, and {ws.name} is read-only until it fits:
@@ -180,6 +183,29 @@ You're getting this because you own {ws.name}.
                      f"{ws.name} on {name} needs a choice after the plan change", body):
                 sent += 1
     return sent
+
+
+def coverage_moved(db: Session, sub: BillingSubscription, dropped: Workspace, chosen: Workspace) -> bool:
+    """Tell ``dropped``'s owners that the plan's payer chose ``chosen`` instead, so ``dropped`` is read-only
+    now. The caller commits."""
+    if not enabled():
+        return False
+    name = get_settings().app_name
+    plan = billing.PLANS[sub.plan].name
+    body = f"""Hi,
+
+The person who pays for the {plan} plan chose it to cover {chosen.name} instead of {dropped.name} on {name}.
+{dropped.name} is read-only now.
+
+Nothing has been deleted. Everyone in {dropped.name} can still read, search and export it, private
+projects stay private, and owners can still manage members and billing. To make changes again, an owner
+can pick a plan for it here:
+{_billing_link(dropped)}
+
+You're getting this because you own {dropped.name}.
+"""
+    return _send(db, dropped, "plan_limits", f"{sub.id}:moved:{billing.now().isoformat()}",
+                 f"{dropped.name} on {name} is read-only after a plan choice", body)
 
 
 # --- background check -----------------------------------------------------------------------------

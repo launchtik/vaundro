@@ -16,7 +16,8 @@
   <tbody>
   {% for m in members %}
   <tr>
-    <td class="who">{{ m.user.display_name }}{% if m.user.name %} <span class="muted">{{ m.user.email }}</span>{% endif %}{% if m.user_id == user.id %} <span class="badge">you</span>{% endif %}</td>
+    <td class="who">{{ m.user.display_name }}{% if m.user.name %} <span class="muted">{{ m.user.email }}</span>{% endif %}{% if m.user_id == user.id %} <span class="badge">you</span>{% endif %}
+      {%- if m.paused_role and m.role == 'viewer' %}<br><span class="muted small">Paused {{ m.paused_role }}: a viewer until the plan has room, then {{ m.paused_role }} again</span>{% endif %}</td>
     <td data-label="Role" class="nowrap">
       {% if is_owner and not demo %}
       <form method="post" action="/w/{{ ws.slug }}/members/{{ m.user_id }}/role" class="inline small">

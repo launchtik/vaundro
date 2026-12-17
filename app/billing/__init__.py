@@ -30,7 +30,9 @@ HOSTED is off, so self-hosted installs get every feature with no limits. The num
 A workspace that has no working plan, or has more editors than its plan allows,
 becomes read-only: people can still sign in, read, search, export and delete,
 and owners can still manage members and billing. Nothing is ever deleted because
-of billing.
+of billing. After a move to a smaller plan an owner chooses which editors stay active (the others are
+viewers until there is room), and the payer chooses which workspaces the plan covers ("choices after a
+plan change" below).
 """
 from __future__ import annotations
 
@@ -194,12 +196,14 @@ def open_invite_count(db: Session, workspace_id: uuid.UUID) -> int:
 
 
 def covered_workspace_ids(db: Session, sub: BillingSubscription) -> list[uuid.UUID]:
-    """The workspaces a subscription pays for: the oldest ones linked to it, up to the plan's limit."""
+    """The workspaces a subscription pays for, up to the plan's limit: the ones its payer chose (the latest
+    choice first, ``choose_covered``), then the oldest ones linked to it."""
     plan = PLANS.get(sub.plan)
     if plan is None:
         return []
     return list(db.scalars(select(Workspace.id).where(Workspace.billing_subscription_id == sub.id)
-                           .order_by(Workspace.created_at, Workspace.id).limit(plan.max_workspaces)))
+                           .order_by(Workspace.billing_chosen_at.desc().nulls_last(), Workspace.created_at,
+                                     Workspace.id).limit(plan.max_workspaces)))
 
 
 def subscription_pays(sub: BillingSubscription | None) -> bool:
@@ -226,7 +230,8 @@ def state(db: Session, ws: Workspace) -> PlanState:
                       f"{plan.max_workspaces} workspaces, and older ones use them")
             st = PlanState("over_workspaces", False, plan, sub, members, message=(
                 f"This workspace is read-only: the {plan.name} plan that pays for it covers {covers}. "
-                "An owner can pick a plan for it under Billing."))
+                "Everything is still here. The person who pays can choose this workspace instead under Billing, "
+                "or an owner can pick a plan for it."))
         elif sub.status in GRACE_STATUSES:
             st = PlanState("past_due", True, plan, sub, members, message=(
                 "The last payment for this workspace's plan didn't go through. Everything still works while "
@@ -255,8 +260,8 @@ def state(db: Session, ws: Workspace) -> PlanState:
     if st.writable and st.plan and st.plan.max_members is not None and members > st.plan.max_members:
         st.status, st.writable = "over_members", False
         st.message = (f"This workspace is read-only: it has {members} editors and the {st.plan.name} plan "
-                      f"includes {st.plan.max_members}. An owner can make someone a viewer (viewers are free), "
-                      "remove someone, or change the plan under Billing.")
+                      f"includes {st.plan.max_members}. An owner can choose which editors stay active under "
+                      "Billing (the others become viewers until the plan has room), or change the plan.")
     return st
 
 
@@ -382,6 +387,111 @@ def payer_leaving_problem(db: Session, ws: Workspace, member: User, *, self_: bo
     return (f"{member.email} pays for this workspace's {plan} plan, and it will keep renewing. Only they can "
             f"change or cancel it, so they need to cancel it under Billing before they "
             f"{'stop being an owner' if demoting else 'are removed'}.")
+
+
+# --- choices after a plan change ------------------------------------------------------------------
+# A smaller plan never removes anyone or anything. When it includes fewer editors than the workspace has, an
+# owner chooses who stays active and the others become viewers for now (``paused_role`` remembers what they
+# were), and they get their role back when the plan has room again. When it covers fewer workspaces than
+# are linked to it, the payer chooses which ones it covers and the others stay read-only, with nothing deleted.
+
+def editors(db: Session, ws: Workspace) -> list[WorkspaceMember]:
+    """The workspace's owners and editors (the people a plan's editor limit counts), oldest first."""
+    return list(db.scalars(select(WorkspaceMember).where(
+        WorkspaceMember.workspace_id == ws.id, WorkspaceMember.role != "viewer")
+        .order_by(WorkspaceMember.created_at, WorkspaceMember.user_id)))
+
+
+def must_stay_active(db: Session, ws: Workspace, actor: User) -> set[uuid.UUID]:
+    """Who an owner can't pause: themselves (someone has to keep managing the workspace) and the person who
+    pays for the plan, who needs to stay an owner to change or cancel it."""
+    keep = {actor.id}
+    sub = db.get(BillingSubscription, ws.billing_subscription_id) if ws.billing_subscription_id else None
+    if sub is not None and sub.user_id is not None:
+        m = db.get(WorkspaceMember, (ws.id, sub.user_id))
+        if m is not None and m.role != "viewer":
+            keep.add(sub.user_id)
+    return keep
+
+
+def active_choice_problem(db: Session, ws: Workspace, actor: User, keep: set[uuid.UUID],
+                          st: PlanState | None = None) -> str | None:
+    """Why keeping exactly ``keep`` active (and pausing the workspace's other owners and editors) isn't
+    allowed, or None if it is."""
+    st = st or state(db, ws)
+    if st.status != "over_members" or st.plan is None or st.plan.max_members is None:
+        return "This workspace's plan has room for everyone, so nobody needs to be paused."
+    current = {m.user_id for m in editors(db, ws)}
+    if not keep <= current:
+        return "Pick from the workspace's current owners and editors."
+    missing = must_stay_active(db, ws, actor) - keep
+    if missing:
+        return "You, and the person who pays for the plan, stay active."
+    if len(keep) > st.plan.max_members:
+        return (f"The {st.plan.name} plan includes {st.plan.max_members} editors, and you picked {len(keep)}. "
+                "Pick fewer, or change the plan.")
+    return None
+
+
+def pause_others(db: Session, ws: Workspace, keep: set[uuid.UUID]) -> list[WorkspaceMember]:
+    """Make the workspace's owners and editors outside ``keep`` viewers for now, remembering their role.
+    They keep everything they could read, private projects included; they just can't change things. Call
+    ``active_choice_problem`` first. The caller records the audit entries and commits."""
+    paused = []
+    for m in editors(db, ws):
+        if m.user_id not in keep:
+            m.paused_role, m.role = m.role, "viewer"
+            paused.append(m)
+    db.flush()
+    return paused
+
+
+def restore_paused(db: Session, ws: Workspace) -> list[WorkspaceMember]:
+    """Give paused people their role back, the earliest members first, as far as the workspace's plan has
+    room (all of them on a plan with any number of editors). Nothing happens while the workspace has no
+    working plan. The caller records the audit entries and commits."""
+    if not enabled():
+        return []
+    st = state(db, ws)
+    if st.plan is None or st.status in ("lapsed", "none", "over_workspaces", "over_members"):
+        return []
+    room = None if st.plan.max_members is None else st.plan.max_members - st.members
+    restored = []
+    for m in db.scalars(select(WorkspaceMember).where(
+            WorkspaceMember.workspace_id == ws.id, WorkspaceMember.paused_role.is_not(None))
+            .order_by(WorkspaceMember.created_at, WorkspaceMember.user_id)):
+        if room is not None and len(restored) >= room:
+            break
+        if m.role == "viewer":
+            m.role = m.paused_role
+            restored.append(m)
+        m.paused_role = None  # someone gave them a role by hand meanwhile: nothing to give back
+    db.flush()
+    return restored
+
+
+def record_role_changes(db: Session, ws: Workspace, members: list[WorkspaceMember], *, paused: bool, **who) -> None:
+    """Audit entries for people paused (``paused``) or given their role back, in ``ws``'s activity log.
+    ``who`` is passed to audit.record (request and actor, or actor_email)."""
+    from app import audit
+    for m in members:
+        if paused:
+            audit.record(db, "member.paused", workspace_id=ws.id, target=m.user.email,
+                         old_role=m.paused_role, new_role="viewer", **who)
+        else:
+            audit.record(db, "member.restored", workspace_id=ws.id, target=m.user.email, new_role=m.role, **who)
+
+
+def choose_covered(db: Session, ws: Workspace) -> list[Workspace]:
+    """Make ``ws`` one of the workspaces its plan covers (the person who pays chose it). Returns the
+    workspaces the plan no longer covers because of the choice: they become read-only, with nothing
+    deleted. The caller checks who may choose, records the audit entries and commits."""
+    sub = db.get(BillingSubscription, ws.billing_subscription_id)
+    before = set(covered_workspace_ids(db, sub))
+    ws.billing_chosen_at = now()
+    db.flush()
+    after = set(covered_workspace_ids(db, sub))
+    return list(db.scalars(select(Workspace).where(Workspace.id.in_(before - after)).order_by(Workspace.created_at)))
 
 
 def subscriptions_with_room(db: Session, user_id: uuid.UUID) -> list[BillingSubscription]:

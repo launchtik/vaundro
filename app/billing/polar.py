@@ -254,6 +254,9 @@ def apply_subscription(db: Session, data: dict) -> str:
     if after != before:
         from app.billing import ratelimit
         ratelimit.forget()  # API and MCP limits follow the new plan from the next request, not a minute later
+        # People paused after a move to a smaller plan get their role back when the new plan has room.
+        for w in db.scalars(select(Workspace).where(Workspace.id.in_(billing.covered_workspace_ids(db, sub)))):
+            billing.record_role_changes(db, w, billing.restore_paused(db, w), paused=False, actor_email="Polar")
         notices.plan_changed(db, sub, before)
         linked = db.scalars(select(Workspace).where(Workspace.billing_subscription_id == sub.id)).all()
         for w in linked:
