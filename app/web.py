@@ -21,7 +21,7 @@ from sqlalchemy.orm import Session, defer
 
 from app.importers.common import clean_text
 from app import textmatch
-from app import access_log, audit, auth, billing, recording, search_view, services, spread, terms, usage
+from app import access_log, audit, auth, billing, onboarding, recording, search_view, services, spread, terms, usage
 from app.ai import analysis
 from app.ai import settings as ai_settings
 from app.ai.providers import AIError
@@ -434,7 +434,9 @@ def sample_project(request: Request, slug: str, user: User = WebUser, db: Sessio
     hidden = _hidden(request, db, ws)
     existing = db.scalar(select(Project).where(Project.workspace_id == ws.id, Project.name == SAMPLE_NAME,
                                                Project.id.notin_(hidden)).order_by(Project.created_at).limit(1))
+    onboarding.note_sample(db, ws.id)
     if existing is not None:
+        db.commit()
         return _redirect(f"/p/{existing.id}")
     p = Project(workspace_id=ws.id, name=SAMPLE_NAME, description=SAMPLE_DESCRIPTION)
     db.add(p)

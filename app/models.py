@@ -143,6 +143,18 @@ class HighlightTag(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
+class WorkspaceOnboarding(Base):
+    """How far a workspace has got through the first-run steps (migration 0025): the time each was first
+    reached. Filled in by database triggers on insert; app/onboarding.py reads it. Times only, no content."""
+    __tablename__ = "workspace_onboarding"
+    workspace_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("workspaces.id", ondelete="CASCADE"), primary_key=True)
+    first_project_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    first_transcript_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    first_highlight_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    first_question_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    sample_opened_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
 class WorkspaceAISettings(Base):
     __tablename__ = "workspace_ai_settings"
     workspace_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("workspaces.id", ondelete="CASCADE"), primary_key=True)
