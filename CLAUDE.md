@@ -93,6 +93,9 @@ Product name: Vaundro (picked by the maintainer on 11 Dec 2026). The name appear
 - `app/models.py` ORM; `migrations/versions/` is the schema source of truth
   (plain SQL via `op.execute`; add new numbered revisions, never edit 0001 after release)
 - `tests/` run against a real Postgres: set `TEST_DATABASE_URL` (the suite wipes that DB)
+- `tests/test_journeys.py`: the 11 end-to-end journeys (spec G), through TestClient; `tests/browser/`: the same
+  journeys in Chromium (Playwright, live server in-process), run by `.github/workflows/browser.yml`; they skip
+  where Playwright or Chromium is missing. A feature a journey needs that isn't built yet is a skip with the reason.
 
 ## Data model
 
