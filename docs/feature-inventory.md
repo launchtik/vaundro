@@ -35,7 +35,7 @@ Evidence points at the code, a test or a document. "Checked" means it was run, n
 | Without Docker (Python 3.12+, Postgres 15+) | Available | README "Develop", `pyproject.toml` |
 | Migrations run on start | Available | `Dockerfile` CMD runs `alembic upgrade head` |
 | HTTPS | Available with configuration | Plain HTTP on port 8000; put a reverse proxy in front (README "HTTPS") |
-| Backups and restore | Available with configuration | `pg_dump`/`pg_restore` steps in README; nothing automatic |
+| Backups and restore | Available with configuration | `pg_dump`/`pg_restore` steps in docs/backups.md; nightly encrypted copy to R2/S3 when `BACKUP_*` is set (`vaundro backup`, `/healthz/backup`) |
 | Sample data | Available | `python -m app.demo` loads six sample interviews (`examples/sample-interviews/`) |
 
 ## Transcript imports
@@ -192,7 +192,7 @@ Checked by running `services.search` on the sample interviews (Postgres 16, 14 D
 |---|---|---|
 | Hosted plans with payments | Planned, February 2027. Plan and billing code is built and off (`HOSTED=false`); not tested against a real Polar account | `app/billing/`, `docs/hosted.md` |
 | Hosting region | Railway, United States (US East) | Pricing FAQ, comparison pages |
-| Nightly backups on the hosted service | Planned, to be set up before hosted opens. Railway Hobby has none today | Pricing table and its note |
+| Nightly backups on the hosted service | Built (encrypted copy to R2); turned on before hosted opens, once the bucket and key are set | Pricing table and its note |
 | Waitlist | Available | Kit form on vaundro.com |
 | Public demo | Available | demo.vaundro.com, `DEMO_MODE=true`, prepared AI answers, no uploads |
 

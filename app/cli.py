@@ -21,9 +21,9 @@ import sys
 
 from sqlalchemy import delete, func, select
 
-from app import audit, auth, railway_audit
+from app import audit, auth, backups, railway_audit
 from app.db import SessionLocal
-from app.models import AuditEvent, RailwayAuditEvent, RailwayAuditRun, TranscriptView, User, Workspace
+from app.models import AuditEvent, BackupRun, RailwayAuditEvent, RailwayAuditRun, TranscriptView, User, Workspace
 
 CLI = "command line"  # actor_email for changes made with these commands
 LOG_RETENTION_DAYS = 365  # minimum; the privacy policy says logs are kept at least a year, then deleted
@@ -71,6 +71,10 @@ def main(argv: list[str] | None = None) -> None:
     ra = sub.add_parser("railway-audit", help="copies of Railway's audit log (who opened the server or database)")
     ra.add_argument("action", choices=("copy", "status", "list"))
     ra.add_argument("--limit", type=int, default=50)
+    bk = sub.add_parser("backup", help="encrypted off-site copies of the database (docs/backups.md)")
+    bk.add_argument("action", choices=("run", "status", "list", "fetch"))
+    bk.add_argument("key", nargs="?", help="copy to download, for 'fetch' (from 'list')")
+    bk.add_argument("-o", "--output", help="file to write, for 'fetch' (default: the copy's name)")
     tr = sub.add_parser("transcribe", help="speech-to-text on this server (docs/transcription.md)")
     tr.add_argument("action", choices=("worker", "download", "file"))
     tr.add_argument("path", nargs="?", help="recording, for 'file'")
@@ -152,6 +156,7 @@ def main(argv: list[str] | None = None) -> None:
             n_views = db.execute(delete(TranscriptView).where(TranscriptView.created_at < cutoff)).rowcount
             n_railway = db.execute(delete(RailwayAuditEvent).where(RailwayAuditEvent.created_at < cutoff)).rowcount
             db.execute(delete(RailwayAuditRun).where(RailwayAuditRun.started_at < func.now() - func.make_interval(0, 0, 0, 90)))
+            db.execute(delete(BackupRun).where(BackupRun.started_at < func.now() - func.make_interval(0, 0, 0, 90)))
             db.commit()
             print(f"Deleted {n_audit} audit log and {n_views} transcript access log entries older than {args.days} days.")
             if n_railway:
@@ -174,9 +179,38 @@ def main(argv: list[str] | None = None) -> None:
                     print(e.created_at.isoformat(timespec="seconds"), e.event_type, who,
                           e.payload.get("targetKind") or e.payload.get("name") or "-",
                           e.payload.get("sourceIp") or "-", sep="\t")
+        elif args.cmd == "backup":
+            _backup(db, args)
         elif args.cmd == "list-users":
             for u in db.scalars(select(User).order_by(User.created_at)):
                 print(u.email, u.name or "", sep="\t")
+
+
+def _backup(db, args) -> None:
+    from app.config import get_settings
+    settings = get_settings()
+    try:
+        if args.action == "run":
+            run = backups.run_once(db, settings)
+            print(f"Uploaded {run.key} ({run.bytes} bytes).")
+        elif args.action == "status":
+            for k, v in backups.status(db, settings).items():
+                print(k, v, sep="\t")
+            for p in backups.problems(settings):
+                print("problem", p, sep="\t")
+        elif args.action == "list":
+            if not backups.enabled(settings):
+                sys.exit("Backups aren't set up: see docs/backups.md.")
+            for c in backups.list_copies(settings):
+                print(c["modified"], c["size"], c["key"], sep="\t")
+        else:
+            if not args.key:
+                sys.exit("Name the copy to fetch: vaundro backup fetch KEY (see vaundro backup list).")
+            out = args.output or args.key.rsplit("/", 1)[-1]
+            n = backups.fetch(settings, args.key, out)
+            print(f"Wrote {out} ({n} bytes, still encrypted). Restore steps: docs/backups.md.")
+    except backups.BackupError as e:
+        sys.exit(f"Backup {args.action} failed: {e}")
 
 
 def _transcribe(args) -> None:

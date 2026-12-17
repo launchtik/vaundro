@@ -10,7 +10,7 @@ from fastapi.staticfiles import StaticFiles
 from sqlalchemy import text
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from app import auth, billing, demo_mode, flash, mcp_server, railway_audit, usage_web, web, web_auth
+from app import auth, backups, billing, demo_mode, flash, mcp_server, railway_audit, usage_web, web, web_auth
 from app.billing import notices as billing_notices
 from app.billing import web as billing_web
 from app.ai.providers import AIError
@@ -25,6 +25,7 @@ from app.db import SessionLocal, engine
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     railway_audit.start_background()  # only when RAILWAY_AUDIT_TOKEN is set
+    backups.start_background()        # only when the BACKUP_* settings are set
     demo_mode.start_background()      # only when DEMO_MODE=true
     transcription_jobs.start_background()  # only when TRANSCRIBE=app
     billing_notices.start_background()     # only when HOSTED=true and email is set up
@@ -39,6 +40,7 @@ async def lifespan(app: FastAPI):
     billing_notices.stop_background()
     demo_mode.stop_background()
     railway_audit.stop_background()
+    backups.stop_background()
 
 
 app = FastAPI(title=get_settings().app_name, version="0.1.0", lifespan=lifespan)
@@ -126,6 +128,13 @@ def healthz_railway_audit():
     """Whether copying Railway's audit log keeps working (times and counts only, no entries)."""
     with SessionLocal() as db:
         return railway_audit.status(db)
+
+
+@app.get("/healthz/backup")
+def healthz_backup():
+    """Whether the nightly off-site copy keeps working (times and sizes only, nothing else)."""
+    with SessionLocal() as db:
+        return backups.status(db)
 
 
 @app.exception_handler(AIError)
