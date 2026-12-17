@@ -348,3 +348,23 @@ dialog.vd-confirm h2.vd-confirm-title::before { display: none; }
 .inline-radios { border: 0; padding: 0; margin: 0; display: flex; gap: .8rem; }
 /* "Copy with source" sits in a line of small grey links; keep it the same size, and wide enough for "Copied". */
 button.link.copy-quote { font: inherit; min-width: 7.5em; text-align: left; }
+
+/* Operator dashboard (/ops): a printed-report look, numbers in tabular figures */
+.ops-head p { margin-top: 0; }
+.ops-attn { border-left: 3px solid var(--warn); background: var(--card); padding: .55rem .9rem; margin: 1rem 0 .4rem; }
+.ops-attn ul { margin: 0; padding-left: 1.1rem; }
+.ops-attn p { margin: 0; color: var(--muted); }
+.ops-attn:has(p) { border-left-color: var(--line); }
+.ops-figures { display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); margin: 0; border-top: 2px solid var(--fg); }
+.ops-figures > div { padding: .5rem .7rem .6rem 0; border-bottom: var(--border); }
+.ops-figures dt { font-size: .78rem; color: var(--muted); }
+.ops-figures dd { margin: 0; font-size: 1.35rem; font-variant-numeric: tabular-nums; }
+.ops-figures dd small { font-size: .8rem; color: var(--muted); }
+.ops-figures .ops-bad dd { color: var(--danger); }
+.ops-num td { font-variant-numeric: tabular-nums; }
+.ops-customers td { white-space: nowrap; }
+.ops-customers td:first-child { white-space: normal; min-width: 8rem; }
+.ops-flag td:first-child { box-shadow: inset 3px 0 0 var(--warn); }
+.ops-kv th { width: 12rem; vertical-align: top; }
+.ops-drill { display: flex; flex-wrap: wrap; gap: .5rem; align-items: end; margin-top: .4rem; font-size: .9rem; }
+.ops-drill input { width: 16rem; max-width: 100%; }

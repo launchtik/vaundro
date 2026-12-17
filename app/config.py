@@ -132,6 +132,11 @@ class Settings(BaseSettings):
     usage_view_password: str = ""     # unset = no /usage page
     usage_keep_days: int = 400        # daily totals older than this are deleted
 
+    # The operator's admin dashboard at /ops (app/ops.py, docs/admin-dashboard.md): revenue, customers, usage and
+    # server health, from account details only. Off unless set: a comma-separated list of account email addresses
+    # that may open it. Those accounts also need two-factor sign-in turned on. Everyone else gets "not found".
+    operator_emails: str = ""
+
     # Serve the read-only MCP server inside the web app at BASE_URL/mcp, for MCP clients that connect over
     # HTTP with an API token (docs/mcp.md). Off by default; `python -m app.mcp_server --http` still works.
     mcp_http: bool = False

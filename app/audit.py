@@ -81,6 +81,8 @@ LABELS = {
     "member.paused": "Editor paused after a plan change",
     "member.restored": "Paused editor's role given back",
     "log.exported": "Log downloaded as CSV",
+    "operator.dashboard_opened": "Operator dashboard opened",
+    "operator.restore_drill_recorded": "Restore drill recorded",
 }
 
 
