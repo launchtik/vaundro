@@ -17,7 +17,7 @@ where (a route such as `/p/{slug}`, never the full address) and how often.
 
 ## Turning it on
 
-1. Set up [email](email.md) first: alerts use the same `SMTP_*` settings. `BASE_URL` isn't
+1. Set up [email](email.md) first: alerts use the same settings. `BASE_URL` isn't
    needed for alerts.
 2. Set `ALERT_EMAIL` to the address that should get them, and restart.
 3. Send a test: `vaundro alerts test`. `vaundro alerts check` runs the checks once and
@@ -29,7 +29,7 @@ A server can't email you that it's down. Run the check from somewhere else and p
 `ALERT_WATCH_URL` at the web app's `/healthz` (it answers `{"status": "ok"}` when the app and
 its database work):
 
-- **On Railway with a transcription worker:** set `ALERT_EMAIL` and the `SMTP_*` settings on
+- **On Railway with a transcription worker:** set `ALERT_EMAIL` and the email settings on
   the worker service too, and `ALERT_WATCH_URL=https://your-app.example.com/healthz` there.
   The worker then watches the web app, and the web app runs the other checks.
 - **From outside your host:** this is the only way to hear about the host itself going down.
@@ -42,7 +42,7 @@ The site counts as down after two failed checks in a row, 15 seconds each.
 
 | Setting | Default | What it does |
 |---|---|---|
-| `ALERT_EMAIL` | none | Where alerts go. Turns alerts on (with `SMTP_HOST`) |
+| `ALERT_EMAIL` | none | Where alerts go. Turns alerts on once email is set up |
 | `ALERT_WATCH_URL` | none | An address to check every time, usually another service's `/healthz` |
 | `ALERT_CHECK_MINUTES` | `5` | How often to check |
 | `ALERT_REPEAT_HOURS` | `12` | How often to repeat an alert while the problem lasts |

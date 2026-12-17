@@ -40,6 +40,19 @@ often a return-path record) that they show you. Add those before sending, or mai
 | Amazon SES | `email-smtp.REGION.amazonaws.com` | SMTP credentials made in the SES console (not your AWS keys) | |
 | Your own mail server or relay | its host name | its user, if any | its password, if any |
 
+### Hosts that block SMTP (Railway)
+
+Some hosts block outgoing SMTP to stop spam: Railway allows it only on its Pro plan and above. There,
+mail fails and the server log says "Could not send the email". With Resend, send over HTTPS instead:
+
+```
+MAIL_BACKEND=resend
+RESEND_API_KEY=...        # or leave unset to use the key already in SMTP_PASSWORD
+MAIL_FROM=Research <no-reply@research.example.com>   # required, on a domain verified in Resend
+```
+
+`SMTP_HOST` isn't needed then.
+
 ## How it's sent
 
 Messages are sent after the change that caused them is saved, from a background thread, so a slow or

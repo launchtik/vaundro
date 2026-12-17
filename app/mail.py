@@ -1,6 +1,8 @@
-"""Outgoing email over SMTP (docs/email.md): password resets, the sign-up address check and billing notices.
+"""Outgoing email (docs/email.md): password resets, the sign-up address check, billing notices and alerts.
 
-Off until SMTP_HOST is set (or MAIL_BACKEND=memory in tests). Mail is queued on the database session with
+Sent over SMTP, or with MAIL_BACKEND=resend through Resend's HTTPS API (for hosts that block SMTP, such as
+Railway's Trial and Hobby plans). Off until SMTP_HOST is set, or the Resend key and MAIL_FROM with
+MAIL_BACKEND=resend (or MAIL_BACKEND=memory in tests). Mail is queued on the database session with
 ``queue`` and sent only once that session commits, so a rolled-back request never emails anyone. Sending
 happens in a background thread: a slow or failing mail service never holds up a page. Failures are logged
 without the address.
@@ -8,10 +10,13 @@ without the address.
 Every message is plain text, from MAIL_FROM. Nothing here is marketing: each message is about the
 recipient's own account or workspace.
 """
+import json
 import logging
 import smtplib
 import ssl
 import threading
+import urllib.error
+import urllib.request
 from dataclasses import dataclass
 from email.message import EmailMessage
 from email.utils import formataddr, make_msgid
@@ -35,13 +40,31 @@ class Mail:
 outbox: list[Mail] = []
 
 
+RESEND_URL = "https://api.resend.com/emails"
+
+
+def _resend_key(s) -> str | None:
+    key = s.resend_api_key or s.smtp_password
+    return key.get_secret_value() if key else None
+
+
+def can_send(settings=None) -> bool:
+    """A way to send mail is set up (alerts need only this; links in mail also need BASE_URL)."""
+    s = settings or get_settings()
+    if s.mail_backend == "memory":
+        return True
+    if s.mail_backend == "resend":
+        return bool(_resend_key(s) and s.mail_from)
+    return bool(s.smtp_host)
+
+
 def enabled() -> bool:
     """Email is set up. Links in mail always use BASE_URL, never the request's Host header (which a
     visitor can set), so email stays off until BASE_URL is set too."""
     s = get_settings()
     if s.demo_mode or not s.base_url:
         return False
-    return s.mail_backend == "memory" or bool(s.smtp_host)
+    return can_send(s)
 
 
 def link(path: str) -> str:
@@ -82,6 +105,8 @@ def deliver(mail: Mail) -> bool:
     if s.mail_backend == "memory":
         outbox.append(mail)
         return True
+    if s.mail_backend == "resend":
+        return _deliver_resend(mail)
     if not s.smtp_host:
         return False
     msg = build(mail)
@@ -99,7 +124,44 @@ def deliver(mail: Mail) -> bool:
             conn.send_message(msg)
         return True
     except (OSError, smtplib.SMTPException) as e:
-        log.warning("Could not send the email %r: %s", mail.subject, e)
+        hint = ""
+        if isinstance(e, OSError) and not isinstance(e, smtplib.SMTPException):
+            hint = (" (some hosts block SMTP, such as Railway's Trial and Hobby plans; with Resend, "
+                    "set MAIL_BACKEND=resend to send over HTTPS instead)")
+        log.warning("Could not send the email %r: %s%s", mail.subject, e, hint)
+        return False
+
+
+def _deliver_resend(mail: Mail) -> bool:
+    """Send through Resend's HTTPS API (https://resend.com/docs/api-reference/emails/send-email)."""
+    s = get_settings()
+    key = _resend_key(s)
+    if not key or not s.mail_from:
+        log.warning("Could not send the email %r: MAIL_BACKEND=resend needs RESEND_API_KEY and MAIL_FROM",
+                    mail.subject)
+        return False
+    payload = {"from": s.mail_from, "to": [mail.to], "subject": mail.subject, "text": mail.body,
+               "headers": {"Auto-Submitted": "auto-generated"}}
+    if s.mail_reply_to:
+        payload["reply_to"] = s.mail_reply_to
+    req = urllib.request.Request(RESEND_URL, data=json.dumps(payload).encode(), method="POST",
+                                 headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json",
+                                          "User-Agent": "vaundro"})
+    try:
+        with urllib.request.urlopen(req, timeout=30) as r:
+            r.read()
+        return True
+    except urllib.error.HTTPError as e:
+        try:
+            why = json.loads(e.read(2000) or b"{}").get("message") or ""
+        except ValueError:
+            why = ""
+        log.warning("Could not send the email %r: Resend answered %s %s", mail.subject, e.code,
+                    why.replace(mail.to, "[recipient]")[:300])
+        return False
+    except (urllib.error.URLError, OSError) as e:
+        log.warning("Could not send the email %r: could not reach Resend (%s)", mail.subject,
+                    getattr(e, "reason", e))
         return False
 
 

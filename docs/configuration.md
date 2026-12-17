@@ -84,7 +84,8 @@ payments. Without it, nothing is ever emailed. Any SMTP service works; see [emai
 | `SMTP_PASSWORD` | none | The SMTP password or API key the service gives you |
 | `MAIL_FROM` | app name and `SMTP_USERNAME` | Sender, such as `Vaundro <no-reply@research.example.com>`. The service must allow this address (its domain set up there) |
 | `MAIL_REPLY_TO` | none | Where replies go, such as your support address |
-| `MAIL_BACKEND` | `smtp` | `memory` keeps messages in the process instead of sending them (tests) |
+| `MAIL_BACKEND` | `smtp` | `resend` sends through Resend's HTTPS API instead of SMTP, for hosts that block SMTP (Railway's Trial and Hobby plans); needs `MAIL_FROM`. `memory` keeps messages in the process instead of sending them (tests) |
+| `RESEND_API_KEY` | `SMTP_PASSWORD` | Resend API key for `MAIL_BACKEND=resend`. Unset = the key already in `SMTP_PASSWORD` |
 | `EMAIL_CHECK_SIGNUPS` | on when email is set up | `false` lets accounts from open sign-up in without confirming their address. Accounts from invite links and `/setup` are never asked |
 
 ## Terms at sign-up
@@ -140,7 +141,7 @@ such as Cloudflare R2. Off until the first five are set. Setup and restore steps
 ## Alerts
 
 Email to the operator when the site is down, server errors pile up, a backup or audit copy
-stops, or recordings wait with no worker. Off until `ALERT_EMAIL` and `SMTP_HOST` are set.
+stops, or recordings wait with no worker. Off until `ALERT_EMAIL` is set and email is set up.
 See [alerts.md](alerts.md).
 
 | Setting | Default | What it does |

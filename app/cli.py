@@ -183,7 +183,7 @@ def main(argv: list[str] | None = None) -> None:
                           e.payload.get("sourceIp") or "-", sep="\t")
         elif args.cmd == "alerts":
             if not alerts.enabled():
-                sys.exit("Alerts are off: set ALERT_EMAIL and SMTP_HOST (docs/alerts.md).")
+                sys.exit("Alerts are off: set ALERT_EMAIL and set up email (docs/alerts.md).")
             if args.action == "test":
                 if not alerts.send_test():
                     sys.exit("Could not send the test alert: see the warning above and docs/email.md.")
