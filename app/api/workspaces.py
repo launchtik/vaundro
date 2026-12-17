@@ -5,7 +5,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app import access_log, audit, auth, deletion, export, services
+from app import access_log, audit, auth, deletion, export, services, spread
 from app.api.deps import SessionDep, UserDep, get_workspace, get_workspace_owner_action, require_role
 from app.models import Project, Tag, User, Workspace
 from app.schemas import AuditEventOut, TranscriptViewOut, ProjectIn, ProjectOut, SearchHit, TagIn, TagUpdate, TagWithCount, WorkspaceIn, WorkspaceOut
@@ -121,8 +121,11 @@ def list_tags(request: Request, project_id: uuid.UUID | None = None, ws: Workspa
         q = q.where(Tag.project_id.is_(None) | Tag.project_id.notin_(hidden))
     if project_id is not None:
         q = q.where((Tag.project_id.is_(None)) | (Tag.project_id == project_id))
-    counts = services.tag_counts(db, ws.id, project_id, hidden=hidden)
-    return [TagWithCount.model_validate(t).model_copy(update={"highlight_count": counts.get(t.id, 0)})
+    counts = spread.by_tag(db, ws.id, project_id, hidden=hidden)
+    empty = spread.Spread()
+    return [TagWithCount.model_validate(t).model_copy(update={
+                "highlight_count": (s := counts.get(t.id, empty)).highlights,
+                "interview_count": s.interviews, "participant_count": s.participants})
             for t in services.sort_tags(db.scalars(q).all())]
 
 
