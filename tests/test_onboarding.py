@@ -1,0 +1,93 @@
+"""First run: the getting-started sheets carry a new team from an empty workspace to a first project, upload,
+highlight and AI question (master plan item 35), and a sample project lets them try it before they have
+interviews of their own."""
+import uuid
+
+from sqlalchemy import select
+
+from app import auth
+from app.db import SessionLocal
+from app.models import AIResult, Project, Transcript, User, Workspace
+
+
+def _ws(client, name):
+    url = client.post("/workspaces", data={"name": name}, follow_redirects=False).headers["location"]
+    return url, url.rsplit("/", 1)[1]
+
+
+def _pid(url):
+    return uuid.UUID(url.split("?")[0].rsplit("/", 1)[1])
+
+
+def test_empty_workspace_offers_the_sample_project(client):
+    ws_url, _ = _ws(client, "Onboarding empty")
+    page = client.get(ws_url).text
+    assert 'id="guide-2"' in page
+    assert f'action="{ws_url}/sample-project"' in page and "Open a sample project" in page
+
+
+def test_sample_project_has_the_six_interviews_and_no_highlights(client):
+    ws_url, slug = _ws(client, "Onboarding sample")
+    r = client.post(f"{ws_url}/sample-project", follow_redirects=False)
+    assert r.status_code == 303
+    pid = _pid(r.headers["location"])
+    with SessionLocal() as db:
+        p = db.get(Project, pid)
+        assert p.name == "Sample study: invoicing interviews"
+        assert db.get(Workspace, p.workspace_id).slug == slug
+        titles = db.scalars(select(Transcript.title).where(Transcript.project_id == pid)).all()
+    assert len(titles) == 6
+    # Pressed again (a double click, or Back and again), it opens the same project instead of a second copy.
+    again = client.post(f"{ws_url}/sample-project", follow_redirects=False)
+    assert _pid(again.headers["location"]) == pid
+    with SessionLocal() as db:
+        assert db.scalar(select(Project.id).where(Project.workspace_id == p.workspace_id).limit(2).offset(1)) is None
+    # Transcripts but no highlights yet: sheet 4 points at an interview to highlight in.
+    page = client.get(f"/p/{pid}").text
+    assert 'id="guide-4"' in page and "Next: highlight what people said." in page
+    assert f'href="/p/{pid}/t/' in page[page.index('id="guide-4"'):]
+
+
+def test_sheets_follow_the_project_from_upload_to_question(client):
+    ws_url, _ = _ws(client, "Onboarding steps")
+    p_url = client.post(f"{ws_url}/projects", data={"name": "Study"}, follow_redirects=False).headers["location"]
+    page = client.get(p_url).text
+    assert 'id="guide-3"' in page and "Open a sample project" in page
+    client.post(f"{p_url}/transcripts/paste", data={"title": "Call with Ines", "body": "Ines: Invoices take me a whole day."})
+    pid = _pid(p_url)
+    page = client.get(p_url).text
+    assert 'id="guide-4"' in page and 'id="guide-3"' not in page
+    with SessionLocal() as db:
+        t = db.scalar(select(Transcript).where(Transcript.project_id == pid))
+        start = t.body.index("Invoices")
+    r = client.post(f"{p_url}/t/{t.id}/highlights", json={"start": start, "end": start + 21, "new_tags": ["Time"]})
+    assert r.status_code < 400, r.text
+    page = client.get(p_url).text
+    assert 'id="guide-5"' in page and "All four steps done" in page and "You&#39;re set up." in page
+    # No AI settings on this server: the owner is pointed at them.
+    assert f'href="{ws_url}#ai"' in page
+    with SessionLocal() as db:
+        db.add(AIResult(project_id=pid, kind="answer", question="Why?", result={}, provider="fake", model="fake"))
+        db.commit()
+    page = client.get(p_url).text
+    assert 'class="empty guide"' not in page and "data-guide-slot" not in page
+
+
+def test_viewers_get_no_sheets_or_sample_button(client, new_client):
+    ws_url, _ = _ws(client, "Onboarding viewer")
+    client.post(f"{ws_url}/sample-project")
+    viewer = new_client()
+    with SessionLocal() as db:
+        ws = db.scalar(select(Workspace).where(Workspace.slug == ws_url.rsplit("/", 1)[1]))
+        u = db.scalar(select(User).where(User.email == viewer.email))
+        auth.add_member(db, ws.id, u.id, "viewer")
+        pid = db.scalar(select(Project.id).where(Project.workspace_id == ws.id))
+        db.commit()
+    page = viewer.get(f"/p/{pid}").text
+    assert 'class="empty guide"' not in page
+    assert viewer.post(f"{ws_url}/sample-project", follow_redirects=False).status_code == 403
+
+
+def test_sample_project_is_blocked_in_the_demo():
+    from app import demo_mode
+    assert demo_mode.blocked("POST", "/w/anything/sample-project")

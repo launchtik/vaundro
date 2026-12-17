@@ -9,7 +9,7 @@
 {% macro stage_text(j) %}{{ tx.stages.get(j.stage, 'Starting') }}{% if j.stage != 'download' %} · {{ ((j.progress or 0) * 100)|round|int }}%{% endif %}{% endmacro %}
 <div class="cols">
 <section class="main-col">
-  {%- set guide = tour_first or (not transcripts and can_edit) %}
+  {%- set guide = tour_first or (not transcripts and can_edit) or first_run %}
   {% if guide %}<div class="page-head"><h1>{{ project.name }}</h1><span class="guide-slot" data-guide-slot></span></div>
   {% else %}<h1>{{ project.name }}</h1>{% endif %}
   {% if project.description and project.description|length > 220 %}
@@ -17,7 +17,14 @@
   {% elif project.description %}<p class="lead">{{ project.description }}</p>{% endif %}
   {% if project.private %}<p class="small muted"><span class="badge">Private</span> Only workspace owners{% if access.people %} and {{ access.people|length }} other {{ 'person' if access.people|length == 1 else 'people' }}{% endif %} can see this project.</p>{% endif %}
   {% if tour_first %}{{ tour(project, tour_first) }}
-  {% elif not transcripts and can_edit %}{% call empty(3, 'Next: add interviews.') %}Upload transcript files or paste the text with the Upload and Paste boxes below. Then select any passage to highlight and tag it.{% endcall %}{% endif %}
+  {% elif not transcripts and can_edit %}{% call empty(3, 'Next: add interviews.') %}Upload transcript files or paste the text with the Upload and Paste boxes below. Then select any passage to highlight and tag it.
+    {%- if not demo and project.name != sample_name %}
+    <form method="post" action="/w/{{ ws.slug }}/sample-project" class="sample-start">No interviews to hand yet? <button class="link">Open a sample project</button> with six made-up ones.</form>
+    {%- endif %}{% endcall %}
+  {% elif first_run and first_run.step == 4 %}{% call empty(4, 'Next: highlight what people said.') %}Open an interview, such as <a href="/p/{{ project.id }}/t/{{ transcripts[0].id }}">{{ transcripts[0].title }}</a>, select a sentence or two, and pick a tag for it. A new tag can be typed right there.{% endcall %}
+  {% elif first_run and first_run.step == 5 %}{% call empty(5, "You're set up.") %}One more thing to try: ask the interviews a question in the box below. Every answer quotes the transcripts, so you can check it.
+    {%- if not first_run.ai_ready %} AI runs on your own key{% if is_owner %}, so add one in <a href="/w/{{ ws.slug }}#ai">AI settings</a> first{% else %}, so a workspace owner adds one first{% endif %}.{% endif %}{% endcall %}
+  {% endif %}
   <p class="actions"><a class="button" href="/p/{{ project.id }}/highlights">All highlights</a>
     <a class="button secondary" href="/p/{{ project.id }}/ai">AI analysis</a></p>
   {% if transcripts and can_edit and demo and sample_questions %}
