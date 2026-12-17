@@ -120,6 +120,23 @@ page's activity log section.
 | `RAILWAY_PROJECT_ID` | set by Railway | Railway sets it; don't set it yourself |
 | `RAILWAY_API_URL` | `https://backboard.railway.com/graphql/v2` | Railway's API address |
 
+## Nightly off-site copy
+
+An encrypted copy of the whole database, made every night and uploaded to S3-compatible storage
+such as Cloudflare R2. Off until the first five are set. Setup and restore steps:
+[backups.md](backups.md#nightly-encrypted-copy-to-r2-or-s3).
+
+| Setting | Default | What it does |
+|---|---|---|
+| `BACKUP_S3_ENDPOINT` | none | The storage's address, e.g. `https://<account id>.r2.cloudflarestorage.com` |
+| `BACKUP_S3_BUCKET` | none | Bucket to put copies in |
+| `BACKUP_S3_ACCESS_KEY_ID` | none | Access key with write access to that bucket only |
+| `BACKUP_S3_SECRET_ACCESS_KEY` | none | Its secret |
+| `BACKUP_AGE_RECIPIENT` | none | `age1...` public key the copy is encrypted to. Keep the private key off the server |
+| `BACKUP_S3_REGION` | `auto` | `auto` for R2; the bucket's region on other services |
+| `BACKUP_PREFIX` | empty | Put before each copy's name, e.g. `prod/` |
+| `BACKUP_HOUR_UTC` | `18` | Hour of the nightly copy in UTC (18 = 03:00 in Seoul) |
+
 ## Public demo
 
 Only for a separate demo server with its own empty database. See the README's "Running a

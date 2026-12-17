@@ -288,6 +288,18 @@ class RailwayAuditRun(Base):
     error: Mapped[str | None] = mapped_column(Text)
 
 
+class BackupRun(Base):
+    """One nightly copy of the database to off-site storage (app/backups.py, migration 0020)."""
+    __tablename__ = "backup_runs"
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    ok: Mapped[bool] = mapped_column(default=False)
+    key: Mapped[str | None] = mapped_column(Text)
+    bytes: Mapped[int | None] = mapped_column(BigInteger)
+    error: Mapped[str | None] = mapped_column(Text)
+
+
 class BillingSubscription(Base):
     """A Polar subscription as Polar's webhooks last described it (migration 0008)."""
     __tablename__ = "billing_subscriptions"

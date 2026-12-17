@@ -74,6 +74,18 @@ class Settings(BaseSettings):
     railway_audit_interval_minutes: int = 360  # 0 = no background copying (use `vaundro railway-audit copy`)
     railway_api_url: str = "https://backboard.railway.com/graphql/v2"
 
+    # Nightly encrypted copy of the database to S3-compatible storage such as Cloudflare R2
+    # (docs/backups.md). Off unless the endpoint, bucket, both keys and the age recipient are set.
+    # The copy is encrypted to BACKUP_AGE_RECIPIENT, a public key: keep its private key off the server.
+    backup_s3_endpoint: str | None = None           # e.g. https://<account id>.r2.cloudflarestorage.com
+    backup_s3_bucket: str | None = None
+    backup_s3_access_key_id: str | None = None
+    backup_s3_secret_access_key: SecretStr | None = None
+    backup_s3_region: str = "auto"                  # "auto" for R2; the bucket's region elsewhere
+    backup_age_recipient: str | None = None         # age1..., from `age-keygen`
+    backup_prefix: str = ""                         # e.g. "prod/" to keep several servers apart
+    backup_hour_utc: int = 18                       # 18:00 UTC = 03:00 in Seoul
+
     # Email (docs/email.md): password resets by email, an address check for open sign-up, and
     # billing notices on a hosted server. Off until SMTP_HOST is set; then "Forgot your password?"
     # sends a link instead of pointing at `vaundro reset-password`. Any SMTP service works.
@@ -175,7 +187,8 @@ class Settings(BaseSettings):
 
     @field_validator("secret_key", "ai_api_key", "ai_model", "ai_base_url", "ai_api_version", "ai_allow_private_urls", "setup_token", "base_url", "cookie_secure",
                      "railway_audit_token", "railway_audit_workspace_id", "railway_audit_project_id",
-                     "railway_project_id", "polar_access_token", "polar_webhook_secret", "polar_product_starter",
+                     "railway_project_id", "backup_s3_endpoint", "backup_s3_bucket", "backup_s3_access_key_id",
+                     "backup_s3_secret_access_key", "backup_age_recipient", "polar_access_token", "polar_webhook_secret", "polar_product_starter",
                      "polar_product_team", "polar_product_business", "polar_product_starter_yearly",
                      "polar_product_team_yearly", "polar_product_business_yearly", "polar_launch_discount_starter",
                      "polar_launch_discount_team", "polar_launch_discount_business", "polar_launch_discount_starter_yearly",
