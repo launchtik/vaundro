@@ -19,7 +19,8 @@ notes. Viewers can read them.
 - **Based on**: reports or single findings from the project's reports.
 - **Interviews**: worked out from the evidence, one entry per interview.
 - **History**: when the note was written and each change of status or owner,
-  with who made it.
+  with who made it. Earlier versions of the text, evidence and linked reports are
+  under **Earlier versions** ([recycle-bin.md](recycle-bin.md#version-history)).
 
 Each side of the evidence shows the same count as the rest of the app, for
 example *3 highlights · 3 interviews · 2 participants*, so one talkative

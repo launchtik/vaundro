@@ -10,7 +10,9 @@ from fastapi.staticfiles import StaticFiles
 from sqlalchemy import text
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from app import alerts, auth, backups, billing, comments_web, decisions_web, demo_mode, flash, mcp_server, ops_web, railway_audit, reports_web, search_web, usage_web, web, web_auth, web_two_factor
+from app import (alerts, auth, backups, billing, bin_web, comments_web, decisions_web, demo_mode, flash, history_web,
+                 mcp_server, ops_web, railway_audit, recycle_bin, reports_web, search_web, usage_web, web, web_auth,
+                 web_two_factor)
 from app import cross_web, evidence_web
 from app.billing import notices as billing_notices
 from app.billing import web as billing_web
@@ -31,6 +33,7 @@ async def lifespan(app: FastAPI):
     demo_mode.start_background()      # only when DEMO_MODE=true
     transcription_jobs.start_background()  # only when TRANSCRIBE=app
     billing_notices.start_background()     # only when HOSTED=true and email is set up
+    recycle_bin.start_background()         # unless BIN_DAYS=0
     async with AsyncExitStack() as stack:
         if get_settings().mcp_http and not get_settings().demo_mode:  # MCP at /mcp (docs/mcp.md)
             mcp_app = mcp_server.web_app()
@@ -44,6 +47,7 @@ async def lifespan(app: FastAPI):
     railway_audit.stop_background()
     backups.stop_background()
     alerts.stop_background()
+    recycle_bin.stop_background()
 
 
 app = FastAPI(title=get_settings().app_name, version="0.1.0", lifespan=lifespan)
@@ -66,6 +70,8 @@ app.include_router(cross_web.router)
 app.include_router(evidence_web.router)
 app.include_router(search_web.router)
 app.include_router(comments_web.router)
+app.include_router(bin_web.router)
+app.include_router(history_web.router)  # also turns on version saving (app/versions.py)
 app.include_router(ops_web.router)
 app.add_route(mcp_server.WEB_PATH, mcp_server.web_mount, methods=["GET", "POST", "DELETE"],
               include_in_schema=False)

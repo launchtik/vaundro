@@ -307,3 +307,21 @@ class TranscriptViewOut(BaseModel):
     actor_email: str | None
     via: str
     ip: str | None
+
+
+class BinItemOut(BaseModel):
+    """Something in a workspace's recycle bin (app/recycle_bin.py)."""
+    model_config = ConfigDict(from_attributes=True)
+    id: uuid.UUID
+    kind: str  # project | transcript | highlight | tag | report | decision
+    item_id: uuid.UUID
+    project_id: uuid.UUID | None
+    title: str
+    detail: str | None
+    deleted_at: datetime
+    purge_after: datetime
+
+
+class BinRestoredOut(BaseModel):
+    kind: str
+    item_id: uuid.UUID

@@ -49,6 +49,10 @@ class Settings(BaseSettings):
     # SESSION_IDLE_MINUTES without any request (0 turns the idle sign-out off).
     session_days: int = 30
     session_idle_minutes: int = 120
+    # Deleted projects, interviews, highlights, tags, reports and decision notes stay in the workspace's
+    # recycle bin this many days before they are deleted for good (app/recycle_bin.py). 0 = no bin: deleting
+    # is final straight away.
+    bin_days: int = 30
     # Session cookie "Secure" flag. Unset = on when the request came over https.
     cookie_secure: bool | None = None
     # Header holding the visitor's address, set by a proxy that overwrites it on every

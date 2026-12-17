@@ -33,6 +33,10 @@ another.
 - **The server's own records**: the activity log and the transcript access log stay on the
   server where things happened (the import adds its own entries on the new server). So do
   billing, usage counts, backup records and each person's notification inbox.
+- **The recycle bin and earlier versions**: deleted items waiting in the recycle bin, and the
+  earlier versions of reports and decision notes, stay on the server. The export holds
+  everything as it is now; restore an item from the bin first if you want it exported. On
+  the new server, version history starts from the imported text.
 
 `app/export.py` lists every table it leaves out, with the reason, and a test fails if a new
 table is neither exported nor on that list.

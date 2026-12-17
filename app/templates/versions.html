@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Version history · {{ item.title }}{% endblock %}
+{% block crumbs %}<span>/</span><a href="/p/{{ project.id }}">{{ project.name }}</a><span>/</span><a href="/p/{{ project.id }}/{{ 'reports' if kind == 'report' else 'decisions' }}">{{ 'Reports' if kind == 'report' else 'Decisions' }}</a><span>/</span><a href="{{ base }}">{{ item.title|truncate(50) }}</a><span>/</span><span>History</span>{% endblock %}
+{% block content %}
+<h1>Version history</h1>
+<p class="lead"><a href="{{ base }}">{{ item.title }}</a></p>
+{% if not allowed %}
+<p>Version history is on the {{ plan_names('version_history') }} and up. Earlier versions of this {{ noun }} are being kept, so they show here once the workspace moves to that plan. A workspace owner can change the plan under Billing.</p>
+{% else %}
+<p class="small muted">A version is saved each time the {{ noun }} changes. One person's edits within a few minutes count as one version. {% if kind == 'decision' %}Status and owner changes are in the note's own history, not here. {% endif %}Restoring a version saves the current one first, so it can be undone.</p>
+{% if rows %}
+<ol class="versions">
+  {% for row in rows %}
+  {%- set v = row.v %}
+  <li id="v-{{ v.id }}"{% if row.current %} class="current"{% endif %}>
+    <div class="v-when"><a href="{{ base }}/history/{{ v.id }}"><time datetime="{{ v.saved_at.isoformat() }}">{{ v.saved_at.strftime('%-d %b %Y, %H:%M') }}</time></a>
+      {% if row.current %}<span class="badge">Current</span>{% endif %}</div>
+    <div class="v-what small">{% if v.note %}<strong>{{ v.note }}.</strong>{% endif %}{% if not (v.note and row.number == 1) %} {{ row.changes|join('. ') }}.{% endif %}
+      {% if row.by %}<span class="muted">By {{ row.by }}.</span>{% endif %}</div>
+    {% if can_edit and not row.current %}
+    <form method="post" action="{{ base }}/history/{{ v.id }}/restore" class="inline small" data-confirm="Restore the version saved {{ v.saved_at.strftime('%-d %b %Y, %H:%M') }}?" data-confirm-text="The {{ noun }} goes back to this version. What it says now is saved as a version first." data-confirm-action="Restore this version"><button class="link">Restore</button></form>
+    {% endif %}
+  </li>
+  {% endfor %}
+</ol>
+{% else %}
+<p class="muted">No versions saved yet.</p>
+{% endif %}
+{% endif %}
+{% endblock %}
