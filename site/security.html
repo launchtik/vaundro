@@ -120,7 +120,8 @@
           <li><strong>Sessions</strong> end after 2 hours without activity and 30 days after
             sign-in at the latest; the server's admin can change both. The session cookie is
             HttpOnly and SameSite=Lax, and Secure over HTTPS. Only a SHA-256 hash of each session
-            token is stored.</li>
+            token is stored. The account page lists the devices you're logged in on, and you can
+            log out any one of them or all the others.</li>
           <li><strong>Wrong passwords</strong>: ten failures in 15 minutes for one email address,
             or from one IP address, block further tries for 15 minutes.</li>
           <li><strong>API tokens</strong> are created per account, read-only or read and write,

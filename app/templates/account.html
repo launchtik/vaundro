@@ -54,9 +54,17 @@
     <button>Change password</button>
   </form>
   {% endif %}
-  <h2>Sessions</h2>
-  <p class="muted small">Logged in on {{ n_sessions }} device{{ 's' if n_sessions != 1 }}.</p>
-  <form method="post" action="/account/sessions/end" class="inline small"><button class="secondary">Log out everywhere else</button></form>
+  <h2 id="sessions">Sessions</h2>
+  <p class="muted small">Logged in on {{ n_sessions }} device{{ 's' if n_sessions != 1 }}.
+    If you don't recognise one, log it out and change your password.</p>
+  <ul class="plain small sessions">
+    {% for s in sessions %}
+    <li><strong>{{ s.device }}</strong>{% if s.current %} <span class="badge">this device</span>{% endif %}<br>
+      <span class="muted">Logged in {{ s.created_at.strftime('%Y-%m-%d') }} · last active {{ s.last_seen_at.strftime('%Y-%m-%d %H:%M') }} UTC</span>
+      {% if not s.current %}<form method="post" action="/account/sessions/{{ s.handle }}/end" class="inline"><button class="secondary small">Log out</button></form>{% endif %}</li>
+    {% endfor %}
+  </ul>
+  {% if n_sessions > 1 %}<form method="post" action="/account/sessions/end" class="inline small"><button class="secondary">Log out everywhere else</button></form>{% endif %}
   <h2>Workspaces</h2>
   <ul class="plain small">
     {% for w, r in memberships %}<li><a href="/w/{{ w.slug }}">{{ w.name }}</a> <span class="badge">{{ r }}</span></li>{% else %}<li class="muted">None yet.</li>{% endfor %}
