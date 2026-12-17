@@ -69,3 +69,12 @@ def mcp_token(client):
     os.environ["VAUNDRO_TOKEN"] = api_token(MAIN_EMAIL)
     yield
     os.environ.pop("VAUNDRO_TOKEN", None)
+
+
+@pytest.fixture(autouse=True)
+def _fresh_signup_counters():
+    """Every test signs up from the same address; the per-address limit on new accounts is tested on its own."""
+    from app import web_auth
+    for t in (web_auth.signup_throttle, web_auth.setup_throttle):
+        t._fails.clear()
+    yield

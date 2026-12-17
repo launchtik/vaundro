@@ -38,7 +38,7 @@
     </ul>
   </form>
   {% elif transcripts and can_edit %}
-  <form method="post" action="/p/{{ project.id }}/ai/ask" class="inline ask-inline">
+  <form method="post" action="/p/{{ project.id }}/ai/ask" class="inline ask-inline" id="ask">
     <input name="question" maxlength="2000" required placeholder="Ask your interviews a question" aria-label="Ask your interviews a question">
     <button>Ask</button>
   </form>

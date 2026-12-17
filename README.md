@@ -196,6 +196,9 @@ closed. Then set up backups, and know how to update:
   both, the server admin turns it off with `vaundro reset-2fa EMAIL`. Ten wrong passwords in 15 minutes for one
   email, or from one IP address, lock it out for 15 minutes ("Too many failed
   attempts"). The counter lives in the app process, so a restart clears it.
+  One address can make at most 20 new accounts an hour. Pages send a Content
+  Security Policy that allows scripts only from the app itself, and changing
+  your password makes any reset link already emailed stop working.
 - **Email**: a self-hosted server sends none until you set up an SMTP
   service ([docs/email.md](docs/email.md)). Then it sends password reset
   links and an address check for open sign-ups. The hosted service sends

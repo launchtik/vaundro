@@ -21,7 +21,7 @@ from sqlalchemy.orm import Session, defer
 
 from app.importers.common import clean_text
 from app import textmatch
-from app import access_log, audit, auth, billing, recording, search_view, services, spread, terms, usage
+from app import access_log, audit, auth, billing, onboarding, recording, search_view, services, spread, terms, usage
 from app.ai import analysis
 from app.ai import settings as ai_settings
 from app.ai.providers import AIError
@@ -434,7 +434,9 @@ def sample_project(request: Request, slug: str, user: User = WebUser, db: Sessio
     hidden = _hidden(request, db, ws)
     existing = db.scalar(select(Project).where(Project.workspace_id == ws.id, Project.name == SAMPLE_NAME,
                                                Project.id.notin_(hidden)).order_by(Project.created_at).limit(1))
+    onboarding.note_sample(db, ws.id)
     if existing is not None:
+        db.commit()
         return _redirect(f"/p/{existing.id}")
     p = Project(workspace_id=ws.id, name=SAMPLE_NAME, description=SAMPLE_DESCRIPTION)
     db.add(p)
@@ -659,6 +661,17 @@ def _first_run(request: Request, db: Session, p: Project, ws: Workspace, n_trans
     if db.scalar(select(AIResult.id).where(AIResult.project_id == p.id, AIResult.kind == "answer").limit(1)):
         return None
     return {"step": 5, "ai_ready": ai_settings.read(db, ws.id).source != "none"}
+
+
+def _walkthrough(request: Request, db: Session, p: Project, ws: Workspace) -> dict | None:
+    """The three steps shown on an interview while the project is new: 1 (select a passage) until the project has a
+    highlight, then 3 (ask a question) until it has an AI answer. Step 2 (tag and save) is set in the browser while
+    the new-highlight box is open. Same people and same end as the project page's guide sheets."""
+    n = db.scalar(select(func.count(Highlight.id)).where(Highlight.project_id == p.id)) or 0
+    run = _first_run(request, db, p, ws, 1, {"all": n})
+    if run is None:
+        return None
+    return {"step": 1 if run["step"] == 4 else 3, "ai_ready": run.get("ai_ready", True)}
 
 
 def _access(request: Request, db: Session, p: Project, ws: Workspace) -> dict:
@@ -1020,7 +1033,8 @@ def transcript(project_id: uuid.UUID, transcript_id: uuid.UUID, request: Request
     summary = _latest(db, p.id, "summary", t.id)
     return _render(request, "transcript.html", ws=ws, project=p, t=t, items=items, body_html=render_body(t, items, found),
                    correctable=correct.correctable(t), to_check=to_check(t.segments),
-                   summary=summary[0] if summary else None, tags=tags, tags_data=[{"id": str(x.id), "name": x.name} for x in tags])
+                   summary=summary[0] if summary else None, tags=tags, tags_data=[{"id": str(x.id), "name": x.name} for x in tags],
+                   walk=_walkthrough(request, db, p, ws))
 
 
 @router.post("/p/{project_id}/t/{transcript_id}/edit")
