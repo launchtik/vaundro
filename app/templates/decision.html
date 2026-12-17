@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% from "_plan_note.html" import plan_note %}
+{% from "_comments.html" import discussion with context %}
 {% block title %}{{ d.title }} · Decisions{% endblock %}
 {% block crumbs %}<span>/</span><a href="/p/{{ project.id }}">{{ project.name }}</a><span>/</span><a href="/p/{{ project.id }}/decisions">Decisions</a><span>/</span><span>{{ d.title|truncate(60) }}</span>{% endblock %}
 {%- set base = '/p/' ~ project.id ~ '/d/' ~ d.id %}
@@ -182,6 +183,8 @@
 </section>
 </article>
 
+{{ discussion(talk) }}
+
 {% if can_edit %}
 <details class="settings">
   <summary class="muted">Delete this decision note</summary>
@@ -190,3 +193,4 @@
 </details>
 {% endif %}
 {% endblock %}
+{% block scripts %}<script src="{{ asset('mention.js') }}" defer></script>{% endblock %}

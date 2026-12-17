@@ -7,7 +7,8 @@ Layout (format_version 1):
                                     AI answers asked across projects
     tags.csv                        every tag with its scope and highlight count
     projects/<NN>-<name>/project.json        the project, full transcripts (text + timed segments),
-                                             highlights with tag names, saved AI results, reports
+                                             highlights with tag names, saved AI results, reports,
+                                             decision notes, comments
     projects/<NN>-<name>/highlights.csv      one row per highlight
     projects/<NN>-<name>/transcripts/<NN>-<title>.txt   each transcript's text
 
@@ -27,7 +28,7 @@ from fastapi.responses import Response
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app import access_log, audit, decisions, reports
+from app import access_log, audit, comments, decisions, reports
 from app.ai import cross
 from app.recording import play_link
 from app.models import (AIResult, Highlight, HighlightTag, Project, Tag, Transcript, User, Workspace,
@@ -49,8 +50,9 @@ tags.csv         Every tag, its scope (a project, or the whole workspace) and ho
 projects/        One folder per project:
   project.json     Full transcripts (text and timed segments), highlights with their tags
                    and positions, saved AI results (themes, summaries, answers), and
-                   research reports with their findings and quotes, and decision
-                   notes with their evidence, linked reports and history.
+                   research reports with their findings and quotes, decision
+                   notes with their evidence, linked reports and history, and
+                   comments (what each is on, who wrote it and when).
   highlights.csv   One row per highlight, for spreadsheets.
   transcripts/     Each transcript as a plain UTF-8 text file.
 
@@ -154,6 +156,7 @@ def build_export(db: Session, ws: Workspace, who: User) -> tuple[bytes, list[Tra
                                 "created_at": r.created_at} for r in results],
                 "reports": reports.export_rows(db, p.id),
                 "decisions": decisions.export_rows(db, p.id),
+                "comments": comments.export_rows(db, p.id),
             }))
             z.writestr(f"{pdir}/highlights.csv", _csv(
                 [[h.id, titles[h.transcript_id].title if h.transcript_id in titles else "",

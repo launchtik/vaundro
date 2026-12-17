@@ -13,7 +13,7 @@ from fastapi.responses import HTMLResponse
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app import audit, billing, decisions, services, spread, usage
+from app import audit, billing, comments, comments_web, decisions, services, spread, usage
 from app.api.deps import SessionDep
 from app.models import Decision, Highlight, Project, Tag, User, Workspace
 from app.web import (WebUser, _page_of, _paged, _pager, _project, _redirect, _render, _tag_param,
@@ -77,7 +77,8 @@ def decision_page(project_id: uuid.UUID, decision_id: uuid.UUID, request: Reques
     tracking = _tracking(request, db, ws)
     dv = decisions.view(db, p, d, tracking)
     titles = _transcript_names(db, p.id)[0] if dv.new_evidence else {}
-    return _render(request, "decision.html", ws=ws, project=p, d=d, dv=dv, tracking=tracking, titles=titles,
+    talk = comments_web.discussion(request, db, p, ws, comments.target(db, p, "decision", d.id), user)
+    return _render(request, "decision.html", ws=ws, project=p, d=d, dv=dv, tracking=tracking, titles=titles, talk=talk,
                    statuses=decisions.STATUSES, hints=decisions.STATUS_HINTS,
                    owners=decisions.possible_owners(db, p) if tracking else [],
                    link_choices=decisions.link_choices(db, p.id))
@@ -122,10 +123,13 @@ async def decision_owner(project_id: uuid.UUID, decision_id: uuid.UUID, request:
     _require_tracking(request, db, ws)
     d = _decision(db, p, decision_id)
     raw = str((await request.form()).get("owner", ""))
+    before = d.owner_id
     try:
         decisions.set_owner(db, p, d, _uuid(raw) if raw else None, user)
     except decisions.DecisionError as e:
         return _redirect(_here(p, d, "status"), str(e))
+    if d.owner_id != before:
+        comments.notify_owner(db, d, d.owner_id, user)
     db.commit()
     return _redirect(_here(p, d, "status"), "Owner saved.")
 

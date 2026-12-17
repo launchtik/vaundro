@@ -158,3 +158,36 @@ def test_browser_06_private_project(new_page, client, new_client):
     expect(other.get_by_text("Pricing secrets")).to_have_count(0)
     resp = other.goto(f"/p/{pid}")
     assert resp.status == 404
+
+
+# comments: mention someone from the menu, then they find it in their inbox
+
+def test_browser_comment_mention_inbox(new_page, client, new_client):
+    slug, pid = new_project(client, "Browser talk", "Talk study")
+    tid = paste(client, pid, "Priya call", INTERVIEW)["id"]
+    viewer = new_client()
+    r = client.post(f"/w/{slug}/members/invite", data={"email": viewer.email, "role": "viewer"})
+    assert r.status_code in (200, 303)
+    name = viewer.email.split("@")[0]
+
+    owner = new_page()
+    log_in(owner)
+    owner.goto(f"/p/{pid}/t/{tid}")
+    box = owner.locator("#cm-new-text")
+    box.fill("Worth a look:")
+    owner.locator("#cm-new").select_option(label=name)
+    expect(box).to_have_value(f"Worth a look: @{name} ")
+    owner.get_by_role("button", name="Comment", exact=True).click()
+    expect(owner.locator(".cm-body .mention")).to_have_text(f"@{name}")
+
+    other = new_page()
+    log_in(other, viewer.email, "another long password")
+    expect(other.locator(".side-count")).to_contain_text("1")
+    other.get_by_role("link", name=re.compile("Inbox")).click()
+    other.get_by_role("link", name=re.compile("mentioned you on the interview")).click()
+    expect(other).to_have_url(re.compile(rf"/p/{pid}/t/{tid}#c-"))
+    # a viewer can reply
+    other.locator(".cm-reply > summary").click()
+    other.locator(".cm-reply textarea").fill("On it.")
+    other.locator(".cm-reply").get_by_role("button", name="Reply").click()
+    expect(other.locator(".cm-replies .cm-body", has_text="On it.")).to_be_visible()

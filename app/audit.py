@@ -73,6 +73,7 @@ LABELS = {
     "tag.deleted": "Tag deleted",
     "report.deleted": "Report deleted",
     "decision.deleted": "Decision note deleted",
+    "comment.deleted": "Comment deleted by a workspace owner",
     "billing.checkout_started": "Checkout started",
     "billing.changed": "Plan or payment status changed",
     "billing.notice_sent": "Billing email sent to the owners",

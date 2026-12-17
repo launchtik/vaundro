@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% from "_recording.html" import play with context %}
+{% from "_comments.html" import discussion with context %}
 {% block title %}{{ r.title }} · Reports{% endblock %}
 {% block crumbs %}<span>/</span><a href="/p/{{ project.id }}">{{ project.name }}</a><span>/</span><a href="/p/{{ project.id }}/reports">Reports</a><span>/</span><span>{{ r.title|truncate(60) }}</span>{% endblock %}
 {%- set base = '/p/' ~ project.id ~ '/r/' ~ r.id %}
@@ -149,6 +150,8 @@
 {% endif %}
 </article>
 
+{{ discussion(talk) }}
+
 {% if can_edit %}
 <details class="settings">
   <summary class="muted">Delete this report</summary>
@@ -157,3 +160,4 @@
 </details>
 {% endif %}
 {% endblock %}
+{% block scripts %}<script src="{{ asset('mention.js') }}" defer></script>{% endblock %}

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% from "_tag.html" import chip %}
+{% from "_comments.html" import discussion with context %}
+{% from "_recording.html" import play with context %}
+{% block title %}Highlight · {{ project.name }}{% endblock %}
+{% block crumbs %}<span>/</span><a href="/p/{{ project.id }}/highlights">Highlights</a>{% endblock %}
+{% block content %}
+<article class="hl-one">
+  <h1 class="visually-hidden">Highlight</h1>
+  <blockquote class="hl-one-quote">{{ h.text }}</blockquote>
+  <p class="muted small">
+    {%- if tr %}<a href="/p/{{ project.id }}/t/{{ tr.id }}#h-{{ h.id }}">{{ tr.title }}{% if h.start_ms is not none %} · {{ h.start_ms|ms }}{% endif %}</a>
+    {%- if tr.participant %} · {{ tr.participant }}{% endif %}{% if tr.interview_date %} · {{ tr.interview_date.strftime('%-d %b %Y') }}{% endif %}
+    {%- if tr.recording_url and h.start_ms is not none %} · {{ play(tr.recording_url, h.start_ms) }}{% endif %}
+    {%- else %}Not linked to a transcript{% endif %}
+  </p>
+  {% if h.tags %}<div class="chips">{% for tag in h.tags %}{{ chip(tag) }}{% endfor %}</div>{% endif %}
+  {% if h.note %}<p class="note note-text">{{ h.note }}</p>{% endif %}
+</article>
+{{ discussion(talk) }}
+{% endblock %}
+{% block scripts %}<script src="{{ asset('mention.js') }}" defer></script>{% endblock %}
