@@ -6,7 +6,10 @@
   <title>Vaundro: the open-source user research repository and Dovetail alternative</title>
   <meta name="description" content="The open-source user research repository for customer interviews, and a self-hosted Dovetail alternative. Self-host it free, keep interviews on your own server, and bring your own AI key. No AI credits.">
   <link rel="canonical" href="https://vaundro.com/">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Vaundro">
   <meta property="og:title" content="Vaundro: the open-source customer interview repository">
@@ -23,6 +26,31 @@
   {
     "@context": "https://schema.org",
     "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://vaundro.com/#website",
+        "name": "Vaundro",
+        "url": "https://vaundro.com/",
+        "inLanguage": "en",
+        "publisher": {
+          "@id": "https://vaundro.com/#organization"
+        }
+      },
+      {
+        "@type": "Organization",
+        "@id": "https://vaundro.com/#organization",
+        "name": "Vaundro",
+        "url": "https://vaundro.com/",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://vaundro.com/icon-512.png",
+          "width": 512,
+          "height": 512
+        },
+        "sameAs": [
+          "https://github.com/launchtik/vaundro"
+        ]
+      },
       {
         "@type": "SoftwareApplication",
         "@id": "https://vaundro.com/#software",
