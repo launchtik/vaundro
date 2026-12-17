@@ -11,7 +11,7 @@ from sqlalchemy import text
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app import alerts, auth, backups, billing, comments_web, decisions_web, demo_mode, flash, mcp_server, ops_web, railway_audit, reports_web, search_web, usage_web, web, web_auth, web_two_factor
-from app import cross_web
+from app import cross_web, evidence_web
 from app.billing import notices as billing_notices
 from app.billing import web as billing_web
 from app.ai.providers import AIError
@@ -52,6 +52,7 @@ app.include_router(workspaces.router, prefix="/api/v1")
 app.include_router(projects.router, prefix="/api/v1")
 app.include_router(ai.router, prefix="/api/v1")
 app.include_router(cross_web.api_router, prefix="/api/v1")
+app.include_router(evidence_web.api_router, prefix="/api/v1")
 app.include_router(transcription_routes.api_router, prefix="/api/v1")
 app.include_router(web_auth.router)
 app.include_router(web_two_factor.router)
@@ -62,6 +63,7 @@ app.include_router(usage_web.router)
 app.include_router(reports_web.router)
 app.include_router(decisions_web.router)
 app.include_router(cross_web.router)
+app.include_router(evidence_web.router)
 app.include_router(search_web.router)
 app.include_router(comments_web.router)
 app.include_router(ops_web.router)

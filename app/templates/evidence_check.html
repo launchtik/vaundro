@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% from "_recording.html" import play with context %}
+{% block title %}Weigh the evidence · {{ ws.name }}{% endblock %}
+{% block crumbs %}<span>/</span><a href="/w/{{ ws.slug }}/evidence">Weigh the evidence</a><span>/</span><span>Check</span>{% endblock %}
+
+{% macro source(q) -%}
+<p class="muted small">{{ names.get(q.project_id, q.project_name) if q.project_id else '' }}
+  {%- if q.transcript_id %} · <a href="/p/{{ q.project_id }}/t/{{ q.transcript_id }}?src=cite{% if q.verified and q.start_offset is not none %}&amp;at={{ q.start_offset }}-{{ q.end_offset }}{% endif %}">{{ q.transcript_title }}</a>{% if q.participant %} · {{ q.participant }}{% endif %}
+  {%- elif q.kind == 'highlight' %} · <a href="/p/{{ q.project_id }}/highlights">imported quote</a>{% endif %}
+  {%- if q.kind == 'highlight' %} · highlight{% endif %}</p>
+{%- endmacro %}
+
+{% macro quote(q) -%}
+<blockquote>{% if q.start_ms is not none %}<span class="ts">{{ q.start_ms|ms }}</span> {% endif %}“{{ q.quote }}”</blockquote>
+{% if q.verified and q.start_ms is not none and recordings.get(q.transcript_id) %}<p class="small">{{ play(recordings[q.transcript_id], q.start_ms) }}</p>{% endif %}
+{% if not q.verified %}<p class="warn small">Not found word for word in the material, so it isn't counted. Check it before you use it.</p>{% endif %}
+{{ source(q) }}
+{%- endmacro %}
+
+{% macro item(e) -%}
+<li id="ev-{{ e.n }}">
+  {{ quote(e) }}
+  <p class="small"><span class="badge">{{ 'Said outright' if e.basis == 'explicit' else 'Inferred' }}</span>{% if e.why %} {{ e.why }}{% endif %}</p>
+  {% if can_edit and e.verified %}
+    {% if e.kind == 'highlight' and decision and e.project_id == decision.project_id|string %}
+      {% set was = listed.get(e.highlight_id) %}
+      {% if was == e.stance %}<p class="muted small">In the decision note as evidence {{ 'for' if was == 'supports' else 'against' }}.</p>
+      {% elif was %}<p class="warn small">The decision note lists this as evidence {{ 'for' if was == 'supports' else 'against' }}; this check reads it as evidence {{ 'for' if e.stance == 'supports' else 'against' }}. <a href="/p/{{ decision.project_id }}/d/{{ decision.id }}#evidence">Look at it there.</a></p>
+      {% else %}
+      <form method="post" action="/p/{{ decision.project_id }}/d/{{ decision.id }}/evidence" class="inline small">
+        <input type="hidden" name="h" value="{{ e.highlight_id }}"><input type="hidden" name="stance" value="{{ e.stance }}">
+        <button class="secondary">Add to the decision as evidence {{ 'for' if e.stance == 'supports' else 'against' }}</button>
+      </form>
+      {% endif %}
+    {% elif e.kind == 'passage' and e.transcript_id and e.start_offset is not none %}
+      <form method="post" action="/p/{{ e.project_id }}/t/{{ e.transcript_id }}/ai/highlight?next={{ back }}" class="inline small">
+        <input type="hidden" name="start" value="{{ e.start_offset }}"><input type="hidden" name="end" value="{{ e.end_offset }}"><input type="hidden" name="quote" value="{{ e.quote }}">
+        <button class="secondary">Save as highlight</button>
+      </form>
+    {% endif %}
+  {% endif %}
+</li>
+{%- endmacro %}
+
+{% macro row(label, g, hint='') -%}
+<tr><td>{{ label }}{% if hint %} <span class="muted small">{{ hint }}</span>{% endif %}</td>
+  <td class="nowrap num" data-label="Interviews">{{ g.interviews }}</td>
+  <td class="nowrap num" data-label="Participants">{{ g.participants }}</td></tr>
+{%- endmacro %}
+
+{% block content %}
+{% set iv = r.interviews %}
+{% set pro = r.evidence|selectattr('stance', 'equalto', 'supports')|list %}
+{% set con = r.evidence|selectattr('stance', 'equalto', 'contradicts')|list %}
+<article class="evidence-check">
+<h1 class="claim">{{ r.claim.split('\n')[0] }}</h1>
+{% if '\n' in r.claim %}<p class="muted">{{ r.claim.split('\n', 1)[1] }}</p>{% endif %}
+<p class="muted small">
+  {%- if c.decision_id and decision %}Checked from the decision note <a href="/p/{{ decision.project_id }}/d/{{ decision.id }}">{{ decision.title }}</a> · {% elif r.decision_title %}Checked from a decision note that was deleted · {% endif -%}
+  {{ r.projects|length }} project{{ 's' if r.projects|length != 1 }}: {% for p in r.projects %}{{ names.get(p.id, p.name) }}{{ ', ' if not loop.last }}{% endfor %}
+  · {{ c.created_at.strftime('%Y-%m-%d %H:%M') }} · {{ c.model }}</p>
+
+{% if r.summary %}<p class="answer-text lead-prose">{{ r.summary }}</p>{% endif %}
+{% if r.unverified %}<p class="warn small">{{ r.unverified }} of {{ r.evidence|length }} quote{{ 's' if r.evidence|length != 1 }} {{ 'was' if r.unverified == 1 else 'were' }} not found in the material and {{ 'is' if r.unverified == 1 else 'are' }} left out of the counts.</p>{% endif %}
+
+<section class="report-sec" id="where">
+  <h2>Where the interviews stand</h2>
+  <div class="table-scroll" tabindex="0">
+  <table class="list stance-table stack-sm">
+    <thead><tr><th>Where they stand</th><th class="num">Interviews</th><th class="num">Participants</th></tr></thead>
+    <tbody>
+      {{ row('For the claim, said outright', iv.for_explicit) }}
+      {{ row('For the claim, only inferred', iv.for_inferred, 'read from how they talk, not said') }}
+      {{ row('Against the claim, said outright', iv.against_explicit) }}
+      {{ row('Against the claim, only inferred', iv.against_inferred, 'read from how they talk, not said') }}
+      {{ row('Both ways', iv.both, 'quotes for and against') }}
+      {{ row("Read in full, didn't discuss it", iv.not_discussed) }}
+      {{ row('Not read in full', iv.not_read, 'too much material; only the best matches were read') }}
+    </tbody>
+  </table>
+  </div>
+  <p class="muted small">These count interviews, not quotes, so one talkative participant counts once per interview. They show who said what in this research; they are not a survey, and a count here is no proof of how common a view is.{% if r.unlinked %} {{ r.unlinked }} quoted highlight{{ 's are' if r.unlinked != 1 else ' is' }} not linked to an interview and {{ 'are' if r.unlinked != 1 else 'is' }} not counted.{% endif %}</p>
+</section>
+
+<section class="report-sec" id="contradictions">
+  <h2>Quotes that contradict each other <small class="muted">{{ r.contradictions|length }}</small></h2>
+  {% if r.contradictions %}
+  <ol class="flags">
+    {% for f in r.contradictions %}
+    <li id="flag-{{ f.n }}">
+      {% if f.explanation %}<p>{{ f.explanation }}{% if f.same_person %} <span class="badge">Same participant</span>{% endif %}</p>{% elif f.same_person %}<p><span class="badge">Same participant</span></p>{% endif %}
+      <div class="flag-sides">
+        <div>{{ quote(f.first) }}</div>
+        <div>{{ quote(f.second) }}</div>
+      </div>
+    </li>
+    {% endfor %}
+  </ol>
+  {% else %}<p class="muted small">No pair of quotes in what was read contradicts another.</p>{% endif %}
+  {% if r.dropped_contradictions %}<p class="muted small">{{ r.dropped_contradictions }} more flag{{ 's were' if r.dropped_contradictions != 1 else ' was' }} left out: a contradiction is shown only when both of its quotes are found word for word, and are two different quotes.</p>{% endif %}
+</section>
+
+<section class="report-sec" id="for">
+  <h2>Evidence for <small class="muted">{{ pro|length }}</small></h2>
+  {% if pro %}<ol class="citations">{% for e in pro %}{{ item(e) }}{% endfor %}</ol>{% else %}<p class="muted small">Nothing in what was read supports it.</p>{% endif %}
+</section>
+
+<section class="report-sec" id="against">
+  <h2>Evidence against <small class="muted">{{ con|length }}</small></h2>
+  {% if con %}<ol class="citations">{% for e in con %}{{ item(e) }}{% endfor %}</ol>{% else %}<p class="muted small">Nothing in what was read goes against it.</p>{% endif %}
+</section>
+
+{%- set partial = r.scope.interviews_sent < r.scope.interviews_total or r.scope.highlights_sent < r.scope.highlights_total %}
+<div class="cross-limits">
+  <h4 class="small">What this check can't tell you</h4>
+  <ul class="small">
+    {% if partial %}<li>The projects were too large to read in full: it is based on the {{ r.scope.interviews_sent }} of {{ r.scope.interviews_total }} interviews and {{ r.scope.highlights_sent }} of {{ r.scope.highlights_total }} highlights that best match the claim.</li>{% endif %}
+    <li>An interview that didn't discuss the claim isn't evidence against it; the question may simply not have come up.</li>
+    {% for l in r.limitations %}<li>{{ l }}</li>{% endfor %}
+  </ul>
+</div>
+</article>
+{% endblock %}

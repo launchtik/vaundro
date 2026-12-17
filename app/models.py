@@ -209,6 +209,23 @@ class CrossAnswer(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
+class EvidenceCheck(Base):
+    """A claim (or a decision note) weighed against the research by the AI, with cited evidence for and against and
+    flagged contradictions (app/ai/evidence.py, migration 0032). Shown only to people who can see every project in
+    ``project_ids``; deleting one of those projects deletes the check; deleting its decision note keeps it."""
+    __tablename__ = "evidence_checks"
+    id: Mapped[uuid.UUID] = _pk()
+    workspace_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("workspaces.id", ondelete="CASCADE"))
+    asked_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    decision_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("decisions.id", ondelete="SET NULL"))
+    claim: Mapped[str] = mapped_column(Text)
+    project_ids: Mapped[list[uuid.UUID]] = mapped_column(ARRAY(UUID(as_uuid=True)))
+    result: Mapped[dict] = mapped_column(JSONB)
+    provider: Mapped[str] = mapped_column(Text)
+    model: Mapped[str] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
 # --- accounts (migration 0004) ------------------------------------------------------
 
 class User(Base):

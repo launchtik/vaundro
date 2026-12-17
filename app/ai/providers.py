@@ -143,6 +143,8 @@ class FakeProvider:
             return self._answer(prompt)
         if task.startswith("TASK: cross-project answer"):
             return self._cross(prompt)
+        if task.startswith("TASK: evidence check"):
+            return self._evidence(prompt)
         raise AIError("fake provider: unknown task", 500)
 
     @staticmethod
@@ -205,6 +207,32 @@ class FakeProvider:
         refs = " ".join(f"[{i + 1}]" for i in range(len(cites)))
         return {"answer": f"{len(cites)} sources mention it {refs}.", "citations": cites,
                 "limitations": ["The fake provider only matches words [H1]."]}
+
+    def _evidence(self, prompt: str) -> dict:
+        """Sentences sharing a word with the claim: against it when they say no, not or never, else for it. The
+        first sentence for and the first against are flagged as a contradiction."""
+        claim = re.search(r"^CLAIM: (.*)$", prompt, re.M).group(1).lower()
+        words = [w for w in re.findall(r"[a-z]{4,}", claim) if w not in {"that", "this", "they", "their", "with",
+                                                                           "find", "about", "research", "question"}]
+        evidence, seen = [], set()
+        for prefix in ("H", "P"):
+            for sid, _, body in self._items(prompt, prefix):
+                for sentence in re.split(r"(?<=[.!?])\s+", body):
+                    s = sentence.strip()
+                    if s and s not in seen and any(w in s.lower() for w in words):
+                        no = re.search(r"\b(no|not|never|nobody)\b|n't", s.lower())
+                        evidence.append({"source_id": sid, "quote": s, "stance": "contradicts" if no else "supports",
+                                         "basis": "explicit", "why": "Uses the words of the claim."})
+                        seen.add(s)
+                        break
+        pro = next((e for e in evidence if e["stance"] == "supports"), None)
+        con = next((e for e in evidence if e["stance"] == "contradicts"), None)
+        flags = ([{"first": {"source_id": pro["source_id"], "quote": pro["quote"]},
+                   "second": {"source_id": con["source_id"], "quote": con["quote"]},
+                   "explanation": "One says yes [H1], the other says no."}] if pro and con else [])
+        return {"summary": f"{len(evidence)} quotes bear on the claim." if evidence else "Nothing bears on the claim.",
+                "evidence": evidence[:8], "contradictions": flags,
+                "limitations": ["The fake provider only matches words."]}
 
 
 PROVIDERS = {"anthropic", "openai", "azure", "fake"}

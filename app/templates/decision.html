@@ -144,6 +144,25 @@
 </section>
 {% endif %}
 
+<section class="report-sec" id="weigh">
+  <h2>Weigh the evidence</h2>
+  {% if checks %}
+  <ul class="based-on">
+    {% for c in checks %}{% set iv = c.result.interviews %}<li><a href="/w/{{ ws.slug }}/evidence/{{ c.id }}">Check of {{ c.created_at.strftime('%-d %b %Y, %H:%M') }}</a>
+      <span class="muted small">· {{ iv.for_explicit.interviews + iv.for_inferred.interviews }} for · {{ iv.against_explicit.interviews + iv.against_inferred.interviews }} against · {{ iv.both.interviews }} both ways · {{ c.result.contradictions|length }} contradiction{{ 's' if c.result.contradictions|length != 1 }}</span></li>{% endfor %}
+  </ul>
+  {% endif %}
+  {% if demo %}<p class="muted small">The demo sends nothing to a model. On your own copy, the AI reads this project's interviews for evidence for and against this decision, and flags quotes that contradict each other.</p>
+  {% elif not weigh %}<p class="small muted">Evidence checks come with the {{ plan_names('evidence_ai') }}.</p>
+  {% elif can_edit %}
+  <form method="post" action="/w/{{ ws.slug }}/evidence" class="inline">
+    <input type="hidden" name="decision" value="{{ d.id }}"><input type="hidden" name="back" value="decision">
+    <button class="secondary">Weigh the evidence with AI</button>
+    <span class="muted small">Reads this project's interviews for evidence for and against “{{ d.title|truncate(80) }}”, and flags quotes that contradict each other. One call to the workspace's AI.</span>
+  </form>
+  {% elif not checks %}<p class="muted small">No checks yet.</p>{% endif %}
+</section>
+
 <section class="report-sec" id="based-on">
   <h2>Based on</h2>
   {% if dv.links %}
