@@ -22,6 +22,8 @@ from app.models import AuditEvent, User, WorkspaceMember
 MEMBER_ACCOUNT_ACTIONS = ("login.success", "login.failed", "login.blocked", "account.password_changed",
                           "account.password_reset", "account.password_reset_by_email",
                           "account.password_reset_requested", "account.sessions_ended", "account.session_ended",
+                          "account.2fa_enabled", "account.2fa_disabled", "account.2fa_reset", "account.2fa_code_wrong",
+                          "account.recovery_codes_created", "account.recovery_code_used",
                           "token.created",
                           "token.revoked")
 
@@ -39,6 +41,12 @@ LABELS = {
     "account.terms_accepted": "Agreed to the terms",
     "account.sessions_ended": "Signed out of all other devices",
     "account.session_ended": "Signed out another device",
+    "account.2fa_enabled": "Turned on two-factor sign-in",
+    "account.2fa_disabled": "Turned off two-factor sign-in",
+    "account.2fa_reset": "Two-factor sign-in turned off by the server admin",
+    "account.2fa_code_wrong": "Wrong two-factor code",
+    "account.recovery_codes_created": "Made new recovery codes",
+    "account.recovery_code_used": "Used a recovery code",
     "token.created": "API token created",
     "token.revoked": "API token revoked",
     "workspace.created": "Workspace created",

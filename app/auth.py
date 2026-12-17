@@ -31,7 +31,7 @@ from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
 from app.config import get_settings
-from app.models import ApiToken, Project, ProjectMember, User, UserSession, Workspace, WorkspaceInvite, WorkspaceMember
+from app.models import ApiToken, LoginChallenge, Project, ProjectMember, User, UserSession, Workspace, WorkspaceInvite, WorkspaceMember
 
 SESSION_COOKIE = "vaundro_session"
 TOKEN_PREFIX = "vd_"
@@ -191,6 +191,8 @@ def end_all_sessions(db: Session, user_id: uuid.UUID, keep_token: str | None = N
     if keep_token:
         q = q.where(UserSession.token_hash != sha256(keep_token))
     db.execute(q)
+    # a half-finished two-factor log-in (right password, code not yet typed) ends too
+    db.execute(delete(LoginChallenge).where(LoginChallenge.user_id == user_id))
 
 
 def _idle_limit() -> timedelta | None:

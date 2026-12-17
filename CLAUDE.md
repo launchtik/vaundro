@@ -25,6 +25,10 @@ Product name: Vaundro (picked by the maintainer on 11 Dec 2026). The name appear
   `require_role`; `app/api/account.py` `/api/v1/me`
 - `app/web_auth.py` + templates `setup/login/signup/invite/account/members.html`; `app/cli.py`
   (`vaundro` admin commands: create-user, reset-password, add-member, create-token, list-users)
+- `app/two_factor.py` two-factor sign-in: TOTP (RFC 6238, secret Fernet-encrypted from `SECRET_KEY`, last used
+  step stored so a code works once), hashed single-use recovery codes, the log-in challenge (cookie `vaundro_2fa`,
+  path /login, 10 min, 5 tries); pages in `app/web_two_factor.py`, the `/login/code` step in `web_auth.py`,
+  `vaundro reset-2fa` in the CLI
 - `app/api/workspaces.py` workspaces, projects, tags (CRUD, counts), workspace search
 - `app/api/projects.py` project, transcripts (paste/upload/batch), highlights, project search, Dovetail import
 - `app/services.py` logic shared by the API and the web UI (uploads, highlights, search)

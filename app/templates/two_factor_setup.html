@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Turn on two-factor sign-in{% endblock %}
+{% block content %}
+<section class="narrow">
+<h1>Turn on two-factor sign-in</h1>
+<ol class="steps">
+  <li>Open an authenticator app on your phone, such as Google Authenticator, Microsoft Authenticator, 1Password or Aegis.</li>
+  <li>Scan this code with it.
+    <div class="qr">{{ qr|safe }}</div>
+    <details class="small"><summary>Can't scan it?</summary>
+      <p>Add an account by hand and type this key (time-based):</p>
+      <p><code class="key">{{ key }}</code></p>
+    </details></li>
+  <li>Type the 6-digit code the app shows now.</li>
+</ol>
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+<form method="post" action="/account/2fa/enable" class="stack small">
+  <label>Code <input name="code" required autofocus autocomplete="one-time-code" inputmode="numeric" maxlength="12"></label>
+  <button>Turn on</button>
+</form>
+<form method="post" action="/account/2fa/cancel" class="inline small"><button class="secondary">Cancel</button></form>
+</section>
+{% endblock %}
