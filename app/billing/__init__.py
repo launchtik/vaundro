@@ -71,6 +71,7 @@ FEATURES: dict[str, Feature] = {f.key: f for f in (
     Feature("evidence_ai", "AI evidence comparison and contradiction flags", True, built=True),
     Feature("version_history", "Version history for reports and decision notes", False, built=True),
     Feature("digest", "The weekly research digest", False, built=True),
+    Feature("workspace_rules", "Sign-in rules (required two-factor sign-in, allowed email domains)", True, built=True),
     Feature("org_admin", "Organization admin across workspaces", False),
     Feature("sso", "Single sign-on and SCIM", False),
     Feature("retention", "Retention rules", True),
@@ -79,7 +80,7 @@ FEATURES: dict[str, Feature] = {f.key: f for f in (
 )}
 TEAM_FEATURES = frozenset({"log_tools", "private_projects", "decision_tracking", "cross_project_ai",
                            "comments", "evidence_ai",
-                           "version_history", "digest"})
+                           "version_history", "digest", "workspace_rules"})
 BUSINESS_FEATURES = TEAM_FEATURES | {"org_admin", "sso", "retention", "audit_streaming", "custom_roles"}
 
 

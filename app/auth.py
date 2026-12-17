@@ -387,11 +387,50 @@ def must_confirm_email(user: User) -> bool:
 
 # --- workspace access ---------------------------------------------------------------------------
 
-def role_in(db: Session, user: User | None, workspace_id: uuid.UUID) -> str | None:
+# A workspace whose owners require two-factor sign-in (app/workspace_rules.py) is closed to a member who hasn't
+# turned it on: role_in, workspace_ids_for and workspaces_for leave it out, so every page, API and MCP request
+# treats it as if they weren't a member. They stay a member, and it opens again once they turn it on.
+# member_role and all_workspaces_for ignore that rule; use them only for membership itself (joining, leaving,
+# deleting an account), never to decide what someone may see.
+
+class TwoFactorRequired(HTTPException):
+    """A member opened a workspace that requires two-factor sign-in, which their account doesn't have on."""
+
+    def __init__(self, ws: Workspace):
+        super().__init__(403, f"{ws.name} requires two-factor sign-in. Turn it on under Account to open it.")
+        self.ws = ws
+
+
+def _two_factor_on(user: User) -> bool:
+    return user.totp_enabled_at is not None
+
+
+def member_role(db: Session, user: User | None, workspace_id: uuid.UUID) -> str | None:
+    """The user's role in the workspace, whatever its sign-in rules. Not for deciding access: see role_in."""
     if user is None:
         return None
     return db.scalar(select(WorkspaceMember.role).where(WorkspaceMember.workspace_id == workspace_id,
                                                        WorkspaceMember.user_id == user.id))
+
+
+def role_in(db: Session, user: User | None, workspace_id: uuid.UUID) -> str | None:
+    """The user's role, or None if they aren't a member or the workspace is closed to them (see above)."""
+    if user is None:
+        return None
+    row = db.execute(select(WorkspaceMember.role, Workspace.require_two_factor)
+                     .join(Workspace, Workspace.id == WorkspaceMember.workspace_id)
+                     .where(WorkspaceMember.workspace_id == workspace_id, WorkspaceMember.user_id == user.id)).first()
+    if row is None or (row.require_two_factor and not _two_factor_on(user)):
+        return None
+    return row.role
+
+
+def closed_by_two_factor(db: Session, user: User | None, workspace_id: uuid.UUID) -> Workspace | None:
+    """The workspace, if the user is a member and it is closed to them only because it requires two-factor sign-in."""
+    if user is None or _two_factor_on(user) or member_role(db, user, workspace_id) is None:
+        return None
+    ws = db.get(Workspace, workspace_id)
+    return ws if ws is not None and ws.require_two_factor else None
 
 
 def has_role(role: str | None, need: str) -> bool:
@@ -401,6 +440,8 @@ def has_role(role: str | None, need: str) -> bool:
 def check_role(db: Session, user: User, workspace_id: uuid.UUID, need: str, not_found: str = "workspace not found") -> str:
     role = role_in(db, user, workspace_id)
     if role is None:
+        if (closed := closed_by_two_factor(db, user, workspace_id)) is not None:
+            raise TwoFactorRequired(closed)
         raise HTTPException(404, not_found)
     if not has_role(role, need):
         raise HTTPException(403, f"this needs the {need} role in the workspace (you are {role})")
@@ -408,12 +449,31 @@ def check_role(db: Session, user: User, workspace_id: uuid.UUID, need: str, not_
 
 
 def workspace_ids_for(db: Session, user: User) -> list[uuid.UUID]:
-    return list(db.scalars(select(WorkspaceMember.workspace_id).where(WorkspaceMember.user_id == user.id)))
+    """The workspaces this user may open (see role_in)."""
+    q = (select(WorkspaceMember.workspace_id).join(Workspace, Workspace.id == WorkspaceMember.workspace_id)
+         .where(WorkspaceMember.user_id == user.id))
+    if not _two_factor_on(user):
+        q = q.where(Workspace.require_two_factor.is_(False))
+    return list(db.scalars(q))
+
+
+def all_workspaces_for(db: Session, user: User) -> list[tuple[Workspace, str]]:
+    """Every workspace the user is a member of, with their role, including ones closed to them (see role_in)."""
+    return list(db.execute(select(Workspace, WorkspaceMember.role).join(WorkspaceMember)
+                           .where(WorkspaceMember.user_id == user.id).order_by(Workspace.created_at)).all())
 
 
 def workspaces_for(db: Session, user: User) -> list[tuple[Workspace, str]]:
-    return list(db.execute(select(Workspace, WorkspaceMember.role).join(WorkspaceMember)
-                           .where(WorkspaceMember.user_id == user.id).order_by(Workspace.created_at)).all())
+    """The workspaces this user may open, with their role (see role_in)."""
+    rows = all_workspaces_for(db, user)
+    return rows if _two_factor_on(user) else [(ws, role) for ws, role in rows if not ws.require_two_factor]
+
+
+def closed_workspaces_for(db: Session, user: User) -> list[Workspace]:
+    """Workspaces the user is a member of but can't open until they turn on two-factor sign-in."""
+    if _two_factor_on(user):
+        return []
+    return [ws for ws, _ in all_workspaces_for(db, user) if ws.require_two_factor]
 
 
 def add_member(db: Session, workspace_id: uuid.UUID, user_id: uuid.UUID, role: str) -> WorkspaceMember:
@@ -456,6 +516,9 @@ def project_workspace_role(db: Session, user: User, project_id: uuid.UUID, need:
         raise HTTPException(404, "project not found")
     role = role_in(db, user, p.workspace_id)
     if role is None or not can_see_project(db, user, p, role):
+        if role is None and (closed := closed_by_two_factor(db, user, p.workspace_id)) is not None \
+                and can_see_project(db, user, p, member_role(db, user, p.workspace_id)):
+            raise TwoFactorRequired(closed)
         raise HTTPException(404, "project not found")
     if not has_role(role, need):
         raise HTTPException(403, f"this needs the {need} role in the workspace (you are {role})")
@@ -508,6 +571,9 @@ def create_invite(db: Session, workspace_id: uuid.UUID, role: str, created_by: U
     email = normalize_email(email or "") or None
     if email and not valid_email(email):
         raise ValueError("That email address does not look right.")
+    from app import workspace_rules  # imported here to avoid an import cycle
+    if email and (problem := workspace_rules.join_problem(db.get(Workspace, workspace_id), email)):
+        raise ValueError(problem)
     raw = secrets.token_urlsafe(24)
     inv = WorkspaceInvite(workspace_id=workspace_id, email=email, role=role, token_hash=sha256(raw),
                           created_by=created_by.id, expires_at=now() + timedelta(days=INVITE_DAYS))
@@ -530,10 +596,13 @@ class AlreadyMember(ValueError):
 def accept_invite(db: Session, inv: WorkspaceInvite, user: User) -> None:
     if inv.email and inv.email != user.email:
         raise ValueError(f"This invite is for {inv.email}. Log in with that address to accept it.")
-    if role_in(db, user, inv.workspace_id) is not None:  # members change roles on the Members page, not with a link
+    if member_role(db, user, inv.workspace_id) is not None:  # members change roles on the Members page, not with a link
         raise AlreadyMember()
+    from app import workspace_rules  # an owner may limit which email domains can join
+    if problem := workspace_rules.join_problem(db.get(Workspace, inv.workspace_id), user.email):
+        raise ValueError(problem)
     from app import billing  # hosted plans: the member limit (does nothing on self-hosted installs)
-    if role_in(db, user, inv.workspace_id) is None and billing.member_limit_problem(
+    if billing.member_limit_problem(
             db, db.get(Workspace, inv.workspace_id), role=inv.role):
         raise ValueError("This workspace can't take another editor on its current plan, so the invite can't be "
                          "used right now. Ask the workspace owner.")

@@ -29,7 +29,7 @@ from fastapi import Request
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app import audit, auth, billing
+from app import audit, auth, billing, workspace_rules
 from app.models import (AIResult, Comment, CommentMention, CrossAnswer, Decision, DecisionEvent, DecisionEvidence,
                         DecisionLink, EvidenceCheck, Highlight, HighlightTag, Project, ProjectMember, Report,
                         ReportFinding, ReportQuote, SavedSearch, Tag, Transcript, User, Workspace,
@@ -67,6 +67,7 @@ class Result:
     members_paused: list[str] = field(default_factory=list)       # joined as viewers, role paused by the plan
     members_not_here: list[str] = field(default_factory=list)     # no account with a confirmed email here
     members_skipped: list[str] = field(default_factory=list)      # owner chose not to add members
+    members_outside: list[str] = field(default_factory=list)      # address outside the workspace's email domains
     notes: list[str] = field(default_factory=list)
     ids_replaced: int = 0
     written: bool = False
@@ -578,6 +579,9 @@ def _people(db: Session, ws: Workspace, plan: _Plan, importer: User, add_members
             continue
         if not add_members:
             res.members_skipped.append(label)
+            continue
+        if workspace_rules.join_problem(ws, u.email):  # the owner limited who can join (app/workspace_rules.py)
+            res.members_outside.append(label)
             continue
         role, paused = m["role"], None
         if role != "viewer":

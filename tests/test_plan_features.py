@@ -55,7 +55,7 @@ def test_decided_numbers():
     assert {k: p.support_days for k, p in billing.PLANS.items()} == {"starter": 3, "team": 2, "business": 1}
     assert billing.PLANS["team"].features == {"log_tools", "private_projects", "decision_tracking", "cross_project_ai",
                                               "comments", "evidence_ai",
-                                              "version_history", "digest"}
+                                              "version_history", "digest", "workspace_rules"}
     assert billing.PLANS["starter"].features == frozenset()
     # the trial has Team's features but only 2 transcription hours
     assert billing.TRIAL.features == billing.PLANS["team"].features and billing.TRIAL.transcription_hours == 2

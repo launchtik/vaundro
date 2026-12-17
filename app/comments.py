@@ -30,7 +30,7 @@ from sqlalchemy.orm import Session
 
 from app import auth, notify_email
 from app.models import (Comment, CommentMention, Decision, Highlight, Notification, Project, ProjectMember, Report,
-                        Transcript, User, WorkspaceMember)
+                        Transcript, User, Workspace, WorkspaceMember)
 
 FEATURE = "comments"
 BODY_MAX = 5_000
@@ -369,25 +369,28 @@ def counts(db: Session, kind: str, ids) -> dict[uuid.UUID, int]:
                            .group_by(col)).all())
 
 
-def _visible(user_id):
-    """Notifications of ``user_id`` on projects they can still see (member of the workspace, and the project is
-    shared, or they own the workspace, or they are on the private project)."""
-    return and_(
-        Notification.user_id == user_id,
-        Notification.project_id.in_(
-            select(Project.id).join(WorkspaceMember, and_(WorkspaceMember.workspace_id == Project.workspace_id,
-                                                          WorkspaceMember.user_id == user_id))
-            .where(or_(Project.private.is_(False), WorkspaceMember.role == "owner",
-                       exists().where(ProjectMember.project_id == Project.id, ProjectMember.user_id == user_id)))))
+def _visible(user: User):
+    """Notifications of ``user`` on projects they can still see (member of the workspace, and the project is
+    shared, or they own the workspace, or they are on the private project). A workspace that requires two-factor
+    sign-in (app/workspace_rules.py) is left out until the user has it on, like every other page."""
+    user_id = user.id
+    projects = (select(Project.id).join(WorkspaceMember, and_(WorkspaceMember.workspace_id == Project.workspace_id,
+                                                              WorkspaceMember.user_id == user_id))
+                .where(or_(Project.private.is_(False), WorkspaceMember.role == "owner",
+                           exists().where(ProjectMember.project_id == Project.id, ProjectMember.user_id == user_id))))
+    if not auth._two_factor_on(user):
+        projects = projects.join(Workspace, Workspace.id == Project.workspace_id).where(
+            Workspace.require_two_factor.is_(False))
+    return and_(Notification.user_id == user_id, Notification.project_id.in_(projects))
 
 
 def unread_count(db: Session, user: User) -> int:
     return db.scalar(select(func.count()).select_from(Notification)
-                     .where(_visible(user.id), Notification.read_at.is_(None))) or 0
+                     .where(_visible(user), Notification.read_at.is_(None))) or 0
 
 
 def inbox_size(db: Session, user: User) -> int:
-    return db.scalar(select(func.count()).select_from(Notification).where(_visible(user.id))) or 0
+    return db.scalar(select(func.count()).select_from(Notification).where(_visible(user))) or 0
 
 
 @dataclass
@@ -405,7 +408,7 @@ class NoteView:
 
 
 def inbox(db: Session, user: User, *, unread_only: bool = False, page: int = 1) -> tuple[list[NoteView], int]:
-    q = select(Notification).where(_visible(user.id))
+    q = select(Notification).where(_visible(user))
     if unread_only:
         q = q.where(Notification.read_at.is_(None))
     total = db.scalar(select(func.count()).select_from(q.subquery())) or 0
@@ -432,7 +435,7 @@ def inbox(db: Session, user: User, *, unread_only: bool = False, page: int = 1) 
 
 def open_note(db: Session, user: User, note_id: uuid.UUID) -> str | None:
     """Mark one of ``user``'s notifications read and return where it points (None if it isn't theirs to see)."""
-    n = db.scalar(select(Notification).where(_visible(user.id), Notification.id == note_id))
+    n = db.scalar(select(Notification).where(_visible(user), Notification.id == note_id))
     if n is None:
         return None
     n.read_at = n.read_at or now()

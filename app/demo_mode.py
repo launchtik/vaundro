@@ -62,7 +62,7 @@ BLOCKED: list[tuple[str, re.Pattern]] = [(m, re.compile(p)) for m, p in [
     ("POST", r"/workspaces"),
     ("POST", r"/account/password"), ("POST", r"/account/tokens(/.*)?"), ("POST", r"/account/delete"), ("POST", r"/account/2fa(/.*)?"),
     ("POST", r"/w/[^/]+/members/.*"), ("POST", r"/w/[^/]+/invites/.*"),
-    ("POST", r"/w/[^/]+/ai-settings"), ("POST", r"/w/[^/]+/ask"), ("POST", r"/w/[^/]+/evidence"), ("POST", r"/w/[^/]+/delete"), ("POST", r"/w/[^/]+/import"), ("POST", r"/w/[^/]+/sample-project"),
+    ("POST", r"/w/[^/]+/ai-settings"), ("POST", r"/w/[^/]+/ask"), ("POST", r"/w/[^/]+/evidence"), ("POST", r"/w/[^/]+/settings/.*"), ("POST", r"/w/[^/]+/delete"), ("POST", r"/w/[^/]+/import"), ("POST", r"/w/[^/]+/sample-project"),
     ("POST", r"/p/[^/]+/transcripts/(paste|upload)"), ("POST", r"/p/[^/]+/import"), ("POST", r"/p/[^/]+/recordings"),
 ]]
 BLOCKED_MESSAGE = "That isn't available in the demo. On your own copy of Vaundro it works."

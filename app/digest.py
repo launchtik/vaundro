@@ -27,7 +27,7 @@ from sqlalchemy import func, select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
-from app import auth, billing, mail, notify_email, spread
+from app import auth, billing, mail, notify_email, spread, workspace_rules
 from app.config import get_settings
 from app.db import SessionLocal
 from app.models import (Decision, DigestSend, Highlight, HighlightTag, Project, Report, Tag, Transcript, User,
@@ -244,6 +244,7 @@ def recipients(db: Session, ws: Workspace, s: WorkspaceEmailSettings) -> list[tu
                       .where(WorkspaceMember.workspace_id == ws.id).order_by(User.email)).all()
     return [(u, role) for u, role in rows
             if in_audience(role, s.digest_audience) and u.email_confirmed_at is not None
+            and not workspace_rules.closed_to(ws, u)
             and notify_email.wants_digest(db, u.id, ws.id)]
 
 

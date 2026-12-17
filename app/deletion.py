@@ -56,7 +56,7 @@ class AccountPlan:
 
 def account_plan(db: Session, user: User) -> AccountPlan:
     plan = AccountPlan()
-    for ws, role in auth.workspaces_for(db, user):
+    for ws, role in auth.all_workspaces_for(db, user):
         members = db.scalar(select(func.count()).select_from(WorkspaceMember)
                             .where(WorkspaceMember.workspace_id == ws.id)) or 0
         if members <= 1:

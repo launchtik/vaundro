@@ -137,7 +137,7 @@ def main(argv: list[str] | None = None) -> None:
             if ws is None:
                 sys.exit(f"No workspace with slug {args.workspace!r}.")
             user = _user(db, args.email)
-            before = auth.role_in(db, user, ws.id)
+            before = auth.member_role(db, user, ws.id)
             now = auth.add_member(db, ws.id, user.id, args.role).role  # never lowers an existing role
             if before is None:
                 audit.record(db, "member.added", actor_email=CLI, workspace_id=ws.id, target=user.email, role=now,

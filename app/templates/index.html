@@ -7,6 +7,9 @@
 {% if not memberships %}<div class="page-head"><h1>Workspaces</h1><span class="guide-slot" data-guide-slot></span></div>
 {% call empty(1, 'Next: make a workspace.') %}Projects, transcripts and tags live inside a workspace. Name one below. If a teammate already has one, ask them for an invite link.{% endcall %}
 {% else %}<h1>Workspaces</h1>{% endif %}
+{% if closed %}<p class="warn">{% for w in closed %}{{ w.name }}{% if not loop.last %}, {% endif %}{% endfor %}
+  {{ 'requires' if closed|length == 1 else 'require' }} two-factor sign-in. <a href="/account#two-factor">Turn it on</a>
+  to open {{ 'it' if closed|length == 1 else 'them' }}.</p>{% endif %}
 {% if memberships %}
 <ul class="ws-sheets">
   {% for w, r in memberships %}{% set o = overview[w.id] %}

@@ -28,6 +28,10 @@ class Workspace(Base):
         ForeignKey("billing_subscriptions.id", ondelete="SET NULL"))
     # When the payer chose this workspace to be one its plan covers (migration 0023); chosen ones come first.
     billing_chosen_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # Sign-in rules an owner sets (migration 0036, app/workspace_rules.py): members need two-factor sign-in to
+    # open the workspace; only these email domains (space-separated, lower case) may join. NULL means any.
+    require_two_factor: Mapped[bool] = mapped_column(Boolean, server_default="false", default=False)
+    email_domains: Mapped[str | None] = mapped_column(Text)
 
 
 class Project(Base):

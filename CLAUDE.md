@@ -29,6 +29,11 @@ Product name: Vaundro (picked by the maintainer on 11 Dec 2026). The name appear
   step stored so a code works once), hashed single-use recovery codes, the log-in challenge (cookie `vaundro_2fa`,
   path /login, 10 min, 5 tries); pages in `app/web_two_factor.py`, the `/login/code` step in `web_auth.py`,
   `vaundro reset-2fa` in the CLI
+- `app/workspace_rules.py` owners' sign-in rules (`workspaces.require_two_factor`, `workspaces.email_domains`,
+  migration 0036; pages in `app/web_workspace_rules.py`, plan feature `workspace_rules`). Access goes through
+  `auth.role_in`/`workspace_ids_for`/`workspaces_for`, which treat a required-2FA workspace as closed to a member
+  without 2FA (`auth.TwoFactorRequired` sends a browser to /account). `auth.member_role`/`all_workspaces_for` ignore
+  the rule: use them only for membership itself, never for access
 - `app/api/workspaces.py` workspaces, projects, tags (CRUD, counts), workspace search
 - `app/api/projects.py` project, transcripts (paste/upload/batch), highlights, project search, Dovetail import
 - `app/services.py` logic shared by the API and the web UI (uploads, highlights, search)

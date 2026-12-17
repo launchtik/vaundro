@@ -69,13 +69,25 @@
     </form>
   </details>
   <details class="small"><summary>Turn off</summary>
+    {% if tf_owned %}
+    <p>You own {% for w in tf_owned %}<a href="/w/{{ w.slug }}/settings#sign-in-rules">{{ w.name }}</a>{% if not loop.last %}, {% endif %}{% endfor %},
+      which requires two-factor sign-in, so you can't turn yours off. Turn the rule off there first, or hand the workspace
+      to another owner.</p>
+    {% else %}
+    {% if tf_required %}<p class="warn">{% for w in tf_required %}{{ w.name }}{% if not loop.last %}, {% endif %}{% endfor %}
+      {{ 'requires' if tf_required|length == 1 else 'require' }} two-factor sign-in. If you turn yours off, you can't open
+      {{ 'it' if tf_required|length == 1 else 'them' }} until you turn it on again.</p>{% endif %}
     <form method="post" action="/account/2fa/disable" class="stack">
       <label>Password <input type="password" name="password" required autocomplete="current-password"></label>
       <label>Code from your app or a recovery code <input name="code" required autocomplete="one-time-code" maxlength="40"></label>
       <button class="secondary">Turn off two-factor sign-in</button>
     </form>
+    {% endif %}
   </details>
   {% elif two_factor_possible %}
+  {% if tf_required %}<p class="warn small">{% for w in tf_required %}{{ w.name }}{% if not loop.last %}, {% endif %}{% endfor %}
+    {{ 'requires' if tf_required|length == 1 else 'require' }} two-factor sign-in. Set it up below to open
+    {{ 'it' if tf_required|length == 1 else 'them' }}.</p>{% endif %}
   <p class="small">Off. Turn it on so a stolen password alone can't open your account. You need an authenticator
     app on your phone. API tokens and the MCP server keep working as they are.</p>
   <form method="post" action="/account/2fa/setup" class="stack small">
@@ -99,7 +111,7 @@
   {% if n_sessions > 1 %}<form method="post" action="/account/sessions/end" class="inline small"><button class="secondary">Log out everywhere else</button></form>{% endif %}
   <h2>Workspaces</h2>
   <ul class="plain small">
-    {% for w, r in memberships %}<li><a href="/w/{{ w.slug }}">{{ w.name }}</a> <span class="badge">{{ r }}</span></li>{% else %}<li class="muted">None yet.</li>{% endfor %}
+    {% for w, r in memberships %}<li><a href="/w/{{ w.slug }}">{{ w.name }}</a> <span class="badge">{{ r }}</span>{% if w.require_two_factor and not two_factor_on %} <span class="muted">needs two-factor sign-in to open</span>{% endif %}</li>{% else %}<li class="muted">None yet.</li>{% endfor %}
   </ul>
   {% if demo %}
   <h2 id="delete">Delete account</h2>

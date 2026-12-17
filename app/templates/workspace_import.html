@@ -18,12 +18,13 @@
 <p>The export has no research in it.</p>
 {% endif %}
 
-{% if res.members_added or res.members_paused or res.members_not_here or res.members_skipped %}
+{% if res.members_added or res.members_paused or res.members_not_here or res.members_skipped or res.members_outside %}
 <h2>Members</h2>
 {% if res.members_added %}<p>{{ 'Added' if res.written else 'Will be added' }}: {{ res.members_added|join(', ') }}</p>{% endif %}
 {% if res.members_paused %}<p>{{ 'Added' if res.written else 'Will be added' }} as viewers, because the plan has no room
   for more editors (their role comes back when it has): {{ res.members_paused|join(', ') }}</p>{% endif %}
 {% if res.members_skipped %}<p>Not added, because you left the box unticked: {{ res.members_skipped|join(', ') }}</p>{% endif %}
+{% if res.members_outside %}<p>Not added, because their address is outside this workspace's allowed email domains: {{ res.members_outside|join(', ') }}</p>{% endif %}
 {% if res.members_not_here %}<p>No account on this server yet: {{ res.members_not_here|join(', ') }}.
   {% if res.written %}Invite them from <a href="/w/{{ ws.slug }}/members">Members</a>; their comments still show their names.
   {%- else %}Their comments keep their names. To keep them linked to their accounts, have them sign up here first,

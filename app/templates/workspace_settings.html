@@ -7,6 +7,50 @@
   <a href="/w/{{ ws.slug }}/access">Transcript access log</a> · <a href="/w/{{ ws.slug }}/ai-settings">AI settings</a></p>
 
 {% from "_drop.html" import drop %}
+{% from "_plan_note.html" import plan_note %}
+<h2 id="sign-in-rules">Sign-in rules {{ plan_note(plan_state, "workspace_rules") }}</h2>
+{% if not rules_allowed and rules_problem %}<p class="muted small">{{ rules_problem }} Rules already on stay on, and you can turn them off.</p>{% endif %}
+
+<h3>Two-factor sign-in</h3>
+{% if ws.require_two_factor %}
+<p><span class="badge">required</span> Members need two-factor sign-in on to open this workspace, in the browser, the
+  API and MCP alike.</p>
+{% if rules_without_tf %}
+<p class="warn small">{{ rules_without_tf|length }} member{{ 's' if rules_without_tf|length != 1 }} can't open it until
+  they turn it on under Account:
+  {% for u, r in rules_without_tf %}{{ u.email }}{% if not loop.last %}, {% endif %}{% endfor %}.</p>
+{% endif %}
+<form method="post" action="/w/{{ ws.slug }}/settings/two-factor" class="inline small">
+  <input type="hidden" name="require" value="off"><button class="secondary">Stop requiring it</button></form>
+{% else %}
+<p class="small">Off. Members can open this workspace with only their password.</p>
+{% if demo %}<p class="small muted">Not available in the demo.</p>
+{% elif not rules_tf_possible %}<p class="small muted">Two-factor sign-in needs <code>SECRET_KEY</code> set on this server.</p>
+{% elif not rules_you_have_tf %}<p class="small">To require it, first <a href="/account#two-factor">turn on two-factor sign-in for your own account</a>.</p>
+{% elif rules_allowed %}
+{% if rules_without_tf %}<p class="small">If you require it, {{ rules_without_tf|length }} member{{ 's' if rules_without_tf|length != 1 }}
+  can't open the workspace until they turn it on:
+  {% for u, r in rules_without_tf %}{{ u.email }}{% if not loop.last %}, {% endif %}{% endfor %}.
+  They stay members, and nothing is deleted.</p>{% endif %}
+<form method="post" action="/w/{{ ws.slug }}/settings/two-factor" class="inline small">
+  <input type="hidden" name="require" value="on"><button>Require two-factor sign-in</button></form>
+{% endif %}
+{% endif %}
+
+<h3>Who can join</h3>
+<form method="post" action="/w/{{ ws.slug }}/settings/email-domains" class="stack small">
+  <label>Email domains that may join, one per line. Leave empty to let anyone you invite join.
+    <textarea name="domains" rows="3" placeholder="example.com" autocomplete="off"{% if demo %} disabled{% endif %}>{{ rules_domains }}</textarea></label>
+  <p class="muted">Invites and new members must have an address at one of these domains. A domain matches exactly, so
+    example.com doesn't cover mail.example.com. People already in the workspace stay.</p>
+  {% if not demo %}<button class="secondary">Save domains</button>{% endif %}
+</form>
+{% if rules_outside %}
+<p class="warn small">Already members with an address outside these domains:
+  {% for u, r in rules_outside %}{{ u.email }}{% if not loop.last %}, {% endif %}{% endfor %}.
+  Remove them on the <a href="/w/{{ ws.slug }}/members">Members</a> page if they shouldn't be here.</p>
+{% endif %}
+
 <h2>Export</h2>
 <p>Download everything in this workspace as one zip file: every transcript (as text and as JSON with timings),
   highlights and tags (as CSV and JSON), reports, decision notes, comments, saved searches, saved AI results,

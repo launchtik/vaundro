@@ -193,7 +193,11 @@ closed. Then set up backups, and know how to update:
   code from an authenticator app at log-in, with ten single-use recovery codes
   for a lost phone. It needs `SECRET_KEY` (the app secret is stored encrypted
   with it). API tokens and the MCP server are not affected. If someone loses
-  both, the server admin turns it off with `vaundro reset-2fa EMAIL`. Ten wrong passwords in 15 minutes for one
+  both, the server admin turns it off with `vaundro reset-2fa EMAIL`. A workspace
+  owner can **require two-factor sign-in** for everyone in the workspace, and list
+  the **email domains** that may join (Workspace settings, Sign-in rules). A member
+  without two-factor sign-in stays a member but can't open the workspace, in the
+  browser, the API or MCP, until they turn it on. Ten wrong passwords in 15 minutes for one
   email, or from one IP address, lock it out for 15 minutes ("Too many failed
   attempts"). The counter lives in the app process, so a restart clears it.
   One address can make at most 20 new accounts an hour. Pages send a Content

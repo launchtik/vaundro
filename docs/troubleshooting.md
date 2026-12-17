@@ -40,6 +40,14 @@ Type one of your recovery codes where the log-in page asks for the code. If you 
 runs the server turns two-factor sign-in off for you: `docker compose exec api vaundro reset-2fa you@example.com`.
 Then log in with your password and turn it on again on the Account page.
 
+**A workspace sends me to the Account page instead of opening.**
+Its owners require two-factor sign-in. Turn it on under Account, Two-factor sign-in, and the workspace opens again.
+API tokens and MCP see the workspace again at the same moment. Nothing in the workspace was deleted.
+
+**"Only takes people with an email address at ..." when I accept an invite.**
+The workspace's owners limit who can join to some email domains. Log in with an address at one of them, or ask an
+owner. The domain must match exactly: `example.com` doesn't cover `mail.example.com`.
+
 **"That code isn't right" although the app shows it.**
 Codes depend on the time. Set your phone's clock to update automatically, and check the server's clock too.
 
