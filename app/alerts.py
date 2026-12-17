@@ -137,11 +137,7 @@ def check(db: Session, settings: Settings, errors: Counter) -> list[Problem]:
                              "The full error is in the app's logs on your host."))
 
     from app import backups, railway_audit
-    b = backups.status(db, settings)
-    if b["stale"]:
-        found.append(Problem("backup_stale", "The nightly database copy has not succeeded for over a day",
-                             f"Last success: {b['last_success'] or 'never'}. Last error: {b['last_error'] or '-'}.\n"
-                             "Run `vaundro backup run` to see why (docs/backups.md)."))
+    found += [Problem(*h) for h in backups.health(db, settings)]
     r = railway_audit.status(db, settings)
     if r["stale"]:
         found.append(Problem("railway_audit_stale", "Copying Railway's audit log has stopped",

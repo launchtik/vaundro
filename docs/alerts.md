@@ -5,7 +5,8 @@ people using it do. It sends an email when:
 
 - **the site stops answering** (with `ALERT_WATCH_URL`, see below),
 - **server errors pile up**: `ALERT_ERROR_THRESHOLD` or more in one check,
-- **the nightly database copy** hasn't succeeded for over a day ([backups.md](backups.md)),
+- **the nightly database copy** hasn't succeeded for over a day, is set up but can't run, or the
+  newest copy is less than half the size of the one before ([backups.md](backups.md#what-each-nightly-run-checks)),
 - **copying Railway's audit log** has stopped ([backups.md](backups.md#railway)),
 - **recordings wait** more than 15 minutes with no transcription worker running
   ([transcription.md](transcription.md)).

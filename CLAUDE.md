@@ -62,6 +62,11 @@ Product name: Vaundro (picked by the maintainer on 11 Dec 2026). The name appear
 - `app/railway_audit.py` copies Railway's audit log (dashboard server/DB access, deploys) via the GraphQL API into
   `railway_audit_events` (migration 0007, append-only like `audit_events`) every 6h when `RAILWAY_AUDIT_TOKEN` is set;
   background thread started in `main.lifespan`, pg advisory lock, runs in `railway_audit_runs`. Tests fake the HTTP call.
+- `app/backups.py` nightly `pg_dump` encrypted with age to R2/S3, plus an encrypted manifest (row counts and
+  checksums per table from the same snapshot), read back after upload; `health()` feeds `app/alerts.py`.
+  `app/backup_store.py` (S3 signing) and `app/restore.py` (`python3 -m app.restore`: restore into an empty DB and
+  compare with the manifest) are standard library only and Python 3.9 safe: they run on the operator's computer
+  without Vaundro installed. Keep them that way (tests/test_backup_restore.py checks).
 - `app/export.py` workspace export zip (owners; `/w/{slug}/export`, `GET /api/v1/workspaces/{id}/export`)
 - `app/deletion.py` workspace deletion (DB cascade) and account deletion (only-member workspaces go with it;
   only owner of a shared workspace blocks it). Pages: `/w/{slug}/settings`, `/account#delete`
