@@ -7,7 +7,7 @@ from pydantic import SecretStr
 from fastapi.testclient import TestClient
 from sqlalchemy import text
 
-from app import alerts, mail
+from app import alerts, backups, mail
 from app.config import Settings, get_settings
 from app.db import SessionLocal, engine
 from app.models import BackupRun
@@ -34,6 +34,9 @@ def _backups_on(monkeypatch, s):
                      backup_s3_access_key_id="k", backup_s3_secret_access_key=SecretStr("secret"),
                      backup_age_recipient="age1" + "q" * 58).items():
         monkeypatch.setattr(s, k, v)
+    # Pretend pg_dump and age are installed, as they are in the image: CI runners and dev machines may lack
+    # age, which would add a "backup_setup" alert this test isn't about.
+    monkeypatch.setattr(backups.shutil, "which", lambda tool: f"/usr/bin/{tool}")
 
 
 def test_off_unless_set():
