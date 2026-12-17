@@ -137,6 +137,7 @@ and what they can choose (`plan_ended`, `plan_limits` in
 | Business to Team | The plan covers the workspace its payer chose (Billing, Cover this workspace), otherwise the oldest one. The others are read-only with everything kept and exportable, their owners are emailed when the payer moves the plan, and they are writable again on Business |
 | Fewer transcription hours | Existing transcripts stay; new recordings wait for next month's hours or a bigger plan |
 | Retention rules end | Not built yet. When built, rules stop deleting anything once the plan no longer includes them |
+| Team to Starter, for decision notes | Notes stay as they are, owners and Implemented included. Setting an owner, marking Implemented and the new-evidence check need Team again; every other part of a note keeps working |
 | Shared reports lose eligibility | No external sharing exists yet. When built, links switch off (never delete the report) |
 | API limits or a member's role go down | Applied on the very next request; tokens keep their scope but the role and plan are checked each time |
 

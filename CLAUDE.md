@@ -45,6 +45,11 @@ Product name: Vaundro (picked by the maintainer on 11 Dec 2026). The name appear
   highlight), `app/reports_web.py` routes under `/p/{id}/reports` and `/p/{id}/r/{rid}`, `app/report_pdf.py` PDF
   via fpdf2 with fonts in `app/fonts/`, `app/report_md.py` Markdown and the "Copy with source" text
   (`app/static/copy-quote.js`). docs/reports.md. No outside sharing yet.
+- `app/decisions.py` decision notes (question, outcome, rationale, status, evidence for/against as highlight
+  snapshots like report quotes, links to reports/findings, history in `decision_events`; migration 0028),
+  `app/decisions_web.py` routes under `/p/{id}/decisions` and `/p/{id}/d/{did}`. Owners, the Implemented status and
+  new evidence (highlights added later that share a tag with the evidence) are plan feature `decision_tracking`.
+  docs/decisions.md.
 - `app/ai/` AI analysis: `providers.py` (AIProvider protocol, AnthropicProvider, FakeProvider for tests,
   `get_provider`: a workspace's own settings (key, or an `openai`/`azure` server URL) win and then use only the
   workspace's key; otherwise env `AI_*` with `AI_API_KEY` > `ANTHROPIC_API_KEY`/`OPENAI_API_KEY`/`AZURE_OPENAI_API_KEY`),
@@ -75,7 +80,7 @@ Product name: Vaundro (picked by the maintainer on 11 Dec 2026). The name appear
   `app/backup_store.py` (S3 signing) and `app/restore.py` (`python3 -m app.restore`: restore into an empty DB and
   compare with the manifest) are standard library only and Python 3.9 safe: they run on the operator's computer
   without Vaundro installed. Keep them that way (tests/test_backup_restore.py checks).
-- `app/ops.py` operator dashboard data (revenue from list prices, customers, usage, onboarding, server health), `app/ops_web.py` `/ops` (404 unless the account is in `OPERATOR_EMAILS`; also needs two-factor on; never in the demo; each visit audited), templates `ops.html`/`ops_2fa.html`, docs/admin-dashboard.md. Account details, counts and sizes only: never read or show project, transcript, highlight, tag, report or AI text there. Restore drills are recorded in `restore_drills` (migration 0027) from the page or `vaundro backup drill-done`.
+- `app/ops.py` operator dashboard data (revenue from list prices, customers, usage, onboarding, server health), `app/ops_web.py` `/ops` (404 unless the account is in `OPERATOR_EMAILS`; also needs two-factor on; never in the demo; each visit audited), templates `ops.html`/`ops_2fa.html`, docs/admin-dashboard.md. Account details, counts and sizes only: never read or show project, transcript, highlight, tag, report or AI text there. Restore drills are recorded in `restore_drills` (migration 0028) from the page or `vaundro backup drill-done`.
 - `app/export.py` workspace export zip (owners; `/w/{slug}/export`, `GET /api/v1/workspaces/{id}/export`)
 - `app/deletion.py` workspace deletion (DB cascade) and account deletion (only-member workspaces go with it;
   only owner of a shared workspace blocks it). Pages: `/w/{slug}/settings`, `/account#delete`

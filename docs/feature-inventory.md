@@ -125,6 +125,8 @@ Checked by running `services.search` on the sample interviews (Postgres 16, 14 D
 | How many people are behind a finding: highlights, interviews and participants side by side ("17 highlights · 8 interviews · 6 participants") in tag lists, a tag's highlights page, search results, AI themes and answers, the tags API and MCP `list_tags` | Available | `app/spread.py`, `tests/test_spread.py`. A participant is the name on an interview (case and spacing ignored, also across projects); an interview with no name counts as one person of its own and the page says so; a quote not linked to an interview counts as a highlight only. Quotes by the interviewer aren't told apart |
 | Result count | Up to 100 on the web pages; API default 20 (`limit`) | `app/web.py`, `app/api/*.py` |
 | Semantic (meaning-based) search | Not supported | Phase 8 idea |
+| Decision notes: question, outcome, why, status, evidence for and against with the same counts, linked reports and findings, history; quotes kept and marked removed when a highlight is deleted; in the workspace export | Available | `app/decisions.py`, migration 0028, `tests/test_decisions.py`, docs/decisions.md |
+| Decision tracking: an owner, the Implemented status, new matching evidence since the decision; on the hosted service, Team and Business | Available | `decision_tracking` in `app/billing/__init__.py`, `tests/test_decisions.py` |
 
 ## Dovetail migration
 
