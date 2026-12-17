@@ -57,22 +57,93 @@ The Docker image includes `pg_dump` and `age`. Without Docker, install `postgres
    `BACKUP_S3_SECRET_ACCESS_KEY` and `BACKUP_AGE_RECIPIENT` (the `age1...` key), and restart.
 5. **Check it:** `vaundro backup run` makes a copy now. `vaundro backup status` or
    `GET /healthz/backup` shows the last success; `stale` turns `true` after 26 hours without one.
+6. **Do a [restore drill](#restore-drill)** with the private key, so you know the key and the
+   copies work.
 
 If the server was down at the nightly hour, it makes a copy about 15 minutes after it starts
 again when the last one is older than 20 hours. Two servers on one database never copy at once.
 
-### Restoring from a nightly copy
+### What each nightly run checks
 
-On your own computer, with the private key:
+Next to each copy, Vaundro uploads `<same name>.manifest.json.age`, encrypted to the same key: the
+size and SHA-256 of the copy, the database version, and every table's row count and a checksum of its
+contents, all taken from the same database snapshot as the dump. It holds no interview text. After
+uploading, Vaundro downloads the copy again and compares its SHA-256; a copy that didn't arrive whole
+counts as a failed run.
 
-```sh
-vaundro backup list                       # or list the bucket in Cloudflare's dashboard
-vaundro backup fetch vaundro-2027-01-12T180000Z.dump.age
-age -d -i vaundro-backup-key.txt vaundro-2027-01-12T180000Z.dump.age > vaundro.dump
-```
+With [email alerts](alerts.md) on, you hear about it when:
 
-Then restore `vaundro.dump` as below. Try this once after setting it up, into a scratch
-database, so you know the key and the copies work.
+- backups are set up but can't run (for example `pg_dump` or `age` missing from the image),
+- no copy has succeeded for over a day (the last error is in the email),
+- the newest copy is less than half the size of the one before (once copies are over 64 KB), which is
+  worth a restore drill unless a lot of data was deleted on purpose.
+
+The server can't open its own copies, so it can't prove they restore. Only a restore drill with the
+private key does that.
+
+### Restore drill
+
+Do this once after setting backups up, then about once a month, on your own computer. It restores a
+copy into a new, empty scratch database and checks every table against the manifest.
+
+1. **Install the tools** (once). On a Mac with [Homebrew](https://brew.sh):
+
+   ```sh
+   brew install age postgresql@17
+   brew services start postgresql@17
+   export PATH="$(brew --prefix postgresql@17)/bin:$PATH"
+   ```
+
+   On Debian or Ubuntu: `sudo apt install age postgresql`. The PostgreSQL tools must be the same major
+   version as the server that made the copy, or newer. Python 3.9 or newer is enough; you don't need to
+   install Vaundro or its packages.
+2. **Get the restore script:** `git clone https://github.com/launchtik/vaundro && cd vaundro`
+   (or `git pull` in an existing clone).
+3. **Make a scratch database:** `createdb vaundro_drill`.
+4. **Get the copy.** Either download the newest `.dump.age` file and its `.manifest.json.age` file
+   from the bucket in Cloudflare's dashboard (R2, your bucket, Objects) into one folder, or let the
+   script download them: set `BACKUP_S3_ENDPOINT`, `BACKUP_S3_BUCKET`, `BACKUP_S3_ACCESS_KEY_ID` and
+   `BACKUP_S3_SECRET_ACCESS_KEY` in your shell (an R2 token with Object Read on this bucket is enough;
+   add `BACKUP_PREFIX` if you use one).
+5. **Restore and check:**
+
+   ```sh
+   # files you downloaded (the manifest is found next to the copy):
+   python3 -m app.restore --file ~/Downloads/vaundro-2027-01-12T180000Z.dump.age \
+       --identity vaundro-backup-key.txt --into postgresql://localhost/vaundro_drill
+   # or straight from the bucket:
+   python3 -m app.restore --latest --identity vaundro-backup-key.txt --into postgresql://localhost/vaundro_drill
+   ```
+
+   It checks the copy against its manifest, refuses any database that isn't empty, decrypts the copy
+   straight into `pg_restore` (the plain dump never touches your disk), then compares every table.
+   It ends with `Every table matches the copy's manifest.` and exits 0, or lists each table that
+   differs and exits 1.
+6. **Clean up:** `dropdb vaundro_drill`, and put the key file back where you keep it.
+
+`python3 -m app.restore --list` lists the copies in the bucket. On a server with Vaundro installed,
+`vaundro backup restore ...` is the same command, and `vaundro backup fetch KEY` downloads a copy with
+its manifest.
+
+### Restoring the service from a nightly copy
+
+When the live database is lost or damaged:
+
+1. **Stop writes:** take the app and the transcription worker down (on Railway: remove their active
+   deployments), so nothing writes to a half-restored database.
+2. **Make a new, empty database.** On Railway: add a new PostgreSQL service in the same project. Don't
+   restore into the damaged one; keep it until the new one is checked.
+3. **Restore into it from your computer** with the drill's command, `--into` set to the new
+   database's public address (on Railway: the new database's Variables tab, `DATABASE_PUBLIC_URL`).
+   Pick the newest copy from before the damage with `--key` (see `--list`). Wait for
+   `Every table matches the copy's manifest.`
+4. **Point the app at it:** set the app's and the worker's `DATABASE_URL` to the new database (on
+   Railway, a reference to the new service's `DATABASE_URL`) and deploy. The app applies any newer
+   migrations as it starts. Keep the same `SECRET_KEY`, or saved AI keys can't be read.
+5. **Check:** sign in, open a few projects and search. `vaundro backup run` makes a fresh copy of the
+   restored database; `GET /healthz/backup` should show it.
+6. **Afterwards:** anything written after the copy you restored is gone. Tell the people affected.
+   Delete the old database only once you're sure.
 
 ## Restoring
 

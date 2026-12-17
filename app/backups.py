@@ -6,19 +6,24 @@ BACKUP_HOUR_UTC: ``pg_dump -Fc`` of the whole database, encrypted with ``age`` t
 ``<BACKUP_PREFIX>vaundro-<UTC time>.dump.age``. The plain dump never touches the disk; only the
 encrypted file does, in a temporary directory deleted after the upload.
 
+Beside each copy goes ``<same name>.manifest.json.age``, also encrypted: every table's row count and checksum,
+taken in the same database snapshot as the dump. The copy is then downloaded again and its SHA-256 compared,
+so a run only counts as a success once the stored copy is known to be whole. ``python3 -m app.restore``
+(on your own computer, with the private key) restores a copy into an empty database and checks every table
+against its manifest.
+
 Nothing is ever deleted from the bucket by Vaundro: set a lifecycle rule on the bucket for how long
 copies are kept, and give the access key write access only to that bucket.
 
 Each run is noted in ``backup_runs``. ``/healthz/backup`` and ``vaundro backup status`` say when the
 last copy succeeded; ``stale`` turns true after 26 hours without one.
 
-Run by hand: ``vaundro backup run`` / ``status`` / ``list`` / ``fetch KEY``. Restoring is in
-docs/backups.md: decrypt with ``age -d -i key.txt`` and pipe into ``pg_restore``.
+Run by hand: ``vaundro backup run`` / ``status`` / ``list`` / ``fetch KEY``. Restoring: docs/backups.md.
+``health()`` feeds the email alerts (app/alerts.py): set up but can't run, stale, or a copy that shrank.
 
 The storage secret and the database password are never logged or stored.
 """
-import hashlib
-import hmac
+import json
 import logging
 import os
 import re
@@ -26,16 +31,16 @@ import shutil
 import subprocess
 import tempfile
 import threading
-import urllib.error
-import urllib.parse
-import urllib.request
-import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
 
 from sqlalchemy import func, select, text
 from sqlalchemy.engine import make_url
 from sqlalchemy.orm import Session
 
+from app import restore as restore_check
+from app.backup_store import (DUMP_SUFFIX, BackupError, Bucket, copies, local_http, manifest_key,  # noqa: F401
+                              sha256_file)
+from app.backup_store import sign as _sign
 from app.config import Settings, get_settings
 from app.db import SessionLocal, engine
 from app.models import BackupRun
@@ -44,12 +49,9 @@ log = logging.getLogger("vaundro.backups")
 
 LOCK_KEY = 7_202_613            # pg advisory lock, so two containers never back up at once
 STALE_AFTER = timedelta(hours=26)
+SHRINK_RATIO = 0.5              # a copy under half the size of the one before is worth a look
+SHRINK_MIN_BYTES = 64 * 1024    # ...once copies are big enough for the size to mean something
 RECIPIENT = re.compile(r"^age1[0-9a-z]{58}$")
-TIMEOUT = 600                   # seconds for one HTTP request to the storage
-
-
-class BackupError(Exception):
-    pass
 
 
 def enabled(settings: Settings | None = None) -> bool:
@@ -67,7 +69,7 @@ def problems(settings: Settings | None = None) -> list[str]:
                    "BACKUP_S3_SECRET_ACCESS_KEY and BACKUP_AGE_RECIPIENT")
     elif not RECIPIENT.match(s.backup_age_recipient.strip()):
         out.append("BACKUP_AGE_RECIPIENT must be an age public key (age1..., from age-keygen)")
-    if s.backup_s3_endpoint and not (s.backup_s3_endpoint.startswith("https://") or _local(s.backup_s3_endpoint)):
+    if s.backup_s3_endpoint and not (s.backup_s3_endpoint.startswith("https://") or local_http(s.backup_s3_endpoint)):
         out.append("BACKUP_S3_ENDPOINT must start with https://")
     for tool in ("pg_dump", "age"):
         if shutil.which(tool) is None:
@@ -75,100 +77,35 @@ def problems(settings: Settings | None = None) -> list[str]:
     return out
 
 
-def _local(url: str) -> bool:
-    """Plain http is allowed only to this machine (a local MinIO, or the tests)."""
-    return urllib.parse.urlsplit(url).hostname in ("localhost", "127.0.0.1", "::1") and url.startswith("http://")
+# --- S3 requests (app/backup_store.py, shared with the restore script) ----------------------------------------
 
-
-# --- S3 requests (AWS Signature Version 4, which R2 and other S3-compatible services accept) ----------------
-
-def _quote(s: str) -> str:
-    return urllib.parse.quote(s, safe="-_.~")
+def bucket(settings: Settings) -> Bucket:
+    return Bucket(settings.backup_s3_endpoint or "", settings.backup_s3_bucket or "",
+                  settings.backup_s3_access_key_id or "",
+                  settings.backup_s3_secret_access_key.get_secret_value() if settings.backup_s3_secret_access_key
+                  else "", settings.backup_s3_region or "auto", settings.backup_prefix or "")
 
 
 def sign(method: str, url: str, headers: dict, settings: Settings, payload_hash: str = "UNSIGNED-PAYLOAD",
          when: datetime | None = None) -> dict:
-    """Headers for one signed request: the given ones plus Host, X-Amz-Date, X-Amz-Content-Sha256 and
-    Authorization."""
-    when = when or datetime.now(timezone.utc)
-    amz_date, day = when.strftime("%Y%m%dT%H%M%SZ"), when.strftime("%Y%m%d")
-    region, service = settings.backup_s3_region or "auto", "s3"
-    parts = urllib.parse.urlsplit(url)
-    path = "/".join(_quote(urllib.parse.unquote(seg)) for seg in (parts.path or "/").split("/"))
-    query = "&".join(f"{_quote(k)}={_quote(v)}" for k, v in
-                     sorted(urllib.parse.parse_qsl(parts.query, keep_blank_values=True)))
-    out = {**headers, "Host": parts.netloc, "X-Amz-Date": amz_date, "X-Amz-Content-Sha256": payload_hash}
-    canon = {k.lower(): " ".join(str(v).split()) for k, v in out.items()}
-    signed = ";".join(sorted(canon))
-    request = "\n".join([method, path, query, *(f"{k}:{canon[k]}" for k in sorted(canon)), "", signed, payload_hash])
-    scope = f"{day}/{region}/{service}/aws4_request"
-    to_sign = "\n".join(["AWS4-HMAC-SHA256", amz_date, scope, hashlib.sha256(request.encode()).hexdigest()])
-    key = ("AWS4" + settings.backup_s3_secret_access_key.get_secret_value()).encode()
-    for part in (day, region, service, "aws4_request"):
-        key = hmac.new(key, part.encode(), hashlib.sha256).digest()
-    signature = hmac.new(key, to_sign.encode(), hashlib.sha256).hexdigest()
-    out["Authorization"] = (f"AWS4-HMAC-SHA256 Credential={settings.backup_s3_access_key_id}/{scope}, "
-                            f"SignedHeaders={signed}, Signature={signature}")
-    return out
-
-
-def _url(settings: Settings, key: str = "", query: str = "") -> str:
-    base = settings.backup_s3_endpoint.rstrip("/") + "/" + _quote(settings.backup_s3_bucket)
-    if key:
-        base += "/" + "/".join(_quote(seg) for seg in key.split("/"))
-    return base + (f"?{query}" if query else "")
-
-
-def _send(method: str, url: str, settings: Settings, body=None, headers: dict | None = None):
-    req = urllib.request.Request(url, data=body, method=method,
-                                 headers=sign(method, url, headers or {}, settings))
-    try:
-        return urllib.request.urlopen(req, timeout=TIMEOUT)
-    except urllib.error.HTTPError as e:
-        detail = e.read(300).decode("utf-8", "replace")
-        code = re.search(r"<Code>([^<]+)</Code>", detail)
-        raise BackupError(f"storage said {e.code}" + (f" ({code.group(1)})" if code else "")) from None
-    except urllib.error.URLError as e:
-        raise BackupError(f"could not reach the storage: {e.reason}") from None
+    """Headers for one signed request (AWS Signature Version 4, which R2 accepts)."""
+    b = bucket(settings)
+    return _sign(method, url, headers, access_key_id=b.access_key_id, secret=b.secret_access_key,
+                 region=b.region, payload_hash=payload_hash, when=when)
 
 
 def upload(settings: Settings, path: str, key: str) -> None:
-    size = os.path.getsize(path)
-    with open(path, "rb") as f:
-        _send("PUT", _url(settings, key), settings, body=f,
-              headers={"Content-Length": str(size), "Content-Type": "application/octet-stream"}).close()
+    bucket(settings).upload(path, key)
 
 
 def list_copies(settings: Settings | None = None) -> list[dict]:
     """Every object under BACKUP_PREFIX, newest first: key, size, modified."""
-    settings = settings or get_settings()
-    out, token = [], None
-    while True:
-        q = {"list-type": "2", "prefix": settings.backup_prefix or ""}
-        if token:
-            q["continuation-token"] = token
-        with _send("GET", _url(settings, query=urllib.parse.urlencode(q)), settings) as r:
-            root = ET.fromstring(r.read())
-        ns = {"s3": root.tag.split("}")[0].strip("{")} if root.tag.startswith("{") else {}
-        p = "s3:" if ns else ""
-        for c in root.findall(f"{p}Contents", ns):
-            out.append({"key": c.findtext(f"{p}Key", namespaces=ns),
-                        "size": int(c.findtext(f"{p}Size", "0", namespaces=ns)),
-                        "modified": c.findtext(f"{p}LastModified", namespaces=ns)})
-        if root.findtext(f"{p}IsTruncated", namespaces=ns) != "true":
-            break
-        token = root.findtext(f"{p}NextContinuationToken", namespaces=ns)
-    return sorted(out, key=lambda c: c["key"], reverse=True)
+    return bucket(settings or get_settings()).list()
 
 
 def fetch(settings: Settings, key: str, path: str) -> int:
     """Download one copy (still encrypted) to path. Returns its size."""
-    n = 0
-    with _send("GET", _url(settings, key), settings) as r, open(path, "wb") as f:
-        while chunk := r.read(1 << 20):
-            f.write(chunk)
-            n += len(chunk)
-    return n
+    return bucket(settings).fetch(key, path)[0]
 
 
 # --- making a copy ------------------------------------------------------------------------------------------
@@ -194,10 +131,19 @@ def _scrub(msg: str, settings: Settings) -> str:
     return msg.strip()[:500]
 
 
-def dump_encrypted(settings: Settings, path: str) -> int:
-    """pg_dump piped straight into age; only the encrypted file is written. Returns its size."""
-    dump = subprocess.Popen(["pg_dump", "-Fc", "--no-owner", "--no-privileges"], env=_pg_env(settings.database_url),
-                            stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+def _encrypt(settings: Settings, data: bytes, path: str) -> None:
+    r = subprocess.run(["age", "-r", settings.backup_age_recipient.strip(), "-o", path], input=data,
+                       capture_output=True)
+    if r.returncode != 0:
+        raise BackupError("age failed: " + _scrub(r.stderr.decode("utf-8", "replace"), settings))
+
+
+def dump_encrypted(settings: Settings, path: str, snapshot: str | None = None) -> int:
+    """pg_dump piped straight into age; only the encrypted file is written. Returns its size.
+
+    With ``snapshot`` (from pg_export_snapshot), the dump sees exactly the data that transaction sees."""
+    cmd = ["pg_dump", "-Fc", "--no-owner", "--no-privileges"] + ([f"--snapshot={snapshot}"] if snapshot else [])
+    dump = subprocess.Popen(cmd, env=_pg_env(settings.database_url), stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     enc = subprocess.Popen(["age", "-r", settings.backup_age_recipient.strip(), "-o", path],
                            stdin=dump.stdout, stderr=subprocess.PIPE)
     dump.stdout.close()  # age owns the pipe now
@@ -209,6 +155,24 @@ def dump_encrypted(settings: Settings, path: str) -> int:
     if enc.returncode != 0:
         raise BackupError("age failed: " + _scrub(enc_err.decode("utf-8", "replace"), settings))
     return os.path.getsize(path)
+
+
+def dump_with_manifest(settings: Settings, path: str) -> dict:
+    """Encrypted dump at path, plus what the restore checks it against: every table's row count and checksum,
+    taken in the same snapshot as the dump (app/restore.py). Returns the manifest (not yet encrypted)."""
+    with engine.connect().execution_options(isolation_level="REPEATABLE READ") as conn:
+        snapshot = conn.scalar(text("SELECT pg_export_snapshot()"))
+        for name, value in restore_check.CHECK_SETTINGS.items():
+            conn.execute(text("SELECT set_config(:n, :v, true)"), {"n": name, "v": value})
+        size = dump_encrypted(settings, path, snapshot)  # the snapshot stays open until the dump is done
+        columns = conn.execute(text(restore_check.COLUMNS_SQL)).all()
+        tables = restore_check.tables_from_rows(conn.execute(text(restore_check.checksum_sql(columns))).all())
+        version = conn.scalar(text("SELECT version_num FROM alembic_version")) if "alembic_version" in tables else None
+        server = conn.scalar(text("SHOW server_version"))
+        conn.rollback()
+    return {"format": restore_check.MANIFEST_FORMAT, "created_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+            "dump_bytes": size, "dump_sha256": sha256_file(path), "alembic_version": version,
+            "postgres_version": server, "tables": tables}
 
 
 def run_once(db: Session, settings: Settings | None = None) -> BackupRun:
@@ -229,16 +193,26 @@ def _run(db: Session, settings: Settings) -> BackupRun:
     run = BackupRun()
     db.add(run)
     db.commit()
-    key = f"{settings.backup_prefix or ''}vaundro-{datetime.now(timezone.utc):%Y-%m-%dT%H%M%SZ}.dump.age"
+    key = f"{settings.backup_prefix or ''}vaundro-{datetime.now(timezone.utc):%Y-%m-%dT%H%M%SZ}{DUMP_SUFFIX}"
+    store = bucket(settings)
     try:
         with tempfile.TemporaryDirectory(prefix="vaundro-backup-") as tmp:
             path = os.path.join(tmp, "copy.dump.age")
-            size = dump_encrypted(settings, path)
-            upload(settings, path, key)
-        run.ok, run.key, run.bytes = True, key, size
+            manifest = dump_with_manifest(settings, path)
+            manifest["dump"] = key.rsplit("/", 1)[-1]
+            mpath = os.path.join(tmp, "copy.manifest.json.age")
+            _encrypt(settings, json.dumps(manifest, sort_keys=True).encode(), mpath)
+            store.upload(path, key)
+            store.upload(mpath, manifest_key(key))
+            # Read the copy back and check it arrived whole, so a copy that can't be restored is a failed run.
+            size, digest = store.fetch(key, os.path.join(tmp, "check.dump.age"))
+            if (size, digest) != (manifest["dump_bytes"], manifest["dump_sha256"]):
+                raise BackupError(f"the stored copy differs from the one uploaded ({size} of "
+                                  f"{manifest['dump_bytes']} bytes, or the SHA-256 differs)")
+        run.ok, run.key, run.bytes = True, key, manifest["dump_bytes"]
         run.finished_at = datetime.now(timezone.utc)
         db.commit()
-        log.info("Backup uploaded: %s (%d bytes)", key, size)
+        log.info("Backup uploaded and read back: %s (%d bytes, %d tables)", key, run.bytes, len(manifest["tables"]))
     except Exception as e:  # noqa: BLE001 - record any failure, then re-raise
         db.rollback()
         msg = str(e) if isinstance(e, BackupError) else f"{type(e).__name__}: {e}"
@@ -268,6 +242,32 @@ def status(db: Session, settings: Settings | None = None) -> dict:
         "stale": on and (last_ok is None or now - last_ok.finished_at > STALE_AFTER),
         "runs": db.scalar(select(func.count()).select_from(BackupRun)),
     }
+
+
+def health(db: Session, settings: Settings | None = None) -> list[tuple[str, str, str]]:
+    """Backup problems worth an email (app/alerts.py): (key, one-line title, a few lines on what to do)."""
+    settings = settings or get_settings()
+    if not enabled(settings):
+        return []
+    out = []
+    if found := problems(settings):
+        out.append(("backup_setup", "Nightly database copies are set up but can't run",
+                    "; ".join(found) + ".\nFix the settings or the image, then run `vaundro backup run` "
+                    "(docs/backups.md)."))
+    st = status(db, settings)
+    if st["stale"]:
+        out.append(("backup_stale", "The nightly database copy has not succeeded for over a day",
+                    f"Last success: {st['last_success'] or 'never'}. Last error: {st['last_error'] or '-'}.\n"
+                    "Run `vaundro backup run` to see why (docs/backups.md)."))
+    last_two = db.scalars(select(BackupRun).where(BackupRun.ok).order_by(BackupRun.id.desc()).limit(2)).all()
+    if len(last_two) == 2 and last_two[1].bytes and last_two[1].bytes >= SHRINK_MIN_BYTES \
+            and (last_two[0].bytes or 0) < last_two[1].bytes * SHRINK_RATIO:
+        new, old = last_two
+        out.append(("backup_shrank", "The latest database copy is less than half the size of the one before",
+                    f"{new.key}: {new.bytes} bytes; {old.key}: {old.bytes} bytes.\n"
+                    "If nobody deleted a lot of data, restore it into a scratch database to check it "
+                    "(docs/backups.md, Restore drill)."))
+    return out
 
 
 # --- background thread ------------------------------------------------------------------------------------------

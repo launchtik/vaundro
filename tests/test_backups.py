@@ -67,6 +67,7 @@ def test_next_run_is_at_the_hour():
 class FakeS3(http.server.BaseHTTPRequestHandler):
     objects: dict = {}
     fail_with: int | None = None
+    corrupt_reads = False   # hand back a damaged copy, as a broken store might
     auths: list = []
 
     def log_message(self, *a):
@@ -103,7 +104,16 @@ class FakeS3(http.server.BaseHTTPRequestHandler):
             body = (f'<?xml version="1.0"?><ListBucketResult xmlns="http://s3.amazonaws.com/doc/2006-03-01/">'
                     f"{items}<IsTruncated>false</IsTruncated></ListBucketResult>").encode()
         else:
+            if self._key() not in self.objects:
+                self.send_response(404)
+                msg = b"<Error><Code>NoSuchKey</Code></Error>"
+                self.send_header("Content-Length", str(len(msg)))
+                self.end_headers()
+                self.wfile.write(msg)
+                return
             body = self.objects[self._key()]
+            if self.corrupt_reads:
+                body = body[:-1] + bytes([body[-1] ^ 1])
         self.send_response(200)
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
@@ -115,7 +125,7 @@ def s3(monkeypatch):
     for var in ("HTTP_PROXY", "HTTPS_PROXY", "http_proxy", "https_proxy", "ALL_PROXY", "all_proxy"):
         monkeypatch.delenv(var, raising=False)
     monkeypatch.setenv("NO_PROXY", "127.0.0.1,localhost")
-    FakeS3.objects, FakeS3.fail_with, FakeS3.auths = {}, None, []
+    FakeS3.objects, FakeS3.fail_with, FakeS3.corrupt_reads, FakeS3.auths = {}, None, False, []
     server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), FakeS3)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     yield f"http://127.0.0.1:{server.server_address[1]}"
@@ -152,7 +162,8 @@ def test_copy_is_encrypted_uploaded_and_restores(s3, clean, key, tmp_path):
         run = backups.run_once(db, s)
         assert run.ok and run.key.startswith("test/vaundro-") and run.key.endswith(".dump.age")
 
-        (stored,) = FakeS3.objects.values()
+        assert sorted(FakeS3.objects) == [run.key, run.key.replace(".dump.age", ".manifest.json.age")]
+        stored = FakeS3.objects[run.key]
         assert stored.startswith(b"age-encryption.org/v1")      # encrypted, not a plain dump
         assert b"PGDMP" not in stored[:200]
         assert all(a.startswith("AWS4-HMAC-SHA256 Credential=AKTEST/") for a in FakeS3.auths)
@@ -160,7 +171,7 @@ def test_copy_is_encrypted_uploaded_and_restores(s3, clean, key, tmp_path):
         st = backups.status(db, s)
         assert st["stale"] is False and st["last_run_ok"] is True and st["last_size_bytes"] == len(stored)
 
-        assert [c["key"] for c in backups.list_copies(s)] == [run.key]
+        assert [c["key"] for c in backups.copies(backups.list_copies(s))] == [run.key]
         enc = tmp_path / "copy.dump.age"
         assert backups.fetch(s, run.key, str(enc)) == len(stored)
 
@@ -168,21 +179,7 @@ def test_copy_is_encrypted_uploaded_and_restores(s3, clean, key, tmp_path):
     subprocess.run(["age", "-d", "-i", str(key_path), "-o", str(dump), str(enc)], check=True)
     listing = subprocess.run(["pg_restore", "-l", str(dump)], check=True, capture_output=True, text=True).stdout
     assert "TABLE public users" in listing and "TABLE public backup_runs" in listing
-
-    # and it really restores, into a scratch database
-    with engine.connect().execution_options(isolation_level="AUTOCOMMIT") as conn:
-        conn.execute(text("DROP DATABASE IF EXISTS vaundro_restore_check"))
-        conn.execute(text("CREATE DATABASE vaundro_restore_check"))
-    try:
-        env = backups._pg_env(str(engine.url.set(database="vaundro_restore_check").render_as_string(False)))
-        subprocess.run(["pg_restore", "--no-owner", "-d", "vaundro_restore_check", str(dump)], env=env, check=True,
-                       capture_output=True)
-        count = subprocess.run(["psql", "-tAc", "SELECT count(*) FROM alembic_version"], env=env, check=True,
-                               capture_output=True, text=True).stdout.strip()
-        assert count == "1"
-    finally:
-        with engine.connect().execution_options(isolation_level="AUTOCOMMIT") as conn:
-            conn.execute(text("DROP DATABASE IF EXISTS vaundro_restore_check"))
+    # restoring it is in tests/test_backup_restore.py
 
 
 @pytest.mark.skipif(not HAVE_TOOLS, reason="needs pg_dump and age")

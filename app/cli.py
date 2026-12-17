@@ -46,6 +46,10 @@ def _user(db, email: str) -> User:
 
 
 def main(argv: list[str] | None = None) -> None:
+    rest = sys.argv[1:] if argv is None else argv
+    if rest[:2] == ["backup", "restore"]:  # its own options; also runs without Vaundro installed (app/restore.py)
+        from app import restore
+        sys.exit(restore.main(rest[2:]))
     ap = argparse.ArgumentParser(prog="vaundro", description="Vaundro admin commands")
     sub = ap.add_subparsers(dest="cmd", required=True)
     c = sub.add_parser("create-user")
@@ -72,7 +76,8 @@ def main(argv: list[str] | None = None) -> None:
     ra.add_argument("action", choices=("copy", "status", "list"))
     ra.add_argument("--limit", type=int, default=50)
     bk = sub.add_parser("backup", help="encrypted off-site copies of the database (docs/backups.md)")
-    bk.add_argument("action", choices=("run", "status", "list", "fetch"))
+    bk.add_argument("action", choices=("run", "status", "list", "fetch", "restore"),
+                    help="restore: see `vaundro backup restore --help` (same as python3 -m app.restore)")
     bk.add_argument("key", nargs="?", help="copy to download, for 'fetch' (from 'list')")
     bk.add_argument("-o", "--output", help="file to write, for 'fetch' (default: the copy's name)")
     al = sub.add_parser("alerts", help="email alerts to ALERT_EMAIL (docs/alerts.md)")
@@ -213,14 +218,22 @@ def _backup(db, args) -> None:
         elif args.action == "list":
             if not backups.enabled(settings):
                 sys.exit("Backups aren't set up: see docs/backups.md.")
-            for c in backups.list_copies(settings):
-                print(c["modified"], c["size"], c["key"], sep="\t")
+            for c in backups.copies(backups.list_copies(settings)):
+                print(c["modified"], c["size"], c["key"], "" if c["has_manifest"] else "(no manifest)", sep="\t")
         else:
             if not args.key:
                 sys.exit("Name the copy to fetch: vaundro backup fetch KEY (see vaundro backup list).")
             out = args.output or args.key.rsplit("/", 1)[-1]
             n = backups.fetch(settings, args.key, out)
-            print(f"Wrote {out} ({n} bytes, still encrypted). Restore steps: docs/backups.md.")
+            print(f"Wrote {out} ({n} bytes, still encrypted).")
+            if args.key.endswith(backups.DUMP_SUFFIX) and not args.output:
+                mout = backups.manifest_key(args.key).rsplit("/", 1)[-1]
+                try:
+                    backups.fetch(settings, backups.manifest_key(args.key), mout)
+                    print(f"Wrote {mout} (its manifest, encrypted).")
+                except backups.BackupError:
+                    print("No manifest for this copy.")
+            print("Restore and check it: vaundro backup restore --file ... (docs/backups.md).")
     except backups.BackupError as e:
         sys.exit(f"Backup {args.action} failed: {e}")
 

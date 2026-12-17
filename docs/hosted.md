@@ -18,7 +18,8 @@ if `HOSTED=true` is set.
   next visit ([configuration.md](configuration.md#terms-at-sign-up)).
 - Nightly encrypted copies of the database go to Cloudflare R2 once the
   `BACKUP_*` settings are set ([backups.md](backups.md#nightly-encrypted-copy-to-r2-or-s3)).
-  Keep the age private key off Railway. Watch `/healthz/backup` for `stale`.
+  Keep the age private key off Railway. Watch `/healthz/backup` for `stale`. Do a
+  [restore drill](backups.md#restore-drill) after setting it up and about once a month.
 - Alerts go to `ALERT_EMAIL` (hello@ on the hosted service): the web app runs the
   checks, the worker watches the web app with `ALERT_WATCH_URL`, and an outside uptime
   monitor watches both ([alerts.md](alerts.md)).
