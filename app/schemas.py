@@ -157,6 +157,10 @@ class TagOut(ORM):
 
 class TagWithCount(TagOut):
     highlight_count: int = 0
+    # How widely the tag is spread (app/spread.py): distinct interviews, and the participants named on them
+    # (an interview with no participant name counts as one participant).
+    interview_count: int = 0
+    participant_count: int = 0
 
 
 class HighlightIn(BaseModel):

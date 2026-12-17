@@ -44,7 +44,8 @@
   <p class="lead">Nothing matched. Try fewer or different words.</p>
 {% else %}
   <p class="count"><strong>{{ results.match_count }} match{{ 'es' if results.match_count != 1 }}</strong>
-    {%- if results.interview_count %} across {{ results.interview_count }} interview{{ 's' if results.interview_count != 1 }}{% endif %}
+    {%- if results.interview_count %} across {{ results.interview_count }} interview{{ 's' if results.interview_count != 1 }}
+      <span{% if results.spread.unnamed %} title="{{ results.spread.note }}"{% endif %}>· {{ results.participant_count }} participant{{ 's' if results.participant_count != 1 }}</span>{% endif %}
     {%- if results.unlinked_count %}{{ ',' if results.interview_count }} {{ results.unlinked_count }} in quotes with no transcript{% endif %}
     {%- if results.capped %}. More interviews matched than one page shows; these are the {{ results.interview_count }} closest. Add words to narrow it down{% endif %}</p>
   <ol class="groups">
