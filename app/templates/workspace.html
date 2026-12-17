@@ -9,7 +9,10 @@
   {% else %}<h1>{{ ws.name }}</h1>{% endif %}
   <p class="muted small">You are {{ role }} here.</p>
   {% if not projects %}
-  {% call empty(2, 'Next: start a project.') %}A project is one study, like “Onboarding interviews, Q1”. Name it under New project below.{% endcall %}
+  {% call empty(2, 'Next: start a project.') %}A project is one study, like “Onboarding interviews, Q1”. Name it under New project below.
+    {%- if can_edit and not demo %}
+    <form method="post" action="/w/{{ ws.slug }}/sample-project" class="sample-start">No interviews to hand yet? <button class="link">Open a sample project</button> with six made-up ones.</form>
+    {%- endif %}{% endcall %}
   {% endif %}
   <h2>Projects</h2>
   {% if projects %}

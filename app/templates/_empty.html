@@ -1,10 +1,10 @@
 {# A small sheet from a set of plans, in the page at the top of the main column, under the page heading: where you
-   are in the four steps from nothing to insights. It can be closed; a small "Guide" button next to the heading
+   are in the four steps from nothing to insights. ``now`` 5 is the last sheet, with every step crossed off. It can be closed; a small "Guide" button next to the heading
    (an element with data-guide-slot) then brings it back (sheet.js remembers that per step). #}
 {% macro empty(now, title) -%}
 <aside class="empty guide" id="guide-{{ now }}" role="note" aria-label="Getting started" data-step="{{ now }}">
   <button type="button" class="sheet-close link" aria-label="Close this guide" hidden>×</button>
-  <p class="empty-cap">Sheet {{ now }} of 4</p>
+  <p class="empty-cap">{% if now > 4 %}All four steps done{% else %}Sheet {{ now }} of 4{% endif %}</p>
   <p class="empty-title">{{ title }}</p>
   <ol class="empty-steps">
     {% for s in ['Make a workspace for your team', 'Start a project for one study', 'Add interviews: upload or paste transcripts', 'Highlight and tag what people said'] %}
