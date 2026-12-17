@@ -354,7 +354,7 @@ class TranscriptionJob(Base):
     model: Mapped[str] = mapped_column(Text)
     language: Mapped[str | None] = mapped_column(Text)
     num_speakers: Mapped[int | None] = mapped_column(Integer)
-    status: Mapped[str] = mapped_column(Text, server_default="uploading")  # uploading|queued|running|done|failed
+    status: Mapped[str] = mapped_column(Text, server_default="uploading")  # uploading|queued|running|held|done|failed
     stage: Mapped[str | None] = mapped_column(Text)
     progress: Mapped[float] = mapped_column(Float, server_default="0")
     error: Mapped[str | None] = mapped_column(Text)

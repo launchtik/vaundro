@@ -44,11 +44,13 @@
       <span class="job-title">{{ j.title }}</span>
       {% if j.status == 'failed' %}
       <span class="job-state">Couldn't transcribe {{ j.filename }}. {{ j.error }}</span>
+      {% elif j.status == 'held' %}
+      <span class="job-state">{{ j.error }}</span>
       {% else %}
       <span class="job-state">{% if j.status == 'running' %}{{ stage_text(j) }}{% elif j.status == 'uploading' %}Uploading{% else %}Waiting for its turn{% endif %}</span>
       <progress max="1"{% if j.stage != 'download' %} value="{{ j.progress or 0 }}"{% endif %} aria-label="Progress of {{ j.title }}"></progress>
       {% endif %}
-      {% if can_edit %}<form method="post" action="/p/{{ project.id }}/recordings/{{ j.id }}/remove" class="inline small"{% if j.status != 'failed' %} data-confirm="Stop transcribing this recording?" data-confirm-text="The recording is deleted and no transcript is made." data-confirm-action="Stop and delete"{% endif %}><button class="secondary">{{ 'Dismiss' if j.status == 'failed' else 'Stop' }}</button></form>{% endif %}
+      {% if can_edit or (j.status in ('held', 'failed') and role in ('editor', 'owner')) %}<form method="post" action="/p/{{ project.id }}/recordings/{{ j.id }}/remove" class="inline small"{% if j.status != 'failed' %} data-confirm="{{ 'Delete this waiting recording?' if j.status == 'held' else 'Stop transcribing this recording?' }}" data-confirm-text="The recording is deleted and no transcript is made." data-confirm-action="{{ 'Delete' if j.status == 'held' else 'Stop and delete' }}"{% endif %}><button class="secondary">{{ 'Dismiss' if j.status == 'failed' else ('Delete' if j.status == 'held' else 'Stop') }}</button></form>{% endif %}
     </li>
     {% endfor %}
   </ul>

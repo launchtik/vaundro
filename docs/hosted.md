@@ -86,8 +86,13 @@ if `HOSTED=true` is set.
   one pool; the trial's 2 hours are the workspace's own use before it had a
   plan. Failed and stopped recordings use nothing, and deleting a project or a
   transcript gives nothing back. Uploads are refused once no time is left, and
-  the worker refuses a recording longer than what's left before transcribing
-  it (the web app can't read a recording's length). The upload box and Billing
+  the worker holds a recording longer than what's left before transcribing
+  it (the web app can't read a recording's length). A held recording, or one
+  that reaches the worker while the workspace is read-only because of its
+  plan, is kept with status `held` and a reason, and goes back in the queue by
+  itself once it fits (workers check every 5 minutes; migration 0022). It is
+  never deleted unless someone removes it, which editors can do even while the
+  workspace is read-only. The upload box and Billing
   show "6 of 10 hours used this month". With `HOSTED` off nothing is limited.
 - API and MCP requests a minute (`app/billing/ratelimit.py`, migration 0016)
   are counted per API token and clock minute in Postgres (`api_rate_counts`,

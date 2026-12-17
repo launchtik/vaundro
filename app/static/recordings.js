@@ -25,9 +25,9 @@
         list.querySelectorAll("li[data-job]").forEach(function (li) {
           // A failed recording stays listed until it is dismissed; it is not news on every poll
           // (that reloaded the page every 3 seconds while another recording was being transcribed).
-          if (li.classList.contains("job-failed")) return;
+          if (li.classList.contains("job-failed") || li.classList.contains("job-held")) return;
           var j = byId[li.getAttribute("data-job")];
-          if (!j || j.status === "failed" || j.status === "done") { reload = true; return; }
+          if (!j || j.status === "failed" || j.status === "held" || j.status === "done") { reload = true; return; }
           li.className = "job job-" + j.status;
           var state = li.querySelector(".job-state"), bar = li.querySelector("progress");
           // A first-time model download has no share of the bar: say what is happening, with a moving bar.
