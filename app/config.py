@@ -104,7 +104,8 @@ class Settings(BaseSettings):
     smtp_password: SecretStr | None = None
     mail_from: str | None = None          # e.g. "Vaundro <no-reply@example.com>"; must be allowed by the service
     mail_reply_to: str | None = None      # where replies go, e.g. a support address
-    mail_backend: str = "smtp"            # smtp | memory (tests: kept in app.mail.outbox, nothing is sent)
+    mail_backend: str = "smtp"            # smtp | resend (HTTPS API, for hosts that block SMTP) | memory (tests)
+    resend_api_key: SecretStr | None = None  # for MAIL_BACKEND=resend; unset = SMTP_PASSWORD
     # New accounts from open sign-up (ALLOW_SIGNUP) confirm their address before they can use the app.
     # Unset = on whenever email is set up. Accounts from invites and /setup are not asked.
     email_check_signups: bool | None = None
@@ -196,7 +197,7 @@ class Settings(BaseSettings):
     @field_validator("secret_key", "ai_api_key", "ai_model", "ai_base_url", "ai_api_version", "ai_allow_private_urls", "setup_token", "base_url", "cookie_secure",
                      "railway_audit_token", "railway_audit_workspace_id", "railway_audit_project_id",
                      "railway_project_id", "backup_s3_endpoint", "backup_s3_bucket", "backup_s3_access_key_id",
-                     "backup_s3_secret_access_key", "backup_age_recipient", "alert_email", "alert_watch_url", "polar_access_token", "polar_webhook_secret", "polar_product_starter",
+                     "backup_s3_secret_access_key", "backup_age_recipient", "alert_email", "alert_watch_url", "resend_api_key", "polar_access_token", "polar_webhook_secret", "polar_product_starter",
                      "polar_product_team", "polar_product_business", "polar_product_starter_yearly",
                      "polar_product_team_yearly", "polar_product_business_yearly", "polar_launch_discount_starter",
                      "polar_launch_discount_team", "polar_launch_discount_business", "polar_launch_discount_starter_yearly",

@@ -291,3 +291,71 @@ def test_smtp_delivery(monkeypatch):
 
     monkeypatch.setattr(smtplib, "SMTP", Broken)
     assert not mail.deliver(mail.Mail("you@example.com", "Hello", "Body text"))
+
+
+def test_resend_api_delivery(monkeypatch, caplog):
+    """MAIL_BACKEND=resend posts to Resend's HTTPS API (Railway Hobby blocks SMTP). Never calls the real API."""
+    import io
+    import json
+    import urllib.error
+    import urllib.request
+
+    from pydantic import SecretStr
+    s = get_settings()
+    for k, v in {"mail_backend": "resend", "smtp_host": None, "resend_api_key": None,
+                 "smtp_password": SecretStr("re_secret"), "mail_from": "Vaundro <no-reply@vaundro.com>",
+                 "mail_reply_to": "hello@vaundro.com", "base_url": "https://app.example.com"}.items():
+        monkeypatch.setattr(s, k, v)
+    assert mail.enabled() and mail.can_send()
+    seen = {}
+
+    class Answer(io.BytesIO):
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+    def fake_urlopen(req, timeout):
+        seen["url"], seen["auth"] = req.full_url, req.get_header("Authorization")
+        seen["body"] = json.loads(req.data)
+        return Answer(b'{"id": "abc"}')
+
+    monkeypatch.setattr(urllib.request, "urlopen", fake_urlopen)
+    assert mail.deliver(mail.Mail("you@example.com", "Hello", "Body text"))
+    assert seen["url"] == "https://api.resend.com/emails" and seen["auth"] == "Bearer re_secret"
+    assert seen["body"] == {"from": "Vaundro <no-reply@vaundro.com>", "to": ["you@example.com"], "subject": "Hello",
+                            "text": "Body text", "headers": {"Auto-Submitted": "auto-generated"},
+                            "reply_to": "hello@vaundro.com"}
+
+    monkeypatch.setattr(s, "resend_api_key", SecretStr("re_other"))  # its own key wins over SMTP_PASSWORD
+    mail.deliver(mail.Mail("you@example.com", "Hello", "Body text"))
+    assert seen["auth"] == "Bearer re_other"
+
+    def refused(req, timeout):
+        raise urllib.error.HTTPError(req.full_url, 403, "Forbidden", {},
+                                     io.BytesIO(b'{"message": "The vaundro.com domain is not verified."}'))
+
+    monkeypatch.setattr(urllib.request, "urlopen", refused)
+    with caplog.at_level("WARNING"):
+        assert not mail.deliver(mail.Mail("you@example.com", "Hello", "Body text"))
+    assert "Resend answered 403 The vaundro.com domain is not verified." in caplog.text
+    assert "you@example.com" not in caplog.text and "re_other" not in caplog.text
+
+    monkeypatch.setattr(s, "mail_from", None)  # Resend needs a sender on a verified domain
+    assert not mail.can_send()
+
+
+def test_smtp_blocked_hint(monkeypatch, caplog):
+    s = get_settings()
+    for k, v in {"smtp_host": "smtp.example.com", "mail_backend": "smtp"}.items():
+        monkeypatch.setattr(s, k, v)
+    import smtplib
+
+    def blocked(*a, **kw):
+        raise TimeoutError("timed out")
+
+    monkeypatch.setattr(smtplib, "SMTP", blocked)
+    with caplog.at_level("WARNING"):
+        assert not mail.deliver(mail.Mail("you@example.com", "Hello", "Body text"))
+    assert "MAIL_BACKEND=resend" in caplog.text

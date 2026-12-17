@@ -1,7 +1,7 @@
 """Email the operator when something breaks: the site is down, server errors pile up, the nightly copy
 or the Railway audit copy stops, or recordings wait with no transcription worker.
 
-Off unless ALERT_EMAIL and SMTP_HOST are set (docs/alerts.md). Every ALERT_CHECK_MINUTES, one container
+Off unless ALERT_EMAIL is set and email can be sent (docs/alerts.md). Every ALERT_CHECK_MINUTES, one container
 (a Postgres advisory lock picks it) runs the checks. A new problem sends one email; it is repeated every
 ALERT_REPEAT_HOURS while it lasts, and a short "resolved" email follows when it clears. What was sent is
 kept in ``alert_state`` so a restart or a second container doesn't send it again.
@@ -44,7 +44,7 @@ class Problem:
 
 def enabled(settings: Settings | None = None) -> bool:
     s = settings or get_settings()
-    return bool(s.alert_email and (s.smtp_host or s.mail_backend == "memory")) and not s.demo_mode
+    return bool(s.alert_email and mail.can_send(s)) and not s.demo_mode
 
 
 # --- server errors, counted in this process ------------------------------------------------------------------
