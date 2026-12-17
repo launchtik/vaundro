@@ -102,6 +102,8 @@ Migration 0006: `transcript_views` (same guard, no FKs). Migration 0007: `railwa
 Migration 0011: `transcripts.recording_url`, a link to the team's own copy of the recording (http/https only,
 checked in `app/recording.py` and by a CHECK constraint). `play_link` turns it and a highlight's `start_ms` into
 "Play at 12:34" (start time for YouTube, Vimeo, Loom and media files; the time shown for other hosts).
+Migration 0025: `workspace_onboarding`, the time each workspace first reached each getting-started step, written by
+triggers on insert into projects/transcripts/highlights/ai_results (`app/onboarding.py`, `vaundro onboarding`).
 Sessions: `expires_at` is fixed at sign-in + `SESSION_DAYS`; idle sign-out after `SESSION_IDLE_MINUTES` uses
 `last_seen_at` (refreshed at most every min(10 min, idle/4)). Hosted plans will bill per workspace, so membership and
 roles hang off workspaces, not off a separate org table.

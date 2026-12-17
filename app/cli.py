@@ -83,6 +83,9 @@ def main(argv: list[str] | None = None) -> None:
                     help="restore: see `vaundro backup restore --help` (same as python3 -m app.restore)")
     bk.add_argument("key", nargs="?", help="copy to download, for 'fetch' (from 'list')")
     bk.add_argument("-o", "--output", help="file to write, for 'fetch' (default: the copy's name)")
+    ob = sub.add_parser("onboarding", help="how far each workspace got through the first-run steps (docs/analytics.md)")
+    ob.add_argument("--days", type=int, help="only workspaces made in the last N days")
+    ob.add_argument("--limit", type=int, default=50, help="workspaces to list, newest first")
     al = sub.add_parser("alerts", help="email alerts to ALERT_EMAIL (docs/alerts.md)")
     al.add_argument("action", choices=("test", "check"))
     tr = sub.add_parser("transcribe", help="speech-to-text on this server (docs/transcription.md)")
@@ -212,9 +215,32 @@ def main(argv: list[str] | None = None) -> None:
                 print("\n".join(f"{p.key}\t{p.title}" for p in found) or "No problems found.")
         elif args.cmd == "backup":
             _backup(db, args)
+        elif args.cmd == "onboarding":
+            _onboarding(db, args)
         elif args.cmd == "list-users":
             for u in db.scalars(select(User).order_by(User.created_at)):
                 print(u.email, u.name or "", sep="\t")
+
+
+def _onboarding(db, args) -> None:
+    from datetime import datetime, timedelta, timezone
+
+    from app import onboarding
+    since = datetime.now(timezone.utc) - timedelta(days=args.days) if args.days else None
+    f = onboarding.funnel(db, since)
+    n = f["workspaces"]
+    print(f"{n} workspace{'s' if n != 1 else ''}" + (f" made in the last {args.days} days" if args.days else ""))
+    for col, label in onboarding.STEPS + [("sample_opened_at", "Opened the sample project")]:
+        print(f"  {label:<28}{f[col]:>6}" + (f"  {round(100 * f[col] / n)}%" if n else ""))
+    print()
+
+    def day(v):
+        return v.strftime("%Y-%m-%d %H:%M") if v else "-"
+    print("made", "workspace", "steps", *[c.removesuffix("_at") for c, _ in onboarding.STEPS], "sample", sep="\t")
+    for w, o in onboarding.rows(db, since)[:args.limit]:
+        print(day(w.created_at), w.slug, f"{onboarding.step_reached(o)}/4",
+              *[day(getattr(o, c) if o else None) for c, _ in onboarding.STEPS],
+              day(o.sample_opened_at if o else None), sep="\t")
 
 
 def _backup(db, args) -> None:

@@ -76,3 +76,27 @@ setting the page does not exist.
 
 Turning it off is the reverse; `DELETE FROM usage_counts; DELETE FROM usage_seen;` on the
 demo database removes what was kept.
+
+## Onboarding progress (every install, stored with your data)
+
+Separate from the launch counts above, each workspace has one row in
+`workspace_onboarding` (migration 0025) with the time it first reached each step of the
+getting-started guide: first project, first interview added, first highlight, first AI
+question answered, and when the sample project was opened. Database triggers fill it in,
+so uploads, imports, the API and transcription all count.
+
+It holds times only: no project or file names, no interview or highlight text, no
+questions. The same times can already be read from the data itself; this row keeps them
+when a project is deleted later. It stays in this database, is never sent anywhere, and is
+deleted with its workspace.
+
+Read it on the server:
+
+```
+vaundro onboarding               # how many workspaces reached each step, then each workspace
+vaundro onboarding --days 30     # only workspaces made in the last 30 days
+```
+
+On the hosted service this shows whether new teams get from sign-up to a first highlight
+without help. Workspaces made before 0025 are filled in from their data at the time of the
+upgrade.
