@@ -141,6 +141,8 @@ class FakeProvider:
             return self._summary(prompt)
         if task.startswith("TASK: answer"):
             return self._answer(prompt)
+        if task.startswith("TASK: cross-project answer"):
+            return self._cross(prompt)
         raise AIError("fake provider: unknown task", 500)
 
     @staticmethod
@@ -182,6 +184,27 @@ class FakeProvider:
             return {"answer": "The interviews do not say.", "citations": []}
         refs = " ".join(f"[{i + 1}]" for i in range(len(cites)))
         return {"answer": f"{len(cites)} interviews mention it {refs}.", "citations": cites}
+
+    def _cross(self, prompt: str) -> dict:
+        """Cites the first highlight and the first passage of each interview that share a word with the question."""
+        q = re.search(r"^QUESTION: (.*)$", prompt, re.M).group(1).lower()
+        words = [w for w in re.findall(r"[a-z]{4,}", q) if w not in {"what", "which", "they", "their", "about", "does",
+                                                                       "with", "across", "projects", "keep", "coming"}]
+        cites, seen = [], set()
+        for prefix in ("H", "P"):
+            for sid, header, body in self._items(prompt, prefix):
+                for sentence in re.split(r"(?<=[.!?])\s+", body):
+                    if any(w in sentence.lower() for w in words) and sentence.strip() not in seen:
+                        cites.append({"source_id": sid, "quote": sentence.strip()})
+                        seen.add(sentence.strip())
+                        break
+                if len(cites) == 4:
+                    break
+        if not cites:
+            return {"answer": "The projects do not say.", "citations": [], "limitations": ["Nothing matched."]}
+        refs = " ".join(f"[{i + 1}]" for i in range(len(cites)))
+        return {"answer": f"{len(cites)} sources mention it {refs}.", "citations": cites,
+                "limitations": ["The fake provider only matches words [H1]."]}
 
 
 PROVIDERS = {"anthropic", "openai", "azure", "fake"}

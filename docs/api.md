@@ -67,6 +67,19 @@ curl -G -H "Authorization: Bearer $TOKEN" --data-urlencode "q=bank connection" \
   $URL/api/v1/workspaces/WORKSPACE_ID/search
 ```
 
+Ask a question across projects (Team and Business on the hosted service; leave out `project_ids`
+to use every project you can see):
+
+```sh
+curl -X POST -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  $URL/api/v1/workspaces/WORKSPACE_ID/ai/ask \
+  -d '{"question": "What complaints keep coming up?", "project_ids": ["PROJECT_A", "PROJECT_B"]}'
+```
+
+The answer has `citations` (each with its project, interview and whether the quote was found
+word for word), `projects` (quotes, interviews and participants per project), `scope` and
+`limitations`. Earlier answers are at `GET /api/v1/workspaces/WORKSPACE_ID/ai/answers`.
+
 Download a workspace export (owners):
 
 ```sh

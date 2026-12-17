@@ -99,6 +99,7 @@ is a direct integration.
 | AWS Bedrock, Google Vertex AI | Available with configuration, through a LiteLLM proxy | `docs/ai-providers.md`; Vaundro only talks to LiteLLM's OpenAI-compatible API. Not tried with real Bedrock or Vertex accounts |
 | Per-workspace or server-wide settings; keys encrypted with `SECRET_KEY`, last four shown | Available | `app/ai/settings.py`, `app/ai/keys.py` |
 | Themes, interview summaries, questions answered with cited quotes; quotes checked against the transcript | Available with configuration | `app/ai/analysis.py`, `tests/test_e2e_ai_mcp.py` |
+| Questions across projects: one answer with quotes from each chosen project, checked against the text; per-project quotes, interviews and participants; what the answer can't tell you (partial reading, projects with nothing quoted, the model's own limits); saved and shown only to people who can see every project it read; in the API and the workspace export; on the hosted service, Team and Business | Available with configuration | `app/ai/cross.py`, `app/cross_web.py`, migration 0030, `tests/test_cross_project.py` (stand-in provider). Not in MCP |
 | AI credits or AI billed by Vaundro | Not supported | Your provider bills you directly |
 
 ## Local AI
@@ -158,7 +159,7 @@ Checked by running `services.search` on the sample interviews (Postgres 16, 14 D
 |---|---|---|
 | JSON API under `/api/v1`, OpenAPI docs at `/docs` | Available | `app/main.py` |
 | Authentication | Browser session cookie, or `Authorization: Bearer vd_...` API token (read or write) created under Account | `app/auth.py`, `app/api/deps.py` |
-| Endpoints | `/me`; workspaces (list, create, get, delete, export, audit, access log, search); projects; tags; transcripts (paste, upload, batch upload, list, get, edit, delete); highlights (create, list, edit, delete, add or remove tags); project search; Dovetail CSV import; AI settings, themes, summary, ask, saved results, theme to tag; recordings (queue, list, status, remove) | `app/api/*.py`, `app/transcription/routes.py` |
+| Endpoints | `/me`; workspaces (list, create, get, delete, export, audit, access log, search); projects; tags; transcripts (paste, upload, batch upload, list, get, edit, delete); highlights (create, list, edit, delete, add or remove tags); project search; Dovetail CSV import; AI settings, themes, summary, ask, saved results, theme to tag, questions across projects; recordings (queue, list, status, remove) | `app/api/*.py`, `app/transcription/routes.py` |
 | Members, invites, API tokens, passwords through the API | Not supported (web pages and the `vaundro` CLI only) | `app/web_auth.py`, `app/cli.py` |
 
 ## Security
@@ -185,7 +186,7 @@ Checked by running `services.search` on the sample interviews (Postgres 16, 14 D
 
 | Capability | Status | Evidence |
 |---|---|---|
-| Workspace export as a zip (transcripts as text and JSON, highlights and tags as CSV and JSON, saved AI results, members and roles; never AI keys) | Available (owners) | `app/export.py` |
+| Workspace export as a zip (transcripts as text and JSON, highlights and tags as CSV and JSON, saved AI results and answers across projects, members and roles; never AI keys) | Available (owners) | `app/export.py` |
 | Import of that export into another Vaundro | Planned | Pricing FAQ |
 | Delete a workspace, delete your own account | Available | `app/deletion.py` |
 | What stays after deletion | Activity and access log entries (emails, IP addresses, transcript titles, no transcript text) for at least a year, by design | migrations 0005–0006, `vaundro prune-logs` |
@@ -234,4 +235,4 @@ Limits live in `PLANS` in `app/billing/__init__.py` and in `site/index.html`.
 | Hosted MCP | Planned, with the hosted launch | Pricing table |
 | Video clips and highlight reels | Not supported | Comparison pages say "not yet" |
 | Writing through MCP | Not supported | Dovetail page says Vaundro's MCP is read-only |
-| Research reports, evidence-aware AI, semantic search, cross-project analysis | Not supported (Phase 8 ideas, not promised publicly) | Pre-launch plan |
+| Evidence-aware AI, semantic search | Not supported (Phase 8 ideas, not promised publicly) | Pre-launch plan |

@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% from "_recording.html" import play with context %}
+{% block title %}Ask across projects · {{ ws.name }}{% endblock %}
+{% block crumbs %}<span>/</span><span>Ask across projects</span>{% endblock %}
+{% block content %}
+<h1>Ask across projects</h1>
+<p class="lead">One question, answered from the interviews and highlights of several projects. Every claim links to the quote and the project it came from.</p>
+{% if demo %}
+<p class="muted">The demo has no prepared answers across projects and sends nothing to a model. On your own copy, a question here is one call to the AI you choose.</p>
+{% else %}
+{% set prov_name = {'anthropic': 'Anthropic', 'openai': 'your AI server', 'azure': 'Azure OpenAI', 'fake': 'the offline test provider'}.get(ai.provider, ai.provider) %}
+<p class="muted small">{% if ai.source == 'workspace' %}Uses this workspace's AI settings{% elif ai.source == 'server' %}Uses the server's AI settings{% else %}AI is not set up yet{% endif %}
+  · model {{ ai.model or '(none chosen)' }}. Each question is one call to {{ prov_name }}{% if ai.provider in ('anthropic', 'azure') %}, billed by them{% endif %}; answers are saved here.
+  {% if ai.source == 'none' %}{% if is_owner %}<a href="/w/{{ ws.slug }}#ai">Set it up in the workspace's AI settings.</a>{% else %}A workspace owner can set it up in the workspace's AI settings.{% endif %}{% endif %}</p>
+{% endif %}
+
+<section id="ask">
+  {% if not allowed %}
+  <p class="small">AI questions across projects come with the {{ plan_names('cross_project_ai') }}. Answers saved earlier stay here to read.{% if is_owner %} <a href="/w/{{ ws.slug }}/billing">See plans under Billing.</a>{% endif %}</p>
+  {% elif projects|length < 2 %}
+  <p class="muted small">This needs at least two projects you can see. {% if projects %}To ask one project, use <a href="/p/{{ projects[0].id }}/ai">AI analysis</a> on its page.{% endif %}</p>
+  {% elif demo %}
+  {% elif can_edit %}
+  <form method="post" action="/w/{{ ws.slug }}/ask" class="stack ask-form">
+    <textarea name="question" rows="2" maxlength="2000" required placeholder="e.g. What complaints keep coming up?" aria-label="Question"></textarea>
+    <details class="filters">
+      <summary>Projects <span class="n">{{ projects|length }}</span></summary>
+      <fieldset>
+        <legend class="visually-hidden">Projects to ask</legend>
+        <div class="pick-list">
+        {% for p in projects %}<label class="check"><input type="checkbox" name="project" value="{{ p.id }}" checked> {{ p.name }}{% if p.private %} <span class="badge">Private</span>{% endif %}</label>{% endfor %}
+        </div>
+        <p class="muted small">Leave them all ticked to ask every project you can see.{% if private_ids %} An answer that uses a private project is shown only to people who can see that project.{% endif %}</p>
+      </fieldset>
+    </details>
+    <button>Ask</button>
+  </form>
+  {% else %}<p class="muted small">Viewers can read saved answers. Ask an editor to run new ones.</p>{% endif %}
+</section>
+
+<section id="answers">
+  {% if answers %}<h2>Answers</h2>{% elif allowed and projects|length >= 2 %}<p class="muted small">No questions asked across projects yet.</p>{% endif %}
+  {% for a in answers %}
+  {% set r = a.result %}{% set pre = 'x' ~ loop.index %}
+  <article class="answer" id="answer-{{ a.id }}">
+    <h3>{{ r.question }}</h3>
+    <p class="muted small">Asked across {{ r.projects|length }} projects: {% for p in r.projects %}{{ names.get(p.id, p.name) }}{{ ', ' if not loop.last }}{% endfor %}</p>
+    <p class="answer-text">{{ r.answer|cite_links(pre) }}</p>
+    {% if r.unverified %}<p class="warn small">{{ r.unverified }} of {{ r.citations|length }} quote{{ 's' if r.citations|length != 1 }} in this answer {{ 'was' if r.unverified == 1 else 'were' }} not found in the material. Check the answer against the transcripts before you rely on it.</p>{% endif %}
+    {% if r.citations %}
+    <ol class="citations">
+      {% for c in r.citations %}
+      <li id="{{ pre }}-{{ c.n }}">
+        <blockquote>{% if c.start_ms is not none %}<span class="ts">{{ c.start_ms|ms }}</span> {% endif %}“{{ c.quote }}”</blockquote>
+        {% if c.verified and c.start_ms is not none and recordings.get(c.transcript_id) %}<p class="small">{{ play(recordings[c.transcript_id], c.start_ms) }}</p>{% endif %}
+        {% if not c.verified %}<p class="warn small">This quote was not found word for word in the material. Check it before you use it.</p>{% endif %}
+        <p class="muted small">{{ names.get(c.project_id, c.project_name) if c.project_id else '' }}
+          {%- if c.transcript_id %} · <a href="/p/{{ c.project_id }}/t/{{ c.transcript_id }}?src=cite{% if c.verified and c.start_offset is not none %}&amp;at={{ c.start_offset }}-{{ c.end_offset }}{% endif %}">{{ c.transcript_title }}</a>{% if c.participant %} · {{ c.participant }}{% endif %}
+          {%- elif c.kind == 'highlight' %} · <a href="/p/{{ c.project_id }}/highlights">imported quote</a>{% endif %}
+          {%- if c.kind == 'highlight' %} · highlight{% endif %}</p>
+        {% if can_edit and c.kind == 'passage' and c.verified and c.transcript_id and c.start_offset is not none %}
+        <form method="post" action="/p/{{ c.project_id }}/t/{{ c.transcript_id }}/ai/highlight?next={{ back }}" class="inline small">
+          <input type="hidden" name="start" value="{{ c.start_offset }}"><input type="hidden" name="end" value="{{ c.end_offset }}"><input type="hidden" name="quote" value="{{ c.quote }}">
+          <button class="secondary">Save as highlight</button>
+        </form>
+        {% endif %}
+      </li>
+      {% endfor %}
+    </ol>
+    {%- set s = spreads.get(a.id) %}
+    {% if s and s.interviews %}<p class="spread muted small"{% if s.note %} title="{{ s.note }}"{% endif %}>Quoted from {{ s.people }}</p>{% endif %}
+    {% endif %}
+    <details class="small cross-by-project">
+      <summary>What each project gave</summary>
+      <ul>
+        {% for p in r.projects %}
+        <li><strong>{{ names.get(p.id, p.name) }}</strong>: {% if p.quotes %}{{ p.quotes }} quote{{ 's' if p.quotes != 1 }} · {{ p.interviews }} interview{{ 's' if p.interviews != 1 }} · {{ p.participants }} participant{{ 's' if p.participants != 1 }}{% else %}nothing quoted{% endif %}
+          <span class="muted">(read {{ p.interviews_sent }} of {{ p.interviews_total }} interview{{ 's' if p.interviews_total != 1 }} and {{ p.highlights_sent }} of {{ p.highlights_total }} highlight{{ 's' if p.highlights_total != 1 }})</span></li>
+        {% endfor %}
+      </ul>
+    </details>
+    {%- set silent = r.projects|selectattr('quotes', 'equalto', 0)|list %}
+    {%- set partial = r.scope.interviews_sent < r.scope.interviews_total or r.scope.highlights_sent < r.scope.highlights_total %}
+    {% if r.limitations or silent or partial %}
+    <div class="cross-limits">
+      <h4 class="small">What this answer can't tell you</h4>
+      <ul class="small">
+        {% if partial %}<li>The projects were too large to read in full: it is based on the {{ r.scope.interviews_sent }} of {{ r.scope.interviews_total }} interviews and {{ r.scope.highlights_sent }} of {{ r.scope.highlights_total }} highlights that best match the question.</li>{% endif %}
+        {% if silent %}<li>Nothing was quoted from {% for p in silent %}{{ names.get(p.id, p.name) }}{{ ', ' if not loop.last }}{% endfor %}. That doesn't show the topic never came up there.</li>{% endif %}
+        {% for l in r.limitations %}<li>{{ l }}</li>{% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+    <p class="muted small">{{ a.created_at.strftime('%Y-%m-%d %H:%M') }} · {{ a.model }}</p>
+  </article>
+  {% endfor %}
+</section>
+{% endblock %}

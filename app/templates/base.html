@@ -41,6 +41,11 @@
     <li class="side-new"><a href="/w/{{ ws.slug }}#new-project">+ New project</a></li>
     {%- endif %}
   </ul>
+  {%- if nav_projects|length > 1 %}
+  <ul class="side-list side-cross">
+    <li><a href="/w/{{ ws.slug }}/ask"{% if path == '/w/' ~ ws.slug ~ '/ask' %} aria-current="page"{% endif %}>Ask across projects</a></li>
+  </ul>
+  {%- endif %}
   <h2 class="side-h">People</h2>
   <ul class="side-list">
     <li><a href="/w/{{ ws.slug }}/members"{% if path == '/w/' ~ ws.slug ~ '/members' %} aria-current="page"{% endif %}>Members</a></li>
