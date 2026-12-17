@@ -175,7 +175,7 @@ closed. Then set up backups, and know how to update:
 - **Your team**: on a workspace's **Members** page, an owner invites people by
   email or with an open link. People who already have an account are added
   straight away; others get a link that works once and expires in 14 days.
-  Vaundro does not send email, so you send the link yourself.
+  Vaundro doesn't email invites, so you send the link yourself.
 - **Roles** (per workspace): *owners* manage members and the AI key, *editors*
   add and change research, *viewers* read and search. People only ever see the
   workspaces they belong to.
@@ -188,6 +188,11 @@ closed. Then set up backups, and know how to update:
   logs out your other devices. Ten wrong passwords in 15 minutes for one
   email, or from one IP address, lock it out for 15 minutes ("Too many failed
   attempts"). The counter lives in the app process, so a restart clears it.
+- **Email** is optional and off until you set up an SMTP service
+  ([docs/email.md](docs/email.md)). Then Vaundro sends password reset links,
+  an address check for open sign-ups and, on the hosted service, billing
+  notices. Nothing else: no newsletters or digests, and no interview text.
+  Without email, reset passwords with `vaundro reset-password`.
 - **Activity log**: owners see it from the workspace or **Members** page (and
   at `GET /api/v1/workspaces/{id}/audit`). It records members' sign-ins,
   failed and blocked ones included, password changes and API tokens, plus

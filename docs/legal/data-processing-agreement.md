@@ -175,7 +175,7 @@ To be completed before the hosted plan opens (**OPEN**):
 | Name | Role | Location | Data |
 |---|---|---|---|
 | Railway Corporation ([LEGAL NAME and contact, verify]) | Hosting, database, backups | United States (US East region) | All Customer Content and account data |
-| [TRANSACTIONAL EMAIL SERVICE, if added] | Account emails | [COUNTRY] | Users' email addresses |
+| Resend ([LEGAL NAME and contact, verify]) | Account and billing emails | [United States, verify] | Users' email addresses, workspace names in billing notices |
 | Customer-chosen AI provider, e.g. Anthropic PBC (listed for transparency; see §6) | AI analysis on the Customer's key | United States | Text the Customer's users choose to analyze |
 
 Polar (merchant of record) processes billing data, not Customer Content, and is therefore not
