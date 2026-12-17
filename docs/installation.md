@@ -63,7 +63,7 @@ grep SETUP_TOKEN .env             # paste this value on the setup page
 ```
 
 After that, people join by invite only: an owner invites them from the workspace's
-**Members** page and sends them the link (Vaundro doesn't send email). Roles and the other
+**Members** page and sends them the link (Vaundro doesn't email invites). Roles and the other
 account settings are on the [security page](https://vaundro.com/security) and in
 [configuration.md](configuration.md#accounts-and-sign-in).
 

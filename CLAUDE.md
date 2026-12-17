@@ -103,7 +103,9 @@ README with comparison table.
 
 Accounts (added 2026-12-11): email + password, workspace roles, invite links, API tokens.
 Out: keeping audio/video after transcription, billing (hosted plan comes in Feb),
-SSO, sending email, AI "digital twins".
+SSO, AI "digital twins". Email (added 2026-12-17, `app/mail.py`, docs/email.md) is off until SMTP
+is set up and covers only password resets, the open sign-up address check and hosted billing
+notices; invites are still never emailed.
 
 ## Dovetail import (decided 2026-12-11)
 

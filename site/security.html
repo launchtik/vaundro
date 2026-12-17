@@ -57,7 +57,7 @@
       <p class="lead">What the code does today, what it doesn't, and who is responsible for what.
         Nothing here is a certification or a guarantee: Vaundro has not been audited by
         anyone outside the project.</p>
-      <p class="checked">Describes Vaundro 0.1.0 as of 14 December 2026. The hosted service is
+      <p class="checked">Describes Vaundro as of 17 December 2026. The hosted service is
         not open yet; where this page talks about it, it says what is planned. Found something wrong?
         <a href="#report">Tell us</a>.</p>
     </div>
@@ -109,8 +109,14 @@
             that is on the internet before you get there can require a setup token, so nobody
             else claims it.</li>
           <li><strong>New accounts</strong> come from invite links unless the server allows open
-            sign-up. An invite link works once and expires after 14 days. Vaundro sends no email:
-            the owner passes the link on.</li>
+            sign-up. An invite link works once and expires after 14 days. Vaundro doesn't email
+            invites: the owner passes the link on.</li>
+          <li><strong>Forgotten passwords</strong>: on the hosted service, and on a self-hosted
+            server whose admin has set up email, "Forgot your password?" sends a link that works once, for one hour, and signs the
+            account out everywhere. Without email, whoever runs the server resets passwords
+            with a command. Only a SHA-256 hash of each link is stored.</li>
+          <li><strong>Open sign-up</strong>, where the server allows it and sends email, by default asks
+            new accounts to confirm their address through a link before they can use anything.</li>
           <li><strong>Sessions</strong> end after 2 hours without activity and 30 days after
             sign-in at the latest; the server's admin can change both. The session cookie is
             HttpOnly and SameSite=Lax, and Secure over HTTPS. Only a SHA-256 hash of each session
@@ -284,6 +290,7 @@
               <tr><th scope="row">Backups</th><td data-label="Self-hosted">Yours</td><td data-label="Hosted (planned)">Nightly, to be set up before opening</td></tr>
               <tr><th scope="row">AI</th><td data-label="Self-hosted">Your key, or a model on your own network</td><td data-label="Hosted (planned)">Your key, on a provider reachable from the internet</td></tr>
               <tr><th scope="row">Transcription</th><td data-label="Self-hosted">Optional, on your server</td><td data-label="Hosted (planned)">Included, on the hosted server</td></tr>
+              <tr><th scope="row">Email</th><td data-label="Self-hosted">Off until you set up a mail service</td><td data-label="Hosted (planned)">Account and billing emails only, sent through Resend</td></tr>
               <tr><th scope="row">MCP</th><td data-label="Self-hosted">Run it next to your server</td><td data-label="Hosted (planned)">Planned with the hosted launch</td></tr>
               <tr><th scope="row">Payments</th><td data-label="Self-hosted">None</td><td data-label="Hosted (planned)">Through Polar, which handles card details</td></tr>
             </tbody>
@@ -299,8 +306,9 @@
           <li>No certifications or reports: no SOC 2, ISO 27001, HIPAA or similar.</li>
           <li>No single sign-on (planned for the Business plan), no SCIM and no two-factor
             sign-in.</li>
-          <li>No email. Forgotten passwords are reset by whoever runs the server, with a
-            command.</li>
+          <li>A self-hosted server sends no email until its admin sets up a mail service. Until
+            then, forgotten passwords are reset by whoever runs the server, with a command. The
+            hosted service sends its account emails through Resend.</li>
           <li>The wrong-password counter lives in the app's memory, so a restart clears it.</li>
           <li>Interview text is not encrypted by Vaundro itself (see <a href="#storage">storage</a>).</li>
           <li>Workspaces on one server share a database and are separated by the application's
