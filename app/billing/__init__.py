@@ -67,13 +67,15 @@ FEATURES: dict[str, Feature] = {f.key: f for f in (
     Feature("decision_tracking", "Decision tracking (owners, the Implemented status, new evidence)", False,
             built=True),
     Feature("cross_project_ai", "AI questions across projects", True, built=True),
+    Feature("comments", "Comments and @mentions", True, built=True),
     Feature("org_admin", "Organization admin across workspaces", False),
     Feature("sso", "Single sign-on and SCIM", False),
     Feature("retention", "Retention rules", True),
     Feature("audit_streaming", "Audit log streaming and alerts", False),
     Feature("custom_roles", "Custom roles", True),
 )}
-TEAM_FEATURES = frozenset({"log_tools", "private_projects", "decision_tracking", "cross_project_ai"})
+TEAM_FEATURES = frozenset({"log_tools", "private_projects", "decision_tracking", "cross_project_ai",
+                           "comments"})
 BUSINESS_FEATURES = TEAM_FEATURES | {"org_admin", "sso", "retention", "audit_streaming", "custom_roles"}
 
 

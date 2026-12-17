@@ -1,0 +1,76 @@
+{#- Comments on a highlight, interview, report or decision note (app/comments.py, app/comments_web.py).
+    Use: {% from "_comments.html" import discussion with context %} ... {{ discussion(talk) }}
+    `talk` comes from comments_web.discussion(): target, thread (CommentView, replies under each), n, can_comment,
+    people [(user, what to type after @)]. Viewers can comment; the route checks the plan and the workspace. -#}
+{% from "_plan_note.html" import plan_note %}
+
+{% macro _mention_menu(talk, id) -%}
+{%- if talk.people %}
+<label class="visually-hidden" for="{{ id }}">Mention someone</label>
+<select name="mention" id="{{ id }}" class="mention-pick" data-mention-for="{{ id }}-text">
+  <option value="">Mention…</option>
+  {%- for u, h in talk.people %}<option value="{{ u.id }}" data-handle="@{{ h }}">{{ u.name or u.email }}{% if u.name and h != u.name %} ({{ u.email }}){% endif %}</option>{% endfor %}
+</select>
+{%- endif %}
+{%- endmacro %}
+
+{% macro _one(talk, v, top) -%}
+{%- set base = '/p/' ~ talk.target.project_id ~ '/comments/' ~ v.c.id %}
+<li class="cm{% if v.deleted %} cm-gone{% endif %}" id="c-{{ v.c.id }}">
+  {%- if v.deleted %}
+  <p class="cm-head muted small">Comment deleted</p>
+  {%- else %}
+  <p class="cm-head"><span class="cm-who">{{ v.author }}</span> <a class="cm-when" href="#c-{{ v.c.id }}"><time datetime="{{ v.c.created_at.isoformat() }}">{{ v.c.created_at.strftime('%-d %b %Y, %H:%M') }}</time></a>{% if v.c.edited_at %} <span class="muted small">edited</span>{% endif %}</p>
+  <div class="cm-body">{{ v.html }}</div>
+  {%- if v.mine and talk.can_comment or v.can_delete or top and talk.can_comment %}
+  <div class="cm-actions">
+    {%- if top and talk.can_comment %}
+    <details class="cm-reply"><summary>Reply</summary>
+      <form method="post" action="/p/{{ talk.target.project_id }}/comments" class="stack small">
+        <input type="hidden" name="on" value="{{ talk.target.key }}"><input type="hidden" name="reply_to" value="{{ v.c.id }}">
+        <label class="visually-hidden" for="r-{{ v.c.id }}-text">Reply</label>
+        <textarea name="body" id="r-{{ v.c.id }}-text" rows="2" maxlength="5000" required></textarea>
+        <div class="cm-row">{{ _mention_menu(talk, 'r-' ~ v.c.id) }}<button>Reply</button></div>
+      </form>
+    </details>
+    {%- endif %}
+    {%- if v.mine and talk.can_comment %}
+    <details class="cm-edit"><summary>Edit</summary>
+      <form method="post" action="{{ base }}/edit" class="stack small">
+        <label class="visually-hidden" for="e-{{ v.c.id }}-text">Your comment</label>
+        <textarea name="body" id="e-{{ v.c.id }}-text" rows="3" maxlength="5000" required>{{ v.c.body }}</textarea>
+        <button>Save</button>
+      </form>
+    </details>
+    {%- endif %}
+    {%- if v.can_delete %}
+    <form method="post" action="{{ base }}/delete" class="inline" data-confirm="Delete this comment?" data-confirm-text="{{ 'Its replies stay. ' if v.replies }}This cannot be undone." data-confirm-action="Delete comment"><button class="link quiet-danger">Delete</button></form>
+    {%- endif %}
+  </div>
+  {%- endif %}
+  {%- endif %}
+  {%- if v.replies %}
+  <ol class="cm-replies">{% for r in v.replies %}{{ _one(talk, r, False) }}{% endfor %}</ol>
+  {%- endif %}
+</li>
+{%- endmacro %}
+
+{% macro discussion(talk, heading='Comments') -%}
+<section class="report-sec cm-sec" id="comments">
+  <h2>{{ heading }} <small class="muted">{{ talk.n }}</small> {{ plan_note(plan_state, 'comments') }}</h2>
+  {%- if talk.thread %}
+  <ol class="cm-list">{% for v in talk.thread %}{{ _one(talk, v, True) }}{% endfor %}</ol>
+  {%- elif not talk.can_comment %}
+  <p class="muted small">No comments.</p>
+  {%- endif %}
+  {%- if talk.can_comment %}
+  <form method="post" action="/p/{{ talk.target.project_id }}/comments" class="stack cm-new">
+    <input type="hidden" name="on" value="{{ talk.target.key }}">
+    <label for="cm-new-text">{{ 'Add a comment' if talk.thread else 'Start the discussion' }}</label>
+    <textarea name="body" id="cm-new-text" rows="3" maxlength="5000" required></textarea>
+    <div class="cm-row">{{ _mention_menu(talk, 'cm-new') }}<button>Comment</button></div>
+    {%- if talk.people %}<p class="hint small">Type @ and a name to tell someone. They see it in their inbox.</p>{% endif %}
+  </form>
+  {%- endif %}
+</section>
+{%- endmacro %}

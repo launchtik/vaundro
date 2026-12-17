@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% import "_pager.html" as pg %}
+{% block title %}Inbox{% endblock %}
+{% block crumbs %}<span>Inbox</span>{% endblock %}
+{% block content %}
+<h1>Inbox{% if unread %} <small class="muted">{{ unread }} new</small>{% endif %}</h1>
+<p class="lead">When someone mentions you, replies in a discussion you're in, or makes you the owner of a decision note, it shows up here.</p>
+<div class="inbox-bar">
+  <div class="chips filters">
+    <a class="chip{% if not only %} active{% endif %}" href="/inbox">All</a>
+    <a class="chip{% if only %} active{% endif %}" href="/inbox?unread=1">New <small>{{ unread }}</small></a>
+  </div>
+  {% if unread %}<form method="post" action="/inbox/read" class="inline"><button class="link">Mark all as read</button></form>{% endif %}
+</div>
+{{ pg.count(pager, 'notifications') }}
+{% if items %}
+<ol class="inbox" data-more-items>
+  {% for it in items %}
+  <li class="inbox-item{% if it.unread %} unread{% endif %}">
+    <a href="/inbox/{{ it.n.id }}" class="inbox-link">
+      <span class="inbox-text">{% if it.unread %}<span class="visually-hidden">New: </span>{% endif %}{{ it.text }}</span>
+      {% if it.preview %}<span class="inbox-preview">{{ it.preview }}</span>{% endif %}
+      <span class="inbox-meta"><span>{{ it.where }}</span> · <time datetime="{{ it.n.created_at.isoformat() }}">{{ it.n.created_at.strftime('%-d %b %Y, %H:%M') }}</time></span>
+    </a>
+  </li>
+  {% endfor %}
+</ol>
+{% else %}
+<p class="muted">{{ 'Nothing new.' if only else 'Nothing here yet.' }}</p>
+{% endif %}
+{{ pg.more(pager, 'notifications', 'More notifications') }}
+{% endblock %}
+{% block scripts %}{% if pager.next %}<script src="{{ asset('more.js') }}" defer></script>{% endif %}{% endblock %}

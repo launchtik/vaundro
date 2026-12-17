@@ -42,7 +42,7 @@ These parts are on every self-hosted install, and on the Team and Business plans
 of the hosted service:
 
 - **Owner**: a workspace member who can see the project and follows the
-  decision up.
+  decision up. They see it in their [inbox](comments.md#the-inbox).
 - **Implemented** status, for a decision that has been carried out.
 - **New evidence**: highlights added to the project after the decision (or after
   the last time someone pressed **Mark all as checked**) that share a tag with

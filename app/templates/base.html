@@ -25,6 +25,9 @@
     <button type="button" class="side-fold" aria-controls="side" aria-expanded="true" title="Fold the sidebar"><span class="visually-hidden">Fold the sidebar</span><span aria-hidden="true">«</span></button>
     <button type="button" class="side-close" title="Close the menu"><span class="visually-hidden">Close the menu</span><span aria-hidden="true">✕</span></button>
   </div>
+  <ul class="side-list side-inbox">
+    <li><a href="/inbox"{% if path == '/inbox' %} aria-current="page"{% endif %}>Inbox{% if inbox_unread %} <span class="side-count"><span class="visually-hidden">, </span>{{ inbox_unread }}<span class="visually-hidden"> new</span></span>{% endif %}</a></li>
+  </ul>
   {% if ws %}
   <div class="side-ws">
     <span class="side-label">Workspace</span>

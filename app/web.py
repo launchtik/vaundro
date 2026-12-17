@@ -101,6 +101,7 @@ def _render(request: Request, name: str, /, status_code: int = 200, **ctx) -> HT
     from app import ops
     ctx.setdefault("operator", ops.is_operator(user, s))
     ctx.setdefault("nav_projects", getattr(request.state, "nav_projects", None) or [])
+    ctx.setdefault("inbox_unread", getattr(request.state, "inbox_unread", 0))
     return templates.TemplateResponse(request, name, ctx, status_code=status_code)
 
 
@@ -150,6 +151,8 @@ def web_user(request: Request, db: Session = SessionDep) -> User:
         raise EmailNotConfirmed()
     if terms.must_accept(user):
         raise TermsNotAccepted()
+    from app import comments
+    request.state.inbox_unread = comments.unread_count(db, user)
     return user
 
 
@@ -882,7 +885,10 @@ def highlights(project_id: uuid.UUID, request: Request, tag: str = "", untagged:
     items = _paged(db, q.order_by(Highlight.created_at.desc(), Highlight.id.desc()), page)
     titles, recordings = _transcript_names(db, p.id)
     tags = services.tags_for_project(db, p)
+    from app import comments
     return _render(request, "highlights.html", ws=ws, project=p, items=items, titles=titles, recordings=recordings,
+                   hl_talk=comments.counts(db, "highlight", [h.id for h in items]),
+                   talk_on=billing.allows(db, ws, comments.FEATURE, getattr(request.state, "plan_state", None)),
                    filtered=spread.of_query(db, q) if tag_id or untagged else None,
                    tags=tags, total=total, pager=_pager(request, page, total, len(items)),
                    tag_id=tag_id, untagged=bool(untagged), tag_counts=spread.by_tag(db, ws.id, p.id))
@@ -1007,7 +1013,10 @@ def transcript(project_id: uuid.UUID, transcript_id: uuid.UUID, request: Request
     items = db.scalars(select(Highlight).where(Highlight.transcript_id == t.id).order_by(Highlight.start_offset)).all()
     tags = services.tags_for_project(db, p)
     summary = _latest(db, p.id, "summary", t.id)
+    from app import comments, comments_web
+    talk = comments_web.discussion(request, db, p, ws, comments.target(db, p, "transcript", t.id), user)
     return _render(request, "transcript.html", ws=ws, project=p, t=t, items=items, body_html=render_body(t, items, found),
+                   talk=talk, hl_talk=comments.counts(db, "highlight", [h.id for h in items]),
                    correctable=correct.correctable(t), to_check=to_check(t.segments),
                    summary=summary[0] if summary else None, tags=tags, tags_data=[{"id": str(x.id), "name": x.name} for x in tags],
                    walk=_walkthrough(request, db, p, ws))

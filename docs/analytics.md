@@ -28,6 +28,7 @@ kept: no IP address, no user agent, no cookie, no text the visitor typed.
 | `search` | demo | A search was run (the words searched for are not kept) |
 | `report_created` | demo | A research report was started |
 | `decision_created` | demo | A decision note was started |
+| `comment_added` | demo | A comment or reply was written |
 | `report_pdf` | demo | A report was downloaded as PDF |
 | `report_markdown` | demo | A report was downloaded as Markdown |
 
