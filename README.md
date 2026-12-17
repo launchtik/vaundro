@@ -188,11 +188,12 @@ closed. Then set up backups, and know how to update:
   logs out your other devices. Ten wrong passwords in 15 minutes for one
   email, or from one IP address, lock it out for 15 minutes ("Too many failed
   attempts"). The counter lives in the app process, so a restart clears it.
-- **Email** is optional and off until you set up an SMTP service
-  ([docs/email.md](docs/email.md)). Then Vaundro sends password reset links,
-  an address check for open sign-ups and, on the hosted service, billing
-  notices. Nothing else: no newsletters or digests, and no interview text.
-  Without email, reset passwords with `vaundro reset-password`.
+- **Email**: a self-hosted server sends none until you set up an SMTP
+  service ([docs/email.md](docs/email.md)). Then it sends password reset
+  links and an address check for open sign-ups. The hosted service sends
+  these, plus billing notices, through Resend. Nothing else: no newsletters
+  or digests, and no interview text. Without email, reset passwords with
+  `vaundro reset-password`.
 - **Activity log**: owners see it from the workspace or **Members** page (and
   at `GET /api/v1/workspaces/{id}/audit`). It records members' sign-ins,
   failed and blocked ones included, password changes and API tokens, plus

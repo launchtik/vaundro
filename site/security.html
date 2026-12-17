@@ -111,11 +111,11 @@
           <li><strong>New accounts</strong> come from invite links unless the server allows open
             sign-up. An invite link works once and expires after 14 days. Vaundro doesn't email
             invites: the owner passes the link on.</li>
-          <li><strong>Forgotten passwords</strong>: when the server's admin has set up email,
-            "Forgot your password?" sends a link that works once, for one hour, and signs the
+          <li><strong>Forgotten passwords</strong>: on the hosted service, and on a self-hosted
+            server whose admin has set up email, "Forgot your password?" sends a link that works once, for one hour, and signs the
             account out everywhere. Without email, whoever runs the server resets passwords
             with a command. Only a SHA-256 hash of each link is stored.</li>
-          <li><strong>Open sign-up</strong>, when the server allows it and email is set up, by default asks
+          <li><strong>Open sign-up</strong>, where the server allows it and sends email, by default asks
             new accounts to confirm their address through a link before they can use anything.</li>
           <li><strong>Sessions</strong> end after 2 hours without activity and 30 days after
             sign-in at the latest; the server's admin can change both. The session cookie is
@@ -306,8 +306,9 @@
           <li>No certifications or reports: no SOC 2, ISO 27001, HIPAA or similar.</li>
           <li>No single sign-on (planned for the Business plan), no SCIM and no two-factor
             sign-in.</li>
-          <li>Email is off until the server's admin sets up a mail service. Until then,
-            forgotten passwords are reset by whoever runs the server, with a command.</li>
+          <li>A self-hosted server sends no email until its admin sets up a mail service. Until
+            then, forgotten passwords are reset by whoever runs the server, with a command. The
+            hosted service sends its account emails through Resend.</li>
           <li>The wrong-password counter lives in the app's memory, so a restart clears it.</li>
           <li>Interview text is not encrypted by Vaundro itself (see <a href="#storage">storage</a>).</li>
           <li>Workspaces on one server share a database and are separated by the application's
