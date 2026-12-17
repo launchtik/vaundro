@@ -663,6 +663,17 @@ def _first_run(request: Request, db: Session, p: Project, ws: Workspace, n_trans
     return {"step": 5, "ai_ready": ai_settings.read(db, ws.id).source != "none"}
 
 
+def _walkthrough(request: Request, db: Session, p: Project, ws: Workspace) -> dict | None:
+    """The three steps shown on an interview while the project is new: 1 (select a passage) until the project has a
+    highlight, then 3 (ask a question) until it has an AI answer. Step 2 (tag and save) is set in the browser while
+    the new-highlight box is open. Same people and same end as the project page's guide sheets."""
+    n = db.scalar(select(func.count(Highlight.id)).where(Highlight.project_id == p.id)) or 0
+    run = _first_run(request, db, p, ws, 1, {"all": n})
+    if run is None:
+        return None
+    return {"step": 1 if run["step"] == 4 else 3, "ai_ready": run.get("ai_ready", True)}
+
+
 def _access(request: Request, db: Session, p: Project, ws: Workspace) -> dict:
     """Who can see the project, for its settings: the private_projects plan feature, and for a private
     project its people and the workspace members who could be added."""
@@ -1022,7 +1033,8 @@ def transcript(project_id: uuid.UUID, transcript_id: uuid.UUID, request: Request
     summary = _latest(db, p.id, "summary", t.id)
     return _render(request, "transcript.html", ws=ws, project=p, t=t, items=items, body_html=render_body(t, items, found),
                    correctable=correct.correctable(t), to_check=to_check(t.segments),
-                   summary=summary[0] if summary else None, tags=tags, tags_data=[{"id": str(x.id), "name": x.name} for x in tags])
+                   summary=summary[0] if summary else None, tags=tags, tags_data=[{"id": str(x.id), "name": x.name} for x in tags],
+                   walk=_walkthrough(request, db, p, ws))
 
 
 @router.post("/p/{project_id}/t/{transcript_id}/edit")

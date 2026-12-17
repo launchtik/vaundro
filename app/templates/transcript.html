@@ -10,6 +10,20 @@
   <div class="t-head">
   <h1>{{ t.title }}</h1>
   <p class="muted">{% if t.participant %}{{ t.participant }} · {% endif %}{% if t.interview_date %}{{ t.interview_date }} · {% endif %}{{ t.source }}{% if t.source_ref %} ({{ t.source_ref }}){% endif %}{% if t.recording_url %} · <a href="{{ t.recording_url }}" target="_blank" rel="noopener noreferrer">Recording on {{ host_label(t.recording_url) }}</a>{% endif %}{% if is_owner %} · <a href="/w/{{ ws.slug }}/access?transcript={{ t.id }}">Who opened this</a>{% endif %}</p>
+  {% if walk %}{% set n = walk.step %}
+  <aside class="walk" data-walk="{{ n }}" aria-labelledby="walk-cap">
+    <p class="walk-cap" id="walk-cap">{{ 'First highlight saved' if n == 3 else 'Your first highlight' }}</p>
+    <ol>
+      {% for text in ['Select a sentence or two in the transcript that you want to keep.',
+                      'Pick a tag, or type a new one, then press Save highlight.'] %}
+      <li class="{{ 'done' if loop.index < n else 'now' if loop.index == n }}"{% if loop.index == n %} aria-current="step"{% endif %}>{{ text }}</li>
+      {% endfor %}
+      <li{% if n == 3 %} class="now" aria-current="step"{% endif %}>Ask the interviews a question from the <a href="/p/{{ project.id }}#ask">project page</a>. Each answer quotes the transcripts it comes from.
+        {%- if not walk.ai_ready %} It needs an AI key{% if is_owner %}, which you add in <a href="/w/{{ ws.slug }}#ai">AI settings</a>{% else %}, which a workspace owner adds{% endif %}.{% endif %}</li>
+    </ol>
+    <button type="button" class="walk-x link" aria-label="Hide these steps" hidden>×</button>
+  </aside>
+  {% endif %}
   </div>
   <div class="view-switch" role="group" aria-label="Show" hidden>
     <button type="button" data-view="transcript" aria-pressed="false">Transcript</button>
@@ -119,4 +133,4 @@
 </div>
 <script id="tags-data" type="application/json">{{ tags_data|tojson }}</script>
 {% endblock %}
-{% block scripts %}<script src="{{ asset('highlight-focus.js') }}"></script>{% if can_edit %}<script src="{{ asset('transcript.js') }}"></script>{% endif %}{% endblock %}
+{% block scripts %}<script src="{{ asset('highlight-focus.js') }}"></script>{% if can_edit %}<script src="{{ asset('transcript.js') }}"></script>{% endif %}{% if walk %}<script src="{{ asset('walk.js') }}"></script>{% endif %}{% endblock %}

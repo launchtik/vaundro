@@ -607,3 +607,17 @@ button.guide-open[hidden] { display: none; }
 .qr svg { display: block; width: 12rem; height: auto; margin: .6rem 0; background: #fff; }
 .key, .codes { font-family: var(--font-mono); letter-spacing: .04em; }
 .codes { background: var(--soft); padding: .8rem 1rem; columns: 2; max-width: 22rem; line-height: 1.8; }
+
+/* First highlight, step by step: three lines on an interview while the project is new (walk.js).
+   Sits in the page head so it shows on phones in both the transcript and the highlights view. */
+.walk { position: relative; margin: .9rem 0 1.2rem; padding: .75rem 2.2rem .8rem 1rem; border-left: 3px solid var(--accent); background: var(--card); }
+.walk-cap { margin: 0 0 .45rem; font-family: var(--font-mono); font-size: .72rem; text-transform: uppercase; letter-spacing: .12em; color: var(--accent); }
+.walk ol { list-style: none; counter-reset: walk; margin: 0; padding: 0; display: grid; gap: .35rem; }
+.walk li { counter-increment: walk; display: flex; gap: .7rem; align-items: baseline; color: var(--muted); }
+.walk li::before { content: counter(walk, decimal-leading-zero); font-family: var(--font-mono); font-size: .8rem; width: 1.6rem; flex: none; }
+.walk li.now { color: var(--fg); }
+.walk li.now::before { color: var(--accent); }
+.walk li.done { text-decoration: line-through; text-decoration-color: var(--muted); }
+.walk-x { position: absolute; top: .3rem; right: .45rem; font-size: 1.3rem; line-height: 1; color: var(--muted); padding: .2rem .35rem; }
+.walk-x:hover { color: var(--accent); }
+.walk-x[hidden] { display: none; }
