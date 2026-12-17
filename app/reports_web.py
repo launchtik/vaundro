@@ -1,4 +1,5 @@
-"""Pages for research reports (app/reports.py) and the PDF download (app/report_pdf.py).
+"""Pages for research reports (app/reports.py) and their downloads: PDF (app/report_pdf.py) and Markdown
+(app/report_md.py). Also the "Copy with source" text that highlight cards and report quotes put on the clipboard.
 
 Same access rules as the rest of a project: anyone who can see the project reads its reports and downloads them;
 editors build and change them. There is no outside link to a report (see app/reports.py).
@@ -9,17 +10,33 @@ import uuid
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import HTMLResponse, Response
 from sqlalchemy import func, select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, object_session
 
-from app import audit, report_pdf, reports, services, spread, usage
+from app import audit, report_md, report_pdf, reports, services, spread, usage
 from app.api.deps import SessionDep
 from app.config import get_settings
 from app.models import Highlight, Project, Report, Tag, User
 from app.web import (WebUser, _page_of, _paged, _pager, _project, _redirect, _render, _tag_param,
-                     _transcript_names, _uuid)
+                     _transcript_names, _uuid, templates)
 
 router = APIRouter(include_in_schema=False)
 PICK_PAGE = 50
+
+
+def _copy_highlight(h: Highlight) -> dict:
+    """data-copy and data-link for a highlight card's "Copy with source" button."""
+    db = object_session(h)
+    who = reports.highlight_attribution(db, h) if db else "Not linked to an interview"
+    return {"text": report_md.quote_with_source(h.text, who, h.start_ms),
+            "link": reports.citation_link(h.project_id, h) or ""}
+
+
+def _copy_quote(qv: reports.QuoteView) -> dict:
+    return {"text": report_md.quote_with_source(qv.text, qv.attribution, qv.start_ms), "link": qv.link or ""}
+
+
+templates.env.globals["copy_highlight"] = _copy_highlight
+templates.env.globals["copy_quote"] = _copy_quote
 
 
 def _report(db: Session, p: Project, report_id: uuid.UUID) -> Report:
@@ -231,9 +248,9 @@ async def quote_change(project_id: uuid.UUID, report_id: uuid.UUID, quote_id: uu
 
 # --- PDF --------------------------------------------------------------------------------------------
 
-def _filename(title: str) -> str:
+def _filename(title: str, ext: str = "pdf") -> str:
     stem = re.sub(r"[^A-Za-z0-9]+", "-", title).strip("-").lower()[:60] or "report"
-    return f"{stem}.pdf"
+    return f"{stem}.{ext}"
 
 
 @router.get("/p/{project_id}/r/{report_id}/pdf")
@@ -246,4 +263,18 @@ def report_download(project_id: uuid.UUID, report_id: uuid.UUID, request: Reques
     usage.record("report_pdf", ws.id)
     return Response(data, media_type="application/pdf", headers={
         "Content-Disposition": f'attachment; filename="{_filename(r.title)}"',
+        "Cache-Control": "no-store"})
+
+
+@router.get("/p/{project_id}/r/{report_id}/md")
+def report_markdown(project_id: uuid.UUID, report_id: uuid.UUID, request: Request, user: User = WebUser,
+                    db: Session = SessionDep):
+    p, ws = _project(request, db, project_id, "viewer")
+    r = _report(db, p, report_id)
+    base = get_settings().base_url or str(request.base_url)
+    text = report_md.render(reports.view(db, p, r), p.name, base)
+    usage.record("report_markdown", ws.id)
+    name = _filename(r.title, "md")
+    return Response(text, media_type="text/markdown; charset=utf-8", headers={
+        "Content-Disposition": f'attachment; filename="{name}"',
         "Cache-Control": "no-store"})

@@ -24,6 +24,7 @@
       {% else %}Not linked to a transcript{% endif %}
       {% if h.source != 'manual' %} · <span class="badge">{{ h.source }}</span>{% endif %}
       {% if recordings.get(h.transcript_id) and h.start_ms is not none %} · {{ play(recordings[h.transcript_id], h.start_ms) }}{% endif %}
+      {%- set cp = copy_highlight(h) %} · <button type="button" class="link copy-quote" data-copy="{{ cp.text }}" data-link="{{ cp.link }}">Copy with source</button>
     </p>
     {% if h.note %}<p class="note">{{ h.note }}</p>{% endif %}
     <div class="chips">{% for tag in h.tags %}{{ chip(tag) }} {% endfor %}</div>

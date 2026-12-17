@@ -5,7 +5,7 @@ team: what you set out to learn, what you found, the quotes behind each finding,
 the quotes that cut against it, and what you suggest doing next.
 
 Open a project and choose **Reports**. Editors can start, change and delete
-reports. Viewers can read them and download the PDF.
+reports. Viewers can read them and download the PDF or Markdown.
 
 ## What a report holds
 
@@ -51,6 +51,25 @@ apt-get install fonts-nanum         # Korean only, smaller
 
 Without one, those characters come out blank in the PDF, and the report page says
 which characters are affected before you download it.
+
+## Markdown
+
+**Markdown** on a report downloads the same content as a `.md` file, for a wiki,
+a doc or a pull request. Quotes are blockquotes, and each source number links to
+the passage in Vaundro.
+
+## Copy with source
+
+Every highlight card, and every quote in a report, has **Copy with source**. It
+puts three lines on the clipboard: the quote, who said it in which interview (and
+when, if the interview has a date and the quote a time), and a link to the
+passage:
+
+```text
+“Setup took three weeks because nobody owned the import.”
+— Mina Park, Onboarding call, 3 Nov 2026, 12:34
+https://app.vaundro.com/p/…/t/…?at=0-55#found
+```
 
 ## Sharing outside the workspace
 
