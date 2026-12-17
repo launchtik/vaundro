@@ -140,3 +140,16 @@ the hero, a plain-text facts table (`.facts`) gives the key facts in words that 
 assistants can quote; every value in it is stated elsewhere on the site.
 When you add a public page, add it to `sitemap.xml` with a `<link rel="canonical">` in its
 `<head>`, and update `<lastmod>` on a page when its content changes.
+
+### Logo and site name in Google results
+
+Google shows a site's favicon and name next to its results. Every page links the same icon in four
+forms, all drawn from `favicon.svg` (the blue square with a V cut out): `favicon.ico` (16, 32 and 48px,
+also the file Google fetches from the root if a page links nothing), `favicon.svg`, `icon-192.png` (Google
+wants a square of at least 48px, ideally a multiple of 48) and `apple-touch-icon.png` (180px on white,
+for iPhone home screens). `icon-512.png` is the logo in the home page's `Organization` entry. If the logo
+changes, redraw all five and keep them square. The home page's schema.org graph also has a `WebSite`
+entry named "Vaundro", which is what Google uses for the site name; keep it the same as `og:site_name`.
+The `Organization` entry carries only the name, address, logo and GitHub link: no people or contact details.
+Google picks these up on its next crawl, which can take days to weeks; the links under a result
+(sitelinks) are chosen by Google alone and no markup turns them on.
