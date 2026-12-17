@@ -56,9 +56,18 @@ Product name: Vaundro (picked by the maintainer on 11 Dec 2026). The name appear
   @mentions (names, emails, the menu; only people who can see the project; a name two people share mentions nobody),
   and the inbox (`notifications`: mention, reply, assigned owner; hidden once the project can't be seen); migration
   0031. `app/comments_web.py` routes `/p/{id}/comments`, `/p/{id}/h/{hid}` (one highlight's page) and `/inbox`.
-  Writing is plan feature `comments`. No email yet. docs/comments.md.
+  Writing is plan feature `comments`. docs/comments.md.
 - `app/recycle_bin.py` recycle bin (migration 0034 `bin_items`): deletes still delete, but `recycle_bin.put()` first copies the row and everything Postgres would delete with it (found from the foreign keys, so new tables are covered) and the pointers it empties; restore puts them back and relinks. Use `recycle_bin.put(db, kind, obj, actor=...)` instead of `db.delete()` for projects, transcripts, highlights, tags, reports and decisions. `app/bin_web.py` `/w/{slug}/bin`; API under `/api/v1/workspaces/{id}/bin`. `BIN_DAYS` (0 = off). docs/recycle-bin.md.
 - `app/versions.py` version history for reports and decision notes (migration 0034 `report_versions`, `decision_versions`), saved by session hooks on commit (actor from `db.info["actor_id"]`, set by `web_user` and `current_user`); `app/history_web.py` `/p/{id}/r|d/{id}/history`. Plan feature `version_history` (Team+); versions are saved on every plan. Changes made with plain SQL must call `versions.touch()`.
+- `app/notify_email.py` emails an inbox item (`comments._notify` calls `on_notification`) when the person wants that
+  kind (`notification_prefs`, default on), their address is confirmed, and they had no email about the same
+  discussion in 15 minutes (`notifications.emailed_at`). No comment text or quotes unless the workspace's
+  `workspace_email_settings.email_quotes`. Every optional email ends with `footer()`: settings link, a signed stop
+  link (HMAC of a per-person `email_key`) and List-Unsubscribe headers. `app/digest.py` the research digest (plan
+  feature `digest`): owners set it in `workspace_email_settings`; an hourly thread sends due digests, claiming
+  `last_sent_on` with an UPDATE and one `digest_sends` row per person and day. Pages in `app/email_web.py`
+  (`/account/email`, `/email/stop/{token}`, which skips the same-origin check for one-click unsubscribe,
+  `/w/{slug}/email-settings`, `/w/{slug}/digest/preview`). Migration 0035. docs/notifications.md.
 - `app/ai/` AI analysis: `providers.py` (AIProvider protocol, AnthropicProvider, FakeProvider for tests,
   `get_provider`: a workspace's own settings (key, or an `openai`/`azure` server URL) win and then use only the
   workspace's key; otherwise env `AI_*` with `AI_API_KEY` > `ANTHROPIC_API_KEY`/`OPENAI_API_KEY`/`AZURE_OPENAI_API_KEY`),
@@ -155,8 +164,9 @@ README with comparison table.
 Accounts (added 2026-12-11): email + password, workspace roles, invite links, API tokens.
 Out: keeping audio/video after transcription, billing (hosted plan comes in Feb),
 SSO, AI "digital twins". Email (added 2026-12-17, `app/mail.py`, docs/email.md) is off until SMTP
-is set up and covers only password resets, the open sign-up address check and hosted billing
-notices; invites are still never emailed.
+is set up and covers password resets, the open sign-up address check, hosted billing notices and
+(added 2026-12-18) comment notifications and the research digest, both with stop links; invites are
+still never emailed.
 
 ## Dovetail import (decided 2026-12-11)
 

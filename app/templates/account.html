@@ -10,7 +10,7 @@
     <input name="name" value="{{ user.name or '' }}" placeholder="Your name" aria-label="Your name">
     <button>Save</button>
   </form>
-  <p class="muted small">Email: {{ user.email }}</p>
+  <p class="muted small">Email: {{ user.email }} · <a href="/account/email">Email settings</a></p>
 
   <h2 id="tokens">API tokens</h2>
   <p class="muted small">For the JSON API and the MCP server. Send as <code>Authorization: Bearer &lt;token&gt;</code>.

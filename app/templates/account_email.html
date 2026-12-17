@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Email settings{% endblock %}
+{% block crumbs %}<a href="/account">Your account</a><span>/</span><span>Email</span>{% endblock %}
+{% block content %}
+<h1>Email settings</h1>
+<div class="cols">
+<section class="main-col">
+  {% if not mail_on %}<p class="warn">This server doesn't send email yet, so these settings have no effect until it does.
+    Everything still shows up in your <a href="/inbox">inbox</a>.</p>{% endif %}
+  <p class="muted small">Your inbox always gets everything. These are the emails sent to {{ user.email }} on top of it.
+    Emails name the project and who did what, with a link. They leave out comment text and interview quotes unless a
+    workspace owner allows them.</p>
+  <form method="post" action="/account/email" class="stack">
+    <label class="check"><input type="checkbox" name="mention"{% if on.mention %} checked{% endif %}> When someone mentions me</label>
+    <label class="check"><input type="checkbox" name="reply"{% if on.reply %} checked{% endif %}> When someone replies in a discussion I wrote in</label>
+    <label class="check"><input type="checkbox" name="assigned"{% if on.assigned %} checked{% endif %}> When I'm made the owner of a decision note</label>
+    <label class="check"><input type="checkbox" name="digest"{% if on.digest %} checked{% endif %}> Research digests</label>
+    {% if digests %}
+    <fieldset class="plain stack small">
+      <legend class="muted">Digests by workspace</legend>
+      {% for ws, wanted in digests %}
+      <label class="check"><input type="checkbox" name="ws-{{ ws.id }}"{% if wanted %} checked{% endif %}> {{ ws.name }}</label>
+      {% endfor %}
+      <p class="muted small">Only workspaces whose owners turned the digest on are listed. Untick “Research digests” to stop all of them.</p>
+    </fieldset>
+    {% endif %}
+    <div><button>Save</button></div>
+  </form>
+  <p class="muted small">At most one email per discussion every 15 minutes. Every email also has a link that stops
+    that kind of email without signing in.</p>
+</section>
+</div>
+{% endblock %}

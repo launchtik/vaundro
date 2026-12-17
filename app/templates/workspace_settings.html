@@ -34,6 +34,35 @@
   export, create a new workspace on the <a href="/">workspaces page</a> and import it from that workspace's settings.</p>
 {% endif %}
 
+<h2 id="email">Email</h2>
+{% from "_plan_note.html" import plan_note %}
+{% if not mail_on %}<p class="warn">This server doesn't send email yet. These settings take effect once it does.</p>{% endif %}
+<form method="post" action="/w/{{ ws.slug }}/email-settings" class="stack">
+  <label class="check"><input type="checkbox" name="digest_enabled"{% if email.digest_enabled %} checked{% endif %}>
+    Send a research digest {{ plan_note(plan_state, "digest") }}</label>
+  <p class="muted small">New interviews, how many highlights each project got, the tags with the most new evidence,
+    tags that came back after a quiet month, and decision notes still waiting on a decision. Each person only sees
+    projects they can open, and nothing is sent when nothing is new.</p>
+  <div class="inline">
+    <label class="small">To <select name="digest_audience">{% for key, label in audiences.items() %}<option value="{{ key }}"{% if email.digest_audience == key %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+    <label class="small">How often <select name="digest_every_days">{% for n, label in every.items() %}<option value="{{ n }}"{% if email.digest_every_days == n %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+    <label class="small">On <select name="digest_weekday">{% for day in weekdays %}<option value="{{ loop.index0 }}"{% if email.digest_weekday == loop.index0 %} selected{% endif %}>{{ day }}</option>{% endfor %}</select></label>
+  </div>
+  <label class="check"><input type="checkbox" name="email_quotes"{% if email.email_quotes %} checked{% endif %}>
+    Let emails include comment text and highlight quotes</label>
+  <p class="muted small">Off by default: emails then name the project, the person and the tag, and link back here,
+    without any words from interviews or comments. Turn it on only if everyone's mailbox is a fine place for them.</p>
+  <div><button>Save email settings</button></div>
+</form>
+{% if next_digest %}<p class="muted small">Next digest: {{ next_digest.strftime('%A %-d %B') }}, from {{ '%02d' % send_hour }}:00 UTC.
+  People can stop it for themselves from the email or their <a href="/account/email">email settings</a>.</p>{% endif %}
+{% if mail_on and (not plan_state or plan_state.allows("digest")) %}
+<form method="post" action="/w/{{ ws.slug }}/digest/preview" class="inline">
+  <button class="small">Email me a preview</button>
+  <span class="muted small">What the digest would say if it went out now.</span>
+</form>
+{% endif %}
+
 {% if demo %}
 <h2>Delete this workspace</h2>
 <p>The demo workspace deletes itself {{ demo_ttl_hours }} hour{{ '' if demo_ttl_hours == 1 else 's' }} after it was made.</p>

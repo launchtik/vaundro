@@ -7,8 +7,8 @@ mentions them; only workspace members who can see the project can be mentioned.
 
 The inbox (/inbox) lists, for each person: mentions of them, replies to threads they wrote in, and decision notes they
 were made the owner of. It only ever shows lines for projects the person can still see, so leaving a workspace, or a
-project becoming private, takes those lines out of view. Nothing is emailed yet: the plan's weekly digest (step 58)
-will be the first email about comments.
+project becoming private, takes those lines out of view. Each new line is emailed too, when the person wants that
+(app/notify_email.py); the weekly digest is app/digest.py.
 
 Plans (app/billing): the "comments" feature is on Team and Business (and in the trial); self-hosted installs have it.
 When a plan no longer includes it, existing comments stay readable and can still be deleted; only writing or editing
@@ -28,7 +28,7 @@ from markupsafe import Markup, escape
 from sqlalchemy import and_, delete, exists, func, or_, select, update
 from sqlalchemy.orm import Session
 
-from app import auth
+from app import auth, notify_email
 from app.models import (Comment, CommentMention, Decision, Highlight, Notification, Project, ProjectMember, Report,
                         Transcript, User, WorkspaceMember)
 
@@ -200,8 +200,11 @@ def render(body: str, mentioned: list[User]) -> Markup:
 
 def _notify(db: Session, user_id: uuid.UUID, project_id: uuid.UUID, kind: str, actor: User | None, *,
             comment_id: uuid.UUID | None = None, decision_id: uuid.UUID | None = None) -> None:
-    db.add(Notification(user_id=user_id, project_id=project_id, kind=kind, comment_id=comment_id,
-                        decision_id=decision_id, actor_id=actor.id if actor else None))
+    n = Notification(user_id=user_id, project_id=project_id, kind=kind, comment_id=comment_id,
+                     decision_id=decision_id, actor_id=actor.id if actor else None)
+    db.add(n)
+    db.flush()
+    notify_email.on_notification(db, n)  # an email too, if they want one and email is set up
 
 
 def _thread_people(db: Session, top: Comment) -> set[uuid.UUID]:

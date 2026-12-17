@@ -12,7 +12,15 @@ Vaundro sends no email until you set it up. With it set up, it sends:
   free trial ends if it has no plan yet, and when Polar reports a failed payment. Each goes once per
   trial or billing period.
 
-Nothing else: no newsletters, no activity digests. Every email is plain text.
+- **Comment notifications**, if the person wants them: when someone mentions them, replies in a
+  discussion they wrote in, or makes them the owner of a decision note. See
+  [Notifications by email](notifications.md).
+- **The research digest**, once a workspace owner turns it on (weekly or every two weeks). See
+  [Notifications by email](notifications.md#the-research-digest).
+
+Nothing else: no newsletters or marketing. Every email is plain text. Notification and digest emails
+leave out comment text, highlight quotes and interview names unless a workspace owner allows them, and
+each one has a link that stops that kind of email without signing in.
 
 ## Setting it up
 

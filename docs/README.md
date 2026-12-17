@@ -9,6 +9,7 @@ is protected, is explained on the website: [security](https://vaundro.com/securi
 - [Installation](installation.md): Docker Compose, the first account, HTTPS, without Docker
 - [Configuration](configuration.md): every setting
 - [Email](email.md): password reset links, the sign-up address check, billing notices
+- [Notifications by email](notifications.md): mentions, replies and the research digest, and how people stop them
 - [Updating](updating.md)
 - [Backups and restoring](backups.md)
 - [Recycle bin and version history](recycle-bin.md): bring back deleted work and earlier versions of reports

@@ -48,7 +48,8 @@ Opening an item marks it read and takes you to the comment or note. **Mark all
 as read** clears the count. If you lose access to a project (it is made private
 without you, or you leave the workspace), its items leave your inbox.
 
-There are no email notifications yet. A weekly digest is planned.
+Each of these can also come by email, and an owner can turn on a weekly research
+digest: see [Notifications by email](notifications.md).
 
 ## Plans
 
