@@ -341,7 +341,7 @@ class BackupRun(Base):
 
 
 class RestoreDrill(Base):
-    """A restore drill the operator did on their own computer and recorded (migration 0027, app/ops.py)."""
+    """A restore drill the operator did on their own computer and recorded (migration 0028, app/ops.py)."""
     __tablename__ = "restore_drills"
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
     done_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
@@ -456,4 +456,64 @@ class ReportQuote(Base):
     transcript_title: Mapped[str | None] = mapped_column(Text)
     participant: Mapped[str | None] = mapped_column(Text)
     interview_date: Mapped[date | None] = mapped_column(Date)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+# --- decision notes (migration 0028, app/decisions.py) -------------------------------
+
+class Decision(Base):
+    __tablename__ = "decisions"
+    id: Mapped[uuid.UUID] = _pk()
+    project_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("projects.id", ondelete="CASCADE"))
+    title: Mapped[str] = mapped_column(Text)
+    question: Mapped[str] = mapped_column(Text, server_default="", default="")
+    outcome: Mapped[str] = mapped_column(Text, server_default="", default="")
+    rationale: Mapped[str] = mapped_column(Text, server_default="", default="")
+    status: Mapped[str] = mapped_column(Text, server_default="proposed", default="proposed")
+    decided_on: Mapped[date | None] = mapped_column(Date)
+    decided_by: Mapped[str | None] = mapped_column(Text)
+    owner_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    evidence_checked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    created_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
+
+
+class DecisionEvidence(Base):
+    """A highlight behind a decision. Copied in when added, like a report quote (``highlight_id`` NULL once deleted)."""
+    __tablename__ = "decision_evidence"
+    id: Mapped[uuid.UUID] = _pk()
+    decision_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("decisions.id", ondelete="CASCADE"))
+    highlight_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("highlights.id", ondelete="SET NULL"))
+    stance: Mapped[str] = mapped_column(Text, server_default="supports", default="supports")  # supports | contradicts
+    position: Mapped[int] = mapped_column(Integer)
+    quote: Mapped[str] = mapped_column(Text)
+    transcript_title: Mapped[str | None] = mapped_column(Text)
+    participant: Mapped[str | None] = mapped_column(Text)
+    interview_date: Mapped[date | None] = mapped_column(Date)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class DecisionLink(Base):
+    """A report, or one finding of a report, that a decision rests on. Titles are copied in when linked."""
+    __tablename__ = "decision_links"
+    id: Mapped[uuid.UUID] = _pk()
+    decision_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("decisions.id", ondelete="CASCADE"))
+    report_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("reports.id", ondelete="SET NULL"))
+    finding_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("report_findings.id", ondelete="SET NULL"))
+    report_title: Mapped[str] = mapped_column(Text)
+    finding_title: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class DecisionEvent(Base):
+    """One line of a decision's history: created, a status change or an owner change."""
+    __tablename__ = "decision_events"
+    id: Mapped[uuid.UUID] = _pk()
+    decision_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("decisions.id", ondelete="CASCADE"))
+    kind: Mapped[str] = mapped_column(Text)  # created | status | owner
+    status: Mapped[str | None] = mapped_column(Text)
+    detail: Mapped[str | None] = mapped_column(Text)
+    actor_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    actor_name: Mapped[str | None] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

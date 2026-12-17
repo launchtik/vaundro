@@ -27,6 +27,7 @@ kept: no IP address, no user agent, no cookie, no text the visitor typed.
 | `sample_question` | demo | One of the prepared AI questions was asked |
 | `search` | demo | A search was run (the words searched for are not kept) |
 | `report_created` | demo | A research report was started |
+| `decision_created` | demo | A decision note was started |
 | `report_pdf` | demo | A report was downloaded as PDF |
 | `report_markdown` | demo | A report was downloaded as Markdown |
 

@@ -43,6 +43,9 @@
     <a class="button secondary" href="{{ base }}/md" download>Markdown</a>
     {% if can_edit %}<a class="button secondary" href="{{ base }}/add">Add quotes</a>{% endif %}
   </p>
+  {% if cited_by %}<p class="cited-by">Decisions based on this report:
+    {% for dd in cited_by %}<a href="/p/{{ project.id }}/d/{{ dd.id }}">{{ dd.title }}</a> <span class="dstatus dstatus-{{ dd.status }}">{{ decision_status_label(dd.status) }}</span>{{ ';' if not loop.last }}
+    {% endfor %}</p>{% endif %}
   {% if missing %}<p class="small warn-note">The PDF can't show some characters on this server ({{ missing|join(' ') }}). They are left out of the PDF but stay in the report. See docs/reports.md for adding a font.</p>{% endif %}
 </header>
 

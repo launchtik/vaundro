@@ -368,3 +368,35 @@ button.link.copy-quote { font: inherit; min-width: 7.5em; text-align: left; }
 .ops-kv th { width: 12rem; vertical-align: top; }
 .ops-drill { display: flex; flex-wrap: wrap; gap: .5rem; align-items: end; margin-top: .4rem; font-size: .9rem; }
 .ops-drill input { width: 16rem; max-width: 100%; }
+/* Decision notes (decision.html, decisions.html). Same document layout as reports. The status is a square marker,
+   like the theme's other markers: hollow while proposed, filled once decided, solid ink when implemented, dashed
+   and warm when it has been opened again. */
+.dstatus { font-family: var(--font-mono); font-size: .74rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; white-space: nowrap; }
+.dstatus::before { content: ""; display: inline-block; width: .58rem; height: .58rem; margin-right: .4rem; vertical-align: -.02rem; border: 1.5px solid currentColor; box-sizing: border-box; }
+.dstatus-proposed { color: var(--muted); }
+.dstatus-decided { color: var(--accent); }
+.dstatus-implemented { color: var(--fg); }
+.dstatus-decided::before, .dstatus-implemented::before { background: currentColor; }
+.dstatus-revisited { color: var(--warn); }
+.dstatus-revisited::before { border-style: dashed; }
+.decision-meta { display: flex; flex-wrap: wrap; gap: .2rem .6rem; align-items: baseline; margin: 0 0 .5rem; font-size: .9rem; }
+.decision-status { margin: 1.2rem 0 0; display: grid; gap: .8rem; }
+.status-pick fieldset { border: 0; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr)); gap: .5rem; }
+.status-pick legend { font-weight: 600; margin-bottom: .4rem; }
+.status-opt { display: flex; gap: .5rem; align-items: flex-start; border: var(--border); border-radius: var(--radius); padding: .5rem .6rem; cursor: pointer; }
+.status-opt:has(input:checked) { border-color: var(--accent); box-shadow: inset 3px 0 0 var(--accent); }
+.status-opt.locked { opacity: .6; cursor: default; }
+.status-opt input { margin-top: .25rem; }
+.status-pick p { margin: .6rem 0 0; }
+.owner-pick select { max-width: 18rem; }
+.two-up { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: .6rem 1rem; }
+.pick-list.compact { margin-bottom: .6rem; }
+.inline-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.based-on { padding-left: 1.1rem; margin: 0 0 .7rem; }
+.based-on li { margin: 0 0 .35rem; }
+.link-pick select { max-width: min(28rem, 100%); }
+.history { list-style: none; padding: 0; margin: 0; font-size: .88rem; }
+.history li { padding: .25rem 0; border-bottom: 1px dashed var(--line); }
+.history time { font-family: var(--font-mono); font-size: .76rem; color: var(--muted); margin-right: .5rem; }
+.badge.new-ev { background: var(--accent-soft); color: var(--accent); text-decoration: none; }
+.cited-by { margin: .4rem 0 0; font-size: .9rem; }

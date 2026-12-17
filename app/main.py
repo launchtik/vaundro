@@ -10,7 +10,7 @@ from fastapi.staticfiles import StaticFiles
 from sqlalchemy import text
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from app import alerts, auth, backups, billing, demo_mode, flash, mcp_server, ops_web, railway_audit, reports_web, usage_web, web, web_auth, web_two_factor
+from app import alerts, auth, backups, billing, decisions_web, demo_mode, flash, mcp_server, ops_web, railway_audit, reports_web, usage_web, web, web_auth, web_two_factor
 from app.billing import notices as billing_notices
 from app.billing import web as billing_web
 from app.ai.providers import AIError
@@ -58,6 +58,7 @@ app.include_router(transcription_routes.router)
 app.include_router(billing_web.router)
 app.include_router(usage_web.router)
 app.include_router(reports_web.router)
+app.include_router(decisions_web.router)
 app.include_router(ops_web.router)
 app.add_route(mcp_server.WEB_PATH, mcp_server.web_mount, methods=["GET", "POST", "DELETE"],
               include_in_schema=False)

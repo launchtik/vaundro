@@ -12,7 +12,7 @@ from fastapi.responses import HTMLResponse, Response
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, object_session
 
-from app import audit, report_md, report_pdf, reports, services, spread, usage
+from app import audit, decisions, report_md, report_pdf, reports, services, spread, usage
 from app.api.deps import SessionDep
 from app.config import get_settings
 from app.models import Highlight, Project, Report, Tag, User
@@ -76,6 +76,7 @@ def report_page(project_id: uuid.UUID, report_id: uuid.UUID, request: Request, u
     r = _report(db, p, report_id)
     rv = reports.view(db, p, r)
     return _render(request, "report.html", ws=ws, project=p, rv=rv, r=r,
+                   cited_by=decisions.citing_report(db, p.id, r.id),
                    missing=sorted(report_pdf.missing_characters(_all_text(rv)))[:12])
 
 
