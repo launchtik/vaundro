@@ -179,6 +179,8 @@ class User(Base):
     last_login_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     # NULL: signed up openly and hasn't used the link in the confirmation email yet (app/mail.py).
     email_confirmed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    terms_version: Mapped[str | None] = mapped_column(Text)  # the TERMS_VERSION this account agreed to
+    terms_accepted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
     @property
     def display_name(self) -> str:

@@ -12,6 +12,10 @@ if `HOSTED=true` is set.
   ended, is **read-only**: everyone can still sign in, read, search and
   export. Nothing is deleted. Owners can still manage members, billing, the
   AI key, and delete the workspace.
+- With `TERMS_URL` and `TERMS_VERSION` set, sign-up asks people to tick a box
+  agreeing to the terms, and keeps the version they agreed to. Change
+  `TERMS_VERSION` when the terms change, and everyone agrees again on their
+  next visit ([configuration.md](configuration.md#terms-at-sign-up)).
 - When email is set up ([email.md](email.md)), owners get an email three
   days before the trial ends and when a payment fails, once each.
 - Workspaces can't point AI at private or local addresses (see

@@ -13,6 +13,12 @@ Drafted 11 Dec 2026 from the PIPA checklist made the same day.
 | `terms-of-service.md` | Terms of service for hosted workspaces | Hosted plan |
 | `data-processing-agreement.md` | DPA: Vaundro as processor of Customer Content, sub-processor list | Hosted plan |
 
+## Publishing the terms
+
+Once the terms and privacy policy are final and published, set `TERMS_URL`, `TERMS_VERSION` and
+`PRIVACY_URL` on the server. Sign-up then asks people to tick a box agreeing to the terms, and keeps
+the version each account agreed to. Change `TERMS_VERSION` whenever the terms change.
+
 ## Placeholders to fill in
 
 Business name, business registration number, business address, owner's full name, contact /

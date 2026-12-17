@@ -1,0 +1,13 @@
+{% extends "_auth_base.html" %}
+{% block title %}{% if updated %}Updated terms{% else %}Terms of Service{% endif %}{% endblock %}
+{% block card %}
+<h1>{% if updated %}We've updated our terms{% else %}One more step{% endif %}</h1>
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+<p>{% if updated %}Read the new Terms of Service and agree to them to keep using your account.{% else %}Agree to the Terms of Service to start using your account.{% endif %}
+  You're signed in as <strong>{{ account }}</strong>.</p>
+<form method="post" action="/terms/accept" class="stack">
+  {% include "_terms_box.html" %}
+  <button>Continue</button>
+</form>
+<form method="post" action="/logout"><button class="link small">Log out</button></form>
+{% endblock %}

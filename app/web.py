@@ -21,7 +21,7 @@ from sqlalchemy.orm import Session, defer
 
 from app.importers.common import clean_text
 from app import textmatch
-from app import access_log, audit, auth, billing, recording, search_view, services, usage
+from app import access_log, audit, auth, billing, recording, search_view, services, terms, usage
 from app.ai import analysis
 from app.ai import settings as ai_settings
 from app.ai.providers import AIError
@@ -130,6 +130,11 @@ class EmailNotConfirmed(Exception):
     (app/mail.py); main.py sends it to /confirm-email."""
 
 
+class TermsNotAccepted(Exception):
+    """Raised by web routes for an account that hasn't agreed to the current terms (app/terms.py);
+    main.py sends it to /terms/accept."""
+
+
 def web_user(request: Request, db: Session = SessionDep) -> User:
     """Web pages and forms act only for a browser session. API tokens (even valid ones) are
     for /api/v1 and MCP: a read token must never reach a web form that writes."""
@@ -141,6 +146,8 @@ def web_user(request: Request, db: Session = SessionDep) -> User:
         raise LoginRequired()
     if auth.must_confirm_email(user):
         raise EmailNotConfirmed()
+    if terms.must_accept(user):
+        raise TermsNotAccepted()
     return user
 
 

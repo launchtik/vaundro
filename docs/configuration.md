@@ -87,6 +87,18 @@ payments. Without it, nothing is ever emailed. Any SMTP service works; see [emai
 | `MAIL_BACKEND` | `smtp` | `memory` keeps messages in the process instead of sending them (tests) |
 | `EMAIL_CHECK_SIGNUPS` | on when email is set up | `false` lets accounts from open sign-up in without confirming their address. Accounts from invite links and `/setup` are never asked |
 
+## Terms at sign-up
+
+Optional, for a hosted service. With both `TERMS_URL` and `TERMS_VERSION` set, sign-up has a box
+the person ticks to agree to the terms, and their account keeps the version they agreed to and
+when (also in the audit log). Never on in demo mode.
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `TERMS_URL` | none | Where your terms are published, such as `https://example.com/terms` |
+| `TERMS_VERSION` | none | A label for the current terms, such as `2027-02-15`. Change it when the terms change: everyone is asked to agree again the next time they open a page. The API and MCP keep working in between |
+| `PRIVACY_URL` | none | Your privacy policy, linked under the box |
+
 ## MCP server
 
 | Variable | Default | Meaning |
