@@ -3,7 +3,8 @@
 Layout (format_version 1):
 
     README.txt
-    workspace.json                  workspace, members, tags, projects (with transcript lists), AI settings (never the key)
+    workspace.json                  workspace, members, tags, projects (with transcript lists), AI settings (never the key),
+                                    AI answers asked across projects
     tags.csv                        every tag with its scope and highlight count
     projects/<NN>-<name>/project.json        the project, full transcripts (text + timed segments),
                                              highlights with tag names, saved AI results, reports
@@ -27,6 +28,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app import access_log, audit, decisions, reports
+from app.ai import cross
 from app.recording import play_link
 from app.models import (AIResult, Highlight, HighlightTag, Project, Tag, Transcript, User, Workspace,
                         WorkspaceAISettings, WorkspaceMember)
@@ -39,7 +41,8 @@ README = """Vaundro workspace export
 Workspace: {name} ({slug})
 Exported:  {when} UTC by {who}
 
-workspace.json   The workspace, its members and roles, tags, projects and AI settings.
+workspace.json   The workspace, its members and roles, tags, projects and AI settings, and
+                 AI answers asked across several projects (cross_project_answers).
                  Saved AI keys are never exported.
 tags.csv         Every tag, its scope (a project, or the whole workspace) and how many
                  highlights carry it.
@@ -175,6 +178,7 @@ def build_export(db: Session, ws: Workspace, who: User) -> tuple[bytes, list[Tra
             "tags": [{"id": t.id, "name": t.name, "project_id": t.project_id, "color": t.color,
                       "description": t.description, "highlight_count": counts.get(t.id, 0)} for t in tags],
             "projects": index_projects,
+            "cross_project_answers": cross.export_rows(db, ws),
             "ai_settings": ({"provider": ai.provider, "model": ai.model, "base_url": ai.base_url,
                              "api_version": ai.api_version, "key_saved": bool(ai.api_key_encrypted)}
                             if ai else None),

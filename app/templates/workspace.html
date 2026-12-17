@@ -24,6 +24,7 @@
       {% if p.description %}<p>{{ p.description|truncate(200, killwords=False, end='…') if p.description|length > 220 else p.description }}</p>{% endif %}</li>
     {% endfor %}
   </ul>
+  {% if projects|length > 1 %}<p class="small"><a href="/w/{{ ws.slug }}/ask">Ask a question across projects</a> <span class="muted">and get one answer with quotes from each.</span></p>{% endif %}
   {% else %}
   <p class="lead">No projects yet.</p>
   {% endif %}

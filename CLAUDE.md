@@ -60,6 +60,10 @@ Product name: Vaundro (picked by the maintainer on 11 Dec 2026). The name appear
   parsing, the private-address guard for workspace URLs on hosted instances), `analysis.py`
   (themes, summaries, Q&A; prompts number items [H1]/[P1] and quotes are verified with `textmatch`),
   `keys.py` (Fernet encryption from `SECRET_KEY`), `settings.py`. Routes in `app/api/ai.py` and `app/web.py`.
+  `cross.py` questions across projects (plan feature `cross_project_ai`): only projects the asker can see, at
+  least two; answers in `cross_answers` (migration 0030; a trigger deletes answers when one of their projects is
+  deleted) and shown only to people who can see every project they read. Routes in `app/cross_web.py`
+  (`/w/{slug}/ask`, `/api/v1/workspaces/{id}/ai/ask` and `/ai/answers`).
 - `app/audit.py` audit log: `record()` adds an `audit_events` row in the caller's transaction (sign-ins, account,
   token, member/invite/role, AI key changes, deletions; never secrets). Owners read it at `/w/{slug}/audit` and
   `GET /api/v1/workspaces/{id}/audit`; `vaundro audit` for the server. New owner/admin actions must call it.
