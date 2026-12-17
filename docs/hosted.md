@@ -19,6 +19,9 @@ if `HOSTED=true` is set.
 - Nightly encrypted copies of the database go to Cloudflare R2 once the
   `BACKUP_*` settings are set ([backups.md](backups.md#nightly-encrypted-copy-to-r2-or-s3)).
   Keep the age private key off Railway. Watch `/healthz/backup` for `stale`.
+- Alerts go to `ALERT_EMAIL` (hello@ on the hosted service): the web app runs the
+  checks, the worker watches the web app with `ALERT_WATCH_URL`, and an outside uptime
+  monitor watches both ([alerts.md](alerts.md)).
 - When email is set up ([email.md](email.md)), owners get an email three
   days before the trial ends and when a payment fails, once each.
 - Workspaces can't point AI at private or local addresses (see

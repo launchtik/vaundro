@@ -36,6 +36,7 @@ Evidence points at the code, a test or a document. "Checked" means it was run, n
 | Migrations run on start | Available | `Dockerfile` CMD runs `alembic upgrade head` |
 | HTTPS | Available with configuration | Plain HTTP on port 8000; put a reverse proxy in front (README "HTTPS") |
 | Backups and restore | Available with configuration | `pg_dump`/`pg_restore` steps in docs/backups.md; nightly encrypted copy to R2/S3 when `BACKUP_*` is set (`vaundro backup`, `/healthz/backup`) |
+| Alerts by email | Available with configuration | `ALERT_EMAIL`: site down (`ALERT_WATCH_URL`), server errors, stale backup or audit copy, recordings with no worker; `vaundro alerts test|check` |
 | Sample data | Available | `python -m app.demo` loads six sample interviews (`examples/sample-interviews/`) |
 
 ## Transcript imports

@@ -86,6 +86,14 @@ class Settings(BaseSettings):
     backup_prefix: str = ""                         # e.g. "prod/" to keep several servers apart
     backup_hour_utc: int = 18                       # 18:00 UTC = 03:00 in Seoul
 
+    # Alerts by email (docs/alerts.md): the site down, server errors, a stopped backup or audit
+    # copy, recordings waiting with no worker. Off until ALERT_EMAIL is set (and email, SMTP_HOST).
+    alert_email: str | None = None
+    alert_watch_url: str | None = None       # e.g. https://app.example.com/healthz, from another service
+    alert_check_minutes: int = 5
+    alert_repeat_hours: int = 12             # repeat while a problem lasts
+    alert_error_threshold: int = 5           # server errors in one check before an alert
+
     # Email (docs/email.md): password resets by email, an address check for open sign-up, and
     # billing notices on a hosted server. Off until SMTP_HOST is set; then "Forgot your password?"
     # sends a link instead of pointing at `vaundro reset-password`. Any SMTP service works.
@@ -188,7 +196,7 @@ class Settings(BaseSettings):
     @field_validator("secret_key", "ai_api_key", "ai_model", "ai_base_url", "ai_api_version", "ai_allow_private_urls", "setup_token", "base_url", "cookie_secure",
                      "railway_audit_token", "railway_audit_workspace_id", "railway_audit_project_id",
                      "railway_project_id", "backup_s3_endpoint", "backup_s3_bucket", "backup_s3_access_key_id",
-                     "backup_s3_secret_access_key", "backup_age_recipient", "polar_access_token", "polar_webhook_secret", "polar_product_starter",
+                     "backup_s3_secret_access_key", "backup_age_recipient", "alert_email", "alert_watch_url", "polar_access_token", "polar_webhook_secret", "polar_product_starter",
                      "polar_product_team", "polar_product_business", "polar_product_starter_yearly",
                      "polar_product_team_yearly", "polar_product_business_yearly", "polar_launch_discount_starter",
                      "polar_launch_discount_team", "polar_launch_discount_business", "polar_launch_discount_starter_yearly",

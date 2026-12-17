@@ -128,6 +128,7 @@ it behind HTTPS as above. Run `alembic upgrade head` again after every update.
 
 - [ ] `.env` is copied somewhere safe, apart from the server.
 - [ ] Backups run every night: [backups.md](backups.md).
+- [ ] Someone hears when it's down: [alerts.md](alerts.md).
 - [ ] On the internet: HTTPS in front, port 8000 closed, `BASE_URL` set.
 - [ ] AI, if you want it: a key from [Anthropic, OpenAI or Azure](ai-providers.md), or a
       [model on your own machine](local-ai.md). Without AI, everything else works.

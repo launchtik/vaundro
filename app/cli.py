@@ -21,7 +21,7 @@ import sys
 
 from sqlalchemy import delete, func, select
 
-from app import audit, auth, backups, railway_audit
+from app import alerts, audit, auth, backups, railway_audit
 from app.db import SessionLocal
 from app.models import AuditEvent, BackupRun, RailwayAuditEvent, RailwayAuditRun, TranscriptView, User, Workspace
 
@@ -75,6 +75,8 @@ def main(argv: list[str] | None = None) -> None:
     bk.add_argument("action", choices=("run", "status", "list", "fetch"))
     bk.add_argument("key", nargs="?", help="copy to download, for 'fetch' (from 'list')")
     bk.add_argument("-o", "--output", help="file to write, for 'fetch' (default: the copy's name)")
+    al = sub.add_parser("alerts", help="email alerts to ALERT_EMAIL (docs/alerts.md)")
+    al.add_argument("action", choices=("test", "check"))
     tr = sub.add_parser("transcribe", help="speech-to-text on this server (docs/transcription.md)")
     tr.add_argument("action", choices=("worker", "download", "file"))
     tr.add_argument("path", nargs="?", help="recording, for 'file'")
@@ -179,6 +181,16 @@ def main(argv: list[str] | None = None) -> None:
                     print(e.created_at.isoformat(timespec="seconds"), e.event_type, who,
                           e.payload.get("targetKind") or e.payload.get("name") or "-",
                           e.payload.get("sourceIp") or "-", sep="\t")
+        elif args.cmd == "alerts":
+            if not alerts.enabled():
+                sys.exit("Alerts are off: set ALERT_EMAIL and SMTP_HOST (docs/alerts.md).")
+            if args.action == "test":
+                if not alerts.send_test():
+                    sys.exit("Could not send the test alert: see the warning above and docs/email.md.")
+                print("Sent a test alert to ALERT_EMAIL.")
+            else:
+                found = alerts.run_once(db)
+                print("\n".join(f"{p.key}\t{p.title}" for p in found) or "No problems found.")
         elif args.cmd == "backup":
             _backup(db, args)
         elif args.cmd == "list-users":
@@ -256,6 +268,7 @@ def _transcribe(args) -> None:
     stop = threading.Event()
     for sig in (signal.SIGINT, signal.SIGTERM):
         signal.signal(sig, lambda *_: stop.set())
+    alerts.start_background()  # ALERT_WATCH_URL here can watch the web app from this separate service
     jobs.Worker().run_forever(stop)
 
 

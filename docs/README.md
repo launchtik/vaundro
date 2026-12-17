@@ -11,6 +11,7 @@ is protected, is explained on the website: [security](https://vaundro.com/securi
 - [Email](email.md): password reset links, the sign-up address check, billing notices
 - [Updating](updating.md)
 - [Backups and restoring](backups.md)
+- [Alerts by email](alerts.md): hear when the site is down or a backup stops
 - [Troubleshooting](troubleshooting.md)
 
 ## AI and transcription
