@@ -131,7 +131,7 @@ Checked by running `services.search` on the sample interviews (Postgres 16, 14 D
 | Semantic (meaning-based) search | Not supported | Phase 8 idea |
 | Decision notes: question, outcome, why, status, evidence for and against with the same counts, linked reports and findings, history; quotes kept and marked removed when a highlight is deleted; in the workspace export | Available | `app/decisions.py`, migration 0028, `tests/test_decisions.py`, docs/decisions.md |
 | Decision tracking: an owner, the Implemented status, new matching evidence since the decision; on the hosted service, Team and Business | Available | `decision_tracking` in `app/billing/__init__.py`, `tests/test_decisions.py` |
-| Comments and replies on highlights, interviews, reports and decision notes; @mentions of people who can see the project; an inbox for mentions, replies and decision owners; on the hosted service, Team and Business | Available | `app/comments.py`, migration 0029, `tests/test_comments.py`, docs/comments.md. No email notifications |
+| Comments and replies on highlights, interviews, reports and decision notes; @mentions of people who can see the project; an inbox for mentions, replies and decision owners; on the hosted service, Team and Business | Available | `app/comments.py`, migration 0031, `tests/test_comments.py`, docs/comments.md. No email notifications |
 
 ## Dovetail migration
 

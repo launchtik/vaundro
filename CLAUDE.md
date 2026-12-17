@@ -55,7 +55,7 @@ Product name: Vaundro (picked by the maintainer on 11 Dec 2026). The name appear
 - `app/comments.py` comments and replies (one level) on highlights, transcripts, reports and decision notes,
   @mentions (names, emails, the menu; only people who can see the project; a name two people share mentions nobody),
   and the inbox (`notifications`: mention, reply, assigned owner; hidden once the project can't be seen); migration
-  0029. `app/comments_web.py` routes `/p/{id}/comments`, `/p/{id}/h/{hid}` (one highlight's page) and `/inbox`.
+  0031. `app/comments_web.py` routes `/p/{id}/comments`, `/p/{id}/h/{hid}` (one highlight's page) and `/inbox`.
   Writing is plan feature `comments`. No email yet. docs/comments.md.
 - `app/ai/` AI analysis: `providers.py` (AIProvider protocol, AnthropicProvider, FakeProvider for tests,
   `get_provider`: a workspace's own settings (key, or an `openai`/`azure` server URL) win and then use only the
