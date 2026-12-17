@@ -186,7 +186,9 @@ closed. Then set up backups, and know how to update:
 - **Passwords** are hashed with Argon2id. A login ends after 2 hours without
   any activity (`SESSION_IDLE_MINUTES`), and 30 days after signing in at the
   latest (`SESSION_DAYS`). Session cookies are HttpOnly and SameSite=Lax, and
-  Secure when the site is served over HTTPS. Changing your password
+  Secure when the site is served over HTTPS. **Account** lists the devices
+  you're logged in on (browser, system, last activity), and you can log out
+  any one of them or all the others. Changing your password
   logs out your other devices. Ten wrong passwords in 15 minutes for one
   email, or from one IP address, lock it out for 15 minutes ("Too many failed
   attempts"). The counter lives in the app process, so a restart clears it.

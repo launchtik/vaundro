@@ -210,6 +210,55 @@ def live_session_count(db: Session, user_id: uuid.UUID) -> int:
     return db.scalar(q) or 0
 
 
+def live_sessions(db: Session, user_id: uuid.UUID) -> list[UserSession]:
+    """The account's sessions that would still be accepted, most recently used first."""
+    t = now()
+    q = select(UserSession).where(UserSession.user_id == user_id, UserSession.expires_at > t)
+    if (idle := _idle_limit()) is not None:
+        q = q.where(UserSession.last_seen_at >= t - idle)
+    return list(db.scalars(q.order_by(UserSession.last_seen_at.desc(), UserSession.created_at.desc())))
+
+
+SESSION_HANDLE = 16  # hex characters of the stored hash that name a session on the account page
+
+
+def session_handle(s: UserSession) -> str:
+    """A short name for a session in links and forms. It is part of the hash the database keeps,
+    so it can't be turned back into the cookie, and it is only ever used within one account."""
+    return s.token_hash[:SESSION_HANDLE]
+
+
+def end_session_by_handle(db: Session, user_id: uuid.UUID, handle: str) -> bool:
+    """Sign out one of this account's sessions. False if the account has no such session."""
+    handle = (handle or "").strip().lower()
+    if len(handle) != SESSION_HANDLE or any(c not in "0123456789abcdef" for c in handle):
+        return False
+    found = db.scalars(select(UserSession.token_hash).where(
+        UserSession.user_id == user_id, UserSession.token_hash.startswith(handle))).all()
+    if len(found) != 1:
+        return False
+    db.execute(delete(UserSession).where(UserSession.token_hash == found[0]))
+    return True
+
+
+_BROWSERS = (("Edg/", "Edge"), ("OPR/", "Opera"), ("SamsungBrowser/", "Samsung Internet"), ("Firefox/", "Firefox"),
+             ("FxiOS/", "Firefox"), ("CriOS/", "Chrome"), ("Chrome/", "Chrome"), ("Safari/", "Safari"))
+_SYSTEMS = (("iPhone", "iPhone"), ("iPad", "iPad"), ("Android", "Android"), ("CrOS", "ChromeOS"),
+            ("Windows", "Windows"), ("Mac OS X", "macOS"), ("Macintosh", "macOS"), ("Linux", "Linux"))
+
+
+def device_label(user_agent: str | None) -> str:
+    """'Chrome on macOS' from a User-Agent header; good enough to recognise your own devices."""
+    ua = user_agent or ""
+    browser = next((name for mark, name in _BROWSERS if mark in ua), None)
+    system = next((name for mark, name in _SYSTEMS if mark in ua), None)
+    if browser and system:
+        return f"{browser} on {system}"
+    if browser or system:
+        return browser or system
+    return "Unknown device" if not ua else ua[:60]
+
+
 def user_for_session(db: Session, token: str) -> User | None:
     """The user behind a session cookie, or None if it is unknown, past its lifetime or idle too long.
 
