@@ -79,9 +79,11 @@ def main(argv: list[str] | None = None) -> None:
     ra.add_argument("action", choices=("copy", "status", "list"))
     ra.add_argument("--limit", type=int, default=50)
     bk = sub.add_parser("backup", help="encrypted off-site copies of the database (docs/backups.md)")
-    bk.add_argument("action", choices=("run", "status", "list", "fetch", "restore"),
-                    help="restore: see `vaundro backup restore --help` (same as python3 -m app.restore)")
-    bk.add_argument("key", nargs="?", help="copy to download, for 'fetch' (from 'list')")
+    bk.add_argument("action", choices=("run", "status", "list", "fetch", "restore", "drill-done"),
+                    help="restore: see `vaundro backup restore --help` (same as python3 -m app.restore); "
+                         "drill-done: note that a restore drill was done today (shown on /ops)")
+    bk.add_argument("key", nargs="?", help="copy to download, for 'fetch' (from 'list'); for 'drill-done', "
+                                           "the copy you restored (optional)")
     bk.add_argument("-o", "--output", help="file to write, for 'fetch' (default: the copy's name)")
     ob = sub.add_parser("onboarding", help="how far each workspace got through the first-run steps (docs/analytics.md)")
     ob.add_argument("--days", type=int, help="only workspaces made in the last N days")
@@ -255,6 +257,12 @@ def _backup(db, args) -> None:
                 print(k, v, sep="\t")
             for p in backups.problems(settings):
                 print("problem", p, sep="\t")
+        elif args.action == "drill-done":
+            from app import ops
+            d = ops.record_drill(db, "vaundro CLI", args.key)
+            audit.record(db, "operator.restore_drill_recorded", actor_email="vaundro CLI", target=d.copy_key)
+            db.commit()
+            print(f"Restore drill recorded for {d.done_at:%Y-%m-%d}.")
         elif args.action == "list":
             if not backups.enabled(settings):
                 sys.exit("Backups aren't set up: see docs/backups.md.")

@@ -340,6 +340,15 @@ class BackupRun(Base):
     error: Mapped[str | None] = mapped_column(Text)
 
 
+class RestoreDrill(Base):
+    """A restore drill the operator did on their own computer and recorded (migration 0027, app/ops.py)."""
+    __tablename__ = "restore_drills"
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    done_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    copy_key: Mapped[str | None] = mapped_column(Text)
+    recorded_by: Mapped[str | None] = mapped_column(Text)
+
+
 class BillingSubscription(Base):
     """A Polar subscription as Polar's webhooks last described it (migration 0008)."""
     __tablename__ = "billing_subscriptions"

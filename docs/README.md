@@ -12,6 +12,7 @@ is protected, is explained on the website: [security](https://vaundro.com/securi
 - [Updating](updating.md)
 - [Backups and restoring](backups.md)
 - [Alerts by email](alerts.md): hear when the site is down or a backup stops
+- [Operator dashboard](admin-dashboard.md): revenue, customers, usage and server health on one private page
 - [Troubleshooting](troubleshooting.md)
 
 ## AI and transcription
