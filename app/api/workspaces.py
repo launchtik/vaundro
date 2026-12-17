@@ -1,11 +1,11 @@
 import uuid
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
+from fastapi import APIRouter, Depends, File, HTTPException, Query, Request, Response, UploadFile
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app import access_log, audit, auth, deletion, export, services, spread
+from app import access_log, audit, auth, deletion, export, services, spread, workspace_import
 from app.api.deps import SessionDep, UserDep, get_workspace, get_workspace_owner_action, require_role
 from app.models import Project, Tag, User, Workspace
 from app.schemas import AuditEventOut, TranscriptViewOut, ProjectIn, ProjectOut, SearchHit, TagIn, TagUpdate, TagWithCount, WorkspaceIn, WorkspaceOut
@@ -61,6 +61,34 @@ def export_workspace(request: Request, ws: Workspace = Depends(get_workspace), d
     """Everything in the workspace as a zip file (see app/export.py for the layout). Owners only."""
     require_role(request, "owner")
     return export.export_response(db, request, ws, request.state.user)
+
+
+@router.post("/{workspace_id}/import")
+async def import_workspace(request: Request, file: UploadFile = File(..., description="a workspace export zip"),
+                           dry_run: bool = Query(False, description="only check the file and say what would come in"),
+                           add_members: bool = Query(False, description="add the export's members who have an "
+                                                     "account with a confirmed email on this server"),
+                           ws: Workspace = Depends(get_workspace_owner_action), db: Session = SessionDep):
+    """Load a workspace export (from this or another Vaundro server) into this workspace, which must be empty.
+    Owners only, with a write token. The whole file is checked first; on any problem nothing is written (422).
+    See docs/export-import.md."""
+    require_role(request, "owner")
+    try:
+        data = await workspace_import.read_upload(file)
+        res = workspace_import.run(db, ws, data, request.state.user, add_members=add_members, dry_run=dry_run,
+                                   request=request)
+    except workspace_import.ImportProblem as e:
+        db.rollback()
+        raise HTTPException(422, e.message)
+    if dry_run:
+        db.rollback()
+    else:
+        db.commit()
+    return {"imported": res.written, "summary": workspace_import.summary_line(res),
+            "format_version": res.format_version, "source": res.source_name, "counts": res.counts,
+            "members_added": res.members_added, "members_paused": res.members_paused,
+            "members_not_on_this_server": res.members_not_here, "members_not_added": res.members_skipped,
+            "ids_replaced": res.ids_replaced, "notes": res.notes}
 
 
 @router.get("/{workspace_id}/access-log", response_model=list[TranscriptViewOut])

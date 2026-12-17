@@ -126,7 +126,7 @@ Checked by running `services.search` on the sample interviews (Postgres 16, 14 D
 | Filter to highlights with one tag | Available | `tag_id` parameter (API); the web pages take several tags |
 | Group results on the web pages by interview, project or tag, each group with highlights · interviews · participants; a highlight with two tags shows under both | Available | `app/search_view.py`, `tests/test_search_filters.py` |
 | Filters on the web pages: project, tags, participants, one interview, interview date range, highlights or transcripts only; with a filter set, words can be left out to list highlights | Available | `app/search_web.py` `parse`, `tests/test_search_filters.py`. Unknown ids are dropped, private projects stay out. Not in the API or MCP yet |
-| Saved searches, per person per workspace (up to 50), also for viewers and on a read-only plan | Available | `saved_searches` table, migration 0029, `tests/test_search_filters.py`. Not in the workspace export |
+| Saved searches, per person per workspace (up to 50), also for viewers and on a read-only plan | Available | `saved_searches` table, migration 0029, `tests/test_search_filters.py`. In the workspace export |
 | How many people are behind a finding: highlights, interviews and participants side by side ("17 highlights · 8 interviews · 6 participants") in tag lists, a tag's highlights page, search results, AI themes and answers, the tags API and MCP `list_tags` | Available | `app/spread.py`, `tests/test_spread.py`. A participant is the name on an interview (case and spacing ignored, also across projects); an interview with no name counts as one person of its own and the page says so; a quote not linked to an interview counts as a highlight only. Quotes by the interviewer aren't told apart |
 | Result count | Up to 100 on the web pages; API default 20 (`limit`) | `app/web.py`, `app/api/*.py` |
 | Semantic (meaning-based) search | Not supported | Phase 8 idea |
@@ -188,8 +188,8 @@ Checked by running `services.search` on the sample interviews (Postgres 16, 14 D
 
 | Capability | Status | Evidence |
 |---|---|---|
-| Workspace export as a zip (transcripts as text and JSON, highlights and tags as CSV and JSON, saved AI results and answers across projects, members and roles; never AI keys) | Available (owners) | `app/export.py` |
-| Import of that export into another Vaundro | Planned | Pricing FAQ |
+| Workspace export as a zip (transcripts as text and JSON, highlights and tags as CSV and JSON, saved AI results, answers across projects and evidence checks, reports, decision notes, comments and mentions, saved searches, members and roles, who may see private projects; a checksum for every file; never AI keys, passwords, two-factor secrets, API tokens or invite links) | Available (owners) | `app/export.py`, `docs/export-import.md` |
+| Import of that export into an empty workspace on another (or the same) Vaundro: checked before anything is written, refused if edited, damaged or from a newer Vaundro; members only if the owner asks and they have an account; private projects stay private | Available (owners, every plan; web and API) | `app/workspace_import.py`, migration 0033, `tests/test_workspace_import.py`. Not checked in a browser yet. The website still says "planned" |
 | Delete a workspace, delete your own account | Available | `app/deletion.py` |
 | What stays after deletion | Activity and access log entries (emails, IP addresses, transcript titles, no transcript text) for at least a year, by design | migrations 0005–0006, `vaundro prune-logs` |
 | Recordings kept after transcription | Not supported (deleted) | `app/transcription/jobs.py` |
@@ -233,7 +233,7 @@ Limits live in `PLANS` in `app/billing/__init__.py` and in `site/index.html`.
 | Hosted plans | Planned, February 2027 | Site, README, comparison pages |
 | Single sign-on | Planned (Business) | Pricing table, comparison pages |
 | Direct connections to note-takers and meeting recorders | Not planned | Dropped from the pricing table 14 Dec 2026; `docs/recorder-formats.md` |
-| One-step import of a workspace export | Planned | Pricing FAQ |
+| One-step import of a workspace export | Built (see Data ownership); the pricing table, FAQ, security page and roadmap still say planned | Pricing FAQ |
 | Hosted MCP | Planned, with the hosted launch | Pricing table |
 | Video clips and highlight reels | Not supported | Comparison pages say "not yet" |
 | Writing through MCP | Not supported | Dovetail page says Vaundro's MCP is read-only |

@@ -3,12 +3,13 @@ settings (password, API tokens) and workspace members."""
 import secrets
 import uuid
 
-from fastapi import APIRouter, Form, HTTPException, Request
+from fastapi import APIRouter, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import HTMLResponse
 from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
-from app import access_log, audit, auth, billing, deletion, demo_mode, email_links, export, log_tools, mail, terms, two_factor, usage
+from app import (access_log, audit, auth, billing, deletion, demo_mode, email_links, export, log_tools, mail, terms,
+                 two_factor, usage, workspace_import)
 from app.api.deps import SessionDep
 from app.config import get_settings
 from app.models import ApiToken, User, Workspace, WorkspaceInvite, WorkspaceMember
@@ -617,13 +618,39 @@ def account_delete(request: Request, password: str = Form(""), confirm: str = Fo
 @router.get("/w/{slug}/settings", response_class=HTMLResponse)
 def workspace_settings(slug: str, request: Request, user: User = WebUser, db: Session = SessionDep):
     ws = _ws(request, db, slug, "owner")
-    return _render(request, "workspace_settings.html", ws=ws, counts=deletion.workspace_counts(db, ws))
+    return _render(request, "workspace_settings.html", ws=ws, counts=deletion.workspace_counts(db, ws),
+                   can_import=workspace_import.is_empty(db, ws), import_max_mb=get_settings().import_max_mb)
 
 
 @router.get("/w/{slug}/export")
 def workspace_export(slug: str, request: Request, user: User = WebUser, db: Session = SessionDep):
     ws = _ws(request, db, slug, "owner")
     return export.export_response(db, request, ws, user)
+
+
+@router.post("/w/{slug}/import", response_class=HTMLResponse)
+async def workspace_import_(slug: str, request: Request, file: UploadFile = File(None), add_members: str = Form(""),
+                            action: str = Form("check"), user: User = WebUser, db: Session = SessionDep):
+    """Load a workspace export into this empty workspace. "check" reads the file and shows what would come in;
+    "import" does it. Nothing is written unless the whole file checks out."""
+    ws = _ws(request, db, slug, "owner")
+    dry = action != "import"
+    try:
+        if file is None:
+            raise workspace_import.ImportProblem("Choose the export's .zip file first.")
+        data = await workspace_import.read_upload(file)
+        res = workspace_import.run(db, ws, data, user, add_members=bool(add_members), dry_run=dry, request=request)
+    except workspace_import.ImportProblem as e:
+        db.rollback()
+        return _render(request, "workspace_import.html", status_code=422, ws=ws, error=e.message, res=None,
+                       label=workspace_import.count_label)
+    if dry:
+        db.rollback()
+        return _render(request, "workspace_import.html", ws=ws, res=res, add_members=bool(add_members), error=None,
+                       label=workspace_import.count_label)
+    db.commit()
+    return _render(request, "workspace_import.html", ws=ws, res=res, add_members=bool(add_members), error=None,
+                       label=workspace_import.count_label)
 
 
 @router.post("/w/{slug}/delete")

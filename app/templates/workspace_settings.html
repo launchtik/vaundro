@@ -6,11 +6,33 @@
 <p class="muted small"><a href="/w/{{ ws.slug }}/members">Members</a> · <a href="/w/{{ ws.slug }}/audit">Activity log</a> ·
   <a href="/w/{{ ws.slug }}/access">Transcript access log</a> · <a href="/w/{{ ws.slug }}/ai-settings">AI settings</a></p>
 
+{% from "_drop.html" import drop %}
 <h2>Export</h2>
 <p>Download everything in this workspace as one zip file: every transcript (as text and as JSON with timings),
-  highlights and tags (as CSV and JSON), saved AI results, members and roles. Saved AI keys are never exported.
-  The export is recorded in the activity log.</p>
+  highlights and tags (as CSV and JSON), reports, decision notes, comments, saved searches, saved AI results,
+  members and roles. Another Vaundro server, hosted or your own, can load it back in. Saved AI keys, passwords,
+  two-factor secrets and API tokens are never exported. The export is recorded in the activity log.</p>
 <p><a class="button" href="/w/{{ ws.slug }}/export" download>Download export</a></p>
+
+<h2 id="import">Import</h2>
+{% if demo %}
+<p>Importing a workspace isn't available in the demo.</p>
+{% elif can_import %}
+<p>Bring a workspace export from this or another Vaundro server into this workspace. It only goes into an empty
+  workspace, so nothing here is overwritten. The file is checked first, and if anything in it is wrong nothing is
+  imported. Private projects stay private.</p>
+<form method="post" action="/w/{{ ws.slug }}/import" enctype="multipart/form-data" class="stack small">
+  {{ drop('file', '.zip,application/zip', 'Workspace export (.zip)', max_bytes=import_max_mb * 1024 * 1024) }}
+  <label class="check"><input type="checkbox" name="add_members" value="1"> Add the export's members who already
+    have an account here, with their roles</label>
+  <p class="muted small">Without this, you're the only member and can invite people later. People who don't have
+    an account here yet are listed after the check.</p>
+  <p><button name="action" value="check">Check the file</button></p>
+</form>
+{% else %}
+<p>This workspace already has research in it, and an import never mixes with or overwrites what's there. To load an
+  export, create a new workspace on the <a href="/">workspaces page</a> and import it from that workspace's settings.</p>
+{% endif %}
 
 {% if demo %}
 <h2>Delete this workspace</h2>

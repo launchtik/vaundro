@@ -25,6 +25,8 @@ is protected, is explained on the website: [security](https://vaundro.com/securi
 ## Bring your research in, and take it out
 
 - [Imports and moving to Vaundro](imports.md): transcript files, call recorders, Dovetail
+- [Workspace export and import](export-import.md): move a workspace between Vaundro servers,
+  hosted or your own
 - [Call recorder export formats](recorder-formats.md): details for each tool
 - [MCP](mcp.md): read your interviews from Claude or another assistant
 - [API](api.md): the JSON API and tokens

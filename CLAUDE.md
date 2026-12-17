@@ -98,6 +98,12 @@ Product name: Vaundro (picked by the maintainer on 11 Dec 2026). The name appear
   without Vaundro installed. Keep them that way (tests/test_backup_restore.py checks).
 - `app/ops.py` operator dashboard data (revenue from list prices, customers, usage, onboarding, server health), `app/ops_web.py` `/ops` (404 unless the account is in `OPERATOR_EMAILS`; also needs two-factor on; never in the demo; each visit audited), templates `ops.html`/`ops_2fa.html`, docs/admin-dashboard.md. Account details, counts and sizes only: never read or show project, transcript, highlight, tag, report or AI text there. Restore drills are recorded in `restore_drills` (migration 0028) from the page or `vaundro backup drill-done`.
 - `app/export.py` workspace export zip (owners; `/w/{slug}/export`, `GET /api/v1/workspaces/{id}/export`)
+  Format 2 with `manifest.json` checksums; secrets never exported; every table is either exported or listed in
+  `export.NOT_EXPORTED` (a test checks). `app/workspace_import.py` loads an export into an EMPTY workspace
+  (`/w/{slug}/import`, `POST /api/v1/workspaces/{id}/import?dry_run=`): validates everything first, writes in one
+  savepoint, keeps ids that are free and remaps the rest (also inside JSON blobs), adds members only on request.
+  When you add a table or a column that holds research, add it to both files (docs/export-import.md).
+  Comments by people not on the new server keep `comments.author_name` (migration 0033).
 - `app/deletion.py` workspace deletion (DB cascade) and account deletion (only-member workspaces go with it;
   only owner of a shared workspace blocks it). Pages: `/w/{slug}/settings`, `/account#delete`
 - `app/mcp_server.py` read-only MCP tools (`python -m app.mcp_server`, or `vaundro-mcp`; `--http` for HTTP)
