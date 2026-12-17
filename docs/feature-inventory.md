@@ -170,7 +170,8 @@ Checked by running `services.search` on the sample interviews (Postgres 16, 14 D
 | Single sign-on (SAML/OIDC), SCIM | Planned (Business) | Not in the code |
 | Encryption of interview text at rest | Not supported by Vaundro itself | Only AI keys are encrypted by the app; disk or database encryption is the host's |
 | Security reports (SOC 2 and the like) | Not supported | |
-| Sending email (invites, password resets) | Not supported | Owners send invite links themselves |
+| Sending email: password reset links, the open sign-up address check, hosted billing notices | Available when set up (SMTP) | `app/mail.py`, `app/email_links.py`, `app/billing/notices.py`, docs/email.md |
+| Emailing invites | Not supported | Owners send invite links themselves |
 
 ## Data ownership
 

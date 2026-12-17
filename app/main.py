@@ -11,6 +11,7 @@ from sqlalchemy import text
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app import auth, billing, demo_mode, flash, mcp_server, railway_audit, usage_web, web, web_auth
+from app.billing import notices as billing_notices
 from app.billing import web as billing_web
 from app.ai.providers import AIError
 from app.api import account, ai, projects, workspaces
@@ -26,6 +27,7 @@ async def lifespan(app: FastAPI):
     railway_audit.start_background()  # only when RAILWAY_AUDIT_TOKEN is set
     demo_mode.start_background()      # only when DEMO_MODE=true
     transcription_jobs.start_background()  # only when TRANSCRIBE=app
+    billing_notices.start_background()     # only when HOSTED=true and email is set up
     async with AsyncExitStack() as stack:
         if get_settings().mcp_http and not get_settings().demo_mode:  # MCP at /mcp (docs/mcp.md)
             mcp_app = mcp_server.web_app()
@@ -34,6 +36,7 @@ async def lifespan(app: FastAPI):
             stack.callback(setattr, mcp_server.web_mount, "app", None)
         yield
     transcription_jobs.stop_background()
+    billing_notices.stop_background()
     demo_mode.stop_background()
     railway_audit.stop_background()
 
@@ -152,6 +155,11 @@ def feature_locked(request: Request, exc: billing.FeatureLocked):
     back = urlsplit(request.headers.get("referer") or "")
     to = back.path if back.netloc == request.url.netloc and back.path.startswith("/") else f"/w/{exc.ws.slug}"
     return RedirectResponse(to + "?" + flash.query("Not saved. " + exc.message), status_code=303)
+
+
+@app.exception_handler(web.EmailNotConfirmed)
+def email_not_confirmed(request: Request, exc: web.EmailNotConfirmed):
+    return RedirectResponse("/confirm-email", status_code=303)
 
 
 @app.exception_handler(web.LoginRequired)

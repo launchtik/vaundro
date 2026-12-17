@@ -326,6 +326,14 @@ def resolve(request: Request, db: Session) -> User | None:
     return user
 
 
+def must_confirm_email(user: User) -> bool:
+    """An account from open sign-up that hasn't used its confirmation link, while the check is on."""
+    if user.email_confirmed_at is not None:
+        return False
+    from app import mail  # imported here: app.mail is optional plumbing, not part of who-is-asking
+    return mail.check_signups()
+
+
 # --- workspace access ---------------------------------------------------------------------------
 
 def role_in(db: Session, user: User | None, workspace_id: uuid.UUID) -> str | None:

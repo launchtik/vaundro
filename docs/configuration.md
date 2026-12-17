@@ -69,6 +69,24 @@ Details: [transcription.md](transcription.md).
 | `TRANSCRIBE_MAX_UPLOAD_MB` | `500` | Largest file accepted |
 | `TRANSCRIBE_IDLE_UNLOAD_MINUTES` | `5` | Free the model's memory after this long with no work (`0` keeps it loaded) |
 
+## Email
+
+Optional. With email set up, "Forgot your password?" sends a reset link, new accounts from open
+sign-up confirm their address, and a hosted server emails workspace owners about trials and failed
+payments. Without it, nothing is ever emailed. Any SMTP service works; see [email.md](email.md).
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `SMTP_HOST` | none | The mail service's SMTP server, such as `smtp.resend.com`. Email stays off until this and `BASE_URL` are set: links in emails always use `BASE_URL` |
+| `SMTP_PORT` | `587` | `587` for STARTTLS, `465` for SSL |
+| `SMTP_SECURITY` | `starttls` | `starttls`, `ssl`, or `none` (only for a relay on the same machine) |
+| `SMTP_USERNAME` | none | The SMTP user name the service gives you |
+| `SMTP_PASSWORD` | none | The SMTP password or API key the service gives you |
+| `MAIL_FROM` | app name and `SMTP_USERNAME` | Sender, such as `Vaundro <no-reply@research.example.com>`. The service must allow this address (its domain set up there) |
+| `MAIL_REPLY_TO` | none | Where replies go, such as your support address |
+| `MAIL_BACKEND` | `smtp` | `memory` keeps messages in the process instead of sending them (tests) |
+| `EMAIL_CHECK_SIGNUPS` | on when email is set up | `false` lets accounts from open sign-up in without confirming their address. Accounts from invite links and `/setup` are never asked |
+
 ## MCP server
 
 | Variable | Default | Meaning |

@@ -8,7 +8,7 @@ from fastapi.responses import HTMLResponse
 from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
-from app import access_log, audit, auth, billing, deletion, demo_mode, export, log_tools, usage
+from app import access_log, audit, auth, billing, deletion, demo_mode, email_links, export, log_tools, mail, usage
 from app.api.deps import SessionDep
 from app.config import get_settings
 from app.models import ApiToken, User, Workspace, WorkspaceInvite, WorkspaceMember
@@ -83,7 +83,7 @@ def login_page(request: Request, next: str = "", db: Session = SessionDep):
     if _signed_in(request, db):
         return _redirect(_safe_next(next))
     return _render(request, "login.html", next=_safe_next(next, ""), user=None,
-                   allow_signup=get_settings().allow_signup)
+                   allow_signup=get_settings().allow_signup, mail_on=mail.enabled())
 
 
 @router.post("/login", response_class=HTMLResponse)
@@ -91,7 +91,8 @@ def login(request: Request, email: str = Form(""), password: str = Form(""), nex
           db: Session = SessionDep):
     email_n, ip = auth.normalize_email(email), auth.client_ip(request)
     keys = (f"e:{email_n}", f"ip:{ip}")
-    ctx = dict(next=_safe_next(next, ""), email=email, user=None, allow_signup=get_settings().allow_signup)
+    ctx = dict(next=_safe_next(next, ""), email=email, user=None, allow_signup=get_settings().allow_signup,
+               mail_on=mail.enabled())
     user = db.scalar(select(User).where(User.email == email_n))
     if auth.throttle.blocked(*keys):
         audit.record(db, "login.blocked", ip=ip, actor=user, actor_email=email_n or None, target=email_n or None)
@@ -119,6 +120,145 @@ def logout(request: Request, db: Session = SessionDep):
                      else "You are logged out.")
     auth.clear_session_cookie(resp)
     return resp
+
+
+# --- password reset and the sign-up address check (only with email set up: app/mail.py) --------------
+
+# Separate from the log-in throttle: asking for reset links must not lock anyone out of logging in.
+# 5 emails per address (or account) and 30 requests per IP address in 15 minutes.
+link_throttle = auth.LoginThrottle(limit=5, window=15 * 60)
+link_ip_throttle = auth.LoginThrottle(limit=30, window=15 * 60)
+
+RESET_SENT = ("If an account uses that address, we've sent it a link to choose a new password. "
+              "The link works for an hour. Check your spam folder if it doesn't arrive.")
+
+
+def _reset_mail(db: Session, user: User) -> None:
+    raw = email_links.create(db, user, "reset")
+    name = get_settings().app_name
+    mail.queue(db, user.email, f"Reset your {name} password", f"""Hi {user.name or ''},
+
+Someone, hopefully you, asked to reset the password for your {name} account ({user.email}).
+
+Choose a new password here. The link works once, for one hour:
+{mail.link(f"/reset/{raw}")}
+
+If you didn't ask for this, you can ignore this email. Your password stays the same.
+""".replace("Hi ,", "Hi,"))
+
+
+def _confirm_mail(db: Session, user: User) -> None:
+    raw = email_links.create(db, user, "confirm")
+    name = get_settings().app_name
+    mail.queue(db, user.email, f"Confirm your email for {name}", f"""Hi {user.name or ''},
+
+Thanks for signing up for {name}. Confirm that {user.email} is your address:
+{mail.link(f"/confirm/{raw}")}
+
+The link works for 3 days. If you didn't sign up, you can ignore this email and the account won't be used.
+""".replace("Hi ,", "Hi,"))
+
+
+@router.get("/forgot", response_class=HTMLResponse)
+def forgot_page(request: Request, db: Session = SessionDep):
+    if not mail.enabled():
+        return _redirect("/login")
+    return _render(request, "forgot.html", user=None)
+
+
+@router.post("/forgot", response_class=HTMLResponse)
+def forgot(request: Request, email: str = Form(""), db: Session = SessionDep):
+    """Always the same answer, so the page can't be used to find out who has an account."""
+    if not mail.enabled():
+        return _redirect("/login")
+    email_n, ip = auth.normalize_email(email), auth.client_ip(request)
+    if not auth.valid_email(email_n):
+        return _render(request, "forgot.html", status_code=400, error="Enter a valid email address.",
+                       email=email, user=None)
+    if link_throttle.blocked(f"e:{email_n}") or link_ip_throttle.blocked(f"ip:{ip}"):
+        return _render(request, "forgot.html", status_code=429, email=email, user=None,
+                       error="Too many reset requests. Wait 15 minutes and try again.")
+    link_throttle.fail(f"e:{email_n}")
+    link_ip_throttle.fail(f"ip:{ip}")
+    user = db.scalar(select(User).where(User.email == email_n))
+    if user is not None and user.password_hash and not demo_mode.is_demo_user(user):
+        _reset_mail(db, user)
+        audit.record(db, "account.password_reset_requested", ip=ip, actor=user, target=user.email)
+    db.commit()
+    return _render(request, "forgot.html", sent=RESET_SENT, user=None)
+
+
+@router.get("/reset/{token}", response_class=HTMLResponse)
+def reset_page(token: str, request: Request, db: Session = SessionDep):
+    found = email_links.find(db, token, "reset")
+    return _render(request, "reset.html", status_code=200 if found else 404, valid=bool(found),
+                   token=token if found else "", account=found[1].email if found else None, user=None)
+
+
+@router.post("/reset/{token}", response_class=HTMLResponse)
+def reset(token: str, request: Request, password: str = Form(""), db: Session = SessionDep):
+    found = email_links.find(db, token, "reset")
+    if found is None:
+        return _render(request, "reset.html", status_code=404, valid=False, user=None)
+    link, user = found
+    if problem := auth.password_problem(password):
+        return _render(request, "reset.html", status_code=400, valid=True, token=token, account=user.email,
+                       error=problem, user=None)
+    email_links.use(db, link)
+    user.password_hash = auth.hash_password(password)
+    if user.email_confirmed_at is None:
+        user.email_confirmed_at = auth.now()  # the link reached this address
+    auth.end_all_sessions(db, user.id)
+    auth.throttle.reset(f"e:{user.email}")
+    audit.record(db, "account.password_reset_by_email", request=request, actor=user, target=user.email)
+    db.commit()
+    return _redirect("/login", "Your password is changed, and every device was logged out. Log in with the new one.")
+
+
+@router.get("/confirm-email", response_class=HTMLResponse)
+def confirm_email_page(request: Request, db: Session = SessionDep):
+    user = _signed_in(request, db)
+    if user is None:
+        return _redirect("/login")
+    if user.email_confirmed_at is not None or not mail.check_signups():
+        return _redirect("/")
+    return _render(request, "confirm_email.html", account=user.email, user=None)
+
+
+@router.post("/confirm-email/send", response_class=HTMLResponse)
+def confirm_email_send(request: Request, db: Session = SessionDep):
+    user = _signed_in(request, db)
+    if user is None:
+        return _redirect("/login")
+    if user.email_confirmed_at is not None or not mail.check_signups():
+        return _redirect("/")
+    if link_throttle.blocked(f"c:{user.id}"):
+        return _redirect("/confirm-email", "You've asked for several emails already. Wait 15 minutes and try again.")
+    link_throttle.fail(f"c:{user.id}")
+    _confirm_mail(db, user)
+    db.commit()
+    return _redirect("/confirm-email", f"We sent a new link to {user.email}.")
+
+
+@router.get("/confirm/{token}")
+def confirm_email(token: str, request: Request, db: Session = SessionDep):
+    found = email_links.find(db, token, "confirm")
+    if found is None:
+        signed_in = _signed_in(request, db)
+        if signed_in is not None and signed_in.email_confirmed_at is not None:
+            return _redirect("/", "Your email address is already confirmed.")
+        return _redirect("/confirm-email" if signed_in else "/login",
+                         "This link has expired or was already used." + (" Send a new one below." if signed_in else ""))
+    link, user = found
+    email_links.use(db, link)
+    if user.email_confirmed_at is None:
+        user.email_confirmed_at = auth.now()
+        audit.record(db, "account.email_confirmed", request=request, actor=user, target=user.email)
+    db.commit()
+    signed_in = _signed_in(request, db)
+    if signed_in is not None and signed_in.id == user.id:
+        return _redirect("/", "Thanks, your email address is confirmed.")
+    return _redirect("/login", "Thanks, your email address is confirmed. Log in to carry on.")
 
 
 # --- public demo (DEMO_MODE=true only) --------------------------------------------------------
@@ -169,6 +309,9 @@ def signup(request: Request, email: str = Form(""), name: str = Form(""), passwo
         user = auth.create_user(db, email, password, name)
         audit.record(db, "account.created", request=request, actor=user, target=user.email,
                      via="invite" if inv else "open sign-up")
+        if inv is None and mail.check_signups():
+            user.email_confirmed_at = None
+            _confirm_mail(db, user)
         if inv:
             audit.record(db, "invite.accepted", request=request, actor=user, workspace_id=inv.workspace_id,
                          target=user.email, role=inv.role)
@@ -178,7 +321,8 @@ def signup(request: Request, email: str = Form(""), name: str = Form(""), passwo
         db.rollback()
         return _render(request, "signup.html", status_code=400, error=str(e), invite=invite if inv else "",
                        email=email, name=name, locked_email=bool(inv and inv.email), user=None)
-    to = f"/w/{db.get(Workspace, inv.workspace_id).slug}" if inv else "/"
+    to = f"/w/{db.get(Workspace, inv.workspace_id).slug}" if inv else (
+        "/confirm-email" if user.email_confirmed_at is None else "/")
     return _login_response(request, db, user, to)
 
 

@@ -30,7 +30,8 @@ to be recreated). `docker compose config` shows what each container gets.
 `SETUP_TOKEN` is set in `.env` (or your host's variables). Copy it from there.
 
 **I lost the owner's password.**
-On the server: `docker compose exec api vaundro reset-password you@example.com`.
+With [email](email.md) set up, use "Forgot your password?" on the log-in page. Otherwise, on the
+server: `docker compose exec api vaundro reset-password you@example.com`.
 
 ## Signing in
 
