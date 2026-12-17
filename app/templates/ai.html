@@ -32,18 +32,21 @@
   </form>
   {% else %}<p class="muted small">Viewers can read saved answers. Ask an editor to run new ones.</p>{% endif %}
   {% for a in answers %}
-  {% set r = a.result %}{% set pre = 'a' ~ loop.index %}
+  {% set r = a.result %}
   <article class="answer" id="answer-{{ a.id }}">
     <h3>{{ r.question }}</h3>
-    <p class="answer-text">{{ r.answer|cite_links(pre) }}</p>
+    <p class="answer-text">{{ r.answer|cite_links(a.id, r.citations, project.id, places) }}</p>
     {% if r.unverified %}<p class="warn small">{{ r.unverified }} of {{ r.citations|length }} quote{{ 's' if r.citations|length != 1 }} in this answer {{ 'was' if r.unverified == 1 else 'were' }} not found in the interviews. Check the answer against the transcripts before you rely on it.</p>{% endif %}
     {% if r.scope.transcripts_used < r.scope.transcripts_total %}<p class="warn small">Based on the {{ r.scope.transcripts_used }} of {{ r.scope.transcripts_total }} interviews that best match the question (the project is too large to read in full).</p>{% endif %}
     {% if r.citations %}
     <ol class="citations">
       {% for c in r.citations %}
-      <li id="{{ pre }}-{{ c.n }}">
-        {{ quote_block(project, c, c.transcript_id, '/p/' ~ project.id ~ '/ai', recordings.get(c.transcript_id)) }}
-        {% if c.transcript_id %}<p class="muted small"><a href="/p/{{ project.id }}/t/{{ c.transcript_id }}?src=cite">{{ c.transcript_title }}</a>{% if c.participant %} · {{ c.participant }}{% endif %}</p>{% endif %}
+      {% set place = places.get(a.id|string ~ '.' ~ c.n) %}
+      {% set at = '/p/' ~ project.id ~ '/t/' ~ c.transcript_id ~ '?cite=' ~ a.id ~ '.' ~ c.n ~ '#found' %}
+      <li id="c-{{ a.id }}-{{ c.n }}">
+        {{ quote_block(project, c, c.transcript_id, '/p/' ~ project.id ~ '/ai', recordings.get(c.transcript_id), place, at if place and place.status == 'changed' else None) }}
+        {% if c.transcript_id and not (place and place.status == 'gone') %}<p class="muted small"><a href="{{ at if place and place.found else '/p/' ~ project.id ~ '/t/' ~ c.transcript_id ~ '?src=cite' }}"{% if place and place.found and place.status != 'changed' %} title="Show this quote in the transcript"{% endif %}>{{ c.transcript_title }}</a>{% if c.participant %} · {{ c.participant }}{% endif %}</p>
+        {% elif c.transcript_id %}<p class="muted small">{{ c.transcript_title }}{% if c.participant %} · {{ c.participant }}{% endif %}</p>{% endif %}
       </li>
       {% endfor %}
     </ol>

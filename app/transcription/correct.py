@@ -5,9 +5,12 @@ transcribed here, and .vtt/.srt/recorder imports). Highlights keep pointing at t
 every highlight's character offsets are carried through the edit, and its quoted text is
 re-read from the new body. A highlight whose words were replaced by unrelated words is not moved onto
 them: it keeps its quote and loses its place, and gets it back if a later edit of the line brings the words back.
+Quotes that AI answers and summaries cited are carried along the same way (`_move_citations`), so a citation keeps
+pointing at the words that were cited, and one whose words were corrected away is marked `edited` (app/citations.py).
 """
 from __future__ import annotations
 
+import copy
 import difflib
 import re
 from dataclasses import dataclass, field
@@ -18,7 +21,7 @@ from sqlalchemy.orm import Session
 
 from app import textmatch
 from app.importers.common import safe_ms
-from app.models import Highlight, Transcript
+from app.models import AIResult, Highlight, Transcript
 from app.transcription.build import label_len
 
 MAX_LINE_CHARS = 20_000
@@ -202,9 +205,44 @@ def _rebuild(db: Session, t: Transcript, new_segments: list[dict], maps: list[_M
             h.start_offset = h.end_offset = None
             h.text = old_text
             moved.unpinned.append(h.text)
+    _move_citations(db, t, new_body, move, words_changed)
     t.body = new_body
     t.segments = new_segments
     return moved
+
+
+def _move_citations(db: Session, t: Transcript, new_body: str, move, words_changed) -> None:
+    """Carry the offsets of every quote an AI answer or summary cited from this transcript through the edit. A quote
+    whose words were changed keeps the place where they were and is marked `edited`, so the citation says so instead
+    of pointing at the same words somewhere else in the transcript (a sentence people repeat)."""
+    results = db.scalars(select(AIResult).where(AIResult.project_id == t.project_id,
+                                                AIResult.kind.in_(("answer", "summary")))).all()
+    for r in results:
+        if r.kind == "summary" and r.transcript_id != t.id:
+            continue
+        data = copy.deepcopy(r.result or {})
+        cited = data.get("citations" if r.kind == "answer" else "key_points") or []
+        touched = False
+        for c in cited:
+            if r.kind == "answer" and c.get("transcript_id") != str(t.id):
+                continue
+            a, b = c.get("start_offset"), c.get("end_offset")
+            if not isinstance(a, int) or not isinstance(b, int) or not 0 <= a < b <= len(t.body):
+                continue
+            s, e = move(a, "start"), move(b, "end")
+            while s < e and new_body[s].isspace():
+                s += 1
+            while e > s and new_body[e - 1].isspace():
+                e -= 1
+            still = e > s and textmatch.find_span(new_body[s:e], c.get("quote", "")) is not None
+            if still or (e > s and not words_changed(a, b) and not c.get("edited")):
+                c.pop("edited", None)
+            else:
+                c["edited"] = True
+            c["start_offset"], c["end_offset"] = s, max(s, e)
+            touched = True
+        if touched:
+            r.result = data
 
 
 def _edge(body: str, i: int) -> bool:

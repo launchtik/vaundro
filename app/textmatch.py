@@ -58,6 +58,21 @@ def find_span(body: str, quote: str, cache: dict | None = None) -> tuple[int, in
     return start, end
 
 
+def find_spans(body: str, quote: str) -> list[tuple[int, int]]:
+    """Every place `quote` appears in `body`, in order, with the same tolerance as `find_span`.
+    A sentence people repeat ("It's too expensive") can be in one transcript more than once."""
+    quote = quote.strip().strip('"“”').strip()
+    nquote, _ = _normalize_with_map(quote)
+    if not nquote:
+        return []
+    nbody, bmap = _normalize_with_map(body)
+    out, j = [], nbody.find(nquote)
+    while j >= 0:
+        out.append((bmap[j], bmap[j + len(nquote) - 1] + 1))
+        j = nbody.find(nquote, j + 1)
+    return out
+
+
 def ms_at_offset(segments: list | None, offset: int) -> int | None:
     """Start time of the segment that contains a character offset (VTT/SRT/recorder transcripts).
     Recordings transcribed by Vaundro also time each sentence ("parts"), so a quote from the middle

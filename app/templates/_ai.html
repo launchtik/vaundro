@@ -1,12 +1,20 @@
 {% from "_recording.html" import play with context %}
-{% macro quote_block(project, q, transcript_id, back, recording_url=None) %}
+{# place: where the quote sits in its transcript today (app/citations.py). open_href: a link under the quote that
+   opens the transcript at it (the AI page links the transcript's title instead). #}
+{% macro quote_block(project, q, transcript_id, back, recording_url=None, place=None, open_href=None) %}
+  {% set status = place.status if place else ('exact' if q.verified else 'unverified') %}
   <blockquote>{% if q.start_ms is not none %}<span class="ts">{{ q.start_ms|ms }}</span> {% endif %}“{{ q.quote }}”</blockquote>
-  {% if recording_url and q.verified and q.start_ms is not none %}<p class="small">{{ play(recording_url, q.start_ms) }}</p>{% endif %}
+  {% if recording_url and q.verified and q.start_ms is not none and status in ('exact', 'moved') %}<p class="small">{{ play(recording_url, q.start_ms) }}</p>{% endif %}
   {% if not q.verified %}<p class="warn small">This quote was not found word for word in the transcript. Check it before you use it.</p>
-  {% elif transcript_id and can_edit %}
+  {% elif status == 'gone' %}<p class="warn small">The interview this quote came from has been deleted.</p>
+  {% elif status == 'changed' %}<p class="warn small">The transcript was edited after this was written, and these words are no longer in it.{% if open_href and place.found %} <a href="{{ open_href }}">See where they were</a>{% endif %}</p>
+  {% else %}
+  {% if open_href %}<p class="small quote-open"><a href="{{ open_href }}">Show in the transcript</a></p>{% endif %}
+  {% if transcript_id and can_edit %}
   <form method="post" action="/p/{{ project.id }}/t/{{ transcript_id }}/ai/highlight?next={{ back }}" class="inline small">
-    <input type="hidden" name="start" value="{{ q.start_offset }}"><input type="hidden" name="end" value="{{ q.end_offset }}"><input type="hidden" name="quote" value="{{ q.quote }}">
+    <input type="hidden" name="start" value="{{ place.start if place and place.found else q.start_offset }}"><input type="hidden" name="end" value="{{ place.end if place and place.found else q.end_offset }}"><input type="hidden" name="quote" value="{{ q.quote }}">
     <button class="secondary">Save as highlight</button>
   </form>
+  {% endif %}
   {% endif %}
 {% endmacro %}

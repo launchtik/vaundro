@@ -22,9 +22,10 @@
     <p>{{ summary.result.summary }}</p>
     {% if summary.result.unverified %}<p class="warn small">{{ summary.result.unverified }} quote{{ 's' if summary.result.unverified != 1 }} below {{ 'was' if summary.result.unverified == 1 else 'were' }} not found in this transcript. Check the summary against the transcript before you rely on it.</p>{% endif %}
     {% for kp in summary.result.key_points %}
-    <div class="key-point">
+    {% set place = places.get(summary.id|string ~ '.' ~ loop.index) %}
+    <div class="key-point" id="kp-{{ loop.index }}">
       <p><strong>{{ kp.point }}</strong></p>
-      {{ quote_block(project, kp, t.id, '/p/' ~ project.id ~ '/t/' ~ t.id, t.recording_url) }}
+      {{ quote_block(project, kp, t.id, '/p/' ~ project.id ~ '/t/' ~ t.id, t.recording_url, place, '/p/' ~ project.id ~ '/t/' ~ t.id ~ '?cite=' ~ summary.id ~ '.' ~ loop.index ~ '#found' if place and place.found else None) }}
     </div>
     {% endfor %}
     <p class="muted small">{{ summary.created_at.strftime('%Y-%m-%d %H:%M') }} · {{ summary.model }}</p>
@@ -103,6 +104,13 @@
       <p class="small muted type-hl-msg" aria-live="polite"></p>
     </form>
   </details>
+  {% endif %}
+  {% if cited %}{% set pl = cited.place %}
+  <div class="cite-bar" role="region" aria-label="Cited quote">
+    <p class="small" id="cite-from">{% if cited.kind == 'answer' %}Quote {{ cited.n }} in the AI answer to “{{ cited.question|truncate(120) }}”{% else %}The quote behind key point {{ cited.n }} of the AI summary{% endif %}</p>
+    <p class="small{% if pl.status in ('changed', 'unverified') or pl.copies > 1 %} warn{% else %} muted{% endif %}" id="cite-status">{% if pl.status == 'moved' and pl.copies > 1 %}The transcript was edited after this was written. These words are in it {{ pl.copies }} times; this is the one nearest where the quote was.{% elif pl.status == 'moved' %}The transcript was edited after this was written. The quoted words are still here, unchanged.{% elif pl.status == 'changed' and pl.found %}The transcript was edited after this was written, and the quoted words are no longer in it. The marked passage is where they were.{% elif pl.status == 'changed' %}The transcript was edited after this was written, and the quoted words are no longer in it.{% elif pl.status == 'unverified' %}This quote was not found word for word in the transcript.{% endif %}</p>
+    <p class="small cite-actions"><a class="cite-back" href="{{ cited.back }}">{{ 'Back to the answer' if cited.kind == 'answer' else 'Back to the summary' }}</a>{% if pl.found %} <button type="button" class="link cite-again">Show the quote again</button>{% endif %}</p>
+  </div>
   {% endif %}
   <div id="body" tabindex="0" class="body{% if t.segments %} has-segs{% endif %}"{% if not can_edit %} data-readonly="1"{% endif %} data-project="{{ project.id }}" data-transcript="{{ t.id }}">{{ body_html }}</div>
 </aside>
