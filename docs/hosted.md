@@ -93,7 +93,8 @@ if `HOSTED=true` is set.
   are counted per API token and clock minute in Postgres (`api_rate_counts`,
   unlogged), so every process serving the API or MCP shares one count. A
   token gets the highest limit among its account's workspaces' plans
-  (Starter's with none), cached for a minute. Over it, the API answers `429`
+  (Starter's with none), cached for a minute and looked up again as soon as
+  a plan changes. Over it, the API answers `429`
   with `Retry-After`, and an MCP tool call fails with the same message.
   Browser pages aren't counted. With `HOSTED` off nothing is counted.
 - MCP for hosted customers: set `MCP_HTTP=true` on the web app and the MCP
@@ -112,6 +113,25 @@ if `HOSTED=true` is set.
 - An account that pays for a plan that will keep renewing can't be deleted
   until the plan is cancelled. Deleting a workspace does not cancel its plan;
   the settings page says so.
+
+## Plan changes and your data
+
+A subscription change never silently exposes or deletes customer data. Ending
+or shrinking a plan only refuses new changes; owners are emailed what changed
+and what they can choose (`plan_ended`, `plan_limits` in
+`app/billing/notices.py`). `tests/test_billing_lifecycle.py` checks each row.
+
+| Change | What happens |
+| --- | --- |
+| Checkout started, first payment not through (`incomplete`) | Nothing: the trial, or the plan that ended, goes on as before |
+| Trial ends, or the plan ends (`canceled`, `unpaid`, `revoked`) | Read-only. Everyone reads and searches what they could before; owners export, manage members and billing, and can still narrow access to private projects |
+| Team (or the trial) to Starter | Private projects stay private and hidden from everyone not on them; people on them keep access. Making projects private or adding people needs Team again; taking people off and opening a project up never needs a plan |
+| More editors than the new plan includes | Read-only until it fits: an owner makes someone a viewer (free) or removes them, or changes the plan |
+| Business to Team | The plan covers its oldest workspace; the others are read-only with everything kept, exportable, and writable again on Business |
+| Fewer transcription hours | Existing transcripts stay; new recordings wait for next month's hours or a bigger plan |
+| Retention rules end | Not built yet. When built, rules stop deleting anything once the plan no longer includes them |
+| Shared reports lose eligibility | No external sharing exists yet. When built, links switch off (never delete the report) |
+| API limits or a member's role go down | Applied on the very next request; tokens keep their scope but the role and plan are checked each time |
 
 ## Payments: Polar
 
@@ -159,7 +179,16 @@ events that arrive out of order are ignored by `modified_at`.
    discount ids.
    Until the token, webhook secret and monthly products are set, Billing says
    payments aren't set up and offers no checkout.
-5. Run a test purchase in the sandbox and check the plan shows on Billing.
+5. Test billing in the sandbox only. Never test with a real card in
+   production: Polar may review the account or block the card. In the
+   sandbox (Stripe's test card `4242 4242 4242 4242`, any future date, any
+   CVC; nothing moves real money) check: a purchase shows on Billing; a refund;
+   a renewal; a failed payment (switch the card to a Stripe test card that
+   declines) shows the warning and the email; cancelling at the period end,
+   then the end; changing plan up and down in the portal.
+6. In production, with `HOSTED=true`, check only that checkout works, with a
+   free product or a 100% discount code. Watch the first real customer's
+   payment and its webhooks separately.
 
 Built from Polar's public documentation and not yet tested against a real
 Polar account: whether checkout metadata reaches the subscription, the
