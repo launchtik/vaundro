@@ -10,7 +10,7 @@ from fastapi.staticfiles import StaticFiles
 from sqlalchemy import text
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from app import auth, backups, billing, demo_mode, flash, mcp_server, railway_audit, usage_web, web, web_auth
+from app import alerts, auth, backups, billing, demo_mode, flash, mcp_server, railway_audit, usage_web, web, web_auth
 from app.billing import notices as billing_notices
 from app.billing import web as billing_web
 from app.ai.providers import AIError
@@ -26,6 +26,7 @@ from app.db import SessionLocal, engine
 async def lifespan(app: FastAPI):
     railway_audit.start_background()  # only when RAILWAY_AUDIT_TOKEN is set
     backups.start_background()        # only when the BACKUP_* settings are set
+    alerts.start_background()         # only when ALERT_EMAIL and email are set up
     demo_mode.start_background()      # only when DEMO_MODE=true
     transcription_jobs.start_background()  # only when TRANSCRIBE=app
     billing_notices.start_background()     # only when HOSTED=true and email is set up
@@ -41,6 +42,7 @@ async def lifespan(app: FastAPI):
     demo_mode.stop_background()
     railway_audit.stop_background()
     backups.stop_background()
+    alerts.stop_background()
 
 
 app = FastAPI(title=get_settings().app_name, version="0.1.0", lifespan=lifespan)
@@ -59,6 +61,7 @@ app.add_route(mcp_server.WEB_PATH, mcp_server.web_mount, methods=["GET", "POST",
 app.mount("/static", StaticFiles(directory=Path(__file__).parent / "static"), name="static")
 # Added before same_origin_writes, which so wraps it: a cross-site post is refused before its size is looked at.
 app.add_middleware(transcription_routes.UploadLimit)
+app.add_middleware(alerts.ErrorCounter)  # counts server errors for ALERT_EMAIL (nothing else)
 
 
 @app.exception_handler(StarletteHTTPException)

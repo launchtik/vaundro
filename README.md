@@ -165,6 +165,8 @@ closed. Then set up backups, and know how to update:
   Caddy, nginx or a cloud host; `BASE_URL` and `FORWARDED_ALLOW_IPS`
 - [Backups and restoring](docs/backups.md): a nightly `pg_dump`, and keeping
   `SECRET_KEY` safe
+- [Alerts by email](docs/alerts.md): when the site is down, errors pile up or a
+  backup stops
 - [Updating](docs/updating.md): back up, `git pull`, rebuild; migrations run on start
 
 ## Accounts and access

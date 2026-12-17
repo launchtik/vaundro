@@ -137,6 +137,20 @@ such as Cloudflare R2. Off until the first five are set. Setup and restore steps
 | `BACKUP_PREFIX` | empty | Put before each copy's name, e.g. `prod/` |
 | `BACKUP_HOUR_UTC` | `18` | Hour of the nightly copy in UTC (18 = 03:00 in Seoul) |
 
+## Alerts
+
+Email to the operator when the site is down, server errors pile up, a backup or audit copy
+stops, or recordings wait with no worker. Off until `ALERT_EMAIL` and `SMTP_HOST` are set.
+See [alerts.md](alerts.md).
+
+| Setting | Default | What it does |
+|---|---|---|
+| `ALERT_EMAIL` | none | Where alerts go |
+| `ALERT_WATCH_URL` | none | Address to check every time, e.g. the web app's `/healthz` from the worker service |
+| `ALERT_CHECK_MINUTES` | `5` | How often to check |
+| `ALERT_REPEAT_HOURS` | `12` | Repeat an alert this often while the problem lasts |
+| `ALERT_ERROR_THRESHOLD` | `5` | Server errors in one check before an alert |
+
 ## Public demo
 
 Only for a separate demo server with its own empty database. See the README's "Running a
