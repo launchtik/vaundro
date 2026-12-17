@@ -589,21 +589,6 @@ def delete_tag(slug: str, tag_id: uuid.UUID, request: Request, user: User = WebU
     return _redirect(_back(request, f"/w/{slug}"), f"Deleted tag “{name}”. Its highlights are kept.")
 
 
-@router.get("/w/{slug}/search", response_class=HTMLResponse)
-def workspace_search(slug: str, request: Request, q: str = "", tag: str = "", user: User = WebUser, db: Session = SessionDep):
-    ws = _ws(request, db, slug, "viewer")
-    tag_id = _uuid_or_none(tag)
-    hidden = _hidden(request, db, ws)
-    results = search_view.search(db, q, workspace_id=ws.id, tag_id=tag_id, hidden=hidden)
-    if q.strip():
-        usage.record("search", ws.id)  # that a search ran; never what was searched
-    projects = {p.id: p.name for p in db.scalars(select(Project).where(Project.workspace_id == ws.id,
-                                                                        Project.id.notin_(hidden)))}
-    tags = _visible_tags(request, db, ws, select(Tag).where(Tag.workspace_id == ws.id))
-    return _render(request, "search.html", ws=ws, project=None, q=q, tag_id=tag_id, results=results, projects=projects,
-                   tags=tags)
-
-
 def _uuid_or_none(value: str) -> uuid.UUID | None:
     try:
         return uuid.UUID(value) if value else None
@@ -901,17 +886,6 @@ def highlights(project_id: uuid.UUID, request: Request, tag: str = "", untagged:
                    filtered=spread.of_query(db, q) if tag_id or untagged else None,
                    tags=tags, total=total, pager=_pager(request, page, total, len(items)),
                    tag_id=tag_id, untagged=bool(untagged), tag_counts=spread.by_tag(db, ws.id, p.id))
-
-
-@router.get("/p/{project_id}/search", response_class=HTMLResponse)
-def project_search(project_id: uuid.UUID, request: Request, q: str = "", tag: str = "", user: User = WebUser, db: Session = SessionDep):
-    p, ws = _project(request, db, project_id, "viewer")
-    tag_id = _uuid_or_none(tag)
-    results = search_view.search(db, q, project_id=p.id, tag_id=tag_id)
-    if q.strip():
-        usage.record("search", ws.id)  # that a search ran; never what was searched
-    return _render(request, "search.html", ws=ws, project=p, q=q, tag_id=tag_id, results=results, projects={p.id: p.name},
-                   tags=services.tags_for_project(db, p))
 
 
 # --- transcripts -----------------------------------------------------------------

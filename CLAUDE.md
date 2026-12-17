@@ -37,6 +37,8 @@ Product name: Vaundro (picked by the maintainer on 11 Dec 2026). The name appear
   `vtt.py` (VTT/SRT, unpadded Teams cue times, speaker-on-its-own-line cues), `structured.py` (JSON/CSV transcripts,
   key aliases in `JSON_KEYS`/`CSV_HEADERS`), `dovetail_csv.py` (header aliases in `HEADER_ALIASES`).
   Recorder formats and which are unverified: docs/recorder-formats.md; tests in `tests/test_recorders.py`
+- `app/search_web.py` search pages and saved searches (query: `q`, `group`, `only`, `project`, `tag`,
+  `participant`, `interview`, `from`, `to`); `app/search_view.py` groups results by interview, project or tag
 - `app/textmatch.py` tolerant quote matching (whitespace, case, curly quotes)
 - `app/spread.py` evidence spread: highlights · interviews · participants (`by_tag`, `of_query`, `of_highlights`,
   `of_transcripts`, `from_interviews`). Any new place that counts highlights (reports, collections, cross-project
