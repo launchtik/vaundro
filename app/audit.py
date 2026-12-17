@@ -35,6 +35,7 @@ LABELS = {
     "account.password_reset_requested": "Password reset link sent by email",
     "account.password_reset_by_email": "Password reset with an emailed link",
     "account.email_confirmed": "Email address confirmed",
+    "account.terms_accepted": "Agreed to the terms",
     "account.sessions_ended": "Signed out of all other devices",
     "token.created": "API token created",
     "token.revoked": "API token revoked",

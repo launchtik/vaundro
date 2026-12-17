@@ -8,7 +8,7 @@ from fastapi.responses import HTMLResponse
 from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
-from app import access_log, audit, auth, billing, deletion, demo_mode, email_links, export, log_tools, mail, usage
+from app import access_log, audit, auth, billing, deletion, demo_mode, email_links, export, log_tools, mail, terms, usage
 from app.api.deps import SessionDep
 from app.config import get_settings
 from app.models import ApiToken, User, Workspace, WorkspaceInvite, WorkspaceMember
@@ -293,12 +293,12 @@ def signup_page(request: Request, invite: str = "", db: Session = SessionDep):
     if not get_settings().allow_signup and inv is None:
         return _redirect("/login", "Sign-up is by invite. Ask a workspace owner for an invite link.")
     return _render(request, "signup.html", invite=invite if inv else "", email=inv.email if inv else "",
-                   locked_email=bool(inv and inv.email), user=None)
+                   locked_email=bool(inv and inv.email), user=None, **terms.links())
 
 
 @router.post("/signup", response_class=HTMLResponse)
 def signup(request: Request, email: str = Form(""), name: str = Form(""), password: str = Form(""),
-           invite: str = Form(""), db: Session = SessionDep):
+           invite: str = Form(""), agree_terms: str = Form(""), db: Session = SessionDep):
     inv = auth.find_invite(db, invite) if invite else None
     if not get_settings().allow_signup and inv is None:
         return _redirect("/login", "This invite link has expired or was already used." if invite else
@@ -306,9 +306,13 @@ def signup(request: Request, email: str = Form(""), name: str = Form(""), passwo
     if inv and inv.email:
         email = inv.email
     try:
+        if terms.enabled() and not agree_terms:
+            raise ValueError("Tick the box to agree to the terms before you create your account.")
         user = auth.create_user(db, email, password, name)
         audit.record(db, "account.created", request=request, actor=user, target=user.email,
                      via="invite" if inv else "open sign-up")
+        if terms.enabled():
+            terms.accept(db, user, request)
         if inv is None and mail.check_signups():
             user.email_confirmed_at = None
             _confirm_mail(db, user)
@@ -320,10 +324,39 @@ def signup(request: Request, email: str = Form(""), name: str = Form(""), passwo
     except ValueError as e:
         db.rollback()
         return _render(request, "signup.html", status_code=400, error=str(e), invite=invite if inv else "",
-                       email=email, name=name, locked_email=bool(inv and inv.email), user=None)
+                       email=email, name=name, locked_email=bool(inv and inv.email), user=None, **terms.links())
     to = f"/w/{db.get(Workspace, inv.workspace_id).slug}" if inv else (
         "/confirm-email" if user.email_confirmed_at is None else "/")
     return _login_response(request, db, user, to)
+
+
+@router.get("/terms/accept", response_class=HTMLResponse)
+def terms_page(request: Request, db: Session = SessionDep):
+    user = _signed_in(request, db)
+    if user is None:
+        return _redirect("/login")
+    if auth.must_confirm_email(user):
+        return _redirect("/confirm-email")
+    if not terms.must_accept(user):
+        return _redirect("/")
+    return _render(request, "terms_accept.html", account=user.email, updated=user.terms_version is not None,
+                   user=None, **terms.links())
+
+
+@router.post("/terms/accept", response_class=HTMLResponse)
+def terms_accept(request: Request, agree_terms: str = Form(""), db: Session = SessionDep):
+    user = _signed_in(request, db)
+    if user is None:
+        return _redirect("/login")
+    if not terms.must_accept(user):
+        return _redirect("/")
+    if not agree_terms:
+        return _render(request, "terms_accept.html", status_code=400, account=user.email,
+                       updated=user.terms_version is not None, user=None,
+                       error="Tick the box to agree to the terms.", **terms.links())
+    terms.accept(db, user, request)
+    db.commit()
+    return _redirect("/")
 
 
 @router.get("/invite/{token}", response_class=HTMLResponse)

@@ -162,6 +162,11 @@ def email_not_confirmed(request: Request, exc: web.EmailNotConfirmed):
     return RedirectResponse("/confirm-email", status_code=303)
 
 
+@app.exception_handler(web.TermsNotAccepted)
+def terms_not_accepted(request: Request, exc: web.TermsNotAccepted):
+    return RedirectResponse("/terms/accept", status_code=303)
+
+
 @app.exception_handler(web.LoginRequired)
 def login_required(request: Request, exc: web.LoginRequired):
     with SessionLocal() as db:

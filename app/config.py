@@ -89,6 +89,14 @@ class Settings(BaseSettings):
     # Unset = on whenever email is set up. Accounts from invites and /setup are not asked.
     email_check_signups: bool | None = None
 
+    # Terms at sign-up (docs/hosted.md): when TERMS_URL and TERMS_VERSION are set, sign-up has a
+    # box the person ticks to agree to the terms, and the version they agreed to is recorded.
+    # Change TERMS_VERSION (e.g. "2027-02-15") when the terms change: everyone agrees again
+    # the next time they open a page. Off when unset, and always off in demo mode.
+    terms_url: str | None = None
+    terms_version: str | None = None
+    privacy_url: str | None = None       # linked under the box, e.g. https://vaundro.com/privacy
+
     # Public demo (see app/demo_mode.py). Only on a separate instance with its own, empty
     # database: each visitor gets a throwaway copy of the sample workspace, AI answers come
     # from prepared results, and uploads, invites, tokens and passwords are off.

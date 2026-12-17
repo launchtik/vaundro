@@ -9,6 +9,7 @@
   <label>Email <input type="email" name="email" value="{{ email or '' }}" required autocomplete="email" {% if locked_email %}readonly{% endif %}></label>
   <label>Password <input type="password" name="password" required minlength="10" autocomplete="new-password">
     <small class="muted">At least 10 characters.</small></label>
+  {% if terms_on %}{% include "_terms_box.html" %}{% endif %}
   <button>Create account</button>
 </form>
 <p class="muted small">Already have an account? <a href="/login{% if invite %}?next=/invite/{{ invite }}{% endif %}">Log in</a>.</p>
