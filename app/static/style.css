@@ -91,6 +91,12 @@ a.chip:hover { text-decoration: none; filter: brightness(.97); }
 .chip-form { display: inline-flex; align-items: center; }
 .chip-form .x { background: none; color: var(--muted); padding: 0 .25rem; border: 0; box-shadow: none; }
 .tag-list { list-style: none; padding: 0; margin: 0; }
+/* Tag lists: each tag with how widely it is spread (app/spread.py), so one vocal participant can't pass for many. */
+.tag-spread { list-style: none; padding: 0; margin: .4rem 0; }
+.tag-spread li { display: flex; flex-wrap: wrap; align-items: baseline; gap: .15rem .6rem; padding: .3rem 0; border-bottom: 1px dashed var(--line); }
+.tag-spread li:last-child { border-bottom: 0; }
+.tag-spread .spread { font-variant-numeric: tabular-nums; }
+.spread-line { margin: .2rem 0 .6rem; font-variant-numeric: tabular-nums; }
 .tag-list li { padding: .25rem 0; }
 .body { background: var(--card); border: var(--border); border-radius: var(--radius); padding: 1.2rem 1.4rem; white-space: pre-wrap; font-family: var(--font-body); font-size: 1.02rem; line-height: 1.75; }
 .body.has-segs { padding-left: 4.6rem; }

@@ -12,6 +12,7 @@
   {{ chip({'name': 'All', 'color': None}, None, '/w/' ~ ws.slug ~ '/highlights', not tag_id) }}
   {{ tag_filters(tags, tag_counts, '/w/' ~ ws.slug ~ '/highlights?tag=', tag_id) }}
 </div>
+{% if filtered and filtered.highlights %}<p class="spread-line"><strong>{{ filtered.label }}</strong>{% if filtered.note %} <span class="muted small">{{ filtered.note }}</span>{% endif %}</p>{% endif %}
 {{ pg.count(pager, 'highlights') }}
 <div class="hl-grid" data-more-items>
 {% for h in items %}

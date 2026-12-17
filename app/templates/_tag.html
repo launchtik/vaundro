@@ -1,3 +1,10 @@
+{#- `count` is a number or an app.spread.Spread; a Spread shows its highlights, with interviews and participants
+    on hover. `tag_row` is the fuller form for tag lists: the chip and, under it, "17 highlights · 8 interviews · 6 participants". #}
 {% macro chip(tag, count=None, href=None, active=False) -%}
-<{{ 'a' if href else 'span' }} class="chip{% if active %} active{% endif %}"{% if href %} href="{{ href }}"{% endif %}{% if tag.color %} style="--c: {{ tag.color }}"{% endif %}>{{ tag.name }}{% if count is not none %} <small>{{ count }}</small>{% endif %}</{{ 'a' if href else 'span' }}>
+{%- set spread = count if count.highlights is defined else none -%}
+<{{ 'a' if href else 'span' }} class="chip{% if active %} active{% endif %}"{% if href %} href="{{ href }}"{% endif %}{% if tag.color %} style="--c: {{ tag.color }}"{% endif %}{% if spread %} title="{{ spread.label }}"{% endif %}>{{ tag.name }}{% if count is not none %} <small>{{ spread.highlights if spread else count }}</small>{% endif %}</{{ 'a' if href else 'span' }}>
+{%- endmacro %}
+
+{% macro tag_row(tag, spread, href) -%}
+<li>{{ chip(tag, None, href) }} <span class="spread muted small"{% if spread and spread.note %} title="{{ spread.note }}"{% endif %}>{% if spread and spread.highlights %}{{ spread.label }}{% else %}No highlights yet{% endif %}</span></li>
 {%- endmacro %}
