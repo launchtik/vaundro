@@ -10,9 +10,13 @@ stopped recordings add nothing.
 The month runs from the day Polar's billing period started (current_period_start, from the webhook) and
 resets on that day each month, also on yearly plans, whose hours are still per month.
 
-Hours are checked twice: an upload is refused once none are left, and the worker refuses a recording longer
+Hours are checked twice: an upload is refused once none are left, and the worker holds a recording longer
 than what's left before transcribing it (the web app can't read a recording's length: PyAV is only installed
 with the transcribe extra). Two workers finishing at the same moment can go over by one recording.
+
+A held recording is kept, never deleted: it waits (status "held") until the hours reset, the plan changes or
+someone removes it. The same goes for a recording that reaches the worker while the workspace is read-only
+because of its plan (it ended, or no longer fits). So a smaller or ended plan never throws away an upload.
 """
 from __future__ import annotations
 
@@ -153,6 +157,21 @@ def length_problem(db: Session, ws: Workspace, seconds: float) -> str | None:
     left = "no transcription time left" if a.left_s < GRACE_SECONDS else f"{fmt_length(a.left_s)} of transcription left"
     return (f"The recording is {fmt_length(seconds)} long, and this workspace has {left} {a.period}. "
             f"{a.after()}")
+
+
+def hold_reason(db: Session, ws: Workspace, seconds: float) -> str | None:
+    """Why the worker should keep a recording of this length waiting instead of transcribing it now, or None.
+    Hosted only: the workspace is read-only because of its plan, or the recording doesn't fit in the hours left."""
+    if not billing.enabled():
+        return None
+    st = billing.state(db, ws)
+    if not st.writable:
+        return ("Waiting: this workspace is read-only because of its plan, so the recording is kept and "
+                "transcribed once an owner picks a plan under Billing.")
+    problem = length_problem(db, ws, seconds)
+    if problem:
+        return "Waiting: " + problem[:1].lower() + problem[1:] + " The recording is kept until then."
+    return None
 
 
 def record(db: Session, ws: Workspace, job_id: uuid.UUID | None, seconds: float) -> None:
