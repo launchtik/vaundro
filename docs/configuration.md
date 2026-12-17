@@ -15,7 +15,7 @@ setting can't be added without documenting it.
 | Variable | Default | Meaning |
 |---|---|---|
 | `DATABASE_URL` | `postgresql+psycopg://app:app@localhost:5432/app` | Postgres 15 or newer. `postgres://` and `postgresql://` addresses from hosts such as Railway are accepted as they are. Docker Compose sets this for you |
-| `SECRET_KEY` | none | Encrypts the AI keys workspaces save. Without it, workspaces can't save keys. Make one with `openssl rand -hex 32`, keep a copy with your backups, and never change it: a new one makes saved keys unreadable |
+| `SECRET_KEY` | none | Encrypts the AI keys workspaces save and the secrets behind two-factor sign-in. Without it, workspaces can't save keys and nobody can turn on two-factor sign-in. Make one with `openssl rand -hex 32`, keep a copy with your backups, and never change it: a new one makes saved keys unreadable and locks out everyone who uses two-factor sign-in until you run `vaundro reset-2fa` for them |
 | `APP_NAME` | `Vaundro` | Name shown in the page titles |
 
 ## Accounts and sign-in
