@@ -529,6 +529,7 @@ def test_journey_10_export_delete_reimport(client):
     # export: one zip with the transcripts, the highlights and their tags
     r = client.get(f"/w/{slug}/export")
     assert r.status_code == 200 and r.headers["content-type"] == "application/zip"
+    r_export = r.content
     z = zipfile.ZipFile(io.BytesIO(r.content))
     names = z.namelist()
     txt = next(n for n in names if n.endswith(".txt") and "/transcripts/" in n)
@@ -543,20 +544,30 @@ def test_journey_10_export_delete_reimport(client):
     assert client.get(f"/api/v1/projects/{pid}/transcripts").status_code == 404
     assert all(w["id"] != ws_id for w in client.get("/api/v1/workspaces").json())
 
-    # re-import into a new workspace from the files in the export: the transcript, then the highlights CSV
-    slug2, pid2 = new_project(client, "New home", "Invoicing study")
-    r = client.post(f"/p/{pid2}/transcripts/upload",
-                    files=[("files", ("Priya call.txt", z.read(txt), "text/plain"))], follow_redirects=False)
-    assert r.status_code == 303 and "Added 1 transcript" in flash(r)
-    (t2,) = client.get(f"/api/v1/projects/{pid2}/transcripts").json()
-    assert client.get(f"/api/v1/projects/{pid2}/transcripts/{t2['id']}").json()["body"].strip() == INTERVIEW
-    r = client.post(f"/api/v1/projects/{pid2}/imports/dovetail-csv",
-                    files={"file": ("highlights.csv", z.read(csv_name))})
-    assert r.status_code == 200, r.text
-    back = client.get(f"/api/v1/projects/{pid2}/highlights").json()
+    # re-import: a new, empty workspace loads the whole export in one step from its settings
+    r = client.post("/workspaces", data={"name": f"New home {uuid.uuid4().hex[:6]}"}, follow_redirects=False)
+    slug2 = r.headers["location"].split("/w/", 1)[1].split("?", 1)[0]
+    page = client.get(f"/w/{slug2}/settings").text
+    assert f'action="/w/{slug2}/import"' in page
+    upload = {"file": ("export.zip", r_export, "application/zip")}
+    r = client.post(f"/w/{slug2}/import", data={"action": "check"}, files=upload)
+    assert r.status_code == 200 and "Ready to import" in r.text and "Nothing has been written yet" in r.text
+    r = client.post(f"/w/{slug2}/import", data={"action": "import"}, files=upload)
+    assert r.status_code == 200 and "Import done" in r.text, r.text
+
+    # everything is back, under the same addresses as before
+    (t2,) = client.get(f"/api/v1/projects/{pid}/transcripts").json()
+    assert t2["id"] == t["id"]
+    assert client.get(f"/api/v1/projects/{pid}/transcripts/{t['id']}").json()["body"] == INTERVIEW
+    back = client.get(f"/api/v1/projects/{pid}/highlights").json()
     assert sorted(h["text"] for h in back) == ["A reminder that goes out by itself", "I chase it by phone every single time"]
     assert sorted(tag["name"] for h in back for tag in h["tags"]) == ["Automation", "Late payments"]
-    assert all(h["transcript_id"] == t2["id"] for h in back)  # each found its place in the re-imported interview
+    assert all(h["transcript_id"] == t["id"] for h in back)
+    assert client.get(f"/p/{pid}/t/{t['id']}").status_code == 200
+
+    # importing again is refused: it never overwrites a workspace that has research in it
+    r = client.post(f"/w/{slug2}/import", data={"action": "import"}, files=upload)
+    assert r.status_code == 422 and "overwrites" in r.text
 
 
 # --- 11. backup, then restore, then verification --------------------------------------------------------------------

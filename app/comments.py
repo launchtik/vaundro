@@ -342,7 +342,7 @@ def thread(db: Session, t: Target, user: User, role: str | None) -> list[Comment
     top: list[CommentView] = []
     for c in rows:
         a = authors.get(c.author_id)
-        v = CommentView(c, a.display_name if a else FORMER, render(c.body, mentioned.get(c.id, [])),
+        v = CommentView(c, a.display_name if a else (c.author_name or FORMER), render(c.body, mentioned.get(c.id, [])),
                         mine=c.author_id == user.id, can_delete=can_delete(c, user, role))
         views[c.id] = v
         if c.parent_id is None:

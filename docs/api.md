@@ -95,11 +95,17 @@ whether it was found word for word), `contradictions` (two cited quotes each), `
 `limitations`. These are counts of interviews, not a survey. Earlier checks are at
 `GET /api/v1/workspaces/WORKSPACE_ID/ai/evidence`.
 
-Download a workspace export (owners):
+Download a workspace export, and import one into an empty workspace (owners;
+[export-import.md](export-import.md)):
 
 ```sh
 curl -H "Authorization: Bearer $TOKEN" -o export.zip $URL/api/v1/workspaces/WORKSPACE_ID/export
+curl -H "Authorization: Bearer $TOKEN" -F file=@export.zip \
+  "$URL/api/v1/workspaces/WORKSPACE_ID/import?dry_run=true&add_members=true"
 ```
+
+Leave out `dry_run=true` to import. A file that can't be imported gets `422` and nothing is
+written.
 
 ## Answers and errors
 
