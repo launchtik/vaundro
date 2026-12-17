@@ -1,8 +1,14 @@
-"""Search results for the web pages, grouped by interview.
+"""Search results for the web pages, grouped by interview, by project or by tag, with filters.
 
 `services.search` stays the flat list the API and MCP return. This module answers the same query for the search
 page: each matching interview once, with the passages, highlights and notes that matched inside it, in reading
 order. A transcript passage that a matching highlight already covers is left out, so a quote shows once.
+
+The same matches can be grouped by project or by tag instead (`group=`), each group counted as highlights ·
+interviews · participants (app/spread.py). Filters (`Filters`) narrow by project, tag, participant, interview and
+interview date, and say whether to look in highlights, transcripts or both. With filters and no words the page
+lists the highlights the filters keep, so a saved search such as "Pricing, from enterprise interviews this
+quarter" works without a search word.
 
 Matching is the same Postgres `english` text search as `services.search` (word forms, common words ignored); see
 docs/feature-inventory.md "Search".
@@ -27,6 +33,8 @@ MAX_INTERVIEWS = 100       # transcripts looked at, best first
 MAX_HIGHLIGHTS = 500
 SHOWN_PER_GROUP = 8        # the rest of a group's matches sit behind "Show N more"
 KEPT_PER_GROUP = 40        # beyond this a group only counts its matches
+KEPT_PER_WIDE_GROUP = 80   # the same for a project or tag group, which gathers many interviews
+GROUPINGS = ("interview", "project", "tag")
 _LONG_LINE = 700           # transcripts without timed segments are split into lines; longer lines into sentences
 
 
@@ -40,11 +48,16 @@ class Match:
     tags: list[Tag] = field(default_factory=list)
     note: Markup | None = None     # the highlight's research note (marked when it matched)
     rank: float = 0.0
+    source: "Group | None" = None  # the interview group it belongs to (shown on project and tag groups)
+
+    @property
+    def is_highlight(self) -> bool:
+        return self.where in ("highlight", "note")
 
 
 @dataclass
 class Group:
-    project_id: uuid.UUID
+    project_id: uuid.UUID | None
     transcript_id: uuid.UUID | None
     title: str
     participant: str | None
@@ -52,6 +65,9 @@ class Group:
     matches: list[Match] = field(default_factory=list)
     rank: float = 0.0
     total: int = 0                 # matches found, including any past KEPT_PER_GROUP
+    kind: str = "interview"        # "interview" | "project" | "tag" | "untagged" (tag grouping's last group)
+    tag: Tag | None = None
+    spread: Spread | None = None   # project and tag groups: highlights · interviews · participants
 
     @property
     def not_listed(self) -> int:
@@ -59,6 +75,8 @@ class Group:
 
     @property
     def heading(self) -> str:
+        if self.kind != "interview":
+            return self.title
         return self.participant or self.title
 
     @property
@@ -75,24 +93,32 @@ class Results:
     groups: list[Group]
     common_words_only: bool = False   # every word was one search ignores ("not", "the" ...)
     capped: bool = False              # more interviews matched than were looked at
+    highlights_capped: bool = False   # more highlights matched than were looked at
+    group_by: str = "interview"
+    browsing: bool = False            # no words: the highlights the filters keep
+    interviews: list[Group] = field(default_factory=list)  # always the interview groups, whatever group_by is
+
+    def __post_init__(self):
+        if not self.interviews:
+            self.interviews = self.groups
 
     @property
     def match_count(self) -> int:
-        return sum(g.total for g in self.groups)
+        return sum(g.total for g in self.interviews)
 
     @property
     def interview_count(self) -> int:
-        return sum(1 for g in self.groups if g.transcript_id)
+        return sum(1 for g in self.interviews if g.transcript_id)
 
     @property
     def unlinked_count(self) -> int:
-        return sum(g.total for g in self.groups if not g.transcript_id)
+        return sum(g.total for g in self.interviews if not g.transcript_id)
 
     @property
     def spread(self) -> Spread:
         """Interviews and participants the matches come from (app/spread.py), so many matches from one talkative
         participant read as one person."""
-        return from_interviews(((g.transcript_id, g.participant) for g in self.groups),
+        return from_interviews(((g.transcript_id, g.participant) for g in self.interviews),
                                unlinked=self.unlinked_count)
 
     @property
@@ -134,44 +160,139 @@ def passages(t: Transcript) -> list[tuple[int, int, int | None]]:
     return [(s, e, ms) for s, e, ms in out if body[s:e].strip()]
 
 
+@dataclass(frozen=True)
+class Filters:
+    """What the search page narrows by. Several values of one kind mean any of them (two tags: either tag);
+    different kinds all apply (a tag and a participant: highlights with that tag from that participant)."""
+    projects: tuple[uuid.UUID, ...] = ()
+    tags: tuple[uuid.UUID, ...] = ()
+    participants: tuple[str, ...] = ()       # names as app/spread.py compares them: lower case, single spaces
+    interview: uuid.UUID | None = None
+    date_from: date | None = None            # interview date, inclusive
+    date_to: date | None = None
+    only: str = ""                           # "" (both) | "highlights" | "transcripts"
+
+    @property
+    def narrows_interviews(self) -> bool:
+        """Filters that only an interview can meet, so quotes with no transcript drop out."""
+        return bool(self.participants or self.interview or self.date_from or self.date_to)
+
+    @property
+    def active(self) -> bool:
+        return bool(self.projects or self.tags or self.only or self.narrows_interviews)
+
+    @property
+    def wants_highlights(self) -> bool:
+        return self.only != "transcripts" or bool(self.tags)
+
+    @property
+    def wants_transcripts(self) -> bool:
+        return self.only != "highlights" and not self.tags   # a tag belongs to highlights only
+
+
+def name_key(participant: str | None) -> str:
+    """A participant's name the way filters and app/spread.py compare it."""
+    return " ".join((participant or "").split()).lower()
+
+
+# Postgres twin of name_key: \s+ also covers the Unicode spaces str.split() splits on.
+_NAME_SQL = r"lower(btrim(regexp_replace(coalesce(t.participant, ''), '\s+', ' ', 'g')))"
+
+
+def _interview_conditions(f: Filters, params: dict) -> list[str]:
+    """SQL on `t` (transcripts) for the filters only an interview can meet."""
+    out = []
+    if f.interview:
+        out.append("t.id = CAST(:f_interview AS uuid)")
+        params["f_interview"] = f.interview
+    if f.participants:
+        out.append(f"{_NAME_SQL} = ANY(CAST(:f_people AS text[]))")
+        params["f_people"] = list(f.participants)
+    if f.date_from:
+        out.append("t.interview_date >= :f_from")
+        params["f_from"] = f.date_from
+    if f.date_to:
+        out.append("t.interview_date <= :f_to")
+        params["f_to"] = f.date_to
+    return out
+
+
 def search(db: Session, q: str, *, project_id: uuid.UUID | None = None, workspace_id: uuid.UUID | None = None,
-           tag_id: uuid.UUID | None = None, hidden: Sequence[uuid.UUID] = ()) -> Results:
-    """``hidden``: projects left out (private ones the reader may not see; auth.hidden_project_ids)."""
+           tag_id: uuid.UUID | None = None, hidden: Sequence[uuid.UUID] = (), filters: Filters | None = None,
+           group_by: str = "interview", project_names: dict | None = None) -> Results:
+    """``hidden``: projects left out (private ones the reader may not see; auth.hidden_project_ids).
+    ``tag_id`` is the older single-tag filter, the same as ``Filters(tags=(tag_id,))``.
+    ``project_names`` titles project groups ({id: name}); without it they fall back to "Project"."""
     if (project_id is None) == (workspace_id is None):
         raise ValueError("pass exactly one of project_id or workspace_id")
+    f = filters or Filters()
+    if tag_id and tag_id not in f.tags:
+        f = Filters(**{**f.__dict__, "tags": (*f.tags, tag_id)})
+    group_by = group_by if group_by in GROUPINGS else "interview"
     q = q.strip()[:200]
-    if not q:
-        return Results([])
-    if db.execute(text("SELECT numnode(websearch_to_tsquery('english', :q)) = 0"), {"q": q}).scalar():
-        return Results([], common_words_only=True)
+    browsing = not q
+    if browsing and not f.active:
+        return Results([], group_by=group_by)
+    if browsing and not f.wants_highlights:
+        return Results([], group_by=group_by, browsing=True)  # transcripts are searched by words only
+    if not browsing and db.execute(text("SELECT numnode(websearch_to_tsquery('english', :q)) = 0"), {"q": q}).scalar():
+        return Results([], common_words_only=True, group_by=group_by)
     scope = project_id or workspace_id
     tsq = "websearch_to_tsquery('english', :q)"
+    base = {"q": q, "scope": scope, "hidden": list(hidden)}
+    where_scope = (f"p.{'id' if project_id else 'workspace_id'} = :scope AND p.id <> ALL(CAST(:hidden AS uuid[]))"
+                   + (" AND p.id = ANY(CAST(:f_projects AS uuid[]))" if f.projects else ""))
+    if f.projects:
+        base["f_projects"] = list(f.projects)
 
     # Highlights: which part matched (the quote, the note, or only both together), with marks.
-    hl_rows = db.execute(text(f"""
-        SELECT h.id,
+    hl_rows = []
+    if f.wants_highlights:
+        params = {**base, "lim": MAX_HIGHLIGHTS + 1}
+        conds = [where_scope]
+        if not browsing:
+            conds.append(f"h.search @@ {tsq}")
+        if f.tags:
+            conds.append("EXISTS (SELECT 1 FROM highlight_tags ht WHERE ht.highlight_id = h.id"
+                         " AND ht.tag_id = ANY(CAST(:f_tags AS uuid[])))")
+            params["f_tags"] = list(f.tags)
+        conds += _interview_conditions(f, params)
+        if browsing:
+            cols = """h.id, true AS in_text, false AS in_note, h.text AS text_hl, coalesce(h.note, '') AS note_hl,
+                      CAST(0 AS float8) AS rank"""
+            order = "t.interview_date DESC NULLS LAST, h.created_at DESC"
+        else:
+            cols = f"""h.id,
                to_tsvector('english', h.text) @@ {tsq} AS in_text,
                to_tsvector('english', coalesce(h.note, '')) @@ {tsq} AS in_note,
                ts_headline('english', h.text, {tsq}, 'HighlightAll=true,StartSel=<mark>,StopSel=</mark>') AS text_hl,
                ts_headline('english', coalesce(h.note, ''), {tsq}, 'HighlightAll=true,StartSel=<mark>,StopSel=</mark>') AS note_hl,
-               ts_rank(h.search, {tsq}) * 1.2 AS rank
-          FROM highlights h JOIN projects p ON p.id = h.project_id
-         WHERE p.{'id' if project_id else 'workspace_id'} = :scope AND p.id <> ALL(CAST(:hidden AS uuid[])) AND h.search @@ {tsq}
-           AND (CAST(:tag_id AS uuid) IS NULL OR EXISTS (
-                SELECT 1 FROM highlight_tags ht WHERE ht.highlight_id = h.id AND ht.tag_id = CAST(:tag_id AS uuid)))
-         ORDER BY rank DESC LIMIT :lim
-    """), {"q": q, "scope": scope, "tag_id": tag_id, "lim": MAX_HIGHLIGHTS, "hidden": list(hidden)}).mappings().all()
+               ts_rank(h.search, {tsq}) * 1.2 AS rank"""
+            order = "rank DESC"
+        hl_rows = db.execute(text(f"""
+            SELECT {cols}
+              FROM highlights h JOIN projects p ON p.id = h.project_id
+                   LEFT JOIN transcripts t ON t.id = h.transcript_id
+             WHERE {' AND '.join(conds)}
+             ORDER BY {order} LIMIT :lim
+        """), params).mappings().all()
+    highlights_capped = len(hl_rows) > MAX_HIGHLIGHTS
+    hl_rows = hl_rows[:MAX_HIGHLIGHTS]
     hl_info = {r["id"]: r for r in hl_rows}
     hls = db.scalars(select(Highlight).where(Highlight.id.in_(list(hl_info)))
                      .options(selectinload(Highlight.tags))).all() if hl_info else []
 
-    # Transcripts: skipped when filtering by tag (a tag belongs to highlights only).
-    ts_rows = [] if tag_id else db.execute(text(f"""
-        SELECT t.id, ts_rank(t.search, {tsq}) AS rank, to_tsvector('english', t.body) @@ {tsq} AS in_body
-          FROM transcripts t JOIN projects p ON p.id = t.project_id
-         WHERE p.{'id' if project_id else 'workspace_id'} = :scope AND p.id <> ALL(CAST(:hidden AS uuid[])) AND t.search @@ {tsq}
-         ORDER BY rank DESC LIMIT :lim
-    """), {"q": q, "scope": scope, "lim": MAX_INTERVIEWS + 1, "hidden": list(hidden)}).mappings().all()
+    # Transcripts: by words only, and skipped when filtering by tag (a tag belongs to highlights only).
+    ts_rows = []
+    if not browsing and f.wants_transcripts:
+        params = {**base, "lim": MAX_INTERVIEWS + 1}
+        conds = [where_scope, f"t.search @@ {tsq}", *_interview_conditions(f, params)]
+        ts_rows = db.execute(text(f"""
+            SELECT t.id, ts_rank(t.search, {tsq}) AS rank, to_tsvector('english', t.body) @@ {tsq} AS in_body
+              FROM transcripts t JOIN projects p ON p.id = t.project_id
+             WHERE {' AND '.join(conds)}
+             ORDER BY rank DESC LIMIT :lim
+        """), params).mappings().all()
     capped = len(ts_rows) > MAX_INTERVIEWS
     ts_rows = ts_rows[:MAX_INTERVIEWS]
     ts_info = {r["id"]: r for r in ts_rows}
@@ -194,11 +315,14 @@ def search(db: Session, q: str, *, project_id: uuid.UUID | None = None, workspac
         where = "highlight" if r["in_text"] or not r["in_note"] else "note"
         href = (f"/p/{h.project_id}/t/{h.transcript_id}#h-{h.id}" if h.transcript_id
                 else f"/p/{h.project_id}/highlights#h-{h.id}")
-        note = _marked(r["note_hl"]) if h.note else None
+        if browsing:
+            snippet, note = Markup(escape(h.text)), (Markup(escape(h.note)) if h.note else None)
+        else:
+            snippet = _marked(r["text_hl"]) if r["in_text"] else Markup(escape(h.text))
+            note = _marked(r["note_hl"]) if h.note else None
         g = group_for(h.project_id, t)
-        g.matches.append(Match(where, _marked(r["text_hl"]) if r["in_text"] else Markup(escape(h.text)), href,
-                               h.start_ms, h.start_offset, sorted(h.tags, key=lambda x: natural_key(x.name)), note,
-                               r["rank"]))
+        g.matches.append(Match(where, snippet, href, h.start_ms, h.start_offset,
+                               sorted(h.tags, key=lambda x: natural_key(x.name)), note, r["rank"]))
         g.rank = max(g.rank, r["rank"])
         if h.transcript_id and h.start_offset is not None:
             covered.setdefault(h.transcript_id, []).append((h.start_offset, h.end_offset))
@@ -245,12 +369,70 @@ def search(db: Session, q: str, *, project_id: uuid.UUID | None = None, workspac
 
     for g in groups.values():
         g.matches.sort(key=lambda m: (m.offset is None, m.offset or 0))
+        for m in g.matches:
+            m.source = g
         g.total = len(g.matches)
-        del g.matches[KEPT_PER_GROUP:]
-    ordered = sorted(groups.values(), key=lambda g: (g.transcript_id is None, -g.rank))
+    if browsing:   # no ranks: newest interviews first, then by name
+        ordered = sorted(groups.values(), key=lambda g: (g.transcript_id is None,
+                                                         -(g.interview_date.toordinal() if g.interview_date else 0),
+                                                         natural_key(g.heading)))
+    else:
+        ordered = sorted(groups.values(), key=lambda g: (g.transcript_id is None, -g.rank))
     interviews = [g for g in ordered if g.transcript_id]
     if len(interviews) > MAX_INTERVIEWS:
         capped = True
         keep = {id(g) for g in interviews[:MAX_INTERVIEWS]}
         ordered = [g for g in ordered if not g.transcript_id or id(g) in keep]
-    return Results(ordered, capped=capped)
+
+    shown = ordered
+    if group_by == "project":
+        shown = _by_project(ordered, project_names or {})
+    elif group_by == "tag":
+        shown = _by_tag(ordered)
+    for g in ordered:
+        del g.matches[KEPT_PER_GROUP:]
+    return Results(shown, capped=capped, highlights_capped=highlights_capped, group_by=group_by,
+                   browsing=browsing, interviews=ordered)
+
+
+def _wide_group(kind: str, title: str, matches: list[Match], *, project_id=None, tag: Tag | None = None) -> Group:
+    """A project or tag group: matches from many interviews, best interview first, reading order inside each."""
+    seen: dict = {}
+    for m in matches:
+        if m.source is not None and m.source.transcript_id:
+            seen.setdefault(m.source.transcript_id, m.source.participant)
+    g = Group(project_id, None, title, None, None, kind=kind, tag=tag)
+    g.matches = list(matches)
+    g.total = len(matches)
+    g.spread = from_interviews(seen.items(), highlights=sum(1 for m in matches if m.is_highlight),
+                               unlinked=sum(1 for m in matches if m.is_highlight and not (m.source and m.source.transcript_id)))
+    g.rank = max((m.source.rank for m in matches if m.source), default=0.0)
+    del g.matches[KEPT_PER_WIDE_GROUP:]
+    return g
+
+
+def _by_project(ordered: list[Group], names: dict) -> list[Group]:
+    """One group per project, projects in the order their best interview ranks."""
+    per: dict[uuid.UUID, list[Match]] = {}
+    for g in ordered:
+        per.setdefault(g.project_id, []).extend(g.matches)
+    return [_wide_group("project", names.get(pid) or "Project", ms, project_id=pid) for pid, ms in per.items()]
+
+
+def _by_tag(ordered: list[Group]) -> list[Group]:
+    """One group per tag: a highlight with two tags is in both. Untagged highlights and transcript passages come
+    last, in one group. Tags with the most participants first, so a finding many people share leads."""
+    per: dict[uuid.UUID, tuple[Tag, list[Match]]] = {}
+    rest: list[Match] = []
+    for g in ordered:
+        for m in g.matches:
+            if m.tags:
+                for t in m.tags:
+                    per.setdefault(t.id, (t, []))[1].append(m)
+            else:
+                rest.append(m)
+    out = [_wide_group("tag", t.name, ms, tag=t) for t, ms in per.values()]
+    out.sort(key=lambda g: (-g.spread.participants, -g.spread.highlights, natural_key(g.title)))
+    if rest:
+        out.append(_wide_group("untagged", "No tag", rest))
+    return out

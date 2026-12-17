@@ -121,7 +121,10 @@ Checked by running `services.search` on the sample interviews (Postgres 16, 14 D
 | Partial words or prefixes (`invoi`) | Not supported | Checked: no hits |
 | Accented letters | Not folded: `cafe` and `café` are different words | No `unaccent` |
 | Korean and other non-English text | Whole words only, no word forms: 가격 doesn't find 가격이 | `english` parser keeps Hangul words whole |
-| Filter to highlights with one tag | Available | `tag_id` parameter |
+| Filter to highlights with one tag | Available | `tag_id` parameter (API); the web pages take several tags |
+| Group results on the web pages by interview, project or tag, each group with highlights · interviews · participants; a highlight with two tags shows under both | Available | `app/search_view.py`, `tests/test_search_filters.py` |
+| Filters on the web pages: project, tags, participants, one interview, interview date range, highlights or transcripts only; with a filter set, words can be left out to list highlights | Available | `app/search_web.py` `parse`, `tests/test_search_filters.py`. Unknown ids are dropped, private projects stay out. Not in the API or MCP yet |
+| Saved searches, per person per workspace (up to 50), also for viewers and on a read-only plan | Available | `saved_searches` table, migration 0029, `tests/test_search_filters.py`. Not in the workspace export |
 | How many people are behind a finding: highlights, interviews and participants side by side ("17 highlights · 8 interviews · 6 participants") in tag lists, a tag's highlights page, search results, AI themes and answers, the tags API and MCP `list_tags` | Available | `app/spread.py`, `tests/test_spread.py`. A participant is the name on an interview (case and spacing ignored, also across projects); an interview with no name counts as one person of its own and the page says so; a quote not linked to an interview counts as a highlight only. Quotes by the interviewer aren't told apart |
 | Result count | Up to 100 on the web pages; API default 20 (`limit`) | `app/web.py`, `app/api/*.py` |
 | Semantic (meaning-based) search | Not supported | Phase 8 idea |
