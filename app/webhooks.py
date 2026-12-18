@@ -317,6 +317,8 @@ def _before_flush(session: Session, _ctx, _instances) -> None:
         from app import tag_rules
         tag_rules.on_flush(session, [o for o in news if isinstance(o, Transcript)],
                            [o for o in news if isinstance(o, Highlight)])
+        from app.ai import tag_suggest
+        tag_suggest.queue_new(session, [o for o in news if isinstance(o, Transcript)])
     pending = _pending(session)
     for o in itertools.chain(session.new, session.dirty):
         if isinstance(o, Transcript) and o in session.new:

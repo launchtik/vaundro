@@ -17,7 +17,8 @@ You can set AI up in two places:
   enter the server's address, the model, and a key if the server needs one.
 - **Server-wide**: environment variables in `.env` ([configuration.md](configuration.md#ai)). Every workspace without its own settings uses them.
 
-Nothing is sent until someone clicks an AI button. Results are saved, so reading them again
+Nothing is sent until someone clicks an AI button, unless an owner turns on suggested tags for new
+interviews ([tag-suggestions.md](tag-suggestions.md)). Results are saved, so reading them again
 costs nothing.
 
 ## Anthropic
@@ -110,9 +111,10 @@ Every AI setting (`AI_PROVIDER`, `AI_API_KEY`, `AI_MODEL`, `AI_BASE_URL`, `AI_AP
 
 ## What is sent
 
-Nothing goes to a provider until someone presses an AI button. Then Vaundro sends the
-interview text that the request needs: a project's highlights for themes, one transcript for a
-summary, whole transcripts for a question, and the highlights and transcripts of the chosen
+Nothing goes to a provider until someone presses an AI button, or an owner has turned on suggested
+tags for new interviews. Then Vaundro sends the interview text that the request needs: a project's
+highlights for themes, one transcript for a summary, one transcript with the project's tag names and
+descriptions and its highlights for suggested tags, whole transcripts for a question, and the highlights and transcripts of the chosen
 projects for a question across projects or an evidence check (only projects the person asking can see). The [data page](https://vaundro.com/data#external-ai)
 lists exactly what is in each request.
 

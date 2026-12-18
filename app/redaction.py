@@ -576,7 +576,7 @@ class Effects:
     highlights: int = 0
     versions: int = 0
     quotes: int = 0           # report quotes and decision evidence, now and in their versions
-    ai: int = 0               # AI themes, summaries and answers, questions across projects, evidence checks
+    ai: int = 0               # AI themes, summaries and answers, questions across projects, evidence checks, tag suggestions
     bin: int = 0
     webhooks: int = 0
     exports: int = 0          # stored scheduled exports that include this interview
@@ -699,6 +699,29 @@ def run(db: Session, t: Transcript, findings: list[Finding], *, actor_id=None, w
             eff.ai += 1
             if write:
                 res.result, res.question = new, q
+    # AI tag suggestions on this interview (app/ai/tag_suggest.py): quotes and reasons. A suggestion still waiting
+    # is dropped (asking again suggests from the redacted text); a decided one is kept, so it isn't suggested again.
+    from app.models import TagSuggestion
+    seen = set()
+    for sg in db.scalars(select(TagSuggestion).where(TagSuggestion.transcript_id == t.id)
+                         .order_by(TagSuggestion.created_at)):
+        d = {"start_offset": sg.start_offset, "end_offset": sg.end_offset, "quote": sg.quote}
+        if m.changed:
+            _move_spot(d, m, old_body, new_body, "quote")
+        d["quote"], reason = r.sub(d["quote"]), r.sub(sg.reason)
+        key = (sg.tag_id, d["start_offset"], d["end_offset"])
+        changed = (d["start_offset"], d["end_offset"], d["quote"], reason) != \
+            (sg.start_offset, sg.end_offset, sg.quote, sg.reason)
+        if changed:
+            eff.ai += 1
+        if write and (key in seen or (changed and sg.status == "pending")):
+            db.delete(sg)
+        elif write and changed:
+            sg.start_offset, sg.end_offset, sg.quote, sg.reason = d["start_offset"], d["end_offset"], d["quote"], reason
+        seen.add(key)
+    if write:
+        db.flush()
+
     for table, cols in (("cross_answers", "question"), ("evidence_checks", "claim")):
         for rid, data, words in db.execute(text(f"SELECT id, result, {cols} FROM {table} WHERE workspace_id = :ws"),
                                            {"ws": p.workspace_id}).all():

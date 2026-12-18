@@ -163,7 +163,27 @@ class FakeProvider:
             return self._cross(prompt)
         if task.startswith("TASK: evidence check"):
             return self._evidence(prompt)
+        if task.startswith("TASK: tag suggestions"):
+            return self._tag_suggestions(prompt)
         raise AIError("fake provider: unknown task", 500)
+
+    def _tag_suggestions(self, prompt: str) -> dict:
+        """A tag fits a highlight or the first sentence of a passage that has a word starting like the tag's
+        name ("Pricing" fits "price": the first four letters). Only word matching, so tests know what to expect."""
+        tags = re.findall(r"^\[(T\d+)\] ([^:\n]+)", prompt, re.M)
+        out = []
+        for prefix in ("H", "P"):
+            for sid, _, body in self._items(prompt, prefix):
+                for sentence in re.split(r"(?<=[.!?])\s+", body):
+                    words = re.findall(r"[a-z]+", sentence.lower())
+                    hit = [tid for tid, name in tags
+                           if any(w[:4] == n[:4] for w in words if len(w) >= 4
+                                   for n in re.findall(r"[a-z]{4,}", name.lower()))]
+                    if hit:
+                        out.append({"source_id": sid, "quote": body if prefix == "H" else sentence.strip(),
+                                    "tag_ids": hit, "why": "The words match the tag's name."})
+                        break
+        return {"suggestions": out}
 
     @staticmethod
     def _items(prompt: str, prefix: str) -> list[tuple[str, str, str]]:

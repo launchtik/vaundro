@@ -63,6 +63,7 @@ See [Webhooks](webhooks.md).
 | --- | --- | --- |
 | `WEBHOOK_ALLOW_PRIVATE_URLS` | `false` | Let owners send webhooks to private or local addresses, and over plain `http://`. For tools on the server's own network |
 | `WEBHOOKS_BACKGROUND` | `true` | Send webhook messages from the app. Leave it on; the tests turn it off |
+| `TAG_SUGGESTIONS_BACKGROUND` | `true` | Make AI tag suggestions for new interviews, where an owner turned them on ([tag-suggestions.md](tag-suggestions.md)). Leave it on; the tests turn it off |
 
 ## Transcription
 

@@ -6,7 +6,7 @@ What changed in each Vaundro release, newest first. Upgrading is described in
 ## Not yet released
 
 On `main` since 0.1.0. Self-hosted servers get these with the next release; the hosted service
-gets them as they go out. New migrations (0015 to 0045) run on start.
+gets them as they go out. New migrations (0015 to 0046) run on start.
 
 ### Research
 
@@ -60,6 +60,9 @@ gets them as they go out. New migrations (0015 to 0045) run on start.
   and your own terms, found and listed first, replaced only once a person confirms. The words also
   go from the interview's saved versions, quotes, AI results and the recycle bin. Not
   anonymization ([docs/redaction.md](docs/redaction.md)).
+- Suggested tags: the AI reads an interview and proposes which of your existing tags fit which
+  passages; an editor accepts or rejects each one, and nothing is tagged before that. Owners can
+  turn it on for every new interview ([docs/tag-suggestions.md](docs/tag-suggestions.md)).
 
 ### Accounts and security
 

@@ -57,6 +57,42 @@
     {% endif %}
   </details>
   {% endif %}
+  {% if role in ('editor', 'owner') and (tags or suggestions) %}
+  {% set n_sugg = suggestions|map(attribute='items')|map('length')|sum %}
+  <details id="suggestions" class="summary panel" {% if suggestions or (sugg_run and sugg_run.status != 'done') %}open{% endif %}>
+    <summary>Suggested tags{% if n_sugg %} <small class="muted">{{ n_sugg }} to review</small>{% endif %}</summary>
+    {% if sugg_run and sugg_run.status in ('queued', 'running') %}
+    <p class="small muted">The AI is reading this interview for tags. Reload the page in a minute.</p>
+    {% elif sugg_run and sugg_run.status == 'failed' %}
+    <p class="warn small">The last request didn't work: {{ sugg_run.error }}</p>
+    {% endif %}
+    {% for g in suggestions %}
+    <div class="suggestion">
+      <blockquote>{% if g.start_ms is not none %}<span class="ts">{{ g.start_ms|ms }}</span> {% endif %}{{ g.quote|truncate(400) }}</blockquote>
+      {% if g.highlight_id %}<p class="small muted">Already a highlight. <a href="#h-{{ g.highlight_id }}">Show it</a></p>{% endif %}
+      <ul class="suggested">
+        {% for s in g['items'] %}
+        <li>{{ chip(s.tag) }}{% if s.reason %} <span class="small muted">{{ s.reason }}</span>{% endif %}
+          {% if can_edit %}<span class="decide">
+            <form method="post" action="/p/{{ project.id }}/tag-suggestions/{{ s.id }}/accept" class="inline"><button class="secondary small">Accept</button></form>
+            <form method="post" action="/p/{{ project.id }}/tag-suggestions/{{ s.id }}/reject" class="inline"><button class="link small">Reject</button></form>
+          </span>{% endif %}</li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% else %}
+    {% if not sugg_run %}<p class="small">The AI reads this interview and suggests which of your existing tags fit which passages. Nothing is tagged until you accept a suggestion.</p>
+    {% elif sugg_run.status == 'done' %}<p class="small muted">Nothing left to review for this interview.</p>{% endif %}
+    {% endfor %}
+    {% if can_edit %}
+    <p class="actions small">
+      {% if tags %}<form method="post" action="/p/{{ project.id }}/t/{{ t.id }}/ai/tag-suggestions" class="inline"><button class="secondary">{{ 'Suggest tags again' if sugg_run else 'Suggest tags with AI' }}</button></form>{% endif %}
+      {% if suggestions %}<form method="post" action="/p/{{ project.id }}/t/{{ t.id }}/tag-suggestions/reject-all" class="inline" data-confirm="Reject every suggestion for this interview?" data-confirm-text="They won't be suggested again. Tags already accepted stay." data-confirm-action="Reject all"><button class="link">Reject all</button></form>{% endif %}
+    </p>
+    {% endif %}
+    {% if sugg_run and sugg_run.finished_at %}<p class="muted small">Last asked {{ sugg_run.finished_at.strftime('%Y-%m-%d %H:%M') }}{% if sugg_run.model %} · {{ sugg_run.model }}{% endif %}{% if sugg_run.trigger == 'new_interview' %} · automatic, for a new interview{% endif %}</p>{% endif %}
+  </details>
+  {% endif %}
   <h2>Highlights <small class="muted">{{ items|length }}</small></h2>
   {% if can_edit %}<p class="hint">Select any passage in the transcript to add a highlight. Click a highlight to find it in the transcript.</p>
   {% elif items %}<p class="hint">Click a highlight to find it in the transcript.</p>{% endif %}

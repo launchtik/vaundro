@@ -1,5 +1,7 @@
 # Tagging rules
 
+For tags proposed by AI and accepted by a person, see [Suggested tags](tag-suggestions.md).
+
 A tagging rule puts a tag on a highlight because of its words: "too expensive", "price" or "costs too much" can
 tag a highlight **Pricing**. Rules don't use AI, never remove a tag, and run on every new highlight, whatever adds
 it (the page, the API, an import or a transcription). They come with the Team and Business plans and with every

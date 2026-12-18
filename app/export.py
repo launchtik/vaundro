@@ -82,6 +82,8 @@ NOT_EXPORTED = {
     "export_schedules": "the new server's owners set their own schedule",
     "scheduled_exports": "earlier exports stay on this server (an export never holds other exports)",
     "export_emails": "each owner's own email choices",
+    "tag_suggestions": "AI suggestions waiting on this server; accepted ones are exported as the tags they added",
+    "tag_suggestion_runs": "the server's own record of AI requests it made",
 }
 
 README = """Vaundro workspace export
