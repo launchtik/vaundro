@@ -184,6 +184,8 @@ def client_ip(request: Request) -> str:
 # --- sessions ---------------------------------------------------------------------------
 
 def start_session(db: Session, user: User, user_agent: str | None = None) -> str:
+    if user.is_service:  # service accounts use API tokens only (app/service_accounts.py)
+        raise ValueError("A service account can't sign in to the web app.")
     token = secrets.token_urlsafe(32)
     db.add(UserSession(token_hash=sha256(token), user_id=user.id, user_agent=(user_agent or "")[:300] or None,
                        expires_at=now() + timedelta(days=get_settings().session_days)))
@@ -289,7 +291,8 @@ def user_for_session(db: Session, token: str) -> User | None:
     if t - s.last_seen_at > touch:  # without a write on every request
         s.last_seen_at = t
         db.commit()
-    return db.get(User, s.user_id)
+    user = db.get(User, s.user_id)
+    return None if user is None or user.is_service else user
 
 
 def _cookie_secure(request: Request) -> bool:
@@ -410,7 +413,8 @@ class TwoFactorRequired(HTTPException):
 
 
 def _two_factor_on(user: User) -> bool:
-    return user.totp_enabled_at is not None
+    # A service account never signs in, so a rule about how people sign in doesn't close the workspace to it.
+    return user.totp_enabled_at is not None or user.is_service
 
 
 def member_role(db: Session, user: User | None, workspace_id: uuid.UUID) -> str | None:
@@ -487,6 +491,11 @@ def closed_workspaces_for(db: Session, user: User) -> list[Workspace]:
 def add_member(db: Session, workspace_id: uuid.UUID, user_id: uuid.UUID, role: str) -> WorkspaceMember:
     if role not in ROLES:
         raise ValueError("role must be owner, editor or viewer")
+    if (u := db.get(User, user_id)) is not None and u.is_service:
+        if u.service_workspace_id != workspace_id:
+            raise ValueError("A service account belongs to one workspace and can't join another.")
+        if role == "owner":
+            raise ValueError("A service account can be an editor or a viewer, not an owner.")
     m = db.get(WorkspaceMember, (workspace_id, user_id))
     if m is None:
         m = WorkspaceMember(workspace_id=workspace_id, user_id=user_id, role=role)

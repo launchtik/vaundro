@@ -63,6 +63,8 @@ LABELS = {
     "webhook.secret_replaced": "Webhook signing secret replaced",
     "webhook.deleted": "Webhook address removed",
     "webhook.test_sent": "Webhook test sent",
+    "service_account.created": "Service account added",
+    "service_account.deleted": "Service account removed",
     "tag_rule.created": "Tagging rule added",
     "tag_rule.changed": "Tagging rule changed",
     "tag_rule.turned_on": "Tagging rule turned on",
@@ -139,6 +141,8 @@ def record(db: Session, action: str, *, request: Request | None = None, actor: U
                     actor_email=actor.email if actor else actor_email, target=target, ip=ip or None,
                     details={k: v for k, v in details.items() if v is not None})
     db.add(ev)
+    from app import audit_stream  # imported here: it imports this module
+    audit_stream.queue(db, ev)
     return ev
 
 

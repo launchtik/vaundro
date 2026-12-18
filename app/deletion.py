@@ -75,8 +75,9 @@ class AccountPlan:
 def account_plan(db: Session, user: User) -> AccountPlan:
     plan = AccountPlan()
     for ws, role in auth.all_workspaces_for(db, user):
-        members = db.scalar(select(func.count()).select_from(WorkspaceMember)
-                            .where(WorkspaceMember.workspace_id == ws.id)) or 0
+        members = db.scalar(select(func.count()).select_from(WorkspaceMember)  # service accounts don't count
+                            .join(User, User.id == WorkspaceMember.user_id)
+                            .where(WorkspaceMember.workspace_id == ws.id, User.service_workspace_id.is_(None))) or 0
         if members <= 1:
             plan.deleted_with_account.append(ws)
         elif role == "owner" and auth.owner_count(db, ws.id) <= 1:

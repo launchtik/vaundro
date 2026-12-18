@@ -107,6 +107,8 @@ def build(mail: Mail) -> EmailMessage:
 
 def allowed(to: str, settings=None) -> bool:
     """May this address get email? MAIL_ONLY_TO limits it; on a staging copy, unset means nobody."""
+    if to.strip().lower().endswith(".invalid"):  # service accounts' made-up addresses (app/service_accounts.py)
+        return False
     s = settings or get_settings()
     only = [x.strip().lower() for x in s.mail_only_to.split(",") if x.strip()]
     if not only:

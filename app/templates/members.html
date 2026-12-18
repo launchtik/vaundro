@@ -38,6 +38,14 @@
   {% endfor %}
   </tbody>
 </table>
+{% if service_accounts or (is_owner and not demo) %}
+<h2 id="service-accounts">Service accounts</h2>
+{% if service_accounts %}
+<ul class="plain small">{% for u, r in service_accounts %}<li>{{ u.name }} <span class="badge">{{ r }}</span></li>{% endfor %}</ul>
+{% endif %}
+<p class="muted small">Other systems connect with these, not with a person's account.
+  {%- if is_owner and not demo %} <a href="/w/{{ ws.slug }}/service-accounts">Manage service accounts and their tokens</a>.{% endif %}</p>
+{% endif %}
 {% if is_owner and demo %}
 <p class="muted small">Inviting people is off in the demo.</p>
 {% elif is_owner %}

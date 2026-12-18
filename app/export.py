@@ -216,7 +216,8 @@ def build_export(db: Session, ws: Workspace, who: User) -> tuple[bytes, list[Tra
     """The zip file's bytes, and the transcripts it contains (for the access log)."""
     when = datetime.now(timezone.utc)
     members = db.execute(select(WorkspaceMember, User).join(User, User.id == WorkspaceMember.user_id)
-                         .where(WorkspaceMember.workspace_id == ws.id).order_by(WorkspaceMember.created_at)).all()
+                         .where(WorkspaceMember.workspace_id == ws.id, User.service_workspace_id.is_(None))  # not service accounts
+                         .order_by(WorkspaceMember.created_at)).all()
     projects = db.scalars(select(Project).where(Project.workspace_id == ws.id).order_by(Project.created_at)).all()
     tags = db.scalars(select(Tag).where(Tag.workspace_id == ws.id).order_by(Tag.name)).all()
     tag_by_id = {t.id: t for t in tags}
