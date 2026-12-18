@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Your recovery codes{% endblock %}
+{% block content %}
+<section class="narrow">
+<h1>{% if first %}Two-factor sign-in is on{% else %}Your new recovery codes{% endif %}</h1>
+<p>Keep these recovery codes somewhere safe, such as a password manager. Each one logs you in once if you
+  don't have your phone. This is the only time they are shown.{% if not first %} Your old codes no longer work.{% endif %}</p>
+{% if first %}<p class="small">Your other devices were logged out. Log in there again with your password and a code.</p>{% endif %}
+<pre class="codes">{{ codes_text }}</pre>
+<p class="small"><a href="data:text/plain;charset=utf-8,{{ (app_name ~ ' recovery codes\n\n' ~ codes_text ~ '\n')|urlencode }}"
+  download="{{ app_name|lower }}-recovery-codes.txt">Download as a text file</a></p>
+<p><a class="button" href="/account#two-factor">I've saved them</a></p>
+</section>
+{% endblock %}

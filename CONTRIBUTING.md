@@ -37,6 +37,17 @@ TEST_DATABASE_URL=postgresql+psycopg://app:app@localhost:5432/app_test pytest
 
 Every pull request needs the whole suite passing.
 
+`tests/test_journeys.py` walks through the main things a person does (sign up,
+highlight, search, invite, pay, export, restore and more) from start to end.
+The same journeys clicked through in Chromium are in `tests/browser/`; they
+skip unless Playwright is installed, and the `browser` workflow runs them on
+every pull request:
+
+```sh
+pip install -e ".[dev,browser]" && playwright install chromium
+TEST_DATABASE_URL=postgresql+psycopg://app:app@localhost:5432/app_test pytest tests/browser
+```
+
 ## How the code is laid out
 
 [CLAUDE.md](CLAUDE.md) describes the layout, the data model and the rules

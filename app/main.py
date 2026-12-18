@@ -10,7 +10,8 @@ from fastapi.staticfiles import StaticFiles
 from sqlalchemy import text
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from app import alerts, auth, backups, billing, demo_mode, flash, mcp_server, railway_audit, usage_web, web, web_auth
+from app import alerts, auth, backups, billing, comments_web, decisions_web, demo_mode, flash, mcp_server, ops_web, railway_audit, reports_web, search_web, usage_web, web, web_auth, web_two_factor
+from app import cross_web, evidence_web
 from app.billing import notices as billing_notices
 from app.billing import web as billing_web
 from app.ai.providers import AIError
@@ -50,12 +51,22 @@ app.include_router(account.router, prefix="/api/v1")
 app.include_router(workspaces.router, prefix="/api/v1")
 app.include_router(projects.router, prefix="/api/v1")
 app.include_router(ai.router, prefix="/api/v1")
+app.include_router(cross_web.api_router, prefix="/api/v1")
+app.include_router(evidence_web.api_router, prefix="/api/v1")
 app.include_router(transcription_routes.api_router, prefix="/api/v1")
 app.include_router(web_auth.router)
+app.include_router(web_two_factor.router)
 app.include_router(web.router)
 app.include_router(transcription_routes.router)
 app.include_router(billing_web.router)
 app.include_router(usage_web.router)
+app.include_router(reports_web.router)
+app.include_router(decisions_web.router)
+app.include_router(cross_web.router)
+app.include_router(evidence_web.router)
+app.include_router(search_web.router)
+app.include_router(comments_web.router)
+app.include_router(ops_web.router)
 app.add_route(mcp_server.WEB_PATH, mcp_server.web_mount, methods=["GET", "POST", "DELETE"],
               include_in_schema=False)
 app.mount("/static", StaticFiles(directory=Path(__file__).parent / "static"), name="static")
@@ -89,6 +100,17 @@ async def invalid_form_page(request: Request, exc: RequestValidationError):
         return JSONResponse({"detail": errors}, status_code=422)
 
 
+# Scripts and styles only from this server: every page's scripts are files in /static (the transcript's tag list
+# is a JSON data block, which CSP leaves alone). Inline style attributes stay allowed for tag colours (--c).
+# form-action lists Polar because the checkout and billing forms redirect there after the post.
+CSP = "; ".join((
+    "default-src 'self'", "script-src 'self'", "style-src 'self' 'unsafe-inline'", "img-src 'self' data: blob:",
+    "media-src 'self' blob:", "font-src 'self'", "connect-src 'self'", "object-src 'none'", "base-uri 'self'",
+    "frame-ancestors 'none'", "form-action 'self' https://polar.sh https://*.polar.sh",
+))
+PERMISSIONS = "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+
+
 @app.middleware("http")
 async def same_origin_writes(request: Request, call_next):
     """Refuse state-changing browser requests that come from another site (CSRF)."""
@@ -112,6 +134,9 @@ async def same_origin_writes(request: Request, call_next):
     response.headers.setdefault("X-Frame-Options", "DENY")
     response.headers.setdefault("X-Content-Type-Options", "nosniff")
     response.headers.setdefault("Referrer-Policy", "same-origin")
+    response.headers.setdefault("Content-Security-Policy", CSP)
+    response.headers.setdefault("Permissions-Policy", PERMISSIONS)
+    response.headers.setdefault("Cross-Origin-Opener-Policy", "same-origin")
     if not request.url.path.startswith("/static/"):  # private pages must not come back from the cache after log out
         response.headers.setdefault("Cache-Control", "no-store")
     if request.url.scheme == "https":  # behind a TLS proxy this needs FORWARDED_ALLOW_IPS (see README)

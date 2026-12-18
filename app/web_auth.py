@@ -3,12 +3,13 @@ settings (password, API tokens) and workspace members."""
 import secrets
 import uuid
 
-from fastapi import APIRouter, Form, HTTPException, Request
+from fastapi import APIRouter, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import HTMLResponse
 from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
-from app import access_log, audit, auth, billing, deletion, demo_mode, email_links, export, log_tools, mail, terms, usage
+from app import (access_log, audit, auth, billing, deletion, demo_mode, email_links, export, log_tools, mail, terms,
+                 two_factor, usage, workspace_import)
 from app.api.deps import SessionDep
 from app.config import get_settings
 from app.models import ApiToken, User, Workspace, WorkspaceInvite, WorkspaceMember
@@ -58,7 +59,11 @@ def setup(request: Request, email: str = Form(""), name: str = Form(""), passwor
         return _render(request, "setup.html", status_code=400, error=error, email=email, name=name,
                        needs_token=expected is not None, user=None)
 
+    ip = f"ip:{auth.client_ip(request)}"
+    if setup_throttle.blocked(ip):
+        return again("Too many wrong setup tokens. Wait 15 minutes and try again.")
     if expected is not None and not secrets.compare_digest(setup_token.strip(), expected.get_secret_value()):
+        setup_throttle.fail(ip)
         return again("The setup token does not match SETUP_TOKEN on the server.")
     try:
         user = auth.create_user(db, email, password, name)
@@ -105,9 +110,89 @@ def login(request: Request, email: str = Form(""), password: str = Form(""), nex
         db.commit()
         return _render(request, "login.html", status_code=400, error="That email and password don't match.", **ctx)
     auth.throttle.reset(f"e:{email_n}")
+    if two_factor.is_on(user):  # the password was right; now the code from the authenticator app
+        raw = two_factor.start_challenge(db, user, _safe_next(next), request.headers.get("user-agent"))
+        db.commit()
+        resp = _redirect("/login/code")
+        two_factor.set_challenge_cookie(resp, request, raw)
+        return resp
     audit.record(db, "login.success", ip=ip, actor=user, target=user.email)
     db.commit()
     return _login_response(request, db, user, _safe_next(next))
+
+
+CODE_EXPIRED = "That log-in took too long or had too many wrong codes. Log in again."
+
+
+@router.get("/login/code", response_class=HTMLResponse)
+def login_code_page(request: Request, db: Session = SessionDep):
+    found = two_factor.find_challenge(db, request.cookies.get(two_factor.CHALLENGE_COOKIE))
+    if found is None:
+        resp = _redirect("/login", CODE_EXPIRED if request.cookies.get(two_factor.CHALLENGE_COOKIE) else None)
+        two_factor.clear_challenge_cookie(resp)
+        return resp
+    return _render(request, "login_code.html", user=None)
+
+
+@router.post("/login/code", response_class=HTMLResponse)
+def login_code(request: Request, code: str = Form(""), db: Session = SessionDep):
+    found = two_factor.find_challenge(db, request.cookies.get(two_factor.CHALLENGE_COOKIE))
+    if found is None:
+        resp = _redirect("/login", CODE_EXPIRED)
+        two_factor.clear_challenge_cookie(resp)
+        return resp
+    ch, user = found
+    ip, key = auth.client_ip(request), f"u:{user.id}"
+    if two_factor.code_throttle.blocked(key):
+        audit.record(db, "login.blocked", ip=ip, actor=user, target=user.email, reason="too many wrong codes")
+        db.commit()
+        return _render(request, "login_code.html", status_code=429, user=None,
+                       error="Too many wrong codes. Wait 15 minutes and try again.")
+    how = two_factor.check(db, user, code)
+    if how is None:
+        two_factor.code_throttle.fail(key)
+        ch.attempts += 1
+        audit.record(db, "login.failed", ip=ip, actor=user, target=user.email, reason="wrong two-factor code")
+        db.commit()
+        if ch.attempts >= two_factor.CHALLENGE_ATTEMPTS:
+            resp = _redirect("/login", CODE_EXPIRED)
+            two_factor.clear_challenge_cookie(resp)
+            return resp
+        return _render(request, "login_code.html", status_code=400, user=None,
+                       error="That code isn't right. Try the code that shows now in your authenticator app.")
+    two_factor.code_throttle.reset(key)
+    to = _safe_next(ch.next)
+    db.delete(ch)
+    audit.record(db, "login.success", ip=ip, actor=user, target=user.email,
+                 second_step="recovery code" if how == "recovery" else "authenticator app")
+    if how == "recovery":
+        left = two_factor.recovery_left(db, user)
+        audit.record(db, "account.recovery_code_used", ip=ip, actor=user, target=user.email, left=left)
+        _security_mail(db, user, "A recovery code was used to log in",
+                       f"A recovery code was used to log in to your account just now. You have {left} left.")
+    msg = None
+    if how == "recovery":
+        msg = f"You used a recovery code. {left} left." + (" Make new ones on your account page." if left <= 3 else "")
+    db.commit()
+    token = auth.start_session(db, user, request.headers.get("user-agent"))
+    resp = _redirect(to, msg)
+    auth.set_session_cookie(resp, request, token)
+    two_factor.clear_challenge_cookie(resp)
+    return resp
+
+
+def _security_mail(db: Session, user: User, subject: str, what: str) -> None:
+    """Tell the account's owner about a change to how they sign in (when email is set up)."""
+    if not mail.enabled():
+        return
+    name = get_settings().app_name
+    mail.queue(db, user.email, f"{subject} ({name})", f"""Hi {user.name or ''},
+
+{what}
+
+If this wasn't you, change your password now and check the devices on your account page:
+{mail.link("/account#sessions")}
+""".replace("Hi ,", "Hi,"))
 
 
 @router.post("/logout")
@@ -123,6 +208,10 @@ def logout(request: Request, db: Session = SessionDep):
 
 
 # --- password reset and the sign-up address check (only with email set up: app/mail.py) --------------
+
+# New accounts from one address (open sign-up and invites), and guesses at SETUP_TOKEN.
+signup_throttle = auth.LoginThrottle(limit=20, window=60 * 60)
+setup_throttle = auth.LoginThrottle(limit=10, window=15 * 60)
 
 # Separate from the log-in throttle: asking for reset links must not lock anyone out of logging in.
 # 5 emails per address (or account) and 30 requests per IP address in 15 minutes.
@@ -305,10 +394,14 @@ def signup(request: Request, email: str = Form(""), name: str = Form(""), passwo
                          "Sign-up is by invite. Ask a workspace owner for an invite link.")
     if inv and inv.email:
         email = inv.email
+    ip = f"ip:{auth.client_ip(request)}"
     try:
+        if signup_throttle.blocked(ip):
+            raise ValueError("Too many new accounts from your network in the last hour. Try again later.")
         if terms.enabled() and not agree_terms:
             raise ValueError("Tick the box to agree to the terms before you create your account.")
         user = auth.create_user(db, email, password, name)
+        signup_throttle.fail(ip)  # counts accounts made, not mistakes in the form
         audit.record(db, "account.created", request=request, actor=user, target=user.email,
                      via="invite" if inv else "open sign-up")
         if terms.enabled():
@@ -403,7 +496,9 @@ def _account(request: Request, db: Session, user: User, **extra):
     sessions.sort(key=lambda s: not s["current"])  # this device first
     return _render(request, "account.html", tokens=tokens, n_sessions=len(sessions), sessions=sessions,
                    memberships=auth.workspaces_for(db, user), base=auth.base_url(request),
-                   plan=deletion.account_plan(db, user), **extra)
+                   plan=deletion.account_plan(db, user), two_factor_on=two_factor.is_on(user),
+                   recovery_left=two_factor.recovery_left(db, user) if two_factor.is_on(user) else 0,
+                   two_factor_possible=two_factor.can_set_up(), **extra)
 
 
 @router.get("/account", response_class=HTMLResponse)
@@ -442,6 +537,7 @@ def account_password(request: Request, current: str = Form(""), new: str = Form(
         return _account(request, db, user, pw_error=problem)
     user.password_hash = auth.hash_password(new)
     auth.end_all_sessions(db, user.id, keep_token=request.cookies.get(auth.SESSION_COOKIE))
+    email_links.end_open(db, user.id, "reset")  # a reset link mailed earlier must not undo this change
     audit.record(db, "account.password_changed", request=request, actor=user, target=user.email)
     db.commit()
     return _redirect("/account", "Password changed. Other devices are logged out.")
@@ -495,12 +591,16 @@ DELETE_ACCOUNT_PHRASE = "delete my account"
 
 
 @router.post("/account/delete", response_class=HTMLResponse)
-def account_delete(request: Request, password: str = Form(""), confirm: str = Form(""), user: User = WebUser,
+def account_delete(request: Request, password: str = Form(""), confirm: str = Form(""), code: str = Form(""),
+                   user: User = WebUser,
                    db: Session = SessionDep):
     if confirm.strip().lower() != DELETE_ACCOUNT_PHRASE:
         return _account(request, db, user, del_error=f"Type “{DELETE_ACCOUNT_PHRASE}” to confirm.")
     if not auth.verify_password(user, password):
         return _account(request, db, user, del_error="Your password is not right.")
+    if two_factor.is_on(user) and two_factor.check(db, user, code) is None:
+        db.commit()  # keeps a recovery code or app code from working twice; nothing else changed
+        return _account(request, db, user, del_error="The two-factor code isn't right.")
     try:
         plan = deletion.delete_account(db, user, request=request)
     except ValueError as e:
@@ -518,13 +618,39 @@ def account_delete(request: Request, password: str = Form(""), confirm: str = Fo
 @router.get("/w/{slug}/settings", response_class=HTMLResponse)
 def workspace_settings(slug: str, request: Request, user: User = WebUser, db: Session = SessionDep):
     ws = _ws(request, db, slug, "owner")
-    return _render(request, "workspace_settings.html", ws=ws, counts=deletion.workspace_counts(db, ws))
+    return _render(request, "workspace_settings.html", ws=ws, counts=deletion.workspace_counts(db, ws),
+                   can_import=workspace_import.is_empty(db, ws), import_max_mb=get_settings().import_max_mb)
 
 
 @router.get("/w/{slug}/export")
 def workspace_export(slug: str, request: Request, user: User = WebUser, db: Session = SessionDep):
     ws = _ws(request, db, slug, "owner")
     return export.export_response(db, request, ws, user)
+
+
+@router.post("/w/{slug}/import", response_class=HTMLResponse)
+async def workspace_import_(slug: str, request: Request, file: UploadFile = File(None), add_members: str = Form(""),
+                            action: str = Form("check"), user: User = WebUser, db: Session = SessionDep):
+    """Load a workspace export into this empty workspace. "check" reads the file and shows what would come in;
+    "import" does it. Nothing is written unless the whole file checks out."""
+    ws = _ws(request, db, slug, "owner")
+    dry = action != "import"
+    try:
+        if file is None:
+            raise workspace_import.ImportProblem("Choose the export's .zip file first.")
+        data = await workspace_import.read_upload(file)
+        res = workspace_import.run(db, ws, data, user, add_members=bool(add_members), dry_run=dry, request=request)
+    except workspace_import.ImportProblem as e:
+        db.rollback()
+        return _render(request, "workspace_import.html", status_code=422, ws=ws, error=e.message, res=None,
+                       label=workspace_import.count_label)
+    if dry:
+        db.rollback()
+        return _render(request, "workspace_import.html", ws=ws, res=res, add_members=bool(add_members), error=None,
+                       label=workspace_import.count_label)
+    db.commit()
+    return _render(request, "workspace_import.html", ws=ws, res=res, add_members=bool(add_members), error=None,
+                       label=workspace_import.count_label)
 
 
 @router.post("/w/{slug}/delete")

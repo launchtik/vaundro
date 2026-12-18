@@ -306,3 +306,157 @@ dialog.vd-confirm h2.vd-confirm-title::before { display: none; }
 .hl-actions > form.hl-delete { flex: none; margin: 0; }
 .hl-delete button.quiet-danger { padding: 0 .1rem; font-size: .88rem; color: var(--muted); }
 .hl-delete button.quiet-danger:hover, .hl-delete button.quiet-danger:focus-visible { color: var(--danger); text-decoration: underline; }
+
+/* Research reports (report.html, report_add.html). Reads like a document: the quotes carry a rule on the left,
+   evidence against a finding a dashed warm one, so for and against can't be confused at a glance. */
+.report { max-width: 46rem; }
+.report-kicker, .finding-n { margin: 0; font-family: var(--font-mono); font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--accent); }
+.report-head h1 { margin: .2rem 0 .4rem; }
+.report-new input[name=title] { width: min(28rem, 100%); }
+.report-sec { margin-top: 2rem; border-top: 1px solid var(--line); padding-top: .9rem; }
+.report-sec > h2 { font-size: .8rem; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); margin: 0 0 .8rem; }
+.report-prose { white-space: pre-wrap; font-family: var(--font-body); font-size: 1.02rem; line-height: 1.7; }
+.report-prose.lead-prose { font-size: 1.12rem; }
+.finding { margin: 0 0 1.8rem; }
+.finding h3 { font-family: var(--font-body); font-weight: 600; font-size: 1.3rem; line-height: 1.3; margin: .15rem 0 .5rem; }
+.rq-list { list-style: none; padding: 0; margin: .5rem 0 1rem; }
+.rq { border-left: 3px solid var(--hl-mark); padding: .1rem 0 .1rem .8rem; margin: 0 0 .9rem; }
+.rq.against { border-left: 3px dashed var(--warn); }
+.rq.gone blockquote { color: var(--muted); }
+.rq blockquote { margin: 0; font-family: var(--font-body); font-size: 1rem; line-height: 1.6; }
+.rq-src { margin: .25rem 0 0; color: var(--muted); }
+.src-n { font-family: var(--font-mono); font-weight: 700; font-size: .75rem; color: var(--accent); }
+.rq.against .src-n, .against-line { color: var(--warn); }
+.rq-tools, .finding-tools { display: flex; flex-wrap: wrap; gap: .4rem 1rem; align-items: baseline; margin-top: .3rem; }
+.finding-edit { flex-basis: 100%; }
+.finding-edit > summary { color: var(--accent); cursor: pointer; display: inline; }
+.new-finding { margin-top: 1rem; }
+.report-text { margin: 1.2rem 0 0; max-width: 46rem; }
+.sources { padding-left: 0; list-style: none; }
+.sources li { margin: 0 0 .35rem; }
+.sources .src-n { display: inline-block; min-width: 2.2rem; }
+.warn-note { color: var(--warn); }
+.pick-list { list-style: none; padding: 0; margin: .5rem 0 6rem; }
+.pick { display: flex; gap: .7rem; align-items: flex-start; background: var(--card); border: var(--border); border-radius: var(--radius); padding: .6rem .8rem; margin-bottom: .5rem; cursor: pointer; }
+.pick:has(input:checked) { border-color: var(--accent); box-shadow: inset 3px 0 0 var(--accent); }
+.pick.used { opacity: .7; }
+.pick input { margin-top: .3rem; }
+.pick > span { display: flex; flex-direction: column; gap: .2rem; }
+.pick-text { font-family: var(--font-body); }
+.pick-bar { position: sticky; bottom: 0; display: flex; flex-wrap: wrap; gap: .6rem 1rem; align-items: center; background: var(--bg); border-top: 1px solid var(--line); padding: .7rem 0; }
+.pick-bar select { max-width: 22rem; }
+.inline-radios { border: 0; padding: 0; margin: 0; display: flex; gap: .8rem; }
+/* "Copy with source" sits in a line of small grey links; keep it the same size, and wide enough for "Copied". */
+button.link.copy-quote { font: inherit; min-width: 7.5em; text-align: left; }
+
+/* Operator dashboard (/ops): a printed-report look, numbers in tabular figures */
+.ops-head p { margin-top: 0; }
+.ops-attn { border-left: 3px solid var(--warn); background: var(--card); padding: .55rem .9rem; margin: 1rem 0 .4rem; }
+.ops-attn ul { margin: 0; padding-left: 1.1rem; }
+.ops-attn p { margin: 0; color: var(--muted); }
+.ops-attn:has(p) { border-left-color: var(--line); }
+.ops-figures { display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); margin: 0; border-top: 2px solid var(--fg); }
+.ops-figures > div { padding: .5rem .7rem .6rem 0; border-bottom: var(--border); }
+.ops-figures dt { font-size: .78rem; color: var(--muted); }
+.ops-figures dd { margin: 0; font-size: 1.35rem; font-variant-numeric: tabular-nums; }
+.ops-figures dd small { font-size: .8rem; color: var(--muted); }
+.ops-figures .ops-bad dd { color: var(--danger); }
+.ops-num td { font-variant-numeric: tabular-nums; }
+.ops-customers td { white-space: nowrap; }
+.ops-customers td:first-child { white-space: normal; min-width: 8rem; }
+.ops-flag td:first-child { box-shadow: inset 3px 0 0 var(--warn); }
+.ops-kv th { width: 12rem; vertical-align: top; }
+.ops-drill { display: flex; flex-wrap: wrap; gap: .5rem; align-items: end; margin-top: .4rem; font-size: .9rem; }
+.ops-drill input { width: 16rem; max-width: 100%; }
+/* Decision notes (decision.html, decisions.html). Same document layout as reports. The status is a square marker,
+   like the theme's other markers: hollow while proposed, filled once decided, solid ink when implemented, dashed
+   and warm when it has been opened again. */
+.dstatus { font-family: var(--font-mono); font-size: .74rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; white-space: nowrap; }
+.dstatus::before { content: ""; display: inline-block; width: .58rem; height: .58rem; margin-right: .4rem; vertical-align: -.02rem; border: 1.5px solid currentColor; box-sizing: border-box; }
+.dstatus-proposed { color: var(--muted); }
+.dstatus-decided { color: var(--accent); }
+.dstatus-implemented { color: var(--fg); }
+.dstatus-decided::before, .dstatus-implemented::before { background: currentColor; }
+.dstatus-revisited { color: var(--warn); }
+.dstatus-revisited::before { border-style: dashed; }
+.decision-meta { display: flex; flex-wrap: wrap; gap: .2rem .6rem; align-items: baseline; margin: 0 0 .5rem; font-size: .9rem; }
+.decision-status { margin: 1.2rem 0 0; display: grid; gap: .8rem; }
+.status-pick fieldset { border: 0; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr)); gap: .5rem; }
+.status-pick legend { font-weight: 600; margin-bottom: .4rem; }
+.status-opt { display: flex; gap: .5rem; align-items: flex-start; border: var(--border); border-radius: var(--radius); padding: .5rem .6rem; cursor: pointer; }
+.status-opt:has(input:checked) { border-color: var(--accent); box-shadow: inset 3px 0 0 var(--accent); }
+.status-opt.locked { opacity: .6; cursor: default; }
+.status-opt input { margin-top: .25rem; }
+.status-pick p { margin: .6rem 0 0; }
+.owner-pick select { max-width: 18rem; }
+.two-up { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: .6rem 1rem; }
+.pick-list.compact { margin-bottom: .6rem; }
+.inline-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.based-on { padding-left: 1.1rem; margin: 0 0 .7rem; }
+.based-on li { margin: 0 0 .35rem; }
+.link-pick select { max-width: min(28rem, 100%); }
+.history { list-style: none; padding: 0; margin: 0; font-size: .88rem; }
+.history li { padding: .25rem 0; border-bottom: 1px dashed var(--line); }
+.history time { font-family: var(--font-mono); font-size: .76rem; color: var(--muted); margin-right: .5rem; }
+.badge.new-ev { background: var(--accent-soft); color: var(--accent); text-decoration: none; }
+.cited-by { margin: .4rem 0 0; font-size: .9rem; }
+
+/* Questions across projects (cross.html): what each project gave, and what the answer can't tell. */
+.side-cross { margin-top: .3rem; }
+.cross-by-project { margin: .6rem 0 .2rem; }
+.cross-by-project ul { margin: .3rem 0 0; padding-left: 1.1rem; }
+.cross-limits { margin: .6rem 0 .3rem; padding: .5rem .8rem; border-left: 3px solid var(--line); }
+.cross-limits h4 { margin: 0 0 .2rem; font-size: .85rem; }
+.cross-limits ul { margin: 0; padding-left: 1.1rem; }
+
+/* Comments (_comments.html) and the inbox: a plain running record, like the decision history, not chat bubbles. */
+.cm-list, .cm-replies { list-style: none; padding: 0; margin: 0; }
+.cm { padding: .7rem 0 .6rem; border-bottom: 1px dashed var(--line); scroll-margin-top: 5rem; }
+.cm:target > .cm-body, .cm:target > .cm-head { background: var(--accent-soft); }
+.cm-replies { margin: .5rem 0 0 .2rem; padding-left: .9rem; border-left: 2px solid var(--line); }
+.cm-replies .cm { padding: .45rem 0; }
+.cm-replies .cm:last-child { border-bottom: 0; padding-bottom: 0; }
+.cm-head { margin: 0 0 .2rem; font-size: .88rem; }
+.cm-who { font-weight: 600; }
+.cm-when { font-family: var(--font-mono); font-size: .76rem; color: var(--muted); margin-left: .35rem; text-decoration: none; }
+.cm-when:hover { color: var(--accent); }
+.cm-body { white-space: pre-wrap; font-family: var(--font-body); line-height: 1.6; }
+.mention { color: var(--accent); font-weight: 600; }
+.cm-actions { display: flex; flex-wrap: wrap; align-items: flex-start; gap: .2rem .9rem; margin-top: .3rem; font-size: .84rem; }
+.cm-actions > details > summary { cursor: pointer; color: var(--muted); list-style: none; }
+.cm-actions > details > summary::-webkit-details-marker { display: none; }
+.cm-actions > details > summary:hover { color: var(--accent); }
+.cm-actions > details[open] { flex-basis: 100%; order: 2; }
+.cm-actions form.inline button.quiet-danger { padding: 0; font-size: .84rem; color: var(--muted); }
+.cm-actions form.inline button.quiet-danger:hover, .cm-actions form.inline button.quiet-danger:focus-visible { color: var(--danger); text-decoration: underline; }
+.cm-row { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.cm-row select { max-width: 16rem; }
+.cm-new { margin-top: 1rem; max-width: 46rem; }
+.cm-sec textarea { width: 100%; }
+.hl-one { max-width: 46rem; }
+.hl-one-quote { margin: .5rem 0 .6rem; border-left: 3px solid var(--hl-mark); padding-left: .8rem; font-family: var(--font-body); font-size: 1.15rem; line-height: 1.6; }
+.hl-talk { font-size: .88rem; }
+.inbox-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; margin: .6rem 0 1rem; }
+.inbox-bar .chips { margin: 0; }
+.inbox { list-style: none; padding: 0; margin: 0; max-width: 52rem; border-top: 1px solid var(--line); }
+.inbox-item { border-bottom: 1px solid var(--line); }
+.inbox-link { display: grid; gap: .2rem; padding: .7rem .8rem .7rem .9rem; color: inherit; text-decoration: none; border-left: 3px solid transparent; }
+.inbox-link:hover .inbox-text { color: var(--accent); }
+.inbox-item.unread .inbox-link { border-left-color: var(--accent); background: var(--accent-soft); }
+.inbox-item.unread .inbox-text { font-weight: 600; }
+.inbox-preview { font-family: var(--font-body); color: var(--fg); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.inbox-meta { font-size: .78rem; color: var(--muted); }
+.side-inbox { margin-top: .3rem; }
+.side-count { display: inline-block; min-width: 1.3rem; margin-left: .4rem; padding: 0 .3rem; background: var(--accent); color: var(--accent-ink); font-family: var(--font-mono); font-size: .7rem; line-height: 1.3rem; text-align: center; border-radius: var(--radius); }
+
+/* Evidence checks (evidence_check.html): where the interviews stand, and quotes that contradict each other. */
+.evidence-check h1.claim { font-size: 1.45rem; margin-bottom: .3rem; }
+.stance-table th.num, .stance-table td.num { text-align: right; font-variant-numeric: tabular-nums; width: 7rem; }
+.flags { padding-left: 1.4rem; }
+.flags > li { margin-bottom: 1.1rem; }
+.flags > li > p:first-child { margin: 0 0 .4rem; }
+.flag-sides { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem 1rem; }
+.flag-sides > div { border-left: 3px solid var(--line); padding-left: .7rem; }
+.flag-sides blockquote { margin: 0; font-family: var(--font-body); }
+.flag-sides p { margin: .2rem 0; }
+@media (max-width: 640px) { .flag-sides { grid-template-columns: 1fr; } }

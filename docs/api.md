@@ -67,11 +67,45 @@ curl -G -H "Authorization: Bearer $TOKEN" --data-urlencode "q=bank connection" \
   $URL/api/v1/workspaces/WORKSPACE_ID/search
 ```
 
-Download a workspace export (owners):
+Ask a question across projects (Team and Business on the hosted service; leave out `project_ids`
+to use every project you can see):
+
+```sh
+curl -X POST -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  $URL/api/v1/workspaces/WORKSPACE_ID/ai/ask \
+  -d '{"question": "What complaints keep coming up?", "project_ids": ["PROJECT_A", "PROJECT_B"]}'
+```
+
+The answer has `citations` (each with its project, interview and whether the quote was found
+word for word), `projects` (quotes, interviews and participants per project), `scope` and
+`limitations`. Earlier answers are at `GET /api/v1/workspaces/WORKSPACE_ID/ai/answers`.
+
+Weigh the evidence for a claim, or for a decision note (editors and owners; bring your own key):
+
+```sh
+curl -X POST -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  $URL/api/v1/workspaces/WORKSPACE_ID/ai/evidence \
+  -d '{"claim": "Pricing is the main reason teams churn", "project_ids": ["PROJECT_A"]}'
+```
+
+Send `decision_id` instead of (or with) `claim` to weigh a decision note; its project is always
+read. The check has `evidence` (each quote with `stance`, `basis` explicit or inferred, and
+whether it was found word for word), `contradictions` (two cited quotes each), `interviews`
+(counts per group, including interviews read in full that didn't discuss the claim) and
+`limitations`. These are counts of interviews, not a survey. Earlier checks are at
+`GET /api/v1/workspaces/WORKSPACE_ID/ai/evidence`.
+
+Download a workspace export, and import one into an empty workspace (owners;
+[export-import.md](export-import.md)):
 
 ```sh
 curl -H "Authorization: Bearer $TOKEN" -o export.zip $URL/api/v1/workspaces/WORKSPACE_ID/export
+curl -H "Authorization: Bearer $TOKEN" -F file=@export.zip \
+  "$URL/api/v1/workspaces/WORKSPACE_ID/import?dry_run=true&add_members=true"
 ```
+
+Leave out `dry_run=true` to import. A file that can't be imported gets `422` and nothing is
+written.
 
 ## Answers and errors
 

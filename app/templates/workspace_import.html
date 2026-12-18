@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% from "_drop.html" import drop %}
+{% block title %}Import · {{ ws.name }}{% endblock %}
+{% block crumbs %}<span>/</span><a href="/w/{{ ws.slug }}/settings">Settings</a><span>/</span><span>Import</span>{% endblock %}
+{% block content %}
+<h1>{% if error %}The export can't be imported{% elif res.written %}Import done{% else %}Ready to import{% endif %}</h1>
+{% if error %}
+<p class="error">{{ error }}</p>
+<p><a href="/w/{{ ws.slug }}/settings#import">Back to settings</a></p>
+{% else %}
+<p class="muted">From {{ res.source_name }} · export format {{ res.format_version }}</p>
+{% set shown = res.counts.items()|selectattr(1)|list %}
+{% if shown %}
+<ul class="stats">
+  {% for k, n in shown %}{% set words = label(k, n).split(' ', 1) %}<li><strong>{{ words[0] }}</strong> {{ words[1] }}</li>{% endfor %}
+</ul>
+{% else %}
+<p>The export has no research in it.</p>
+{% endif %}
+
+{% if res.members_added or res.members_paused or res.members_not_here or res.members_skipped %}
+<h2>Members</h2>
+{% if res.members_added %}<p>{{ 'Added' if res.written else 'Will be added' }}: {{ res.members_added|join(', ') }}</p>{% endif %}
+{% if res.members_paused %}<p>{{ 'Added' if res.written else 'Will be added' }} as viewers, because the plan has no room
+  for more editors (their role comes back when it has): {{ res.members_paused|join(', ') }}</p>{% endif %}
+{% if res.members_skipped %}<p>Not added, because you left the box unticked: {{ res.members_skipped|join(', ') }}</p>{% endif %}
+{% if res.members_not_here %}<p>No account on this server yet: {{ res.members_not_here|join(', ') }}.
+  {% if res.written %}Invite them from <a href="/w/{{ ws.slug }}/members">Members</a>; their comments still show their names.
+  {%- else %}Their comments keep their names. To keep them linked to their accounts, have them sign up here first,
+  then import.{% endif %}</p>{% endif %}
+{% endif %}
+
+{% if res.notes %}
+<h2>Good to know</h2>
+<ul>{% for n in res.notes %}<li>{{ n }}</li>{% endfor %}</ul>
+{% endif %}
+{% if res.ids_replaced and not res.written %}<p class="muted small">{{ res.ids_replaced }} item{{ 's' if res.ids_replaced != 1 }}
+  already exist{{ 's' if res.ids_replaced == 1 }} on this server under the same id, so {{ 'it gets' if res.ids_replaced == 1 else 'they get' }}
+  new ones; links inside the export are updated to match.</p>{% endif %}
+
+{% if res.written %}
+<p><a class="button" href="/w/{{ ws.slug }}">Open {{ ws.name }}</a></p>
+{% else %}
+<p>Choose the file again to import it. Nothing has been written yet.</p>
+<form method="post" action="/w/{{ ws.slug }}/import" enctype="multipart/form-data" class="stack small">
+  {{ drop('file', '.zip,application/zip', 'Workspace export (.zip)') }}
+  <label class="check"><input type="checkbox" name="add_members" value="1"{% if add_members %} checked{% endif %}> Add the
+    export's members who already have an account here, with their roles</label>
+  <p><button name="action" value="import">Import into {{ ws.name }}</button>
+    <a href="/w/{{ ws.slug }}/settings">Cancel</a></p>
+</form>
+{% endif %}
+{% endif %}
+{% endblock %}

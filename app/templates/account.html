@@ -54,6 +54,38 @@
     <button>Change password</button>
   </form>
   {% endif %}
+  {% if not demo %}
+  <h2 id="two-factor">Two-factor sign-in</h2>
+  {% if tf_error %}<p class="error" role="alert">{{ tf_error }}</p>{% endif %}
+  {% if two_factor_on %}
+  <p class="small"><span class="badge">on</span> since {{ user.totp_enabled_at.strftime('%Y-%m-%d') }}.
+    Logging in needs your password and a code from your authenticator app.
+    {{ recovery_left }} recovery code{{ 's' if recovery_left != 1 }} left.</p>
+  <details class="small"><summary>Make new recovery codes</summary>
+    <form method="post" action="/account/2fa/recovery-codes" class="stack">
+      <p class="muted">Your old codes stop working.</p>
+      <label>Code from your app <input name="code" required autocomplete="one-time-code" maxlength="40"></label>
+      <button class="secondary">Make new codes</button>
+    </form>
+  </details>
+  <details class="small"><summary>Turn off</summary>
+    <form method="post" action="/account/2fa/disable" class="stack">
+      <label>Password <input type="password" name="password" required autocomplete="current-password"></label>
+      <label>Code from your app or a recovery code <input name="code" required autocomplete="one-time-code" maxlength="40"></label>
+      <button class="secondary">Turn off two-factor sign-in</button>
+    </form>
+  </details>
+  {% elif two_factor_possible %}
+  <p class="small">Off. Turn it on so a stolen password alone can't open your account. You need an authenticator
+    app on your phone. API tokens and the MCP server keep working as they are.</p>
+  <form method="post" action="/account/2fa/setup" class="stack small">
+    <label>Password <input type="password" name="password" required autocomplete="current-password"></label>
+    <button>Set up</button>
+  </form>
+  {% else %}
+  <p class="small muted">Two-factor sign-in needs <code>SECRET_KEY</code> set on this server. Ask whoever runs it.</p>
+  {% endif %}
+  {% endif %}
   <h2 id="sessions">Sessions</h2>
   <p class="muted small">Logged in on {{ n_sessions }} device{{ 's' if n_sessions != 1 }}.
     If you don't recognise one, log it out and change your password.</p>
@@ -86,6 +118,7 @@
     {% if plan.leaving %}You will leave {% for w, r in plan.leaving %}{{ w.name }}{% if not loop.last %}, {% endif %}{% endfor %}; what you added there stays.{% endif %}</p>
   <form method="post" action="/account/delete" class="stack small" data-confirm="Delete your account?" data-confirm-text="This cannot be undone." data-confirm-action="Delete my account">
     <label>Password <input type="password" name="password" required autocomplete="current-password"></label>
+    {% if two_factor_on %}<label>Code from your app or a recovery code <input name="code" required autocomplete="one-time-code" maxlength="40"></label>{% endif %}
     <label>Type <code>delete my account</code> <input name="confirm" required autocomplete="off"></label>
     <button class="danger">Delete my account</button>
   </form>

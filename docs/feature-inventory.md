@@ -99,6 +99,8 @@ is a direct integration.
 | AWS Bedrock, Google Vertex AI | Available with configuration, through a LiteLLM proxy | `docs/ai-providers.md`; Vaundro only talks to LiteLLM's OpenAI-compatible API. Not tried with real Bedrock or Vertex accounts |
 | Per-workspace or server-wide settings; keys encrypted with `SECRET_KEY`, last four shown | Available | `app/ai/settings.py`, `app/ai/keys.py` |
 | Themes, interview summaries, questions answered with cited quotes; quotes checked against the transcript | Available with configuration | `app/ai/analysis.py`, `tests/test_e2e_ai_mcp.py` |
+| Questions across projects: one answer with quotes from each chosen project, checked against the text; per-project quotes, interviews and participants; what the answer can't tell you (partial reading, projects with nothing quoted, the model's own limits); saved and shown only to people who can see every project it read; in the API and the workspace export; on the hosted service, Team and Business | Available with configuration | `app/ai/cross.py`, `app/cross_web.py`, migration 0030, `tests/test_cross_project.py` (stand-in provider). Not in MCP |
+| Evidence checks: weigh a claim or a decision note against chosen projects; per-interview counts of for, against, both ways and read but not discussed, with what was said outright kept apart from what was inferred; contradicting quotes flagged with both sides cited, kept only when both quotes are found; never shown as percentages; saved, shown only to people who can see every project read; in the API and the workspace export; on the hosted service, Team and Business | Available with configuration | `app/ai/evidence.py`, `app/evidence_web.py`, migration 0032, `tests/test_evidence.py` (stand-in provider). Not in MCP |
 | AI credits or AI billed by Vaundro | Not supported | Your provider bills you directly |
 
 ## Local AI
@@ -121,10 +123,16 @@ Checked by running `services.search` on the sample interviews (Postgres 16, 14 D
 | Partial words or prefixes (`invoi`) | Not supported | Checked: no hits |
 | Accented letters | Not folded: `cafe` and `café` are different words | No `unaccent` |
 | Korean and other non-English text | Whole words only, no word forms: 가격 doesn't find 가격이 | `english` parser keeps Hangul words whole |
-| Filter to highlights with one tag | Available | `tag_id` parameter |
+| Filter to highlights with one tag | Available | `tag_id` parameter (API); the web pages take several tags |
+| Group results on the web pages by interview, project or tag, each group with highlights · interviews · participants; a highlight with two tags shows under both | Available | `app/search_view.py`, `tests/test_search_filters.py` |
+| Filters on the web pages: project, tags, participants, one interview, interview date range, highlights or transcripts only; with a filter set, words can be left out to list highlights | Available | `app/search_web.py` `parse`, `tests/test_search_filters.py`. Unknown ids are dropped, private projects stay out. Not in the API or MCP yet |
+| Saved searches, per person per workspace (up to 50), also for viewers and on a read-only plan | Available | `saved_searches` table, migration 0029, `tests/test_search_filters.py`. In the workspace export |
 | How many people are behind a finding: highlights, interviews and participants side by side ("17 highlights · 8 interviews · 6 participants") in tag lists, a tag's highlights page, search results, AI themes and answers, the tags API and MCP `list_tags` | Available | `app/spread.py`, `tests/test_spread.py`. A participant is the name on an interview (case and spacing ignored, also across projects); an interview with no name counts as one person of its own and the page says so; a quote not linked to an interview counts as a highlight only. Quotes by the interviewer aren't told apart |
 | Result count | Up to 100 on the web pages; API default 20 (`limit`) | `app/web.py`, `app/api/*.py` |
 | Semantic (meaning-based) search | Not supported | Phase 8 idea |
+| Decision notes: question, outcome, why, status, evidence for and against with the same counts, linked reports and findings, history; quotes kept and marked removed when a highlight is deleted; in the workspace export | Available | `app/decisions.py`, migration 0028, `tests/test_decisions.py`, docs/decisions.md |
+| Decision tracking: an owner, the Implemented status, new matching evidence since the decision; on the hosted service, Team and Business | Available | `decision_tracking` in `app/billing/__init__.py`, `tests/test_decisions.py` |
+| Comments and replies on highlights, interviews, reports and decision notes; @mentions of people who can see the project; an inbox for mentions, replies and decision owners; on the hosted service, Team and Business | Available | `app/comments.py`, migration 0031, `tests/test_comments.py`, docs/comments.md. No email notifications |
 
 ## Dovetail migration
 
@@ -153,7 +161,7 @@ Checked by running `services.search` on the sample interviews (Postgres 16, 14 D
 |---|---|---|
 | JSON API under `/api/v1`, OpenAPI docs at `/docs` | Available | `app/main.py` |
 | Authentication | Browser session cookie, or `Authorization: Bearer vd_...` API token (read or write) created under Account | `app/auth.py`, `app/api/deps.py` |
-| Endpoints | `/me`; workspaces (list, create, get, delete, export, audit, access log, search); projects; tags; transcripts (paste, upload, batch upload, list, get, edit, delete); highlights (create, list, edit, delete, add or remove tags); project search; Dovetail CSV import; AI settings, themes, summary, ask, saved results, theme to tag; recordings (queue, list, status, remove) | `app/api/*.py`, `app/transcription/routes.py` |
+| Endpoints | `/me`; workspaces (list, create, get, delete, export, audit, access log, search); projects; tags; transcripts (paste, upload, batch upload, list, get, edit, delete); highlights (create, list, edit, delete, add or remove tags); project search; Dovetail CSV import; AI settings, themes, summary, ask, saved results, theme to tag, questions across projects; recordings (queue, list, status, remove) | `app/api/*.py`, `app/transcription/routes.py` |
 | Members, invites, API tokens, passwords through the API | Not supported (web pages and the `vaundro` CLI only) | `app/web_auth.py`, `app/cli.py` |
 
 ## Security
@@ -180,8 +188,8 @@ Checked by running `services.search` on the sample interviews (Postgres 16, 14 D
 
 | Capability | Status | Evidence |
 |---|---|---|
-| Workspace export as a zip (transcripts as text and JSON, highlights and tags as CSV and JSON, saved AI results, members and roles; never AI keys) | Available (owners) | `app/export.py` |
-| Import of that export into another Vaundro | Planned | Pricing FAQ |
+| Workspace export as a zip (transcripts as text and JSON, highlights and tags as CSV and JSON, saved AI results, answers across projects and evidence checks, reports, decision notes, comments and mentions, saved searches, members and roles, who may see private projects; a checksum for every file; never AI keys, passwords, two-factor secrets, API tokens or invite links) | Available (owners) | `app/export.py`, `docs/export-import.md` |
+| Import of that export into an empty workspace on another (or the same) Vaundro: checked before anything is written, refused if edited, damaged or from a newer Vaundro; members only if the owner asks and they have an account; private projects stay private | Available (owners, every plan; web and API) | `app/workspace_import.py`, migration 0033, `tests/test_workspace_import.py`. Not checked in a browser yet. The website still says "planned" |
 | Delete a workspace, delete your own account | Available | `app/deletion.py` |
 | What stays after deletion | Activity and access log entries (emails, IP addresses, transcript titles, no transcript text) for at least a year, by design | migrations 0005–0006, `vaundro prune-logs` |
 | Recordings kept after transcription | Not supported (deleted) | `app/transcription/jobs.py` |
@@ -225,8 +233,8 @@ Limits live in `PLANS` in `app/billing/__init__.py` and in `site/index.html`.
 | Hosted plans | Planned, February 2027 | Site, README, comparison pages |
 | Single sign-on | Planned (Business) | Pricing table, comparison pages |
 | Direct connections to note-takers and meeting recorders | Not planned | Dropped from the pricing table 14 Dec 2026; `docs/recorder-formats.md` |
-| One-step import of a workspace export | Planned | Pricing FAQ |
+| One-step import of a workspace export | Built (see Data ownership); the pricing table, FAQ, security page and roadmap still say planned | Pricing FAQ |
 | Hosted MCP | Planned, with the hosted launch | Pricing table |
 | Video clips and highlight reels | Not supported | Comparison pages say "not yet" |
 | Writing through MCP | Not supported | Dovetail page says Vaundro's MCP is read-only |
-| Research reports, evidence-aware AI, semantic search, cross-project analysis | Not supported (Phase 8 ideas, not promised publicly) | Pre-launch plan |
+| Evidence-aware AI, semantic search | Not supported (Phase 8 ideas, not promised publicly) | Pre-launch plan |

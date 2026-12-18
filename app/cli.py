@@ -2,6 +2,7 @@
 
     vaundro create-user EMAIL [--name NAME]          # asks for a password
     vaundro reset-password EMAIL                     # asks for a new password, logs out everywhere
+    vaundro reset-2fa EMAIL                          # turns off two-factor sign-in (lost phone and codes)
     vaundro add-member WORKSPACE_SLUG EMAIL [--role owner|editor|viewer]
     vaundro create-token EMAIL [--name NAME] [--scope read|write]   # prints a token once
     vaundro list-users
@@ -21,7 +22,7 @@ import sys
 
 from sqlalchemy import delete, func, select
 
-from app import alerts, audit, auth, backups, railway_audit
+from app import alerts, audit, auth, backups, railway_audit, two_factor
 from app.db import SessionLocal
 from app.models import AuditEvent, BackupRun, RailwayAuditEvent, RailwayAuditRun, TranscriptView, User, Workspace
 
@@ -57,6 +58,8 @@ def main(argv: list[str] | None = None) -> None:
     c.add_argument("--name")
     r = sub.add_parser("reset-password")
     r.add_argument("email")
+    r2 = sub.add_parser("reset-2fa")
+    r2.add_argument("email")
     m = sub.add_parser("add-member")
     m.add_argument("workspace")
     m.add_argument("email")
@@ -76,10 +79,15 @@ def main(argv: list[str] | None = None) -> None:
     ra.add_argument("action", choices=("copy", "status", "list"))
     ra.add_argument("--limit", type=int, default=50)
     bk = sub.add_parser("backup", help="encrypted off-site copies of the database (docs/backups.md)")
-    bk.add_argument("action", choices=("run", "status", "list", "fetch", "restore"),
-                    help="restore: see `vaundro backup restore --help` (same as python3 -m app.restore)")
-    bk.add_argument("key", nargs="?", help="copy to download, for 'fetch' (from 'list')")
+    bk.add_argument("action", choices=("run", "status", "list", "fetch", "restore", "drill-done"),
+                    help="restore: see `vaundro backup restore --help` (same as python3 -m app.restore); "
+                         "drill-done: note that a restore drill was done today (shown on /ops)")
+    bk.add_argument("key", nargs="?", help="copy to download, for 'fetch' (from 'list'); for 'drill-done', "
+                                           "the copy you restored (optional)")
     bk.add_argument("-o", "--output", help="file to write, for 'fetch' (default: the copy's name)")
+    ob = sub.add_parser("onboarding", help="how far each workspace got through the first-run steps (docs/analytics.md)")
+    ob.add_argument("--days", type=int, help="only workspaces made in the last N days")
+    ob.add_argument("--limit", type=int, default=50, help="workspaces to list, newest first")
     al = sub.add_parser("alerts", help="email alerts to ALERT_EMAIL (docs/alerts.md)")
     al.add_argument("action", choices=("test", "check"))
     tr = sub.add_parser("transcribe", help="speech-to-text on this server (docs/transcription.md)")
@@ -113,6 +121,17 @@ def main(argv: list[str] | None = None) -> None:
             audit.record(db, "account.password_reset", actor_email=CLI, target=user.email, via="command line")
             db.commit()
             print(f"Password reset for {user.email}; their sessions were ended.")
+        elif args.cmd == "reset-2fa":
+            user = _user(db, args.email)
+            if not two_factor.is_on(user):
+                print(f"Two-factor sign-in is not on for {user.email}. Nothing changed.")
+            else:
+                two_factor.turn_off(db, user)
+                auth.end_all_sessions(db, user.id)
+                audit.record(db, "account.2fa_reset", actor_email=CLI, target=user.email, via="command line")
+                db.commit()
+                print(f"Two-factor sign-in is off for {user.email}; their sessions were ended. "
+                      "They log in with their password and can turn it on again on their account page.")
         elif args.cmd == "add-member":
             ws = db.scalar(select(Workspace).where(Workspace.slug == args.workspace))
             if ws is None:
@@ -198,9 +217,32 @@ def main(argv: list[str] | None = None) -> None:
                 print("\n".join(f"{p.key}\t{p.title}" for p in found) or "No problems found.")
         elif args.cmd == "backup":
             _backup(db, args)
+        elif args.cmd == "onboarding":
+            _onboarding(db, args)
         elif args.cmd == "list-users":
             for u in db.scalars(select(User).order_by(User.created_at)):
                 print(u.email, u.name or "", sep="\t")
+
+
+def _onboarding(db, args) -> None:
+    from datetime import datetime, timedelta, timezone
+
+    from app import onboarding
+    since = datetime.now(timezone.utc) - timedelta(days=args.days) if args.days else None
+    f = onboarding.funnel(db, since)
+    n = f["workspaces"]
+    print(f"{n} workspace{'s' if n != 1 else ''}" + (f" made in the last {args.days} days" if args.days else ""))
+    for col, label in onboarding.STEPS + [("sample_opened_at", "Opened the sample project")]:
+        print(f"  {label:<28}{f[col]:>6}" + (f"  {round(100 * f[col] / n)}%" if n else ""))
+    print()
+
+    def day(v):
+        return v.strftime("%Y-%m-%d %H:%M") if v else "-"
+    print("made", "workspace", "steps", *[c.removesuffix("_at") for c, _ in onboarding.STEPS], "sample", sep="\t")
+    for w, o in onboarding.rows(db, since)[:args.limit]:
+        print(day(w.created_at), w.slug, f"{onboarding.step_reached(o)}/4",
+              *[day(getattr(o, c) if o else None) for c, _ in onboarding.STEPS],
+              day(o.sample_opened_at if o else None), sep="\t")
 
 
 def _backup(db, args) -> None:
@@ -215,6 +257,12 @@ def _backup(db, args) -> None:
                 print(k, v, sep="\t")
             for p in backups.problems(settings):
                 print("problem", p, sep="\t")
+        elif args.action == "drill-done":
+            from app import ops
+            d = ops.record_drill(db, "vaundro CLI", args.key)
+            audit.record(db, "operator.restore_drill_recorded", actor_email="vaundro CLI", target=d.copy_key)
+            db.commit()
+            print(f"Restore drill recorded for {d.done_at:%Y-%m-%d}.")
         elif args.action == "list":
             if not backups.enabled(settings):
                 sys.exit("Backups aren't set up: see docs/backups.md.")

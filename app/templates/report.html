@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+{% from "_recording.html" import play with context %}
+{% from "_comments.html" import discussion with context %}
+{% block title %}{{ r.title }} · Reports{% endblock %}
+{% block crumbs %}<span>/</span><a href="/p/{{ project.id }}">{{ project.name }}</a><span>/</span><a href="/p/{{ project.id }}/reports">Reports</a><span>/</span><span>{{ r.title|truncate(60) }}</span>{% endblock %}
+{%- set base = '/p/' ~ project.id ~ '/r/' ~ r.id %}
+
+{#- One quote: its words, where it came from (the source number from the Sources list), a link that opens it in the
+    transcript, and, for editors, remove and for/against. -#}
+{% macro quote(qv, back, finding=None) -%}
+<li class="rq{{ ' against' if qv.stance == 'contradicts' and finding }}{{ ' gone' if qv.removed }}" id="q-{{ qv.q.id }}">
+  <blockquote>{{ qv.text }}</blockquote>
+  <p class="rq-src small">
+    {% if qv.source %}<span class="src-n">{{ qv.source.label }}</span> {% endif %}
+    {%- if qv.link %}<a href="{{ qv.link }}">{{ qv.attribution }}{% if qv.start_ms is not none %} · {{ qv.start_ms|ms }}{% endif %}</a>
+    {%- else %}<span class="muted">{{ qv.attribution }}</span>{% endif %}
+    {%- if qv.removed %} <span class="badge">Removed from the project</span>{% endif %}
+    {%- if qv.play %} · <a class="play" href="{{ qv.play }}" target="_blank" rel="noopener noreferrer">Recording</a>{% endif %}
+    {%- set cp = copy_quote(qv) %} · <button type="button" class="link copy-quote" data-copy="{{ cp.text }}" data-link="{{ cp.link }}">Copy with source</button>
+  </p>
+  {% if can_edit %}
+  <div class="rq-tools small">
+    {% if finding %}
+    <form method="post" action="{{ base }}/quotes/{{ qv.q.id }}/{{ 'supports' if qv.stance == 'contradicts' else 'contradicts' }}" class="inline">
+      <input type="hidden" name="back" value="{{ back }}">
+      <button class="link">{{ 'Move to evidence for' if qv.stance == 'contradicts' else 'Move to evidence against' }}</button></form>
+    {% endif %}
+    <form method="post" action="{{ base }}/quotes/{{ qv.q.id }}/remove" class="inline">
+      <input type="hidden" name="back" value="{{ back }}"><button class="link">Remove from report</button></form>
+  </div>
+  {% endif %}
+</li>
+{%- endmacro %}
+
+{% block content %}
+<article class="report">
+<header class="report-head">
+  <p class="report-kicker">Research report</p>
+  <h1>{{ r.title }}</h1>
+  {% if rv.total.highlights %}<p class="spread-line"><strong>{{ rv.total.label }}</strong>{% if rv.total.note %} <span class="muted small">{{ rv.total.note }}</span>{% endif %}</p>{% endif %}
+  {% if rv.removed %}<p class="small muted">{{ rv.removed }} quote{{ 's' if rv.removed != 1 }} {{ 'were' if rv.removed != 1 else 'was' }} removed from the project after {{ 'they were' if rv.removed != 1 else 'it was' }} added. {{ 'They are' if rv.removed != 1 else 'It is' }} kept as {{ 'they were' if rv.removed != 1 else 'it was' }} and not counted.</p>{% endif %}
+  <p class="actions">
+    <a class="button" href="{{ base }}/pdf" download>Download PDF</a>
+    <a class="button secondary" href="{{ base }}/md" download>Markdown</a>
+    {% if can_edit %}<a class="button secondary" href="{{ base }}/add">Add quotes</a>{% endif %}
+  </p>
+  {% if cited_by %}<p class="cited-by">Decisions based on this report:
+    {% for dd in cited_by %}<a href="/p/{{ project.id }}/d/{{ dd.id }}">{{ dd.title }}</a> <span class="dstatus dstatus-{{ dd.status }}">{{ decision_status_label(dd.status) }}</span>{{ ';' if not loop.last }}
+    {% endfor %}</p>{% endif %}
+  {% if missing %}<p class="small warn-note">The PDF can't show some characters on this server ({{ missing|join(' ') }}). They are left out of the PDF but stay in the report. See docs/reports.md for adding a font.</p>{% endif %}
+</header>
+
+{% if can_edit %}
+<details class="panel report-text" id="text"{% if rv.empty %} open{% endif %}>
+  <summary>{{ 'Write the summary and the other sections' if rv.empty else 'Edit the title, summary and other sections' }}</summary>
+  <form method="post" action="{{ base }}/edit" class="stack">
+    <label>Title <input name="title" value="{{ r.title }}" maxlength="300" required></label>
+    <label>Summary <span class="muted small">The answer in a few sentences, for someone who reads nothing else.</span>
+      <textarea name="summary" rows="4" maxlength="20000">{{ r.summary }}</textarea></label>
+    <label>Objectives <span class="muted small">What the research set out to learn.</span>
+      <textarea name="objectives" rows="3" maxlength="20000">{{ r.objectives }}</textarea></label>
+    <label>Limitations <span class="muted small">What the evidence can't tell you: who wasn't interviewed, how few, how they were found.</span>
+      <textarea name="limitations" rows="3" maxlength="20000">{{ r.limitations }}</textarea></label>
+    <label>Recommendations
+      <textarea name="recommendations" rows="3" maxlength="20000">{{ r.recommendations }}</textarea></label>
+    <p><button>Save</button></p>
+  </form>
+</details>
+{% endif %}
+
+{% if r.summary %}<section class="report-sec"><h2>Summary</h2><div class="report-prose lead-prose">{{ r.summary }}</div></section>{% endif %}
+{% if r.objectives %}<section class="report-sec"><h2>Objectives</h2><div class="report-prose">{{ r.objectives }}</div></section>{% endif %}
+
+{% if rv.participants %}
+<section class="report-sec" id="participants">
+  <h2>Participants <small class="muted">{{ rv.total.participants }}</small></h2>
+  <table class="list small">
+    <thead><tr><th>Participant</th><th>Interviews</th><th>Quotes</th></tr></thead>
+    <tbody>{% for p in rv.participants %}<tr><td>{{ p.name or 'No name given' }}</td><td>{{ p.interviews|join('; ') }}</td><td>{{ p.quotes }}</td></tr>{% endfor %}</tbody>
+  </table>
+</section>
+{% endif %}
+
+<section class="report-sec" id="findings">
+  <h2>Findings <small class="muted">{{ rv.findings|length }}</small></h2>
+  {% for fv in rv.findings %}
+  <section class="finding" id="f-{{ fv.f.id }}">
+    <p class="finding-n">Finding {{ fv.n }}</p>
+    <h3>{{ fv.f.title }}</h3>
+    {% if fv.f.body %}<div class="report-prose">{{ fv.f.body }}</div>{% endif %}
+    {% if fv.supports %}
+    <p class="spread-line small"><strong>Evidence: {{ fv.support_spread.label }}</strong>{% if fv.support_spread.note %} <span class="muted">{{ fv.support_spread.note }}</span>{% endif %}</p>
+    <ol class="rq-list">{% for qv in fv.supports %}{{ quote(qv, 'f-' ~ fv.f.id, fv) }}{% endfor %}</ol>
+    {% elif can_edit %}<p class="muted small">No evidence yet.</p>{% endif %}
+    {% if fv.contradicts %}
+    <p class="spread-line small against-line"><strong>Against this finding: {{ fv.against_spread.label }}</strong></p>
+    <ol class="rq-list">{% for qv in fv.contradicts %}{{ quote(qv, 'f-' ~ fv.f.id, fv) }}{% endfor %}</ol>
+    {% endif %}
+    {% if can_edit %}
+    <div class="finding-tools small">
+      <a href="{{ base }}/add?to={{ fv.f.id }}">Add evidence</a>
+      <a href="{{ base }}/add?to={{ fv.f.id }}&amp;stance=contradicts">Add evidence against</a>
+      {% if not loop.first %}<form method="post" action="{{ base }}/findings/{{ fv.f.id }}/up" class="inline"><button class="link" aria-label="Move finding {{ fv.n }} up">Move up</button></form>{% endif %}
+      {% if not loop.last %}<form method="post" action="{{ base }}/findings/{{ fv.f.id }}/down" class="inline"><button class="link" aria-label="Move finding {{ fv.n }} down">Move down</button></form>{% endif %}
+      <details class="finding-edit"><summary>Edit</summary>
+        <form method="post" action="{{ base }}/findings/{{ fv.f.id }}/edit" class="stack">
+          <label>Finding <input name="title" value="{{ fv.f.title }}" maxlength="300" required></label>
+          <label>What it means <textarea name="body" rows="4" maxlength="10000">{{ fv.f.body }}</textarea></label>
+          <p><button>Save</button></p>
+        </form>
+        <form method="post" action="{{ base }}/findings/{{ fv.f.id }}/delete" data-confirm="Remove finding {{ fv.n }}?" data-confirm-text="Its quotes come out of the report too. The highlights stay in the project." data-confirm-action="Remove finding">
+          <button class="danger">Remove finding</button></form>
+      </details>
+    </div>
+    {% endif %}
+  </section>
+  {% else %}
+  <p class="muted">{% if can_edit %}No findings yet. Write each one as a sentence you could defend, then add the quotes that show it.{% else %}No findings yet.{% endif %}</p>
+  {% endfor %}
+  {% if can_edit %}
+  <form method="post" action="{{ base }}/findings" class="stack panel new-finding" id="new-finding">
+    <label>New finding <input name="title" maxlength="300" required placeholder="e.g. Admins drop off when they have to invite the team first"></label>
+    <label>What it means <span class="muted small">(optional)</span><textarea name="body" rows="2" maxlength="10000"></textarea></label>
+    <p><button>Add finding</button></p>
+  </form>
+  {% endif %}
+</section>
+
+{% if rv.quotes or can_edit %}
+<section class="report-sec" id="quotes">
+  <h2>Quotes <small class="muted">{{ rv.quotes|length }}</small></h2>
+  {% if rv.quotes %}<ol class="rq-list">{% for qv in rv.quotes %}{{ quote(qv, 'quotes') }}{% endfor %}</ol>
+  {% else %}<p class="muted small">Quotes worth reading on their own, outside any finding. <a href="{{ base }}/add">Add quotes</a></p>{% endif %}
+</section>
+{% endif %}
+
+{% if r.limitations %}<section class="report-sec"><h2>Limitations</h2><div class="report-prose">{{ r.limitations }}</div></section>{% endif %}
+{% if r.recommendations %}<section class="report-sec"><h2>Recommendations</h2><div class="report-prose">{{ r.recommendations }}</div></section>{% endif %}
+
+{% if rv.sources %}
+<section class="report-sec" id="sources">
+  <h2>Sources</h2>
+  <ol class="sources">
+    {% for s in rv.sources %}<li><span class="src-n">{{ s.label }}</span>
+      {% if s.transcript_id %}<a href="/p/{{ project.id }}/t/{{ s.transcript_id }}">{{ s.title }}</a>{% else %}{{ s.title }} <span class="muted">(deleted from the project)</span>{% endif %}
+      {%- if s.participant %}, {{ s.participant }}{% endif %}{% if s.interview_date %}, {{ s.interview_date.strftime('%-d %b %Y') }}{% endif %}
+      <span class="muted small">· {{ s.quotes }} quote{{ 's' if s.quotes != 1 }}</span></li>{% endfor %}
+  </ol>
+</section>
+{% endif %}
+</article>
+
+{{ discussion(talk) }}
+
+{% if can_edit %}
+<details class="settings">
+  <summary class="muted">Delete this report</summary>
+  <form method="post" action="{{ base }}/delete" data-confirm="Delete “{{ r.title }}”?" data-confirm-text="The report goes for good. Its highlights stay in the project." data-confirm-action="Delete report">
+    <button class="danger">Delete report</button></form>
+</details>
+{% endif %}
+{% endblock %}
+{% block scripts %}<script src="{{ asset('mention.js') }}" defer></script>{% endblock %}

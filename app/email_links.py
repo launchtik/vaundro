@@ -46,3 +46,9 @@ def use(db: Session, link: EmailLink) -> None:
     db.execute(update(EmailLink).where(EmailLink.user_id == link.user_id, EmailLink.purpose == link.purpose,
                                        EmailLink.used_at.is_(None)).values(used_at=auth.now()))
 
+
+
+def end_open(db: Session, user_id, purpose: str) -> None:
+    """Stop every unused link of this kind for the account (a password changed another way ends reset links)."""
+    db.execute(update(EmailLink).where(EmailLink.user_id == user_id, EmailLink.purpose == purpose,
+                                       EmailLink.used_at.is_(None)).values(used_at=auth.now()))

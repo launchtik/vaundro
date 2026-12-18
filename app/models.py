@@ -7,7 +7,7 @@ import uuid
 from datetime import date, datetime
 
 from sqlalchemy import BigInteger, Boolean, Computed, Date, DateTime, Float, ForeignKey, Integer, String, Text, func
-from sqlalchemy.dialects.postgresql import JSONB, TSVECTOR, UUID
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB, TSVECTOR, UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db import Base
@@ -143,6 +143,31 @@ class HighlightTag(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
+class SavedSearch(Base):
+    """One person's named search in a workspace (app/search_web.py, migration 0028)."""
+    __tablename__ = "saved_searches"
+    id: Mapped[uuid.UUID] = _pk()
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    workspace_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("workspaces.id", ondelete="CASCADE"))
+    project_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("projects.id", ondelete="CASCADE"))
+    name: Mapped[str] = mapped_column(Text)
+    params: Mapped[dict] = mapped_column(JSONB, server_default="{}", default=dict)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
+
+
+class WorkspaceOnboarding(Base):
+    """How far a workspace has got through the first-run steps (migration 0025): the time each was first
+    reached. Filled in by database triggers on insert; app/onboarding.py reads it. Times only, no content."""
+    __tablename__ = "workspace_onboarding"
+    workspace_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("workspaces.id", ondelete="CASCADE"), primary_key=True)
+    first_project_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    first_transcript_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    first_highlight_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    first_question_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    sample_opened_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
 class WorkspaceAISettings(Base):
     __tablename__ = "workspace_ai_settings"
     workspace_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("workspaces.id", ondelete="CASCADE"), primary_key=True)
@@ -169,6 +194,38 @@ class AIResult(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
+class CrossAnswer(Base):
+    """An AI answer drawn from several projects of a workspace (app/ai/cross.py, migration 0030). Shown only to
+    people who can see every project in ``project_ids``; deleting one of those projects deletes the answer."""
+    __tablename__ = "cross_answers"
+    id: Mapped[uuid.UUID] = _pk()
+    workspace_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("workspaces.id", ondelete="CASCADE"))
+    asked_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    question: Mapped[str] = mapped_column(Text)
+    project_ids: Mapped[list[uuid.UUID]] = mapped_column(ARRAY(UUID(as_uuid=True)))
+    result: Mapped[dict] = mapped_column(JSONB)
+    provider: Mapped[str] = mapped_column(Text)
+    model: Mapped[str] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class EvidenceCheck(Base):
+    """A claim (or a decision note) weighed against the research by the AI, with cited evidence for and against and
+    flagged contradictions (app/ai/evidence.py, migration 0032). Shown only to people who can see every project in
+    ``project_ids``; deleting one of those projects deletes the check; deleting its decision note keeps it."""
+    __tablename__ = "evidence_checks"
+    id: Mapped[uuid.UUID] = _pk()
+    workspace_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("workspaces.id", ondelete="CASCADE"))
+    asked_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    decision_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("decisions.id", ondelete="SET NULL"))
+    claim: Mapped[str] = mapped_column(Text)
+    project_ids: Mapped[list[uuid.UUID]] = mapped_column(ARRAY(UUID(as_uuid=True)))
+    result: Mapped[dict] = mapped_column(JSONB)
+    provider: Mapped[str] = mapped_column(Text)
+    model: Mapped[str] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
 # --- accounts (migration 0004) ------------------------------------------------------
 
 class User(Base):
@@ -183,6 +240,10 @@ class User(Base):
     email_confirmed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), server_default=func.now())
     terms_version: Mapped[str | None] = mapped_column(Text)  # the TERMS_VERSION this account agreed to
     terms_accepted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # Two-factor sign-in (app/two_factor.py). totp_secret is encrypted; totp_enabled_at NULL means off.
+    totp_secret: Mapped[str | None] = mapped_column(Text)
+    totp_enabled_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    totp_last_step: Mapped[int | None] = mapped_column(BigInteger)
 
     @property
     def display_name(self) -> str:
@@ -209,6 +270,26 @@ class UserSession(Base):
     last_seen_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     user_agent: Mapped[str | None] = mapped_column(Text)
+
+
+class RecoveryCode(Base):
+    __tablename__ = "user_recovery_codes"
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    code_hash: Mapped[str] = mapped_column(Text, primary_key=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class LoginChallenge(Base):
+    """A log-in whose password was right and that now waits for a two-factor code."""
+    __tablename__ = "login_challenges"
+    token_hash: Mapped[str] = mapped_column(Text, primary_key=True)
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    next: Mapped[str | None] = mapped_column(Text)
+    user_agent: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    attempts: Mapped[int] = mapped_column(Integer, server_default="0")
 
 
 class ApiToken(Base):
@@ -304,6 +385,15 @@ class BackupRun(Base):
     error: Mapped[str | None] = mapped_column(Text)
 
 
+class RestoreDrill(Base):
+    """A restore drill the operator did on their own computer and recorded (migration 0028, app/ops.py)."""
+    __tablename__ = "restore_drills"
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    done_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    copy_key: Mapped[str | None] = mapped_column(Text)
+    recorded_by: Mapped[str | None] = mapped_column(Text)
+
+
 class BillingSubscription(Base):
     """A Polar subscription as Polar's webhooks last described it (migration 0008)."""
     __tablename__ = "billing_subscriptions"
@@ -369,3 +459,148 @@ class TranscriptionJob(Base):
     started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     heartbeat_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+# --- research reports (migration 0024, app/reports.py) ------------------------------
+
+class Report(Base):
+    __tablename__ = "reports"
+    id: Mapped[uuid.UUID] = _pk()
+    project_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("projects.id", ondelete="CASCADE"))
+    title: Mapped[str] = mapped_column(Text)
+    summary: Mapped[str] = mapped_column(Text, server_default="", default="")
+    objectives: Mapped[str] = mapped_column(Text, server_default="", default="")
+    limitations: Mapped[str] = mapped_column(Text, server_default="", default="")
+    recommendations: Mapped[str] = mapped_column(Text, server_default="", default="")
+    created_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
+
+
+class ReportFinding(Base):
+    __tablename__ = "report_findings"
+    id: Mapped[uuid.UUID] = _pk()
+    report_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("reports.id", ondelete="CASCADE"))
+    position: Mapped[int] = mapped_column(Integer)
+    title: Mapped[str] = mapped_column(Text)
+    body: Mapped[str] = mapped_column(Text, server_default="", default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class ReportQuote(Base):
+    """A highlight used in a report. Its words, interview and participant are copied in when it is added, so the
+    report still reads right if the highlight is deleted later (``highlight_id`` is then NULL)."""
+    __tablename__ = "report_quotes"
+    id: Mapped[uuid.UUID] = _pk()
+    report_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("reports.id", ondelete="CASCADE"))
+    finding_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("report_findings.id", ondelete="CASCADE"))
+    highlight_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("highlights.id", ondelete="SET NULL"))
+    stance: Mapped[str] = mapped_column(Text, server_default="supports", default="supports")  # supports | contradicts
+    position: Mapped[int] = mapped_column(Integer)
+    quote: Mapped[str] = mapped_column(Text)
+    transcript_title: Mapped[str | None] = mapped_column(Text)
+    participant: Mapped[str | None] = mapped_column(Text)
+    interview_date: Mapped[date | None] = mapped_column(Date)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+# --- decision notes (migration 0028, app/decisions.py) -------------------------------
+
+class Decision(Base):
+    __tablename__ = "decisions"
+    id: Mapped[uuid.UUID] = _pk()
+    project_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("projects.id", ondelete="CASCADE"))
+    title: Mapped[str] = mapped_column(Text)
+    question: Mapped[str] = mapped_column(Text, server_default="", default="")
+    outcome: Mapped[str] = mapped_column(Text, server_default="", default="")
+    rationale: Mapped[str] = mapped_column(Text, server_default="", default="")
+    status: Mapped[str] = mapped_column(Text, server_default="proposed", default="proposed")
+    decided_on: Mapped[date | None] = mapped_column(Date)
+    decided_by: Mapped[str | None] = mapped_column(Text)
+    owner_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    evidence_checked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    created_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
+
+
+class DecisionEvidence(Base):
+    """A highlight behind a decision. Copied in when added, like a report quote (``highlight_id`` NULL once deleted)."""
+    __tablename__ = "decision_evidence"
+    id: Mapped[uuid.UUID] = _pk()
+    decision_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("decisions.id", ondelete="CASCADE"))
+    highlight_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("highlights.id", ondelete="SET NULL"))
+    stance: Mapped[str] = mapped_column(Text, server_default="supports", default="supports")  # supports | contradicts
+    position: Mapped[int] = mapped_column(Integer)
+    quote: Mapped[str] = mapped_column(Text)
+    transcript_title: Mapped[str | None] = mapped_column(Text)
+    participant: Mapped[str | None] = mapped_column(Text)
+    interview_date: Mapped[date | None] = mapped_column(Date)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class DecisionLink(Base):
+    """A report, or one finding of a report, that a decision rests on. Titles are copied in when linked."""
+    __tablename__ = "decision_links"
+    id: Mapped[uuid.UUID] = _pk()
+    decision_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("decisions.id", ondelete="CASCADE"))
+    report_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("reports.id", ondelete="SET NULL"))
+    finding_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("report_findings.id", ondelete="SET NULL"))
+    report_title: Mapped[str] = mapped_column(Text)
+    finding_title: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class DecisionEvent(Base):
+    """One line of a decision's history: created, a status change or an owner change."""
+    __tablename__ = "decision_events"
+    id: Mapped[uuid.UUID] = _pk()
+    decision_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("decisions.id", ondelete="CASCADE"))
+    kind: Mapped[str] = mapped_column(Text)  # created | status | owner
+    status: Mapped[str | None] = mapped_column(Text)
+    detail: Mapped[str | None] = mapped_column(Text)
+    actor_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    actor_name: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+# --- comments, @mentions and the notification inbox (migration 0029, app/comments.py) ----------------
+
+class Comment(Base):
+    """A comment on exactly one highlight, interview, report or decision note. ``parent_id`` makes it a reply."""
+    __tablename__ = "comments"
+    id: Mapped[uuid.UUID] = _pk()
+    project_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("projects.id", ondelete="CASCADE"))
+    highlight_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("highlights.id", ondelete="CASCADE"))
+    transcript_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("transcripts.id", ondelete="CASCADE"))
+    report_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("reports.id", ondelete="CASCADE"))
+    decision_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("decisions.id", ondelete="CASCADE"))
+    parent_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("comments.id", ondelete="CASCADE"))
+    author_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    # Shown when author_id is NULL: the writer's name from a workspace export brought in from another server
+    # (migration 0033, app/workspace_import.py).
+    author_name: Mapped[str | None] = mapped_column(Text)
+    body: Mapped[str] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    edited_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class CommentMention(Base):
+    __tablename__ = "comment_mentions"
+    comment_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("comments.id", ondelete="CASCADE"), primary_key=True)
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+
+
+class Notification(Base):
+    """One line of a person's inbox: a mention, a reply, or being made a decision's owner."""
+    __tablename__ = "notifications"
+    id: Mapped[uuid.UUID] = _pk()
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    project_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("projects.id", ondelete="CASCADE"))
+    kind: Mapped[str] = mapped_column(Text)  # mention | reply | assigned
+    comment_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("comments.id", ondelete="CASCADE"))
+    decision_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("decisions.id", ondelete="CASCADE"))
+    actor_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    read_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

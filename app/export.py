@@ -1,19 +1,28 @@
-"""Workspace export: everything a workspace holds, as one zip file.
+"""Workspace export: everything a workspace holds, as one zip file, which another Vaundro server can load back in
+(app/workspace_import.py).
 
-Layout (format_version 1):
+Layout (format_version 2; version 1 had no manifest.json, tag ids, project members, saved searches or mentions):
 
     README.txt
-    workspace.json                  workspace, members, tags, projects (with transcript lists), AI settings (never the key)
+    workspace.json                  workspace, members, tags, projects (with transcript lists), AI settings (never the key),
+                                    AI answers asked across projects, AI evidence checks
     tags.csv                        every tag with its scope and highlight count
     projects/<NN>-<name>/project.json        the project, full transcripts (text + timed segments),
-                                             highlights with tag names, saved AI results
+                                             highlights with tag names, saved AI results, reports,
+                                             decision notes, comments
     projects/<NN>-<name>/highlights.csv      one row per highlight
     projects/<NN>-<name>/transcripts/<NN>-<title>.txt   each transcript's text
+    manifest.json                   format version, counts, and the SHA-256 of every other file (checked on import)
+
+Never in an export: passwords, two-factor secrets and recovery codes, API tokens, sessions, invite links and saved AI
+keys. Vaundro doesn't keep recordings (only links to the team's own copy), so there are none to export.
+Every table is either exported or listed in NOT_EXPORTED below (tests/test_workspace_import.py checks).
 
 Only workspace owners can export. Each export is recorded in the audit log, and
 every transcript in it in the transcript access log.
 """
 import csv
+import hashlib
 import io
 import json
 import re
@@ -26,12 +35,33 @@ from fastapi.responses import Response
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app import access_log, audit
+from app import access_log, audit, comments, decisions, reports
+from app.ai import cross, evidence
 from app.recording import play_link
-from app.models import (AIResult, Highlight, HighlightTag, Project, Tag, Transcript, User, Workspace,
+from app.models import (AIResult, Comment, CommentMention, CrossAnswer, Decision, EvidenceCheck, Highlight,
+                        HighlightTag, Project, ProjectMember, Report, SavedSearch, Tag, Transcript, User, Workspace,
                         WorkspaceAISettings, WorkspaceMember)
 
-FORMAT_VERSION = 1
+FORMAT_VERSION = 2
+
+# Tables whose rows never go into an export, and why. Anything else that belongs to a workspace is exported.
+NOT_EXPORTED = {
+    "users": "only each member's email, name and role",
+    "user_sessions": "secret", "user_recovery_codes": "secret", "login_challenges": "secret",
+    "api_tokens": "secret", "workspace_invites": "secret (invite links)", "email_links": "secret",
+    "workspace_ai_settings": "provider, model and server only; never the key",
+    "audit_events": "the server's own record; stays where it happened",
+    "transcript_views": "the server's own record; stays where it happened",
+    "railway_audit_events": "server", "railway_audit_runs": "server", "backup_runs": "server",
+    "restore_drills": "server", "alert_state": "server", "transcription_workers": "server",
+    "billing_subscriptions": "billing belongs to the server that bills", "billing_webhook_events": "billing",
+    "billing_notices": "billing", "transcription_usage": "billing", "usage_counts": "server analytics",
+    "usage_seen": "server analytics", "workspace_onboarding": "server analytics",
+    "api_rate_counts": "server (API rate limits)",
+    "transcription_jobs": "work in progress on this server", "transcription_audio": "recordings are never kept",
+    "notifications": "each person's inbox; the comments and mentions themselves are exported",
+    "alembic_version": "server",
+}
 
 README = """Vaundro workspace export
 =======================
@@ -39,13 +69,22 @@ README = """Vaundro workspace export
 Workspace: {name} ({slug})
 Exported:  {when} UTC by {who}
 
-workspace.json   The workspace, its members and roles, tags, projects and AI settings.
-                 Saved AI keys are never exported.
+workspace.json   The workspace, its members and roles, tags, projects and AI settings,
+                 AI answers asked across several projects (cross_project_answers), AI
+                 evidence checks of claims and decisions (evidence_checks), and each
+                 member's saved searches. Saved AI keys are never exported, and neither
+                 are passwords, two-factor secrets, API tokens or invite links.
+manifest.json    The format version, counts, and a SHA-256 checksum of every other file.
+                 Another Vaundro server checks it before loading this export back in
+                 (Workspace settings, Import), so an edited or damaged file is refused.
 tags.csv         Every tag, its scope (a project, or the whole workspace) and how many
                  highlights carry it.
 projects/        One folder per project:
-  project.json     Full transcripts (text and timed segments), highlights with their tags
-                   and positions, and saved AI results (themes, summaries, answers).
+  project.json     Who may see the project if it is private (members), full transcripts
+                   (text and timed segments), highlights with their tags and positions, saved AI results (themes, summaries, answers), and
+                   research reports with their findings and quotes, decision
+                   notes with their evidence, linked reports and history, and
+                   comments (what each is on, who wrote it, who it mentions and when).
   highlights.csv   One row per highlight, for spreadsheets.
   transcripts/     Each transcript as a plain UTF-8 text file.
 
@@ -97,6 +136,42 @@ def _dump(obj) -> bytes:
     return json.dumps(obj, ensure_ascii=False, indent=2, default=_json_default).encode("utf-8")
 
 
+def _emails(db: Session, ids) -> dict[uuid.UUID, User]:
+    ids = {i for i in ids if i is not None}
+    return {u.id: u for u in db.scalars(select(User).where(User.id.in_(ids)))} if ids else {}
+
+
+def _email(users: dict[uuid.UUID, User], uid) -> str | None:
+    u = users.get(uid)
+    return u.email if u else None
+
+
+def _with_people(db: Session, project_id: uuid.UUID) -> tuple[list, list, list]:
+    """Reports, decision notes and comments of a project, with who made them (emails) added for re-import."""
+    rep = reports.export_rows(db, project_id)
+    dec = decisions.export_rows(db, project_id)
+    com = comments.export_rows(db, project_id)
+    made = dict(db.execute(select(Report.id, Report.created_by).where(Report.project_id == project_id)).all())
+    made |= dict(db.execute(select(Decision.id, Decision.created_by).where(Decision.project_id == project_id)).all())
+    rows = db.execute(select(Comment.id, func.coalesce(Comment.author_name, User.name, User.email))
+                      .outerjoin(User, User.id == Comment.author_id).where(Comment.project_id == project_id)).all()
+    names = dict(rows)  # the name each comment shows, kept for a server where the writer has no account
+    mentions: dict[uuid.UUID, list[uuid.UUID]] = {}
+    if rows:
+        for cid, uid in db.execute(select(CommentMention.comment_id, CommentMention.user_id)
+                                   .where(CommentMention.comment_id.in_(list(names)))):
+            mentions.setdefault(cid, []).append(uid)
+    users = _emails(db, list(made.values()) + [u for us in mentions.values() for u in us])
+    for r in rep:
+        r["created_by"] = _email(users, made.get(r["id"]))
+    for d in dec:
+        d["created_by"] = _email(users, made.get(d["id"]))
+    for c in com:
+        c["author_name"] = names.get(c["id"])
+        c["mentions"] = sorted(e for e in (_email(users, u) for u in mentions.get(c["id"], [])) if e)
+    return rep, dec, com
+
+
 def build_export(db: Session, ws: Workspace, who: User) -> tuple[bytes, list[Transcript]]:
     """The zip file's bytes, and the transcripts it contains (for the access log)."""
     when = datetime.now(timezone.utc)
@@ -109,13 +184,32 @@ def build_export(db: Session, ws: Workspace, who: User) -> tuple[bytes, list[Tra
                              .group_by(HighlightTag.tag_id)).all()) if tag_by_id else {}
     project_names = {p.id: p.name for p in projects}
     ai = db.get(WorkspaceAISettings, ws.id)
+    project_people: dict[uuid.UUID, list[uuid.UUID]] = {}
+    for pid, uid in db.execute(select(ProjectMember.project_id, ProjectMember.user_id)
+                               .where(ProjectMember.project_id.in_(list(project_names)))
+                               .order_by(ProjectMember.created_at)) if project_names else ():
+        project_people.setdefault(pid, []).append(uid)
+    searches = db.scalars(select(SavedSearch).where(SavedSearch.workspace_id == ws.id)
+                          .order_by(SavedSearch.created_at)).all()
+    asked = dict(db.execute(select(CrossAnswer.id, CrossAnswer.asked_by).where(CrossAnswer.workspace_id == ws.id)).all())
+    asked |= dict(db.execute(select(EvidenceCheck.id, EvidenceCheck.asked_by)
+                             .where(EvidenceCheck.workspace_id == ws.id)).all())
+    users = _emails(db, list(asked.values()) + [s.user_id for s in searches]
+                    + [u for us in project_people.values() for u in us])
 
     buf = io.BytesIO()
+    sums: dict[str, str] = {}
     all_transcripts: list[Transcript] = []
     index_projects = []
+    n_highlights = n_comments = 0
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
-        z.writestr("README.txt", README.format(name=ws.name, slug=ws.slug, when=when.strftime("%Y-%m-%d %H:%M"),
-                                               who=who.email))
+        def put(name: str, data: str | bytes) -> None:
+            data = data.encode("utf-8") if isinstance(data, str) else data
+            sums[name] = hashlib.sha256(data).hexdigest()
+            z.writestr(name, data)
+
+        put("README.txt", README.format(name=ws.name, slug=ws.slug, when=when.strftime("%Y-%m-%d %H:%M"),
+                                        who=who.email))
         for pn, p in enumerate(projects, 1):
             pdir = f"projects/{_safe(p.name, pn)}"
             transcripts = db.scalars(select(Transcript).where(Transcript.project_id == p.id)
@@ -132,10 +226,14 @@ def build_export(db: Session, ws: Workspace, who: User) -> tuple[bytes, list[Tra
             t_files = {}
             for tn, t in enumerate(transcripts, 1):
                 t_files[t.id] = f"transcripts/{_safe(t.title, tn)}.txt"
-                z.writestr(f"{pdir}/{t_files[t.id]}", t.body)
+                put(f"{pdir}/{t_files[t.id]}", t.body)
             all_transcripts.extend(transcripts)
-            z.writestr(f"{pdir}/project.json", _dump({
+            rep, dec, com = _with_people(db, p.id)
+            n_highlights += len(highlights)
+            n_comments += len(com)
+            put(f"{pdir}/project.json", _dump({
                 "id": p.id, "name": p.name, "description": p.description, "private": p.private, "created_at": p.created_at,
+                "members": [_email(users, u) for u in project_people.get(p.id, []) if _email(users, u)],
                 "transcripts": [{"id": t.id, "title": t.title, "participant": t.participant,
                                  "interview_date": t.interview_date, "source": t.source, "source_ref": t.source_ref,
                                  "recording_url": t.recording_url, "created_at": t.created_at, "file": t_files[t.id], "body": t.body,
@@ -143,12 +241,16 @@ def build_export(db: Session, ws: Workspace, who: User) -> tuple[bytes, list[Tra
                 "highlights": [{"id": h.id, "transcript_id": h.transcript_id, "text": h.text, "note": h.note,
                                 "start_offset": h.start_offset, "end_offset": h.end_offset, "start_ms": h.start_ms,
                                 "end_ms": h.end_ms, "recording_link": rec_link(h), "source": h.source, "source_ref": h.source_ref,
-                                "created_at": h.created_at, "tags": [t.name for t in h.tags]} for h in highlights],
+                                "created_at": h.created_at, "tags": [t.name for t in h.tags],
+                                "tag_ids": [t.id for t in h.tags]} for h in highlights],
                 "ai_results": [{"id": r.id, "kind": r.kind, "transcript_id": r.transcript_id, "question": r.question,
                                 "result": r.result, "provider": r.provider, "model": r.model,
                                 "created_at": r.created_at} for r in results],
+                "reports": rep,
+                "decisions": dec,
+                "comments": com,
             }))
-            z.writestr(f"{pdir}/highlights.csv", _csv(
+            put(f"{pdir}/highlights.csv", _csv(
                 [[h.id, titles[h.transcript_id].title if h.transcript_id in titles else "",
                   titles[h.transcript_id].participant if h.transcript_id in titles else "", h.text, h.note,
                   ", ".join(t.name for t in h.tags), h.start_offset, h.end_offset, h.start_ms, h.end_ms, h.source,
@@ -159,21 +261,38 @@ def build_export(db: Session, ws: Workspace, who: User) -> tuple[bytes, list[Tra
                                    "transcripts": [{"id": t.id, "title": t.title, "file": f"{pdir}/{t_files[t.id]}"}
                                                    for t in transcripts],
                                    "highlight_count": len(highlights)})
-        z.writestr("tags.csv", _csv(
+        put("tags.csv", _csv(
             [[t.id, t.name, project_names.get(t.project_id, "") if t.project_id else "workspace", t.color,
               t.description, counts.get(t.id, 0)] for t in tags],
             ["id", "name", "scope", "color", "description", "highlight_count"]))
-        z.writestr("workspace.json", _dump({
+        cross_rows = cross.export_rows(db, ws)
+        evidence_rows = evidence.export_rows(db, ws)
+        for r in cross_rows + evidence_rows:
+            r["asked_by"] = _email(users, asked.get(r["id"]))
+        put("workspace.json", _dump({
             "format_version": FORMAT_VERSION, "exported_at": when, "exported_by": who.email,
             "workspace": {"id": ws.id, "name": ws.name, "slug": ws.slug, "created_at": ws.created_at},
-            "members": [{"email": u.email, "name": u.name, "role": m.role, "joined_at": m.created_at}
-                        for m, u in members],
+            "members": [{"email": u.email, "name": u.name, "role": m.role, "paused_role": m.paused_role,
+                         "joined_at": m.created_at} for m, u in members],
             "tags": [{"id": t.id, "name": t.name, "project_id": t.project_id, "color": t.color,
-                      "description": t.description, "highlight_count": counts.get(t.id, 0)} for t in tags],
+                      "description": t.description, "created_at": t.created_at,
+                      "highlight_count": counts.get(t.id, 0)} for t in tags],
             "projects": index_projects,
+            "saved_searches": [{"id": s.id, "owner": _email(users, s.user_id), "name": s.name,
+                                "project_id": s.project_id, "params": s.params, "created_at": s.created_at,
+                                "updated_at": s.updated_at} for s in searches],
+            "cross_project_answers": cross_rows,
+            "evidence_checks": evidence_rows,
             "ai_settings": ({"provider": ai.provider, "model": ai.model, "base_url": ai.base_url,
                              "api_version": ai.api_version, "key_saved": bool(ai.api_key_encrypted)}
                             if ai else None),
+        }))
+        z.writestr("manifest.json", _dump({
+            "format_version": FORMAT_VERSION, "app": "vaundro", "exported_at": when,
+            "counts": {"members": len(members), "projects": len(projects), "transcripts": len(all_transcripts),
+                       "highlights": n_highlights, "tags": len(tags), "comments": n_comments,
+                       "saved_searches": len(searches)},
+            "files": sums,
         }))
     return buf.getvalue(), all_transcripts
 

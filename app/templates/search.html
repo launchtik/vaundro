@@ -2,8 +2,20 @@
 {% from "_tag.html" import chip %}
 {% block title %}Search{% endblock %}
 {% block crumbs %}<span>/</span><span>Search</span>{% endblock %}
-{% macro match_row(m) %}
+{% set f = page.filters %}
+{% macro source_line(s) -%}
+  {%- if s and s.transcript_id -%}
+  <p class="from small"><a href="/p/{{ s.project_id }}/t/{{ s.transcript_id }}">{{ s.heading }}</a>
+    {%- if s.participant and s.title != s.participant %} · {{ s.title }}{% endif %}
+    {%- if s.interview_date %} · {{ s.interview_date.strftime('%b %-d, %Y') }}{% endif %}
+    {%- if not project and results.group_by != 'project' %} · {{ projects.get(s.project_id, '') }}{% endif %}</p>
+  {%- elif s -%}
+  <p class="from small muted">Imported quote with no transcript{% if not project and results.group_by != 'project' %} · {{ projects.get(s.project_id, '') }}{% endif %}</p>
+  {%- endif -%}
+{%- endmacro %}
+{% macro match_row(m, wide=False) %}
   <li class="match">
+    {% if wide %}{{ source_line(m.source) }}{% endif %}
     <p class="where">{% if m.start_ms is not none %}<span class="ts">{{ m.start_ms|ms }}</span>{% endif %}
       <span class="badge">{{ {'transcript': 'Transcript', 'highlight': 'Highlight', 'note': 'Research note', 'name': 'Name'}[m.where] }}</span></p>
     {% if m.where == 'name' %}<p class="muted small">The interview’s title or participant matches.</p>
@@ -15,15 +27,73 @@
 {% endmacro %}
 {% block content %}
 <h1>Search {% if project %}{{ project.name }}{% else %}all projects{% endif %}</h1>
-<form class="stack search-form" action="" role="search">
+<form class="stack search-form" action="{{ path }}" role="search">
   <div class="row">
-    <input name="q" value="{{ q }}" placeholder='Try: onboarding "too slow" -pricing' {% if not q %}autofocus {% endif %}aria-label="Search words">
-    <select name="tag" aria-label="What to search">
-      <option value="">Transcripts and highlights</option>
-      {% for t in tags %}<option value="{{ t.id }}" {% if tag_id == t.id %}selected{% endif %}>Highlights tagged {{ t.name }}</option>{% endfor %}
-    </select>
+    <input name="q" value="{{ q }}" placeholder='Try: onboarding "too slow" -pricing' {% if not page.any %}autofocus {% endif %}aria-label="Search words">
     <button>Search</button>
   </div>
+  {% if page.group != 'interview' %}<input type="hidden" name="group" value="{{ page.group }}">{% endif %}
+  <details class="filters"{% if f.active %} open{% endif %}>
+    <summary>Filters{% if narrowed %} <span class="n">{{ narrowed|length }}</span>{% endif %}</summary>
+    <div class="filter-grid">
+      <fieldset>
+        <legend>Look in</legend>
+        {% for v, words in [('', 'Transcripts and highlights'), ('highlights', 'Highlights only'), ('transcripts', 'Transcripts only')] %}
+        <label class="check"><input type="radio" name="only" value="{{ v }}"{% if f.only == v %} checked{% endif %}> {{ words }}</label>
+        {% endfor %}
+        {% if tags %}<p class="muted small">With a tag chosen, only highlights are searched: transcripts have no tags.</p>{% endif %}
+      </fieldset>
+      <fieldset>
+        <legend>Interview date</legend>
+        <label class="small">From <input type="date" name="from" value="{{ f.date_from.isoformat() if f.date_from else '' }}"></label>
+        <label class="small">To <input type="date" name="to" value="{{ f.date_to.isoformat() if f.date_to else '' }}"></label>
+        <p class="muted small">Interviews without a date drop out once a date is set.</p>
+      </fieldset>
+      {% if choices.interviews %}
+      <fieldset>
+        <legend>Interview</legend>
+        <select name="interview" aria-label="Interview">
+          <option value="">Any interview</option>
+          {% if project %}
+            {% for tid, label, pid in choices.interviews %}<option value="{{ tid }}"{% if f.interview == tid %} selected{% endif %}>{{ label }}</option>{% endfor %}
+          {% else %}
+            {% for pid, pname in projects.items() %}{% set mine = choices.interviews|selectattr(2, 'equalto', pid)|list %}{% if mine %}
+            <optgroup label="{{ pname }}">{% for tid, label, _ in mine %}<option value="{{ tid }}"{% if f.interview == tid %} selected{% endif %}>{{ label }}</option>{% endfor %}</optgroup>
+            {% endif %}{% endfor %}
+          {% endif %}
+        </select>
+      </fieldset>
+      {% endif %}
+      {% if not project and projects|length > 1 %}
+      <fieldset>
+        <legend>Projects <span class="muted">any of</span></legend>
+        <div class="pick-list">
+        {% for pid, pname in projects.items() %}<label class="check"><input type="checkbox" name="project" value="{{ pid }}"{% if pid in f.projects %} checked{% endif %}> {{ pname }}</label>{% endfor %}
+        </div>
+      </fieldset>
+      {% endif %}
+      {% if choices.participants %}
+      <fieldset>
+        <legend>Participants <span class="muted">any of</span></legend>
+        <div class="pick-list">
+        {% for key, name, n in choices.participants %}<label class="check"><input type="checkbox" name="participant" value="{{ key }}"{% if key in f.participants %} checked{% endif %}> {{ name }}{% if n > 1 %} <span class="muted small">· {{ n }} interviews</span>{% endif %}</label>{% endfor %}
+        </div>
+      </fieldset>
+      {% endif %}
+      {% if tags %}
+      <fieldset class="wide">
+        <legend>Tags <span class="muted">any of</span></legend>
+        <div class="pick-list tags">
+        {% for t in tags %}<label class="check"><input type="checkbox" name="tag" value="{{ t.id }}"{% if t.id in f.tags %} checked{% endif %}> {{ chip(t) }}</label>{% endfor %}
+        </div>
+      </fieldset>
+      {% endif %}
+    </div>
+    <div class="row filter-actions">
+      <button class="secondary">Apply filters</button>
+      {% if f.active %}<a class="small" href="{{ clear_href }}">Clear filters</a>{% endif %}
+    </div>
+  </details>
   <details class="search-help">
     <summary class="muted small">How search matches words</summary>
     <ul class="small">
@@ -33,23 +103,67 @@
       <li>Whole words only: “invoi” won’t find “invoice”. Accents count: “cafe” won’t find “café”.</li>
       <li>Words in other languages, such as Korean, match only exactly as written.</li>
       <li>Put a phrase in quotes, a minus sign before a word to leave it out, and “or” between alternatives.</li>
+      <li>With a filter set you can leave the words out: the page then lists every highlight the filters keep.</li>
     </ul>
   </details>
 </form>
-{% if q.strip() %}
+
+{% if narrowed %}
+<p class="narrowed small"><span class="label">Narrowed to</span>
+  {% for words, href in narrowed %}<a class="drop" href="{{ href }}">{{ words }}<span aria-hidden="true"> ×</span><span class="visually-hidden"> (remove this filter)</span></a>{% endfor %}
+</p>
+{% endif %}
+
+{% if saved %}
+<nav class="saved" aria-label="Saved searches">
+  <span class="label">Saved searches</span>
+  <ul>
+  {% for s, href in saved %}{% set on = current_saved and current_saved.id == s.id %}
+    <li{% if on %} class="on"{% endif %}><a href="{{ href }}"{% if on %} aria-current="page"{% endif %}>{{ s.name }}</a><form method="post" action="/w/{{ ws.slug }}/saved-searches/{{ s.id }}/delete?{{ {'next': here}|urlencode }}"><button class="x" aria-label="Delete the saved search {{ s.name }}" title="Delete this saved search">×</button></form></li>
+  {% endfor %}
+  </ul>
+</nav>
+{% endif %}
+
+{% if page.any %}
 <div class="results">
+  <div class="results-bar">
+    {% if results.groups %}
+    <p class="count">
+      {%- if results.browsing %}<strong>{{ results.match_count }} highlight{{ 's' if results.match_count != 1 }}</strong>
+      {%- else %}<strong>{{ results.match_count }} match{{ 'es' if results.match_count != 1 }}</strong>{% endif %}
+      {%- if results.interview_count %} across {{ results.interview_count }} interview{{ 's' if results.interview_count != 1 }}
+        <span{% if results.spread.unnamed %} title="{{ results.spread.note }}"{% endif %}>· {{ results.participant_count }} participant{{ 's' if results.participant_count != 1 }}</span>{% endif %}
+      {%- if results.unlinked_count %}{{ ',' if results.interview_count }} {{ results.unlinked_count }} in quotes with no transcript{% endif %}
+      {%- if results.capped %}. More interviews matched than one page shows; these are the {{ results.interview_count }} closest. Add words to narrow it down{% endif %}
+      {%- if results.highlights_capped %}. More highlights matched than one page shows; add words or filters to see the rest{% endif %}</p>
+    {% endif %}
+    <p class="group-by small"><span class="label" id="group-by-label">Group by</span>
+      <span role="group" aria-labelledby="group-by-label">{% for g, words, href in group_links %}<a href="{{ href }}"{% if page.group == g %} aria-current="true"{% endif %}>{{ words }}</a>{% endfor %}</span>
+    </p>
+  </div>
+  {% if current_saved %}
+  <p class="saved-note small muted">This is your saved search “{{ current_saved.name }}”.</p>
+  {% elif saved|length < max_saved %}
+  <form class="save-search row" method="post" action="/w/{{ ws.slug }}/saved-searches">
+    {% for k, v in page.pairs %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endfor %}
+    {% if project %}<input type="hidden" name="scope" value="{{ project.id }}">{% endif %}
+    <label class="small" for="save-name">Save this search as</label>
+    <input id="save-name" name="name" value="{{ default_name }}" maxlength="80" required>
+    <button class="secondary">Save</button>
+  </form>
+  {% endif %}
+
 {% if results.common_words_only %}
   <p class="lead">Every word you searched for is one that search skips, such as “not” or “the”. Add a more specific word.</p>
+{% elif results.browsing and f.only == 'transcripts' and not f.tags %}
+  <p class="lead">Transcripts are searched by their words. Type a word, or look in highlights.</p>
 {% elif not results.groups %}
-  <p class="lead">Nothing matched. Try fewer or different words.</p>
+  <p class="lead">Nothing matched{% if f.active %} with these filters{% endif %}. Try fewer or different words{% if f.active %}, or remove a filter{% endif %}.</p>
 {% else %}
-  <p class="count"><strong>{{ results.match_count }} match{{ 'es' if results.match_count != 1 }}</strong>
-    {%- if results.interview_count %} across {{ results.interview_count }} interview{{ 's' if results.interview_count != 1 }}
-      <span{% if results.spread.unnamed %} title="{{ results.spread.note }}"{% endif %}>· {{ results.participant_count }} participant{{ 's' if results.participant_count != 1 }}</span>{% endif %}
-    {%- if results.unlinked_count %}{{ ',' if results.interview_count }} {{ results.unlinked_count }} in quotes with no transcript{% endif %}
-    {%- if results.capped %}. More interviews matched than one page shows; these are the {{ results.interview_count }} closest. Add words to narrow it down{% endif %}</p>
   <ol class="groups">
   {% for g in results.groups %}
+    {% if g.kind == 'interview' %}
     <li class="group">
       <header class="g-head">
         <h2>{% if g.transcript_id %}<a href="/p/{{ g.project_id }}/t/{{ g.transcript_id }}">{{ g.heading }}</a>{% else %}{{ g.heading }}{% endif %}</h2>
@@ -58,7 +172,7 @@
           {%- if g.participant and g.title != g.participant %}{% set _ = bits.append(g.title) %}{% endif -%}
           {%- if g.interview_date %}{% set _ = bits.append(g.interview_date.strftime('%B %-d, %Y')) %}{% endif -%}
           {%- if not project %}{% set _ = bits.append(projects.get(g.project_id, '')) %}{% endif -%}
-          {%- set _ = bits.append(g.total ~ ' match' ~ ('es' if g.total != 1 else '')) -%}
+          {%- set _ = bits.append(g.total ~ (' highlight' ~ ('s' if g.total != 1 else '') if results.browsing else ' match' ~ ('es' if g.total != 1 else ''))) -%}
           {{ bits|reject('equalto', '')|join(' · ') }}</p>
       </header>
       <ol class="matches">
@@ -72,9 +186,33 @@
       </details>
       {% endif %}
     </li>
+    {% else %}
+    <li class="group wide {{ g.kind }}">
+      <header class="g-head">
+        <h2>{% if g.tag %}{{ chip(g.tag) }}{% elif g.kind == 'project' %}<a href="/p/{{ g.project_id }}">{{ g.heading }}</a>{% else %}{{ g.heading }}{% endif %}</h2>
+        {%- set passages = g.total - g.spread.highlights %}
+        <p class="spread small"{% if g.spread.note %} title="{{ g.spread.note }}"{% endif %}>
+          {%- if g.spread.highlights %}{{ g.spread.label }}{% endif -%}
+          {%- if passages %}{{ ' · ' if g.spread.highlights }}{{ passages }} transcript passage{{ 's' if passages != 1 }}{% if not g.spread.highlights %} · {{ g.spread.people }}{% endif %}{% endif -%}
+        </p>
+      </header>
+      <ol class="matches">
+        {% for m in g.shown %}{{ match_row(m, True) }}{% endfor %}
+      </ol>
+      {% if g.hidden %}
+      <details class="more">
+        <summary class="small">Show {{ g.hidden|length }} more {{ 'in this project' if g.kind == 'project' else 'with this tag' if g.kind == 'tag' else 'without a tag' }}</summary>
+        <ol class="matches">{% for m in g.hidden %}{{ match_row(m, True) }}{% endfor %}</ol>
+      </details>
+      {% endif %}
+      {% if g.not_listed %}<p class="muted small not-listed">{{ g.not_listed }} more not listed. Add words or filters to narrow it down.</p>{% endif %}
+    </li>
+    {% endif %}
   {% endfor %}
   </ol>
 {% endif %}
 </div>
+{% elif saved %}
+<p class="muted small">Open one of your saved searches, or type some words.</p>
 {% endif %}
 {% endblock %}

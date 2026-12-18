@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% from "_tag.html" import chip %}
+{% from "_tag_filters.html" import tag_filters %}
+{% import "_pager.html" as pg %}
+{% block title %}Add evidence · {{ d.title }}{% endblock %}
+{% block crumbs %}<span>/</span><a href="/p/{{ project.id }}/decisions">Decisions</a><span>/</span><a href="/p/{{ project.id }}/d/{{ d.id }}">{{ d.title|truncate(40) }}</a><span>/</span><span>Add evidence</span>{% endblock %}
+{%- set base = '/p/' ~ project.id ~ '/d/' ~ d.id %}
+{%- set keep = '&stance=' ~ stance ~ ('&q=' ~ q|urlencode if q else '') %}
+{% block content %}
+<h1>Add evidence</h1>
+<p class="lead">{{ d.title }}</p>
+<form method="get" action="{{ base }}/add" class="inline pick-search">
+  <input type="hidden" name="stance" value="{{ stance }}">
+  {% if tag_id %}<input type="hidden" name="tag" value="{{ tag_id }}">{% endif %}
+  <input name="q" value="{{ q }}" placeholder="Words in the highlight" aria-label="Words in the highlight"><button class="secondary">Find</button>
+</form>
+<div class="chips filters">
+  {{ chip({'name': 'All', 'color': None}, None, base ~ '/add?' ~ keep[1:], not tag_id) }}
+  {{ tag_filters(tags, tag_counts, base ~ '/add?' ~ keep[1:] ~ '&tag=', tag_id) }}
+</div>
+<form method="post" action="{{ base }}/evidence" class="pick-form">
+  {{ pg.count(pager, 'highlights') }}
+  <ul class="pick-list">
+  {% for h in items %}
+    <li><label class="pick{{ ' used' if h.id in used }}">
+      <input type="checkbox" name="h" value="{{ h.id }}">
+      <span><span class="pick-text">{{ h.text }}</span>
+        <span class="muted small">{{ titles.get(h.transcript_id, 'Not linked to an interview') }}{% if h.start_ms is not none %} · {{ h.start_ms|ms }}{% endif %}{% if h.id in used %} · <strong>Already evidence {{ 'against' if used[h.id] == 'contradicts' else 'for' }} it</strong>{% endif %}</span></span>
+    </label></li>
+  {% else %}
+    <li class="muted">No highlights match.{% if not total and not q and not tag_id %} Highlight passages in the project's transcripts first.{% endif %}</li>
+  {% endfor %}
+  </ul>
+  {% if items %}
+  <div class="pick-bar">
+    <fieldset class="inline-radios"><legend class="visually-hidden">For or against the decision</legend>
+      <label><input type="radio" name="stance" value="supports"{% if stance != 'contradicts' %} checked{% endif %}> Evidence for</label>
+      <label><input type="radio" name="stance" value="contradicts"{% if stance == 'contradicts' %} checked{% endif %}> Evidence against</label>
+    </fieldset>
+    <button>Add the ticked highlights</button>
+    <a href="{{ base }}">Back to the decision</a>
+  </div>
+  {% endif %}
+</form>
+{% if pager.next %}<p><a class="button secondary" href="{{ pager.next }}">Next {{ pager.per }}</a></p>{% endif %}
+{% if pager.newest %}<p><a class="small" href="{{ pager.newest }}">Back to the first page</a></p>{% endif %}
+{% endblock %}

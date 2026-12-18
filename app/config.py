@@ -132,6 +132,11 @@ class Settings(BaseSettings):
     usage_view_password: str = ""     # unset = no /usage page
     usage_keep_days: int = 400        # daily totals older than this are deleted
 
+    # The operator's admin dashboard at /ops (app/ops.py, docs/admin-dashboard.md): revenue, customers, usage and
+    # server health, from account details only. Off unless set: a comma-separated list of account email addresses
+    # that may open it. Those accounts also need two-factor sign-in turned on. Everyone else gets "not found".
+    operator_emails: str = ""
+
     # Serve the read-only MCP server inside the web app at BASE_URL/mcp, for MCP clients that connect over
     # HTTP with an API token (docs/mcp.md). Off by default; `python -m app.mcp_server --http` still works.
     mcp_http: bool = False
@@ -180,7 +185,9 @@ class Settings(BaseSettings):
     transcribe_speakers: bool = True           # tell speakers apart ("Speaker 1", "Speaker 2")
     transcribe_max_minutes: int = 120          # longest recording accepted (memory: about 4 MB per minute while it runs)
     transcribe_max_upload_mb: int = 500        # largest file accepted
-    transcribe_idle_unload_minutes: float = 5  # free the model's memory after this long with no work (0 = keep it loaded)
+    transcribe_idle_unload_minutes: float = 5
+    # Workspace re-import (app/workspace_import.py): largest export zip accepted through the web page or the API.
+    import_max_mb: int = 500  # free the model's memory after this long with no work (0 = keep it loaded)
 
     @field_validator("database_url", mode="before")
     @classmethod

@@ -15,7 +15,7 @@ setting can't be added without documenting it.
 | Variable | Default | Meaning |
 |---|---|---|
 | `DATABASE_URL` | `postgresql+psycopg://app:app@localhost:5432/app` | Postgres 15 or newer. `postgres://` and `postgresql://` addresses from hosts such as Railway are accepted as they are. Docker Compose sets this for you |
-| `SECRET_KEY` | none | Encrypts the AI keys workspaces save. Without it, workspaces can't save keys. Make one with `openssl rand -hex 32`, keep a copy with your backups, and never change it: a new one makes saved keys unreadable |
+| `SECRET_KEY` | none | Encrypts the AI keys workspaces save and the secrets behind two-factor sign-in. Without it, workspaces can't save keys and nobody can turn on two-factor sign-in. Make one with `openssl rand -hex 32`, keep a copy with your backups, and never change it: a new one makes saved keys unreadable and locks out everyone who uses two-factor sign-in until you run `vaundro reset-2fa` for them |
 | `APP_NAME` | `Vaundro` | Name shown in the page titles |
 
 ## Accounts and sign-in
@@ -67,6 +67,7 @@ Details: [transcription.md](transcription.md).
 | `TRANSCRIBE_SPEAKERS` | `true` | Tell speakers apart ("Speaker 1", "Speaker 2") |
 | `TRANSCRIBE_MAX_MINUTES` | `120` | Longest recording accepted |
 | `TRANSCRIBE_MAX_UPLOAD_MB` | `500` | Largest file accepted |
+| `IMPORT_MAX_MB` | `500` | Largest workspace export (zip) accepted by Workspace settings, Import, and the import API ([export-import.md](export-import.md)) |
 | `TRANSCRIBE_IDLE_UNLOAD_MINUTES` | `5` | Free the model's memory after this long with no work (`0` keeps it loaded) |
 
 ## Email
@@ -167,6 +168,7 @@ public demo".
 | `USAGE_COUNTS` | `false` | Demo only: count a few actions as daily totals ([analytics.md](analytics.md)) |
 | `USAGE_VIEW_PASSWORD` | empty | Demo only: password for the `/usage` page; empty means no page |
 | `USAGE_KEEP_DAYS` | `400` | Demo only: days of counts to keep |
+| `OPERATOR_EMAILS` | empty | Accounts (comma-separated email addresses) that may open the operator dashboard at `/ops`; they also need two-factor sign-in. Empty means no dashboard ([admin-dashboard.md](admin-dashboard.md)) |
 
 ## Hosted service
 

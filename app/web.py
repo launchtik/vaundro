@@ -21,7 +21,7 @@ from sqlalchemy.orm import Session, defer
 
 from app.importers.common import clean_text
 from app import textmatch
-from app import access_log, audit, auth, billing, citations, recording, search_view, services, spread, terms, usage
+from app import access_log, audit, auth, billing, citations, onboarding, recording, search_view, services, spread, terms, usage
 from app.ai import analysis
 from app.ai import settings as ai_settings
 from app.ai.providers import AIError
@@ -98,7 +98,10 @@ def _render(request: Request, name: str, /, status_code: int = 200, **ctx) -> HT
                is_owner=auth.has_role(role, "owner"), plan_state=plan_state)
     s = get_settings()
     ctx.update(demo=s.demo_mode, demo_ttl_hours=s.demo_ttl_hours, usage_on=usage.enabled())
+    from app import ops
+    ctx.setdefault("operator", ops.is_operator(user, s))
     ctx.setdefault("nav_projects", getattr(request.state, "nav_projects", None) or [])
+    ctx.setdefault("inbox_unread", getattr(request.state, "inbox_unread", 0))
     return templates.TemplateResponse(request, name, ctx, status_code=status_code)
 
 
@@ -148,6 +151,8 @@ def web_user(request: Request, db: Session = SessionDep) -> User:
         raise EmailNotConfirmed()
     if terms.must_accept(user):
         raise TermsNotAccepted()
+    from app import comments
+    request.state.inbox_unread = comments.unread_count(db, user)
     return user
 
 
@@ -434,7 +439,9 @@ def sample_project(request: Request, slug: str, user: User = WebUser, db: Sessio
     hidden = _hidden(request, db, ws)
     existing = db.scalar(select(Project).where(Project.workspace_id == ws.id, Project.name == SAMPLE_NAME,
                                                Project.id.notin_(hidden)).order_by(Project.created_at).limit(1))
+    onboarding.note_sample(db, ws.id)
     if existing is not None:
+        db.commit()
         return _redirect(f"/p/{existing.id}")
     p = Project(workspace_id=ws.id, name=SAMPLE_NAME, description=SAMPLE_DESCRIPTION)
     db.add(p)
@@ -585,21 +592,6 @@ def delete_tag(slug: str, tag_id: uuid.UUID, request: Request, user: User = WebU
     return _redirect(_back(request, f"/w/{slug}"), f"Deleted tag “{name}”. Its highlights are kept.")
 
 
-@router.get("/w/{slug}/search", response_class=HTMLResponse)
-def workspace_search(slug: str, request: Request, q: str = "", tag: str = "", user: User = WebUser, db: Session = SessionDep):
-    ws = _ws(request, db, slug, "viewer")
-    tag_id = _uuid_or_none(tag)
-    hidden = _hidden(request, db, ws)
-    results = search_view.search(db, q, workspace_id=ws.id, tag_id=tag_id, hidden=hidden)
-    if q.strip():
-        usage.record("search", ws.id)  # that a search ran; never what was searched
-    projects = {p.id: p.name for p in db.scalars(select(Project).where(Project.workspace_id == ws.id,
-                                                                        Project.id.notin_(hidden)))}
-    tags = _visible_tags(request, db, ws, select(Tag).where(Tag.workspace_id == ws.id))
-    return _render(request, "search.html", ws=ws, project=None, q=q, tag_id=tag_id, results=results, projects=projects,
-                   tags=tags)
-
-
 def _uuid_or_none(value: str) -> uuid.UUID | None:
     try:
         return uuid.UUID(value) if value else None
@@ -659,6 +651,17 @@ def _first_run(request: Request, db: Session, p: Project, ws: Workspace, n_trans
     if db.scalar(select(AIResult.id).where(AIResult.project_id == p.id, AIResult.kind == "answer").limit(1)):
         return None
     return {"step": 5, "ai_ready": ai_settings.read(db, ws.id).source != "none"}
+
+
+def _walkthrough(request: Request, db: Session, p: Project, ws: Workspace) -> dict | None:
+    """The three steps shown on an interview while the project is new: 1 (select a passage) until the project has a
+    highlight, then 3 (ask a question) until it has an AI answer. Step 2 (tag and save) is set in the browser while
+    the new-highlight box is open. Same people and same end as the project page's guide sheets."""
+    n = db.scalar(select(func.count(Highlight.id)).where(Highlight.project_id == p.id)) or 0
+    run = _first_run(request, db, p, ws, 1, {"all": n})
+    if run is None:
+        return None
+    return {"step": 1 if run["step"] == 4 else 3, "ai_ready": run.get("ai_ready", True)}
 
 
 def _access(request: Request, db: Session, p: Project, ws: Workspace) -> dict:
@@ -882,21 +885,13 @@ def highlights(project_id: uuid.UUID, request: Request, tag: str = "", untagged:
     items = _paged(db, q.order_by(Highlight.created_at.desc(), Highlight.id.desc()), page)
     titles, recordings = _transcript_names(db, p.id)
     tags = services.tags_for_project(db, p)
+    from app import comments
     return _render(request, "highlights.html", ws=ws, project=p, items=items, titles=titles, recordings=recordings,
+                   hl_talk=comments.counts(db, "highlight", [h.id for h in items]),
+                   talk_on=billing.allows(db, ws, comments.FEATURE, getattr(request.state, "plan_state", None)),
                    filtered=spread.of_query(db, q) if tag_id or untagged else None,
                    tags=tags, total=total, pager=_pager(request, page, total, len(items)),
                    tag_id=tag_id, untagged=bool(untagged), tag_counts=spread.by_tag(db, ws.id, p.id))
-
-
-@router.get("/p/{project_id}/search", response_class=HTMLResponse)
-def project_search(project_id: uuid.UUID, request: Request, q: str = "", tag: str = "", user: User = WebUser, db: Session = SessionDep):
-    p, ws = _project(request, db, project_id, "viewer")
-    tag_id = _uuid_or_none(tag)
-    results = search_view.search(db, q, project_id=p.id, tag_id=tag_id)
-    if q.strip():
-        usage.record("search", ws.id)  # that a search ran; never what was searched
-    return _render(request, "search.html", ws=ws, project=p, q=q, tag_id=tag_id, results=results, projects={p.id: p.name},
-                   tags=services.tags_for_project(db, p))
 
 
 # --- transcripts -----------------------------------------------------------------
@@ -1047,11 +1042,15 @@ def transcript(project_id: uuid.UUID, transcript_id: uuid.UUID, request: Request
     tags = services.tags_for_project(db, p)
     summary = _latest(db, p.id, "summary", t.id)
     summary = summary[0] if summary else None
+    from app import comments, comments_web
+    talk = comments_web.discussion(request, db, p, ws, comments.target(db, p, "transcript", t.id), user)
     return _render(request, "transcript.html", ws=ws, project=p, t=t, items=items,
                    body_html=render_body(t, items, found, mark), cited=cited,
+                   talk=talk, hl_talk=comments.counts(db, "highlight", [h.id for h in items]),
                    correctable=correct.correctable(t), to_check=to_check(t.segments),
                    summary=summary, places=citations.places(db, p.id, [summary] if summary else []),
-                   tags=tags, tags_data=[{"id": str(x.id), "name": x.name} for x in tags])
+                   tags=tags, tags_data=[{"id": str(x.id), "name": x.name} for x in tags],
+                   walk=_walkthrough(request, db, p, ws))
 
 
 @router.post("/p/{project_id}/t/{transcript_id}/edit")

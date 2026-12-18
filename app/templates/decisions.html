@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Decisions · {{ project.name }}{% endblock %}
+{% block crumbs %}<span>/</span><a href="/p/{{ project.id }}">{{ project.name }}</a><span>/</span><span>Decisions</span>{% endblock %}
+{% block content %}
+<h1>Decisions <small class="muted">{{ items|length }}</small></h1>
+<p class="lead">Write down what the team decided and the evidence behind it, so that months from now anyone can see why.</p>
+{% if can_edit %}
+<form method="post" action="/p/{{ project.id }}/decisions" class="inline report-new">
+  <input name="title" maxlength="300" required placeholder="The decision, e.g. Make CSV import the first setup step" aria-label="The decision">
+  <button>Write it down</button>
+</form>
+{% endif %}
+{% if items %}
+<table class="list decisions-list">
+  <thead><tr><th>Decision</th><th>Status</th><th>Evidence</th>{% if tracking or owners %}<th>Owner</th>{% endif %}<th>Changed</th></tr></thead>
+  <tbody>
+  {% for d, nf, na in items %}
+    <tr><td><a href="/p/{{ project.id }}/d/{{ d.id }}">{{ d.title }}</a>
+        {%- if new.get(d.id) %} <a class="badge new-ev" href="/p/{{ project.id }}/d/{{ d.id }}#new">{{ new[d.id] }} new</a>{% endif %}</td>
+      <td><span class="dstatus dstatus-{{ d.status }}">{{ decision_status_label(d.status) }}</span>
+        {%- if d.decided_on and d.status != 'proposed' %} <span class="muted small">{{ d.decided_on.strftime('%-d %b %Y') }}</span>{% endif %}</td>
+      <td class="small">{{ nf }} for{% if na %} · <span class="against-line">{{ na }} against</span>{% endif %}</td>
+      {% if tracking or owners %}<td class="small">{{ owners[d.owner_id].display_name if d.owner_id in owners else '' }}</td>{% endif %}
+      <td class="muted small">{{ d.updated_at.strftime('%-d %b %Y') }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="muted">No decisions in this project yet.{% if not can_edit %} Editors can write one down.{% endif %}</p>
+{% endif %}
+<p class="small muted">Decision notes are seen only by people who can see this project.</p>
+{% endblock %}

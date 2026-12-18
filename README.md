@@ -189,9 +189,16 @@ closed. Then set up backups, and know how to update:
   Secure when the site is served over HTTPS. **Account** lists the devices
   you're logged in on (browser, system, last activity), and you can log out
   any one of them or all the others. Changing your password
-  logs out your other devices. Ten wrong passwords in 15 minutes for one
+  logs out your other devices. **Two-factor sign-in** (Account page) adds a
+  code from an authenticator app at log-in, with ten single-use recovery codes
+  for a lost phone. It needs `SECRET_KEY` (the app secret is stored encrypted
+  with it). API tokens and the MCP server are not affected. If someone loses
+  both, the server admin turns it off with `vaundro reset-2fa EMAIL`. Ten wrong passwords in 15 minutes for one
   email, or from one IP address, lock it out for 15 minutes ("Too many failed
   attempts"). The counter lives in the app process, so a restart clears it.
+  One address can make at most 20 new accounts an hour. Pages send a Content
+  Security Policy that allows scripts only from the app itself, and changing
+  your password makes any reset link already emailed stop working.
 - **Email**: a self-hosted server sends none until you set up an SMTP
   service ([docs/email.md](docs/email.md)). Then it sends password reset
   links and an address check for open sign-ups. The hosted service sends

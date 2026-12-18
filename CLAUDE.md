@@ -25,6 +25,10 @@ Product name: Vaundro (picked by the maintainer on 11 Dec 2026). The name appear
   `require_role`; `app/api/account.py` `/api/v1/me`
 - `app/web_auth.py` + templates `setup/login/signup/invite/account/members.html`; `app/cli.py`
   (`vaundro` admin commands: create-user, reset-password, add-member, create-token, list-users)
+- `app/two_factor.py` two-factor sign-in: TOTP (RFC 6238, secret Fernet-encrypted from `SECRET_KEY`, last used
+  step stored so a code works once), hashed single-use recovery codes, the log-in challenge (cookie `vaundro_2fa`,
+  path /login, 10 min, 5 tries); pages in `app/web_two_factor.py`, the `/login/code` step in `web_auth.py`,
+  `vaundro reset-2fa` in the CLI
 - `app/api/workspaces.py` workspaces, projects, tags (CRUD, counts), workspace search
 - `app/api/projects.py` project, transcripts (paste/upload/batch), highlights, project search, Dovetail import
 - `app/services.py` logic shared by the API and the web UI (uploads, highlights, search)
@@ -33,10 +37,26 @@ Product name: Vaundro (picked by the maintainer on 11 Dec 2026). The name appear
   `vtt.py` (VTT/SRT, unpadded Teams cue times, speaker-on-its-own-line cues), `structured.py` (JSON/CSV transcripts,
   key aliases in `JSON_KEYS`/`CSV_HEADERS`), `dovetail_csv.py` (header aliases in `HEADER_ALIASES`).
   Recorder formats and which are unverified: docs/recorder-formats.md; tests in `tests/test_recorders.py`
+- `app/search_web.py` search pages and saved searches (query: `q`, `group`, `only`, `project`, `tag`,
+  `participant`, `interview`, `from`, `to`); `app/search_view.py` groups results by interview, project or tag
 - `app/textmatch.py` tolerant quote matching (whitespace, case, curly quotes)
 - `app/spread.py` evidence spread: highlights · interviews · participants (`by_tag`, `of_query`, `of_highlights`,
   `of_transcripts`, `from_interviews`). Any new place that counts highlights (reports, collections, cross-project
   views) shows these three together from here, so one vocal participant can't look like many.
+- `app/reports.py` research reports (findings, evidence for/against, sources; quotes keep a snapshot of the
+  highlight), `app/reports_web.py` routes under `/p/{id}/reports` and `/p/{id}/r/{rid}`, `app/report_pdf.py` PDF
+  via fpdf2 with fonts in `app/fonts/`, `app/report_md.py` Markdown and the "Copy with source" text
+  (`app/static/copy-quote.js`). docs/reports.md. No outside sharing yet.
+- `app/decisions.py` decision notes (question, outcome, rationale, status, evidence for/against as highlight
+  snapshots like report quotes, links to reports/findings, history in `decision_events`; migration 0028),
+  `app/decisions_web.py` routes under `/p/{id}/decisions` and `/p/{id}/d/{did}`. Owners, the Implemented status and
+  new evidence (highlights added later that share a tag with the evidence) are plan feature `decision_tracking`.
+  docs/decisions.md.
+- `app/comments.py` comments and replies (one level) on highlights, transcripts, reports and decision notes,
+  @mentions (names, emails, the menu; only people who can see the project; a name two people share mentions nobody),
+  and the inbox (`notifications`: mention, reply, assigned owner; hidden once the project can't be seen); migration
+  0031. `app/comments_web.py` routes `/p/{id}/comments`, `/p/{id}/h/{hid}` (one highlight's page) and `/inbox`.
+  Writing is plan feature `comments`. No email yet. docs/comments.md.
 - `app/ai/` AI analysis: `providers.py` (AIProvider protocol, AnthropicProvider, FakeProvider for tests,
   `get_provider`: a workspace's own settings (key, or an `openai`/`azure` server URL) win and then use only the
   workspace's key; otherwise env `AI_*` with `AI_API_KEY` > `ANTHROPIC_API_KEY`/`OPENAI_API_KEY`/`AZURE_OPENAI_API_KEY`),
@@ -45,6 +65,15 @@ Product name: Vaundro (picked by the maintainer on 11 Dec 2026). The name appear
   parsing, the private-address guard for workspace URLs on hosted instances), `analysis.py`
   (themes, summaries, Q&A; prompts number items [H1]/[P1] and quotes are verified with `textmatch`),
   `keys.py` (Fernet encryption from `SECRET_KEY`), `settings.py`. Routes in `app/api/ai.py` and `app/web.py`.
+  `cross.py` questions across projects (plan feature `cross_project_ai`): only projects the asker can see, at
+  least two; answers in `cross_answers` (migration 0030; a trigger deletes answers when one of their projects is
+  deleted) and shown only to people who can see every project they read. Routes in `app/cross_web.py`
+  (`/w/{slug}/ask`, `/api/v1/workspaces/{id}/ai/ask` and `/ai/answers`).
+  `evidence.py` evidence checks (plan feature `evidence_ai`): a claim or a decision note weighed against the
+  chosen projects, reusing `cross.py`'s material, `Checker` and privacy rules; per-interview counts keep
+  explicit, inferred, both-ways and not-discussed apart (never percentages); a contradiction is kept only if
+  both quotes are found. Saved in `evidence_checks` (migration 0032). Routes in `app/evidence_web.py`
+  (`/w/{slug}/evidence`, `/api/v1/workspaces/{id}/ai/evidence`); decision notes link in via `#weigh`.
 - `app/audit.py` audit log: `record()` adds an `audit_events` row in the caller's transaction (sign-ins, account,
   token, member/invite/role, AI key changes, deletions; never secrets). Owners read it at `/w/{slug}/audit` and
   `GET /api/v1/workspaces/{id}/audit`; `vaundro audit` for the server. New owner/admin actions must call it.
@@ -67,7 +96,14 @@ Product name: Vaundro (picked by the maintainer on 11 Dec 2026). The name appear
   `app/backup_store.py` (S3 signing) and `app/restore.py` (`python3 -m app.restore`: restore into an empty DB and
   compare with the manifest) are standard library only and Python 3.9 safe: they run on the operator's computer
   without Vaundro installed. Keep them that way (tests/test_backup_restore.py checks).
+- `app/ops.py` operator dashboard data (revenue from list prices, customers, usage, onboarding, server health), `app/ops_web.py` `/ops` (404 unless the account is in `OPERATOR_EMAILS`; also needs two-factor on; never in the demo; each visit audited), templates `ops.html`/`ops_2fa.html`, docs/admin-dashboard.md. Account details, counts and sizes only: never read or show project, transcript, highlight, tag, report or AI text there. Restore drills are recorded in `restore_drills` (migration 0028) from the page or `vaundro backup drill-done`.
 - `app/export.py` workspace export zip (owners; `/w/{slug}/export`, `GET /api/v1/workspaces/{id}/export`)
+  Format 2 with `manifest.json` checksums; secrets never exported; every table is either exported or listed in
+  `export.NOT_EXPORTED` (a test checks). `app/workspace_import.py` loads an export into an EMPTY workspace
+  (`/w/{slug}/import`, `POST /api/v1/workspaces/{id}/import?dry_run=`): validates everything first, writes in one
+  savepoint, keeps ids that are free and remaps the rest (also inside JSON blobs), adds members only on request.
+  When you add a table or a column that holds research, add it to both files (docs/export-import.md).
+  Comments by people not on the new server keep `comments.author_name` (migration 0033).
 - `app/deletion.py` workspace deletion (DB cascade) and account deletion (only-member workspaces go with it;
   only owner of a shared workspace blocks it). Pages: `/w/{slug}/settings`, `/account#delete`
 - `app/mcp_server.py` read-only MCP tools (`python -m app.mcp_server`, or `vaundro-mcp`; `--http` for HTTP)
@@ -79,6 +115,9 @@ Product name: Vaundro (picked by the maintainer on 11 Dec 2026). The name appear
 - `app/models.py` ORM; `migrations/versions/` is the schema source of truth
   (plain SQL via `op.execute`; add new numbered revisions, never edit 0001 after release)
 - `tests/` run against a real Postgres: set `TEST_DATABASE_URL` (the suite wipes that DB)
+- `tests/test_journeys.py`: the 11 end-to-end journeys (spec G), through TestClient; `tests/browser/`: the same
+  journeys in Chromium (Playwright, live server in-process), run by `.github/workflows/browser.yml`; they skip
+  where Playwright or Chromium is missing. A feature a journey needs that isn't built yet is a skip with the reason.
 
 ## Data model
 
@@ -98,6 +137,8 @@ Migration 0006: `transcript_views` (same guard, no FKs). Migration 0007: `railwa
 Migration 0011: `transcripts.recording_url`, a link to the team's own copy of the recording (http/https only,
 checked in `app/recording.py` and by a CHECK constraint). `play_link` turns it and a highlight's `start_ms` into
 "Play at 12:34" (start time for YouTube, Vimeo, Loom and media files; the time shown for other hosts).
+Migration 0025: `workspace_onboarding`, the time each workspace first reached each getting-started step, written by
+triggers on insert into projects/transcripts/highlights/ai_results (`app/onboarding.py`, `vaundro onboarding`).
 Sessions: `expires_at` is fixed at sign-in + `SESSION_DAYS`; idle sign-out after `SESSION_IDLE_MINUTES` uses
 `last_seen_at` (refreshed at most every min(10 min, idle/4)). Hosted plans will bill per workspace, so membership and
 roles hang off workspaces, not off a separate org table.

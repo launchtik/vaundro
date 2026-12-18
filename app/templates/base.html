@@ -25,6 +25,9 @@
     <button type="button" class="side-fold" aria-controls="side" aria-expanded="true" title="Fold the sidebar"><span class="visually-hidden">Fold the sidebar</span><span aria-hidden="true">«</span></button>
     <button type="button" class="side-close" title="Close the menu"><span class="visually-hidden">Close the menu</span><span aria-hidden="true">✕</span></button>
   </div>
+  <ul class="side-list side-inbox">
+    <li><a href="/inbox"{% if path == '/inbox' %} aria-current="page"{% endif %}>Inbox{% if inbox_unread %} <span class="side-count"><span class="visually-hidden">, </span>{{ inbox_unread }}<span class="visually-hidden"> new</span></span>{% endif %}</a></li>
+  </ul>
   {% if ws %}
   <div class="side-ws">
     <span class="side-label">Workspace</span>
@@ -41,6 +44,14 @@
     <li class="side-new"><a href="/w/{{ ws.slug }}#new-project">+ New project</a></li>
     {%- endif %}
   </ul>
+  {%- if nav_projects %}
+  <ul class="side-list side-cross">
+    {%- if nav_projects|length > 1 %}
+    <li><a href="/w/{{ ws.slug }}/ask"{% if path == '/w/' ~ ws.slug ~ '/ask' %} aria-current="page"{% endif %}>Ask across projects</a></li>
+    {%- endif %}
+    <li><a href="/w/{{ ws.slug }}/evidence"{% if path == '/w/' ~ ws.slug ~ '/evidence' %} aria-current="page"{% elif path.startswith('/w/' ~ ws.slug ~ '/evidence/') %} aria-current="true"{% endif %}>Weigh the evidence</a></li>
+  </ul>
+  {%- endif %}
   <h2 class="side-h">People</h2>
   <ul class="side-list">
     <li><a href="/w/{{ ws.slug }}/members"{% if path == '/w/' ~ ws.slug ~ '/members' %} aria-current="page"{% endif %}>Members</a></li>
@@ -58,6 +69,12 @@
   {% else %}
   <ul class="side-list side-home">
     <li><a href="/?all=1"{% if path == '/' %} aria-current="page"{% endif %}>Workspaces</a></li>
+  </ul>
+  {% endif %}
+  {% if operator %}
+  <h2 class="side-h">This server</h2>
+  <ul class="side-list">
+    <li><a href="/ops"{% if path == '/ops' %} aria-current="page"{% endif %}>Operator dashboard</a></li>
   </ul>
   {% endif %}
   <div class="side-foot">
@@ -108,6 +125,7 @@ release:end #}
 <script src="{{ asset('side.js') }}" defer></script>
 <script src="{{ asset('select.js') }}" defer></script>
 <script src="{{ asset('ui.js') }}" defer></script>
+<script src="{{ asset('copy-quote.js') }}" defer></script>
 {% block scripts %}{% endblock %}
 </body>
 </html>

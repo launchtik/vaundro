@@ -122,16 +122,23 @@
             HttpOnly and SameSite=Lax, and Secure over HTTPS. Only a SHA-256 hash of each session
             token is stored. The account page lists the devices you're logged in on, and you can
             log out any one of them or all the others.</li>
+          <li><strong>Two-factor sign-in</strong>: anyone can turn it on from their account page. Logging
+            in then also needs a 6-digit code from an authenticator app, or one of ten recovery codes,
+            each usable once. The app secret is stored encrypted, recovery codes only as hashes, and a
+            code can't be used twice. Five wrong codes end the log-in attempt, and ten in 15 minutes
+            block further tries. API tokens are not affected.</li>
           <li><strong>Wrong passwords</strong>: ten failures in 15 minutes for one email address,
             or from one IP address, block further tries for 15 minutes.</li>
           <li><strong>API tokens</strong> are created per account, read-only or read and write,
             and act as that account. Only their hashes are stored.</li>
           <li><strong>Forms</strong> posted from the browser must come from Vaundro's own
-            address. Pages can't be framed by other sites, and over HTTPS the server asks
-            browsers to keep using HTTPS.</li>
+            address. Pages can't be framed by other sites, load scripts only from Vaundro itself
+            (a Content Security Policy), and over HTTPS the server asks browsers to keep using HTTPS.</li>
+          <li><strong>New accounts</strong>: one network address can make at most 20 accounts an
+            hour.</li>
         </ul>
-        <p>There is no two-factor sign-in and no single sign-on yet. See
-          <a href="#limits">known limits</a>.</p>
+        <p>There is no single sign-on yet, and workspace owners can't yet require two-factor sign-in
+          for their members. See <a href="#limits">known limits</a>.</p>
       </section>
 
       <section id="isolation">
@@ -208,7 +215,7 @@
           <li><strong>Recordings</strong> sent for transcription are kept in the database only
             until their transcript is made, or the job fails, and then deleted. Vaundro keeps only
             a link if you add one to your own copy.</li>
-          <li><strong>AI keys</strong> are encrypted with a key made from the server's
+          <li><strong>AI keys</strong> and two-factor secrets are encrypted with a key made from the server's
             <code>SECRET_KEY</code>. They are never shown again (only the last four characters),
             never logged and never exported.</li>
           <li><strong>Interview text is not encrypted by Vaundro.</strong> It sits in Postgres
@@ -305,8 +312,8 @@
         <ul>
           <li>No independent security audit or penetration test has been done.</li>
           <li>No certifications or reports: no SOC 2, ISO 27001, HIPAA or similar.</li>
-          <li>No single sign-on (planned for the Business plan), no SCIM and no two-factor
-            sign-in.</li>
+          <li>No single sign-on (planned for the Business plan) and no SCIM. Two-factor sign-in is
+            each person's choice; owners can't require it yet.</li>
           <li>A self-hosted server sends no email until its admin sets up a mail service. Until
             then, forgotten passwords are reset by whoever runs the server, with a command. The
             hosted service sends its account emails through Resend.</li>

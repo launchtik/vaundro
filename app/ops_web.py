@@ -1,0 +1,49 @@
+"""The operator's admin dashboard: GET /ops and recording a restore drill. See app/ops.py.
+
+"Not found" for everyone who isn't an operator (OPERATOR_EMAILS), so the page doesn't show that it exists.
+An operator account without two-factor sign-in gets a page asking to turn it on first.
+"""
+from typing import Annotated
+
+from fastapi import APIRouter, Form, Request
+from fastapi.responses import HTMLResponse
+from sqlalchemy.orm import Session
+
+from app import audit, billing, onboarding, ops
+from app.api.deps import SessionDep
+from app.config import get_settings
+from app.models import User
+from app.web import WebUser, _redirect, _render, render_not_found
+
+router = APIRouter()
+
+
+@router.get("/ops", response_class=HTMLResponse, include_in_schema=False)
+def ops_page(request: Request, user: User = WebUser, db: Session = SessionDep):
+    state = ops.access(user)
+    if state == "hidden":
+        return render_not_found(request)
+    if state == "needs_2fa":
+        return _render(request, "ops_2fa.html", status_code=403)
+    now = billing.now()
+    rows, total = ops.customers(db)
+    page = dict(
+        now=now, hosted=billing.enabled(), rev=ops.revenue(db, now), rows=rows, total=total,
+        counts=ops.status_counts(rows), funnel=onboarding.funnel(db), steps=onboarding.STEPS,
+        infra=ops.infrastructure(db, now=now), trial_days=get_settings().hosted_trial_days,
+        money=ops.money, size=ops.size, ago=ops.ago, renewal_days=ops.RENEWAL_DAYS,
+        drill_due_days=ops.DRILL_DUE_DAYS)
+    audit.record(db, "operator.dashboard_opened", request=request, actor=user)
+    db.commit()
+    return _render(request, "ops.html", **page)
+
+
+@router.post("/ops/restore-drill", include_in_schema=False)
+def record_drill(request: Request, copy_key: Annotated[str, Form()] = "",
+                 user: User = WebUser, db: Session = SessionDep):
+    if ops.access(user) != "open":
+        return render_not_found(request)
+    d = ops.record_drill(db, user.email, copy_key)
+    audit.record(db, "operator.restore_drill_recorded", request=request, actor=user, target=d.copy_key)
+    db.commit()
+    return _redirect("/ops#infrastructure", "Restore drill recorded for today.")

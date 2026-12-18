@@ -26,7 +26,9 @@
     {%- if not first_run.ai_ready %} AI runs on your own key{% if is_owner %}, so add one in <a href="/w/{{ ws.slug }}#ai">AI settings</a> first{% else %}, so a workspace owner adds one first{% endif %}.{% endif %}{% endcall %}
   {% endif %}
   <p class="actions"><a class="button" href="/p/{{ project.id }}/highlights">All highlights</a>
-    <a class="button secondary" href="/p/{{ project.id }}/ai">AI analysis</a></p>
+    <a class="button secondary" href="/p/{{ project.id }}/ai">AI analysis</a>
+    <a class="button secondary" href="/p/{{ project.id }}/reports">Reports</a>
+    <a class="button secondary" href="/p/{{ project.id }}/decisions">Decisions</a></p>
   {% if transcripts and can_edit and demo and sample_questions %}
   <form method="post" action="/p/{{ project.id }}/ai/ask" class="q-list" aria-labelledby="q-list-label">
     <input type="hidden" name="via" value="sample">
@@ -37,7 +39,7 @@
     </ul>
   </form>
   {% elif transcripts and can_edit %}
-  <form method="post" action="/p/{{ project.id }}/ai/ask" class="inline ask-inline">
+  <form method="post" action="/p/{{ project.id }}/ai/ask" class="inline ask-inline" id="ask">
     <input name="question" maxlength="2000" required placeholder="Ask your interviews a question" aria-label="Ask your interviews a question">
     <button>Ask</button>
   </form>

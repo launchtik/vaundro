@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Weigh the evidence · {{ ws.name }}{% endblock %}
+{% block crumbs %}<span>/</span><span>Weigh the evidence</span>{% endblock %}
+{% block content %}
+<h1>Weigh the evidence</h1>
+<p class="lead">Check a claim against your interviews: who said it, who said the opposite, who never brought it up, and which quotes contradict each other. Every quote links to the interview it came from.</p>
+{% if demo %}
+<p class="muted">The demo sends nothing to a model and has no prepared checks. On your own copy, each check is one call to the AI you choose.</p>
+{% else %}
+{% set prov_name = {'anthropic': 'Anthropic', 'openai': 'your AI server', 'azure': 'Azure OpenAI', 'fake': 'the offline test provider'}.get(ai.provider, ai.provider) %}
+<p class="muted small">{% if ai.source == 'workspace' %}Uses this workspace's AI settings{% elif ai.source == 'server' %}Uses the server's AI settings{% else %}AI is not set up yet{% endif %}
+  · model {{ ai.model or '(none chosen)' }}. Each check is one call to {{ prov_name }}{% if ai.provider in ('anthropic', 'azure') %}, billed by them{% endif %}; checks are saved here.
+  {% if ai.source == 'none' %}{% if is_owner %}<a href="/w/{{ ws.slug }}#ai">Set it up in the workspace's AI settings.</a>{% else %}A workspace owner can set it up in the workspace's AI settings.{% endif %}{% endif %}</p>
+{% endif %}
+
+<section id="check">
+  {% if not allowed %}
+  <p class="small">Evidence checks come with the {{ plan_names('evidence_ai') }}. Checks saved earlier stay here to read.{% if is_owner %} <a href="/w/{{ ws.slug }}/billing">See plans under Billing.</a>{% endif %}</p>
+  {% elif not projects %}
+  <p class="muted small">Make a project and add interviews first.</p>
+  {% elif demo %}
+  {% elif can_edit %}
+  <form method="post" action="/w/{{ ws.slug }}/evidence" class="stack ask-form">
+    <textarea name="claim" rows="2" maxlength="2000" required placeholder="e.g. Small teams find the price too high" aria-label="Claim to check"></textarea>
+    <p class="muted small">Write it as a statement someone could agree or disagree with. To check a decision, use the button on the decision note.</p>
+    {% if projects|length > 1 %}
+    <details class="filters"{% if chosen %} open{% endif %}>
+      <summary>Projects <span class="n">{{ projects|length }}</span></summary>
+      <fieldset>
+        <legend class="visually-hidden">Projects to read</legend>
+        <div class="pick-list">
+        {% for p in projects %}<label class="check"><input type="checkbox" name="project" value="{{ p.id }}"{% if not chosen or chosen == p.id|string %} checked{% endif %}> {{ p.name }}{% if p.private %} <span class="badge">Private</span>{% endif %}</label>{% endfor %}
+        </div>
+        <p class="muted small">A check that reads a private project is shown only to people who can see that project.</p>
+      </fieldset>
+    </details>
+    {% else %}<input type="hidden" name="project" value="{{ projects[0].id }}">{% endif %}
+    <button>Weigh the evidence</button>
+  </form>
+  {% else %}<p class="muted small">Viewers can read saved checks. Ask an editor to run new ones.</p>{% endif %}
+</section>
+
+<section id="checks">
+  {% if checks %}
+  <h2>Checks</h2>
+  <ul class="cards check-list">
+    {% for c in checks %}{% set iv = c.result.interviews %}
+    <li><a href="/w/{{ ws.slug }}/evidence/{{ c.id }}"><strong>{{ c.claim.split('\n')[0] }}</strong></a>
+      <p class="muted small">
+        {%- set pro = iv.for_explicit.interviews + iv.for_inferred.interviews %}{% set con = iv.against_explicit.interviews + iv.against_inferred.interviews %}
+        {{ pro }} interview{{ 's' if pro != 1 }} for · {{ con }} against · {{ iv.both.interviews }} both ways
+        · {{ c.result.contradictions|length }} contradiction{{ 's' if c.result.contradictions|length != 1 }}
+        · {% for pid in c.project_ids %}{{ names.get(pid|string, '') }}{{ ', ' if not loop.last }}{% endfor %}
+        · {{ c.created_at.strftime('%Y-%m-%d') }}</p></li>
+    {% endfor %}
+  </ul>
+  {% elif allowed and projects %}<p class="muted small">No checks yet.</p>{% endif %}
+</section>
+{% endblock %}

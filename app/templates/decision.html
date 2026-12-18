@@ -1,0 +1,215 @@
+{% extends "base.html" %}
+{% from "_plan_note.html" import plan_note %}
+{% from "_comments.html" import discussion with context %}
+{% block title %}{{ d.title }} · Decisions{% endblock %}
+{% block crumbs %}<span>/</span><a href="/p/{{ project.id }}">{{ project.name }}</a><span>/</span><a href="/p/{{ project.id }}/decisions">Decisions</a><span>/</span><span>{{ d.title|truncate(60) }}</span>{% endblock %}
+{%- set base = '/p/' ~ project.id ~ '/d/' ~ d.id %}
+
+{#- One piece of evidence: the words, where they came from, a link to the passage, and for editors move and remove. -#}
+{% macro evidence(qv) -%}
+<li class="rq{{ ' against' if qv.stance == 'contradicts' }}{{ ' gone' if qv.removed }}" id="e-{{ qv.q.id }}">
+  <blockquote>{{ qv.text }}</blockquote>
+  <p class="rq-src small">
+    {% if qv.source %}<span class="src-n">{{ qv.source.label }}</span> {% endif %}
+    {%- if qv.link %}<a href="{{ qv.link }}">{{ qv.attribution }}{% if qv.start_ms is not none %} · {{ qv.start_ms|ms }}{% endif %}</a>
+    {%- else %}<span class="muted">{{ qv.attribution }}</span>{% endif %}
+    {%- if qv.removed %} <span class="badge">Removed from the project</span>{% endif %}
+    {%- if qv.play %} · <a class="play" href="{{ qv.play }}" target="_blank" rel="noopener noreferrer">Recording</a>{% endif %}
+    {%- set cp = copy_quote(qv) %} · <button type="button" class="link copy-quote" data-copy="{{ cp.text }}" data-link="{{ cp.link }}">Copy with source</button>
+  </p>
+  {% if can_edit %}
+  <div class="rq-tools small">
+    <form method="post" action="{{ base }}/evidence/{{ qv.q.id }}/{{ 'supports' if qv.stance == 'contradicts' else 'contradicts' }}" class="inline">
+      <button class="link">{{ 'Move to evidence for' if qv.stance == 'contradicts' else 'Move to evidence against' }}</button></form>
+    <form method="post" action="{{ base }}/evidence/{{ qv.q.id }}/remove" class="inline"><button class="link">Remove</button></form>
+  </div>
+  {% endif %}
+</li>
+{%- endmacro %}
+
+{% block content %}
+<article class="report decision">
+<header class="report-head">
+  <p class="report-kicker">Decision note</p>
+  <h1>{{ d.title }}</h1>
+  <p class="decision-meta">
+    <span class="dstatus dstatus-{{ d.status }}">{{ dv.status_label }}</span>
+    {%- if d.decided_on %} <span>{{ 'Decided' if d.status != 'proposed' else 'To decide by' }} {{ d.decided_on.strftime('%-d %b %Y') }}</span>{% endif %}
+    {%- if d.decided_by %} <span>by {{ d.decided_by }}</span>{% endif %}
+    {%- if dv.owner %} <span class="muted">· Owner: {{ dv.owner.display_name }}</span>{% endif %}
+  </p>
+  {% if dv.total.highlights %}<p class="spread-line"><strong>{{ dv.total.label }}</strong>{% if dv.total.note %} <span class="muted small">{{ dv.total.note }}</span>{% endif %}</p>{% endif %}
+  {% if dv.removed %}<p class="small muted">{{ dv.removed }} piece{{ 's' if dv.removed != 1 }} of evidence {{ 'were' if dv.removed != 1 else 'was' }} removed from the project after {{ 'they were' if dv.removed != 1 else 'it was' }} added. {{ 'They are' if dv.removed != 1 else 'It is' }} kept as {{ 'they were' if dv.removed != 1 else 'it was' }} and not counted.</p>{% endif %}
+  {% if can_edit %}<p class="actions">
+    <a class="button" href="{{ base }}/add">Add evidence</a>
+    <a class="button secondary" href="{{ base }}/add?stance=contradicts">Add evidence against</a></p>{% endif %}
+</header>
+
+{% if can_edit %}
+<section class="panel decision-status" id="status">
+  <form method="post" action="{{ base }}/status" class="status-pick">
+    <fieldset><legend>Status</legend>
+      {% for s in statuses %}
+      {%- set locked = s == 'implemented' and not tracking and d.status != s %}
+      <label class="status-opt{{ ' locked' if locked }}"><input type="radio" name="status" value="{{ s }}"{% if d.status == s %} checked{% endif %}{% if locked %} disabled{% endif %}>
+        <span><strong>{{ decision_status_label(s) }}</strong>{% if s == 'implemented' %} {{ plan_note(plan_state, 'decision_tracking') }}{% endif %}<br><span class="muted small">{{ hints[s] }}</span></span></label>
+      {%- endfor %}
+    </fieldset>
+    <p><button class="secondary">Change status</button></p>
+  </form>
+  {% if tracking %}
+  <form method="post" action="{{ base }}/owner" class="inline owner-pick">
+    <label>Owner <span class="muted small">follows it up</span>
+      <select name="owner">
+        <option value="">Nobody yet</option>
+        {% for u in owners %}<option value="{{ u.id }}"{% if u.id == d.owner_id %} selected{% endif %}>{{ u.display_name }}</option>{% endfor %}
+      </select></label>
+    <button class="secondary">Save owner</button>
+  </form>
+  {% elif plan_state and plan_state.hosted %}
+  <p class="small muted">Owners, the Implemented status and the check for new evidence come with the {{ plan_names('decision_tracking') }}.</p>
+  {% endif %}
+</section>
+
+<details class="panel report-text" id="text"{% if not (d.question or d.outcome or d.rationale) %} open{% endif %}>
+  <summary>{{ 'Write down the question, the decision and why' if not (d.question or d.outcome or d.rationale) else 'Edit the decision' }}</summary>
+  <form method="post" action="{{ base }}/edit" class="stack">
+    <label>Decision <input name="title" value="{{ d.title }}" maxlength="300" required></label>
+    <label>Research question <span class="muted small">What the team needed to find out.</span>
+      <textarea name="question" rows="2" maxlength="20000">{{ d.question }}</textarea></label>
+    <label>What was decided <span class="muted small">The call itself, and what changes because of it.</span>
+      <textarea name="outcome" rows="4" maxlength="20000">{{ d.outcome }}</textarea></label>
+    <label>Why <span class="muted small">The reasoning, what was traded off, and what would make you look at it again.</span>
+      <textarea name="rationale" rows="4" maxlength="20000">{{ d.rationale }}</textarea></label>
+    <div class="two-up">
+      <label>Decided on <input type="date" name="decided_on" value="{{ d.decided_on.isoformat() if d.decided_on else '' }}"></label>
+      <label>Decided by <span class="muted small">A person or a group.</span><input name="decided_by" value="{{ d.decided_by or '' }}" maxlength="200"></label>
+    </div>
+    <p><button>Save</button></p>
+  </form>
+</details>
+{% endif %}
+
+{% if d.question %}<section class="report-sec"><h2>Research question</h2><div class="report-prose">{{ d.question }}</div></section>{% endif %}
+{% if d.outcome %}<section class="report-sec"><h2>What was decided</h2><div class="report-prose lead-prose">{{ d.outcome }}</div></section>{% endif %}
+{% if d.rationale %}<section class="report-sec"><h2>Why</h2><div class="report-prose">{{ d.rationale }}</div></section>{% endif %}
+
+<section class="report-sec" id="evidence">
+  <h2>Evidence for <small class="muted">{{ dv.supports|length }}</small></h2>
+  {% if dv.supports %}
+  <p class="spread-line small"><strong>{{ dv.support_spread.label }}</strong>{% if dv.support_spread.note %} <span class="muted">{{ dv.support_spread.note }}</span>{% endif %}</p>
+  <ol class="rq-list">{% for qv in dv.supports %}{{ evidence(qv) }}{% endfor %}</ol>
+  {% else %}<p class="muted small">{% if can_edit %}No evidence yet. <a href="{{ base }}/add">Add the highlights that led to this decision.</a>{% else %}No evidence yet.{% endif %}</p>{% endif %}
+</section>
+
+{% if dv.contradicts or can_edit %}
+<section class="report-sec" id="against">
+  <h2>Evidence against <small class="muted">{{ dv.contradicts|length }}</small></h2>
+  {% if dv.contradicts %}
+  <p class="spread-line small against-line"><strong>{{ dv.against_spread.label }}</strong></p>
+  <ol class="rq-list">{% for qv in dv.contradicts %}{{ evidence(qv) }}{% endfor %}</ol>
+  {% else %}<p class="muted small">What cuts against the decision belongs here too, so nobody has to rediscover it. <a href="{{ base }}/add?stance=contradicts">Add evidence against</a></p>{% endif %}
+</section>
+{% endif %}
+
+{% if tracking and (dv.new_total or dv.checks_tags or dv.supports or dv.contradicts) %}
+<section class="report-sec" id="new">
+  <h2>New evidence <small class="muted">{{ dv.new_total }}</small></h2>
+  {% if not dv.checks_tags %}
+  <p class="muted small">Tag the evidence, and highlights added later with the same tags will show up here.</p>
+  {% elif not dv.new_total %}
+  <p class="muted small">Nothing new with the same tags as this decision's evidence since {{ 'it was last checked' if d.evidence_checked_at else ('it was decided' if d.decided_on else 'it was written down') }}.</p>
+  {% else %}
+  <p class="small">{{ dv.new_total }} highlight{{ 's' if dv.new_total != 1 }} added since {{ 'the last check' if d.evidence_checked_at else ('it was decided' if d.decided_on else 'it was written down') }} {{ 'share' if dv.new_total != 1 else 'shares' }} a tag with this decision's evidence.{% if dv.new_total > dv.new_evidence|length %} The newest {{ dv.new_evidence|length }} are below.{% endif %}</p>
+  <form method="post" action="{{ base }}/evidence" class="pick-form">
+    <input type="hidden" name="back" value="new">
+    <ul class="pick-list compact">
+    {% for h in dv.new_evidence %}
+      <li><label class="pick">{% if can_edit %}<input type="checkbox" name="h" value="{{ h.id }}">{% endif %}
+        <span><span class="pick-text">{{ h.text }}</span>
+          <span class="muted small">{{ titles.get(h.transcript_id, 'Not linked to an interview') }} · highlighted {{ h.created_at.strftime('%-d %b %Y') }} ·
+            {% if h.transcript_id %}<a href="/p/{{ project.id }}/t/{{ h.transcript_id }}#h-{{ h.id }}">Open</a>{% endif %}</span></span>
+      </label></li>
+    {% endfor %}
+    </ul>
+    {% if can_edit %}
+    <p class="inline-actions">
+      <button name="stance" value="supports" class="secondary">Add ticked as evidence for</button>
+      <button name="stance" value="contradicts" class="secondary">Add ticked as evidence against</button>
+    </p>
+    {% endif %}
+  </form>
+  {% if can_edit %}<form method="post" action="{{ base }}/checked" class="inline"><button class="link">Mark all as checked</button> <span class="muted small">They stay in the project; this only stops them showing here.</span></form>{% endif %}
+  {% endif %}
+</section>
+{% endif %}
+
+<section class="report-sec" id="weigh">
+  <h2>Weigh the evidence</h2>
+  {% if checks %}
+  <ul class="based-on">
+    {% for c in checks %}{% set iv = c.result.interviews %}<li><a href="/w/{{ ws.slug }}/evidence/{{ c.id }}">Check of {{ c.created_at.strftime('%-d %b %Y, %H:%M') }}</a>
+      <span class="muted small">· {{ iv.for_explicit.interviews + iv.for_inferred.interviews }} for · {{ iv.against_explicit.interviews + iv.against_inferred.interviews }} against · {{ iv.both.interviews }} both ways · {{ c.result.contradictions|length }} contradiction{{ 's' if c.result.contradictions|length != 1 }}</span></li>{% endfor %}
+  </ul>
+  {% endif %}
+  {% if demo %}<p class="muted small">The demo sends nothing to a model. On your own copy, the AI reads this project's interviews for evidence for and against this decision, and flags quotes that contradict each other.</p>
+  {% elif not weigh %}<p class="small muted">Evidence checks come with the {{ plan_names('evidence_ai') }}.</p>
+  {% elif can_edit %}
+  <form method="post" action="/w/{{ ws.slug }}/evidence" class="inline">
+    <input type="hidden" name="decision" value="{{ d.id }}"><input type="hidden" name="back" value="decision">
+    <button class="secondary">Weigh the evidence with AI</button>
+    <span class="muted small">Reads this project's interviews for evidence for and against “{{ d.title|truncate(80) }}”, and flags quotes that contradict each other. One call to the workspace's AI.</span>
+  </form>
+  {% elif not checks %}<p class="muted small">No checks yet.</p>{% endif %}
+</section>
+
+<section class="report-sec" id="based-on">
+  <h2>Based on</h2>
+  {% if dv.links %}
+  <ul class="based-on">
+    {% for lv in dv.links %}<li>
+      {% if lv.href %}<a href="{{ lv.href }}">{{ lv.label }}</a>{% else %}{{ lv.label }} <span class="badge">{{ 'Finding deleted' if lv.link.report_id and lv.link.finding_title else 'Report deleted' }}</span>{% endif %}
+      {% if can_edit %}<form method="post" action="{{ base }}/links/{{ lv.link.id }}/remove" class="inline small"><button class="link">Unlink</button></form>{% endif %}
+    </li>{% endfor %}
+  </ul>
+  {% elif not can_edit or not link_choices %}<p class="muted small">No reports linked.{% if can_edit %} Write a report in this project and link it or one of its findings here.{% endif %}</p>{% endif %}
+  {% if can_edit and link_choices %}
+  <form method="post" action="{{ base }}/links" class="inline link-pick">
+    <label class="visually-hidden" for="link-to">Report or finding</label>
+    <select name="to" id="link-to">{% for v, label in link_choices %}<option value="{{ v }}">{{ label }}</option>{% endfor %}</select>
+    <button class="secondary">Link</button>
+  </form>
+  {% endif %}
+</section>
+
+{% if dv.sources %}
+<section class="report-sec" id="sources">
+  <h2>Interviews <small class="muted">{{ dv.total.interviews }}</small></h2>
+  <ol class="sources">
+    {% for s in dv.sources %}<li><span class="src-n">{{ s.label }}</span>
+      {% if s.transcript_id %}<a href="/p/{{ project.id }}/t/{{ s.transcript_id }}">{{ s.title }}</a>{% else %}{{ s.title }} <span class="muted">(deleted from the project)</span>{% endif %}
+      {%- if s.participant %}, {{ s.participant }}{% endif %}{% if s.interview_date %}, {{ s.interview_date.strftime('%-d %b %Y') }}{% endif %}
+      <span class="muted small">· {{ s.quotes }} highlight{{ 's' if s.quotes != 1 }}</span></li>{% endfor %}
+  </ol>
+</section>
+{% endif %}
+
+<section class="report-sec" id="history">
+  <h2>History</h2>
+  <ol class="history">
+    {% for ev in dv.history %}<li><time datetime="{{ ev.e.created_at.isoformat() }}">{{ ev.e.created_at.strftime('%-d %b %Y, %H:%M') }}</time> {{ ev.text }}</li>{% endfor %}
+  </ol>
+</section>
+</article>
+
+{{ discussion(talk) }}
+
+{% if can_edit %}
+<details class="settings">
+  <summary class="muted">Delete this decision note</summary>
+  <form method="post" action="{{ base }}/delete" data-confirm="Delete “{{ d.title }}”?" data-confirm-text="The note and its history go for good. Its highlights and reports stay in the project." data-confirm-action="Delete decision note">
+    <button class="danger">Delete decision note</button></form>
+</details>
+{% endif %}
+{% endblock %}
+{% block scripts %}<script src="{{ asset('mention.js') }}" defer></script>{% endblock %}

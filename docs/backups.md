@@ -120,6 +120,8 @@ copy into a new, empty scratch database and checks every table against the manif
    It ends with `Every table matches the copy's manifest.` and exits 0, or lists each table that
    differs and exits 1.
 6. **Clean up:** `dropdb vaundro_drill`, and put the key file back where you keep it.
+7. **Record it.** On the [operator dashboard](admin-dashboard.md), press **Record a drill today** (or run
+   `vaundro backup drill-done COPY` on the server). The dashboard warns when the last one is over 35 days old.
 
 `python3 -m app.restore --list` lists the copies in the bucket. On a server with Vaundro installed,
 `vaundro backup restore ...` is the same command, and `vaundro backup fetch KEY` downloads a copy with

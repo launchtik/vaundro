@@ -68,5 +68,6 @@ speakers. It's off until you turn it on: see [transcription.md](transcription.md
 
 ## Moving between Vaundro servers
 
-An owner can export a workspace as a zip, but Vaundro can't import that zip yet. To move a
-whole server, [back up and restore](backups.md) the database instead.
+An owner can export a workspace as a zip and import it into an empty workspace on another
+Vaundro server, hosted or self-hosted: see [export-import.md](export-import.md). To move a whole
+server, [back up and restore](backups.md) the database instead.
