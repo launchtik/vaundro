@@ -43,8 +43,11 @@ jobs:
         run: |
           { echo '```'; cat bench.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           python - <<'EOF'
-          msg = open("bench.txt").read()[-60000:]
-          print("::notice title=semantic-bench::" + msg.replace("%", "%25").replace("\r", "").replace("\n", "%0A"))
+          lines = open("bench.txt").read().splitlines()
+          # A notice is cut at about 4 KB, so the table goes out 12 lines at a time.
+          for n in range(0, len(lines), 12):
+              msg = "\n".join(lines[n:n + 12])
+              print(f"::notice title=semantic-bench {n // 12 + 1}::" + msg.replace("%", "%25").replace("\n", "%0A"))
           EOF
       - uses: actions/upload-artifact@v4
         if: always()
