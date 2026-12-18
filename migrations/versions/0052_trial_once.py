@@ -6,14 +6,14 @@ a workspace, from the oldest one they own.
 ``workspaces.trial``: false for a workspace made by someone whose trial was already used, which so starts without
 one. Existing workspaces keep theirs.
 
-Revision ID: 0051
-Revises: 0050
+Revision ID: 0052
+Revises: 0051
 Create Date: 2026-12-18
 """
 from alembic import op
 
-revision = "0051"
-down_revision = "0050"
+revision = "0052"
+down_revision = "0051"
 branch_labels = None
 depends_on = None
 

@@ -24,7 +24,7 @@ class Workspace(Base):
     name: Mapped[str] = mapped_column(String(200))
     slug: Mapped[str] = mapped_column(String(100), unique=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
-    # Hosted plans: false when its maker had already used their free trial (billing.claim_trial, migration 0051).
+    # Hosted plans: false when its maker had already used their free trial (billing.claim_trial, migration 0052).
     trial: Mapped[bool] = mapped_column(Boolean, server_default="true", default=True)
     # Hosted plans only (HOSTED=true): the Polar subscription that pays for this workspace.
     billing_subscription_id: Mapped[uuid.UUID | None] = mapped_column(
