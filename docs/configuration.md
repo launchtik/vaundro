@@ -228,6 +228,8 @@ Only for the paid hosted service. Self-hosted servers leave all of these unset. 
 | `POLAR_LAUNCH_DISCOUNT_TEAM_YEARLY` | none | Polar discount id of Team's yearly launch offer (first year) |
 | `POLAR_LAUNCH_DISCOUNT_BUSINESS_YEARLY` | none | Polar discount id of Business's yearly launch offer (first year) |
 | `LAUNCH_OFFER_LIMIT` | none | How many founding customers get the launch offer, monthly and yearly together (none = only Polar's own limit) |
+| `CONTACT_PLANS` | `business` | Plans sold by talking to you instead of at checkout (comma-separated plan keys). Billing shows a Contact us link for them, checkout refuses them and Change plan doesn't offer them; subscriptions already on them keep working. Empty = every plan at checkout |
+| `SALES_EMAIL` | `hello@vaundro.com` | Where the Contact us link for those plans writes to |
 | `STAGING` | `false` | A private staging copy for checks before a release ([releases.md](releases.md#staging)): a banner on every page, never indexed, email only to `MAIL_ONLY_TO`, and the server refuses to start with `POLAR_SERVER=production` |
 
 ## Build options (Docker image)

@@ -145,7 +145,10 @@
     <td data-label="{{ 'Editors' if free_viewers else 'Members' }}">{{ p.max_members if p.max_members else 'Any number' }}</td>
     <td data-label="Transcription">{{ p.transcription_hours }} hours a month{% if p.max_workspaces > 1 %}, shared{% endif %}</td>
     <td>
-      {% if ready %}
+      {% if contact_only(p.key) %}
+      <a class="button secondary" href="mailto:{{ sales_email }}?subject={{ ('Vaundro ' ~ p.name)|urlencode }}">Contact us</a>
+      <p class="muted small">We set {{ p.name }} up with you directly.</p>
+      {% elif ready %}
       <form method="post" action="/w/{{ ws.slug }}/billing/checkout"><input type="hidden" name="plan" value="{{ p.key }}"><button>Choose {{ p.name }}{% if yearly %} monthly{% endif %}</button></form>
       {% if yearly %}<form method="post" action="/w/{{ ws.slug }}/billing/checkout"><input type="hidden" name="plan" value="{{ p.key }}"><input type="hidden" name="interval" value="year"><button class="secondary">Choose {{ p.name }} yearly</button></form>{% endif %}
       {% endif %}

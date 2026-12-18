@@ -342,6 +342,11 @@ def product_for(plan_key: str, interval: str = "month") -> str | None:
     return next((pid for pid, key, iv in _products() if pid and key == plan_key and iv == interval), None)
 
 
+def contact_only(plan_key: str) -> bool:
+    """Whether ``plan_key`` is sold through a conversation (CONTACT_PLANS) rather than at checkout."""
+    return plan_key in {k.strip() for k in get_settings().contact_plans.split(",") if k.strip()}
+
+
 def configured() -> bool:
     """Whether this server can take payments (Polar token, webhook secret and the three monthly products set)."""
     s = get_settings()

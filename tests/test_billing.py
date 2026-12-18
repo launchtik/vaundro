@@ -37,6 +37,8 @@ def hosted(monkeypatch, client):
     monkeypatch.setattr(s, "polar_product_starter", PRODUCTS["starter"])
     monkeypatch.setattr(s, "polar_product_team", PRODUCTS["team"])
     monkeypatch.setattr(s, "polar_product_business", PRODUCTS["business"])
+    # Most billing tests run every plan through checkout; the Contact us rule has its own tests.
+    monkeypatch.setattr(s, "contact_plans", "")
     from pydantic import SecretStr
     monkeypatch.setattr(s, "polar_access_token", SecretStr("polar_oat_test"))
     monkeypatch.setattr(s, "polar_webhook_secret", SecretStr(SECRET))

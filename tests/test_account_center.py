@@ -12,6 +12,7 @@ from sqlalchemy import select
 
 from app import account_web, invite_mail, mail
 from app.billing import polar
+from app.config import get_settings
 from app.db import SessionLocal
 from app.models import AuditEvent, BillingOrder, BillingSubscription, TranscriptionUsage, User, Workspace
 from tests.conftest import MAIN_EMAIL
@@ -542,3 +543,41 @@ def test_change_plan_off_when_not_hosted(client):
     ws = new_ws(client)
     assert client.get(f"/w/{ws['slug']}/billing/plan").status_code == 404
     assert client.post(f"/w/{ws['slug']}/billing/plan", data={"plan": "team"}).status_code == 404
+
+
+# --- Business is "Contact us" (CONTACT_PLANS, on by default) ----------------------------------------
+
+def test_business_is_contact_us_by_default(client, polar_fake, monkeypatch):
+    from app.config import Settings
+    assert Settings.model_fields["contact_plans"].default == "business"
+    monkeypatch.setattr(get_settings(), "contact_plans", "business")
+    answers, calls = polar_fake
+    ws = new_ws(client)
+    page = client.get(f"/w/{ws['slug']}/billing").text
+    assert 'href="mailto:hello@vaundro.com?subject=Vaundro%20Business"' in page and "Contact us" in page
+    assert 'value="business"' not in page and 'value="team"' in page
+    n = len(calls)
+    r = client.post(f"/w/{ws['slug']}/billing/checkout", data={"plan": "business"}, follow_redirects=False)
+    assert "set up with us directly" in client.get(r.headers["location"]).text
+    assert len(calls) == n
+    # a team plan can't move to Business in the app, but can move down
+    sid_ws, sid = _on_plan(client, plan="team")
+    page = client.get(f"/w/{sid_ws['slug']}/billing/plan").text
+    assert 'id="business-month"' not in page and 'id="starter-month"' in page
+    r = client.post(f"/w/{sid_ws['slug']}/billing/plan", data={"plan": "business", "interval": "month"},
+                    follow_redirects=False)
+    assert "Pick one of the plans" in client.get(r.headers["location"]).text and _sub(sid).plan == "team"
+
+
+def test_existing_business_plan_keeps_working(client, polar_fake, monkeypatch):
+    monkeypatch.setattr(get_settings(), "contact_plans", "business")
+    answers, calls = polar_fake
+    ws, sid = _on_plan(client, plan="business")
+    assert _sub(sid).plan == "business"
+    billing_page = client.get(f"/w/{ws['slug']}/billing").text
+    assert "Business" in billing_page and f'href="/w/{ws["slug"]}/billing/plan"' in billing_page
+    page = client.get(f"/w/{ws['slug']}/billing/plan").text
+    assert 'id="team-month"' in page and 'id="business-' not in page
+    answers[("PATCH", f"/v1/subscriptions/{sid}")] = _change_echo(ws["id"], sid)
+    client.post(f"/w/{ws['slug']}/billing/plan", data={"plan": "team", "interval": "month"})
+    assert _sub(sid).plan == "team"

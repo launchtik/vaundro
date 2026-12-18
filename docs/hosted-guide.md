@@ -73,7 +73,8 @@ card details. Vaundro never sees your card.
 
 On the workspace's **Billing** page an owner can:
 
-- pick a plan, monthly or yearly, and pay at Polar's checkout
+- pick a plan, monthly or yearly, and pay at Polar's checkout (Business is set up with us
+  directly: use its Contact us link)
 - see the payments made, and download an invoice for each (Polar asks for a billing name and
   address first)
 - move to another plan or between monthly and yearly with **Change plan**, which first shows

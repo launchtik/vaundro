@@ -175,6 +175,12 @@ class Settings(BaseSettings):
     # that may open it. Those accounts also need two-factor sign-in turned on. Everyone else gets "not found".
     operator_emails: str = ""
 
+    # Plans sold by talking to us instead of at checkout (comma-separated plan keys). Business stays "Contact us"
+    # until its launch package is ready. Billing shows a Contact us link to SALES_EMAIL for these plans, checkout
+    # refuses them and Change plan doesn't offer them; subscriptions already on them keep working as before.
+    contact_plans: str = "business"
+    sales_email: str = "hello@vaundro.com"
+
     # Support requests (app/support.py, docs/support.md): how many hours we give ourselves to answer a request,
     # and a shorter time for workspaces on a plan with priority support (Business). The reply reminder (step 31)
     # reads each request's deadline; these only set it.

@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session
 from app import audit, auth, billing
 from app.api.deps import SessionDep
 from app.billing import notices, plan_change, polar
+from app.config import get_settings
 from app.db import SessionLocal
 from app.models import BillingOrder, BillingSubscription, User, Workspace
 from app.billing import usage
@@ -54,7 +55,8 @@ def billing_page(slug: str, request: Request, user: User = WebUser, db: Session 
                    linked=linked, covered=covered, room=room, would_drop=would_drop, ready=billing.configured(),
                    yearly=billing.yearly_ready(), launch_keys=set(billing.launch_discounts("month")) if billing.launch_offer_open(db) else set(),
                    launch_keys_yearly=set(billing.launch_discounts("year")) if billing.launch_offer_open(db, interval="year") else set(),
-                   launch_months=billing.LAUNCH_MONTHS,
+                   launch_months=billing.LAUNCH_MONTHS, contact_only=billing.contact_only,
+                   sales_email=get_settings().sales_email,
                    pays_here=sub is not None and sub.user_id == user.id,
                    orders=payments(db, sub) if sub is not None and sub.user_id == user.id else [],
                    polar_price=polar_price(sub),
@@ -250,6 +252,9 @@ def billing_checkout(slug: str, request: Request, plan: str = Form(""), interval
         return _redirect(f"/w/{slug}/billing", "Pick one of the plans.")
     if not billing.configured() or (interval == "year" and not billing.yearly_ready()):
         return _redirect(f"/w/{slug}/billing", "Payments aren't set up on this server yet.")
+    if billing.contact_only(plan):
+        return _redirect(f"/w/{slug}/billing", f"{billing.PLANS[plan].name} is set up with us directly. Write to "
+                         f"{get_settings().sales_email} and we'll get your workspaces ready.")
     if billing.subscription_pays(request.state.plan_state.subscription) and request.state.plan_state.status != "over_workspaces":
         return _redirect(f"/w/{slug}/billing", "This workspace already has a plan. Change it with Change plan on this page.")
     base = auth.base_url(request)

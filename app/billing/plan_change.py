@@ -101,6 +101,8 @@ def options(db: Session, ws: Workspace, sub: BillingSubscription, now: datetime 
                 continue
             if billing.product_for(plan.key, interval) is None:
                 continue
+            if billing.contact_only(plan.key):  # sold through a conversation, never switched to here
+                continue
             price, later = _price(sub, plan, interval, now)
             opt = Option(plan, interval, price, later,
                          up=_year_value(plan, interval) > _year_value(current, interval_now))

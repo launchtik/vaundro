@@ -174,7 +174,10 @@ allowance. Polar settles the difference with its organization's proration
 setting (immediate charge or next invoice; a smaller plan leaves a credit on the
 customer's Polar balance, not a refund). If the immediate payment fails, Polar
 answers with an error, the subscription stays as it was, and Billing says so.
-Plan changes are off while a payment has failed or a cancel is pending. The card
+Plan changes are off while a payment has failed or a cancel is pending.
+Business is "Contact us" for now (`CONTACT_PLANS=business`): Billing shows a
+link to `SALES_EMAIL` instead of a checkout button, and Change plan doesn't
+offer it. Subscriptions already on Business keep working and can move down. The card
 and billing address are changed in Polar's portal (**Manage billing**). A cancel always waits
 for the end of the paid period; nothing in Vaundro ends a plan early.
 
