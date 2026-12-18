@@ -42,11 +42,13 @@ to a public key you give it, and uploads the result to an S3-compatible bucket s
 Cloudflare R2. The unencrypted dump is never written to disk, and the server only ever holds
 the public key, so someone who gets into the server or the bucket can't read the copies.
 
-The Docker image includes `pg_dump` and `age`. Without Docker, install `postgresql-client`
-(the same major version as your database or newer) and `age`.
+The Docker image includes `age` and the PostgreSQL 18 `pg_dump`, which can copy PostgreSQL 18 and
+any older server (`pg_dump` refuses a server newer than itself). Without Docker, install
+`postgresql-client` (the same major version as your database or newer) and `age`.
 
-1. **Make a key pair on your own computer, not the server:** `age-keygen -o vaundro-backup-key.txt`.
-   It prints the public key (`age1...`). Keep the file safe and off the server, for example in
+1. **Make a key pair on your own computer, not the server:** `age-keygen -pq=false -o vaundro-backup-key.txt`.
+   It prints the public key (`age1...`, 62 characters). age 1.4 and newer make a much longer
+   post-quantum key (`age1pq1...`) unless you add `-pq=false`; Vaundro needs the classic kind. Keep the file safe and off the server, for example in
    your password manager. Without it the copies can't be opened.
 2. **Make a bucket.** On Cloudflare: R2, Create bucket. Add a lifecycle rule that deletes
    objects after the number of days you want to keep (for example 30). If it isn't 30, set

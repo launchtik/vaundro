@@ -56,6 +56,14 @@ def test_off_by_default_and_problems_are_named():
     assert not backups.start_background()  # not set up here, so no thread
 
 
+def test_post_quantum_key_gets_its_own_hint():
+    s = Settings(backup_s3_endpoint="https://storage.example.com", backup_s3_bucket="b",
+                 backup_s3_access_key_id="k", backup_s3_secret_access_key="s",
+                 backup_age_recipient="age1pq1" + "q" * 1950)
+    found = " ".join(backups.problems(s))
+    assert "post-quantum" in found and "-pq=false" in found
+
+
 def test_next_run_is_at_the_hour():
     now = datetime(2027, 1, 12, 17, 30, tzinfo=timezone.utc)
     assert backups.seconds_until(18, now) == 30 * 60
