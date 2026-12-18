@@ -82,6 +82,12 @@ logged. When a hosted workspace moves to a plan without it, its outside links
 will be switched off and the owner told, as the downgrade rules in
 [hosted.md](hosted.md) describe.
 
+## Version history
+
+Every report keeps its earlier versions: who changed it, when and what, with a way
+to bring an old version back. See [recycle-bin.md](recycle-bin.md#version-history).
+A deleted report stays in the recycle bin for 30 days.
+
 ## In the export
 
 The workspace export (`project.json` in each project folder) includes every

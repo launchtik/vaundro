@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Recycle bin · {{ ws.name }}{% endblock %}
+{% block crumbs %}<span>/</span><span>Recycle bin</span>{% endblock %}
+{% block content %}
+<h1>Recycle bin <small class="muted">{{ items|length }}</small></h1>
+{% if bin_on %}
+<p class="lead">Deleted projects, interviews, highlights, tags, reports and decision notes stay here for {{ bin_days }} day{{ 's' if bin_days != 1 }}, then they are deleted for good.</p>
+<p class="small muted">Restoring puts an item back as it was, with its highlights, tags and quotes. Delete it for good here if it has to go sooner, for example when a participant asks for their interview to be removed. Copies in the nightly backups expire on their own schedule.</p>
+{% else %}
+<p class="lead">This server deletes things straight away, so nothing is kept here.</p>
+{% endif %}
+{% if not can_restore %}<p class="warn small">This workspace is read-only because of its plan, so nothing can be restored until the plan works again. You can still delete items for good.</p>{% endif %}
+
+{% if items %}
+<div class="table-scroll" tabindex="0" role="region" aria-label="Deleted items">
+<table class="list log-stack bin-list">
+  <thead><tr><th>Item</th><th>Where</th><th>Deleted</th><th>Kept for</th><th><span class="visually-hidden">Actions</span></th></tr></thead>
+  <tbody>
+  {% for e in items %}
+  {%- set b = e.item %}
+  <tr id="b-{{ b.id }}">
+    <td data-label="Item"><span class="badge">{{ e.noun }}</span> <strong>{{ b.title }}</strong>{% if b.detail %}<br><span class="small muted">{{ b.detail }}</span>{% endif %}</td>
+    <td data-label="Where" class="small">{{ where(e) or ('Whole workspace' if b.kind == 'tag' else '') }}</td>
+    <td data-label="Deleted" class="small"><time datetime="{{ b.deleted_at.isoformat() }}">{{ b.deleted_at.strftime('%-d %b %Y, %H:%M') }}</time>{% if e.deleted_by_name %}<br><span class="muted">by {{ e.deleted_by_name }}</span>{% endif %}</td>
+    <td data-label="Kept for" class="small nowrap">{{ e.days_left }} more day{{ 's' if e.days_left != 1 }}</td>
+    <td data-label="Actions" class="small nowrap">
+      {% if can_restore %}<form method="post" action="/w/{{ ws.slug }}/bin/{{ b.id }}/restore" class="inline"><button class="secondary">Restore</button></form>{% endif %}
+      <form method="post" action="/w/{{ ws.slug }}/bin/{{ b.id }}/delete" class="inline" data-confirm="Delete “{{ b.title|truncate(60) }}” for good?" data-confirm-text="It can't be brought back after this." data-confirm-action="Delete for good"><button class="link">Delete for good</button></form>
+    </td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% if is_owner %}
+<form method="post" action="/w/{{ ws.slug }}/bin/empty" class="bin-empty" data-confirm="Empty the recycle bin?" data-confirm-text="Everything in it is deleted for good." data-confirm-action="Empty the bin"><button class="danger">Empty the recycle bin</button></form>
+{% endif %}
+{% else %}
+<p class="muted">Nothing here.</p>
+{% endif %}
+{% endblock %}

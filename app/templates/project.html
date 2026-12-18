@@ -201,6 +201,7 @@
     </form>
     <form method="post" action="/p/{{ project.id }}/delete" class="stack small">
       <input name="confirm" placeholder="Type the project name to delete it" aria-label="Confirm project name">
+      <span class="muted">{{ bin_confirm('Its interviews, highlights, reports and decision notes go with it.') }}</span>
       <button class="danger">Delete project</button>
     </form>
   </details>

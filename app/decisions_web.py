@@ -13,11 +13,11 @@ from fastapi.responses import HTMLResponse
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app import audit, billing, comments, comments_web, decisions, services, spread, usage
+from app import audit, billing, comments, comments_web, decisions, recycle_bin, services, spread, usage
 from app.ai import evidence
 from app.api.deps import SessionDep
 from app.models import Decision, Highlight, Project, Tag, User, Workspace
-from app.web import (WebUser, _page_of, _paged, _pager, _project, _redirect, _render, _tag_param,
+from app.web import (WebUser, _bin_note, _page_of, _paged, _pager, _project, _redirect, _render, _tag_param,
                      _transcript_names, _uuid, templates)
 
 router = APIRouter(include_in_schema=False)
@@ -144,9 +144,10 @@ async def decision_delete(project_id: uuid.UUID, decision_id: uuid.UUID, request
     d = _decision(db, p, decision_id)
     audit.record(db, "decision.deleted", request=request, actor=user, workspace_id=p.workspace_id,
                  target=audit.preview(d.title), project=p.name)
-    decisions.delete(db, d)
+    recycle_bin.put(db, "decision", d, actor=user)
     db.commit()
-    return _redirect(f"/p/{p.id}/decisions", "Decision note deleted. Its highlights and reports are still in the project.")
+    return _redirect(f"/p/{p.id}/decisions",
+                     f"Decision note deleted. Its highlights and reports are still in the project.{_bin_note()}")
 
 
 # --- evidence ---------------------------------------------------------------------------------------

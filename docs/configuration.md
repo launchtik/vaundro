@@ -28,6 +28,7 @@ setting can't be added without documenting it.
 | `COOKIE_SECURE` | automatic | Forces the session cookie's Secure flag on or off. Automatic means on when the page was served over HTTPS |
 | `SESSION_DAYS` | `30` | Longest a sign-in lasts, counted from signing in |
 | `SESSION_IDLE_MINUTES` | `120` | Sign out after this long without any request (`0` turns idle sign-out off) |
+| `BIN_DAYS` | `30` | How long deleted projects, interviews, highlights, tags, reports and decision notes stay in the recycle bin before they are deleted for good (`0` deletes straight away, with no bin). See [recycle-bin.md](recycle-bin.md) |
 
 These are read by the web server or Docker Compose, not by Vaundro itself:
 

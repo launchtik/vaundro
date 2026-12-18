@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% from "_recording.html" import play with context %}
 {% from "_comments.html" import discussion with context %}
+{% from "_plan_note.html" import plan_note %}
 {% block title %}{{ r.title }} · Reports{% endblock %}
 {% block crumbs %}<span>/</span><a href="/p/{{ project.id }}">{{ project.name }}</a><span>/</span><a href="/p/{{ project.id }}/reports">Reports</a><span>/</span><span>{{ r.title|truncate(60) }}</span>{% endblock %}
 {%- set base = '/p/' ~ project.id ~ '/r/' ~ r.id %}
@@ -43,6 +44,7 @@
     <a class="button" href="{{ base }}/pdf" download>Download PDF</a>
     <a class="button secondary" href="{{ base }}/md" download>Markdown</a>
     {% if can_edit %}<a class="button secondary" href="{{ base }}/add">Add quotes</a>{% endif %}
+    <a class="history-link small" href="{{ base }}/history">Version history</a>{{ plan_note(plan_state, 'version_history') }}
   </p>
   {% if cited_by %}<p class="cited-by">Decisions based on this report:
     {% for dd in cited_by %}<a href="/p/{{ project.id }}/d/{{ dd.id }}">{{ dd.title }}</a> <span class="dstatus dstatus-{{ dd.status }}">{{ decision_status_label(dd.status) }}</span>{{ ';' if not loop.last }}
@@ -155,7 +157,7 @@
 {% if can_edit %}
 <details class="settings">
   <summary class="muted">Delete this report</summary>
-  <form method="post" action="{{ base }}/delete" data-confirm="Delete “{{ r.title }}”?" data-confirm-text="The report goes for good. Its highlights stay in the project." data-confirm-action="Delete report">
+  <form method="post" action="{{ base }}/delete" data-confirm="Delete “{{ r.title }}”?" data-confirm-text="{{ bin_confirm('Its highlights stay in the project.') }}" data-confirm-action="Delete report">
     <button class="danger">Delete report</button></form>
 </details>
 {% endif %}

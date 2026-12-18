@@ -177,6 +177,7 @@ details[open] > summary::before { background: var(--accent); }
 .side-projects a { font-family: var(--font-body); font-size: .98rem; line-height: 1.35; color: var(--fg); white-space: normal; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .side-list a:hover { color: var(--accent); }
 .side-list a[aria-current] { color: var(--fg); border-left-color: var(--accent); background: var(--accent-soft); }
+.side-bin a { font-family: var(--font-ui); font-size: .8rem; margin-top: .2rem; }
 .side-list .side-new a { font-family: var(--font-ui); font-size: .8rem; color: var(--accent); padding-top: .3rem; }
 .side-foot { margin-top: auto; position: sticky; bottom: 0; display: flex; align-items: center; justify-content: space-between; gap: .6rem; padding: .8rem 1.2rem .9rem; background: var(--card); border-top: 1px solid var(--line); font-size: .84rem; }
 .side-foot .user-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

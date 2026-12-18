@@ -21,6 +21,7 @@ def current_user(request: Request, db: Session = SessionDep) -> User:
         raise HTTPException(401, "log in or send an API token (Authorization: Bearer vd_...)",
                             headers={"WWW-Authenticate": "Bearer"})
     request.state.user = user  # for app.audit.record
+    db.info["actor_id"] = user.id  # who saved a report or decision version (app/versions.py)
     if auth.must_confirm_email(user):
         raise HTTPException(403, "confirm your email address first: open the link in the email we sent you")
     if request.method not in auth.SAFE_METHODS and request.state.token_scope == "read":

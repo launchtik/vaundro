@@ -103,7 +103,7 @@
       <p class="muted">A link to your own copy of the recording: YouTube, Vimeo, Loom, a video file, Drive, Zoom. Highlights get a “Play at” link that opens it. Vaundro keeps only the link, not the recording.</p>
       <button>Save</button>
     </form>
-    <form method="post" action="/p/{{ project.id }}/t/{{ t.id }}/delete" class="inline small" data-confirm="Delete this transcript?" data-confirm-text="{% if items %}Its {{ items|length }} highlight{{ 's' if items|length != 1 }} {{ 'go' if items|length != 1 else 'goes' }} with it. {% endif %}This cannot be undone." data-confirm-action="Delete transcript">
+    <form method="post" action="/p/{{ project.id }}/t/{{ t.id }}/delete" class="inline small" data-confirm="Delete this transcript?" data-confirm-text="{% if items %}Its {{ items|length }} highlight{{ 's' if items|length != 1 }} {{ 'go' if items|length != 1 else 'goes' }} with it. {% endif %}{{ bin_confirm() }}" data-confirm-action="Delete transcript">
       <button class="danger">Delete transcript</button>
     </form>
   </details>

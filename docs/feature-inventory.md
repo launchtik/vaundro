@@ -133,6 +133,8 @@ Checked by running `services.search` on the sample interviews (Postgres 16, 14 D
 | Decision notes: question, outcome, why, status, evidence for and against with the same counts, linked reports and findings, history; quotes kept and marked removed when a highlight is deleted; in the workspace export | Available | `app/decisions.py`, migration 0028, `tests/test_decisions.py`, docs/decisions.md |
 | Decision tracking: an owner, the Implemented status, new matching evidence since the decision; on the hosted service, Team and Business | Available | `decision_tracking` in `app/billing/__init__.py`, `tests/test_decisions.py` |
 | Comments and replies on highlights, interviews, reports and decision notes; @mentions of people who can see the project; an inbox for mentions, replies and decision owners; on the hosted service, Team and Business | Available | `app/comments.py`, migration 0031, `tests/test_comments.py`, docs/comments.md. No email notifications |
+| Recycle bin: deleted projects, interviews, highlights, tags, reports and decision notes kept 30 days (`BIN_DAYS`) and restored whole, with tags and quotes relinked; delete for good, empty (owners), hourly clean-up, all in the activity log; private-project items only for people on the project; on every hosted plan | Available | `app/recycle_bin.py`, `app/bin_web.py`, migration 0034, `tests/test_recycle_bin.py`, docs/recycle-bin.md |
+| Version history for reports and decision notes: who changed what and when, read any earlier version, restore one (undoable); on the hosted service, Team and Business (versions kept on every plan) | Available | `app/versions.py`, `app/history_web.py`, migration 0034, `tests/test_versions.py`, docs/recycle-bin.md |
 
 ## Dovetail migration
 
