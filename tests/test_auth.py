@@ -134,6 +134,40 @@ def test_open_invite_accepted_by_existing_account(app, client, new_client):
     assert any(w["slug"] == ws["slug"] and w["role"] == "editor" for w in other.get("/api/v1/me").json()["workspaces"])
 
 
+def test_an_open_invite_lets_in_one_person_when_two_use_it_at_once(app, client, new_client):
+    from sqlalchemy import select
+
+    from app.db import SessionLocal
+    from app.models import User
+    ws, _ = make_project(client)
+    r = client.post(f"/w/{ws['slug']}/members/invite", data={"email": "", "role": "editor"})
+    raw = re.search(r"http://testserver/invite/([\w-]+)", r.text).group(1)
+    a, b = new_client(), new_client()
+    with SessionLocal() as one, SessionLocal() as two:  # both loaded the link before either accepted
+        inv1, inv2 = auth.find_invite(one, raw), auth.find_invite(two, raw)
+        u1 = one.scalar(select(User).where(User.email == a.email))
+        u2 = two.scalar(select(User).where(User.email == b.email))
+        auth.accept_invite(one, inv1, u1)
+        with pytest.raises(ValueError, match="already used"):
+            auth.accept_invite(two, inv2, u2)
+        two.rollback()
+        assert auth.member_role(two, u2, ws["id"]) is None
+
+
+def test_password_asked_again_counts_with_the_log_in_throttle(app, new_client):
+    c = new_client(password="another long password")
+    for _ in range(auth.throttle.limit):
+        r = c.post("/account/password", data={"current": "a wrong guess", "new": "x" * 16})
+        assert "Your current password is not right." in r.text
+    # now even the right password is refused here, on the delete form, and at log-in
+    r = c.post("/account/password", data={"current": "another long password", "new": "x" * 16})
+    assert "Too many wrong passwords" in r.text
+    r = c.post("/account/delete", data={"password": "another long password", "confirm": "delete my account"})
+    assert "Too many wrong passwords" in r.text
+    r = anon(app).post("/login", data={"email": c.email, "password": "another long password"})
+    assert r.status_code == 429
+
+
 # --- roles ----------------------------------------------------------------------------------------------------
 
 @pytest.fixture

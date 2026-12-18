@@ -257,6 +257,24 @@ def test_webhook_duplicates_and_late_events(client, hosted):
     assert client.post(f"/api/v1/workspaces/{ws['id']}/projects", json={"name": "p"}).status_code == 201
 
 
+def test_only_a_repeated_delivery_counts_as_a_duplicate(client, hosted, monkeypatch):
+    from sqlalchemy.exc import IntegrityError
+
+    from app.billing import web as billing_web
+
+    def clash(db, body, headers):
+        raise IntegrityError("INSERT", {}, Exception("some other unique row"))
+    monkeypatch.setattr(polar, "handle_webhook", clash)
+    with pytest.raises(IntegrityError):  # a 500, so Polar sends the event again
+        billing_web._handle_webhook(b"{}", {"webhook-id": f"msg_{uuid.uuid4().hex}"})
+    seen = f"msg_{uuid.uuid4().hex}"
+    with SessionLocal() as db:
+        from app.models import BillingWebhookEvent
+        db.add(BillingWebhookEvent(id=seen, event_type="subscription.updated"))
+        db.commit()
+    assert billing_web._handle_webhook(b"{}", {"webhook-id": seen}) == "duplicate"
+
+
 def test_webhook_ignores_other_products_and_events(client, hosted):
     ev = sub_event()
     ev["data"]["product_id"] = "someone-elses-product"

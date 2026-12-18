@@ -410,8 +410,9 @@ def signup(request: Request, email: str = Form(""), name: str = Form(""), passwo
                      via="invite" if inv else "open sign-up")
         if terms.enabled():
             terms.accept(db, user, request)
-        # an invite that names the address was sent to it; any other address must prove it is theirs
-        if not (inv and inv.email) and mail.check_signups():
+        # every new address proves it is theirs, invited or not: the inviting owner sees the invite link too, so
+        # a link that names an address proves nothing about who reads that mailbox
+        if mail.check_signups():
             user.email_confirmed_at = None
             _confirm_mail(db, user)
         if inv:
@@ -541,8 +542,8 @@ def account_profile(request: Request, name: str = Form(""), user: User = WebUser
 @router.post("/account/password", response_class=HTMLResponse)
 def account_password(request: Request, current: str = Form(""), new: str = Form(""), user: User = WebUser,
                      db: Session = SessionDep):
-    if not auth.verify_password(user, current):
-        return _account(request, db, user, pw_error="Your current password is not right.")
+    if error := auth.wrong_password(request, user, current, "Your current password is not right."):
+        return _account(request, db, user, pw_error=error)
     if problem := auth.password_problem(new):
         return _account(request, db, user, pw_error=problem)
     user.password_hash = auth.hash_password(new)
@@ -606,8 +607,8 @@ def account_delete(request: Request, password: str = Form(""), confirm: str = Fo
                    db: Session = SessionDep):
     if confirm.strip().lower() != DELETE_ACCOUNT_PHRASE:
         return _account(request, db, user, del_error=f"Type “{DELETE_ACCOUNT_PHRASE}” to confirm.")
-    if not auth.verify_password(user, password):
-        return _account(request, db, user, del_error="Your password is not right.")
+    if error := auth.wrong_password(request, user, password):
+        return _account(request, db, user, del_error=error)
     if two_factor.is_on(user) and two_factor.check(db, user, code) is None:
         db.commit()  # keeps a recovery code or app code from working twice; nothing else changed
         return _account(request, db, user, del_error="The two-factor code isn't right.")

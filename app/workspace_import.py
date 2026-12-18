@@ -894,9 +894,14 @@ def _write(db: Session, ws: Workspace, plan: _Plan, importer: User, add_members:
     for col in plan.collections:
         for h in col["highlight_ids"]:
             db.add(CollectionItem(collection_id=_u(ids, col["id"]), highlight_id=_u(ids, h)))
-    if plan.ai_instructions:
+    # the workspace's own AI setup (allowed in an "empty" workspace) wins over the export's, as _ai_settings does
+    if plan.ai_instructions and db.get(AIInstructions, ws.id) is None:
         db.add(AIInstructions(workspace_id=ws.id, body=plan.ai_instructions, updated_by=importer.id))
+    have = {q.lower() for q in db.scalars(select(AIQuestionTemplate.question)
+                                          .where(AIQuestionTemplate.workspace_id == ws.id))}
     for t in plan.question_templates:
+        if t["question"].lower() in have:
+            continue
         db.add(AIQuestionTemplate(workspace_id=ws.id, question=t["question"], created_by=importer.id,
                                   **_ts(t, "created_at")))
     _ai_settings(db, ws, plan, res)
@@ -948,15 +953,6 @@ def summary_line(res: Result) -> str:
     return f"{'Imported' if res.written else 'Ready to import'} {what} from {res.source_name}."
 
 
-def counts_in(db: Session, ws: Workspace) -> dict[str, int]:
-    """Projects, interviews and highlights now in ``ws`` (for tests and the result page)."""
-    return {
-        "projects": db.scalar(select(func.count()).select_from(Project).where(Project.workspace_id == ws.id)) or 0,
-        "interviews": db.scalar(select(func.count()).select_from(Transcript).join(Project)
-                                .where(Project.workspace_id == ws.id)) or 0,
-        "highlights": db.scalar(select(func.count()).select_from(Highlight).join(Project)
-                                .where(Project.workspace_id == ws.id)) or 0,
-    }
 
 
 def reports_sections() -> tuple[str, ...]:

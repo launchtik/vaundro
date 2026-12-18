@@ -171,8 +171,13 @@ def test_confirm_link_works_in_another_browser(client, open_signup):
         assert db.scalar(select(User.email_confirmed_at).where(User.email == email)) is not None
 
 
-def test_invites_and_existing_accounts_are_not_asked(client, open_signup, new_client):
+def test_existing_accounts_are_not_asked(client, open_signup, new_client):
     assert new_client().get("/account").status_code == 200  # made directly: confirmed by default
+    assert not open_signup
+
+
+def test_an_invite_that_names_the_address_still_confirms_it(client, open_signup):
+    # the owner can copy the link without emailing it, so it proves nothing about the mailbox (e.g. an operator's)
     ws = new_ws(client)
     email = f"inv{next(_n)}@example.com"
     inv = client.post(f"/w/{ws['slug']}/members/invite", data={"role": "editor", "email": email},
@@ -181,9 +186,11 @@ def test_invites_and_existing_accounts_are_not_asked(client, open_signup, new_cl
     with fresh(client.app) as c:
         r = c.post("/signup", data={"email": email, "password": "a long enough password", "invite": token},
                    follow_redirects=False)
-        assert r.headers["location"] == f"/w/{ws['slug']}"
-        assert c.get("/account").status_code == 200
-    assert not open_signup
+        assert r.headers["location"] == "/confirm-email"
+        assert c.get("/api/v1/workspaces").status_code == 403
+        assert c.get(link_in(open_signup[-1], "confirm"), follow_redirects=False).headers["location"].startswith("/")
+        assert c.get(f"/w/{ws['slug']}").status_code == 200  # confirmed: in the workspace it was invited to
+    assert [m.to for m in open_signup] == [email]
 
 
 def test_invite_without_an_address_still_confirms_it(client, open_signup):

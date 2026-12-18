@@ -117,6 +117,11 @@ def test_browser_05_invite_accept_collaborate(new_page, live_settings, live_url,
     colleague.get_by_label("Your name").fill("Colleague")
     colleague.get_by_label("Password").fill("colleague password")
     colleague.get_by_role("button", name="Create account").click()
+    # an invite link proves nothing about the mailbox (the owner can copy it), so the address is confirmed too
+    expect(colleague).to_have_url(re.compile(r"/confirm-email$"))
+    (m,) = [m for m in mail.outbox if m.to == email and "/confirm/" in m.body]
+    colleague.goto(re.search(rf"{re.escape(live_url)}/confirm/[\w-]+", m.body).group(0))
+    colleague.goto(f"/w/{slug}")
     expect(colleague).to_have_url(re.compile(rf"/w/{slug}$"))
 
     colleague.goto(f"/p/{pid}")

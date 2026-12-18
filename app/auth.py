@@ -27,7 +27,7 @@ from argon2 import PasswordHasher
 from argon2.exceptions import InvalidHashError, VerificationError
 from fastapi import HTTPException, Request
 from sqlalchemy.exc import IntegrityError
-from sqlalchemy import delete, func, select
+from sqlalchemy import delete, func, select, update
 from sqlalchemy.orm import Session
 
 from app.config import get_settings
@@ -154,6 +154,18 @@ class LoginThrottle:
 throttle = LoginThrottle()
 
 
+def wrong_password(request: Request, user: User, password: str, message: str = "Your password is not right.") -> str | None:
+    """For pages that ask a signed-in person for their password again: the error to show, or None if it's right.
+    Counts with the log-in page's throttle, so a taken-over session can't guess the password here instead."""
+    keys = (f"e:{user.email}", f"ip:{client_ip(request)}")
+    if throttle.blocked(*keys):
+        return "Too many wrong passwords. Wait 15 minutes and try again."
+    if verify_password(user, password):
+        return None
+    throttle.fail(*keys)
+    return message
+
+
 def client_ip(request: Request) -> str:
     """The visitor's address: CLIENT_IP_HEADER when set (a proxy that overwrites it, such as
     Railway's X-Real-IP), else the connection's address after FORWARDED_ALLOW_IPS."""
@@ -206,16 +218,6 @@ def _idle_limit() -> timedelta | None:
     return timedelta(minutes=minutes) if minutes > 0 else None
 
 
-def live_session_count(db: Session, user_id: uuid.UUID) -> int:
-    """Sessions that would still be accepted: not past their lifetime and not idle too long.
-
-    Ended sessions stay in the table until their next request removes them, so a plain count
-    shows devices that are already signed out."""
-    t = now()
-    q = select(func.count()).select_from(UserSession).where(UserSession.user_id == user_id, UserSession.expires_at > t)
-    if (idle := _idle_limit()) is not None:
-        q = q.where(UserSession.last_seen_at >= t - idle)
-    return db.scalar(q) or 0
 
 
 def live_sessions(db: Session, user_id: uuid.UUID) -> list[UserSession]:
@@ -612,8 +614,11 @@ def accept_invite(db: Session, inv: WorkspaceInvite, user: User) -> None:
             db, db.get(Workspace, inv.workspace_id), role=inv.role):
         raise ValueError("This workspace can't take another editor on its current plan, so the invite can't be "
                          "used right now. Ask the workspace owner.")
+    # claim it in one statement: of two people using the link at once, the second waits here and then finds it used
+    if not db.execute(update(WorkspaceInvite).where(WorkspaceInvite.id == inv.id, WorkspaceInvite.accepted_at.is_(None))
+                      .values(accepted_at=now(), accepted_by=user.id)).rowcount:
+        raise ValueError("This invite link was already used.")
     add_member(db, inv.workspace_id, user.id, inv.role)
-    inv.accepted_at, inv.accepted_by = now(), user.id
     db.commit()
 
 

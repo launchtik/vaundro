@@ -283,6 +283,20 @@ def test_revoke_expiry_delete_and_switch_off_all_stop_links(app, client, study):
     assert _anon(app).get("/s/not-a-real-token").status_code == 404
 
 
+def test_a_project_restored_from_the_bin_keeps_its_links_stopped(app, client, study):
+    pid, rid, ws = study["pid"], study["rid"], study["ws"]
+    _turn_on(client, ws)
+    link = _share(client, pid, rid, label="Board")
+    assert _anon(app).get(link).status_code == 200
+    assert client.delete(f"/api/v1/projects/{pid}").status_code == 204
+    assert _anon(app).get(link).status_code == 404
+    bin_ = client.get(f"/api/v1/workspaces/{ws['id']}/bin").json()
+    entry = next(e for e in bin_ if e["item_id"] == pid)
+    assert client.post(f"/api/v1/workspaces/{ws['id']}/bin/{entry['id']}/restore").status_code == 200
+    assert client.get(f"/p/{pid}/r/{rid}").status_code == 200  # the report is back
+    assert _anon(app).get(link).status_code == 404  # its public link is not
+
+
 def test_who_may_share(app, client, study, new_client):
     pid, rid, ws = study["pid"], study["rid"], study["ws"]
     _turn_on(client, ws)
