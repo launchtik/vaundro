@@ -104,9 +104,23 @@ def build(mail: Mail) -> EmailMessage:
     return msg
 
 
+def allowed(to: str, settings=None) -> bool:
+    """May this address get email? MAIL_ONLY_TO limits it; on a staging copy, unset means nobody."""
+    s = settings or get_settings()
+    only = [x.strip().lower() for x in s.mail_only_to.split(",") if x.strip()]
+    if not only:
+        return not s.staging
+    to = to.strip().lower()
+    domain = "@" + to.rpartition("@")[2]
+    return any(to == x or (x.startswith("@") and domain == x) for x in only)
+
+
 def deliver(mail: Mail) -> bool:
     """Send one message now. Returns False (and logs, without the address) if it couldn't be sent."""
     s = get_settings()
+    if not allowed(mail.to, s):
+        log.info("Held the email %r: its recipient is not in MAIL_ONLY_TO", mail.subject)
+        return True  # held on purpose, not a failure: nothing retries it
     if s.mail_backend == "memory":
         outbox.append(mail)
         return True

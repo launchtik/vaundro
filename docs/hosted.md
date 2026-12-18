@@ -154,7 +154,7 @@ events that arrive out of order are ignored by `modified_at`.
 
 ### Setting it up
 
-1. In Polar (start in the sandbox, `POLAR_SERVER=sandbox`), create three
+1. In Polar (start in the sandbox, `POLAR_SERVER=sandbox`, on the staging copy: [releases.md](releases.md#staging)), create three
    monthly products (Starter $29, Team $89, Business $199) and three yearly
    products (Starter $290, Team $890, Business $1,990). Don't give them a trial.
    The yearly ones are optional: Billing offers yearly plans only when all

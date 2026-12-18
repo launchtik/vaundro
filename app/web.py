@@ -116,7 +116,7 @@ def _render(request: Request, name: str, /, status_code: int = 200, **ctx) -> HT
     ctx.update(role=role, can_edit=auth.has_role(role, "editor") and (plan_state is None or plan_state.writable),
                is_owner=auth.has_role(role, "owner"), plan_state=plan_state)
     s = get_settings()
-    ctx.update(demo=s.demo_mode, demo_ttl_hours=s.demo_ttl_hours, usage_on=usage.enabled())
+    ctx.update(demo=s.demo_mode, demo_ttl_hours=s.demo_ttl_hours, usage_on=usage.enabled(), staging=s.staging)
     from app import ops
     ctx.setdefault("operator", ops.is_operator(user, s))
     ctx.setdefault("nav_projects", getattr(request.state, "nav_projects", None) or [])
