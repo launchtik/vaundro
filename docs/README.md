@@ -17,6 +17,7 @@ is protected, is explained on the website: [security](https://vaundro.com/securi
 - [Backups and restoring](backups.md)
 - [Webhooks](webhooks.md): signed calls to your own address when interviews, tags and reports change
 - [Tagging rules](tag-rules.md): tag new highlights by their words, with no AI
+- [Redacting sensitive details](redaction.md): take names, emails, phone numbers and account details out of an interview, with a preview first
 - [Collections](collections.md): shared sets of highlights from any project
 - [Recycle bin and version history](recycle-bin.md): bring back deleted work and earlier versions of reports
 - [Alerts by email](alerts.md): hear when the site is down or a backup stops

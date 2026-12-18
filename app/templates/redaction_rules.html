@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% from "_plan_note.html" import plan_note %}
+{% block title %}Redaction rules · {{ ws.name }}{% endblock %}
+{% block crumbs %}<span>/</span><span>Redaction rules</span>{% endblock %}
+
+{% block content %}
+<h1>Redaction rules {{ plan_note(plan_state, "redaction_rules") }}</h1>
+<p class="muted">Rules set how the Redact page of every interview in this workspace starts: which kinds of details
+  are looked for, and terms that are always looked for, such as your company's or a client's name. Nothing is
+  redacted until someone ticks it and confirms. Like the Redact page itself, rules help a careful reader; they don't
+  anonymize anything.</p>
+{% if problem %}<p class="warn small">{{ problem }} The rules below still apply on the Redact page; changing them needs the plan.</p>{% endif %}
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+
+{% set d = draft or {} %}
+{% if is_owner and allowed %}
+<form method="post" action="/w/{{ ws.slug }}/redaction" class="stack panel">
+  <fieldset class="plain">
+    <legend>Look for</legend>
+    {% for k, name in kind_names.items() %}
+    <label class="check"><input type="checkbox" name="kinds" value="{{ k }}"{% if k in (d.kinds if draft else kinds) %} checked{% endif %}> {{ name }}</label>
+    {% endfor %}
+  </fieldset>
+  <label>Terms for every interview <span class="muted small">One a line, up to {{ max_terms }}. Each becomes “[redacted]”.</span>
+    <textarea name="terms" rows="5">{{ d.terms if draft else terms|join('\n') }}</textarea></label>
+  <label class="check"><input type="checkbox" name="remind"{% if (d.remind if draft else remind) %} checked{% endif %}> Remind editors on an interview when something in it looks sensitive</label>
+  <div><button>Save rules</button></div>
+</form>
+{% else %}
+<p><strong>Looks for:</strong> {% for k in kinds %}{{ kind_names[k] }}{{ ', ' if not loop.last }}{% else %}only the terms below{% endfor %}</p>
+<p><strong>Terms for every interview:</strong> {% if terms %}{{ terms|join(', ') }}{% else %}none{% endif %}</p>
+<p><strong>Reminder on interviews:</strong> {{ 'on' if remind else 'off' }}</p>
+{% if not is_owner %}<p class="small muted">Owners of the workspace can change these rules.</p>{% endif %}
+{% endif %}
+{% if rules and rules.updated_at %}<p class="small muted">Last changed {{ rules.updated_at.strftime('%-d %b %Y') }}.</p>{% endif %}
+{% endblock %}

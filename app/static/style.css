@@ -472,3 +472,15 @@ button.link.copy-quote { font: inherit; min-width: 7.5em; text-align: left; }
 .flag-sides blockquote { margin: 0; font-family: var(--font-body); }
 .flag-sides p { margin: .2rem 0; }
 @media (max-width: 640px) { .flag-sides { grid-template-columns: 1fr; } }
+
+/* Redact page (app/templates/redact.html) */
+.redact-intro { max-width: 46rem; }
+.redact-list { list-style: none; padding: 0; margin: 0; }
+.redact-list > li { border-top: 1px solid var(--line, #ddd); padding: .5rem 0; }
+.redact-found { font-weight: 600; overflow-wrap: anywhere; }
+.redact-arrow { color: var(--muted); }
+.redact-spots { list-style: none; margin: .25rem 0 0 1.7rem; padding: 0; color: var(--muted); }
+.redact-spots li { margin: .15rem 0; }
+.redact-spots mark { color: var(--fg); }
+.redact-reach { margin-top: 1rem; }
+.redact-reminder { border-left: 3px solid var(--warn); padding-left: .6rem; }

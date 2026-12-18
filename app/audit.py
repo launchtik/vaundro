@@ -88,6 +88,8 @@ LABELS = {
     "project.person_added": "Person added to a private project",
     "project.person_removed": "Person removed from a private project",
     "transcript.deleted": "Transcript deleted",
+    "transcript.redacted": "Sensitive details redacted from an interview",
+    "redaction.rules_changed": "Redaction rules changed",
     "highlight.deleted": "Highlight deleted",
     "tag.deleted": "Tag deleted",
     "report.deleted": "Report deleted",

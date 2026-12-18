@@ -112,7 +112,8 @@
   {% endif %}
 </section>
 <aside class="reader" aria-label="Transcript">
-  <h2>Transcript{% if can_edit and correctable %} <a class="small h-link" href="/p/{{ project.id }}/t/{{ t.id }}/correct">Correct</a>{% endif %} <a class="small h-link" href="/p/{{ project.id }}/t/{{ t.id }}/history">History</a>{{ plan_note(plan_state, 'version_history') }}</h2>
+  <h2>Transcript{% if can_edit and correctable %} <a class="small h-link" href="/p/{{ project.id }}/t/{{ t.id }}/correct">Correct</a>{% endif %} {% if can_edit %}<a class="small h-link" href="/p/{{ project.id }}/t/{{ t.id }}/redact">Redact</a> {% endif %}<a class="small h-link" href="/p/{{ project.id }}/t/{{ t.id }}/history">History</a>{{ plan_note(plan_state, 'version_history') }}</h2>
+  {% if redact_reminder %}<p class="redact-reminder small">This interview has {{ redact_reminder }} detail{{ 's' if redact_reminder != 1 }} that may be personal, such as names, emails or phone numbers.{% if can_edit %} <a href="/p/{{ project.id }}/t/{{ t.id }}/redact">Review them</a>{% endif %}</p>{% endif %}
   {% if to_check %}<p class="check-note small">{{ to_check|length }} part{{ 's' if to_check|length != 1 }} of this recording may be transcribed wrong. <span class="unsure-key">Dotted</span> words were hard to make out; <span class="check-key">shaded</span> parts should be read again.{% if can_edit and correctable %} <a href="/p/{{ project.id }}/t/{{ t.id }}/correct?check=1">Check them</a>{% endif %}</p>{% endif %}
   {% if can_edit %}
   <details class="type-hl">

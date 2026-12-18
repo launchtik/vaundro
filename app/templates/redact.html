@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% from "_plan_note.html" import plan_note %}
+{% block title %}Redact · {{ t.title }}{% endblock %}
+{% block crumbs %}<span>/</span><a href="/p/{{ project.id }}">{{ project.name }}</a><span>/</span><a href="/p/{{ project.id }}/t/{{ t.id }}">{{ t.title }}</a><span>/</span><span>Redact</span>{% endblock %}
+
+{% block content %}
+<h1>Redact sensitive details</h1>
+<p class="redact-intro">Vaundro looks for common shapes of personal and payment details. It will miss some, such as
+  a name nobody said out loud or an address spelled out in words, and it will flag some things that are fine. Read
+  the interview yourself before you share it. Redacting is not anonymization: people can often still be recognised
+  from what they say.</p>
+{% if last %}<p class="small muted">Details were last redacted from this interview on {{ last.saved_at.strftime('%-d %b %Y') }}.</p>{% endif %}
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+
+<details class="panel redact-look"{% if terms or error %} open{% endif %}>
+  <summary>What to look for</summary>
+  <form method="post" action="/p/{{ project.id }}/t/{{ t.id }}/redact/find" class="stack">
+    <fieldset class="plain redact-kinds">
+      <legend class="small muted">Kinds of details</legend>
+      {% for k, name in kind_names.items() if k != 'term' %}
+      <label class="check"><input type="checkbox" name="kinds" value="{{ k }}"{% if k in kinds %} checked{% endif %}> {{ name }}</label>
+      {% endfor %}
+    </fieldset>
+    <label>Your own terms {{ plan_note(plan_state, 'redaction_terms') }}
+      <span class="muted small">A company, a product, a place, a nickname. One a line, up to {{ max_terms }}. Each becomes “[redacted]”.</span>
+      <textarea name="terms" rows="3"{% if not terms_allowed %} disabled{% endif %}>{{ terms|join('\n') }}</textarea></label>
+    {% if rule_terms %}<p class="small muted">Your workspace's rules also look for {{ rule_terms|length }} term{{ 's' if rule_terms|length != 1 }}: {{ rule_terms|join(', ') }}. <a href="/w/{{ ws.slug }}/redaction">Redaction rules</a></p>{% endif %}
+    <div><button class="secondary">Look again</button></div>
+  </form>
+</details>
+
+{% if not findings %}
+<p class="redact-none">Nothing that looks like {{ 'these details' if kinds or terms or rule_terms else 'a detail' }} was found. That doesn't mean there is nothing to redact: read it through before you share it.</p>
+<p><a href="/p/{{ project.id }}/t/{{ t.id }}">Back to the interview</a></p>
+{% else %}
+<form method="post" action="/p/{{ project.id }}/t/{{ t.id }}/redact" class="redact-form"
+      data-confirm="Redact the ticked details?"
+      data-confirm-text="They are replaced in the interview, its saved versions and the copies listed below. This can't be undone."
+      data-confirm-action="Redact">
+  {% for k in kinds %}<input type="hidden" name="kinds" value="{{ k }}">{% endfor %}
+  <input type="hidden" name="terms" value="{{ terms|join('\n') }}">
+  <input type="hidden" name="base" value="{{ base }}">
+  <p>Found {{ findings|length }} detail{{ 's' if findings|length != 1 }}. Untick anything that should stay. Each ticked detail is replaced everywhere it appears in this interview.</p>
+
+  {% for kind, rows in groups %}
+  <section class="redact-group">
+    <h2>{{ kind_names[kind] }}</h2>
+    <ul class="redact-list">
+      {% for f, spots in rows %}
+      <li>
+        <label class="check redact-value"><input type="checkbox" name="values" value="{{ f.key }}"{% if ticked is none or f.key in ticked %} checked{% endif %}>
+          <span class="redact-found">{{ f.value }}</span> <span class="redact-arrow" aria-hidden="true">→</span> <code>{{ f.label }}</code>
+          <span class="small muted">{{ f.count }} place{{ 's' if f.count != 1 }}{% if f.source != 'found' %} · from {{ f.source }}{% endif %}</span></label>
+        <ul class="redact-spots small">
+          {% for where, before, word, after in spots %}
+          <li>{% if where != 'body' %}<span class="muted">{{ 'Title' if where == 'title' else 'Participant' }}: </span>{% endif %}{{ before }}<mark>{{ word }}</mark>{{ after }}</li>
+          {% endfor %}
+          {% if f.count > spots|length %}<li class="muted">and {{ f.count - spots|length }} more</li>{% endif %}
+        </ul>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endfor %}
+
+  <section class="panel redact-reach">
+    <h2>Where else the words are replaced</h2>
+    {% set reach = [] %}
+    {% if eff.highlights %}{% set _ = reach.append(eff.highlights ~ ' highlight' ~ ('s' if eff.highlights != 1 else '')) %}{% endif %}
+    {% if eff.versions %}{% set _ = reach.append(eff.versions ~ ' saved version' ~ ('s' if eff.versions != 1 else '') ~ ' in its history') %}{% endif %}
+    {% if eff.quotes %}{% set _ = reach.append(eff.quotes ~ ' quote' ~ ('s' if eff.quotes != 1 else '') ~ ' in reports and decision notes') %}{% endif %}
+    {% if eff.ai %}{% set _ = reach.append(eff.ai ~ ' AI result' ~ ('s' if eff.ai != 1 else '')) %}{% endif %}
+    {% if eff.bin %}{% set _ = reach.append(eff.bin ~ ' item' ~ ('s' if eff.bin != 1 else '') ~ ' in the recycle bin') %}{% endif %}
+    {% if eff.webhooks %}{% set _ = reach.append(eff.webhooks ~ ' stored webhook message' ~ ('s' if eff.webhooks != 1 else '')) %}{% endif %}
+    <p class="small">{% if reach %}If you redact everything found: {{ reach|join(', ') }}. {% endif %}Search follows at once, and the history marks the new version “Sensitive details redacted” so an older version can't bring the words back.</p>
+    {% if eff.exports %}
+      {% if is_owner %}
+      <label class="check small"><input type="checkbox" name="delete_exports"> Also delete {{ eff.exports }} stored scheduled export{{ 's' if eff.exports != 1 }} that include this interview as it is now</label>
+      {% else %}
+      <p class="small">{{ eff.exports }} stored scheduled export{{ 's' if eff.exports != 1 }} include this interview as it is now. An owner can delete {{ 'them' if eff.exports != 1 else 'it' }} from this page.</p>
+      {% endif %}
+    {% endif %}
+    <p class="small muted">Not changed: the recording your link points to, the activity and access logs, emails and webhook messages already sent, and backups.{% if not eff.own_writing %} Notes, comments and report text people wrote themselves aren't changed either.{% endif %}</p>
+    {% if eff.own_writing %}
+    <p class="small">People wrote some of these details themselves in these places. They stay as written, so edit them yourself:</p>
+    <ul class="small">{% for what, link in eff.own_writing %}<li><a href="{{ link }}">{{ what }}</a></li>{% endfor %}</ul>
+    {% endif %}
+  </section>
+
+  <div class="actions"><button>Redact ticked details</button> <a href="/p/{{ project.id }}/t/{{ t.id }}">Cancel</a></div>
+</form>
+{% endif %}
+{% endblock %}

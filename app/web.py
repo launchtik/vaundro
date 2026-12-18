@@ -1098,7 +1098,17 @@ def transcript(project_id: uuid.UUID, transcript_id: uuid.UUID, request: Request
                    correctable=correct.correctable(t), to_check=to_check(t.segments),
                    summary=summary, places=citations.places(db, p.id, [summary] if summary else []),
                    tags=tags, tags_data=[{"id": str(x.id), "name": x.name} for x in tags],
-                   walk=_walkthrough(request, db, p, ws))
+                   walk=_walkthrough(request, db, p, ws), redact_reminder=_redact_reminder(db, ws, t))
+
+
+def _redact_reminder(db: Session, ws: Workspace, t: Transcript) -> int:
+    """With the workspace's redaction reminder on (app/redaction_web.py): how many details look sensitive."""
+    from app import redaction
+    from app.models import RedactionRules
+    rules = db.get(RedactionRules, ws.id)
+    if rules is None or not rules.remind:
+        return 0
+    return len(redaction.detect(t, rules.kinds or [], [], list(rules.terms or [])))
 
 
 @router.post("/p/{project_id}/t/{transcript_id}/edit")
