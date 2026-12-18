@@ -136,8 +136,11 @@ Product name: Vaundro (picked by the maintainer on 11 Dec 2026). The name appear
   (migration 0038). `mail.deliver` counts every send by the hour in `mail_counts` (counts only, never an address).
 - `app/ops.py` operator dashboard data (revenue from list prices, customers, usage, onboarding, server health), `app/ops_web.py` `/ops` (404 unless the account is in `OPERATOR_EMAILS`; also needs two-factor on; never in the demo; each visit audited), templates `ops.html`/`ops_2fa.html`, docs/admin-dashboard.md. Account details, counts and sizes only: never read or show project, transcript, highlight, tag, report or AI text there. Restore drills are recorded in `restore_drills` (migration 0028) from the page or `vaundro backup drill-done`.
 - Help and support (master plan steps 37/37a): `app/help.py` explanations for AI and transcription errors (`AIError(help=...)`, shown under the notice and at `/help`), `app/support.py` + `app/support_web.py` support requests (`/support`, operator queue `/ops/support`, templates; migration 0040). Requests hold only what the customer writes; emails carry links, never the words. docs/support.md.
-- Account center (master plan step 36): `/account` (profile, tokens, password, 2FA, sessions, every workspace with
-  its plan and owner links, delete account); `app/account_web.py` `/w/{slug}/usage` for every member (hours, held
+- Account center (master plan step 36): `/account` (profile, tokens, password, 2FA, sessions, "Workspaces, plans
+  and billing" hub linking each workspace's plan change, card, payments, cancel, usage, members, export, recycle
+  bin and deletion by role, delete account); `app/billing/plan_change.py` + `/w/{slug}/billing/plan` in-app plan
+  change for the payer (`polar.change_plan`, PATCH `product_id`, lists what the new plan changes first; then
+  `match_launch_discount`); `app/account_web.py` `/w/{slug}/usage` for every member (hours, held
   recordings, editors/viewers, API limit; owners also see content counts; numbers only, never interview text);
   Billing's cancel/undo (`polar.set_cancel`, PATCH, never revokes), payments from `order.*` webhooks
   (`billing_orders`, migration 0037, amounts and dates only) and invoices (`polar.invoice_url`, payer only);

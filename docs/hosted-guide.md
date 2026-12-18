@@ -76,8 +76,18 @@ On the workspace's **Billing** page an owner can:
 - pick a plan, monthly or yearly, and pay at Polar's checkout
 - see the payments made, and download an invoice for each (Polar asks for a billing name and
   address first)
-- open **Manage billing**, Polar's own page, to change the card or move to another plan
+- move to another plan or between monthly and yearly with **Change plan**, which first shows
+  what the new plan changes in the workspace
+- open **Manage billing**, Polar's own page, to change the card or the billing address
 - cancel, or undo a cancel
+
+Only the person who pays can change or cancel the plan. When the plan gets bigger, Polar
+charges the difference for the rest of the period; when it gets smaller, the difference is
+kept as a credit on your Polar balance for the next payments, not refunded to the card.
+
+Your account page (your name, top right) lists every workspace you belong to with links to
+its plan, payments, usage, members, export, recycle bin and deletion, so each of these is
+one click from one place.
 
 A cancel always waits until the end of the period you paid for; the workspace works normally
 until then. If a renewal payment fails, the workspace keeps working with a warning while Polar

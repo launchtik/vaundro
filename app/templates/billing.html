@@ -40,6 +40,10 @@
     <td>{{ st.plan.transcription_hours }} hour{{ '' if st.plan.transcription_hours == 1 else 's' }} a month{% if st.plan.max_workspaces > 1 %}, shared by the plan's workspaces{% endif %}{% if st.status == 'trial' %} during the trial{% endif %}
       {%- if hours %}<br><meter class="hours" min="0" max="100" value="{{ hours.percent }}" aria-hidden="true"></meter> <span class="small">{{ hours.summary }}</span>{% endif %}</td></tr>
   {% endif %}
+  {% if pays_here and sub.status not in ('canceled', 'unpaid', 'revoked') %}
+  <tr><th scope="row">Payment method</th>
+    <td>Kept at Polar, never in Vaundro · <a href="#payment-method">Change the card</a></td></tr>
+  {% endif %}
   {% if sub and st.plan and st.plan.max_workspaces > 1 %}
   <tr><th scope="row">Workspaces on this plan</th><td>{{ linked }} of {{ st.plan.max_workspaces }}</td></tr>
   {% endif %}
@@ -72,9 +76,13 @@
   <span class="muted small">Undoes the cancel: the plan renews{% if sub.current_period_end %} on {{ sub.current_period_end.strftime('%-d %B %Y') }}{% endif %} as before.</span>
 </form>
 {% endif %}
-<form method="post" action="/w/{{ ws.slug }}/billing/portal" class="inline">
+{% if not sub.cancel_at_period_end and sub.status not in ('past_due',) %}
+<p class="inline"><a class="button" href="/w/{{ ws.slug }}/billing/plan">Change plan</a>
+  <span class="muted small">Another plan, or monthly and yearly billing, with what each means for this workspace first.</span></p>
+{% endif %}
+<form method="post" action="/w/{{ ws.slug }}/billing/portal" class="inline" id="payment-method">
   <button class="secondary">Manage billing</button>
-  <span class="muted small">Opens Polar, where you can change the plan, the card and the billing address.</span>
+  <span class="muted small">Opens Polar, where you change the card and the billing address.</span>
 </form>
 {% if not sub.cancel_at_period_end %}
 <p class="small"><a href="/w/{{ ws.slug }}/billing/cancel">Cancel the plan</a></p>

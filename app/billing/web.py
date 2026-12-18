@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 
 from app import audit, auth, billing
 from app.api.deps import SessionDep
-from app.billing import notices, polar
+from app.billing import notices, plan_change, polar
 from app.db import SessionLocal
 from app.models import BillingOrder, BillingSubscription, User, Workspace
 from app.billing import usage
@@ -174,6 +174,50 @@ def billing_resume(slug: str, request: Request, user: User = WebUser, db: Sessio
     return _redirect(f"/w/{slug}/billing", f"The {billing.PLANS[sub.plan].name} plan will renew{when} as before.")
 
 
+@router.get("/w/{slug}/billing/plan", response_class=HTMLResponse)
+def billing_plan_page(slug: str, request: Request, user: User = WebUser, db: Session = SessionDep):
+    """Change plan or billing interval, with what each choice means for the workspace (account center)."""
+    ws = _billing_ws(request, db, slug)
+    st = request.state.plan_state
+    sub = st.subscription
+    if why := plan_change.problem(sub, user.id):
+        return _redirect(f"/w/{slug}/billing", why)
+    from app import ops
+    return _render(request, "billing_plan.html", ws=ws, st=st, sub=sub, current=billing.PLANS[sub.plan],
+                   options=plan_change.options(db, ws, sub), polar_price=polar_price(sub),
+                   founding=ops.launch_price_applies(sub, billing.now()))
+
+
+@router.post("/w/{slug}/billing/plan")
+def billing_plan_change(slug: str, request: Request, plan: str = Form(""), interval: str = Form("month"),
+                        user: User = WebUser, db: Session = SessionDep):
+    ws = _billing_ws(request, db, slug)
+    sub = request.state.plan_state.subscription
+    if why := plan_change.problem(sub, user.id):
+        return _redirect(f"/w/{slug}/billing", why)
+    choice = plan_change.find(db, ws, sub, plan, interval)
+    if choice is None:
+        return _redirect(f"/w/{slug}/billing/plan", "Pick one of the plans on this page.")
+    before = billing.PLANS[sub.plan].name
+    try:
+        out = polar.change_plan(db, sub, plan, interval)
+    except polar.PolarError:
+        db.rollback()
+        return _redirect(f"/w/{slug}/billing/plan", "Polar didn't make the change, so the plan is as it was. If a "
+                                                    "payment was declined, update the card with Manage billing "
+                                                    "and try again.")
+    audit.record(db, "billing.plan_changed", request=request, actor=user, workspace_id=ws.id,
+                 target=choice.plan.name, interval=interval, before=before)
+    db.commit()
+    if out is None:
+        return _redirect(f"/w/{slug}/billing", f"Polar is moving the plan to {choice.label}. This page shows it "
+                                               "once Polar confirms, usually within a minute.")
+    # Same as after a change in Polar's portal: a founding customer keeps the launch price of the new plan.
+    polar.match_launch_discount(db, out)
+    return _redirect(f"/w/{slug}/billing", f"The plan is now {choice.label}. Polar settles the difference for the "
+                                           "rest of this period, and the payment shows under Payments.")
+
+
 @router.get("/w/{slug}/billing/invoice/{order_id}")
 def billing_invoice(slug: str, order_id: uuid.UUID, request: Request, user: User = WebUser, db: Session = SessionDep):
     """Send the payer to the PDF invoice for one payment (a short-lived link from Polar)."""
@@ -207,7 +251,7 @@ def billing_checkout(slug: str, request: Request, plan: str = Form(""), interval
     if not billing.configured() or (interval == "year" and not billing.yearly_ready()):
         return _redirect(f"/w/{slug}/billing", "Payments aren't set up on this server yet.")
     if billing.subscription_pays(request.state.plan_state.subscription) and request.state.plan_state.status != "over_workspaces":
-        return _redirect(f"/w/{slug}/billing", "This workspace already has a plan. Change it with Manage billing.")
+        return _redirect(f"/w/{slug}/billing", "This workspace already has a plan. Change it with Change plan on this page.")
     base = auth.base_url(request)
     try:
         url = polar.create_checkout(plan, ws, user, success_url=f"{base}/w/{ws.slug}/billing?paid=1",

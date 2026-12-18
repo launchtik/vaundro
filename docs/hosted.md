@@ -161,9 +161,21 @@ are tested in `tests/test_report_collab.py`.
 Checkout and the customer portal are at Polar (merchant of record). Vaundro
 creates a checkout for the plan, and Polar tells Vaundro what happened through
 a webhook. The webhook is the only thing that changes a plan, with one
-exception: when the payer cancels, or undoes a cancel, on Billing, Vaundro asks
-Polar's API to do it and applies the subscription Polar sends back straight
-away, so the page is right before the webhook arrives. A cancel always waits
+exception: when the payer changes plan, cancels, or undoes a cancel, on Billing,
+Vaundro asks Polar's API to do it and applies the subscription Polar sends back
+straight away, so the page is right before the webhook arrives.
+
+A plan change (**Change plan** on Billing, `/w/{slug}/billing/plan`, payer only)
+is `PATCH /v1/subscriptions/{id}` with the new `product_id`. Before the payer
+confirms, the page lists what the new plan changes in that workspace: workspaces
+that become read-only, editors over the limit, features that stop taking new
+changes, shared report links that stop, and hours already used over the new
+allowance. Polar settles the difference with its organization's proration
+setting (immediate charge or next invoice; a smaller plan leaves a credit on the
+customer's Polar balance, not a refund). If the immediate payment fails, Polar
+answers with an error, the subscription stays as it was, and Billing says so.
+Plan changes are off while a payment has failed or a cancel is pending. The card
+and billing address are changed in Polar's portal (**Manage billing**). A cancel always waits
 for the end of the paid period; nothing in Vaundro ends a plan early.
 
 Payments (Polar's orders) are kept from the `order.*` webhooks with only what
@@ -192,8 +204,8 @@ events that arrive out of order are ignored by `modified_at`.
    $500 off. Set each discount's maximum redemptions to the number of founding
    places.
 2. Create an organization access token with `checkouts:write`,
-   `customer_sessions:write`, `subscriptions:write` (cancelling and undoing a
-   cancel from Billing) and `orders:read` (invoices from Billing).
+   `customer_sessions:write`, `subscriptions:write` (changing plan, cancelling
+   and undoing a cancel from Billing) and `orders:read` (invoices from Billing).
 3. Add a webhook endpoint `https://YOUR_HOST/billing/polar/webhook`, format
    Raw, subscribed to all `subscription.*` and `order.*` events (the orders
    fill the payments list on Billing). Copy its secret.
@@ -222,7 +234,8 @@ events that arrive out of order are ignored by `modified_at`.
    declines) shows the warning and the email; cancelling at the period end,
    then the end; cancelling and undoing it from Billing; the payment shows
    under Payments and its invoice downloads (Polar needs a billing name and
-   address first); changing plan up and down in the portal.
+   address first); changing plan up and down with Change plan on Billing, and
+   a plan change whose payment is declined (the plan must stay as it was).
 6. In production, with `HOSTED=true`, check only that checkout works, with a
    free product or a 100% discount code. Watch the first real customer's
    payment and its webhooks separately.
