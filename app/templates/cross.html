@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_questions.html" import question_templates %}
 {% from "_recording.html" import play with context %}
 {% block title %}Ask across projects · {{ ws.name }}{% endblock %}
 {% block crumbs %}<span>/</span><span>Ask across projects</span>{% endblock %}
@@ -21,8 +22,9 @@
   <p class="muted small">This needs at least two projects you can see. {% if projects %}To ask one project, use <a href="/p/{{ projects[0].id }}/ai">AI analysis</a> on its page.{% endif %}</p>
   {% elif demo %}
   {% elif can_edit %}
-  <form method="post" action="/w/{{ ws.slug }}/ask" class="stack ask-form">
-    <textarea name="question" rows="2" maxlength="2000" required placeholder="e.g. What complaints keep coming up?" aria-label="Question"></textarea>
+  {{ question_templates(template_questions, '/w/' ~ ws.slug ~ '/ask', 'ask', ws) }}
+  <form method="post" action="/w/{{ ws.slug }}/ask" class="stack ask-form" id="ask">
+    <textarea name="question" rows="2" maxlength="2000" required placeholder="e.g. What complaints keep coming up?" aria-label="Question"{% if prefill %} autofocus{% endif %}>{{ prefill }}</textarea>
     <details class="filters">
       <summary>Projects <span class="n">{{ projects|length }}</span></summary>
       <fieldset>

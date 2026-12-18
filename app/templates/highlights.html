@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_collect.html" import collect_box %}
 {% from "_tag.html" import chip %}
 {% from "_tag_filters.html" import tag_filters %}
 {% import "_pager.html" as pg %}
@@ -14,7 +15,8 @@
   {{ chip({'name': 'Untagged', 'color': None}, None, '/p/' ~ project.id ~ '/highlights?untagged=1', untagged) }}
   {{ tag_filters(tags, tag_counts, '/p/' ~ project.id ~ '/highlights?tag=', tag_id) }}
 </div>
-{% if filtered and filtered.highlights %}<p class="spread-line"><strong>{{ filtered.label }}</strong>{% if filtered.note %} <span class="muted small">{{ filtered.note }}</span>{% endif %}</p>{% endif %}
+{% if filtered and filtered.highlights %}<p class="spread-line"><strong>{{ filtered.label }}</strong>{% if filtered.note %} <span class="muted small">{{ filtered.note }}</span>{% endif %}</p>
+{{ collect_box(collect, '/p/' ~ project.id ~ '/highlights/collect', 'Add all ' ~ filtered.highlights ~ ' to a collection', {'tag': tag_id, 'untagged': '1' if untagged else ''}) }}{% endif %}
 {{ pg.count(pager, 'highlights') }}
 <div class="hl-grid" data-more-items>
 {% for h in items %}

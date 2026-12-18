@@ -38,9 +38,10 @@ from sqlalchemy.orm import Session
 from app import access_log, audit, comments, decisions, report_templates, reports
 from app.ai import cross, evidence
 from app.recording import play_link
-from app.models import (AIResult, Comment, CommentMention, CrossAnswer, Decision, EvidenceCheck, Highlight,
-                        HighlightTag, Project, ProjectMember, Report, SavedSearch, Tag, Transcript, User, Workspace,
-                        WorkspaceAISettings, WorkspaceMember)
+from app.models import (AIInstructions, AIQuestionTemplate, AIResult, Collection, CollectionItem, Comment,
+                        CommentMention, CrossAnswer, Decision, EvidenceCheck, Highlight, HighlightTag, Project,
+                        ProjectMember, Report, SavedSearch, Tag, Transcript, User, Workspace, WorkspaceAISettings,
+                        WorkspaceMember)
 
 FORMAT_VERSION = 2
 
@@ -91,7 +92,8 @@ Exported:  {when} UTC by {who}
 workspace.json   The workspace, its members and roles, tags, projects and AI settings,
                  AI answers asked across several projects (cross_project_answers), AI
                  evidence checks of claims and decisions (evidence_checks), and each
-                 member's saved searches. Saved AI keys are never exported, and neither
+                 member's saved searches, collections of highlights, and the team's AI
+                 instructions and question templates. Saved AI keys are never exported, and neither
                  are passwords, two-factor secrets, API tokens or invite links.
 manifest.json    The format version, counts, and a SHA-256 checksum of every other file.
                  Another Vaundro server checks it before loading this export back in
@@ -213,7 +215,16 @@ def build_export(db: Session, ws: Workspace, who: User) -> tuple[bytes, list[Tra
     asked = dict(db.execute(select(CrossAnswer.id, CrossAnswer.asked_by).where(CrossAnswer.workspace_id == ws.id)).all())
     asked |= dict(db.execute(select(EvidenceCheck.id, EvidenceCheck.asked_by)
                              .where(EvidenceCheck.workspace_id == ws.id)).all())
-    users = _emails(db, list(asked.values()) + [s.user_id for s in searches]
+    colls = db.scalars(select(Collection).where(Collection.workspace_id == ws.id).order_by(Collection.created_at)).all()
+    coll_items: dict[uuid.UUID, list[uuid.UUID]] = {}
+    for cid, hid in db.execute(select(CollectionItem.collection_id, CollectionItem.highlight_id)
+                               .where(CollectionItem.collection_id.in_([c.id for c in colls]))
+                               .order_by(CollectionItem.added_at)) if colls else ():
+        coll_items.setdefault(cid, []).append(hid)
+    team_note = db.get(AIInstructions, ws.id)
+    templates = db.scalars(select(AIQuestionTemplate).where(AIQuestionTemplate.workspace_id == ws.id)
+                           .order_by(AIQuestionTemplate.created_at)).all()
+    users = _emails(db, list(asked.values()) + [s.user_id for s in searches] + [c.created_by for c in colls]
                     + [u for us in project_people.values() for u in us])
 
     buf = io.BytesIO()
@@ -301,6 +312,11 @@ def build_export(db: Session, ws: Workspace, who: User) -> tuple[bytes, list[Tra
                                 "project_id": s.project_id, "params": s.params, "created_at": s.created_at,
                                 "updated_at": s.updated_at} for s in searches],
             "report_templates": report_templates.export_rows(db, ws.id),
+            "collections": [{"id": c.id, "name": c.name, "description": c.description,
+                             "created_by": _email(users, c.created_by), "created_at": c.created_at,
+                             "updated_at": c.updated_at, "highlight_ids": coll_items.get(c.id, [])} for c in colls],
+            "ai_instructions": team_note.body if team_note else None,
+            "question_templates": [{"question": t.question, "created_at": t.created_at} for t in templates],
             "cross_project_answers": cross_rows,
             "evidence_checks": evidence_rows,
             "ai_settings": ({"provider": ai.provider, "model": ai.model, "base_url": ai.base_url,
@@ -311,7 +327,7 @@ def build_export(db: Session, ws: Workspace, who: User) -> tuple[bytes, list[Tra
             "format_version": FORMAT_VERSION, "app": "vaundro", "exported_at": when,
             "counts": {"members": len(members), "projects": len(projects), "transcripts": len(all_transcripts),
                        "highlights": n_highlights, "tags": len(tags), "comments": n_comments,
-                       "saved_searches": len(searches)},
+                       "saved_searches": len(searches), "collections": len(colls)},
             "files": sums,
         }))
     return buf.getvalue(), all_transcripts

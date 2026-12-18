@@ -102,6 +102,7 @@
     {% if ai.source == 'workspace' %}
     <form method="post" action="/w/{{ ws.slug }}/ai-settings" class="inline small"><input type="hidden" name="remove" value="1"><button class="danger">Remove AI settings</button></form>
     {% endif %}
+    <p class="small"><a href="/w/{{ ws.slug }}/team-ai">AI instructions and question templates</a> <span class="muted">for the whole team.</span></p>
   </details>
   {% endif %}
 </aside>

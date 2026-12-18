@@ -20,12 +20,13 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.ai import cross
+from app import auth
+from app.ai import cross, team
 from app.ai import settings as ai_settings
 from app.ai.providers import AIError
 from app.api.deps import SessionDep, UserDep, get_workspace
-from app.models import Transcript, User, Workspace
-from app.web import WebUser, _redirect, _render, _ws
+from app.models import CrossAnswer, Transcript, User, Workspace
+from app.web import WebUser, _redirect, _render, _uuid_or_none, _ws
 
 router = APIRouter(include_in_schema=False)
 api_router = APIRouter(tags=["ai"])
@@ -48,6 +49,12 @@ def ask_page(slug: str, request: Request, user: User = WebUser, db: Session = Se
     projects = cross.visible_projects(db, user, ws)
     answers = cross.answers_for(db, ws, user)
     selected = request.query_params.get("r")
+    if selected and not any(str(a.id) == selected for a in answers):
+        # An older answer, opened from the shared AI history or a link, is shown even when 20 newer ones exist.
+        older = db.get(CrossAnswer, _uuid_or_none(selected)) if _uuid_or_none(selected) else None
+        hidden = set(auth.hidden_project_ids(db, user, [ws.id]))
+        if older and older.workspace_id == ws.id and not hidden.intersection(older.project_ids):
+            answers.insert(0, older)
     if selected:  # the answer that was just asked comes first
         answers.sort(key=lambda a: str(a.id) != selected)
     names = {str(p.id): p.name for p in projects}  # today's names; an answer keeps the name it was asked with
@@ -58,7 +65,8 @@ def ask_page(slug: str, request: Request, user: User = WebUser, db: Session = Se
     return _render(request, "cross.html", ws=ws, projects=projects, answers=answers, names=names,
                    spreads={a.id: cross.answer_spread(a) for a in answers}, recordings=recordings,
                    allowed=cross.allowed(db, ws, st), private_ids={str(p.id) for p in projects if p.private},
-                   ai=ai_settings.read(db, ws.id), back=f"/w/{ws.slug}/ask")
+                   ai=ai_settings.read(db, ws.id), back=f"/w/{ws.slug}/ask",
+                   template_questions=team.questions(db, ws, st), prefill=request.query_params.get("q", "")[:2000])
 
 
 @router.post("/w/{slug}/ask")

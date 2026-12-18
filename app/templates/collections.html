@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% from "_plan_note.html" import plan_note %}
+{% block title %}Collections · {{ ws.name }}{% endblock %}
+{% block crumbs %}<span>/</span><span>Collections</span>{% endblock %}
+{% block content %}
+<h1>Collections {{ plan_note(plan_state, "collections") }}</h1>
+<p class="muted">A collection is a set of highlights the team keeps adding to, from any project. Use one for a
+  question that outlives a single study, like "Why teams churn" or "Onboarding pain".</p>
+{% if problem %}<p class="warn small">{{ problem }} Collections you already have stay readable, and you can still
+  take highlights out or delete a collection.</p>{% endif %}
+
+{% if rows %}
+<ul class="collection-list">
+  {% for r in rows %}
+  <li class="panel">
+    <h2><a href="/w/{{ ws.slug }}/collections/{{ r.collection.id }}">{{ r.collection.name }}</a></h2>
+    {% if r.collection.description %}<p>{{ r.collection.description|truncate(200) }}</p>{% endif %}
+    <p class="small muted">{% if r.spread.highlights %}{{ r.spread.label }} · from {{ r.projects }} project{{ 's' if r.projects != 1 }}{% else %}No highlights yet{% endif %}
+      · changed {{ r.collection.updated_at|ago }}</p>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p>No collections yet.</p>
+{% endif %}
+
+{% if allowed and role in ('editor', 'owner') %}
+<h2 id="add">Make a collection</h2>
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+<form method="post" action="/w/{{ ws.slug }}/collections#add" class="stack">
+  <label>Name <input name="name" maxlength="120" required value="{{ draft.name if draft else '' }}"></label>
+  <label>What it's for <span class="muted small">Optional. Everyone in {{ ws.name }} sees it.</span>
+    <textarea name="description" rows="3" maxlength="2000">{{ draft.description if draft else '' }}</textarea></label>
+  <div><button>Make collection</button></div>
+</form>
+<p class="muted small">You can also start one straight from a highlight: type a new name in its “Add to collection” box.</p>
+{% endif %}
+{% endblock %}

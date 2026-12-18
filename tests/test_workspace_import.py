@@ -16,7 +16,7 @@ from sqlalchemy import select, text
 
 from app import auth, demo_mode, export, workspace_import
 from app.db import SessionLocal
-from app.models import (AIResult, AuditEvent, CrossAnswer, EvidenceCheck, Notification, Project, User,
+from app.models import (AIInstructions, AIQuestionTemplate, AIResult, AuditEvent, Collection, CollectionItem, CrossAnswer, EvidenceCheck, Notification, Project, User,
                         Workspace, WorkspaceAISettings, WorkspaceMember)
 from tests.conftest import MAIN_EMAIL
 from tests.helpers import api_token, make_project, signed_in_client
@@ -147,6 +147,11 @@ def snapshot(ws_id):
                         "d.id=e.decision_id where e.workspace_id=:w"),
             "searches": q("select u.email, s.name, coalesce(p.name,'') from saved_searches s join users u on "
                           "u.id=s.user_id left join projects p on p.id=s.project_id where s.workspace_id=:w"),
+            "collections": q("select c.name, coalesce(c.description,''), coalesce(u.email,''), h.text from collections c "
+                             "left join users u on u.id=c.created_by join collection_items i on i.collection_id=c.id "
+                             "join highlights h on h.id=i.highlight_id where c.workspace_id=:w"),
+            "team_ai": q("select 'note', body from ai_instructions where workspace_id=:w union all "
+                         "select 'template', question from ai_question_templates where workspace_id=:w"),
             "ai_settings": q("select provider, coalesce(model,''), coalesce(base_url,'') from workspace_ai_settings "
                              "where workspace_id=:w"),
         }
@@ -224,6 +229,13 @@ def source(app, client):
                              claim="Teams need an import owner", project_ids=[uuid.UUID(pid)],
                              result={"evidence": [{"transcript_id": t1, "stance": "for"}]}, provider="anthropic",
                              model="m"))
+        coll = Collection(workspace_id=uuid.UUID(ws["id"]), name="Setup pain", description="Across studies",
+                          created_by=owner_id)
+        db.add(coll)
+        db.flush()
+        db.add(CollectionItem(collection_id=coll.id, highlight_id=uuid.UUID(h_slow)))
+        db.add(AIInstructions(workspace_id=uuid.UUID(ws["id"]), body="Call them customers."))
+        db.add(AIQuestionTemplate(workspace_id=uuid.UUID(ws["id"]), question="Who owns the import?"))
         db.add(WorkspaceAISettings(workspace_id=uuid.UUID(ws["id"]), provider="openai", model="gpt-test",
                                    base_url="https://api.openai.com/v1", api_key_encrypted=SECRET_KEY_TEXT,
                                    key_hint="…6789"))
@@ -271,7 +283,8 @@ def test_every_table_is_exported_or_left_out_on_purpose():
     exported = {"workspaces", "workspace_members", "projects", "project_members", "transcripts", "highlights", "tags",
                 "highlight_tags", "saved_searches", "ai_results", "cross_answers", "evidence_checks", "reports",
                 "report_findings", "report_quotes", "decisions", "decision_evidence", "decision_links",
-                "decision_events", "comments", "comment_mentions", "report_templates"}
+                "decision_events", "comments", "comment_mentions", "report_templates", "collections", "collection_items",
+                "ai_instructions", "ai_question_templates"}
     with SessionLocal() as db:
         tables = set(db.scalars(text("select tablename from pg_tables where schemaname = 'public'")))
     unknown = tables - exported - set(export.NOT_EXPORTED)

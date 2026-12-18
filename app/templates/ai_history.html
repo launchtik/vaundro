@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% from "_plan_note.html" import plan_note %}
+{% block title %}AI history · {{ ws.name }}{% endblock %}
+{% block crumbs %}<span>/</span><span>AI history</span>{% endblock %}
+{% block content %}
+<h1>AI history {{ plan_note(plan_state, "ai_history") }}</h1>
+<p class="muted">Every question your team has asked the AI here, newest first, so nobody asks the same thing twice.
+  It lists only answers you can open. <a href="/w/{{ ws.slug }}/team-ai">AI instructions and templates</a></p>
+{% if not allowed %}
+<p class="warn small">{{ problem }} Each project's AI page still shows the answers asked there.</p>
+{% else %}
+<form method="get" class="inline filters">
+  <input name="q" value="{{ text }}" placeholder="Words in the question or project" aria-label="Search questions">
+  {% if people %}<select name="by" aria-label="Asked by"><option value="">Anyone</option>
+    {% for u in people %}<option value="{{ u.id }}"{% if person == u.id %} selected{% endif %}>{{ u.display_name }}</option>{% endfor %}</select>{% endif %}
+  <button class="secondary">Show</button>
+  {% if text or person %}<a href="/w/{{ ws.slug }}/ai-history" class="small">Clear</a>{% endif %}
+</form>
+{% if entries %}
+<ul class="history-list">
+  {% for e in entries %}
+  <li>
+    <h3><a href="{{ e.link }}">{{ e.question }}</a></h3>
+    <p class="small muted">{{ names.get(e.asked_by, 'Someone') if e.asked_by else 'Someone' }} · {{ e.asked_at|ago }} ·
+      {% if e.kind == 'cross' %}across {{ e.projects|length }} project{{ 's' if e.projects|length != 1 }}{% else %}<a href="/p/{{ e.projects[0].id }}/ai">{{ e.projects[0].name }}</a>{% endif %}
+      · {{ e.quotes }} quote{{ 's' if e.quotes != 1 }} checked
+      {% if role in ('editor', 'owner') %} · <a href="{{ ('/w/' ~ ws.slug ~ '/ask') if e.kind == 'cross' else ('/p/' ~ e.projects[0].id ~ '/ai') }}?q={{ e.question|urlencode }}#{{ 'ask' if e.kind == 'cross' else 'answers' }}">Ask again</a>{% endif %}</p>
+  </li>
+  {% endfor %}
+</ul>
+<p class="small">{% if page > 1 %}<a href="?q={{ text|urlencode }}&by={{ person or '' }}&page={{ page - 1 }}">Newer</a>{% endif %}
+  {% if more %}{% if page > 1 %} · {% endif %}<a href="?q={{ text|urlencode }}&by={{ person or '' }}&page={{ page + 1 }}">Older</a>{% endif %}</p>
+{% elif text or person %}
+<p class="muted">No questions match.</p>
+{% else %}
+<p class="muted">No questions asked yet. Ask one from a project's AI page, or across projects.</p>
+{% endif %}
+{% endif %}
+{% endblock %}

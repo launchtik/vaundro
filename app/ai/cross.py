@@ -28,6 +28,7 @@ from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session
 
 from app import auth, billing, spread
+from app.ai import team
 from app.ai.analysis import SYSTEM, Passage, _label, _locate, passages_for
 from app.ai.providers import AIError, AIProvider, get_provider
 from app.config import get_settings
@@ -324,7 +325,7 @@ def ask(db: Session, ws: Workspace, user: User, question: str, project_ids: list
         raise AIError("These projects have no interviews or highlights yet." if total == 0 else
                       "Nothing in these projects mentions the words in this question, and they are too large to "
                       "read in full. Try other words.", 422)
-    data = provider.generate_json(system=SYSTEM, prompt=_prompt(question, projects, items, passages, per_project, names),
+    data = provider.generate_json(system=team.system_for(db, ws.id, SYSTEM), prompt=_prompt(question, projects, items, passages, per_project, names),
                                   schema=ANSWER_SCHEMA)
 
     check = Checker(items, passages, transcripts, names)
