@@ -35,7 +35,7 @@ from fastapi.responses import Response
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app import access_log, audit, comments, decisions, reports
+from app import access_log, audit, comments, decisions, report_templates, reports
 from app.ai import cross, evidence
 from app.recording import play_link
 from app.models import (AIResult, Comment, CommentMention, CrossAnswer, Decision, EvidenceCheck, Highlight,
@@ -73,6 +73,8 @@ NOT_EXPORTED = {
     "webhook_endpoints": "addresses and signing secrets belong to this server's set-up; add them again on the new one",
     "webhook_deliveries": "the server's own record of messages it sent",
     "tag_rules": "automation set up on this server; the tags it added are exported, and rules are made again there",
+    "report_shares": "secret (links to reports); links never move to another server",
+    "report_share_views": "the server's own record of who opened a shared link; stays where it happened",
 }
 
 README = """Vaundro workspace export
@@ -293,6 +295,7 @@ def build_export(db: Session, ws: Workspace, who: User) -> tuple[bytes, list[Tra
             "saved_searches": [{"id": s.id, "owner": _email(users, s.user_id), "name": s.name,
                                 "project_id": s.project_id, "params": s.params, "created_at": s.created_at,
                                 "updated_at": s.updated_at} for s in searches],
+            "report_templates": report_templates.export_rows(db, ws.id),
             "cross_project_answers": cross_rows,
             "evidence_checks": evidence_rows,
             "ai_settings": ({"provider": ai.provider, "model": ai.model, "base_url": ai.base_url,

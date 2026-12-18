@@ -74,6 +74,9 @@ FEATURES: dict[str, Feature] = {f.key: f for f in (
     Feature("workspace_rules", "Sign-in rules (required two-factor sign-in, allowed email domains)", True, built=True),
     Feature("webhooks", "Webhooks", True, built=True),
     Feature("tagging_rules", "Tagging rules", True, built=True),
+    Feature("report_templates", "Your own report templates", True, built=True),
+    Feature("report_sharing", "Sharing reports outside the workspace (links with a password, expiry and view log)",
+            False, built=True),
     Feature("org_admin", "Organization admin across workspaces", False),
     Feature("sso", "Single sign-on and SCIM", False),
     Feature("retention", "Retention rules", True),
@@ -82,7 +85,7 @@ FEATURES: dict[str, Feature] = {f.key: f for f in (
 )}
 TEAM_FEATURES = frozenset({"log_tools", "private_projects", "decision_tracking", "cross_project_ai",
                            "comments", "evidence_ai",
-                           "version_history", "digest", "workspace_rules", "webhooks", "tagging_rules"})
+                           "version_history", "digest", "workspace_rules", "webhooks", "tagging_rules", "report_templates", "report_sharing"})
 BUSINESS_FEATURES = TEAM_FEATURES | {"org_admin", "sso", "retention", "audit_streaming", "custom_roles"}
 
 

@@ -12,7 +12,7 @@ instead ([backups.md](backups.md)).
 
 | In the zip | What it holds |
 |---|---|
-| `workspace.json` | The workspace, its members and roles, tags, projects, AI settings (provider, model and server, never the key), answers asked across projects, evidence checks, and each member's saved searches |
+| `workspace.json` | The workspace, its members and roles, tags, projects, AI settings (provider, model and server, never the key), answers asked across projects, evidence checks, each member's saved searches, and the workspace's own report templates |
 | `manifest.json` | The format version, counts, and a SHA-256 checksum of every other file |
 | `tags.csv` | Every tag, its scope and how many highlights carry it |
 | `projects/<name>/project.json` | Who may see the project if it's private, transcripts with timed segments, highlights with their tags, saved AI results, reports with findings and quotes, decision notes with evidence, links and history, and comments with who wrote them and who they mention |
@@ -26,7 +26,8 @@ another.
 ### What's never exported
 
 - **Secrets**: AI keys, passwords, two-factor secrets and recovery codes, API tokens, sign-in
-  sessions, invite links and email sign-in links. They stay on the server that has them.
+  sessions, invite links, email sign-in links and links that share a report outside the
+  workspace (and their view log). They stay on the server that has them.
 - **Recordings**: Vaundro doesn't keep recordings. Audio is deleted once it's transcribed, so
   there's nothing to export. A transcript's link to where its recording lives (its recording
   URL) is exported.

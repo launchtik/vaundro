@@ -32,7 +32,7 @@ from sqlalchemy.orm import Session
 from app import audit, auth, billing, workspace_rules
 from app.models import (AIResult, Comment, CommentMention, CrossAnswer, Decision, DecisionEvent, DecisionEvidence,
                         DecisionLink, EvidenceCheck, Highlight, HighlightTag, Project, ProjectMember, Report,
-                        ReportFinding, ReportQuote, SavedSearch, Tag, Transcript, User, Workspace,
+                        ReportFinding, ReportQuote, ReportTemplate, SavedSearch, Tag, Transcript, User, Workspace,
                         WorkspaceAISettings, WorkspaceMember)
 
 SUPPORTED = (1, 2)
@@ -275,6 +275,7 @@ class _Plan:
     cross: list[dict] = field(default_factory=list)
     checks: list[dict] = field(default_factory=list)
     searches: list[dict] = field(default_factory=list)
+    templates: list[dict] = field(default_factory=list)
     ai_settings: dict | None = None
     notes: list[str] = field(default_factory=list)
 
@@ -373,6 +374,24 @@ def _plan(ws: dict) -> _Plan:
                               "project_id": proj if proj in project_ids else None,
                               "params": sc.obj(s.get("params") or {}, "search settings"),
                               "created_at": sc.when(s, "created_at"), "updated_at": sc.when(s, "updated_at")})
+
+    for i, t in enumerate(c.list(ws, "report_templates")):
+        tc = c.at(f"report template {i + 1}")
+        tc.obj(t)
+        proj = tc.id(t, "project_id")
+        if proj is not None and proj not in project_ids:
+            continue  # its project isn't in the export, so nobody here should see it
+        sections = tc.obj(t.get("sections") or {}, "template sections")
+        findings = t.get("findings") or []
+        if not isinstance(findings, list) or not all(isinstance(f, dict) for f in findings):
+            raise _bad(tc.where, "its findings aren't a list")
+        plan.templates.append({
+            "project_id": proj, "name": tc.text(t, "name", 120, required=True, empty_ok=False),
+            "description": tc.text(t, "description", 500) or "",
+            "sections": {k: str(v)[:20_000] for k, v in sections.items() if k in reports_sections()},
+            "findings": [{"title": str(f.get("title") or "")[:300], "body": str(f.get("body") or "")[:10_000]}
+                         for f in findings[:60] if str(f.get("title") or "").strip()],
+            "created_at": tc.when(t, "created_at")})
 
     ai = ws.get("ai_settings")
     if ai is not None:
@@ -831,6 +850,12 @@ def _write(db: Session, ws: Workspace, plan: _Plan, importer: User, add_members:
         db.add(SavedSearch(id=_u(ids, s["id"]), user_id=people[s["owner"]], workspace_id=ws.id,
                            project_id=_u(ids, s["project_id"]), name=s["name"], params=_deep(s["params"], ids),
                            **_ts(s, "created_at", "updated_at")))
+    for t in plan.templates:
+        db.add(ReportTemplate(workspace_id=ws.id, project_id=_u(ids, t["project_id"]), name=t["name"],
+                              description=t["description"], sections=t["sections"], findings=t["findings"],
+                              **_ts(t, "created_at")))
+    if plan.templates:
+        res.counts["report templates"] = len(plan.templates)
     _ai_settings(db, ws, plan, res)
     db.flush()
 
@@ -889,3 +914,8 @@ def counts_in(db: Session, ws: Workspace) -> dict[str, int]:
         "highlights": db.scalar(select(func.count()).select_from(Highlight).join(Project)
                                 .where(Project.workspace_id == ws.id)) or 0,
     }
+
+
+def reports_sections() -> tuple[str, ...]:
+    from app import reports
+    return reports.SECTIONS

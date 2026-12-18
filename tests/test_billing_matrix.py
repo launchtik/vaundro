@@ -275,9 +275,10 @@ def test_no_plan_change_deletes_or_exposes_anything(client, yearly, source, befo
 
 
 def test_rules_for_features_not_built_yet():
-    """Step 12a also covers custom retention ending and shared report links; neither exists yet, so no plan change
-    can delete by retention or leave a public link open. When one is built this fails, so its downgrade test is
-    written with it."""
+    """Step 12a also covers custom retention ending; it doesn't exist yet, so no plan change can delete by
+    retention. When it is built this fails, so its downgrade test is written with it. Shared report links are
+    built: their downgrade (links stop, the owner is emailed) is tested in tests/test_report_collab.py."""
     assert not billing.FEATURES["retention"].built
-    paths = [getattr(r, "path", "") for r in asgi_app.routes]
-    assert not [p for p in paths if "share" in p or "/public" in p]
+    assert billing.FEATURES["report_sharing"].built
+    from tests import test_report_collab
+    assert test_report_collab.test_hosted_plans_gate_templates_and_sharing

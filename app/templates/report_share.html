@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% from "_plan_note.html" import plan_note %}
+{% block title %}Share · {{ r.title }}{% endblock %}
+{% block crumbs %}<span>/</span><a href="/p/{{ project.id }}/reports">Reports</a><span>/</span><a href="/p/{{ project.id }}/r/{{ r.id }}">{{ r.title|truncate(50) }}</a><span>/</span><span>Share</span>{% endblock %}
+{%- set base = '/p/' ~ project.id ~ '/r/' ~ r.id ~ '/share' %}
+{% block content %}
+<h1>Share “{{ r.title }}”</h1>
+<p class="lead">A link lets someone outside the workspace read this report without an account. They see the report as it is when they open it, never the interviews behind it.</p>
+
+{% if new_link %}
+<div class="share-once" role="status">
+  <p><strong>Here is the link.</strong> Copy it now: it isn't shown again. If it gets lost, revoke it and make another.</p>
+  <code id="new-link">{{ new_link }}</code>
+  <button type="button" class="secondary copy-quote" data-copy="{{ new_link }}">Copy link</button>
+</div>
+{% endif %}
+
+{% if problem %}
+<p class="panel small">{{ problem }}{% if plan_state and plan_state.hosted and not plan_state.allows('report_sharing') %} {{ plan_note(plan_state, 'report_sharing') }}{% elif is_owner %} <a href="/w/{{ ws.slug }}/settings#report-sharing">Workspace settings</a>{% endif %}</p>
+{% elif can_edit %}
+<form method="post" action="{{ base }}" class="stack panel">
+  <h2>New link</h2>
+  {% if form.error %}<p class="warn-note" role="alert">{{ form.error }}</p>{% endif %}
+  <label>Who it's for <span class="muted small">(only you see this, e.g. “Board, Q1 review”)</span>
+    <input name="label" maxlength="120" value="{{ form.label or '' }}"></label>
+  <label>Password <span class="muted small">(optional, at least {{ password_min }} characters; send it separately from the link)</span>
+    <input name="password" type="password" autocomplete="new-password" maxlength="200"></label>
+  <label>Stops working
+    <select name="expires">
+      <option value="">Only when revoked</option>
+      {% for d in expiry_days %}<option value="{{ d }}"{% if (form.expires or ('30' if not form else '')) == d|string %} selected{% endif %}>After {{ d }} day{{ 's' if d != 1 }}</option>{% endfor %}
+    </select></label>
+  <label class="check"><input type="checkbox" name="names"{% if form.names %} checked{% endif %}> Show participants' names and interview titles
+    <span class="muted small">Off: readers see “Participant 1”, “Interview S1” and so on.</span></label>
+  <p><button>Make link</button></p>
+</form>
+{% endif %}
+
+<section class="report-sec">
+  <h2>Links <small class="muted">{{ links|length }}</small></h2>
+  {% if links %}
+  <table class="list small share-links">
+    <thead><tr><th>For</th><th>State</th><th>Made</th><th>Ends</th><th>Views</th><th></th></tr></thead>
+    <tbody>{% for row in links %}{% set s = row.share %}
+      <tr><td>{{ s.label or 'No label' }}{% if s.password_hash %} <span class="badge">Password</span>{% endif %}{% if s.show_names %} <span class="badge">Names shown</span>{% endif %}</td>
+        <td class="state {{ 'live' if row.working else 'off' }}">{{ row.state }}</td>
+        <td>{{ s.created_at.strftime('%-d %b %Y') }}{% if row.maker %} by {{ row.maker }}{% endif %}</td>
+        <td>{% if s.revoked_at %}{{ s.revoked_at.strftime('%-d %b %Y') }}{% elif s.expires_at %}{{ s.expires_at.strftime('%-d %b %Y') }}{% else %}<span class="muted">When revoked</span>{% endif %}</td>
+        <td>{{ s.views }}{% if row.visitors %} <span class="muted">({{ row.visitors }} browser{{ 's' if row.visitors != 1 }})</span>{% endif %}</td>
+        <td>{% if row.working %}<form method="post" action="{{ base }}/{{ s.id }}/revoke" class="inline" data-confirm="Revoke this link?" data-confirm-text="It stops working at once and can't be turned back on." data-confirm-action="Revoke link"><button class="link danger">Revoke</button></form>{% endif %}</td></tr>
+    {% endfor %}</tbody>
+  </table>
+  {% else %}<p class="muted small">No links to this report yet.</p>{% endif %}
+</section>
+
+<section class="report-sec" id="views">
+  <h2>Every view <small class="muted">{{ views|length }}{% if views|length == 100 %}+{% endif %}</small></h2>
+  {% if views %}
+  {%- set labels = {} %}{% for row in links %}{% set _ = labels.update({row.share.id: row.share.label or 'No label'}) %}{% endfor %}
+  <table class="list small">
+    <thead><tr><th>When (UTC)</th><th>Link</th><th>Browser</th></tr></thead>
+    <tbody>{% for v in views %}
+      <tr><td>{{ v.viewed_at.strftime('%-d %b %Y, %H:%M') }}</td><td>{{ labels.get(v.share_id, 'A deleted link') }}</td><td class="mono">{{ v.visitor }}</td></tr>
+    {% endfor %}</tbody>
+  </table>
+  <p class="small muted">“Browser” is a short code made from the visitor's network address and browser, so you can tell repeat visits apart. The address itself isn't kept.</p>
+  {% else %}<p class="muted small">Nobody has opened a link to this report yet.</p>{% endif %}
+</section>
+{% endblock %}

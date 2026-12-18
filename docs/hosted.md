@@ -139,8 +139,9 @@ and what they can choose (`plan_ended`, `plan_limits` in
 `tests/test_billing_matrix.py` runs every plan change, monthly and yearly, against a
 workspace with one of everything and compares it row for row (also every plan and
 interval from trial to expiry, the launch-offer count and Business with five
-workspaces). When retention rules or shared report links are built, its
-`test_rules_for_features_not_built_yet` fails as a reminder to test their row.
+workspaces). When retention rules are built, its
+`test_rules_for_features_not_built_yet` fails as a reminder to test their row. Shared report links
+are tested in `tests/test_report_collab.py`.
 
 | Change | What happens |
 | --- | --- |
@@ -152,7 +153,7 @@ workspaces). When retention rules or shared report links are built, its
 | Fewer transcription hours | Existing transcripts stay; new recordings wait for next month's hours or a bigger plan |
 | Retention rules end | Not built yet. When built, rules stop deleting anything once the plan no longer includes them |
 | Team to Starter, for decision notes | Notes stay as they are, owners and Implemented included. Setting an owner, marking Implemented and the new-evidence check need Team again; every other part of a note keeps working |
-| Shared reports lose eligibility | No external sharing exists yet. When built, links switch off (never delete the report) |
+| Shared reports lose eligibility (Team or Business to Starter, or the plan ends) | Every working link to a report stops at once and stays stopped; the reports themselves are untouched. Owners are emailed how many links stopped. Checked when Polar reports the change, when the payer moves Business coverage, hourly, and whenever someone opens a link or the Share page. Own report templates stay and can still be deleted; making reports from them needs Team again, the built-in ones work on every plan |
 | API limits or a member's role go down | Applied on the very next request; tokens keep their scope but the role and plan are checked each time |
 
 ## Payments: Polar

@@ -1,12 +1,20 @@
 {% extends "base.html" %}
+{% from "_plan_note.html" import plan_note %}
 {% block title %}Reports · {{ project.name }}{% endblock %}
 {% block crumbs %}<span>/</span><a href="/p/{{ project.id }}">{{ project.name }}</a><span>/</span><span>Reports</span>{% endblock %}
 {% block content %}
 <h1>Reports <small class="muted">{{ items|length }}</small></h1>
 <p class="lead">Write up what you found, with the quotes behind each finding, and download it as a PDF.</p>
 {% if can_edit %}
-<form method="post" action="/p/{{ project.id }}/reports" class="inline report-new">
-  <input name="title" maxlength="300" required placeholder="Report title, e.g. Why trials don't convert" aria-label="Report title">
+<form method="post" action="/p/{{ project.id }}/reports" class="report-new">
+  <label>Report title <input name="title" maxlength="300" required placeholder="e.g. Why trials don't convert"></label>
+  <fieldset class="template-pick"><legend>Start from</legend>
+    <label><input type="radio" name="template" value="" checked> A blank report</label>
+    {% for t in templates %}
+    <label><input type="radio" name="template" value="{{ t.key }}"> {{ t.name }}{% if t.own %} <span class="badge">{{ 'This project' if t.project_only else 'Workspace' }}</span>{% endif %}
+      {% if t.description %}<span class="muted">{{ t.description }}</span>{% endif %}</label>
+    {% endfor %}
+  </fieldset>
   <button>Start a report</button>
 </form>
 {% endif %}
@@ -24,5 +32,23 @@
 {% else %}
 <p class="muted">No reports in this project yet.{% if not can_edit %} Editors can start one.{% endif %}</p>
 {% endif %}
-<p class="small muted">Reports are seen only by people who can see this project.</p>
+<p class="small muted">Reports are seen only by people who can see this project, unless an editor shares a link to one.</p>
+
+<section class="settings" id="templates">
+  <h2>Your templates {% if own_templates %}<small class="muted">{{ own_templates|length }}</small>{% endif %}</h2>
+  {% if not templates_allowed %}
+  <p class="small muted">The four built-in templates are on every plan. Saving your own from a finished report {{ plan_note(plan_state, 'report_templates') }}</p>
+  {% elif own_templates %}
+  <table class="list small">
+    <thead><tr><th>Template</th><th>Offered in</th><th></th></tr></thead>
+    <tbody>{% for t in own_templates %}
+      <tr><td>{{ t.name }}{% if t.description %} <span class="muted">· {{ t.description }}</span>{% endif %}</td>
+        <td>{{ 'This project' if t.project_id else 'Every project' }}</td>
+        <td>{% if can_edit %}<form method="post" action="/p/{{ project.id }}/report-templates/{{ t.id }}/delete" class="inline" data-confirm="Delete the template “{{ t.name }}”?" data-confirm-text="Reports made from it stay as they are." data-confirm-action="Delete template"><button class="link">Delete</button></form>{% endif %}</td></tr>
+    {% endfor %}</tbody>
+  </table>
+  {% else %}
+  <p class="small muted">None yet. Open a report you like the shape of and use “Save as a template” at the bottom.</p>
+  {% endif %}
+</section>
 {% endblock %}

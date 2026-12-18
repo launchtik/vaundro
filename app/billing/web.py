@@ -309,6 +309,8 @@ def billing_cover(slug: str, request: Request, user: User = WebUser, db: Session
         audit.record(db, "billing.workspace_uncovered", request=request, actor=user, workspace_id=other.id,
                      target=ws.name, plan=plan)
         notices.coverage_moved(db, sub, other, ws)
+        from app import report_shares  # links to its reports stop with its plan
+        report_shares.sweep(db, other)
     billing.record_role_changes(db, ws, billing.restore_paused(db, ws), paused=False, request=request, actor=user)
     db.commit()
     names = ", ".join(o.name for o in dropped)
