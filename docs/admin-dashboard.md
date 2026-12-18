@@ -29,6 +29,10 @@ it. Each visit is written to the server's activity log (`vaundro audit`) as "Ope
   It is worked out from each plan's list price (the launch price for a founding customer's first
   12 months; a yearly plan counts as a twelfth a month). Amounts actually charged, refunds, upgrades and
   tax are in Polar's dashboard.
+- **Conversion** (hosted servers): visits to vaundro.com, click-throughs to the app, trials started,
+  trials that added an interview of their own, and trials that paid, for the last 7, 30 or 90 days
+  and for each of the last eight weeks. See [analytics.md](analytics.md#conversion-funnel-ops) for what
+  each count is and what it leaves out.
 - **Customers and usage:** each workspace with the email of the person who pays (or its first owner),
   plan status (trial, active, cancelled, payment failed, expired, over a limit), the date its trial or
   plan ends or renews, editors against the plan's limit, viewers, transcription hours this plan month,

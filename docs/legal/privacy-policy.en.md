@@ -36,6 +36,7 @@ runs a self-hosted copy is responsible for its data.
 | Sessions and API tokens | Session and token identifiers (stored only as SHA-256 hashes), browser user agent, created/last-seen/expiry times | Keeping you signed in; letting you revoke sessions and tokens | Contract |
 | Security and audit log | Time, account email, action (e.g. sign-in, failed sign-in, role change, export, deletion), target, IP address | Detecting and investigating misuse, meeting the record-keeping duty under the PIPC security measures standard | Legal obligation (PIPA Art. 29) and contract |
 | Transcript access log | Time, account email, which transcript was opened, how (web, API, MCP server, export), IP address | Showing workspace owners who viewed Customer Content; the access-record duty under the PIPC security measures standard | Legal obligation (PIPA Art. 29) and contract |
+| Workspace progress | For each workspace, the time it first reached each getting-started step (first project, first interview of its own, first highlight, first AI answer, sample project opened) and when its plan was first paid. Times only: no names, no file names, no interview content | Seeing where new teams get stuck and how many trials become paid plans, counted across all workspaces | Contract |
 | AI settings | The customer's AI provider API key (encrypted at rest; only the last four characters are shown) and model choice | Running AI analysis the customer requests on its own provider account | Contract |
 | Billing | Name, email, billing address, payment details, tax ID, invoices | Taking payment for hosted plans. Collected and processed by **Polar** as merchant of record (see §5); we receive the customer's name, email, plan and payment status, and for each payment the amount, currency, date and invoice number, not card numbers or billing addresses | Contract |
 | Support | Emails you send us and our replies | Answering your questions | Contract / your request |
@@ -54,6 +55,7 @@ and professionals.
 | API tokens | Revoked by the user, or the account is deleted |
 | Security and audit log, transcript access log | At least 1 year from the event (the database refuses deletion before then), then deleted. **OPEN:** 2 years if the 50,000-person or sensitive-data threshold applies |
 | AI key | Removed by the workspace owner, or the workspace is deleted |
+| Workspace progress | The workspace is deleted (it goes with the workspace) |
 | Customer Content | Deleted by the customer, or within [30] days after the workspace or subscription ends, as set out in the DPA |
 | Uploaded transcript files and import CSVs | Not kept. The file is read while it is uploaded (a file over 1 MB passes through a temporary file that is removed when the upload ends), its text, file name and highlights become Customer Content, and the file itself is discarded |
 | Recordings uploaded for transcription (part of Customer Content) | Until the transcript is made, or the transcription fails or is cancelled, then deleted from the database. Only the transcript is kept. **OPEN:** whether backups can hold a recording that was waiting when they were taken |

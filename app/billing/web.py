@@ -302,6 +302,9 @@ def billing_use(slug: str, sub_id: uuid.UUID, request: Request, user: User = Web
     audit.record(db, "billing.workspace_added", request=request, actor=user, workspace_id=ws.id,
                  target=billing.PLANS[sub.plan].name)
     billing.record_role_changes(db, ws, billing.restore_paused(db, ws), paused=False, request=request, actor=user)
+    db.flush()
+    from app import onboarding
+    onboarding.note_paid(db)  # a workspace that joins a plan already paid for counts as converted
     db.commit()
     return _redirect(f"/w/{slug}/billing", f"{ws.name} is now on your {billing.PLANS[sub.plan].name} plan.")
 

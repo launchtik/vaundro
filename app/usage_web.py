@@ -13,7 +13,7 @@ BEACON_PATH = "/e"
 @router.post(BEACON_PATH, include_in_schema=False)
 async def beacon(request: Request):
     """navigator.sendBeacon from vaundro.com: the body is one event name, nothing else is read."""
-    if not usage.enabled():
+    if not usage.site_enabled():
         raise HTTPException(404)
     body = (await request.body())[:64].decode("ascii", "ignore").strip()
     if body in usage.SITE_EVENTS:

@@ -441,6 +441,10 @@ def handle_webhook(db: Session, body: bytes, headers: Any) -> str:
                 o.billing_subscription_id = sub.id
     elif etype.startswith("order."):
         outcome = apply_order(db, data)
+    if outcome != "ignored":
+        db.flush()
+        from app import onboarding
+        onboarding.note_paid(db)  # the conversion funnel's "paid" step (app/funnel.py)
     db.add(BillingWebhookEvent(id=msg_id, event_type=etype[:100],
                                polar_subscription_id=_str(data.get("id")) if etype.startswith("subscription.") else None))
     db.commit()

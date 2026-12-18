@@ -496,11 +496,12 @@ def sample_project(request: Request, slug: str, user: User = WebUser, db: Sessio
     db.add(p)
     db.flush()
     from app.importers.transcripts import SUPPORTED_EXTENSIONS
-    for f in sorted(SAMPLE_DIR.iterdir()):
-        if f.suffix.lower() in SUPPORTED_EXTENSIONS and f.suffix.lower() not in (".csv", ".json") \
-                and f.name.lower() != "readme.md":
-            services.transcript_from_upload(db, p, f.name, f.read_bytes())
-    db.commit()
+    with onboarding.loading_sample(db):  # these six don't count as the team's own first interview
+        for f in sorted(SAMPLE_DIR.iterdir()):
+            if f.suffix.lower() in SUPPORTED_EXTENSIONS and f.suffix.lower() not in (".csv", ".json") \
+                    and f.name.lower() != "readme.md":
+                services.transcript_from_upload(db, p, f.name, f.read_bytes())
+        db.commit()
     return _redirect(f"/p/{p.id}", "Six sample interviews are in. Open one and select a passage to highlight it.")
 
 

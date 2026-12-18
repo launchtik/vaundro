@@ -9,8 +9,11 @@ highlight text, search words, AI questions, keys, files, names, IP addresses, co
 any visitor id. ``usage_seen`` remembers which demo copy already counted an event so the
 "first" number counts each copy once; its rows are deleted with the copy (within a day).
 
-vaundro.com sends its few events (homepage visit, link clicks, waitlist form sent) to
-``POST /e`` with ``navigator.sendBeacon``: the body is just the event name.
+vaundro.com sends its few events (visits, link clicks, waitlist form sent) to ``POST /e`` with
+``navigator.sendBeacon``: the body is just the event name. It sends them to the demo (this page's launch counts)
+and to the hosted app (app.vaundro.com), whose /ops conversion funnel (app/funnel.py) starts from them. The
+hosted app takes only the site's events: ``site_enabled()`` is on there (HOSTED=true), the demo
+events stay demo-only, and self-hosted Vaundro still counts nothing.
 """
 import base64
 import secrets
@@ -23,11 +26,13 @@ from app.config import get_settings
 
 # Sent by the vaundro.com pages (site/count.js). Only these are accepted from outside.
 SITE_EVENTS = {
+    "site_visit": "Visit to the site (arrived from another site or typed in)",
     "home_visit": "Homepage visited",
     "demo_cta": "Demo link clicked on the site",
     "github_click": "GitHub link clicked",
     "install_guide": "Installation guide link clicked",
     "waitlist_sent": "Waitlist form sent",
+    "trial_cta": "Link to the hosted app (sign up, start a trial) clicked",
 }
 # Counted by the demo server itself.
 DEMO_EVENTS = {
@@ -53,13 +58,24 @@ def enabled() -> bool:
     return s.usage_counts and s.demo_mode
 
 
+def site_enabled() -> bool:
+    """Whether POST /e takes the site's events: on the demo with USAGE_COUNTS, and on the hosted service."""
+    if enabled():
+        return True
+    from app import billing
+    return billing.enabled()
+
+
 def record(event: str, workspace_id: uuid.UUID | None = None, *, cap: int | None = None) -> None:
     """Add one to today's count for ``event``. Never raises: counting must not break a page.
 
     Runs in its own short transaction (not the caller's), so a rollback in the request
     can't lose the count and a failed count can't spoil the request.
     """
-    if not enabled() or event not in EVENTS:
+    if event in SITE_EVENTS:
+        if not site_enabled():
+            return
+    elif not enabled() or event not in EVENTS:
         return
     from app.db import engine
     try:
@@ -80,7 +96,8 @@ def record(event: str, workspace_id: uuid.UUID | None = None, *, cap: int | None
 
 
 def prune(db) -> int:
-    """Delete daily totals older than USAGE_KEEP_DAYS. Called from the demo clean-up loop."""
+    """Delete daily totals older than USAGE_KEEP_DAYS. Called from the demo clean-up loop and, on the hosted
+    service, from the billing notices loop."""
     keep = max(get_settings().usage_keep_days, 1)
     return db.execute(text("DELETE FROM usage_counts WHERE day < CURRENT_DATE - :n"), {"n": keep}).rowcount
 

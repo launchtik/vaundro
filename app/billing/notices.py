@@ -329,6 +329,11 @@ def run_once() -> int:
     with SessionLocal() as db:
         report_shares.sweep_all(db)
         db.commit()
+    from app import onboarding, usage
+    with SessionLocal() as db:
+        usage.prune(db)        # the site's daily counts for the /ops funnel, kept USAGE_KEEP_DAYS
+        onboarding.note_paid(db)  # in case a payment's webhook came before its workspace was linked
+        db.commit()
     return n
 
 

@@ -11,9 +11,10 @@ exists, reads them through ``rows()`` and ``funnel()``.
 from __future__ import annotations
 
 import uuid
+from contextlib import contextmanager
 from datetime import datetime
 
-from sqlalchemy import func, select
+from sqlalchemy import event, func, select, text
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
@@ -34,6 +35,47 @@ def note_sample(db: Session, workspace_id: uuid.UUID) -> None:
     db.execute(stmt.on_conflict_do_update(
         index_elements=[WorkspaceOnboarding.workspace_id], set_={"sample_opened_at": stmt.excluded.sample_opened_at},
         where=WorkspaceOnboarding.sample_opened_at.is_(None)))
+
+
+_SAMPLE_FLAG = text("SELECT set_config('vaundro.sample', 'on', true)")
+
+
+@contextmanager
+def loading_sample(db: Session):
+    """Interviews inserted inside this block are the sample project's: the database trigger then leaves
+    ``first_own_transcript_at`` alone (migration 0048). The setting lasts one transaction, and adding a transcript
+    commits, so it is set again at the start of every transaction the session begins inside the block."""
+    db.info["vaundro_sample"] = True
+    try:
+        db.execute(_SAMPLE_FLAG)
+        yield
+    finally:
+        db.info.pop("vaundro_sample", None)
+
+
+@event.listens_for(Session, "after_begin")
+def _sample_flag_again(session, transaction, connection):
+    if session.info.get("vaundro_sample"):
+        connection.execute(_SAMPLE_FLAG)
+
+
+# A Polar order that took money (a later refund doesn't undo the conversion). Same test as migration 0048.
+PAID_ORDER = "o.status IN ('paid', 'refunded', 'partially_refunded') AND o.total_amount > 0"
+
+
+def note_paid(db: Session) -> int:
+    """Give ``first_paid_at`` to every workspace whose plan has a paid order and that has no time yet. In the caller's
+    transaction; cheap and safe to run as often as wanted. The time is the first payment, or when the workspace was
+    made if it joined a plan that was already paid for. Returns how many workspaces got a time."""
+    return db.execute(text(f"""
+        INSERT INTO workspace_onboarding (workspace_id, first_paid_at)
+        SELECT w.id, GREATEST(min(coalesce(o.ordered_at, o.created_at)), w.created_at)
+        FROM workspaces w JOIN billing_orders o ON o.billing_subscription_id = w.billing_subscription_id
+        LEFT JOIN workspace_onboarding wo ON wo.workspace_id = w.id
+        WHERE {PAID_ORDER} AND wo.first_paid_at IS NULL
+        GROUP BY w.id
+        ON CONFLICT (workspace_id) DO UPDATE SET first_paid_at = EXCLUDED.first_paid_at
+        WHERE workspace_onboarding.first_paid_at IS NULL""")).rowcount
 
 
 def step_reached(row: WorkspaceOnboarding | None) -> int:
