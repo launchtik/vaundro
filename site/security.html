@@ -221,8 +221,13 @@
           <li><strong>AI keys</strong> and two-factor secrets are encrypted with a key made from the server's
             <code>SECRET_KEY</code>. They are never shown again (only the last four characters),
             never logged and never exported.</li>
-          <li><strong>Interview text is not encrypted by Vaundro.</strong> It sits in Postgres
-            like any other text. Encrypting the disk or the database is up to whoever runs the
+          <li><strong>Interview text is not encrypted by Vaundro itself.</strong> It sits in Postgres
+            like any other text. On your own server, encrypting the disk or the database is up to
+            whoever runs it.</li>
+          <li><strong>Hosted, stored data is encrypted at rest.</strong> Railway, where the hosted
+            service runs, encrypts all the data it stores with AES-256, including the database's disk
+            and its backups. Backup copies will also go to Cloudflare R2, which encrypts everything
+            stored there with AES-256, and Vaundro encrypts each copy itself before it leaves the
             server.</li>
           <li><strong>The database</strong> is not published on any network port in the
             Docker Compose setup; only the app can reach it.</li>
@@ -301,6 +306,7 @@
             <tbody>
               <tr><th scope="row">Who runs the server</th><td data-label="Self-hosted">You</td><td data-label="Hosted (planned)">The Vaundro project, on Railway</td></tr>
               <tr><th scope="row">Where data is stored</th><td data-label="Self-hosted">Wherever you put the server</td><td data-label="Hosted (planned)">Railway, United States (US East)</td></tr>
+              <tr><th scope="row">Encryption at rest</th><td data-label="Self-hosted">Up to you</td><td data-label="Hosted (planned)">AES-256, by Railway (and Cloudflare R2 for backup copies)</td></tr>
               <tr><th scope="row">Who can open the database</th><td data-label="Self-hosted">Whoever you give server access</td><td data-label="Hosted (planned)">The project's maintainer, for running the service and support</td></tr>
               <tr><th scope="row">HTTPS</th><td data-label="Self-hosted">You set up a proxy</td><td data-label="Hosted (planned)">Handled for you</td></tr>
               <tr><th scope="row">Updates and security fixes</th><td data-label="Self-hosted">You install them</td><td data-label="Hosted (planned)">Applied by the project</td></tr>
