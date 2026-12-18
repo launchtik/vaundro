@@ -275,7 +275,7 @@ class User(Base):
     totp_secret: Mapped[str | None] = mapped_column(Text)
     totp_enabled_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     totp_last_step: Mapped[int | None] = mapped_column(BigInteger)
-    # Service account (migration 0054, app/service_accounts.py): a non-person member of this one workspace.
+    # Service account (migration 0055, app/service_accounts.py): a non-person member of this one workspace.
     service_workspace_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("workspaces.id", ondelete="CASCADE"))
 
     @property
