@@ -47,8 +47,9 @@ change that announces a new feature merges once that feature is released.
    holds the app and the worker until it passes, then deploys both.
 5. Check https://app.vaundro.com/healthz and `/healthz/backup`.
 
-A release changes the live app, so it happens when the maintainer says so (the project notes
-hold any standing rule about it).
+A release needs no separate sign-off: once a commit has passed the tests and the staging checks
+in step 2, move `live` to it. "Wait for CI" is on for the `vaundro` and `transcribe` services, so
+a commit whose tests fail on `live` never deploys.
 
 Never commit straight to `live`, force-push it or delete it: the hosted app deploys from it.
 
