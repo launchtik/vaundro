@@ -115,12 +115,34 @@ def allowed(to: str, settings=None) -> bool:
     return any(to == x or (x.startswith("@") and domain == x) for x in only)
 
 
+def count(column: str, n: int = 1) -> None:
+    """Add to this hour's email counts (``mail_counts``: sent, failed, bounced, complained), which the alerts
+    and /ops read. Counts only, never an address. Never raises: counting must not stop an email."""
+    if column not in ("sent", "failed", "bounced", "complained"):
+        raise ValueError(column)
+    try:
+        from sqlalchemy import text as sql
+        from app.db import engine
+        with engine.begin() as conn:
+            conn.execute(sql(f"INSERT INTO mail_counts (hour, {column}) VALUES (date_trunc('hour', now()), :n) "
+                             f"ON CONFLICT (hour) DO UPDATE SET {column} = mail_counts.{column} + :n"), {"n": n})
+    except Exception:  # noqa: BLE001 - a missing table (old schema) or a database hiccup
+        log.warning("Could not count an email in mail_counts", exc_info=True)
+
+
 def deliver(mail: Mail) -> bool:
-    """Send one message now. Returns False (and logs, without the address) if it couldn't be sent."""
+    """Send one message now. Returns False (and logs, without the address) if it couldn't be sent. Each
+    attempt that isn't held back by MAIL_ONLY_TO is counted as sent or failed (``count``)."""
     s = get_settings()
     if not allowed(mail.to, s):
         log.info("Held the email %r: its recipient is not in MAIL_ONLY_TO", mail.subject)
         return True  # held on purpose, not a failure: nothing retries it
+    ok = _deliver(mail, s)
+    count("sent" if ok else "failed")
+    return ok
+
+
+def _deliver(mail: Mail, s) -> bool:
     if s.mail_backend == "memory":
         outbox.append(mail)
         return True

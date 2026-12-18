@@ -483,6 +483,8 @@ class TranscriptionJob(Base):
     started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     heartbeat_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    server_fault: Mapped[bool] = mapped_column(Boolean, server_default="false")  # failed because of the server
+    retried_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))  # last put back after a crash
 
 
 # --- research reports (migration 0024, app/reports.py) ------------------------------

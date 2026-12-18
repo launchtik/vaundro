@@ -32,7 +32,7 @@ def ops_page(request: Request, user: User = WebUser, db: Session = SessionDep):
         counts=ops.status_counts(rows), funnel=onboarding.funnel(db), steps=onboarding.STEPS,
         infra=ops.infrastructure(db, now=now), trial_days=get_settings().hosted_trial_days,
         money=ops.money, size=ops.size, ago=ops.ago, renewal_days=ops.RENEWAL_DAYS,
-        drill_due_days=ops.DRILL_DUE_DAYS, errors_on=error_reports.enabled(),
+        drill_due_days=ops.DRILL_DUE_DAYS, errors_on=error_reports.enabled(), resend_hook=get_settings().resend_webhook_secret is not None,
         errors_env=error_reports.environment())
     audit.record(db, "operator.dashboard_opened", request=request, actor=user)
     db.commit()

@@ -1,5 +1,6 @@
 """Email the operator when something breaks: the site is down, server errors pile up, the nightly copy
-or the Railway audit copy stops, or recordings wait with no transcription worker.
+or the Railway audit copy stops, recordings wait with no transcription worker, and the automatic-response
+checks in app/ops_responses.py (recordings that failed after a retry, email that fails or bounces, cost spikes).
 
 Off unless ALERT_EMAIL is set and email can be sent (docs/alerts.md). Every ALERT_CHECK_MINUTES, one container
 (a Postgres advisory lock picks it) runs the checks. A new problem sends one email; it is repeated every
@@ -33,6 +34,7 @@ log = logging.getLogger("vaundro.alerts")
 
 LOCK_KEY = 7_202_614
 ERROR_KEY = "server_errors"
+EVENT_KEYS = {"transcription_failed"}  # like server errors: one-off events, not states that get fixed
 
 
 @dataclass
@@ -144,6 +146,9 @@ def check(db: Session, settings: Settings, errors: Counter) -> list[Problem]:
                              f"Last success: {r['last_success'] or 'never'}. Run `vaundro railway-audit copy` "
                              "to see why (docs/backups.md#railway)."))
 
+    from app import ops_responses
+    found += [Problem(*p) for p in ops_responses.problems(db, settings)]
+
     if settings.transcribe == "worker":
         waiting = db.scalar(text("SELECT count(*) FROM transcription_jobs WHERE status = 'queued' "
                                  "AND created_at < now() - interval '15 minutes'"))
@@ -199,7 +204,7 @@ def _record(db: Session, settings: Settings, problems: list[Problem]) -> None:
     for key, row in open_.items():
         if key in current:
             continue
-        if key == ERROR_KEY:  # errors are events: no "resolved" mail, just allow the next alert
+        if key == ERROR_KEY or key in EVENT_KEYS:  # events: no "resolved" mail, just allow the next alert
             if now - row.last_sent >= timedelta(hours=1):
                 db.execute(text("DELETE FROM alert_state WHERE key = :k"), {"k": key})
             continue

@@ -11,7 +11,7 @@ from sqlalchemy import text
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app import (alerts, auth, backups, billing, bin_web, comments_web, decisions_web, demo_mode, flash, history_web,
-                 mcp_server, ops_web, railway_audit, recycle_bin, reports_web, search_web, usage_web, web, web_auth,
+                 mcp_server, ops_responses, ops_web, railway_audit, recycle_bin, reports_web, search_web, usage_web, web, web_auth,
                  web_two_factor, web_workspace_rules)
 from app import account_web, cross_web, digest, email_web, evidence_web
 from app.billing import notices as billing_notices
@@ -81,6 +81,7 @@ app.include_router(bin_web.router)
 app.include_router(history_web.router)  # also turns on version saving (app/versions.py)
 app.include_router(email_web.router)
 app.include_router(ops_web.router)
+app.include_router(ops_responses.router)
 app.add_route(mcp_server.WEB_PATH, mcp_server.web_mount, methods=["GET", "POST", "DELETE"],
               include_in_schema=False)
 app.mount("/static", StaticFiles(directory=Path(__file__).parent / "static"), name="static")
@@ -138,10 +139,10 @@ PERMISSIONS = "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
 @app.middleware("http")
 async def same_origin_writes(request: Request, call_next):
     """Refuse state-changing browser requests that come from another site (CSRF)."""
-    # Polar's webhook is a server-to-server post with no Origin; its signature is checked instead.
+    # Polar's and Resend's webhooks are server-to-server posts with no Origin; their signatures are checked instead.
     # /e takes vaundro.com's launch counts (an event name, nothing else; app/usage_web.py).
     # /email/stop/ is the unsubscribe link that mail apps post to (RFC 8058); it can only turn email off.
-    if not (request.url.path in (billing_web.WEBHOOK_PATH, usage_web.BEACON_PATH)
+    if not (request.url.path in (billing_web.WEBHOOK_PATH, usage_web.BEACON_PATH, ops_responses.RESEND_WEBHOOK_PATH)
             or (request.method == "POST" and request.url.path.startswith(email_web.STOP_PREFIX))
             or auth.check_origin(request)):
         return PlainTextResponse("Cross-site request refused: the Origin of this request is not this site. "

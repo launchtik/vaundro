@@ -120,7 +120,8 @@
   <tr><th scope="row">Recordings in progress</th><td>
     {%- if infra.jobs %}{% for st, n in infra.jobs|dictsort %}{{ n }} {{ st }}{{ ', ' if not loop.last }}{% endfor %}{% else %}None{% endif %}
     {%- if infra.oldest_queued %}. Oldest queued {{ ago(infra.oldest_queued, now) }}{% endif %}</td></tr>
-  <tr><th scope="row">Last 7 days</th><td>{{ infra.done_7d }} transcribed, <span class="{{ 'warn' if infra.failed_7d else '' }}">{{ infra.failed_7d }} failed</span></td></tr>
+  <tr><th scope="row">Last 7 days</th><td>{{ infra.done_7d }} transcribed, <span class="{{ 'warn' if infra.failed_7d else '' }}">{{ infra.failed_7d }} failed</span>
+    {%- if infra.responses %}; {{ infra.responses.retried }} retried automatically, <span class="{{ 'warn' if infra.responses.server_failed else '' }}">{{ infra.responses.server_failed }} failed because of the server</span>{% endif %}</td></tr>
   <tr><th scope="row">Nightly copy</th><td>
     {%- if not infra.backups.enabled %}<span class="warn">Not set up</span> (docs/backups.md)
     {%- else %}Last success {{ infra.backups.last_success.replace('T', ' ')[:16] ~ ' UTC' if infra.backups.last_success else 'never' }}
@@ -139,7 +140,7 @@
     {%- if errors_on %}Sent to Sentry, environment {{ errors_env }}
     <form method="post" action="/ops/test-error-report" class="ops-drill"><button>Send a test error report</button></form>
     {%- else %}<span class="warn">Off</span> (set <code>SENTRY_DSN</code>, docs/error-reports.md){% endif %}</td></tr>
-  <tr><th scope="row">Email</th><td>{% if infra.mail_on %}Can send ({{ infra.mail_backend }}){% else %}<span class="warn">Not set up</span>{% endif %}. Failed sends are in the app's logs.</td></tr>
+  <tr><th scope="row">Email</th><td>{% if infra.mail_on %}Can send ({{ infra.mail_backend }}){% else %}<span class="warn">Not set up</span>{% endif %}. {% if infra.responses %} Last 24 hours: {{ infra.responses.sent }} sent, <span class="{{ 'warn' if infra.responses.failed else '' }}">{{ infra.responses.failed }} failed</span>, <span class="{{ 'warn' if infra.responses.bounced else '' }}">{{ infra.responses.bounced }} bounced</span>, <span class="{{ 'warn' if infra.responses.complained else '' }}">{{ infra.responses.complained }} marked as spam</span>{% if not resend_hook %} (bounces need <code>RESEND_WEBHOOK_SECRET</code>){% endif %}.{% endif %} Why a send failed is in the app's logs.</td></tr>
   <tr><th scope="row">Railway audit copy</th><td>
     {%- if not infra.railway.enabled %}Off
     {%- else %}<span class="{{ 'warn' if infra.railway.stale else '' }}">Last success {{ infra.railway.last_success.replace('T', ' ')[:16] ~ ' UTC' if infra.railway.last_success else 'never' }}</span>, {{ infra.railway.entries_kept }} entries kept{% endif %}</td></tr>
