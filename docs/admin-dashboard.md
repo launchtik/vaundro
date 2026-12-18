@@ -20,6 +20,9 @@ it. Each visit is written to the server's activity log (`vaundro audit`) as "Ope
 - **Needs a look:** open alerts, backup problems, a restore drill that is due, recordings waiting with
   no worker, failed payments, workspaces read-only over a plan limit, and workspaces at 80% or more of
   their transcription hours.
+- **Support:** open, late and waiting [support requests](support.md), with a link to the queue at
+  `/ops/support`. Late requests also show under Needs a look, and each customer row counts its unresolved
+  requests.
 - **Revenue** (hosted servers): monthly recurring revenue and the yearly run rate, paying plans, trial
   to paid over 90 days, new and ended plans over 30 days, cancelled plans still paid up, failed
   payments, plans by plan and billing period, founding places used, and the renewals of the next 30 days.

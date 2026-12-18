@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}#{{ t.number }} · Support queue{% endblock %}
+{% block head %}<meta name="robots" content="noindex">{% endblock %}
+{% block crumbs %}<span><a href="/ops">Operator dashboard</a></span><span>/</span><span><a href="/ops/support">Support</a></span><span>/</span><span>#{{ t.number }}</span>{% endblock %}
+{% block content %}
+<h1>{{ t.subject }}</h1>
+<dl class="ops-figures">
+  <div><dt>Status</dt><dd><span class="ticket-state s-{{ t.status }}">{{ labels[t.status] }}</span></dd></div>
+  <div><dt>From</dt><dd class="small">{{ customer.email if customer else '–' }}</dd></div>
+  <div><dt>Workspace</dt><dd class="small">{{ workspace or '–' }}</dd></div>
+  <div><dt>About</dt><dd class="small">{{ categories.get(t.category, t.category) }}{% if t.priority %} · priority{% endif %}</dd></div>
+  <div{% if t.reply_due_at and t.reply_due_at <= now %} class="ops-bad"{% endif %}><dt>Reply by</dt><dd class="small">{{ t.reply_due_at.strftime('%Y-%m-%d %H:%M') ~ ' UTC' if t.reply_due_at else '–' }}</dd></div>
+</dl>
+
+{% for m in messages %}
+<article class="ticket-msg from-{{ m.author }}">
+  <header>{{ customer.email if m.author == 'customer' and customer else ('Customer' if m.author == 'customer' else (m.author_email or 'Operator')) }} · {{ m.created_at.strftime('%Y-%m-%d %H:%M') }} UTC</header>
+  <p class="ticket-body">{{ m.body }}</p>
+</article>
+{% endfor %}
+
+<h2 id="reply">Reply</h2>
+{% if templates %}
+<p class="small">Start from a saved reply:
+  {% for x in templates %}<a href="/ops/support/{{ t.number }}?template={{ x.id }}#reply">{{ x.name }}</a>{{ ' · ' if not loop.last }}{% endfor %}
+  · <a href="/ops/support/templates">Edit saved replies</a></p>
+{% endif %}
+<form method="post" action="/ops/support/{{ t.number }}/reply" class="stack">
+  <textarea name="body" rows="8" maxlength="20000" required aria-label="Reply">{{ draft }}</textarea>
+  <fieldset class="plain">
+    <legend class="small">After sending</legend>
+    <label class="check"><input type="radio" name="then" value="waiting" checked> Wait on the customer</label>
+    <label class="check"><input type="radio" name="then" value="resolved"> Mark resolved</label>
+    <label class="check"><input type="radio" name="then" value="open"> Keep open: we still owe an answer (new deadline in {{ hours }} hours)</label>
+  </fieldset>
+  <p><button>Send reply</button></p>
+</form>
+<p class="small muted">The customer gets an email with a link to this request, not the reply itself.</p>
+<form method="post" action="/ops/support/{{ t.number }}/status" class="inline small">
+  <label>Change status without writing
+    <select name="status">{% for key in ('open', 'waiting', 'resolved') %}<option value="{{ key }}"{% if key == t.status %} selected{% endif %}>{{ labels[key] }}</option>{% endfor %}</select>
+  </label>
+  <button class="secondary">Change</button>
+</form>
+{% endblock %}

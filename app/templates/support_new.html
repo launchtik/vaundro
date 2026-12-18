@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}New support request{% endblock %}
+{% block crumbs %}<span><a href="/support">Support requests</a></span><span>/</span><span>New</span>{% endblock %}
+{% block content %}
+<h1>New support request</h1>
+{% if not topic %}
+<p class="lead">What is it about? We'll show the usual fixes first.</p>
+<ul class="plain">
+  {% for key, label in categories %}
+  <li><a href="/support/new?topic={{ key }}">{{ label }}</a></li>
+  {% endfor %}
+</ul>
+{% else %}
+{% if suggestions %}
+<section class="try-first" aria-labelledby="try-h">
+  <h2 id="try-h">Try these first</h2>
+  {% if about %}
+  <p><strong>{{ about.title }}.</strong> {{ about.means }}</p>
+  <ol>{% for f in about.fixes %}<li>{{ f }}</li>{% endfor %}</ol>
+  <p class="small">Not this one? Other {{ categories|selectattr(0, 'equalto', topic)|map(attribute=1)|first|lower }} problems:
+    {% for s in suggestions if s.key != about.key %}<a href="/help#{{ s.key }}">{{ s.title }}</a>{{ ', ' if not loop.last }}{% endfor %}.</p>
+  {% else %}
+  <p class="small">Most of these have a fix you can do yourself:</p>
+  <ul>{% for s in suggestions %}<li><a href="/help#{{ s.key }}">{{ s.title }}</a></li>{% endfor %}</ul>
+  {% endif %}
+  <p class="small muted">If none of these helped, tell us below.</p>
+</section>
+{% endif %}
+<form method="post" action="/support/new" class="stack">
+  <label>About
+    <select name="category">
+      {% for key, label in categories %}<option value="{{ key }}"{% if key == topic %} selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+  </label>
+  {% if workspaces %}
+  <label>Workspace <span class="muted small">(optional)</span>
+    <select name="workspace">
+      <option value="">Not about one workspace</option>
+      {% for w in workspaces %}<option value="{{ w.id }}"{% if form.workspace == w.id|string %} selected{% endif %}>{{ w.name }}</option>{% endfor %}
+    </select>
+  </label>
+  {% endif %}
+  <label>Subject
+    <input name="subject" maxlength="200" required value="{{ form.subject }}">
+  </label>
+  <label>What happened
+    <textarea name="body" rows="8" maxlength="20000" required placeholder="What you did, what you expected, and the exact words of any error.">{{ form.body }}</textarea>
+  </label>
+  <p class="small muted">Only what you write here is sent. We don't open your interviews to answer, and won't ask you to paste them.</p>
+  <p><button>Send</button> <a href="/support/new">Change topic</a></p>
+</form>
+{% endif %}
+{% endblock %}

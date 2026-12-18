@@ -58,6 +58,8 @@ NOT_EXPORTED = {
     "billing_notices": "billing", "billing_orders": "billing", "transcription_usage": "billing", "usage_counts": "server analytics",
     "usage_seen": "server analytics", "workspace_onboarding": "server analytics",
     "api_rate_counts": "server (API rate limits)",
+    "support_tickets": "an account's requests to this server's operator, not the workspace's research",
+    "support_messages": "support (see support_tickets)", "support_templates": "the operator's saved replies",
     "transcription_jobs": "work in progress on this server", "transcription_audio": "recordings are never kept",
     "notifications": "each person's inbox; the comments and mentions themselves are exported",
     "notification_prefs": "each person's own email choices, and the key that signs their stop links",

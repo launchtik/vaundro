@@ -13,6 +13,7 @@
 {%- if rev.past_due %}{% set _ = flags.append((rev.past_due ~ ' plan(s) with a failed payment (' ~ money(rev.past_due_mrr) ~ ' a month at risk)', '#customers')) %}{% endif -%}
 {%- set over = rows|selectattr('status', 'in', ['over_members', 'over_workspaces'])|list -%}
 {%- if over %}{% set _ = flags.append((over|length ~ ' workspace(s) read-only over a plan limit', '#customers')) %}{% endif -%}
+{%- if support.late %}{% set _ = flags.append((support.late ~ ' support request(s) past the reply deadline', '/ops/support?show=open')) %}{% endif -%}
 {%- set near = rows|selectattr('hours_percent')|selectattr('hours_percent', 'ge', 80)|list -%}
 {%- if near %}{% set _ = flags.append((near|length ~ ' workspace(s) at 80% or more of their transcription hours', '#customers')) %}{% endif -%}
 
@@ -29,6 +30,9 @@
   <p>Nothing needs a look right now.</p>
   {% endif %}
 </section>
+
+<h2 id="support">Support</h2>
+<p>{{ support.open }} open{% if support.late %} (<a href="/ops/support?show=open" class="ticket-late">{{ support.late }} late</a>){% endif %} · {{ support.waiting }} waiting on the customer · <a href="/ops/support">Open the support queue</a></p>
 
 <h2 id="revenue">Revenue</h2>
 {% if not hosted %}
@@ -86,7 +90,7 @@
 {% if rows %}
 <div class="table-scroll" tabindex="0" role="region" aria-label="Workspaces">
 <table class="list ops-num ops-customers log-stack">
-  <thead><tr><th>Workspace</th><th>Contact</th><th>Status</th><th>Plan</th><th>Until</th><th>Editors</th><th>Viewers</th><th>Hours</th><th>Stored</th><th>Steps</th><th>Since</th></tr></thead>
+  <thead><tr><th>Workspace</th><th>Contact</th><th>Status</th><th>Plan</th><th>Until</th><th>Editors</th><th>Viewers</th><th>Hours</th><th>Stored</th><th>Steps</th><th>Support</th><th>Since</th></tr></thead>
   <tbody>
   {% for c in rows %}
   <tr{% if c.attention %} class="ops-flag"{% endif %}>
@@ -100,6 +104,7 @@
     <td data-label="Hours">{% if c.hours_limit %}{{ c.hours_used }}/{{ c.hours_limit }}{% else %}–{% endif %}</td>
     <td data-label="Stored">{{ size(c.stored_bytes) }}</td>
     <td data-label="Steps" title="{{ c.steps }} of {{ steps|length }} getting-started steps{{ ', sample opened' if c.sample }}">{{ c.steps }}/{{ steps|length }}</td>
+    <td data-label="Support">{% if tickets.get(c.id) %}<a href="/ops/support">{{ tickets[c.id] }} unresolved</a>{% else %}–{% endif %}</td>
     <td data-label="Since">{{ c.created_at.strftime(ymd) }}</td>
   </tr>
   {% endfor %}

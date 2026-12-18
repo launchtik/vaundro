@@ -53,6 +53,8 @@
       <span class="job-title">{{ j.title }}</span>
       {% if j.status == 'failed' %}
       <span class="job-state">Couldn't transcribe {{ j.filename }}. {{ j.error }}</span>
+      {%- set help_topic = recording_help(j.error) %}{% set fix_short = true %}
+      {%- if help_topic %}{% include "_help_fix.html" %}{% endif %}
       {% elif j.status == 'held' %}
       <span class="job-state">{{ j.error }}</span>
       {% else %}

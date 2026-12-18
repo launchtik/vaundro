@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Support requests{% endblock %}
+{% block crumbs %}<span>Support requests</span>{% endblock %}
+{% block content %}
+<h1>Support requests</h1>
+<p class="lead">Questions you've sent us, and our answers.</p>
+<p><a class="button" href="/support/new">New request</a> <a href="/help" class="small">Help with common errors</a></p>
+{% if tickets %}
+<div class="table-scroll" tabindex="0" role="region" aria-label="Your support requests">
+<table class="list rows-link">
+  <thead><tr><th>Request</th><th>About</th><th>Status</th><th>Last change</th></tr></thead>
+  <tbody>
+  {% for t in tickets %}
+  <tr>
+    <td><a href="/support/{{ t.number }}">{{ t.subject }}</a> <span class="ts">#{{ t.number }}</span></td>
+    <td class="small">{{ categories.get(t.category, t.category) }}</td>
+    <td><span class="ticket-state s-{{ t.status }}">{{ labels[t.status] }}</span></td>
+    <td class="small">{{ t.updated_at.strftime('%Y-%m-%d %H:%M') }} UTC</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<p class="muted">You haven't sent any yet.</p>
+{% endif %}
+{% endblock %}

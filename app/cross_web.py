@@ -70,7 +70,7 @@ async def ask_post(slug: str, request: Request, user: User = WebUser, db: Sessio
     try:
         a = cross.ask(db, ws, user, question, ids or None, st=getattr(request.state, "plan_state", None))
     except AIError as e:
-        return _redirect(f"/w/{ws.slug}/ask", e.message)
+        return _redirect(f"/w/{ws.slug}/ask", e.message, help=e.help)
     return _redirect(f"/w/{ws.slug}/ask?r={a.id}#answer-{a.id}")
 
 

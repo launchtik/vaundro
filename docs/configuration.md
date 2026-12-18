@@ -189,6 +189,8 @@ public demo".
 | `USAGE_VIEW_PASSWORD` | empty | Demo only: password for the `/usage` page; empty means no page |
 | `USAGE_KEEP_DAYS` | `400` | Demo only: days of counts to keep |
 | `OPERATOR_EMAILS` | empty | Accounts (comma-separated email addresses) that may open the operator dashboard at `/ops`; they also need two-factor sign-in. Empty means no dashboard ([admin-dashboard.md](admin-dashboard.md)) |
+| `SUPPORT_REPLY_HOURS` | `24` | Hours the operator has to answer a support request ([support.md](support.md)) |
+| `SUPPORT_PRIORITY_REPLY_HOURS` | `8` | The same for workspaces on the Business plan |
 
 ## Hosted service
 

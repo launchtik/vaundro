@@ -34,10 +34,24 @@ _FALLBACK_MODELS = {"claude-opus-5-5", "claude-sonnet-5-5", "claude-opus-5", "cl
 class AIError(Exception):
     """A failure to show the user as is. `status` is the HTTP status the API returns."""
 
-    def __init__(self, message: str, status: int = 502):
+    def __init__(self, message: str, status: int = 502, help: str | None = None):
         super().__init__(message)
         self.message = message
         self.status = status
+        # Which help topic explains this error and how to fix it (app/help.py), shown next to the message.
+        self.help = help
+
+
+NO_CREDIT = ("The AI provider says this key's account has no credit left. Add credit or a payment method "
+             "with the provider, or use another key.")
+_NO_CREDIT_WORDS = ("credit balance", "insufficient_quota", "insufficient quota", "exceeded your current quota",
+                    "insufficient credits", "insufficient balance", "billing", "payment required")
+
+
+def no_credit(detail: str) -> bool:
+    """The provider's error text says the account behind the key is out of credit (not a short rate limit)."""
+    d = (detail or "").lower()
+    return any(w in d for w in _NO_CREDIT_WORDS)
 
 
 class AIProvider(Protocol):
@@ -81,25 +95,29 @@ class AnthropicProvider:
         try:
             msg = self._client().beta.messages.create(**params)
         except anthropic.AuthenticationError:
-            raise AIError("The API key was rejected. Check it in the workspace's AI settings.", 400)
+            raise AIError("The API key was rejected. Check it in the workspace's AI settings.", 400, help="ai-bad-key")
         except anthropic.PermissionDeniedError:
-            raise AIError(f"This API key cannot use {self.model}.", 400)
+            raise AIError(f"This API key cannot use {self.model}.", 400, help="ai-no-access")
         except anthropic.NotFoundError:
-            raise AIError(f"Model {self.model!r} was not found. Check the model name in AI settings.", 400)
+            raise AIError(f"Model {self.model!r} was not found. Check the model name in AI settings.", 400, help="ai-model-not-found")
         except anthropic.RateLimitError:
-            raise AIError("The AI provider is rate limiting this key. Try again in a minute.", 429)
+            raise AIError("The AI provider is rate limiting this key. Try again in a minute.", 429, help="ai-rate-limit")
         except anthropic.BadRequestError as e:
+            if no_credit(str(e.message)):
+                raise AIError(NO_CREDIT, 402, help="ai-no-credit")
             raise AIError("The AI provider rejected the request: " + redact(str(e.message), self.api_key), 502)
         except anthropic.APIStatusError as e:
             log.warning("anthropic error %s (request %s)", e.status_code, getattr(e, "request_id", None))
-            raise AIError(f"The AI provider returned an error ({e.status_code}). Try again later.", 502)
+            raise AIError(f"The AI provider returned an error ({e.status_code}). Try again later.", 502,
+                          help="ai-provider-down")
         except anthropic.APIConnectionError:
-            raise AIError("Could not reach the AI provider. Check the server's internet connection.", 502)
+            raise AIError("Could not reach the AI provider. Check the server's internet connection.", 502,
+                          help="ai-provider-down")
 
         if msg.stop_reason == "refusal":
-            raise AIError("The model declined this request.", 422)
+            raise AIError("The model declined this request.", 422, help="ai-declined")
         if msg.stop_reason == "max_tokens":
-            raise AIError("The answer was too long and got cut off. Try a narrower request.", 502)
+            raise AIError("The answer was too long and got cut off. Try a narrower request.", 502, help="ai-too-long")
         # After a mid-output refusal fallback, content holds the declined model's partial
         # text, then a `fallback` block, then the fallback model's answer: read only the
         # blocks after the last `fallback` block.
@@ -107,11 +125,11 @@ class AnthropicProvider:
         last_fallback = max((i for i, b in enumerate(blocks) if b.type == "fallback"), default=-1)
         text = "".join(b.text for b in blocks[last_fallback + 1:] if b.type == "text") or None
         if text is None:
-            raise AIError("The AI provider returned no answer.", 502)
+            raise AIError("The AI provider returned no answer.", 502, help="ai-bad-answer")
         try:
             result = json.loads(text)
         except ValueError:
-            raise AIError("The AI provider returned malformed output.", 502)
+            raise AIError("The AI provider returned malformed output.", 502, help="ai-bad-answer")
         # Structured output should guarantee the shape, but a fallback model's answer is checked like any other:
         # a wrong-shaped answer saves nothing (CLAUDE.md, "Weak models").
         from app.ai.openai_compat import check_schema  # imported here: openai_compat imports this module
@@ -119,7 +137,7 @@ class AnthropicProvider:
         if problems:
             log.info("AI answer from %s did not match the schema: %s", self.model, "; ".join(problems[:5]))
             raise AIError(f"The model {self.model!r} answered in the wrong format ({problems[0]}), so nothing was "
-                          "saved. Try again.", 502)
+                          "saved. Try again.", 502, help="ai-bad-answer")
         return result
 
 
@@ -295,7 +313,7 @@ def _build(provider: str, *, model: str | None, key: str | None, base_url: str |
     if provider == "anthropic":
         if not key:
             raise AIError("AI is not set up. Add an API key in the workspace's AI settings "
-                          "or set AI_API_KEY on the server.", 400)
+                          "or set AI_API_KEY on the server.", 400, help="ai-not-set-up")
         return AnthropicProvider(api_key=key, model=model or DEFAULT_ANTHROPIC_MODEL, effort=s.ai_effort)
     if provider in URL_PROVIDERS:
         from app.ai import endpoints, openai_compat

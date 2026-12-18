@@ -19,6 +19,7 @@ PUBLIC = {
     ("GET", "/reset/{token}"), ("GET", "/invite/{token}"), ("GET", "/confirm-email/{token}"),
     ("GET", "/healthz"), ("GET", "/healthz/backup"), ("GET", "/healthz/railway-audit"),
     ("GET", "/openapi.json"), ("GET", "/docs"), ("GET", "/docs/oauth2-redirect"), ("GET", "/redoc"),
+    ("GET", "/help"),  # error explanations, readable when you can't sign in (docs/support.md)
 }
 
 

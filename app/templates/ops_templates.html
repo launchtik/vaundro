@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Saved replies · Support queue{% endblock %}
+{% block head %}<meta name="robots" content="noindex">{% endblock %}
+{% block crumbs %}<span><a href="/ops">Operator dashboard</a></span><span>/</span><span><a href="/ops/support">Support</a></span><span>/</span><span>Saved replies</span>{% endblock %}
+{% block content %}
+<h1>Saved replies</h1>
+<p class="lead">Starting points for common answers. Picking one fills the reply box; change it before sending.</p>
+{% for x in templates %}
+<section class="help-topic" id="tpl-{{ x.id }}">
+  {% if editing == x.id %}
+  <form method="post" action="/ops/support/templates" class="stack">
+    <input type="hidden" name="template_id" value="{{ x.id }}">
+    <label>Name <input name="name" maxlength="100" required value="{{ x.name }}"></label>
+    <label>Text <textarea name="body" rows="6" required>{{ x.body }}</textarea></label>
+    <p><button>Save</button> <a href="/ops/support/templates#tpl-{{ x.id }}">Cancel</a></p>
+  </form>
+  {% else %}
+  <h3>{{ x.name }}</h3>
+  <p class="ticket-body">{{ x.body }}</p>
+  <p class="small"><a href="/ops/support/templates?edit={{ x.id }}#tpl-{{ x.id }}">Edit</a></p>
+  <form method="post" action="/ops/support/templates/{{ x.id }}/delete" class="inline small" data-confirm="Delete the saved reply “{{ x.name }}”?" data-confirm-action="Delete"><button class="secondary">Delete</button></form>
+  {% endif %}
+</section>
+{% endfor %}
+<h2 id="new">New saved reply</h2>
+<form method="post" action="/ops/support/templates" class="stack">
+  <label>Name <input name="name" maxlength="100" required></label>
+  <label>Text <textarea name="body" rows="6" required></textarea></label>
+  <p><button>Add</button></p>
+</form>
+{% endblock %}

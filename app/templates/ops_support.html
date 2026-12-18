@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Support queue{% endblock %}
+{% block head %}<meta name="robots" content="noindex">{% endblock %}
+{% block crumbs %}<span><a href="/ops">Operator dashboard</a></span><span>/</span><span>Support</span>{% endblock %}
+{% block content %}
+<h1>Support queue</h1>
+<p class="small">{{ counts.open }} open{% if counts.late %}, <span class="ticket-late">{{ counts.late }} past the reply deadline</span>{% endif %} · {{ counts.waiting }} waiting on the customer · {{ counts.resolved }} resolved · <a href="/ops/support/templates">Saved replies</a></p>
+<p class="small muted">Show:
+  {% for key, label in [('active', 'Open and waiting'), ('open', 'Open'), ('waiting', 'Waiting on customer'), ('resolved', 'Resolved'), ('all', 'All')] %}
+  {% if key == show %}<strong>{{ label }}</strong>{% else %}<a href="/ops/support?show={{ key }}">{{ label }}</a>{% endif %}{{ ' · ' if not loop.last }}
+  {% endfor %}</p>
+{% if rows %}
+<div class="table-scroll" tabindex="0" role="region" aria-label="Support requests">
+<table class="list log-stack">
+  <thead><tr><th>Request</th><th>From</th><th>Status</th><th>Reply by</th><th>Updated</th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+  {% set t = r.ticket %}
+  <tr{% if r.late %} class="ops-flag"{% endif %}>
+    <td data-label="Request"><a href="/ops/support/{{ t.number }}">{{ t.subject }}</a> <span class="ts">#{{ t.number }}</span>
+      <span class="small muted">{{ categories.get(t.category, t.category) }}{% if t.priority %} · priority{% endif %}</span></td>
+    <td data-label="From" class="small">{{ r.email }}{% if r.workspace %}<br><span class="muted">{{ r.workspace }}</span>{% endif %}</td>
+    <td data-label="Status"><span class="ticket-state s-{{ t.status }}">{{ labels[t.status] }}</span></td>
+    <td data-label="Reply by" class="small">{% if t.reply_due_at %}<span{% if r.late %} class="ticket-late"{% endif %}>{{ t.reply_due_at.strftime('%Y-%m-%d %H:%M') }}{% if r.late %}, late{% endif %}</span>{% else %}–{% endif %}</td>
+    <td data-label="Updated" class="small">{{ ago(t.updated_at, now) }}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+<p class="muted small">Times are UTC. Open requests come first, the nearest deadline at the top.</p>
+{% else %}
+<p class="muted">Nothing here.</p>
+{% endif %}
+{% endblock %}

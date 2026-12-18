@@ -166,6 +166,12 @@ class Settings(BaseSettings):
     # that may open it. Those accounts also need two-factor sign-in turned on. Everyone else gets "not found".
     operator_emails: str = ""
 
+    # Support requests (app/support.py, docs/support.md): how many hours we give ourselves to answer a request,
+    # and a shorter time for workspaces on a plan with priority support (Business). The reply reminder (step 31)
+    # reads each request's deadline; these only set it.
+    support_reply_hours: int = 24
+    support_priority_reply_hours: int = 8
+
     # Serve the read-only MCP server inside the web app at BASE_URL/mcp, for MCP clients that connect over
     # HTTP with an API token (docs/mcp.md). Off by default; `python -m app.mcp_server --http` still works.
     mcp_http: bool = False
