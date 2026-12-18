@@ -226,7 +226,10 @@ closed. Then set up backups, and know how to update:
 - **Export**: an owner can download the whole workspace as a zip under
   **Settings, export and delete** (or `GET /api/v1/workspaces/{id}/export`):
   transcripts as text and JSON (with timings), highlights and tags as CSV and
-  JSON, saved AI results, members and roles. Saved AI keys are never exported.
+  JSON, reports, decision notes, comments, saved searches, saved AI results,
+  members and roles. Saved AI keys, passwords and tokens are never exported.
+  Another Vaundro can import the zip into an empty workspace
+  ([docs/export-import.md](docs/export-import.md)).
 - **Deleting**: an owner can delete a workspace on the same page (type its
   short name to confirm; or `DELETE /api/v1/workspaces/{id}?confirm=SLUG` with
   a write token). Everything in it goes at once. Anyone can delete their own

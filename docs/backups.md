@@ -173,10 +173,10 @@ own schedule.
 
 ## Workspace export is not a backup
 
-Owners can download one workspace as a zip (**Settings, export and delete**). It has
-transcripts as text and JSON, highlights and tags as CSV and JSON, saved AI results, and
-members and roles, but never AI keys. It's a copy for people to read or move elsewhere.
-Vaundro can't import it back yet; that is [planned](https://vaundro.com/roadmap).
+Owners can download one workspace as a zip (**Settings, export and delete**) and import it
+into an empty workspace on another Vaundro ([export-import.md](export-import.md)). It moves
+one workspace's research, but leaves out accounts, passwords, keys and logs, so it can't
+bring back a whole server. Use the backups above for that.
 
 ## Railway
 
