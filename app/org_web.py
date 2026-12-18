@@ -10,7 +10,7 @@ from fastapi import APIRouter, Form, HTTPException, Request
 from fastapi.responses import HTMLResponse
 from sqlalchemy.orm import Session
 
-from app import audit, auth, org, org_ai
+from app import audit, auth, org, org_ai, org_templates
 from app.api.deps import SessionDep
 from app.models import User
 from app.web import WebUser, _redirect, _render
@@ -104,3 +104,40 @@ def remove_admin(sub_id: uuid.UUID, user_id: uuid.UUID, request: Request, user: 
     msg = org.remove_admin(db, request, user, sub, user_id)
     db.commit()
     return _redirect("/org" if org.manageable(db, user) else "/account", msg)
+
+
+# --- organization templates (master plan step 76, app/org_templates.py) ------------------------------------------
+
+@router.get("/org/templates", response_class=HTMLResponse)
+def templates_page(request: Request, user: User = WebUser, db: Session = SessionDep):
+    subs = [s for s in org.manageable(db, user) if org_templates.available(s)]
+    if not subs:
+        raise HTTPException(404, "not found")
+    return _render(request, "org_templates.html", orgs=[
+        (s, org.workspaces(db, s), org_templates.for_org(db, s)) for s in subs])
+
+
+def _back(db: Session, line: str):
+    db.commit()
+    return _redirect("/org/templates", line)
+
+
+@router.post("/org/{sub_id}/templates")
+def save_template(sub_id: uuid.UUID, request: Request, ws_id: uuid.UUID = Form(...), name: str = Form(""),
+                  description: str = Form(""), user: User = WebUser, db: Session = SessionDep):
+    sub = org_templates.get(db, user, sub_id)
+    return _back(db, org_templates.save(db, request, user, sub, ws_id, name, description))
+
+
+@router.post("/org/{sub_id}/templates/{tid}/apply")
+def apply_template(sub_id: uuid.UUID, tid: uuid.UUID, request: Request, ws_id: uuid.UUID = Form(...),
+                   project: str = Form(""), user: User = WebUser, db: Session = SessionDep):
+    sub = org_templates.get(db, user, sub_id)
+    return _back(db, org_templates.apply(db, request, user, sub, tid, ws_id, project))
+
+
+@router.post("/org/{sub_id}/templates/{tid}/delete")
+def delete_template(sub_id: uuid.UUID, tid: uuid.UUID, request: Request, user: User = WebUser,
+                    db: Session = SessionDep):
+    sub = org_templates.get(db, user, sub_id)
+    return _back(db, org_templates.delete(db, request, user, sub, tid))

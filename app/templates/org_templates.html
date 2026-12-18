@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Organization templates{% endblock %}
+{% block crumbs %}<span>/</span><a href="/org">Organization</a><span>/</span><span>Templates</span>{% endblock %}
+{% block content %}
+<h1>Organization templates</h1>
+<p class="muted">Save one workspace's set-up (its workspace tags, question templates and report templates) and add it to the others, or to a new project. Adding only fills in what's missing: nothing a workspace already has is changed or removed.</p>
+{% for sub, wss, tpls in orgs %}{% set sid = sub.id %}
+<section class="stack" id="org-{{ sid }}">
+{% if orgs|length > 1 %}<h2>Business plan {{ loop.index }}</h2>{% endif %}
+{% if not wss %}
+<p class="muted">This plan doesn't cover any workspaces yet.</p>
+{% else %}
+<h2>Templates</h2>
+{% if not tpls %}<p class="muted small">None yet. Save one below.</p>{% endif %}
+{% for t in tpls %}
+<article class="stack-sm" id="template-{{ t.id }}">
+  <h3>{{ t.name }}</h3>
+  {% if t.description %}<p>{{ t.description }}</p>{% endif %}
+  <p class="muted small">{{ t.tags|length }} tags, {{ t.questions|length }} questions, {{ t.report_templates|length }} report templates.
+  {% if t.tags %}Tags: {% for g in t.tags %}{{ g.name }}{% if not loop.last %}, {% endif %}{% endfor %}.{% endif %}
+  {% if t.report_templates %}Report templates: {% for r in t.report_templates %}{{ r.name }}{% if not loop.last %}, {% endif %}{% endfor %}.{% endif %}</p>
+  <form method="post" action="/org/{{ sid }}/templates/{{ t.id }}/apply" class="inline">
+    <select name="ws_id" aria-label="Workspace to add {{ t.name }} to">{% for w in wss %}<option value="{{ w.id }}">{{ w.name }}</option>{% endfor %}</select>
+    <input name="project" maxlength="200" placeholder="New project name (optional)" aria-label="New project name, to add the template to a new project instead">
+    <button>Add to workspace</button>
+  </form>
+  <form method="post" action="/org/{{ sid }}/templates/{{ t.id }}/delete" class="inline" data-confirm="Delete {{ t.name }}?" data-confirm-text="Workspaces keep the tags and templates it already added." data-confirm-action="Delete"><button class="danger small">Delete</button></form>
+</article>
+{% endfor %}
+
+<h2>Save a workspace's set-up</h2>
+<form method="post" action="/org/{{ sid }}/templates" class="stack-sm">
+  <p class="inline">
+    <select name="ws_id" aria-label="Workspace to save from">{% for w in wss %}<option value="{{ w.id }}">{{ w.name }}</option>{% endfor %}</select>
+    <input name="name" required maxlength="120" placeholder="Template name" aria-label="Template name">
+  </p>
+  <input name="description" maxlength="500" placeholder="What it's for (optional)" aria-label="Description">
+  <button>Save template</button>
+</form>
+<p class="muted small">You need to be a member of the workspace you save from. Project tags and templates kept in one project are left out, so nothing from a private project leaves it. Question templates always go to the whole workspace.</p>
+{% endif %}
+</section>
+{% endfor %}
+{% endblock %}

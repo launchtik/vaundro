@@ -5,6 +5,7 @@
 <h1>Organization</h1>
 <p class="muted">People and roles across the workspaces your Business plan covers. This page never shows research; you see a workspace's projects only if you are one of its members. <a href="/org/usage">Usage</a>: hours, members, API and AI use across them.</p>
 <p><a href="/org/tokens">API tokens across these workspaces</a></p>
+<p><a href="/org/templates">Organization templates</a>: reuse one workspace's tags, question templates and report templates in the others.</p>
 {% for o in orgs %}{% set sid = o.sub.id %}{% set payer = is_payer(o.sub, user) %}
 <section class="stack" id="org-{{ sid }}">
 {% if orgs|length > 1 %}<h2>Business plan {{ loop.index }}</h2>{% endif %}
