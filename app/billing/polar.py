@@ -302,6 +302,10 @@ def apply_subscription(db: Session, data: dict) -> str:
     sub.current_period_end = _when(data.get("current_period_end"))
     sub.cancel_at_period_end = bool(data.get("cancel_at_period_end"))
     sub.ended_at = _when(data.get("ended_at"))
+    amount = data.get("amount")
+    if isinstance(amount, int) and not isinstance(amount, bool) and amount >= 0:
+        sub.amount = amount
+        sub.currency = (_str(data.get("currency")) or sub.currency or "usd")[:10].lower()
     sub.polar_modified_at = modified or sub.polar_modified_at
     db.flush()
 
