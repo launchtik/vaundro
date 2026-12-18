@@ -6,7 +6,7 @@ What changed in each Vaundro release, newest first. Upgrading is described in
 ## Not yet released
 
 On `main` since 0.1.0. Self-hosted servers get these with the next release; the hosted service
-gets them as they go out. New migrations (0015 to 0040) run on start.
+gets them as they go out. New migrations (0015 to 0041) run on start.
 
 ### Research
 
@@ -34,6 +34,11 @@ gets them as they go out. New migrations (0015 to 0040) run on start.
 - Import a workspace export into a new, empty workspace on any Vaundro
   ([docs/export-import.md](docs/export-import.md)).
 - First run: a sample project and a three-step walk through the first highlight and question.
+- Webhooks: signed calls to your own https address when an interview is added, a highlight is
+  tagged or a report is published, with retries, a delivery log and a test button. Reports can be
+  marked published ([docs/webhooks.md](docs/webhooks.md)).
+- Tagging rules: phrases that put a tag on new highlights, with a preview, no AI
+  ([docs/tag-rules.md](docs/tag-rules.md)).
 
 ### Accounts and security
 
