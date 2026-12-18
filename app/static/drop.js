@@ -18,7 +18,7 @@
     if (types.some(function (k) { return t.indexOf(k) === 0; })) return true;
     return !(ok.length || types.length) || ok.some(function (e) { return n.slice(-e.length) === e; });
   }
-  function mb(bytes) { return Math.ceil(bytes / 1048576) + " MB"; }
+  function mb(bytes) { return Math.ceil(bytes / 1000000) + " MB"; }
   // Read every file inside dropped folders (and their subfolders).
   function walk(entry, out) {
     return new Promise(function (done) {
@@ -44,7 +44,7 @@
       if (skipped) text += (text ? ". " : "") + "Left out " + skipped + " file" + (skipped === 1 ? "" : "s") + " of another type.";
       // Say a file is over the server's limit before it is sent, not after minutes of uploading.
       var big = max ? Array.prototype.filter.call(input.files, function (f) { return f.size > max; }) : [];
-      var over = big.length ? big[0].name + " is " + mb(big[0].size) + "; the limit on this server is " + mb(max) + "." : "";
+      var over = big.length ? big[0].name + " is " + mb(big[0].size) + ", and the most this server accepts is " + mb(max) + "." + (box.getAttribute("data-too-big") ? " " + box.getAttribute("data-too-big") : "") : "";
       input.setCustomValidity(over);
       if (over) text = names.length === 1 ? over : text + ". " + over;
       picked.textContent = text;

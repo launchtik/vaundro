@@ -1,8 +1,8 @@
 {# A file picker drawn as a drop area: drag files (or a folder) onto it, or click it to open the file browser.
    The real <input type=file> covers the whole area, so it works without JavaScript too; drop.js adds folders,
    filters out file types the form can't take, and lists what was picked. #}
-{% macro drop(name, accept, label, multiple=False, folder=False, max_bytes=None) -%}
-<div class="drop" data-accept="{{ accept }}"{% if max_bytes %} data-max-bytes="{{ max_bytes }}"{% endif %}>
+{% macro drop(name, accept, label, multiple=False, folder=False, max_bytes=None, too_big=None) -%}
+<div class="drop" data-accept="{{ accept }}"{% if max_bytes %} data-max-bytes="{{ max_bytes }}"{% endif %}{% if too_big %} data-too-big="{{ too_big }}"{% endif %}>
   <input type="file" class="drop-input" name="{{ name }}" accept="{{ accept }}"{% if multiple %} multiple{% endif %} required aria-label="{{ label }}">
   <div class="drop-face" aria-hidden="true">
     <span class="drop-icon"></span>

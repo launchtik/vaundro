@@ -76,8 +76,27 @@ def model_dir() -> str:
     return os.path.expanduser(get_settings().transcribe_model_dir)
 
 
+HOSTED_MAX_UPLOAD_MB = 100  # Cloudflare, in front of app.vaundro.com, refuses a request over 100 MiB
+DEFAULT_MAX_UPLOAD_MB = 500
+
+
+def max_upload_mb() -> int:
+    """TRANSCRIBE_MAX_UPLOAD_MB, or the default for this kind of server when it isn't set."""
+    s = get_settings()
+    if s.transcribe_max_upload_mb is not None:
+        return s.transcribe_max_upload_mb
+    return HOSTED_MAX_UPLOAD_MB if s.hosted else DEFAULT_MAX_UPLOAD_MB
+
+
 def max_upload_bytes() -> int:
-    return get_settings().transcribe_max_upload_mb * 1024 * 1024
+    return max_upload_mb() * 1_000_000
+
+
+def too_big_message() -> str:
+    """Why a recording was refused, and what to do instead."""
+    return (f"This file is larger than {max_upload_mb()} MB, the most this server accepts. "
+            "Upload just the audio instead (for example an .m4a or .mp3 saved from the recording), "
+            "which is usually much smaller")
 
 
 def worker_running(db: Session) -> bool:
@@ -92,7 +111,7 @@ def info() -> dict:
     spec = mdl.MODELS.get(model_name())
     return {"enabled": enabled(), "model": model_name(), "label": spec.label if spec else model_name(),
             "languages": spec.languages if spec else "", "language_choice": bool(spec and spec.kind == "whisper"),
-            "max_minutes": get_settings().transcribe_max_minutes, "max_mb": get_settings().transcribe_max_upload_mb,
+            "max_minutes": get_settings().transcribe_max_minutes, "max_mb": max_upload_mb(),
             "accept": ACCEPT, "speakers": get_settings().transcribe_speakers,
             "max_bytes": max_upload_bytes(), "stages": {k: v[0] for k, v in STAGES.items()}}
 
@@ -129,7 +148,7 @@ async def create_job(db: Session, project: Project, user: User, file: UploadFile
                 break
             size += len(piece)
             if size > limit:
-                raise HTTPException(413, f"{name}: the file is larger than {get_settings().transcribe_max_upload_mb} MB")
+                raise HTTPException(413, f"{name}: {too_big_message()}.")
             db.execute(text("INSERT INTO transcription_audio (job_id, seq, data) VALUES (:j, :s, :d)"),
                        {"j": job.id, "s": seq, "d": piece})
             db.commit()

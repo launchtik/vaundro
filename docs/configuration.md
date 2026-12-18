@@ -67,7 +67,7 @@ Details: [transcription.md](transcription.md).
 | `TRANSCRIBE_THREADS` | `2` | Processor threads for one transcription |
 | `TRANSCRIBE_SPEAKERS` | `true` | Tell speakers apart ("Speaker 1", "Speaker 2") |
 | `TRANSCRIBE_MAX_MINUTES` | `120` | Longest recording accepted |
-| `TRANSCRIBE_MAX_UPLOAD_MB` | `500` | Largest file accepted |
+| `TRANSCRIBE_MAX_UPLOAD_MB` | `500` (`100` when `HOSTED` is on) | Largest file accepted, in MB (1 MB = 1,000,000 bytes) |
 | `IMPORT_MAX_MB` | `500` | Largest workspace export (zip) accepted by Workspace settings, Import, and the import API ([export-import.md](export-import.md)) |
 | `TRANSCRIBE_IDLE_UNLOAD_MINUTES` | `5` | Free the model's memory after this long with no work (`0` keeps it loaded) |
 
