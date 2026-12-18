@@ -85,7 +85,7 @@ FEATURES: dict[str, Feature] = {f.key: f for f in (
     Feature("redaction_terms", "Your own terms in sensitive information redaction", True, built=True),
     Feature("redaction_rules", "Workspace redaction rules (terms for every interview, reminders)", True, built=True),
     Feature("automations", "Predefined automations", True, built=True),
-    Feature("integrations", "Integrations (Slack notifications)", True, built=True),
+    Feature("integrations", "Integrations (Slack notifications, scheduled reports)", True, built=True),
     Feature("org_admin", "Organization admin across workspaces", False, built=True),
     Feature("sso", "Single sign-on and SCIM", False),
     Feature("retention", "Retention rules", True, built=True),

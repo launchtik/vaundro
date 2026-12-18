@@ -31,3 +31,17 @@ it again (pages and the activity log show a masked copy). To change it, remove t
 
 Messages share the webhook sender: they go out within seconds, are retried for about 4 days if Slack doesn't
 answer, and a channel is turned off after 10 messages in a row fail. The last result shows on the page.
+
+## Scheduled reports
+
+Owners can email a report every week or every month from **Workspace settings → Integrations → Scheduled reports**.
+Pick the report, how often, and who gets it: everyone who can see the report's project, or the workspace's owners
+among them. The first email goes out at the next 03:00 UTC, then a week or a month on.
+
+The email holds the report's title and links to the report, its PDF and its Markdown, never the report's text, so
+people sign in to read it. A private project's report goes only to the people who can see that project, and only
+to people with a confirmed email address. Each email has a stop link that takes that person off that report's
+schedule without signing in. Server email must be set up (see [configuration](configuration.md)).
+
+Team and Business on the hosted service. Off the plan nothing is sent and the schedule waits; owners can still
+remove it.

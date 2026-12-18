@@ -26,7 +26,7 @@ import secrets
 import uuid
 from datetime import datetime, timedelta, timezone
 
-from sqlalchemy import delete as sa_delete, and_, select
+from sqlalchemy import delete as sa_delete, and_, select, text
 from sqlalchemy.orm import Session
 
 from app import mail
@@ -109,7 +109,8 @@ def _sign(key: str, user_id: uuid.UUID, what: str) -> str:
 
 
 def stop_token(db: Session, user_id: uuid.UUID, what: str) -> str:
-    """``what`` is a kind (mention, reply, assigned, digest), "all", or "digest-<workspace id hex>"."""
+    """``what`` is a kind (mention, reply, assigned, digest), "all", "digest-<workspace id hex>",
+    "export-<workspace id hex>" or "report-<report id hex>"."""
     p = prefs(db, user_id)
     return f"{user_id.hex}.{what}.{_sign(p.email_key, user_id, what)}"
 
@@ -124,7 +125,7 @@ def check_token(db: Session, raw: str) -> tuple[User, str] | None:
         uid = uuid.UUID(hex=uid_hex)
     except ValueError:
         return None
-    if not (what in KINDS or what == "all" or _workspace_of(what) or _export_of(what)):
+    if not (what in KINDS or what == "all" or _workspace_of(what) or _export_of(what) or _report_of(what)):
         return None
     p = db.get(NotificationPrefs, uid)
     user = db.get(User, uid)
@@ -152,8 +153,22 @@ def _export_of(what: str) -> uuid.UUID | None:
         return None
 
 
+def _report_of(what: str) -> uuid.UUID | None:
+    """"report-<report id hex>": a scheduled report's emails (app/integrations/report_schedule.py)."""
+    if not what.startswith("report-"):
+        return None
+    try:
+        return uuid.UUID(hex=what.removeprefix("report-"))
+    except ValueError:
+        return None
+
+
 def describe(db: Session, what: str) -> str:
     """'emails when someone mentions you', 'the digest of Acme research', ..."""
+    if (rid := _report_of(what)) is not None:
+        from app.models import Report
+        r = db.get(Report, rid)
+        return f"the scheduled emails of the report {r.title}" if r else "this report's scheduled emails"
     if (ws_id := _export_of(what)) is not None:
         ws = db.get(Workspace, ws_id)
         return f"emails when an export of {ws.name} is ready" if ws else "emails when this workspace's export is ready"
@@ -171,9 +186,14 @@ def stop(db: Session, user: User, what: str) -> None:
             setattr(p, col, False)
         from app.models import ExportEmail
         db.execute(sa_delete(ExportEmail).where(ExportEmail.user_id == user.id))
+        db.execute(text("UPDATE report_schedules SET stopped_by = array_append(stopped_by, :u) "
+                        "WHERE NOT (:u = ANY(stopped_by))"), {"u": user.id})
     elif (ws_id := _workspace_of(what)) is not None:
         if db.get(Workspace, ws_id) is not None and db.get(DigestOptout, (user.id, ws_id)) is None:
             db.add(DigestOptout(user_id=user.id, workspace_id=ws_id))
+    elif (rid := _report_of(what)) is not None:
+        from app.integrations import report_schedule
+        report_schedule.stop(db, user, rid)
     elif (ws_id := _export_of(what)) is not None:
         from app.models import ExportEmail
         if (row := db.get(ExportEmail, (user.id, ws_id))) is not None:

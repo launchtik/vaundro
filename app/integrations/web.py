@@ -7,10 +7,10 @@ from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import HTMLResponse
 from sqlalchemy.orm import Session
 
-from app import audit, billing, webhooks
+from app import audit, billing, mail, webhooks
 from app.api.deps import SessionDep
 from app.config import get_settings
-from app.integrations import FEATURE, slack
+from app.integrations import FEATURE, report_schedule, slack
 from app.models import User, WebhookEndpoint, Workspace
 from app.web import WebUser, _redirect, _render, _uuid, _ws
 
@@ -37,6 +37,8 @@ def _page(request: Request, db: Session, ws: Workspace, **ctx) -> HTMLResponse:
     conns = slack.connections(db, ws.id)
     last = {c.id: (webhooks.deliveries(db, c.id, 1) or [None])[0] for c in conns}
     return _render(request, "integrations.html", ws=ws, slack_conns=conns, slack_last=last,
+                   report_schedules=report_schedule.schedules(db, ws), all_reports=report_schedule.reports(db, ws),
+                   every=report_schedule.EVERY, audiences=report_schedule.AUDIENCE, mail_on=mail.enabled(),
                    slack_events=slack.EVENTS, slack_max=slack.MAX_CONNECTIONS,
                    allowed=billing.allows(db, ws, FEATURE, st), problem=billing.feature_problem(db, ws, FEATURE, st),
                    secret_ok=available(), **ctx)
@@ -99,3 +101,31 @@ def slack_action(slug: str, conn_id: str, action: str, request: Request, user: U
     if d.status == "sent":
         return _redirect(_here(ws), "Test posted. Look for it in the Slack channel.")
     return _redirect(_here(ws), f"The test didn't get through. {d.last_error}")
+
+
+@router.post("/w/{slug}/integrations/reports")
+async def report_schedule_set(slug: str, request: Request, user: User = WebUser, db: Session = SessionDep):
+    ws = _owner_ws(request, db, slug)
+    _require(request, db, ws)
+    form = await request.form()
+    found = report_schedule.report_in(db, ws, _uuid(str(form.get("report_id", ""))))
+    if found is None:
+        raise HTTPException(404, "report not found")
+    try:
+        report_schedule.set_schedule(db, ws, found[0], str(form.get("every", "")), str(form.get("audience", "")),
+                                     user, request)
+    except ValueError:
+        raise HTTPException(400, "Choose how often and who gets it.")
+    db.commit()
+    return _redirect(_here(ws, "reports"), "Report scheduled. The first email goes out at the next 03:00 UTC.")
+
+
+@router.post("/w/{slug}/integrations/reports/{report_id}/off")
+def report_schedule_off(slug: str, report_id: str, request: Request, user: User = WebUser, db: Session = SessionDep):
+    ws = _owner_ws(request, db, slug)
+    found = report_schedule.report_in(db, ws, _uuid(report_id))
+    if found is None:
+        raise HTTPException(404, "report not found")
+    report_schedule.set_schedule(db, ws, found[0], None, "", user, request)
+    db.commit()
+    return _redirect(_here(ws, "reports"), "Schedule removed. No more emails for that report.")
