@@ -1,0 +1,469 @@
+{
+ "interviews": [
+  {
+   "id": "b1-running-app",
+   "participant": "Marcus Delaney",
+   "role": "34, office worker and recreational runner training for a first half marathon; pays yearly for a running app's premium tier",
+   "turns": [
+    "Honestly I downloaded it because a coworker kept posting her runs, like every single morning, and I felt a bit left out. I think it was March? I set it up in maybe five minutes, connected my watch, and then I didn't actually open it again for like two weeks. I mean, the setup was easy, it was the getting out the door part that wasn't.",
+    "So the worst one was my first ten K. I'm running along the river path, there's a stretch under the bridges, and the GPS just lost it. It said I'd run 7.4 kilometres when I'd definitely done ten, and my pace looked awful. I was so annoyed I almost threw my phone in the river, honestly. I'd been training six weeks for that.",
+    "The premium thing is, I think, nine ninety-nine a month? Or sixty a year. I paid the yearly one because the training plans are locked behind it. But I'll be honest, I don't use half of what's in there. The heart rate zone stuff, the recovery score, I just ignore it. I mostly wanted the plan.",
+    "The notifications drive me a bit mad. It'll ping me at 6am going 'your streak is at risk!' and I'm like, I know, I'm in bed, I have a cold. I turned most of them off, but then I missed the one about my plan being adjusted, so, you know, it's a trade-off.",
+    "I had a forty-one day streak going and then my daughter got sick and I just couldn't, and when it reset to zero I genuinely felt bad, like I'd let someone down. Which is silly, it's an app. But it got me. Before that I actually went for a two-minute jog around the block one night just to keep it alive.",
+    "What I do now is I run with the app open but I also start the stopwatch on my watch, and then afterwards if the distance looks wrong I edit it manually. You can edit the distance but not the map, so my route looks like I cut through a building. It's fine. It's a bit embarrassing when people see it.",
+    "I did email support about the GPS thing. Took them four days to answer and it was clearly a template, like 'have you tried restarting your phone'. Yes, obviously. I didn't bother replying. I just kind of accepted it as a thing that happens.",
+    "My brother uses the other big one, the orange one, and he's always showing me his segments and leaderboards. I tried it for a month on the free version. It's more social, but the plans weren't as good and, honestly, I didn't want to be compared to sixty-year-old guys who are faster than me.",
+    "My wife thinks the whole thing is a bit much. She's like, you just go run, why do you need it to tell you. But she did start using the walking challenges with her sister, they're doing like a step competition, so I think she's come around a little.",
+    "What I love is the audio coach on the long runs. There's this voice that tells you, you're doing great, slow down a bit, and on my last long run at kilometre fourteen I was dying and it said 'just three more' and I actually teared up a little. I mean, that sounds dramatic. It was a good moment.",
+    "I wish it understood that life happens. Like, if I skip Tuesday, don't just push everything back and make Saturday a monster run. Ask me. Say 'hey, rough week? Want a lighter plan?' Something human, you know, not just a calendar shuffling itself.",
+    "I thought about cancelling in the summer when I got injured, shin splints, and I couldn't run for five weeks. There's no pause button. You either keep paying or you cancel and lose your plan history. I kept paying, which, yeah, was like twenty-five bucks for nothing.",
+    "One thing that bugs me is I can't easily get my data out. I wanted to send my runs to a physio and I ended up doing screenshots of each run, like twenty screenshots, and pasting them into a document. There must be an export somewhere but I couldn't find it."
+   ]
+  },
+  {
+   "id": "b2-mobile-banking",
+   "participant": "Priya Raman",
+   "role": "28, freelance graphic designer who moved her main account to a mobile-only bank a year ago",
+   "turns": [
+    "I switched about a year ago because my old bank charged me fifteen pounds a month just to have an account, which is ridiculous when you're freelancing and money comes in lumpy. Opening it took, I think, eight minutes? I did a selfie video holding my passport, and the card came three days later. Honestly it felt too easy, I was a bit suspicious.",
+    "The scary one was when they froze my account. A client paid me four thousand two hundred in one go and it triggered some fraud check, and I couldn't pay my rent for five days. I had to borrow from my mum. Nobody told me why, the app just said 'under review'. I was shaking, I mean, really.",
+    "The support is chat only, which is fine for small stuff, but during the freeze I was talking to a different person every few hours, and each time I had to explain it from scratch. There's no phone number. I kept thinking, is there an actual human anywhere in this building?",
+    "I love the instant notifications, like the second I tap my card at the coffee shop my phone buzzes with the amount. It's made me way more aware. I caught a double charge from a taxi company that way, twenty-three quid charged twice, and got it back within a day.",
+    "I use the pots feature as a kind of manual tax system. Every time a client pays, I move thirty percent into a pot called 'NOT YOURS' in capital letters. It's a bit of a hack because there's no automatic rule for that unless you pay for premium, so I just do it by hand.",
+    "They keep pushing the premium plan, it's like seven pounds a month, and it pops up every time I open savings. I mean, I just left a bank because of monthly fees, so no. The perks are travel insurance and fancy card colours. I don't need a metal card.",
+    "I kept my old high street account open, the free basic one, as a backup, especially after the freeze. It's clunky, the app logs me out every two minutes, but it's never once blocked me. So it's like the boring reliable friend.",
+    "My dad doesn't trust it at all. He thinks a bank needs a branch with marble floors. When I sent him money for his birthday through the app he called me to ask if it was real money. Which is fair, honestly, he's seventy-one.",
+    "Splitting bills with my flatmates is the best bit. You request money and it sends them a link even if they're with a different bank. We used to have this spreadsheet of who owes what for the electricity and someone always ended up out of pocket. That's gone now.",
+    "What I'd really want is invoicing built in. I'm sending invoices from a separate tool, then matching them to payments by hand, and half the time a client pays with a weird reference so I can't tell who it was. If the bank just knew which invoice was paid, that'd save me an hour a week easily.",
+    "I did get a scam text pretending to be them, it looked almost identical, saying my card was blocked. I nearly clicked it. Now I'm paranoid and I only open the app directly. I kind of wish they'd tell you inside the app, like, 'we will never text you a link'.",
+    "I hate looking at the balance at the end of the month, honestly. There's this graph of spending by category and it shows me I spent ninety pounds on takeaways in one month. It's useful and also kind of a slap in the face.",
+    "Would I leave? I thought about it after the freeze, seriously. But moving all my direct debits and telling every client a new account number, that's like a weekend gone. So it's that thing where switching is so annoying you just stay."
+   ]
+  },
+  {
+   "id": "b3-food-delivery",
+   "participant": "Jamal Okafor",
+   "role": "44, hospital nurse on night shifts who orders food and groceries for delivery three to four times a week",
+   "turns": [
+    "I started using it during my night shifts, honestly, because the hospital canteen closes at eight and I'm on until seven in the morning. First order was like two a.m., a burger place, and it came in twenty-five minutes. I was like, okay, this is dangerous.",
+    "The worst was when I ordered groceries for the week before a shift and set the delivery window wrong. The driver left everything on the doorstep at noon and I didn't get home till eight. Chicken, milk, all of it sitting in the sun. I threw out about sixty dollars' worth. That was on me partly, but still.",
+    "So I asked support for a refund on the grocery thing and the bot just kept offering me a credit of five dollars. Five. I had to type 'speak to a human' like four times. Eventually someone gave me half back as credit, not money. I mean, credit just keeps me ordering, right? That's the point.",
+    "The fees are what get me. The menu says twelve dollars but then there's a service fee, a delivery fee, a small order fee, the tip, and suddenly it's twenty-six. I once read the whole breakdown out loud to my wife because she didn't believe me.",
+    "I pay for the membership, it's nine ninety-nine a month and it's supposed to make delivery free. But it's only free over thirty-five dollars, and there's still a service fee. I worked it out once and I save maybe eight dollars a month. So I'm basically paying to feel like I'm saving.",
+    "What we do now on night shift is pool orders. Three or four of us put everything on one person's phone so we clear the minimum and split one delivery fee. Someone keeps a little tally in the notes app. It's very nurse, you know, we're good at making systems out of nothing.",
+    "The notifications are relentless. 'Hungry? 40% off tonight!' at like four in the afternoon when I'm trying to sleep before a shift. I work nights, so their idea of dinnertime is my middle of the night. I finally turned off promos, but then I lost the order-arriving alerts too, because it's all one toggle.",
+    "I have the other two apps as well, honestly. I open all three and compare the total for the same restaurant. It can be four or five dollars different for the exact same burger. It's ridiculous that I have to do that, but I do.",
+    "I feel guilty about tips, actually. When it's raining and the guy has come out at three a.m. on a bike, I tip big, like eight dollars. But then I see the app shows him the tip before he accepts, and I've heard they skip low tippers. So it feels like I'm bribing someone to bring me food.",
+    "My daughter, she's sixteen, she pointed out I'd spent over four hundred dollars in a month on it. She found it on the yearly recap thing the app does, the 'your year in food' thing. That was a wake-up. I started meal prepping on Sundays after that, sort of.",
+    "What I love, honestly, is the live map. Watching the little car get closer is weirdly calming after a hard shift. Like, okay, something good is coming. I know that's silly, but it's true, it's like the one bit of my night that goes to plan.",
+    "They got my order wrong last month, I'd asked for no peanuts because I'm allergic, and the noodles came covered in them. Reporting it was easy, I got a refund in like an hour, but there's no way to tell the restaurant directly about an allergy. It's just a little note field they probably don't read.",
+    "I wish I could schedule a delivery for when my shift ends and have it actually show up at 7:15, not 'between 7 and 8'. And if I'm late, let me tell the driver to wait or leave it with the front desk. More control over timing, basically.",
+    "I tried to cancel the membership once and it offered me three months half-price, and I took it, like an idiot. Then it renewed at full price and I didn't notice for two months. I've got a calendar reminder now to cancel it in March."
+   ]
+  },
+  {
+   "id": "b4-travel-booking",
+   "participant": "Elena Novak",
+   "role": "52, school administrator who plans and books trips for her extended family of eight on a travel booking site",
+   "turns": [
+    "I've used it for years, honestly since my kids were small, so maybe twelve years. I first booked a hotel in Lisbon through it because it was the cheapest by like thirty euros. I didn't even make an account then, I just put my email in. Now it knows everything about me, which is useful and also a bit creepy.",
+    "The disaster was in Rome two summers ago. We arrived at eleven at night with two tired teenagers and the hotel said they had no record of the booking. The site had a confirmation, the hotel didn't. We stood in the lobby for an hour. In the end they put us in a sister hotel across town, smaller rooms, and I paid for the taxi.",
+    "Customer service during the Rome thing was, I mean, they tried. I called the twenty-four-hour line, waited forty minutes on hold, and the woman was lovely but she couldn't do anything except email the hotel. Afterwards they gave me a fifty euro voucher. Which I used, so I guess it worked on me.",
+    "What annoys me is the price changing. I look at a flight, it's three hundred and ten, I come back an hour later after talking to my husband, it's three forty-five. I've started opening it in a private browser window because my son says they track you. I don't know if it's true but it feels true.",
+    "For our trip to Croatia I had a spreadsheet with every option, the site's price, the hotel's own website price, and the other booking sites. Nine hotels. Half the time booking direct was cheaper or came with breakfast. So now I use the site to find places and then I go to the hotel directly.",
+    "The emails are endless. 'Prices dropped for Barcelona!' I searched Barcelona once, in 2022, for a friend. And the app notifications too, 'only two rooms left at this price', in red. I know it's a trick, I know, and it still makes my heart rate go up.",
+    "They have this loyalty tiers thing, and I'm at the top level, which gives me ten or fifteen percent off sometimes, and free breakfast at some places. Honestly that's the main reason I stay. If I left, I'd lose it, and I've built it up over years.",
+    "I always pick free cancellation now, even when it's more expensive, after Rome and after Covid. Once I paid for a non-refundable place in Vienna and then my mother got ill and I lost four hundred euros. Never again. I'd rather pay twenty more and sleep at night.",
+    "I'm the one who books everything for the whole family, including my sister's family when we go together. So I'm managing like eight people's passports, birth dates, who needs a cot. The site lets you save travellers but I still keep it all in a notebook because I don't trust it to remember.",
+    "I tried the one where you rent people's apartments for our Croatia trip, because with eight people hotels get expensive. The apartment was great but the cleaning fee was a hundred and twenty euros and the host wanted us to strip the beds and take out the rubbish. I mean, I'm on holiday.",
+    "I read the reviews obsessively. I sort by lowest score first, because the five-star ones tell you nothing. If three people mention noise or bedbugs, I'm out. My husband thinks I spend too long on it, maybe forty minutes per hotel, but I've never had a dirty room.",
+    "I wish it understood a family trip as one thing. Flights, two hotels, a car, a ferry, and they're all separate bookings with separate confirmation emails. If one thing moves, like a flight gets delayed, nothing else knows. I want one page that shows the whole trip and warns me.",
+    "What I genuinely love is the map view when you're searching. You can draw around the area you want, like near the old town but not by the train station, and it only shows those. That saved me so much time in Split, honestly, maybe an evening of scrolling."
+   ]
+  },
+  {
+   "id": "b5-language-learning",
+   "participant": "Tomás Herrera",
+   "role": "23, university student learning Japanese on a gamified app before an exchange semester in Osaka",
+   "turns": [
+    "I started in January because I'm going on exchange to Osaka in September. I picked it because it was free and my roommate had it. The first week was super fun, honestly, like a game, I did like forty minutes a day. Then it got harder and slower.",
+    "I have a two hundred and twelve day streak, which sounds impressive, but honestly some days I just do one tiny lesson at 11:58 pm so it doesn't break. I know that's not really learning. But if I lose it I'll feel awful. It's become more about the number than the Japanese.",
+    "The moment it fell apart was when I did a video call with a language exchange partner from Kyoto. I'd been using the app for four months, and I couldn't put together one sentence. I could recognise words, like 'apple' and 'train station', but couldn't actually talk. I closed my laptop and felt kind of stupid.",
+    "The premium is, I think, thirteen dollars a month, or eighty-something a year. I did the free trial and the main thing is no ads and unlimited hearts, so you can keep going after mistakes. Which, I mean, it's kind of paying to remove an annoyance they invented.",
+    "I forgot to cancel the free trial and got charged the full year, eighty-four dollars, on a student budget. I emailed support and they refunded it, actually, within two days, no questions. I was surprised, I'd been ready to fight.",
+    "The notifications are kind of passive-aggressive. The mascot will be like 'these reminders don't seem to be working, we'll stop sending them' and that guilt trip honestly works on me. My friends forward the funny ones in our group chat.",
+    "I now use it alongside a flashcard deck I made myself, and I watch anime with Japanese subtitles. Whenever the app teaches a word I put it in my own deck with an example from a show. That's when it actually sticks. The app alone just wasn't enough.",
+    "I tried a different app that's more like, real conversations with recorded native speakers and grammar explanations. It was better for understanding why, but it's boring. No little rewards, no leaderboard. I lasted two weeks.",
+    "The leaderboard leagues are honestly the most addictive part. There's one guy, I don't know him, who's always just above me, and I've stayed up past one a.m. doing lessons to beat him. My girlfriend thinks it's insane.",
+    "What I wish is that it would explain the grammar. Like, it'll mark me wrong for using one particle instead of another and I have no idea why. I end up googling it every time. Just one line, like 'this one is for direction', would help so much.",
+    "My mum started learning Spanish on it to talk to my grandma better. Which is cute, because she's Mexican but grew up in the States and never really learned. She's on a sixty-day streak now and she sends me a message every time she finishes a unit.",
+    "What I love is the stories feature. Little short dialogues with characters, and a twist at the end. I actually look forward to those. It's the first time Japanese felt like something people say instead of a list of words.",
+    "There was a bug where the audio for a whole unit was in the wrong voice, like a man's voice for a woman character, and it played the wrong sentence. I reported it with the in-app button and never heard back. It was still broken a month later."
+   ]
+  }
+ ],
+ "queries": [
+  {
+   "q": "position tracking dropped out during a timed race and logged far less",
+   "kind": "paraphrase",
+   "relevant": [
+    [
+     "b1-running-app",
+     1
+    ]
+   ]
+  },
+  {
+   "q": "no way to put membership on hold while recovering from injury",
+   "kind": "paraphrase",
+   "relevant": [
+    [
+     "b1-running-app",
+     11
+    ]
+   ]
+  },
+  {
+   "q": "spoken encouragement mid-workout made them emotional",
+   "kind": "paraphrase",
+   "relevant": [
+    [
+     "b1-running-app",
+     9
+    ]
+   ]
+  },
+  {
+   "q": "feeling guilty about breaking a streak",
+   "kind": "concept",
+   "relevant": [
+    [
+     "b1-running-app",
+     4
+    ],
+    [
+     "b5-language-learning",
+     1
+    ]
+   ]
+  },
+  {
+   "q": "training schedule should adapt when life gets in the way",
+   "kind": "concept",
+   "relevant": [
+    [
+     "b1-running-app",
+     10
+    ]
+   ]
+  },
+  {
+   "q": "manually edit run distance when GPS is wrong",
+   "kind": "keyword",
+   "relevant": [
+    [
+     "b1-running-app",
+     5
+    ]
+   ]
+  },
+  {
+   "q": "export runs data screenshots for physio",
+   "kind": "keyword",
+   "relevant": [
+    [
+     "b1-running-app",
+     12
+    ]
+   ]
+  },
+  {
+   "q": "big incoming transfer locked their funds for days",
+   "kind": "paraphrase",
+   "relevant": [
+    [
+     "b2-mobile-banking",
+     1
+    ]
+   ]
+  },
+  {
+   "q": "sharing household utility costs with roommates",
+   "kind": "paraphrase",
+   "relevant": [
+    [
+     "b2-mobile-banking",
+     8
+    ]
+   ]
+  },
+  {
+   "q": "phishing message impersonating the provider almost fooled them",
+   "kind": "paraphrase",
+   "relevant": [
+    [
+     "b2-mobile-banking",
+     10
+    ]
+   ]
+  },
+  {
+   "q": "staying because moving everything over would be a hassle",
+   "kind": "concept",
+   "relevant": [
+    [
+     "b2-mobile-banking",
+     12
+    ]
+   ]
+  },
+  {
+   "q": "manual workaround for setting aside money for taxes",
+   "kind": "concept",
+   "relevant": [
+    [
+     "b2-mobile-banking",
+     4
+    ]
+   ]
+  },
+  {
+   "q": "chat support with no phone number",
+   "kind": "keyword",
+   "relevant": [
+    [
+     "b2-mobile-banking",
+     2
+    ]
+   ]
+  },
+  {
+   "q": "instant card notifications caught a double charge",
+   "kind": "keyword",
+   "relevant": [
+    [
+     "b2-mobile-banking",
+     3
+    ]
+   ]
+  },
+  {
+   "q": "perishables left out in the heat while customer was away",
+   "kind": "paraphrase",
+   "relevant": [
+    [
+     "b3-food-delivery",
+     1
+    ]
+   ]
+  },
+  {
+   "q": "colleagues combine purchases to reach a threshold and share the charge",
+   "kind": "paraphrase",
+   "relevant": [
+    [
+     "b3-food-delivery",
+     5
+    ]
+   ]
+  },
+  {
+   "q": "teenager revealed how much was spent in a month",
+   "kind": "paraphrase",
+   "relevant": [
+    [
+     "b3-food-delivery",
+     9
+    ]
+   ]
+  },
+  {
+   "q": "shopping around across rival platforms for a lower total",
+   "kind": "concept",
+   "relevant": [
+    [
+     "b3-food-delivery",
+     7
+    ],
+    [
+     "b4-travel-booking",
+     4
+    ]
+   ]
+  },
+  {
+   "q": "promotions sent at the wrong time for night shift workers",
+   "kind": "concept",
+   "relevant": [
+    [
+     "b3-food-delivery",
+     6
+    ]
+   ]
+  },
+  {
+   "q": "support bot offered credit instead of a refund",
+   "kind": "keyword",
+   "relevant": [
+    [
+     "b3-food-delivery",
+     2
+    ]
+   ]
+  },
+  {
+   "q": "wrong order with peanuts despite allergy",
+   "kind": "keyword",
+   "relevant": [
+    [
+     "b3-food-delivery",
+     11
+    ]
+   ]
+  },
+  {
+   "q": "accommodation could not find their reservation when the family showed up",
+   "kind": "paraphrase",
+   "relevant": [
+    [
+     "b4-travel-booking",
+     1
+    ]
+   ]
+  },
+  {
+   "q": "now pays a premium for flexible stays after losing money",
+   "kind": "paraphrase",
+   "relevant": [
+    [
+     "b4-travel-booking",
+     7
+    ]
+   ]
+  },
+  {
+   "q": "outlining a neighbourhood boundary to filter places to stay",
+   "kind": "paraphrase",
+   "relevant": [
+    [
+     "b4-travel-booking",
+     12
+    ]
+   ]
+  },
+  {
+   "q": "scarcity pressure like limited availability warnings",
+   "kind": "concept",
+   "relevant": [
+    [
+     "b4-travel-booking",
+     5
+    ]
+   ]
+  },
+  {
+   "q": "suspicion of dynamic pricing or being tracked",
+   "kind": "concept",
+   "relevant": [
+    [
+     "b4-travel-booking",
+     3
+    ]
+   ]
+  },
+  {
+   "q": "apartment rental cleaning fee and host chores",
+   "kind": "keyword",
+   "relevant": [
+    [
+     "b4-travel-booking",
+     9
+    ]
+   ]
+  },
+  {
+   "q": "sort reviews by lowest score",
+   "kind": "keyword",
+   "relevant": [
+    [
+     "b4-travel-booking",
+     10
+    ]
+   ]
+  },
+  {
+   "q": "froze up speaking with a native partner after months of practice",
+   "kind": "paraphrase",
+   "relevant": [
+    [
+     "b5-language-learning",
+     2
+    ]
+   ]
+  },
+  {
+   "q": "forgot to stop a trial, got billed annually, then reimbursed quickly",
+   "kind": "paraphrase",
+   "relevant": [
+    [
+     "b5-language-learning",
+     4
+    ]
+   ]
+  },
+  {
+   "q": "competing against a stranger on rankings late into the night",
+   "kind": "paraphrase",
+   "relevant": [
+    [
+     "b5-language-learning",
+     8
+    ]
+   ]
+  },
+  {
+   "q": "supplementing lessons with homemade study materials",
+   "kind": "concept",
+   "relevant": [
+    [
+     "b5-language-learning",
+     6
+    ]
+   ]
+  },
+  {
+   "q": "wanting explanations for why an answer is wrong",
+   "kind": "concept",
+   "relevant": [
+    [
+     "b5-language-learning",
+     9
+    ],
+    [
+     "b5-language-learning",
+     7
+    ]
+   ]
+  },
+  {
+   "q": "stories feature short dialogues with characters",
+   "kind": "keyword",
+   "relevant": [
+    [
+     "b5-language-learning",
+     11
+    ]
+   ]
+  },
+  {
+   "q": "bug report about wrong voice audio never answered",
+   "kind": "keyword",
+   "relevant": [
+    [
+     "b5-language-learning",
+     12
+    ]
+   ]
+  }
+ ]
+}

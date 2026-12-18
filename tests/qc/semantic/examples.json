@@ -1,0 +1,21 @@
+{"note": "Queries over the example interviews in examples/ and the QC dialogues in tests/qc/tools/dialogues.json. Turn numbers count the participant's answers only, from 0.",
+ "queries": [
+  {"q": "food spoiling on the doorstep during long hospital shifts", "kind": "paraphrase", "relevant": [["01-mina-okafor", 2]]},
+  {"q": "didn't know skipping weeks was possible until after leaving", "kind": "paraphrase", "relevant": [["01-mina-okafor", 4]]},
+  {"q": "portions too small for a big household", "kind": "paraphrase", "relevant": [["02-daniel-reyes", 1]]},
+  {"q": "cost per meal rose quietly without notice", "kind": "paraphrase", "relevant": [["02-daniel-reyes", 3]]},
+  {"q": "too much plastic and waste in every delivery", "kind": "paraphrase", "relevant": [["03-sofia-lindqvist", 1], ["03-sofia-lindqvist", 2]]},
+  {"q": "the same dishes keep coming back", "kind": "paraphrase", "relevant": [["04-kenji-watanabe", 1], ["04-kenji-watanabe", 4]]},
+  {"q": "older customer could not stop deliveries while travelling abroad", "kind": "paraphrase", "relevant": [["05-grace-mbeki", 2], ["05-grace-mbeki", 3]]},
+  {"q": "billed after cancelling because of a deadline nobody mentioned", "kind": "paraphrase", "relevant": [["05-grace-mbeki", 4]]},
+  {"q": "paying per user like a big company feels unfair to tiny teams", "kind": "concept", "relevant": [["02-marco-rossi-designer", 1], ["03-aisha-bello-accountant", 3], ["05-priya-nair-agency", 3], ["interview-pricing", 0]]},
+  {"q": "chasing clients who pay late", "kind": "concept", "relevant": [["01-hana-kim-bakery", 2], ["06-lucas-silva-cafe", 4], ["05-priya-nair-agency", 4], ["04-tom-becker-plumbing", 3]]},
+  {"q": "bank link stopped working with no explanation", "kind": "paraphrase", "relevant": [["03-aisha-bello-accountant", 0], ["03-aisha-bello-accountant", 1], ["01-hana-kim-bakery", 0], ["01-hana-kim-bakery", 1]]},
+  {"q": "customers want to pay by card while the tradesman is still there", "kind": "paraphrase", "relevant": [["04-tom-becker-plumbing", 2]]},
+  {"q": "invoicing from a phone instead of a desk", "kind": "concept", "relevant": [["01-hana-kim-bakery", 3], ["06-lucas-silva-cafe", 3], ["04-tom-becker-plumbing", 1]]},
+  {"q": "security review asked where the recordings are kept", "kind": "paraphrase", "relevant": [["interview-pricing", 1]]},
+  {"q": "could not find an old quote from past calls", "kind": "concept", "relevant": [["interview-onboarding", 1], ["interview-team", 1]]},
+  {"q": "time tracker hours", "kind": "keyword", "relevant": [["05-priya-nair-agency", 1], ["05-priya-nair-agency", 2]]},
+  {"q": "left for a rival with spicier food", "kind": "paraphrase", "relevant": [["04-kenji-watanabe", 3], ["04-kenji-watanabe", 2]]},
+  {"q": "tax settings on the first screen", "kind": "keyword", "relevant": [["06-lucas-silva-cafe", 1]]}
+ ]}

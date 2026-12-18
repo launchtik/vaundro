@@ -1,0 +1,53 @@
+# Benchmark of small self-hosted embedding models for search by meaning (master plan step 64).
+# Runs scripts/semantic_bench.py, which downloads each model from Hugging Face, and shows the result
+# table on the run's page and as a notice on the check. Only when the benchmark or its test set changes,
+# or when started by hand. Nothing here gates a merge or a release.
+name: semantic-bench
+
+on:
+  pull_request:
+    paths:
+      - scripts/semantic_bench.py
+      - tests/qc/semantic/**
+      - .github/workflows/semantic-bench.yml
+  workflow_dispatch:
+
+jobs:
+  bench:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: app
+          POSTGRES_PASSWORD: app
+          POSTGRES_DB: bench
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U app" --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e . fastembed wordllama psutil
+      - name: Benchmark
+        env:
+          DATABASE_URL: postgresql://app:app@localhost:5432/bench
+        run: |
+          echo "CPU: $(nproc) cores, $(lscpu | sed -n 's/^Model name: *//p')" | tee bench.txt
+          python scripts/semantic_bench.py --out semantic-bench.json | tee -a bench.txt
+      - name: Show results
+        if: always()
+        run: |
+          { echo '```'; cat bench.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          python - <<'EOF'
+          msg = open("bench.txt").read()[-60000:]
+          print("::notice title=semantic-bench::" + msg.replace("%", "%25").replace("\r", "").replace("\n", "%0A"))
+          EOF
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: semantic-bench
+          path: semantic-bench.json
