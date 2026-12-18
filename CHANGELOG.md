@@ -121,7 +121,7 @@ gets them as they go out. New migrations (0015 to 0055) run on start.
 - Service accounts: owners add non-person members with an editor or viewer role and their own API
   tokens; they can't sign in to the web app ([docs/api.md](docs/api.md)). Business on the hosted service.
 - Audit streaming: a webhook address can get every new activity log entry, signed and retried like
-  other webhooks ([docs/webhooks.md](docs/webhooks.md)). Business on the hosted service. Migration 0052.
+  other webhooks ([docs/webhooks.md](docs/webhooks.md)). Business on the hosted service. Migration 0054.
 
 ### Help
 

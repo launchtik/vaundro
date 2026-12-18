@@ -1,6 +1,6 @@
 """Service accounts (master plan step 80): non-person members of one workspace, for other systems.
 
-A service account is a ``users`` row with ``service_workspace_id`` set (migration 0052). It has a name, an editor or
+A service account is a ``users`` row with ``service_workspace_id`` set (migration 0054). It has a name, an editor or
 viewer role in that one workspace, and API tokens its owners make for it. It has no password (a CHECK keeps it that
 way), so it can never sign in to the web app; ``auth.start_session`` and ``auth.user_for_session`` refuse it too. It
 can't join another workspace or become an owner (``auth.add_member``), its made-up ``@service.invalid`` address never
