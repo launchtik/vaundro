@@ -237,7 +237,7 @@ Polar keeps the discount the subscription already has. A launch discount is a
 fixed amount off its own plan, so a Starter founding customer ($10 off) who
 moves to Team pays $79 a month, not Team's $59 launch price, and one who moves
 to a yearly plan gets $10 off the year. Billing shows Polar's own price
-(`amount` on the subscription, migration 0038) whenever it differs from the
+(`amount` on the subscription, migration 0039) whenever it differs from the
 plan's price. A move from yearly to monthly makes an order with a negative
 total, which Billing lists as a credit.
 
