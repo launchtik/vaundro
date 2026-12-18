@@ -2,7 +2,10 @@
 (app/report_md.py). Also the "Copy with source" text that highlight cards and report quotes put on the clipboard.
 
 Same access rules as the rest of a project: anyone who can see the project reads its reports and downloads them;
-editors build and change them. There is no outside link to a report (see app/reports.py).
+editors build and change them. Several editors can work on a report at once: the edit forms carry a fingerprint of
+each field as it was when the form opened, and a save that meets someone else's change shows both versions instead
+of overwriting either (app/reports.py ``save``). Templates: app/report_templates.py. Links for people outside the
+workspace: app/share_web.py.
 """
 import re
 import uuid
@@ -13,13 +16,14 @@ from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session, object_session
 from sqlalchemy.orm.attributes import set_committed_value
 
-from app import (audit, comments, comments_web, decisions, recycle_bin, report_md, report_pdf, reports, services, spread,
-                 usage, webhooks)
+from app import (audit, auth, comments, comments_web, decisions, recycle_bin, report_md, report_pdf, report_shares,
+                 report_templates, reports, services, spread, usage, webhooks)
 from app.api.deps import SessionDep
 from app.config import get_settings
 from app.models import Highlight, Project, Report, Tag, User, WebhookEndpoint
 from app.web import (WebUser, _bin_note, _page_of, _paged, _pager, _project, _redirect, _render, _tag_param,
                      _transcript_names, _uuid, templates)
+from app.models import ReportFinding
 
 router = APIRouter(include_in_schema=False)
 PICK_PAGE = 50
@@ -39,6 +43,7 @@ def _copy_quote(qv: reports.QuoteView) -> dict:
 
 templates.env.globals["copy_highlight"] = _copy_highlight
 templates.env.globals["copy_quote"] = _copy_quote
+templates.env.globals["since"] = reports.since
 
 
 def _report(db: Session, p: Project, report_id: uuid.UUID) -> Report:
@@ -55,16 +60,21 @@ def _here(p: Project, r: Report, frag: str = "") -> str:
 @router.get("/p/{project_id}/reports", response_class=HTMLResponse)
 def report_list(project_id: uuid.UUID, request: Request, user: User = WebUser, db: Session = SessionDep):
     p, ws = _project(request, db, project_id, "viewer")
-    return _render(request, "reports.html", ws=ws, project=p, items=reports.list_for(db, p.id))
+    st = getattr(request.state, "plan_state", None)
+    return _render(request, "reports.html", ws=ws, project=p, items=reports.list_for(db, p.id),
+                   templates=report_templates.choices(db, ws, p, st),
+                   own_templates=report_templates.own_for(db, ws, p),
+                   templates_allowed=report_templates.allowed(db, ws, st))
 
 
 @router.post("/p/{project_id}/reports")
 async def report_create(project_id: uuid.UUID, request: Request, user: User = WebUser, db: Session = SessionDep):
-    p, _ = _project(request, db, project_id, "editor")
+    p, ws = _project(request, db, project_id, "editor")
     form = await request.form()
     try:
-        r = reports.create(db, p, user.id, str(form.get("title", "")))
-    except reports.ReportError as e:
+        r = report_templates.start(db, ws, p, user.id, str(form.get("title", "")), str(form.get("template", "")),
+                                   getattr(request.state, "plan_state", None))
+    except (reports.ReportError, report_templates.TemplateError) as e:
         return _redirect(f"/p/{p.id}/reports", str(e))
     db.commit()
     usage.record("report_created", p.workspace_id)
@@ -75,14 +85,32 @@ async def report_create(project_id: uuid.UUID, request: Request, user: User = We
 def report_page(project_id: uuid.UUID, report_id: uuid.UUID, request: Request, user: User = WebUser,
                 db: Session = SessionDep):
     p, ws = _project(request, db, project_id, "viewer")
-    r = _report(db, p, report_id)
+    return _report_page(request, db, p, ws, _report(db, p, report_id), user)
+
+
+def _report_page(request: Request, db: Session, p: Project, ws, r: Report, user: User,
+                 conflicts: list[reports.Conflict] | None = None, status_code: int = 200):
+    st = getattr(request.state, "plan_state", None)
+    if report_shares.sweep(db, ws, st):
+        db.commit()
     rv = reports.view(db, p, r)
     talk = comments_web.discussion(request, db, p, ws, comments.target(db, p, "report", r.id), user)
-    return _render(request, "report.html", ws=ws, project=p, rv=rv, r=r, talk=talk,
+    live = sum(1 for row in report_shares.links_for(db, r.id) if row.working)
+    return _render(request, "report.html", status_code=status_code, ws=ws, project=p, rv=rv, r=r, talk=talk,
                    cited_by=decisions.citing_report(db, p.id, r.id),
                    has_webhooks=db.scalar(select(func.count()).select_from(WebhookEndpoint).where(
                        WebhookEndpoint.workspace_id == ws.id, WebhookEndpoint.enabled.is_(True))) > 0,
-                   missing=sorted(report_pdf.missing_characters(_all_text(rv)))[:12])
+                   missing=sorted(report_pdf.missing_characters(_all_text(rv)))[:12],
+                   base_fp=reports.fingerprints(r, ("title",) + reports.SECTIONS),
+                   finding_fp={fv.f.id: reports.fingerprints(fv.f, ("title", "body")) for fv in rv.findings},
+                   changed=reports.changes(db, r, [fv.f for fv in rv.findings]), conflicts=conflicts or [],
+                   live_links=live, templates_allowed=report_templates.allowed(db, ws, st))
+
+
+def _base(form, fields) -> dict[str, str] | None:
+    """The fingerprints an edit form carried (``base_<field>``); None from a form or client that sends none."""
+    got = {f: str(form[f"base_{f}"]) for f in fields if f"base_{f}" in form}
+    return got or None
 
 
 def _all_text(rv: reports.ReportView) -> str:
@@ -98,15 +126,19 @@ def _all_text(rv: reports.ReportView) -> str:
 @router.post("/p/{project_id}/r/{report_id}/edit")
 async def report_edit(project_id: uuid.UUID, report_id: uuid.UUID, request: Request, user: User = WebUser,
                       db: Session = SessionDep):
-    p, _ = _project(request, db, project_id, "editor")
+    p, ws = _project(request, db, project_id, "editor")
     r = _report(db, p, report_id)
     form = await request.form()
     try:
-        reports.save(db, r, str(form.get("title", "")),
-                     {s: str(form[s]) for s in reports.SECTIONS if s in form})
+        conflicts = reports.save(db, r, str(form.get("title", "")),
+                                 {s: str(form[s]) for s in reports.SECTIONS if s in form}, user.id,
+                                 _base(form, ("title",) + reports.SECTIONS))
     except reports.ReportError as e:
         return _redirect(_here(p, r, "text"), str(e))
     db.commit()
+    if conflicts:
+        db.refresh(r)
+        return _report_page(request, db, p, ws, r, user, conflicts, status_code=409)
     return _redirect(_here(p, r, "text"), "Report saved.")
 
 
@@ -137,6 +169,7 @@ async def report_delete(project_id: uuid.UUID, report_id: uuid.UUID, request: Re
                         db: Session = SessionDep):
     p, _ = _project(request, db, project_id, "editor")
     r = _report(db, p, report_id)
+    report_shares.report_deleted(db, r)
     audit.record(db, "report.deleted", request=request, actor=user, workspace_id=p.workspace_id,
                  target=audit.preview(r.title), project=p.name)
     recycle_bin.put(db, "report", r, actor=user)
@@ -153,7 +186,7 @@ async def finding_add(project_id: uuid.UUID, report_id: uuid.UUID, request: Requ
     r = _report(db, p, report_id)
     form = await request.form()
     try:
-        f = reports.add_finding(db, r, str(form.get("title", "")), str(form.get("body", "")))
+        f = reports.add_finding(db, r, str(form.get("title", "")), str(form.get("body", "")), user.id)
     except reports.ReportError as e:
         return _redirect(_here(p, r, "new-finding"), str(e))
     db.commit()
@@ -163,13 +196,21 @@ async def finding_add(project_id: uuid.UUID, report_id: uuid.UUID, request: Requ
 @router.post("/p/{project_id}/r/{report_id}/findings/{finding_id}/{action}")
 async def finding_change(project_id: uuid.UUID, report_id: uuid.UUID, finding_id: uuid.UUID, action: str,
                          request: Request, user: User = WebUser, db: Session = SessionDep):
-    p, _ = _project(request, db, project_id, "editor")
+    p, ws = _project(request, db, project_id, "editor")
     r = _report(db, p, report_id)
     form = await request.form()
     frag, msg = f"f-{finding_id}", None
     try:
         if action == "edit":
-            reports.edit_finding(db, r, finding_id, str(form.get("title", "")), str(form.get("body", "")))
+            if db.get(ReportFinding, finding_id) is None:
+                return _redirect(_here(p, r, "findings"), "Someone removed that finding while you were editing it, "
+                                 "so your changes to it weren't saved.")
+            conflicts = reports.edit_finding(db, r, finding_id, str(form.get("title", "")), str(form.get("body", "")),
+                                             user.id, _base(form, ("title", "body")))
+            if conflicts:
+                db.commit()
+                db.refresh(r)
+                return _report_page(request, db, p, ws, r, user, conflicts, status_code=409)
             msg = "Finding saved."
         elif action == "delete":
             reports.delete_finding(db, r, finding_id)
@@ -272,6 +313,42 @@ async def quote_change(project_id: uuid.UUID, report_id: uuid.UUID, quote_id: uu
         return _redirect(_here(p, r, back), str(e))
     db.commit()
     return _redirect(_here(p, r, back))
+
+
+# --- templates (app/report_templates.py) ------------------------------------------------------------------
+
+@router.post("/p/{project_id}/r/{report_id}/template")
+async def template_save(project_id: uuid.UUID, report_id: uuid.UUID, request: Request, user: User = WebUser,
+                        db: Session = SessionDep):
+    p, ws = _project(request, db, project_id, "editor")
+    r = _report(db, p, report_id)
+    form = await request.form()
+    try:
+        t = report_templates.save_from(db, ws, p, r, user.id, str(form.get("name", "")),
+                                       str(form.get("description", "")), form.get("scope") == "workspace",
+                                       getattr(request.state, "plan_state", None))
+    except report_templates.TemplateError as e:
+        return _redirect(_here(p, r, "template"), str(e))
+    audit.record(db, "report_template.created", request=request, actor=user, workspace_id=ws.id, target=t.name,
+                 project=p.name, whole_workspace=t.project_id is None or None)
+    db.commit()
+    where = "every project in the workspace" if t.project_id is None else "this project"
+    return _redirect(_here(p, r, "template"), f"Saved the template “{t.name}”. It is offered for new reports in {where}.")
+
+
+@router.post("/p/{project_id}/report-templates/{template_id}/delete")
+async def template_delete(project_id: uuid.UUID, template_id: str, request: Request, user: User = WebUser,
+                          db: Session = SessionDep):
+    p, ws = _project(request, db, project_id, "viewer")
+    if not auth.has_role(request.state.role, "editor"):  # deleting is allowed in a read-only workspace too
+        raise HTTPException(403, "this needs the editor role in the workspace")
+    try:
+        t = report_templates.delete(db, ws, p, template_id)
+    except LookupError:
+        raise HTTPException(404, "template not found") from None
+    audit.record(db, "report_template.deleted", request=request, actor=user, workspace_id=ws.id, target=t.name)
+    db.commit()
+    return _redirect(f"/p/{p.id}/reports#templates", f"Deleted the template “{t.name}”. Reports made from it stay as they are.")
 
 
 # --- PDF --------------------------------------------------------------------------------------------

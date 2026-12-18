@@ -71,16 +71,73 @@ passage:
 https://app.vaundro.com/p/…/t/…?at=0-55#found
 ```
 
+## Editing together
+
+Several people can have the same report open and edit it at the same time.
+Each section (title, summary, objectives, limitations, recommendations) and each
+finding is saved on its own, so two people working on different parts never
+overwrite each other.
+
+When two people change the same part, the first save stands. The second person
+gets the report back with both versions side by side, saved by whom and when,
+and a box holding their own text to put the two together and save again.
+Nothing they typed is lost. Under each section and finding the report shows who
+changed it last and when, and [version history](#version-history) keeps every
+earlier version.
+
+This works through the edit forms (each carries a short fingerprint of what it
+showed). The API saves without that check: the last save wins.
+
+## Templates
+
+A new report can start blank or from a template. Four are built in and offered
+on every plan: interview study, usability test, discovery and win-loss. Each
+fills in the objectives, limitations and recommendations with prompts and adds
+a few finding headings to replace.
+
+Editors can save any report as a template ("Save as a template" at the bottom
+of the report). A template keeps the sections and the finding headings and
+notes, never the quotes. It can be offered in this project or in every project
+of the workspace; a template saved from a private project stays in that
+project. Templates are listed, and can be deleted, at the bottom of a project's
+Reports page. On the hosted service your own templates are a Team and Business
+feature.
+
 ## Sharing outside the workspace
 
-There is none yet. A report is visible to the people who can see its project,
-and the PDF goes wherever you send it.
+A link lets someone without an account read one report: a client, a board, an
+agency. On the hosted service this is a Team and Business feature.
 
-Links for people outside the workspace are planned as a Team and Business
-feature: off by default, with optional passwords, expiry dates and every view
-logged. When a hosted workspace moves to a plan without it, its outside links
-will be switched off and the owner told, as the downgrade rules in
-[hosted.md](hosted.md) describe.
+- **Off by default.** A workspace owner turns it on in the workspace settings
+  (Sharing reports outside the workspace). Turning it off stops every working
+  link at once, and turning it on again doesn't bring them back.
+- **Making a link.** On the report, Share. Only editors who can see the project
+  can make one, so a report in a private project can only be shared by someone
+  on that project. A link can have a label (only the team sees it), a password
+  (at least 8 characters; send it separately), and an end date (1, 7, 30 or 90
+  days, or only when revoked). The link is shown once; the server keeps only a
+  hash of it.
+- **What a reader sees.** The report as it is when they open it: findings,
+  quotes, sections and sources. No links back into the workspace, no
+  interviews, recordings or comments. Participants show as "Participant 1" and
+  interviews as "Interview S1" unless the editor ticked "Show participants'
+  names". The page tells search engines not to index it and sends no referrer.
+- **Passwords.** After 10 wrong tries the link refuses passwords for 15
+  minutes. A right password is remembered in that browser for 12 hours.
+- **Revoking.** Any editor can revoke a link on the report's Share page, and
+  an owner can revoke any link from the workspace settings, also while the
+  workspace is read-only. A revoked or expired link shows "This report isn't
+  available" and never works again. Deleting the report stops its links too.
+- **Every view logged.** The Share page lists each view with the time, the
+  link and a short code for the browser (a keyed hash of the network address
+  and browser, so repeat visits can be told apart; the address itself isn't
+  kept). Making, revoking and the switch are in the activity log.
+- **Plan changes.** When a hosted workspace moves to a plan without sharing,
+  its links stop and the owners are emailed, as the downgrade rules in
+  [hosted.md](hosted.md) describe. The reports are not touched.
+
+Links and the view log are not in the workspace export: a link is a secret
+that belongs to this server.
 
 ## Version history
 
@@ -91,4 +148,5 @@ A deleted report stays in the recycle bin for 30 days.
 ## In the export
 
 The workspace export (`project.json` in each project folder) includes every
-report with its text, findings and quotes.
+report with its text, findings and quotes, and `workspace.json` holds the
+workspace's own report templates.

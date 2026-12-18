@@ -11,7 +11,7 @@ from sqlalchemy import text
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app import (alerts, auth, backups, billing, bin_web, comments_web, decisions_web, demo_mode, flash, history_web,
-                 mcp_server, ops_responses, ops_web, railway_audit, recycle_bin, reports_web, search_web, support_web,
+                 mcp_server, ops_responses, ops_web, railway_audit, recycle_bin, reports_web, search_web, share_web, support_web,
                  usage_web, web, web_auth,
                  web_two_factor, web_workspace_rules)
 from app import account_web, cross_web, digest, email_web, evidence_web, tag_rules_web, webhooks, webhooks_web
@@ -77,6 +77,7 @@ app.include_router(account_web.router)
 app.include_router(reports_web.router)
 app.include_router(webhooks_web.router)
 app.include_router(tag_rules_web.router)
+app.include_router(share_web.router)  # /s/{token}: shared reports
 app.include_router(decisions_web.router)
 app.include_router(cross_web.router)
 app.include_router(evidence_web.router)

@@ -325,7 +325,11 @@ def run_once() -> int:
     with SessionLocal() as db:
         n = trial_ending(db)
         db.commit()
-        return n
+    from app import report_shares  # a trial or plan can end without a webhook: stop links its plan no longer has
+    with SessionLocal() as db:
+        report_shares.sweep_all(db)
+        db.commit()
+    return n
 
 
 def _loop(first_delay: float) -> None:

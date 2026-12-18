@@ -340,7 +340,9 @@ def apply_subscription(db: Session, data: dict) -> str:
             billing.record_role_changes(db, w, billing.restore_paused(db, w), paused=False, actor_email="Polar")
         notices.plan_changed(db, sub, before)
         linked = db.scalars(select(Workspace).where(Workspace.billing_subscription_id == sub.id)).all()
+        from app import report_shares  # links to reports stop when the plan no longer includes sharing
         for w in linked:
+            report_shares.sweep(db, w)
             audit.record(db, "billing.changed", actor_email="Polar", workspace_id=w.id,
                          target=billing.PLANS[sub.plan].name, status=sub.status,
                          cancel_at_period_end=sub.cancel_at_period_end or None)

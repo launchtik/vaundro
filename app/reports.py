@@ -12,21 +12,28 @@ A quote's words, interview and participant are copied in when it is added. While
 shows it as it is today (a corrected transcript title, a participant renamed); once it is deleted, the copy is
 shown, marked as removed from the project, and it no longer counts toward the numbers.
 
-Reports are private to the people who can see the project. There is no link to share a report outside the workspace
-yet; when that comes (Team and Business, feature "report_sharing" in app/billing), it is off by default, and links
-stop working when a plan no longer includes it.
+Reports are private to the people who can see the project, unless someone shares one with a link
+(app/report_shares.py: Team and Business, off until a workspace owner turns it on).
+
+Editing together (master plan step 42): several editors can work on one report at once. Each section, and each
+finding's title and text, is saved only if it is still what the editor started from, or if they didn't touch it;
+when two people changed the same field, nothing of either is lost: the other person's version stays saved and the
+editor gets theirs back to merge (``save`` and ``edit_finding`` return the conflicts). Every section and finding
+keeps who changed it last (``reports.edited``, ``report_findings.updated_by``), and version history
+(app/versions.py) keeps the rest. Templates (app/report_templates.py) start a report with sections and findings.
 """
 from __future__ import annotations
 
+import hashlib
 import uuid
 from dataclasses import dataclass, field
-from datetime import date
+from datetime import date, datetime, timezone
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app import spread
-from app.models import Highlight, Project, Report, ReportFinding, ReportQuote, Transcript
+from app.models import Highlight, Project, Report, ReportFinding, ReportQuote, Transcript, User
 from app.recording import play_link
 
 TITLE_MAX = 300
@@ -36,6 +43,8 @@ FINDING_BODY_MAX = 10_000
 MAX_FINDINGS = 60
 MAX_QUOTES = 400
 SECTIONS = ("summary", "objectives", "limitations", "recommendations")
+LABELS = {"title": "Title", "summary": "Summary", "objectives": "Objectives", "limitations": "Limitations",
+          "recommendations": "Recommendations", "body": "What it means"}
 STANCES = ("supports", "contradicts")
 
 
@@ -244,12 +253,144 @@ def create(db: Session, project: Project, user_id: uuid.UUID | None, title: str)
     return r
 
 
-def save(db: Session, report: Report, title: str, sections: dict[str, str]) -> None:
-    report.title = _title(title)
+# --- editing together ------------------------------------------------------------------------------------
+
+def fingerprint(value: str | None) -> str:
+    """A short hash of a field's saved text. Edit forms carry it for each field (``base_<field>``), so a save can
+    tell what changed since the editor opened the form."""
+    return hashlib.sha256((value or "").encode()).hexdigest()[:20]
+
+
+def fingerprints(obj, fields) -> dict[str, str]:
+    return {f: fingerprint(getattr(obj, f)) for f in fields}
+
+
+@dataclass
+class Conflict:
+    """One field that the editor and someone else both changed since the editor opened the form."""
+    field: str
+    mine: str                     # what the editor sent; not saved
+    theirs: str                   # what is saved now
+    by: str | None = None         # who saved ``theirs``
+    at: datetime | None = None
+    finding_id: uuid.UUID | None = None
+
+    @property
+    def label(self) -> str:
+        if self.field == "title" and self.finding_id:
+            return "Finding"
+        return LABELS.get(self.field, self.field)
+
+
+def _merge(obj, field_name: str, new: str, base: dict[str, str] | None) -> str:
+    """'save', 'keep' (nothing to do) or 'conflict' for one field. ``base`` None (the API, an old form): save."""
+    cur = getattr(obj, field_name) or ""
+    if new == cur:
+        return "keep"
+    if base is None or field_name not in base:
+        return "save"
+    start = base[field_name]
+    if start == fingerprint(cur):       # nobody else changed it
+        return "save"
+    if start == fingerprint(new):       # this editor didn't change it; someone else did
+        return "keep"
+    return "conflict"
+
+
+def _name(db: Session, user_id) -> str | None:
+    if not user_id:
+        return None
+    try:
+        u = db.get(User, uuid.UUID(str(user_id)))
+    except ValueError:
+        return None
+    return (u.name or u.email) if u else None
+
+
+def _stamp(user_id) -> dict:
+    return {"by": str(user_id) if user_id else None, "at": datetime.now(timezone.utc).isoformat()}
+
+
+def save(db: Session, report: Report, title: str, sections: dict[str, str], user_id: uuid.UUID | None = None,
+         base: dict[str, str] | None = None) -> list[Conflict]:
+    """Save the title and sections. With ``base`` (fingerprints from the form), only what this editor changed is
+    written, and a field that someone else also changed since is left as they saved it and returned as a
+    conflict. Every field is checked before anything is written, so a bad value saves nothing."""
+    wanted = {"title": _title(title)}
     for name in SECTIONS:
         if name in sections:
-            setattr(report, name, _clean(sections[name], SECTION_MAX))
-    _touch(db, report)
+            wanted[name] = _clean(sections[name], SECTION_MAX)
+    conflicts: list[Conflict] = []
+    edited = dict(report.edited or {})
+    for name, new in wanted.items():
+        what = _merge(report, name, new, base)
+        if what == "save":
+            setattr(report, name, new)
+            edited[name] = _stamp(user_id)
+        elif what == "conflict":
+            who = (report.edited or {}).get(name) or {}
+            conflicts.append(Conflict(name, new, getattr(report, name) or "", _name(db, who.get("by")),
+                                      _when(who.get("at"))))
+    if edited != (report.edited or {}):
+        report.edited = edited
+        report.updated_by = user_id
+        _touch(db, report)
+    return conflicts
+
+
+def _when(raw) -> datetime | None:
+    try:
+        return datetime.fromisoformat(raw) if raw else None
+    except (TypeError, ValueError):
+        return None
+
+
+@dataclass
+class Change:
+    by: str | None
+    at: datetime | None
+
+    @property
+    def text(self) -> str:
+        who = self.by or "someone no longer here"
+        return f"Changed by {who}, {since(self.at)}" if self.at else f"Changed by {who}"
+
+
+def since(at: datetime | None) -> str:
+    """'just now', '12 min ago', '3 h ago', 'yesterday', '4 Dec'."""
+    if at is None:
+        return ""
+    secs = (datetime.now(timezone.utc) - at).total_seconds()
+    if secs < 60:
+        return "just now"
+    if secs < 3600:
+        return f"{int(secs // 60)} min ago"
+    if secs < 86400:
+        return f"{int(secs // 3600)} h ago"
+    if secs < 2 * 86400:
+        return "yesterday"
+    return f"{at.day} {at:%b %Y}"
+
+
+def changes(db: Session, report: Report, findings: list[ReportFinding] | None = None) -> dict[str, Change]:
+    """Who last changed each section (keys: section names) and finding (keys: 'f-<id>'), for the page."""
+    raw = {k: v for k, v in (report.edited or {}).items() if isinstance(v, dict)}
+    ids = {v.get("by") for v in raw.values() if v.get("by")}
+    ids |= {str(f.updated_by) for f in findings or [] if f.updated_by}
+    names: dict[str, str] = {}
+    good = []
+    for i in ids:
+        try:
+            good.append(uuid.UUID(str(i)))
+        except ValueError:
+            continue
+    if good:
+        names = {str(u.id): (u.name or u.email) for u in db.scalars(select(User).where(User.id.in_(good)))}
+    out = {k: Change(names.get(v.get("by") or ""), _when(v.get("at"))) for k, v in raw.items()}
+    for f in findings or []:
+        if f.updated_at:
+            out[f"f-{f.id}"] = Change(names.get(str(f.updated_by)) if f.updated_by else None, f.updated_at)
+    return out
 
 
 def _finding(db: Session, report: Report, finding_id: uuid.UUID) -> ReportFinding:
@@ -259,23 +400,39 @@ def _finding(db: Session, report: Report, finding_id: uuid.UUID) -> ReportFindin
     return f
 
 
-def add_finding(db: Session, report: Report, title: str, body: str = "") -> ReportFinding:
+def add_finding(db: Session, report: Report, title: str, body: str = "", user_id: uuid.UUID | None = None
+                ) -> ReportFinding:
     n = db.scalar(select(func.count()).select_from(ReportFinding).where(ReportFinding.report_id == report.id)) or 0
     if n >= MAX_FINDINGS:
         raise ReportError(f"A report can have up to {MAX_FINDINGS} findings.")
     top = db.scalar(select(func.max(ReportFinding.position)).where(ReportFinding.report_id == report.id))
     f = ReportFinding(report_id=report.id, position=(top or 0) + 1, title=_title(title, FINDING_TITLE_MAX),
-                      body=_clean(body, FINDING_BODY_MAX))
+                      body=_clean(body, FINDING_BODY_MAX), updated_by=user_id,
+                      updated_at=datetime.now(timezone.utc))
     db.add(f)
     _touch(db, report)
     db.flush()
     return f
 
 
-def edit_finding(db: Session, report: Report, finding_id: uuid.UUID, title: str, body: str) -> None:
+def edit_finding(db: Session, report: Report, finding_id: uuid.UUID, title: str, body: str,
+                 user_id: uuid.UUID | None = None, base: dict[str, str] | None = None) -> list[Conflict]:
+    """Like ``save``, for one finding's title and text."""
     f = _finding(db, report, finding_id)
-    f.title, f.body = _title(title, FINDING_TITLE_MAX), _clean(body, FINDING_BODY_MAX)
-    _touch(db, report)
+    wanted = {"title": _title(title, FINDING_TITLE_MAX), "body": _clean(body, FINDING_BODY_MAX)}
+    conflicts, saved = [], False
+    for name, new in wanted.items():
+        what = _merge(f, name, new, base)
+        if what == "save":
+            setattr(f, name, new)
+            saved = True
+        elif what == "conflict":
+            conflicts.append(Conflict(name, new, getattr(f, name) or "", _name(db, f.updated_by), f.updated_at,
+                                      finding_id=f.id))
+    if saved:
+        f.updated_by, f.updated_at = user_id, datetime.now(timezone.utc)
+        _touch(db, report)
+    return conflicts
 
 
 def delete_finding(db: Session, report: Report, finding_id: uuid.UUID) -> None:

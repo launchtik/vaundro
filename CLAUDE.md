@@ -51,7 +51,12 @@ Product name: Vaundro (picked by the maintainer on 11 Dec 2026). The name appear
 - `app/reports.py` research reports (findings, evidence for/against, sources; quotes keep a snapshot of the
   highlight), `app/reports_web.py` routes under `/p/{id}/reports` and `/p/{id}/r/{rid}`, `app/report_pdf.py` PDF
   via fpdf2 with fonts in `app/fonts/`, `app/report_md.py` Markdown and the "Copy with source" text
-  (`app/static/copy-quote.js`). docs/reports.md. No outside sharing yet.
+  (`app/static/copy-quote.js`). docs/reports.md. Editing together: forms carry `base_<field>` fingerprints and
+  `reports.save`/`edit_finding` merge per field, returning `Conflict`s for a 409 page (migration 0042 `reports.edited`).
+  `app/report_templates.py` built-in and own templates (plan feature `report_templates`, Team+; table `report_templates`).
+  `app/report_shares.py` + `app/share_web.py` links for people outside the workspace (`/p/{id}/r/{rid}/share`,
+  public `/s/{token}`, owner switch `/w/{slug}/settings/report-sharing`; plan feature `report_sharing`, Team+;
+  tables `report_shares`, `report_share_views`; `sweep()` stops links when the plan loses it).
 - `app/decisions.py` decision notes (question, outcome, rationale, status, evidence for/against as highlight
   snapshots like report quotes, links to reports/findings, history in `decision_events`; migration 0028),
   `app/decisions_web.py` routes under `/p/{id}/decisions` and `/p/{id}/d/{did}`. Owners, the Implemented status and

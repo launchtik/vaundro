@@ -271,7 +271,7 @@ def test_every_table_is_exported_or_left_out_on_purpose():
     exported = {"workspaces", "workspace_members", "projects", "project_members", "transcripts", "highlights", "tags",
                 "highlight_tags", "saved_searches", "ai_results", "cross_answers", "evidence_checks", "reports",
                 "report_findings", "report_quotes", "decisions", "decision_evidence", "decision_links",
-                "decision_events", "comments", "comment_mentions"}
+                "decision_events", "comments", "comment_mentions", "report_templates"}
     with SessionLocal() as db:
         tables = set(db.scalars(text("select tablename from pg_tables where schemaname = 'public'")))
     unknown = tables - exported - set(export.NOT_EXPORTED)

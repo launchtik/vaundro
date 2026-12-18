@@ -52,6 +52,34 @@
   Remove them on the <a href="/w/{{ ws.slug }}/members">Members</a> page if they shouldn't be here.</p>
 {% endif %}
 
+<h2 id="report-sharing">Sharing reports outside the workspace {{ plan_note(plan_state, "report_sharing") }}</h2>
+<p>When this is on, editors can make a link to a report for someone without an account: a client, a board, an
+  agency. Each link can have a password and an end date, can be revoked at any time, and every view is logged on
+  the report's Share page. Links show the report only, never the interviews behind it, and private projects stay
+  private to everyone who isn't sent a link.</p>
+{% if sharing_on %}
+<p><strong>On.</strong> {{ sharing_links|length }} working link{{ 's' if sharing_links|length != 1 }}.</p>
+{% if sharing_links %}
+<table class="list small share-links">
+  <thead><tr><th>Report</th><th>For</th><th>Ends</th><th>Views</th><th></th></tr></thead>
+  <tbody>{% for s, title, pid, pname in sharing_links %}
+    <tr><td><a href="/p/{{ pid }}/r/{{ s.report_id }}/share">{{ title }}</a> <span class="muted">· {{ pname }}</span></td>
+      <td>{{ s.label or 'No label' }}</td>
+      <td>{{ s.expires_at.strftime('%-d %b %Y') if s.expires_at else 'When revoked' }}</td><td>{{ s.views }}</td>
+      <td><form method="post" action="/w/{{ ws.slug }}/settings/report-sharing/{{ s.id }}/revoke" class="inline" data-confirm="Revoke this link?" data-confirm-text="It stops working at once." data-confirm-action="Revoke link"><button class="link danger">Revoke</button></form></td></tr>
+  {% endfor %}</tbody>
+</table>
+{% endif %}
+<form method="post" action="/w/{{ ws.slug }}/settings/report-sharing" data-confirm="Turn off sharing?" data-confirm-text="Every working link stops at once. Turning sharing back on doesn't bring them back." data-confirm-action="Turn off sharing">
+  <input type="hidden" name="on" value=""><button class="secondary">Turn off sharing</button></form>
+{% elif sharing_plan_ok %}
+<p><strong>Off.</strong> Nobody outside the workspace can read a report.</p>
+<form method="post" action="/w/{{ ws.slug }}/settings/report-sharing"><input type="hidden" name="on" value="on">
+  {% if not demo %}<button class="secondary">Turn on sharing</button>{% endif %}</form>
+{% else %}
+<p class="muted">Off. Your plan doesn't include sharing reports outside the workspace.</p>
+{% endif %}
+
 <h2 id="export">Export</h2>
 <p>Download everything in this workspace as one zip file: every transcript (as text and as JSON with timings),
   highlights and tags (as CSV and JSON), reports, decision notes, comments, saved searches, saved AI results,

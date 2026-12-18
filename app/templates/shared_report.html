@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block fulltitle %}{{ r.title }}{% endblock %}
+{% block head %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+{% macro quote(qv, finding=None) -%}
+<li class="rq{{ ' against' if qv.stance == 'contradicts' and finding }}">
+  <blockquote>{{ qv.text }}</blockquote>
+  <p class="rq-src small">{% if qv.source %}<span class="src-n">{{ qv.source.label }}</span> {% endif %}<span class="muted">{{ where(qv.source) }}{% if qv.start_ms is not none %} · {{ qv.start_ms|ms }}{% endif %}</span></p>
+</li>
+{%- endmacro %}
+{% block content %}
+<p class="shared-banner">Shared with you{% if share.expires_at %} until {{ share.expires_at.strftime('%-d %b %Y') }}{% endif %}. Read only.</p>
+<article class="report">
+<header class="report-head">
+  <p class="report-kicker">Research report</p>
+  <h1>{{ r.title }}</h1>
+  {% if rv.total.highlights %}<p class="spread-line"><strong>{{ rv.total.label }}</strong>{% if rv.total.note %} <span class="muted small">{{ rv.total.note }}</span>{% endif %}</p>{% endif %}
+</header>
+{% if r.summary %}<section class="report-sec"><h2>Summary</h2><div class="report-prose lead-prose">{{ r.summary }}</div></section>{% endif %}
+{% if r.objectives %}<section class="report-sec"><h2>Objectives</h2><div class="report-prose">{{ r.objectives }}</div></section>{% endif %}
+{% if participants %}
+<section class="report-sec">
+  <h2>Participants <small class="muted">{{ rv.total.participants }}</small></h2>
+  <table class="list small">
+    <thead><tr><th>Participant</th><th>Interviews</th><th>Quotes</th></tr></thead>
+    <tbody>{% for p in participants %}<tr><td>{{ p.name or 'No name given' }}</td><td>{{ p.interviews|join('; ') }}</td><td>{{ p.quotes }}</td></tr>{% endfor %}</tbody>
+  </table>
+</section>
+{% endif %}
+{% if rv.findings %}
+<section class="report-sec">
+  <h2>Findings <small class="muted">{{ rv.findings|length }}</small></h2>
+  {% for fv in rv.findings %}
+  <section class="finding">
+    <p class="finding-n">Finding {{ fv.n }}</p>
+    <h3>{{ fv.f.title }}</h3>
+    {% if fv.f.body %}<div class="report-prose">{{ fv.f.body }}</div>{% endif %}
+    {% if fv.supports %}
+    <p class="spread-line small"><strong>Evidence: {{ fv.support_spread.label }}</strong>{% if fv.support_spread.note %} <span class="muted">{{ fv.support_spread.note }}</span>{% endif %}</p>
+    <ol class="rq-list">{% for qv in fv.supports %}{{ quote(qv, fv) }}{% endfor %}</ol>
+    {% endif %}
+    {% if fv.contradicts %}
+    <p class="spread-line small against-line"><strong>Against this finding: {{ fv.against_spread.label }}</strong></p>
+    <ol class="rq-list">{% for qv in fv.contradicts %}{{ quote(qv, fv) }}{% endfor %}</ol>
+    {% endif %}
+  </section>
+  {% endfor %}
+</section>
+{% endif %}
+{% if rv.quotes %}
+<section class="report-sec"><h2>Quotes <small class="muted">{{ rv.quotes|length }}</small></h2>
+  <ol class="rq-list">{% for qv in rv.quotes %}{{ quote(qv) }}{% endfor %}</ol></section>
+{% endif %}
+{% if r.limitations %}<section class="report-sec"><h2>Limitations</h2><div class="report-prose">{{ r.limitations }}</div></section>{% endif %}
+{% if r.recommendations %}<section class="report-sec"><h2>Recommendations</h2><div class="report-prose">{{ r.recommendations }}</div></section>{% endif %}
+{% if rv.sources %}
+<section class="report-sec">
+  <h2>Sources</h2>
+  <ol class="sources">
+    {% for s in rv.sources %}<li><span class="src-n">{{ s.label }}</span> {{ where(s) }} <span class="muted small">· {{ s.quotes }} quote{{ 's' if s.quotes != 1 }}</span></li>{% endfor %}
+  </ol>
+</section>
+{% endif %}
+</article>
+<p class="small muted">Made with {{ app_name }}.</p>
+{% endblock %}

@@ -33,7 +33,53 @@
 </li>
 {%- endmacro %}
 
+{% macro bases(fp) -%}
+{% for k, v in fp.items() %}<input type="hidden" name="base_{{ k }}" value="{{ v }}">{% endfor %}
+{%- endmacro %}
+{% macro who(key) -%}
+{% if changed.get(key) %}<span class="changed-by">{{ changed[key].text }}</span>{% endif %}
+{%- endmacro %}
+
 {% block content %}
+{% if conflicts %}
+<section class="panel conflict" id="conflict" role="alert">
+  <h2>Someone else saved while you were editing</h2>
+  <p>Everything else you changed is saved. {{ 'These parts were' if conflicts|length > 1 else 'This part was' }} changed by someone else after you opened the form, so your version wasn't saved over theirs. Put the two together below and save again.</p>
+  {% for c in conflicts %}
+  <div class="conflict-item">
+    <h3>{{ c.label }}{% if c.finding_id %} <span class="muted small">in a finding</span>{% endif %}</h3>
+    <p class="small muted">Saved {% if c.by %}by {{ c.by }}{% endif %}{% if c.at %}, {{ since(c.at) }}{% endif %}:</p>
+    <div class="conflict-theirs report-prose">{{ c.theirs or '(left empty)' }}</div>
+    {% if c.finding_id %}
+    {%- set fp = finding_fp.get(c.finding_id) %}
+    <form method="post" action="{{ base }}/findings/{{ c.finding_id }}/edit" class="stack">
+      {% if fp %}{{ bases(fp) }}{% endif %}
+      {% set f = (rv.findings|selectattr('f.id', 'equalto', c.finding_id)|first) %}
+      {% if c.field == 'title' %}
+      <label>Your version <input name="title" value="{{ c.mine }}" maxlength="300" required></label>
+      <input type="hidden" name="body" value="{{ f.f.body if f else '' }}">
+      {% else %}
+      <input type="hidden" name="title" value="{{ f.f.title if f else '' }}">
+      <label>Your version <textarea name="body" rows="4" maxlength="10000">{{ c.mine }}</textarea></label>
+      {% endif %}
+      <p><button>Save this version</button></p>
+    </form>
+    {% else %}
+    <form method="post" action="{{ base }}/edit" class="stack">
+      {{ bases(base_fp) }}
+      {% if c.field == 'title' %}
+      <label>Your version <input name="title" value="{{ c.mine }}" maxlength="300" required></label>
+      {% else %}
+      <input type="hidden" name="title" value="{{ r.title }}">
+      <label>Your version <textarea name="{{ c.field }}" rows="5" maxlength="20000">{{ c.mine }}</textarea></label>
+      {% endif %}
+      <p><button>Save this version</button></p>
+    </form>
+    {% endif %}
+  </div>
+  {% endfor %}
+</section>
+{% endif %}
 <article class="report">
 <header class="report-head">
   <p class="report-kicker">Research report{% if r.published_at %} · <span class="badge" title="Marked published {{ r.published_at.strftime('%-d %B %Y') }}">Published</span>{% endif %}</p>
@@ -44,6 +90,7 @@
     <a class="button" href="{{ base }}/pdf" download>Download PDF</a>
     <a class="button secondary" href="{{ base }}/md" download>Markdown</a>
     {% if can_edit %}<a class="button secondary" href="{{ base }}/add">Add quotes</a>{% endif %}
+    {% if can_edit %}<a class="button secondary" href="{{ base }}/share">Share{% if live_links %} <span class="count">{{ live_links }}</span>{% endif %}</a>{% endif %}
     <a class="history-link small" href="{{ base }}/history">Version history</a>{{ plan_note(plan_state, 'version_history') }}
   </p>
   {% if can_edit %}
@@ -62,7 +109,9 @@
 {% if can_edit %}
 <details class="panel report-text" id="text"{% if rv.empty %} open{% endif %}>
   <summary>{{ 'Write the summary and the other sections' if rv.empty else 'Edit the title, summary and other sections' }}</summary>
+  <p class="small muted">Others can edit at the same time. If you both change the same section, nothing is lost: you'll be shown both versions to put together.</p>
   <form method="post" action="{{ base }}/edit" class="stack">
+    {{ bases(base_fp) }}
     <label>Title <input name="title" value="{{ r.title }}" maxlength="300" required></label>
     <label>Summary <span class="muted small">The answer in a few sentences, for someone who reads nothing else.</span>
       <textarea name="summary" rows="4" maxlength="20000">{{ r.summary }}</textarea></label>
@@ -77,8 +126,8 @@
 </details>
 {% endif %}
 
-{% if r.summary %}<section class="report-sec"><h2>Summary</h2><div class="report-prose lead-prose">{{ r.summary }}</div></section>{% endif %}
-{% if r.objectives %}<section class="report-sec"><h2>Objectives</h2><div class="report-prose">{{ r.objectives }}</div></section>{% endif %}
+{% if r.summary %}<section class="report-sec"><h2>Summary</h2>{{ who('summary') }}<div class="report-prose lead-prose">{{ r.summary }}</div></section>{% endif %}
+{% if r.objectives %}<section class="report-sec"><h2>Objectives</h2>{{ who('objectives') }}<div class="report-prose">{{ r.objectives }}</div></section>{% endif %}
 
 {% if rv.participants %}
 <section class="report-sec" id="participants">
@@ -96,6 +145,7 @@
   <section class="finding" id="f-{{ fv.f.id }}">
     <p class="finding-n">Finding {{ fv.n }}</p>
     <h3>{{ fv.f.title }}</h3>
+    {{ who('f-' ~ fv.f.id) }}
     {% if fv.f.body %}<div class="report-prose">{{ fv.f.body }}</div>{% endif %}
     {% if fv.supports %}
     <p class="spread-line small"><strong>Evidence: {{ fv.support_spread.label }}</strong>{% if fv.support_spread.note %} <span class="muted">{{ fv.support_spread.note }}</span>{% endif %}</p>
@@ -113,6 +163,7 @@
       {% if not loop.last %}<form method="post" action="{{ base }}/findings/{{ fv.f.id }}/down" class="inline"><button class="link" aria-label="Move finding {{ fv.n }} down">Move down</button></form>{% endif %}
       <details class="finding-edit"><summary>Edit</summary>
         <form method="post" action="{{ base }}/findings/{{ fv.f.id }}/edit" class="stack">
+          {{ bases(finding_fp[fv.f.id]) }}
           <label>Finding <input name="title" value="{{ fv.f.title }}" maxlength="300" required></label>
           <label>What it means <textarea name="body" rows="4" maxlength="10000">{{ fv.f.body }}</textarea></label>
           <p><button>Save</button></p>
@@ -143,8 +194,8 @@
 </section>
 {% endif %}
 
-{% if r.limitations %}<section class="report-sec"><h2>Limitations</h2><div class="report-prose">{{ r.limitations }}</div></section>{% endif %}
-{% if r.recommendations %}<section class="report-sec"><h2>Recommendations</h2><div class="report-prose">{{ r.recommendations }}</div></section>{% endif %}
+{% if r.limitations %}<section class="report-sec"><h2>Limitations</h2>{{ who('limitations') }}<div class="report-prose">{{ r.limitations }}</div></section>{% endif %}
+{% if r.recommendations %}<section class="report-sec"><h2>Recommendations</h2>{{ who('recommendations') }}<div class="report-prose">{{ r.recommendations }}</div></section>{% endif %}
 
 {% if rv.sources %}
 <section class="report-sec" id="sources">
@@ -158,6 +209,25 @@
 </section>
 {% endif %}
 </article>
+
+{% if can_edit %}
+<details class="panel report-template" id="template">
+  <summary>Save as a template</summary>
+  <p class="small muted">Keeps the sections and the finding headings and notes, not the quotes, so the next study starts from the same shape.</p>
+  {% if templates_allowed %}
+  <form method="post" action="{{ base }}/template" class="stack">
+    <label>Template name <input name="name" maxlength="120" required value="{{ r.title|truncate(120, true, '') }}"></label>
+    <label>What it's for <span class="muted small">(optional)</span><input name="description" maxlength="500"></label>
+    <fieldset class="choices"><legend>Offer it in</legend>
+      <label><input type="radio" name="scope" value="project" checked> This project</label>
+      {% if not project.private %}<label><input type="radio" name="scope" value="workspace"> Every project in the workspace</label>{% endif %}
+    </fieldset>
+    {% if project.private %}<p class="small muted">This project is private, so the template stays in it.</p>{% endif %}
+    <p><button>Save template</button></p>
+  </form>
+  {% else %}{{ plan_note(plan_state, 'report_templates') }}{% endif %}
+</details>
+{% endif %}
 
 {{ discussion(talk) }}
 

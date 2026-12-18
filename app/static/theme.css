@@ -740,3 +740,27 @@ section.rule .actions { margin: .5rem 0 .2rem; display: flex; flex-wrap: wrap; g
 .rule-samples { list-style: none; padding: 0; margin: .5rem 0 0; }
 .rule-samples li { margin: 0 0 .6rem; }
 .rule-samples blockquote { margin: 0 0 .15rem; padding-left: .7rem; border-left: 2px solid var(--line); }
+/* Editing a report together: who last changed a part sits under its heading in small mono; a save that met
+   someone else's shows both versions side by side, theirs on the plain rule, yours in the field below. */
+.changed-by { display: block; margin: -.5rem 0 .6rem; font-family: var(--font-mono); font-size: .7rem; color: var(--muted); }
+.finding .changed-by { margin: -.2rem 0 .5rem; }
+.conflict { border: 1px solid var(--warn, #9a5b00); border-left-width: 4px; background: var(--card); padding: .8rem 1rem; margin: 0 0 1.5rem; max-width: 46rem; }
+.conflict h2 { margin-top: 0; }
+.conflict h2::before { background: var(--warn, #9a5b00); }
+.conflict-item { border-top: 1px solid var(--line); padding-top: .7rem; margin-top: .7rem; }
+.conflict-item h3 { font-family: var(--font-ui); font-size: .85rem; margin: 0 0 .2rem; }
+.conflict-theirs { border-left: 2px solid var(--line); padding: .2rem 0 .2rem .8rem; margin: 0 0 .6rem; color: var(--muted); }
+.report-template { margin: 2rem 0 0; max-width: 46rem; }
+.button .count { font-family: var(--font-mono); font-size: .72rem; border: 1px solid currentColor; padding: 0 .3rem; margin-left: .3rem; }
+.template-pick { display: grid; gap: .3rem; margin: .4rem 0 .8rem; max-width: 40rem; }
+.template-pick label { display: grid; grid-template-columns: auto 1fr; gap: .1rem .5rem; align-items: baseline; padding: .35rem .5rem; border: 1px solid transparent; }
+.template-pick label:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+.template-pick .muted { grid-column: 2; font-size: .85rem; }
+/* Sharing a report: the link is shown once in a mono box; the list of links reads like a ledger. */
+.share-once { border: 2px solid var(--accent); padding: .7rem .9rem; margin: 0 0 1.4rem; background: var(--card); max-width: 46rem; }
+.share-once code { display: block; word-break: break-all; font-family: var(--font-mono); font-size: .85rem; padding: .4rem .5rem; background: var(--soft); margin: .3rem 0; }
+.share-links td.state { font-family: var(--font-mono); font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; white-space: nowrap; }
+.share-links td.state.live { color: var(--accent); }
+.share-links td.state.off { color: var(--muted); }
+.shared-banner { font-family: var(--font-mono); font-size: .75rem; color: var(--muted); border-bottom: 1px solid var(--line); padding: .4rem 0; margin-bottom: 1.4rem; }
+.shared-gate { max-width: 26rem; margin: 3rem auto; }

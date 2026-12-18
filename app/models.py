@@ -32,6 +32,9 @@ class Workspace(Base):
     # open the workspace; only these email domains (space-separated, lower case) may join. NULL means any.
     require_two_factor: Mapped[bool] = mapped_column(Boolean, server_default="false", default=False)
     email_domains: Mapped[str | None] = mapped_column(Text)
+    # Links that share a report outside the workspace (migration 0042, app/report_shares.py): an owner's switch, off
+    # by default.
+    report_sharing: Mapped[bool] = mapped_column(Boolean, server_default="false", default=False)
 
 
 class Project(Base):
@@ -507,6 +510,9 @@ class Report(Base):
     # Marked published by an editor (migration 0041): the report.published webhook event. Set with plain SQL so it
     # isn't a version of the report's text (app/versions.py).
     published_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # Who last changed each section and when (migration 0042): {"summary": {"by": user id, "at": ISO time}}.
+    edited: Mapped[dict] = mapped_column(JSONB, server_default="{}", default=dict)
+    updated_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
 
 
 class ReportFinding(Base):
@@ -517,6 +523,8 @@ class ReportFinding(Base):
     title: Mapped[str] = mapped_column(Text)
     body: Mapped[str] = mapped_column(Text, server_default="", default="")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    updated_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    updated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
 class ReportQuote(Base):
@@ -814,3 +822,48 @@ class TagRule(Base):
     created_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
+class ReportTemplate(Base):
+    """A workspace's own report template (migration 0042). ``project_id`` set: seen only in that project."""
+    __tablename__ = "report_templates"
+    id: Mapped[uuid.UUID] = _pk()
+    workspace_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("workspaces.id", ondelete="CASCADE"))
+    project_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("projects.id", ondelete="CASCADE"))
+    name: Mapped[str] = mapped_column(Text)
+    description: Mapped[str] = mapped_column(Text, server_default="", default="")
+    sections: Mapped[dict] = mapped_column(JSONB, server_default="{}", default=dict)
+    findings: Mapped[list] = mapped_column(JSONB, server_default="[]", default=list)
+    created_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class ReportShare(Base):
+    """A link to one report for people outside the workspace (migration 0042, app/report_shares.py)."""
+    __tablename__ = "report_shares"
+    id: Mapped[uuid.UUID] = _pk()
+    report_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("reports.id", ondelete="CASCADE"))
+    workspace_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("workspaces.id", ondelete="CASCADE"))
+    token_hash: Mapped[str] = mapped_column(Text, unique=True)
+    label: Mapped[str] = mapped_column(Text, server_default="", default="")
+    password_hash: Mapped[str | None] = mapped_column(Text)
+    show_names: Mapped[bool] = mapped_column(Boolean, server_default="false", default=False)
+    expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    created_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    revoked_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    revoked_reason: Mapped[str | None] = mapped_column(Text)
+    failed_tries: Mapped[int] = mapped_column(Integer, server_default="0", default=0)
+    locked_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    views: Mapped[int] = mapped_column(Integer, server_default="0", default=0)
+    last_viewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class ReportShareView(Base):
+    """One view of a shared report (migration 0042). No foreign key to the link, so the log outlives it."""
+    __tablename__ = "report_share_views"
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    share_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True))
+    report_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True))
+    workspace_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("workspaces.id", ondelete="CASCADE"))
+    visitor: Mapped[str] = mapped_column(Text)
+    viewed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
