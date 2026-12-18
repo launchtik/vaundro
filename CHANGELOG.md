@@ -135,6 +135,11 @@ gets them as they go out. New migrations (0015 to 0050) run on start.
   one-click "Deploy on Railway" button (README, homepage, installation guide) deploys a
   template built from the same spec (`deploy/railway/template.toml`).
 
+### Website
+
+- When paid plans open, compare monthly transcription hours, start a Starter or Team trial,
+  or contact us about Business.
+
 ### Hosted plans
 
 Only with `HOSTED=true`: transcription hours (10, 40 and 150 a month) and API and MCP

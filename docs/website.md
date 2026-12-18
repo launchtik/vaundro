@@ -25,6 +25,14 @@ Meant to be served at https://vaundro.com from Cloudflare Pages (the domain's DN
 Cloudflare). The hosted app itself runs on Railway at https://app.vaundro.com. Both are live;
 the hosted plans open on 7 January 2027.
 
+The `paid_plans` switch in `release.toml` controls the homepage and both comparison pages.
+While false, visitors see the waitlist. When true, Starter and Team link to
+https://app.vaundro.com/signup and Business links to hello@vaundro.com. Keep the monthly
+hours in the cards and tables aligned with `PLANS` in `app/billing/__init__.py`. Business
+shares its hours across workspaces. The trial has its own allowance in `TRIAL`.
+The switch only changes website copy and links. See the [release checklist](release-checklist.md)
+for when to enable it.
+
 Cloudflare Pages settings, if the project is connected to this repository: no framework,
 no build command, build output directory `site`, production branch `main`. Every push to
 `main` then republishes the page. With a direct upload instead, upload this folder again

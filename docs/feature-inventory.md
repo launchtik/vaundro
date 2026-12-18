@@ -221,6 +221,10 @@ Checked by running `services.search` on the sample interviews (Postgres 16, 14 D
 
 ## Pricing
 
+The homepage and both comparison pages show the waitlist until Donghwa enables
+`paid_plans` in `release.toml`. The enabled pages show monthly transcription hours,
+Starter and Team trial links and a Business contact link (`tests/test_release_config.py`).
+
 Limits live in `PLANS` in `app/billing/__init__.py` and in `site/index.html`.
 
 | Plan | Monthly | Launch price (first 12 months) | Yearly | Yearly launch price (first year) | Workspaces | Editors | Viewers |

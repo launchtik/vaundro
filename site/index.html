@@ -266,31 +266,23 @@
           their exact words.</p>
         <p class="lead-small">Self-host it for free, bring your own AI key, and keep your
           interviews on a server you choose.</p>
-        <!-- release:if not repo_public (off)
         <div class="cta">
           <a class="btn primary" href="https://demo.vaundro.com/">Try the live demo</a>
-          <a class="btn" href="#waitlist">Join the hosted waitlist</a>
-        </div>
-        release:end -->
-        <!-- release:if repo_public | repo_url=https://github.com/launchtik/vaundro
-        <div class="cta">
-          <a class="btn primary" href="https://demo.vaundro.com/">Try the live demo</a>
+          <!-- release:if repo_public | repo_url=https://github.com/launchtik/vaundro
           <a class="btn" href="{{repo_url}}#quick-start-docker">Self-host for free</a>
-        </div>
-        release:then -->
-        <div class="cta">
-          <a class="btn primary" href="https://demo.vaundro.com/">Try the live demo</a>
+          release:then -->
           <a class="btn" href="https://github.com/launchtik/vaundro#quick-start-docker">Self-host for free</a>
+          <!-- release:end -->
         </div>
-        <!-- release:end -->
         <!-- release:if not paid_plans -->
         <p class="cta-more"><a href="#waitlist">Or join the hosted waitlist</a></p>
+        <p class="cta-note">No signup required. You get your own private copy of a sample
+          workspace.</p>
         <!-- release:end -->
         <!-- release:if paid_plans (off)
         <p class="cta-more"><a href="https://app.vaundro.com/signup">Start free trial</a></p>
+        <p class="cta-note">The demo needs no signup. You get a private copy of a sample workspace.</p>
         release:end -->
-        <p class="cta-note">No signup required. You get your own private copy of a sample
-          workspace.</p>
       </div>
       <!-- Moving objects: drawn by objects.js. Decorative, so hidden from screen readers. -->
       <div class="stage hero-stage" id="stage" data-pace="1" aria-hidden="true"></div>
@@ -639,6 +631,9 @@
         </div>
         <div class="plan featured">
           <h3>Team</h3>
+          <!-- release:if paid_plans (off)
+          <p class="label">Recommended</p>
+          release:end -->
           <p class="price swap"><span class="mo"><s>$89</s><span class="sr"> a month, now $59 at the launch offer</span></span><span class="yr" aria-hidden="true"><s>$890</s><span class="sr"> a year, now $590 for the first year at the launch offer</span> <small>a year</small></span></p>
           <div class="swap">
             <p class="ticket mo"><span class="tk"><span>Launch offer</span><strong>$59</strong> <small>a month</small></span><span class="off"><b>34%</b><i>off</i></span></p>
