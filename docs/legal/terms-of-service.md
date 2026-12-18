@@ -3,7 +3,7 @@
 Effective date: 7 January 2027
 
 These terms are an agreement between Donghwa Shin, a sole proprietor in the Republic of Korea
-trading as Vaundro, [BUSINESS ADDRESS] ("we", "us"), and the business, organization or person that creates or pays for
+trading as Vaundro ("we", "us"), and the business, organization or person that creates or pays for
 a hosted Vaundro workspace ("Customer", "you"). Vaundro is not a company or corporation. The person
 accepting these terms for a business or organization confirms they may bind it.
 
@@ -163,4 +163,6 @@ email address on the workspace owner's account and to hello@vaundro.com.
 
 ## Contact
 
-Donghwa Shin, trading as Vaundro, [BUSINESS ADDRESS], hello@vaundro.com, +82 10-8686-1969
+Donghwa Shin, sole proprietor trading as Vaundro, Republic of Korea. Email hello@vaundro.com (privacy:
+privacy@vaundro.com), phone +82 10-8686-1969. The business registration number and business address
+will be added here once the business is registered.

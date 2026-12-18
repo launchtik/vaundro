@@ -38,8 +38,9 @@ the version each account agreed to. Change `TERMS_VERSION` whenever the terms ch
 
 ## Still to fill in
 
-The business address (terms and contact line, `[BUSINESS ADDRESS]`) and, once registered, the
-business registration number.
+Once the business is registered: the business registration number and business address, in the
+terms' contact section (English and Korean). Until then the terms name the operator as Donghwa Shin,
+sole proprietor, Republic of Korea, with the phone number and emails.
 
 ## Placeholders filled in
 
