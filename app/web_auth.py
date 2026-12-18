@@ -408,8 +408,9 @@ def signup(request: Request, email: str = Form(""), name: str = Form(""), passwo
                      via="invite" if inv else "open sign-up")
         if terms.enabled():
             terms.accept(db, user, request)
-        # an invite that names the address was sent to it; any other address must prove it is theirs
-        if not (inv and inv.email) and mail.check_signups():
+        # every new address proves it is theirs, invited or not: the inviting owner sees the invite link too, so
+        # a link that names an address proves nothing about who reads that mailbox
+        if mail.check_signups():
             user.email_confirmed_at = None
             _confirm_mail(db, user)
         if inv:

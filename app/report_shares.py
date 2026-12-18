@@ -133,6 +133,11 @@ def report_deleted(db: Session, report: Report) -> int:
     return _revoke_where(db, "deleted", ReportShare.report_id == report.id)
 
 
+def project_deleted(db: Session, project_id) -> int:
+    """The same for every report of a project going to the recycle bin."""
+    return _revoke_where(db, "deleted", ReportShare.report_id.in_(select(Report.id).where(Report.project_id == project_id)))
+
+
 def set_sharing(db: Session, ws: Workspace, on: bool, user: User, request=None) -> int:
     """An owner turns sharing on or off. Off stops every working link. Returns how many links stopped."""
     stopped = 0

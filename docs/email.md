@@ -6,10 +6,10 @@ Vaundro sends no email until you set it up. With it set up, it sends:
   for one hour. Using it logs the account out everywhere and deletes its API tokens (so does turning on
   two-factor sign-in, or `vaundro reset-password`). Without email, an administrator resets
   passwords with `vaundro reset-password EMAIL`.
-- **An address check at open sign-up.** With `ALLOW_SIGNUP=true`, a new account confirms its address
-  through a link (valid 3 days) before it can use the app or the API. Accounts made from an invite
-  link that names their address, or at `/setup`, are not asked; an invite link without an address
-  still asks, so nobody can claim someone else's address with it. `EMAIL_CHECK_SIGNUPS=false` turns the check off.
+- **An address check at sign-up.** A new account, from open sign-up or an invite link, confirms its address
+  through a link (valid 3 days) before it can use the app or the API. Invite links are asked too, even ones that
+  name the address: the inviting owner can copy the link, so it proves nothing about who reads that mailbox.
+  Accounts made at `/setup` are not asked. `EMAIL_CHECK_SIGNUPS=false` turns the check off.
 - **Billing notices** (hosted service only, `HOSTED=true`): to a workspace's owners 3 days before its
   free trial ends if it has no plan yet, and when Polar reports a failed payment. Each goes once per
   trial or billing period.

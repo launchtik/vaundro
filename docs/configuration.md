@@ -104,7 +104,7 @@ payments. Without it, nothing is ever emailed. Any SMTP service works; see [emai
 | `MAIL_BACKEND` | `smtp` | `resend` sends through Resend's HTTPS API instead of SMTP, for hosts that block SMTP (Railway's Trial and Hobby plans); needs `MAIL_FROM`. `memory` keeps messages in the process instead of sending them (tests) |
 | `RESEND_API_KEY` | `SMTP_PASSWORD` | Resend API key for `MAIL_BACKEND=resend`. Unset = the key already in `SMTP_PASSWORD` |
 | `RESEND_WEBHOOK_SECRET` | none | Signing secret of a Resend webhook pointed at `/hooks/resend`, so bounces and spam reports are counted ([alerts.md](alerts.md#email-bounces)) |
-| `EMAIL_CHECK_SIGNUPS` | on when email is set up | `false` lets accounts from open sign-up in without confirming their address. Accounts from invite links and `/setup` are never asked |
+| `EMAIL_CHECK_SIGNUPS` | on when email is set up | `false` lets new accounts (open sign-up and invite links) in without confirming their address. Accounts made at `/setup` are never asked |
 | `MAIL_ONLY_TO` | none | Only these recipients get email: addresses and whole domains, comma-separated (`me@example.com, @example.com`). Messages to anyone else are logged as held and not sent. For a staging copy; with `STAGING=true`, unset means nobody gets email |
 
 ## Terms at sign-up
