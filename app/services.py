@@ -210,6 +210,7 @@ _SEARCH_SQL = """
                ts_rank(t.search, query.tsq) AS rank
           FROM transcripts t JOIN projects p ON p.id = t.project_id, query
          WHERE {scope} AND p.id <> ALL(CAST(:hidden AS uuid[])) AND t.search @@ query.tsq AND NOT :tagged_only
+           AND t.archived_at IS NULL
         UNION ALL
         SELECT 'highlight', h.id, h.project_id, h.transcript_id, left(h.text, 80),
                ts_headline('english', h.text || coalesce(' / ' || h.note, ''), query.tsq,
@@ -217,6 +218,7 @@ _SEARCH_SQL = """
                ts_rank(h.search, query.tsq) * 1.2
           FROM highlights h JOIN projects p ON p.id = h.project_id, query
          WHERE {scope} AND p.id <> ALL(CAST(:hidden AS uuid[])) AND h.search @@ query.tsq
+           AND NOT EXISTS (SELECT 1 FROM transcripts a WHERE a.id = h.transcript_id AND a.archived_at IS NOT NULL)
            AND (CAST(:tag_id AS uuid) IS NULL
                 OR EXISTS (SELECT 1 FROM highlight_tags ht WHERE ht.highlight_id = h.id AND ht.tag_id = CAST(:tag_id AS uuid)))
     ) hits

@@ -459,7 +459,7 @@ def _plan_project(plan: _Plan, c: _Check, d: dict, tag_ids: dict[str, dict]) -> 
                                  "interview_date": tc.day(t, "interview_date"),
                                  "source": tc.text(t, "source", 40) or "paste", "source_ref": tc.text(t, "source_ref", 2000),
                                  "body": body, "segments": segments, "recording_url": url,
-                                 "created_at": tc.when(t, "created_at")})
+                                 "archived_at": tc.when(t, "archived_at"), "created_at": tc.when(t, "created_at")})
 
     highlights: set[str] = set()
     for i, h in enumerate(c.list(d, "highlights")):
@@ -789,11 +789,12 @@ def _write(db: Session, ws: Workspace, plan: _Plan, importer: User, add_members:
     for t in plan.tags:
         db.add(Tag(id=_u(ids, t["id"]), workspace_id=ws.id, project_id=_u(ids, t["project_id"]), name=t["name"],
                    color=t["color"], description=t["description"], **_ts(t, "created_at")))
+    db.info["archive_edit_ok"] = True  # archived interviews come with their highlights (app/retention.py)
     for t in plan.transcripts:
         db.add(Transcript(id=_u(ids, t["id"]), project_id=_u(ids, t["project_id"]), title=t["title"],
                           participant=t["participant"], interview_date=t["interview_date"], source=t["source"],
                           source_ref=t["source_ref"], body=t["body"], segments=t["segments"],
-                          recording_url=t["recording_url"], **_ts(t, "created_at")))
+                          recording_url=t["recording_url"], archived_at=t["archived_at"], **_ts(t, "created_at")))
     db.flush()
     for h in plan.highlights:
         db.add(Highlight(id=_u(ids, h["id"]), project_id=_u(ids, h["project_id"]), transcript_id=_u(ids, h["transcript_id"]),

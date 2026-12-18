@@ -6,7 +6,7 @@ What changed in each Vaundro release, newest first. Upgrading is described in
 ## Not yet released
 
 On `main` since 0.1.0. Self-hosted servers get these with the next release; the hosted service
-gets them as they go out. New migrations (0015 to 0053) run on start.
+gets them as they go out. New migrations (0015 to 0054) run on start.
 
 ### Research
 
@@ -88,6 +88,9 @@ gets them as they go out. New migrations (0015 to 0053) run on start.
 
 ### Accounts and security
 
+- Retention rules (Business): owners set how long interviews are kept; older ones are archived
+  (read-only, hidden from lists and search) or deleted after a week's notice by email, through the
+  recycle bin. A preview shows what the next run does ([docs/retention.md](docs/retention.md)).
 - Two-factor sign-in with an authenticator app and 10 recovery codes;
   `vaundro reset-2fa` on the server.
 - Owners can require two-factor sign-in and limit which email domains can join.

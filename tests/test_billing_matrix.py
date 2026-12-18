@@ -274,11 +274,13 @@ def test_no_plan_change_deletes_or_exposes_anything(client, yearly, source, befo
     assert source["priya"].get(f"/p/{source['secret']['id']}").status_code == 200
 
 
-def test_rules_for_features_not_built_yet():
-    """Step 12a also covers custom retention ending; it doesn't exist yet, so no plan change can delete by
-    retention. When it is built this fails, so its downgrade test is written with it. Shared report links are
-    built: their downgrade (links stop, the owner is emailed) is tested in tests/test_report_collab.py."""
-    assert not billing.FEATURES["retention"].built
+def test_rules_for_features_with_their_own_downgrade_tests():
+    """Step 12a also covers custom retention ending: once the plan stops including it nothing is archived or
+    deleted (tests/test_retention.py). Shared report links: links stop, the owner is emailed
+    (tests/test_report_collab.py)."""
+    assert billing.FEATURES["retention"].built
+    from tests import test_retention
+    assert test_retention.test_nothing_runs_after_the_plan_stops_including_it
     assert billing.FEATURES["report_sharing"].built
     from tests import test_report_collab
     assert test_report_collab.test_hosted_plans_gate_templates_and_sharing
