@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% from "_plan_note.html" import plan_note %}
+{% block title %}Scheduled exports · {{ ws.name }}{% endblock %}
+{% block crumbs %}<span>/</span><a href="/w/{{ ws.slug }}/settings">Settings</a><span>/</span><span>Scheduled exports</span>{% endblock %}
+{% block content %}
+<h1>Scheduled exports {{ plan_note(plan_state, 'scheduled_exports') }}</h1>
+<p>The same zip file as <a href="/w/{{ ws.slug }}/settings#export">Download export</a>, made for you every week or
+  every month and kept here, so there's always a recent copy of the workspace. The newest {{ keep }} are kept. Each one
+  is recorded in the activity log, and its interviews in the transcript access log. Only owners can see this page:
+  an export holds every project, private ones included.</p>
+
+{% if not allowed and not s %}
+<p>Scheduled exports are on the {{ plan_names('scheduled_exports') }}. You can still download an export by hand on
+  the Settings page. A workspace owner can change the plan under Billing.</p>
+{% else %}
+{% if not allowed %}<p class="warn small">This workspace's plan no longer includes scheduled exports, so no new ones are made. The exports below can still be downloaded.</p>{% endif %}
+{% if demo %}
+<p class="muted">Scheduled exports aren't available in the demo.</p>
+{% else %}
+<form method="post" action="/w/{{ ws.slug }}/exports/schedule" class="stack small">
+  <fieldset class="plain">
+    <legend>Make an export</legend>
+    <label class="check"><input type="radio" name="every" value="off"{% if not s %} checked{% endif %}> Never (off)</label>
+    {% for key, label in every.items() %}
+    <label class="check"><input type="radio" name="every" value="{{ key }}"{% if s and s.every == key %} checked{% endif %}{% if not allowed %} disabled{% endif %}> {{ label|capitalize }}</label>
+    {% endfor %}
+  </fieldset>
+  <label class="check"><input type="checkbox" name="email_me" value="1"{% if email_me %} checked{% endif %}> Email me when a new export is ready</label>
+  <p class="muted">The email has a link to this page and nothing else from the workspace. Turning exports off deletes the kept ones.</p>
+  <p><button>Save</button></p>
+</form>
+{% if s %}
+<p class="small">{% if allowed %}Next export around <time datetime="{{ s.next_run_at.isoformat() }}">{{ s.next_run_at.strftime('%-d %b %Y, %H:%M') }} UTC</time>.{% endif %}
+  {% if s.last_error %}<span class="warn">{{ s.last_error }}</span>{% endif %}</p>
+{% endif %}
+{% endif %}
+
+<h2>Kept exports</h2>
+{% if files %}
+<table class="list stack-sm small">
+  <thead><tr><th>Made</th><th>Interviews</th><th>Size</th><th></th></tr></thead>
+  <tbody>
+  {% for f in files %}
+  <tr><td><time datetime="{{ f.created_at.isoformat() }}">{{ f.created_at.strftime('%-d %b %Y, %H:%M') }} UTC</time></td>
+    <td>{{ f.transcripts }}</td><td>{{ (f.size_bytes / 1000000)|round(1) }} MB</td>
+    <td><a href="/w/{{ ws.slug }}/exports/{{ f.id }}" download>Download</a></td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="muted">None yet.{% if s and allowed %} The first one is made at the time above.{% endif %}</p>
+{% endif %}
+{% endif %}
+{% endblock %}

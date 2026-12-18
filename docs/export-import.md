@@ -23,6 +23,16 @@ instead ([backups.md](backups.md)).
 People are named by email address in the export, because ids from one server mean nothing on
 another.
 
+### Scheduled exports
+
+On **Workspace settings → Scheduled exports** an owner can have the export made every week or
+every month (around 03:00 UTC). The newest 4 are kept on the server for owners to download, and
+older ones are deleted. Owners can also ask for an email when a new one is ready; the email holds
+a link to the page, never anything from the workspace. Each scheduled run and each download is in
+the activity log, and the interviews in it are in the transcript access log. Turning it off
+deletes the kept exports. On the hosted service this is on the Team and Business plans; the API
+is `GET` and `PUT /api/v1/workspaces/{id}/export-schedule`.
+
 ### What's never exported
 
 - **Secrets**: AI keys, passwords, two-factor secrets and recovery codes, API tokens, sign-in

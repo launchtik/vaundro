@@ -1,11 +1,12 @@
 import uuid
 
-from fastapi import APIRouter, Depends, File, HTTPException, Query, Request, Response, UploadFile
+from fastapi import APIRouter, Body, Depends, File, HTTPException, Query, Request, Response, UploadFile
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app import access_log, audit, auth, deletion, export, recycle_bin, services, spread, workspace_import
+from app import (access_log, audit, auth, billing, deletion, export, recycle_bin, scheduled_exports, services, spread,
+                 workspace_import)
 from app.api.deps import SessionDep, UserDep, get_workspace, get_workspace_owner_action, require_role
 from app.models import Project, Tag, User, Workspace
 from app.schemas import AuditEventOut, BinItemOut, BinRestoredOut, TranscriptViewOut, ProjectIn, ProjectOut, SearchHit, TagIn, TagUpdate, TagWithCount, WorkspaceIn, WorkspaceOut
@@ -61,6 +62,44 @@ def export_workspace(request: Request, ws: Workspace = Depends(get_workspace), d
     """Everything in the workspace as a zip file (see app/export.py for the layout). Owners only."""
     require_role(request, "owner")
     return export.export_response(db, request, ws, request.state.user)
+
+
+@router.get("/{workspace_id}/export-schedule")
+def get_export_schedule(request: Request, ws: Workspace = Depends(get_workspace), db: Session = SessionDep):
+    """The workspace's scheduled exports (app/scheduled_exports.py) and the kept files. Owners only."""
+    require_role(request, "owner")
+    s = scheduled_exports.schedule(db, ws)
+    return {"every": s.every if s else None, "next_run_at": s.next_run_at if s else None,
+            "last_run_at": s.last_run_at if s else None,
+            "exports": [{"id": f.id, "created_at": f.created_at, "size_bytes": f.size_bytes, "sha256": f.sha256,
+                         "transcripts": f.transcripts} for f in scheduled_exports.files(db, ws)]}
+
+
+@router.put("/{workspace_id}/export-schedule")
+def put_export_schedule(request: Request, body: dict = Body(...), ws: Workspace = Depends(get_workspace),
+                        db: Session = SessionDep):
+    """Set how often an export is made: {"every": "week" | "month" | null}. null turns it off and deletes the kept
+    exports. Team and Business plans on the hosted service. Owners only."""
+    require_role(request, "owner")
+    every = body.get("every")
+    if every is not None and every not in scheduled_exports.EVERY:
+        raise HTTPException(422, "every must be week, month or null")
+    if every is not None:
+        billing.require(db, ws, scheduled_exports.FEATURE)
+    scheduled_exports.set_schedule(db, ws, every, request.state.user, request)
+    db.commit()
+    return get_export_schedule(request, ws, db)
+
+
+@router.get("/{workspace_id}/scheduled-exports/{export_id}")
+def download_scheduled_export(export_id: uuid.UUID, request: Request, ws: Workspace = Depends(get_workspace),
+                              db: Session = SessionDep):
+    """One kept export as a zip file. Owners only."""
+    require_role(request, "owner")
+    f = scheduled_exports.get_file(db, ws, export_id)
+    if f is None:
+        raise HTTPException(404, "export not found")
+    return scheduled_exports.download(db, request, ws, request.state.user, f)
 
 
 @router.post("/{workspace_id}/import")

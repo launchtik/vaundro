@@ -6,7 +6,7 @@ What changed in each Vaundro release, newest first. Upgrading is described in
 ## Not yet released
 
 On `main` since 0.1.0. Self-hosted servers get these with the next release; the hosted service
-gets them as they go out. New migrations (0015 to 0042) run on start.
+gets them as they go out. New migrations (0015 to 0043) run on start.
 
 ### Research
 
@@ -29,6 +29,10 @@ gets them as they go out. New migrations (0015 to 0042) run on start.
 - Evidence checks: weigh a claim or decision against chosen projects, interview by
   interview, with contradicting quotes shown side by side.
 - Citations open the transcript at the quoted words.
+- Version history for interviews and tags, with restore; restoring an interview moves its
+  highlights and cited quotes onto the restored text ([docs/recycle-bin.md](docs/recycle-bin.md)).
+- Scheduled workspace exports, weekly or monthly, kept for owners to download, with an
+  optional link-only email ([docs/export-import.md](docs/export-import.md)).
 - Comments and replies on highlights, interviews, reports and decision notes, @mentions and an
   inbox ([docs/comments.md](docs/comments.md)).
 - Email for mentions and replies, and a weekly research digest, each with a stop link that

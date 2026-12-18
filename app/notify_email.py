@@ -25,7 +25,7 @@ import secrets
 import uuid
 from datetime import datetime, timedelta, timezone
 
-from sqlalchemy import and_, select
+from sqlalchemy import delete as sa_delete, and_, select
 from sqlalchemy.orm import Session
 
 from app import mail
@@ -116,7 +116,7 @@ def check_token(db: Session, raw: str) -> tuple[User, str] | None:
         uid = uuid.UUID(hex=uid_hex)
     except ValueError:
         return None
-    if not (what in KINDS or what == "all" or _workspace_of(what)):
+    if not (what in KINDS or what == "all" or _workspace_of(what) or _export_of(what)):
         return None
     p = db.get(NotificationPrefs, uid)
     user = db.get(User, uid)
@@ -134,8 +134,21 @@ def _workspace_of(what: str) -> uuid.UUID | None:
         return None
 
 
+def _export_of(what: str) -> uuid.UUID | None:
+    """"export-<workspace id hex>": the emails saying a scheduled export of that workspace is ready."""
+    if not what.startswith("export-"):
+        return None
+    try:
+        return uuid.UUID(hex=what.removeprefix("export-"))
+    except ValueError:
+        return None
+
+
 def describe(db: Session, what: str) -> str:
     """'emails when someone mentions you', 'the digest of Acme research', ..."""
+    if (ws_id := _export_of(what)) is not None:
+        ws = db.get(Workspace, ws_id)
+        return f"emails when an export of {ws.name} is ready" if ws else "emails when this workspace's export is ready"
     if (ws_id := _workspace_of(what)) is not None:
         ws = db.get(Workspace, ws_id)
         return f"the digest of {ws.name}" if ws else "this workspace's digest"
@@ -148,9 +161,15 @@ def stop(db: Session, user: User, what: str) -> None:
     if what == "all":
         for col in COLUMN.values():
             setattr(p, col, False)
+        from app.models import ExportEmail
+        db.execute(sa_delete(ExportEmail).where(ExportEmail.user_id == user.id))
     elif (ws_id := _workspace_of(what)) is not None:
         if db.get(Workspace, ws_id) is not None and db.get(DigestOptout, (user.id, ws_id)) is None:
             db.add(DigestOptout(user_id=user.id, workspace_id=ws_id))
+    elif (ws_id := _export_of(what)) is not None:
+        from app.models import ExportEmail
+        if (row := db.get(ExportEmail, (user.id, ws_id))) is not None:
+            db.delete(row)
     else:
         setattr(p, COLUMN[what], False)
 
