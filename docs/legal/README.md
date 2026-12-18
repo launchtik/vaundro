@@ -9,7 +9,7 @@ Drafted 11 Dec 2026 from the PIPA checklist made the same day.
 |---|---|---|
 | `../../site/privacy.html` | Short waitlist privacy notice (English only; Korean text in `waitlist-korean-text.md`). Finalized 15 Dec 2026 at the maintainer's request: no draft banner, no business details, effective 15 Dec 2026 | Live with the waitlist |
 | `../../site/index.html` | Required consent box under the waitlist form | Waitlist goes live |
-| `privacy-policy.en.md` / `privacy-policy.ko.md` | Full privacy policy (개인정보 처리방침) for the hosted service | Hosted plan takes money (by 15 Feb) |
+| `privacy-policy.en.md` | Full privacy policy (개인정보 처리방침) for the hosted service, English only (the Korean draft was removed 18 Dec 2026 at the maintainer's request) | Hosted plan takes money (by 15 Feb) |
 | `terms-of-service.md` | Terms of service for hosted workspaces | Hosted plan |
 | `data-processing-agreement.md` | DPA: Vaundro as processor of Customer Content, sub-processor list | Hosted plan |
 
@@ -40,7 +40,8 @@ URLs, retention numbers in brackets.
 6. Polar: controller or processor; where it belongs in the policy.
 7. How processor and controller breach notices split after the 11 Sept 2026 amendment.
 8. Liability cap enforceability (약관규제법) and data protection carve-out; court choice.
-9. Whether a Korean version of the terms is needed.
+9. Whether a Korean version of the terms or the privacy policy is needed. The site and the policy
+   are English only for now (maintainer's request, 18 Dec 2026).
 10. Verify helpline numbers and URLs (KISA 118, kopico, police, prosecutors) and sub-processor
     contact details. KISA (privacy.kisa.or.kr, 118) and kopico (www.kopico.go.kr) checked
     15 Dec 2026 against pipc.go.kr and easylaw.go.kr.

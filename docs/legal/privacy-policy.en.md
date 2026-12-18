@@ -1,8 +1,8 @@
 # Vaundro Privacy Policy (개인정보 처리방침)
 
 > **DRAFT — not legal advice, needs lawyer review.** Fill in every `[PLACEHOLDER]` and resolve
-> every item marked **OPEN** before publishing. The Korean version
-> (`privacy-policy.ko.md`) should be treated as the governing text in Korea; keep both in step.
+> every item marked **OPEN** before publishing. English only: the Korean draft was removed on
+> 18 Dec 2026 at the maintainer's request (see open point 9 in `README.md`).
 
 Effective date: [EFFECTIVE DATE]
 Last updated: [DATE]
@@ -37,7 +37,7 @@ runs a self-hosted copy is responsible for its data.
 | Security and audit log | Time, account email, action (e.g. sign-in, failed sign-in, role change, export, deletion), target, IP address | Detecting and investigating misuse, meeting the record-keeping duty under the PIPC security measures standard | Legal obligation (PIPA Art. 29) and contract |
 | Transcript access log | Time, account email, which transcript was opened, how (web, API, MCP server, export), IP address | Showing workspace owners who viewed Customer Content; the access-record duty under the PIPC security measures standard | Legal obligation (PIPA Art. 29) and contract |
 | AI settings | The customer's AI provider API key (encrypted at rest; only the last four characters are shown) and model choice | Running AI analysis the customer requests on its own provider account | Contract |
-| Billing | Name, email, billing address, payment details, tax ID, invoices | Taking payment for hosted plans. Collected and processed by **Polar** as merchant of record (see §5); we receive the customer's name, email, plan and payment status, not card numbers | Contract |
+| Billing | Name, email, billing address, payment details, tax ID, invoices | Taking payment for hosted plans. Collected and processed by **Polar** as merchant of record (see §5); we receive the customer's name, email, plan and payment status, and for each payment the amount, currency, date and invoice number, not card numbers or billing addresses | Contract |
 | Support | Emails you send us and our replies | Answering your questions | Contract / your request |
 | Waitlist | Email address; optional team size and current tool | Sending news about the hosted launch | Consent (PIPA Art. 15(1)(1)); 정보통신망법 Art. 50 for promotional email |
 
@@ -85,7 +85,7 @@ in an emergency affecting someone's life or safety (PIPA Art. 17–18).
 |---|---|---|
 | Railway Corporation ([LEGAL NAME, verify]) | Servers, database and backups | All data in §2 and Customer Content |
 | Kit, Inc. | Waitlist storage and launch emails | Waitlist data |
-| Resend ([LEGAL NAME, verify]) | Account and billing emails: password reset links, sign-up address checks, trial and failed-payment notices | Email address, message content |
+| Resend ([LEGAL NAME, verify]) | Account and billing emails: password reset links, sign-up address checks, invitations a workspace owner chooses to email, trial and failed-payment notices | Email address, message content |
 | Functional Software, Inc. d/b/a Sentry ([LEGAL NAME, verify]) | Error reports from the app and the transcription worker | Error type, place in Vaundro's code, route pattern, app version and time. Email addresses, IP addresses, quoted text, long numbers and keys are removed before sending; no Customer Content, cookies, sign-in headers or form contents are sent |
 
 **Polar** ([POLAR LEGAL NAME, verify]) is the merchant of record for hosted plans: it is the legal

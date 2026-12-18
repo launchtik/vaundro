@@ -95,7 +95,7 @@ def otpauth_uri(secret: str, account: str) -> str:
 
 def qr_svg(text: str) -> str:
     import segno  # pure Python, only needed on the setup page
-    return segno.make(text, error="m").svg_inline(scale=4, border=3, dark="#111", light="#fff",
+    return segno.make(text, error="m").svg_inline(scale=4, border=3, dark="#111", light="#fff", omitsize=True,
                                                   title="QR code for your authenticator app")
 
 
