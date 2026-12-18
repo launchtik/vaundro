@@ -79,6 +79,9 @@ def save(db: Session, workspace_id: uuid.UUID, provider: str, model: str | None,
         model = model or deployment
         if not model:
             raise AIError("Enter the Azure deployment name.", 422)
+    from app import org_ai
+    if refused := org_ai.check(db, workspace_id, provider, url):
+        raise AIError(refused, 422)
     row = db.get(WorkspaceAISettings, workspace_id) or WorkspaceAISettings(workspace_id=workspace_id)
     notice = None
     moved = row.provider != provider or (row.base_url or None) != url

@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% from "_plan_note.html" import plan_note %}
+{% block title %}Security alerts · {{ ws.name }}{% endblock %}
+{% block crumbs %}<span>/</span><a href="/w/{{ ws.slug }}/settings">Settings</a><span>/</span><span>Security alerts</span>{% endblock %}
+
+{% macro value(key) -%}{% if form %}{{ form.get(key, '') }}{% else %}{{ s[key] if s[key] is not none else '' }}{% endif %}{%- endmacro %}
+
+{% block content %}
+<h1>Security alerts {{ plan_note(plan_state, "security_alerts") }}</h1>
+<p class="muted">Owners hear about unusual access in their <a href="/inbox">inbox</a> and by email: many interviews
+  opened or the workspace exported many times by one person, a new API token, a sign-in from a new device, two-factor
+  sign-in turned off, and a member from outside the email domains you expect. Alerts come from the
+  <a href="/w/{{ ws.slug }}/audit">activity log</a> and the <a href="/w/{{ ws.slug }}/access">access log</a>; nothing
+  new is tracked.</p>
+{% if problem %}<p class="warn small">{{ problem }} Alerts are paused until then. You can still turn them off.</p>{% endif %}
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+
+<form method="post" action="/w/{{ ws.slug }}/security-alerts" class="panel stack">
+  {% if allowed or s.turned_on %}<label class="check"><input type="checkbox" name="turned_on"{% if (form and form.get('turned_on') == 'on') or (not form and s.turned_on) %} checked{% endif %}> Send security alerts</label>{% endif %}
+  <fieldset class="stack">
+    <legend>Many interviews opened</legend>
+    <label>Interviews <input type="number" name="view_limit" min="{{ limits.view_limit[0] }}" max="{{ limits.view_limit[1] }}" value="{{ value('view_limit') }}" required></label>
+    <label>Within minutes <input type="number" name="view_minutes" min="{{ limits.view_minutes[0] }}" max="{{ limits.view_minutes[1] }}" value="{{ value('view_minutes') }}" required></label>
+  </fieldset>
+  <fieldset class="stack">
+    <legend>Many workspace exports</legend>
+    <label>Exports <input type="number" name="export_limit" min="{{ limits.export_limit[0] }}" max="{{ limits.export_limit[1] }}" value="{{ value('export_limit') }}" required></label>
+    <label>Within hours <input type="number" name="export_hours" min="{{ limits.export_hours[0] }}" max="{{ limits.export_hours[1] }}" value="{{ value('export_hours') }}" required></label>
+  </fieldset>
+  <label>Email domains you expect <span class="muted small">Space-separated, for example example.com.
+    {% if sign_in_domains %}Empty means the sign-in rule's: {{ sign_in_domains }}.{% else %}Empty means no alert for new members' domains.{% endif %}</span>
+    <input type="text" name="domains" value="{{ value('domains') }}"></label>
+  <div><button>Save alerts</button></div>
+</form>
+
+<h2>Recent alerts</h2>
+{% if alerts %}
+<ol class="stack">
+  {% for a, label, text in alerts %}
+  <li id="a-{{ a.id }}"><strong>{{ label }}</strong>: {{ text }}.
+    <time class="muted small" datetime="{{ a.created_at.isoformat() }}">{{ a.created_at.strftime('%-d %b %Y, %H:%M') }}</time></li>
+  {% endfor %}
+</ol>
+{% else %}
+<p class="muted">No alerts yet.</p>
+{% endif %}
+{% endblock %}

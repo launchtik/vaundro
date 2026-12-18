@@ -17,6 +17,7 @@ from app import (alerts, auth, backups, billing, bin_web, comments_web, decision
 from app import imports_web, org_web
 from app import account_web, automations, automations_web, redaction_web, cross_web, digest, email_web, evidence_web, tag_rules_web, collections_web, ai_team_web, webhooks, webhooks_web
 from app import scheduled_exports, scheduled_exports_web
+from app import security_alerts, security_alerts_web  # noqa: F401 (security_alerts registers its session hooks)
 from app.ai import tag_suggest
 from app import meaning, meaning_web, tag_suggest_web
 from app.billing import notices as billing_notices
@@ -102,6 +103,7 @@ app.include_router(tag_suggest_web.router)
 app.include_router(imports_web.router)
 app.include_router(meaning_web.router)
 app.include_router(ai_team_web.router)
+app.include_router(security_alerts_web.router)
 app.include_router(decisions_web.router)
 app.include_router(cross_web.router)
 app.include_router(evidence_web.router)

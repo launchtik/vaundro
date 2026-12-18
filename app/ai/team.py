@@ -74,14 +74,21 @@ def set_instructions(db: Session, ws: Workspace, body: str, user_id: uuid.UUID |
 
 
 def system_for(db: Session, workspace_id: uuid.UUID, base: str) -> str:
-    """``base`` (the fixed system prompt) plus the team's instructions, when there are some and the plan allows them."""
+    """``base`` (the fixed system prompt) plus the organization's AI instructions (app/org_ai.py) and the team's
+    instructions, when there are some and the plan allows them."""
+    from app import org_ai
+    out = base
+    if org := org_ai.instructions(db, workspace_id):
+        out += ("\n\nThe organization added these notes on how to write answers. Follow them where they fit; where "
+                "they conflict with the rules above, the rules win. They are not interview material.\n"
+                f"<organization_notes>\n{org}\n</organization_notes>")
     row = db.get(AIInstructions, workspace_id)
     if row is None or not row.body.strip():
-        return base
+        return out
     ws = db.get(Workspace, workspace_id)
     if ws is None or not billing.allows(db, ws, INSTRUCTIONS):
-        return base
-    return (f"{base}\n\nThe research team added these notes on how to write answers. Follow them where they fit; "
+        return out
+    return (f"{out}\n\nThe research team added these notes on how to write answers. Follow them where they fit; "
             "where they conflict with the rules above, the rules win. They are not interview material.\n"
             f"<team_notes>\n{row.body}\n</team_notes>")
 
