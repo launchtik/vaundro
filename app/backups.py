@@ -67,8 +67,11 @@ def problems(settings: Settings | None = None) -> list[str]:
     if not enabled(s):
         out.append("set BACKUP_S3_ENDPOINT, BACKUP_S3_BUCKET, BACKUP_S3_ACCESS_KEY_ID, "
                    "BACKUP_S3_SECRET_ACCESS_KEY and BACKUP_AGE_RECIPIENT")
+    elif s.backup_age_recipient.strip().startswith("age1pq1"):
+        out.append("BACKUP_AGE_RECIPIENT is a post-quantum age key (age1pq1...); make a classic one with "
+                   "age-keygen -pq=false and use its 62-character age1... public key")
     elif not RECIPIENT.match(s.backup_age_recipient.strip()):
-        out.append("BACKUP_AGE_RECIPIENT must be an age public key (age1..., from age-keygen)")
+        out.append("BACKUP_AGE_RECIPIENT must be an age public key (age1..., from age-keygen -pq=false)")
     if s.backup_s3_endpoint and not (s.backup_s3_endpoint.startswith("https://") or local_http(s.backup_s3_endpoint)):
         out.append("BACKUP_S3_ENDPOINT must start with https://")
     for tool in ("pg_dump", "age"):

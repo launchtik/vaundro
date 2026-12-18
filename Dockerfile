@@ -5,10 +5,19 @@ WORKDIR /srv
 ARG EXTRAS=""
 ARG PRELOAD_MODEL=""
 ENV TRANSCRIBE_MODEL_DIR=/models
-# pg_dump and age for the nightly encrypted off-site copy (docs/backups.md). fonts-nanum (about 34 MB) lets
-# PDF reports draw Korean; other CJK languages need fonts-noto-cjk (docs/reports.md).
-RUN apt-get update && apt-get install -y --no-install-recommends postgresql-client age fonts-nanum \
-    && rm -rf /var/lib/apt/lists/*
+# pg_dump and age for the nightly encrypted off-site copy (docs/backups.md). pg_dump refuses to dump a server
+# newer than itself, so the client comes from the PostgreSQL project's own apt repository at PG_CLIENT (18,
+# which also dumps older servers) instead of Debian's older default. fonts-nanum (about 34 MB) lets PDF reports
+# draw Korean; other CJK languages need fonts-noto-cjk (docs/reports.md).
+ARG PG_CLIENT=18
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl \
+    && install -d /usr/share/postgresql-common/pgdg \
+    && curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc \
+    && . /etc/os-release \
+    && echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt ${VERSION_CODENAME}-pgdg main" \
+       > /etc/apt/sources.list.d/pgdg.list \
+    && apt-get update && apt-get install -y --no-install-recommends postgresql-client-${PG_CLIENT} age fonts-nanum \
+    && apt-get purge -y curl && apt-get autoremove -y && rm -rf /var/lib/apt/lists/*
 COPY pyproject.toml ./
 COPY app ./app
 COPY migrations ./migrations
