@@ -1,0 +1,10 @@
+{
+  "id": "sample-meeting",
+  "title": "Onboarding interview",
+  "date": "2026-12-03T05:00:00.000Z",
+  "speakers": [{"id": 0, "name": "Ana Lima"}, {"id": 1, "name": "Sam Lee"}],
+  "sentences": [
+    {"speaker_id": 1, "speaker_name": "Sam Lee", "text": "Thanks for joining.", "start_time": 0.48, "end_time": 1.9},
+    {"speaker_id": 0, "text": "The new export saved us time.", "start_time": 5.2, "end_time": 8.75}
+  ]
+}

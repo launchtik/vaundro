@@ -15,7 +15,7 @@ from dataclasses import dataclass
 from datetime import date
 
 from app.importers import structured
-from app.importers.common import cues_to_body, decode_text, is_notice, merge_same_speaker, clean_text, time_to_ms
+from app.importers.common import clean_text, cues_to_body, decode_text, is_notice, time_to_ms
 from app.importers.vtt import looks_like_cues, looks_like_srt, parse_srt, parse_vtt
 
 SUPPORTED_EXTENSIONS = (".vtt", ".srt", ".txt", ".md", ".docx", ".json", ".csv")
@@ -34,17 +34,23 @@ class ParsedTranscript:
     interview_date: date | None = None
 
 
-_T = r"\d{1,2}:\d{2}(?::\d{2})?"
-_BARE_TIME = re.compile(rf"^[\(\[]?({_T})[\)\]]?$")
+_T = r"\d{1,2}:\d{2}(?::\d{2})?(?:[.,]\d{1,3})?"
+_CLOCK = rf"[\[(]?({_T})[\])]?"
+_BARE_TIME = re.compile(rf"^{_CLOCK}$")
 # "[00:01:02] Priya: text", "00:01 - Priya: text"
-_INLINE = re.compile(rf"^[\(\[]?({_T})[\)\]]?\s*(?:[-–—|]\s*)?([^:\n]{{1,40}}?):\s+(.+)$")
-# "Priya Shah  0:03" (Otter), "Priya (00:01:02)"
-_HDR_NAME_TIME = re.compile(rf"^([^\d\s\[\(][^\t:]{{0,40}}?)\s+[\(\[]?({_T})[\)\]]?$")
+_AFTER_CLOCK = r"(?:\s*[-–—|]\s*|\s+|(?<=[)\]]))"
+_INLINE = re.compile(rf"^{_CLOCK}{_AFTER_CLOCK}([^:\n]{{1,40}}?):\s+(.+)$")
+# "Priya Shah  0:03" (Otter), "Priya (00:01:02)", "Priya: 00:01:02"
+_NAME = r"([^\d\s\[(][^:\n]{0,40}?)"
+_BEFORE_CLOCK = r"(?:\s*:\s+|\s+)"
+_HDR_NAME_TIME = re.compile(rf"^{_NAME}{_BEFORE_CLOCK}{_CLOCK}$")
 # "0:03 - Priya" (Fathom), "[00:01:02] Priya"
-_HDR_TIME_NAME = re.compile(rf"^[\(\[]?({_T})[\)\]]?\s*(?:[-–—|]\s*)?([^\d\s:][^:]{{0,40}}?)$")
+_HDR_TIME_NAME = re.compile(rf"^{_CLOCK}{_AFTER_CLOCK}{_NAME}:?$")
 _NAME_COLON = re.compile(r"^([^\d\s:][^:\n]{0,40}?):\s+(.+)$")
 # "Priya (00:01:02): text", "Priya 0:03 - text" (Markdown exports, once the bold is gone)
-_NAME_TIME_INLINE = re.compile(rf"^([^\d\s\[\(][^:\n]{{0,40}}?)\s+[\(\[]?({_T})[\)\]]?\s*(?::|[-–—|])\s+(.+)$")
+_NAME_TIME_INLINE = re.compile(rf"^{_NAME}{_BEFORE_CLOCK}{_CLOCK}\s*[:\-–—|]\s+(.+)$")
+# "Priya: [00:01:02.500] text"
+_NAME_COLON_TIME_INLINE = re.compile(rf"^{_NAME}:\s+{_CLOCK}\s+(.+)$")
 # Header lines that describe the call rather than someone speaking.
 _META_NAMES = {"title", "meeting", "meeting title", "date", "time", "when", "duration", "length", "recorded",
                "recorded on", "participants", "attendees", "speakers", "link", "url", "recording", "source",
@@ -58,7 +64,7 @@ def _ok_name(name: str) -> bool:
         and not name.lower().startswith(("http", "www"))
 
 
-def parse_plain(text: str) -> ParsedTranscript:
+def parse_plain(text: str, *, transcript_section: bool = False) -> ParsedTranscript:
     lines = [ln.strip() for ln in text.split("\n")]
     content = [ln for ln in lines if ln]
     cues: list[dict] = []
@@ -78,26 +84,32 @@ def parse_plain(text: str) -> ParsedTranscript:
         if m := _BARE_TIME.match(ln):
             flush()
             pending_ms = time_to_ms(m.group(1))
-        elif (m := _INLINE.match(ln)) and _ok_name(m.group(2)):
+        elif (m := _INLINE.match(ln)) and _ok_name(m[2]):
             flush()
-            cues.append({"start_ms": time_to_ms(m.group(1)), "end_ms": None, "speaker": m.group(2).strip(), "text": m.group(3).strip()})
-        elif (m := _HDR_NAME_TIME.match(ln)) and _ok_name(m.group(1)):
+            pending_ms = None
+            cues.append({"start_ms": time_to_ms(m[1]), "end_ms": None, "speaker": m[2].strip(), "text": m[3]})
+        elif (m := _NAME_TIME_INLINE.match(ln) or _NAME_COLON_TIME_INLINE.match(ln)) and _ok_name(m[1]) \
+                and m[1].strip().lower() not in _META_NAMES:
             flush()
-            current = {"start_ms": time_to_ms(m.group(2)), "speaker": m.group(1).strip(), "lines": []}
-        elif (m := _HDR_TIME_NAME.match(ln)) and _ok_name(m.group(2)):
+            pending_ms = None
+            cues.append({"start_ms": time_to_ms(m[2]), "end_ms": None, "speaker": m[1].strip(), "text": m[3]})
+        elif (m := _HDR_NAME_TIME.match(ln)) and _ok_name(m[1]) \
+                and m[1].strip().lower() not in _META_NAMES:
             flush()
-            current = {"start_ms": time_to_ms(m.group(1)), "speaker": m.group(2).strip(), "lines": []}
+            pending_ms = None
+            current = {"start_ms": time_to_ms(m[2]), "speaker": m[1].strip(), "lines": []}
+        elif (m := _HDR_TIME_NAME.match(ln)) and _ok_name(m[2]):
+            flush()
+            pending_ms = None
+            current = {"start_ms": time_to_ms(m[1]), "speaker": m[2].strip(), "lines": []}
         elif current is not None:
             current["lines"].append(ln)
-        elif (m := _NAME_TIME_INLINE.match(ln)) and _ok_name(m.group(1)) and m.group(1).strip().lower() not in _META_NAMES:
-            flush()
-            cues.append({"start_ms": time_to_ms(m.group(2)), "end_ms": None, "speaker": m.group(1).strip(), "text": m.group(3).strip()})
         elif (m := _NAME_COLON.match(ln)) and not any(c.get("speaker") for c in cues) \
                 and m.group(1).strip().lower() in _META_NAMES:
             # "Date: 2 Dec 2026" above the first turn is about the call, not a speaker.
             cues.append({"start_ms": None, "end_ms": None, "speaker": None, "text": ln})
             header += 1
-        elif (m := _NAME_COLON.match(ln)) and _ok_name(m.group(1)) and len(m.group(1).split()) <= 4:
+        elif (m := _NAME_COLON.match(ln)) and _ok_name(m[1]) and len(m[1].split()) <= 4:
             cues.append({"start_ms": pending_ms, "end_ms": None, "speaker": m.group(1).strip(), "text": m.group(2).strip()})
             pending_ms = None
         elif cues and cues[-1].get("speaker"):
@@ -115,9 +127,11 @@ def parse_plain(text: str) -> ParsedTranscript:
 
     # Exports open with a few header lines (title, date, length); prose has many lines and few "Name:" turns.
     turns = sum(1 for c in cues if c.get("speaker"))
-    if turns >= 2 and header <= 12 and orphans <= 0.3 * max(len(content) - header, 1):
+    timed = any(c["speaker"] and c["start_ms"] is not None for c in cues)
+    enough_turns = turns >= 2 or (transcript_section and timed)
+    if header <= 12 and enough_turns and (timed or orphans <= 0.3 * max(len(content) - header, 1)):
         for a, b in zip(cues, cues[1:]):
-            if a["end_ms"] is None and b["start_ms"] is not None:
+            if a["start_ms"] is not None and b["start_ms"] is not None and a["start_ms"] <= b["start_ms"]:
                 a["end_ms"] = b["start_ms"]
         body, segments = cues_to_body(cues)
         return ParsedTranscript(body, segments, "text+speakers")
@@ -221,7 +235,7 @@ def _parse_prose(text: str) -> ParsedTranscript:
     lines = _teams_copy_paste(lines)
     section = next((i for i, ln in enumerate(lines) if _SECTION.match(ln)), None)
     if section is not None and section + 1 < len(lines):
-        parsed = parse_plain("\n".join(lines[section + 1:]))
+        parsed = parse_plain("\n".join(lines[section + 1:]), transcript_section=True)
         if parsed.fmt == "text+speakers":
             t, d = _meta_from(lines[:section], heading if heading in lines[:section] else None)
             parsed.title, parsed.interview_date = title or t, when or d

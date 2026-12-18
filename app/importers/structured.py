@@ -1,13 +1,4 @@
-"""Transcripts exported as data: JSON and CSV.
-
-Fireflies offers both from its download menu. Its help centre does not describe
-either file, so the field names below follow its public API schema
-(``title``, ``date``, ``sentences[]`` with ``speaker_name``, ``text``,
-``start_time``, ``end_time`` in seconds) plus the common spellings other tools
-use (``speaker``, ``start``, ``startTime``, ``start_ms`` ...). We have not seen
-a real Fireflies download yet: when one turns up, add its names to the alias
-lists here.
-"""
+"""Transcripts exported as data, including Fireflies CSV or JSON and saved Fathom JSON."""
 import csv
 import io
 import json
@@ -25,7 +16,7 @@ JSON_KEYS = {
     "end": ["endtime", "end", "endms", "endseconds", "stop"],
 }
 CSV_HEADERS = {
-    "speaker": JSON_KEYS["speaker"] + ["speakers", "who"],
+    "speaker": JSON_KEYS["speaker"] + ["speakers", "speakerlabels", "who"],
     "text": JSON_KEYS["text"] + ["sentences", "said", "message"],
     "start": JSON_KEYS["start"] + ["startat", "from"],
     "end": JSON_KEYS["end"] + ["endat", "to"],
@@ -52,23 +43,22 @@ def _pick(obj: dict, names: list[str]):
     return None, None
 
 
-def _to_ms(key: str | None, value) -> int | None:
-    """Seconds (Fireflies), milliseconds (keys ending in ms) or '00:01:02.5'. See _turns for numbers in ms."""
-    if value is None or value == "":
-        return None
-    if isinstance(value, str):
-        v = value.strip()
-        if ":" in v:
-            return time_to_ms(v)
-        try:
-            value = float(v)
-        except ValueError:
-            return None
-    if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
-        return None  # NaN and Infinity are not times
-    ms = int(value) if key and _norm(key).endswith("ms") else int(round(value * 1000))
-    # Far beyond any recording under either reading (seconds or ms): drop it so it can't skew the guess in _turns.
-    return ms if abs(ms) <= 10**15 else None
+def _time(key: str | None, value, seconds: bool) -> tuple[int | None, bool]:
+    """Milliseconds and whether a numeric value without a declared unit might have been in ms."""
+    if isinstance(value, str) and ":" in value:
+        return time_to_ms(value.strip().strip("[]()")), False
+    if isinstance(value, bool) or not isinstance(value, (int, float, str)):
+        return None, False
+    try:
+        number = float(value)
+    except (ValueError, OverflowError):
+        return None, False
+    if not math.isfinite(number) or abs(number) > 10**12:
+        return None, False
+    field = _norm(key or "")
+    if field.endswith("ms"):
+        return int(number), False
+    return round(number * 1000), not seconds and not field.endswith("seconds")
 
 
 def _speaker_text(value) -> str | None:
@@ -92,8 +82,25 @@ def _turn_text(value) -> str:
     return re.sub(r"\s+", " ", clean_text(str(value or ""))).strip()
 
 
-def _turns(rows: list[dict], keys: dict[str, list[str]]) -> list[dict]:
+def _speaker_names(holder: dict) -> dict[str, str]:
+    """Fireflies includes a speaker directory alongside the sentences."""
+    _, speakers = _pick(holder, ["speakers"])
+    if not isinstance(speakers, list):
+        return {}
+    names = {}
+    for speaker in speakers:
+        if isinstance(speaker, dict) and (name := _speaker_text(speaker)):
+            _, speaker_id = _pick(speaker, ["id", "speakerid"])
+            if isinstance(speaker_id, (int, str)):
+                names[str(speaker_id)] = name
+    return names
+
+
+def _turns(rows: list[dict], keys: dict[str, list[str]], holder: dict | None = None) -> list[dict]:
     cues = []
+    ambiguous = []
+    names = _speaker_names(holder) if holder else {}
+    sentences = holder is not None and _pick(holder, ["sentences"])[1] is rows
     for row in rows:
         if not isinstance(row, dict):
             continue
@@ -102,17 +109,27 @@ def _turns(rows: list[dict], keys: dict[str, list[str]]) -> list[dict]:
         if not text or is_notice(text):
             continue
         _, speaker = _pick(row, keys["speaker"])
+        speaker = _speaker_text(speaker)
+        if speaker is None and names:
+            _, speaker_id = _pick(row, ["speakerid"])
+            speaker = names.get(str(speaker_id))
         sk, start = _pick(row, keys["start"])
         ek, end = _pick(row, keys["end"])
-        cues.append({"start_ms": _to_ms(sk, start), "end_ms": _to_ms(ek, end), "speaker": _speaker_text(speaker),
-                     "text": text})
-    # Plain "start"/"end" numbers can be seconds or milliseconds. Read as seconds, a call over a day long
-    # means they were milliseconds.
-    if max((c["start_ms"] or 0 for c in cues), default=0) > 86_400_000:
-        for c in cues:
-            for k in ("start_ms", "end_ms"):
-                if c[k] is not None:
-                    c[k] //= 1000
+        # The Fireflies sentence schema declares numeric start_time and end_time in seconds.
+        fireflies = sentences and ("speaker_name" in row or "speaker_id" in row)
+        start_ms, guess_start = _time(sk, start, fireflies and sk == "start_time")
+        end_ms, guess_end = _time(ek, end, fireflies and ek == "end_time")
+        cue = {"start_ms": start_ms, "end_ms": end_ms, "speaker": speaker, "text": text}
+        cues.append(cue)
+        if guess_start:
+            ambiguous.append((cue, "start_ms"))
+        if guess_end:
+            ambiguous.append((cue, "end_ms"))
+    # Keep the existing guess for unitless numbers. Clock strings and explicitly named units
+    # must keep their own interpretation even in a file that also has unitless numbers.
+    if any(key == "start_ms" and cue[key] > 86_400_000 for cue, key in ambiguous):
+        for cue, key in ambiguous:
+            cue[key] //= 1000
     return cues
 
 
@@ -166,7 +183,7 @@ def parse_json(raw: str) -> dict:
     except ValueError:  # e.g. a number thousands of digits long
         raise StructuredFormatError("this JSON has a value that can't be read")
     rows, holder = _find_turn_list(doc)
-    cues = _turns(rows, JSON_KEYS)
+    cues = _turns(rows, JSON_KEYS, holder)
     if not cues:
         raise StructuredFormatError("no transcript found in this JSON; expected a list of sentences with speaker and text")
     _, title = _pick(holder, _TITLE_KEYS)

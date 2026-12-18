@@ -1,23 +1,22 @@
 # Call recorder and note-taker exports
 
-What each tool lets people download, how Vaundro reads it, and how sure we are.
-Checked against each tool's public help pages on 13 Dec 2026. "Unverified" means
-the parser and its test were built from the docs, not from a real export: when
-someone sends a real file, add it to `tests/test_recorders.py` and fix the parser.
+The fixtures in [tests/fixtures/recorders](../tests/fixtures/recorders/) use made-up interview text.
+**Unverified** means a layout still needs checking against a real export. Vendor documentation
+often lists the file types without showing the contents, so some layouts and column names are inferred.
 
-| Tool | What it exports | How Vaundro reads it | Verified? |
-|---|---|---|---|
-| Zoom | Cloud recording transcript `.vtt` with "Name: text" cues | `vtt.py` | Covered since v0.1; layout not re-checked against a new export |
-| Microsoft Teams | `.vtt` (`<v Name>` voice tags) and `.docx` ("Name   0:03" headers); older files and Stream use unpadded cue times (`0:0:0.0 --> 0:0:5.270`) with the name on its own line | `vtt.py` (cue layout, also inside `.docx`), `transcripts.py` (headers); "X started/stopped transcription" lines dropped | Unpadded times are documented; the `.docx` layouts come from other open-source importers |
-| Teams, copied from the meeting | "Name / 0 minutes 29 seconds0:29 / Name 0 minutes 29 seconds / text / initials" | `transcripts._teams_copy_paste` | Unverified (described by another open-source importer) |
-| Google Meet | A Google Doc in the organizer's Drive ("Title (date) - Transcript", Attendees, Transcript, "00:00:00", "Name: text"); download as `.docx` or `.txt` | `transcripts.py`; title and date from the first line | Doc layout unverified; Google's page doesn't show it |
-| Otter | `.txt`, `.docx`, `.srt`, `.pdf` ("Name  0:03" headers) | `transcripts.py`, `vtt.py` | Covered since v0.1 |
-| Fireflies | `.pdf`, `.docx`, `.srt`, `.csv`, `.json`, `.md` | `structured.py` for JSON/CSV, `transcripts.py` for MD/DOCX, `vtt.py` for SRT | **Unverified.** Fireflies doesn't document the files. JSON follows its API schema (`title`, `date`, `sentences[]` with `speaker_name`, `text`, `start_time`/`end_time` in seconds); CSV column names are guesses |
-| Grain | `.md` ("Best for AI": title, date, length, link, participants, earlier action items, then the transcript), `.docx`, `.pdf`, `.srt`, `.vtt`; bulk export is a zip of `.md` files | `transcripts.py`: front matter, `**bold**` names and links are read, everything above a "Transcript" heading becomes title/date | **Unverified.** Grain's page doesn't show the transcript lines |
-| Granola | Transcript copied or downloaded as text or `.docx` with `[00:00:00] Name: text` lines | `transcripts.py` (the same layout as the Google Meet Doc) | **Unverified.** No Granola-specific test or real file |
-| Fathom | No file; "Copy Transcript" to the clipboard | Paste box | Copied layout ("0:00 - Name") covered since v0.1 |
-| tl;dv | No file; copies the transcript as text | Paste box | Copied layout unverified |
-| Tactiq | `.txt` and `.pdf` with meeting details, speakers, highlights, then the transcript | `transcripts.py` (the "Transcript" heading split) | Unverified |
+| Tool | What to bring and how Vaundro reads it | Real export status and sources |
+|---|---|---|
+| Zoom | Upload the cloud recording transcript `.vtt`. Speaker labels such as `Name: text` and cue start and end times are kept. | **Unverified.** [Zoom cloud recording transcripts](https://support.zoom.com/hc/en/article?id=zm_kb&sysparm_article=KB0064927) |
+| Microsoft Teams | Upload `.vtt` or `.docx`, or paste the transcript from the meeting. Supports voice tags, unpadded cue times, speaker headers and the copied layout with spoken times. | **Unverified.** DOCX and copied layouts come from descriptions by other importers. |
+| Google Meet | Open the transcript in Google Docs and download it as `.docx` or `.txt`. The transcript section's speaker names and time markers are kept. Where a time marker covers a block, it is attached to the first turn of that block. | **Unverified.** Google's help describes the Docs export. [Google Meet transcripts](https://support.google.com/meet/answer/12849897?hl=en) |
+| Otter | Upload `.txt`, `.docx` or `.srt`. Enable **Show speaker names** and **Show timestamps** when those options are available. | **Unverified.** [Otter export options](https://help.otter.ai/hc/en-us/articles/360047733634-Export-conversations) |
+| Fireflies | Upload `.json`, `.csv`, `.md`, `.docx` or `.srt`. Include speaker labels and timestamps. JSON supports the documented sentence fields, including second-based times and names resolved from the speaker list. | **Unverified.** CSV headers and text layouts are inferred. [Fireflies downloads](https://guide.fireflies.ai/articles/3319752033-how-to-download-transcripts-summaries-and-meeting-recordings), [sentence schema](https://docs.fireflies.ai/schema/sentence) |
+| Grain | Upload the AI-optimized `.md` transcript or a standard `.md`, `.docx`, `.srt` or `.vtt`. In the AI Markdown, Vaundro reads the **Full transcript** section and uses the preceding title and date. Unzip a bulk download before uploading the Markdown files. | **Unverified.** [Grain downloads](https://support.grain.com/en/articles/15297887-export-meetings), [AI transcript layout](https://support.grain.com/en/articles/14603999-ai-transcript-actions) |
+| Granola | Paste copied text or upload a `.docx` with `[00:00:00] Name: text` lines. | **Unverified.** Uses the shared timestamped text parser. |
+| Fathom | Use **Copy Transcript** and paste, or save the copied text as a `.txt` file and upload it. A saved JSON transcript response also works. | **Unverified.** [Fathom's JSON transcript schema](https://developers.fathom.ai/api-reference/recordings/get-transcript) |
+| tl;dv | Use **Copy transcript** and paste, or save the copied text as a `.txt` file and upload it. | **Unverified.** [tl;dv copy instructions](https://support.tldv.io/en/articles/6122489-copy-or-download-a-transcript) |
+| Tactiq | Upload `.txt`. Vaundro reads the section after the transcript heading when it recognizes that layout. | **Unverified.** |
+| Dovetail | Upload transcript `.vtt` files first, then use **Import from Dovetail** with the project's highlights CSV. Inspect the preview and map any unrecognized columns. | **Unverified.** The vendor's docs confirm the downloads. Real highlights CSV headers still need checking. [Dovetail export instructions](https://docs.dovetail.com/help/projects/download-project-data), [validation record](dovetail-import-validation.md) |
 
 Not built, on purpose:
 

@@ -6,11 +6,73 @@ when we get some.
 """
 import datetime as dt
 import json
+from pathlib import Path
 
 import pytest
 
 from app.importers.transcripts import TranscriptFormatError, parse_file, parse_text
 from tests.helpers import make_docx, make_project
+
+FIXTURES = Path(__file__).parent / "fixtures" / "recorders"
+
+
+@pytest.mark.parametrize(("filename", "fmt", "speakers", "starts", "ends", "text"), [
+    ("fireflies.json", "json", ["Sam Lee", "Ana Lima"], [480, 5200], [1900, 8750], "saved us time."),
+    ("fireflies.csv", "csv", ["Sam Lee", "Ana Lima"], [480, 5200], [5200, None], "Mostly in spreadsheets, honestly."),
+    ("fireflies.md", "text+speakers", ["Sam Lee", "Ana Lima"], [480, 5200], [5200, None], "saved us time."),
+    ("fireflies-docx.txt", "text+speakers", ["Sam Lee", "Ana Lima"], [480, 5200], [5200, None], "saved us time."),
+    ("fireflies.srt", "srt", ["Sam Lee", "Ana Lima"], [480, 5200], [1900, 8750], "saved us time."),
+    ("grain.md", "text+speakers", ["Sam Lee", "Ana Lima"], [3000, 9125], [9125, None], "a whole afternoon."),
+    ("grain-standard.md", "text+speakers", ["Sam Lee", "Ana Lima"], [3000, 9125], [9125, None], "saved us time."),
+    ("grain.vtt", "vtt", ["Sam Lee", "Ana Lima"], [3000, 9125], [5500, 12_000], "saved us time."),
+    ("grain.srt", "srt", ["Sam Lee", "Ana Lima"], [3000, 9125], [5500, 12_000], "saved us time."),
+    ("otter.txt", "text+speakers", ["Sam Lee", "Ana Lima"], [3000, 9000], [9000, None], "a whole afternoon."),
+    ("otter.srt", "srt", ["Sam Lee", "Ana Lima"], [3000, 9125], [5500, 12_000], "saved us time."),
+    ("fathom.txt", "text+speakers", ["Sam Lee", "Ana Lima"], [3000, 9000], [9000, None], "saved us time."),
+    ("fathom.json", "json", ["Sam Lee", "Ana Lima"], [3000, 9000], [9000, None], "saved us time."),
+    ("tldv.txt", "text+speakers", ["Sam Lee", "Ana Lima"], [3250, 9125], [9125, None], "saved us time."),
+    ("zoom.vtt", "vtt", ["Sam Lee", "Ana Lima"], [3000, 9125], [5500, 12_000], "a whole afternoon."),
+    ("google-meet.txt", "text+speakers", ["Sam Lee", "Ana Lima", "Sam Lee"], [0, None, 300_000],
+     [None, None, None], "What changed?"),
+    ("google-meet-short.txt", "text+speakers", ["Ana Lima"], [0], [None], "moved our interviews on Friday."),
+])
+def test_recorder_download(filename, fmt, speakers, starts, ends, text):
+    data = (FIXTURES / filename).read_bytes()
+    if filename == "fireflies-docx.txt":
+        data = make_docx(data.decode().splitlines())
+        filename = "fireflies.docx"
+    parsed = parse_file(filename, data)
+    segments = [s for s in parsed.segments if s["speaker"]]
+    assert parsed.fmt == fmt
+    assert [(s["speaker"], s["start_ms"], s["end_ms"]) for s in segments] == list(zip(speakers, starts, ends))
+    assert parsed.body.endswith(text)
+    for seg in parsed.segments:
+        start = seg["offset"]
+        line = f"{seg['speaker']}: {seg['text']}" if seg["speaker"] else seg["text"]
+        assert parsed.body[start:start + seg["length"]] == line
+    if filename == "grain.md":
+        assert "send the pricing sheet" not in parsed.body
+        assert parsed.title == "Weekly sync with Acme" and parsed.interview_date == dt.date(2026, 12, 3)
+
+
+@pytest.mark.parametrize("fixture", ["grain-standard.md", "otter.txt", "google-meet.txt"])
+def test_recorder_docx(fixture):
+    text = (FIXTURES / fixture).read_text(encoding="utf-8")
+    expected = parse_file(fixture, text.encode())
+    parsed = parse_file(f"{Path(fixture).stem}.docx", make_docx(text.splitlines()))
+    assert parsed == expected
+
+
+@pytest.mark.parametrize("fixture", ["fathom.txt", "tldv.txt"])
+def test_recorder_clipboard(fixture):
+    data = (FIXTURES / fixture).read_bytes()
+    assert parse_text(data.decode()) == parse_file(fixture, data)
+
+
+def test_unknown_recorder_file_lists_supported_formats():
+    with pytest.raises(TranscriptFormatError, match=r"supported formats: .*\.vtt.*\.txt.*\.csv"):
+        parse_file("unknown.bin", b"unknown")
+
 
 # --- Fireflies: JSON and CSV downloads --------------------------------------------------------
 # Fireflies' help centre lists PDF, DOCX, SRT, CSV, JSON and MD downloads but does not describe the
@@ -64,6 +126,16 @@ def test_generic_json_lists():
     p = parse_file("call.json", json.dumps(nested).encode())
     assert p.body == "Ana: Hello there\nSam: Hi" and p.segments[0]["start_ms"] == 1500
     assert p.segments[0]["end_ms"] == 3000  # filled from the next turn
+
+
+def test_json_millisecond_guess_keeps_explicit_times():
+    turns = [{"speaker": "Sam", "text": "Hi.", "timestamp": "00:00:05.250", "endMs": 6000},
+             {"speaker": "Ana", "text": "Yes.", "start": 100_000, "end": 105_000},
+             {"speaker": "Sam", "text": "Right.", "startSeconds": 120, "endSeconds": 122}]
+    parsed = parse_file("call.json", json.dumps(turns).encode())
+    assert [(s["start_ms"], s["end_ms"]) for s in parsed.segments] == [
+        (5250, 6000), (100_000, 105_000), (120_000, 122_000),
+    ]
 
 
 def test_json_errors():

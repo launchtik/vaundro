@@ -12,7 +12,7 @@ On a project page, use **Upload** with one or many files at once (up to 5 MB eac
 |---|---|
 | `.vtt`, `.srt` | Subtitles with timestamps and speaker names |
 | `.docx`, `.txt`, `.md` | Text; "Name: text" lines and "Name  0:03" headers become speakers |
-| `.json`, `.csv` | Structured transcripts, such as Fireflies' export |
+| `.json`, `.csv` | Structured transcripts, including Fireflies exports and saved Fathom transcript JSON |
 
 Speakers, timestamps, the title and the date are kept when the file has them. You can also
 paste a transcript into the text box; Vaundro recognises the same layouts in pasted text.
@@ -41,30 +41,26 @@ with it if it's restored. Editors and above can undo.
 
 ## From a call recorder or note-taker
 
-| Tool | What to bring | How sure we are |
-|---|---|---|
-| Zoom | The cloud recording's `.vtt` transcript | Works |
-| Microsoft Teams | `.vtt` download | Works |
-| Microsoft Teams | `.docx` download, or text copied from the meeting | Experimental |
-| Google Meet | The transcript Doc, downloaded as `.docx` or `.txt` | Experimental |
-| Otter | `.txt`, `.docx` or `.srt` | Works |
-| Fathom | **Copy Transcript**, then paste | Works |
-| Fireflies | `.json`, `.csv`, `.md`, `.docx` or `.srt` | Experimental |
-| Grain | `.md`, `.docx`, `.srt` or `.vtt` | Experimental |
-| Granola | `.docx` or copied text with `[00:00:00] Name: text` lines | Experimental |
-| tl;dv | Copied transcript, pasted | Experimental |
-| Tactiq | `.txt` download | Experimental |
+| Tool | What to bring |
+|---|---|
+| Zoom | The cloud recording's `.vtt` transcript |
+| Microsoft Teams | `.vtt`, `.docx` or the copied transcript |
+| Google Meet | The transcript Doc, downloaded as `.docx` or `.txt` |
+| Otter | `.txt`, `.docx` or `.srt` with speaker names and timestamps enabled |
+| Fathom | **Copy Transcript**, then paste or upload as `.txt`. You can also upload a saved Fathom transcript JSON response. |
+| Fireflies | `.json`, `.csv`, `.md`, `.docx` or `.srt` with speaker labels and timestamps |
+| Grain | AI-optimized Markdown or a `.md`, `.docx`, `.srt` or `.vtt` transcript. Unzip any bulk download first. |
+| Granola | `.docx` or copied text with `[00:00:00] Name: text` lines |
+| tl;dv | **Copy transcript**, then paste or upload as `.txt` |
+| Tactiq | `.txt` download |
 
-"Experimental" means the reader was built from the tool's documentation, not from a real
-export. If one of these files comes out wrong, please send us a sample with the private parts
-removed (hello@vaundro.com), and we'll fix the reader. Details for each tool are in
-[recorder-formats.md](recorder-formats.md). Vaundro doesn't connect to these tools' accounts;
-you download the file and upload it.
+Import runs on the uploaded file or pasted text. Check the preview for speakers and times.
+See which layouts are unverified and where each comes from in [recorder-formats.md](recorder-formats.md).
 
 ## From Dovetail
 
-Dovetail has no full export, but each project can export its transcripts as `.vtt` files and
-its highlights as a CSV.
+For a move to Vaundro, download the project's transcripts as `.vtt` files and its highlights
+as a CSV.
 
 1. In Vaundro, create a project and upload the `.vtt` files.
 2. On the project page, use **Import from Dovetail** with the highlights CSV. Leave
@@ -85,9 +81,8 @@ Importing the same file again doesn't make duplicates: rows imported before, row
 the file and quotes already highlighted at the same place are listed and skipped. Tick
 **Include highlights already here** to add them again on purpose.
 
-The CSV reader is **experimental**: its column names come from Dovetail's documentation and
-haven't been checked against a real export yet. Use the preview, and tell us if a column
-isn't found.
+The highlights CSV reader is **unverified against a real export**. The preview accepts a manual
+column mapping when the header names differ. [Dovetail import validation](dovetail-import-validation.md)
 
 ## In the API
 
