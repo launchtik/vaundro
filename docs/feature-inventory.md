@@ -210,7 +210,7 @@ Checked by running `services.search` on the sample interviews (Postgres 16, 14 D
 
 | Capability | Status | Evidence |
 |---|---|---|
-| Hosted plans with payments | Planned, February 2027. Plan and billing code is built and off (`HOSTED=false`); not tested against a real Polar account | `app/billing/`, `docs/hosted.md` |
+| Hosted plans with payments | Planned, 7 January 2027. Plan and billing code is built and off (`HOSTED=false`); not tested against a real Polar account | `app/billing/`, `docs/hosted.md` |
 | Hosting region | Railway, United States (US East) | Pricing FAQ, comparison pages |
 | Nightly backups on the hosted service | Running since 18 Dec 2026 (encrypted copy to R2); restore drill done the same day | `/healthz/backup`, `docs/backups.md` |
 | Waitlist | Available | Kit form on vaundro.com |
@@ -240,7 +240,7 @@ Limits live in `PLANS` in `app/billing/__init__.py` and in `site/index.html`.
 
 | Item | Status | Where it's mentioned |
 |---|---|---|
-| Hosted plans | Planned, February 2027 | Site, README, comparison pages |
+| Hosted plans | Planned, 7 January 2027 | Site, README, comparison pages |
 | Single sign-on | Planned (Business) | Pricing table, comparison pages |
 | Direct connections to note-takers and meeting recorders | Not planned | Dropped from the pricing table 14 Dec 2026; `docs/recorder-formats.md` |
 | One-step import of a workspace export | Available (see Data ownership) | Pricing table, FAQ, security page, roadmap |
