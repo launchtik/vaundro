@@ -92,6 +92,9 @@ gets them as they go out. New migrations (0015 to 0055) run on start.
 - Scheduled reports (Team and Business): owners email a report weekly or monthly to everyone who
   can see its project, or to the owners. The email links to the report, its PDF and its Markdown,
   never its text, and each one has a stop link.
+- Notion export (Team and Business): owners connect a Notion internal integration (token stored
+  encrypted, never shown again) and use "Export to Notion" on a report to make a Notion page with
+  its findings and quotes.
 
 ### Accounts and security
 

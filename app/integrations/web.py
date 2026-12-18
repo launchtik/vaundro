@@ -10,9 +10,9 @@ from sqlalchemy.orm import Session
 from app import audit, billing, mail, webhooks
 from app.api.deps import SessionDep
 from app.config import get_settings
-from app.integrations import FEATURE, report_schedule, slack
+from app.integrations import FEATURE, notion, report_schedule, slack
 from app.models import User, WebhookEndpoint, Workspace
-from app.web import WebUser, _redirect, _render, _uuid, _ws
+from app.web import WebUser, _project, _redirect, _render, _uuid, _ws
 
 router = APIRouter(include_in_schema=False)
 
@@ -41,7 +41,7 @@ def _page(request: Request, db: Session, ws: Workspace, **ctx) -> HTMLResponse:
                    every=report_schedule.EVERY, audiences=report_schedule.AUDIENCE, mail_on=mail.enabled(),
                    slack_events=slack.EVENTS, slack_max=slack.MAX_CONNECTIONS,
                    allowed=billing.allows(db, ws, FEATURE, st), problem=billing.feature_problem(db, ws, FEATURE, st),
-                   secret_ok=available(), **ctx)
+                   notion=notion.setting(db, ws), secret_ok=available(), **ctx)
 
 
 @router.get("/w/{slug}/integrations", response_class=HTMLResponse)
@@ -129,3 +129,44 @@ def report_schedule_off(slug: str, report_id: str, request: Request, user: User 
     report_schedule.set_schedule(db, ws, found[0], None, "", user, request)
     db.commit()
     return _redirect(_here(ws, "reports"), "Schedule removed. No more emails for that report.")
+
+
+@router.post("/w/{slug}/integrations/notion", response_class=HTMLResponse)
+async def notion_save(slug: str, request: Request, user: User = WebUser, db: Session = SessionDep):
+    ws = _owner_ws(request, db, slug)
+    _require(request, db, ws)
+    form = await request.form()
+    try:
+        notion.save(db, ws, str(form.get("token", "")), str(form.get("parent", "")), user, request)
+    except notion.NotionError as e:
+        return _page(request, db, ws, notion_error=str(e))
+    db.commit()
+    return _redirect(_here(ws, "notion"), "Notion connected. Export a report from its page.")
+
+
+@router.post("/w/{slug}/integrations/notion/remove")
+def notion_remove(slug: str, request: Request, user: User = WebUser, db: Session = SessionDep):
+    ws = _owner_ws(request, db, slug)
+    notion.remove(db, ws, user, request)
+    db.commit()
+    return _redirect(_here(ws, "notion"), "Notion disconnected. The saved token is deleted.")
+
+
+@router.post("/p/{project_id}/r/{report_id}/notion")
+def notion_export(project_id: str, report_id: str, request: Request, user: User = WebUser,
+                  db: Session = SessionDep):
+    if get_settings().demo_mode:
+        raise HTTPException(404, "not found")
+    p, ws = _project(request, db, _uuid(project_id), "owner")
+    from app import reports
+    r = reports.get(db, p.id, _uuid(report_id))
+    if r is None:
+        raise HTTPException(404, "report not found")
+    _require(request, db, ws)
+    here = f"/p/{p.id}/r/{r.id}"
+    try:
+        url = notion.export(db, ws, p, r, user, get_settings().base_url or str(request.base_url), request)
+    except notion.NotionError as e:
+        return _redirect(here, f"Not exported to Notion. {e}")
+    db.commit()
+    return _redirect(here, f"Exported to Notion: {url}" if url else "Exported to Notion.")

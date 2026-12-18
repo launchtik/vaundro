@@ -45,3 +45,17 @@ schedule without signing in. Server email must be set up (see [configuration](co
 
 Team and Business on the hosted service. Off the plan nothing is sent and the schedule waits; owners can still
 remove it.
+
+## Notion export
+
+An owner connects Notion once, then uses **Export to Notion** on any report's page to make a Notion page with the
+report's summary, findings, quotes and sources, in the same order as the Markdown download.
+
+1. In Notion, open Settings → Connections → Develop or manage integrations, make an **internal integration** for
+   your Notion workspace, and copy its token.
+2. Open the page the exports should go under, and share it with the integration (••• → Connections).
+3. On the Integrations page, paste the token and the page's address (or id) and press **Connect Notion**.
+
+The token is stored encrypted with `SECRET_KEY` and never shown again; only its last four characters are. Each
+export makes a new page. Links in the page lead back to Vaundro and open only for people who can see the project.
+Only workspace owners can export, and only api.notion.com is called. Team and Business on the hosted service.
