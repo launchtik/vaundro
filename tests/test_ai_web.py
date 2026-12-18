@@ -41,7 +41,10 @@ def test_ai_pages_with_fake_provider(client):
         assert r.status_code == 200 and "Mobile" in r.text and "Tag these highlights" in r.text
 
         r = client.post(f"/p/{pid}/ai/ask", data={"question": "What do they say about pricing?"}, follow_redirects=True)
-        assert 'class="cite" href="#a1-1"' in r.text and 'id="a1-1"' in r.text
+        ans = client.get(f"/api/v1/projects/{pid}/ai/results", params={"kind": "answer"}).json()[0]
+        c1 = ans["result"]["citations"][0]
+        assert f'class="cite" id="ref-{ans["id"]}-1" href="/p/{pid}/t/{c1["transcript_id"]}?cite={ans["id"]}.1#found"' in r.text
+        assert f'id="c-{ans["id"]}-1"' in r.text
         assert "Save as highlight" in r.text
 
         t = {x["title"]: x for x in client.get(f"/api/v1/projects/{pid}/transcripts").json()}["Tom Becker Plumbing"]

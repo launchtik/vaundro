@@ -21,8 +21,8 @@ from sqlalchemy.orm import Session, defer
 
 from app.importers.common import clean_text
 from app import textmatch
-from app import (access_log, audit, auth, billing, onboarding, recording, recycle_bin, search_view, services, spread,
-                 terms, usage)
+from app import (access_log, audit, auth, billing, citations, onboarding, recording, recycle_bin, search_view, services,
+                 spread, terms, usage)
 from app.ai import analysis
 from app.ai import settings as ai_settings
 from app.ai.providers import AIError
@@ -930,11 +930,13 @@ def _transcript(db: Session, p: Project, transcript_id: uuid.UUID) -> Transcript
     return t
 
 
-def render_body(t: Transcript, items: list[Highlight], found: tuple[int, int] | None = None) -> Markup:
+def render_body(t: Transcript, items: list[Highlight], found: tuple[int, int] | None = None, mark: str = "") -> Markup:
     """Transcript text as spans. The text nodes add up to exactly `t.body`, so the
     browser can turn a selection into character offsets. Timestamps are drawn with
     CSS (::before), which keeps them out of the selected text. `found` marks the passage a search result
-    points at (class "found"; its first span has id "found")."""
+    points at (class "found"; its first span has id "found"). `mark` adds classes to that passage: "cited" when it
+    is a quote an AI answer or summary cited (described by the note above the transcript), "stale" when the quoted
+    words were edited away and the passage only shows where they were."""
     cuts = {0, len(t.body)}
     if found:
         cuts.update(found)
@@ -1001,8 +1003,11 @@ def render_body(t: Transcript, items: list[Highlight], found: tuple[int, int] | 
             attrs += f' data-h="{" ".join(ids)}"'
         if found and found[0] <= a and b <= found[1]:
             cls.append("found")
+            cls.extend(mark.split())
             if a == found[0]:
                 attrs = ' id="found" tabindex="-1"' + attrs
+                if mark:
+                    attrs += ' aria-describedby="cite-from cite-status"'
         if open_u:
             cls.append("unsure")
         why = open_c[min(open_c)] if open_c else None
@@ -1016,29 +1021,55 @@ def render_body(t: Transcript, items: list[Highlight], found: tuple[int, int] | 
     return Markup("".join(out))
 
 
+def _cited(db: Session, p: Project, t: Transcript, ref: str) -> dict | None:
+    """?cite=<result id>.<n>: a quote an AI answer or summary of this project cited from this transcript, where it
+    sits now, and where "Back" goes. Anything else (another project's result, another transcript) is ignored."""
+    parsed = citations.parse_ref(ref)
+    r = db.get(AIResult, parsed[0]) if parsed else None
+    if r is None or r.project_id != p.id:
+        return None
+    n = parsed[1]
+    c = citations.item(r, n)
+    if c is None or citations.transcript_id_of(r, c) != str(t.id):
+        return None
+    if r.kind == "answer":
+        back, question = f"/p/{p.id}/ai?r={r.id}#ref-{r.id}-{n}", (r.result or {}).get("question") or r.question
+    else:
+        back, question = f"#kp-{n}", None
+    return {"n": n, "kind": r.kind, "question": question, "back": back, "quote": c.get("quote", ""),
+            "place": citations.place_of(t.body, c)}
+
+
 @router.get("/p/{project_id}/t/{transcript_id}", response_class=HTMLResponse)
 def transcript(project_id: uuid.UUID, transcript_id: uuid.UUID, request: Request, at: str = "", src: str = "",
-               user: User = WebUser, db: Session = SessionDep):
+               cite: str = "", user: User = WebUser, db: Session = SessionDep):
     p, ws = _project(request, db, project_id, "viewer")
     t = _transcript(db, p, transcript_id)
     found = None  # ?at=START-END from a search result: the passage to show
     if m := re.fullmatch(r"(\d{1,9})-(\d{1,9})", at):
         s0, e0 = int(m[1]), min(int(m[2]), len(t.body))
         found = (s0, e0) if s0 < e0 else None
+    cited, mark = _cited(db, p, t, cite) if cite else None, ""
+    if cited and cited["place"].found:  # a cited quote: the quote itself, found again if the text moved
+        found = (cited["place"].start, cited["place"].end)
+        mark = "cited stale" if cited["place"].status == "changed" else "cited"
     access_log.record_request_view(db, request, t, ws.id)
     db.commit()
     usage.record("transcript_opened", ws.id)
-    if src == "cite":  # the transcript link under an AI answer
+    if src == "cite" or cited:  # from a quote an AI answer cited
         usage.record("citation_opened", ws.id)
     items = db.scalars(select(Highlight).where(Highlight.transcript_id == t.id).order_by(Highlight.start_offset)).all()
     tags = services.tags_for_project(db, p)
     summary = _latest(db, p.id, "summary", t.id)
+    summary = summary[0] if summary else None
     from app import comments, comments_web
     talk = comments_web.discussion(request, db, p, ws, comments.target(db, p, "transcript", t.id), user)
-    return _render(request, "transcript.html", ws=ws, project=p, t=t, items=items, body_html=render_body(t, items, found),
+    return _render(request, "transcript.html", ws=ws, project=p, t=t, items=items,
+                   body_html=render_body(t, items, found, mark), cited=cited,
                    talk=talk, hl_talk=comments.counts(db, "highlight", [h.id for h in items]),
                    correctable=correct.correctable(t), to_check=to_check(t.segments),
-                   summary=summary[0] if summary else None, tags=tags, tags_data=[{"id": str(x.id), "name": x.name} for x in tags],
+                   summary=summary, places=citations.places(db, p.id, [summary] if summary else []),
+                   tags=tags, tags_data=[{"id": str(x.id), "name": x.name} for x in tags],
                    walk=_walkthrough(request, db, p, ws))
 
 
@@ -1174,9 +1205,30 @@ def delete_highlight(project_id: uuid.UUID, highlight_id: uuid.UUID, request: Re
 # Every AI action is a plain form post that runs the call, saves the result and
 # redirects to a page that shows it. Errors come back as the flash message.
 
-def _cite_links(answer: str, prefix: str = "c") -> Markup:
-    """Escape an answer and turn [1], [2] into links to its citations (#<prefix>-1 …)."""
-    return Markup(re.sub(r"\[(\d{1,2})\]", rf'<a class="cite" href="#{prefix}-\1">[\1]</a>', str(escape(answer))))
+def _cite_links(answer: str, result_id=None, cites=(), project_id=None, places=None) -> Markup:
+    """Escape an answer and turn [1], [2] into links. A quote that is still in its interview opens the interview at
+    the quote; any other goes to its entry under the answer (#c-<result id>-<n>), which says what is wrong with it.
+    The first [n] of each number carries id ref-<result id>-<n>, so "Back to the answer" returns to it.
+    Called with a prefix alone (cross-project answers), [n] links to #<prefix>-<n> on the same page."""
+    if project_id is None:
+        prefix = result_id or "c"
+        return Markup(re.sub(r"\[(\d{1,2})\]", rf'<a class="cite" href="#{prefix}-\1">[\1]</a>', str(escape(answer))))
+    by_n = {c.get("n"): c for c in cites or []}
+    seen: set[int] = set()
+
+    def link(m: re.Match) -> str:
+        n = int(m[1])
+        c, place = by_n.get(n), (places or {}).get(f"{result_id}.{n}")
+        anchor = "" if n in seen else f' id="ref-{result_id}-{n}"'
+        seen.add(n)
+        if c and c.get("transcript_id") and place and place.found and place.status != "changed":
+            href = f"/p/{project_id}/t/{c['transcript_id']}?cite={result_id}.{n}#found"
+            label = f"Quote {n}, in {c.get('transcript_title') or 'the interview'}"
+        else:
+            href, label = f"#c-{result_id}-{n}", f"Quote {n}, below"
+        return f'<a class="cite"{anchor} href="{href}" title="{escape(label)}" aria-label="{escape(label)}">[{n}]</a>'
+
+    return Markup(re.sub(r"\[(\d{1,2})\]", link, str(escape(answer))))
 
 
 templates.env.filters["cite_links"] = _cite_links
@@ -1222,6 +1274,14 @@ def ai_page(project_id: uuid.UUID, request: Request, user: User = WebUser, db: S
     themes = _latest(db, p.id, "themes")
     answers = _latest(db, p.id, "answer", limit=10)
     selected = request.query_params.get("r")
+    if selected and not any(str(a.id) == selected for a in answers):
+        # An older answer (back from one of its quotes, or a link to it) is shown even when ten newer ones exist.
+        try:
+            older = db.get(AIResult, uuid.UUID(selected))
+        except ValueError:
+            older = None
+        if older and older.project_id == p.id and older.kind == "answer":
+            answers.insert(0, older)
     if selected:  # show the answer that was just asked first
         answers.sort(key=lambda a: str(a.id) != selected)
     samples = demo_mode.sample_questions(p.name) if demo_mode.enabled() else []
@@ -1237,7 +1297,7 @@ def ai_page(project_id: uuid.UUID, request: Request, user: User = WebUser, db: S
                                                              if c.get("verified")]) for a in answers}
     return _render(request, "ai.html", ws=ws, project=p, themes=themes[0] if themes else None, answers=answers,
                    theme_spreads=theme_spreads, answer_spreads=answer_spreads,
-                   n_transcripts=n_transcripts, n_highlights=n_highlights,
+                   n_transcripts=n_transcripts, n_highlights=n_highlights, places=citations.places(db, p.id, answers),
                    recordings={str(k): v for k, v in _transcript_names(db, p.id)[1].items()},
                    ai=ai_settings.read(db, ws.id), sample_questions=closest + [q for q in samples if q not in closest],
                    closest=closest)

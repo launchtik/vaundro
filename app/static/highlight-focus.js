@@ -94,6 +94,35 @@
     requestAnimationFrame(() => { center(found, "auto"); found.focus({ preventScroll: true }); });
   }
 
+  // A quote an AI answer or summary cited (?cite=…#found): "Show the quote again" brings it back to the middle and
+  // lights it up again (the light is a CSS animation, replayed by taking its class off and putting it back).
+  const again = document.querySelector(".cite-again");
+  if (again && found) again.addEventListener("click", () => {
+    view("transcript");
+    center(found, motion());
+    body.querySelectorAll(".found.cited").forEach(s => { s.classList.remove("cited"); void s.offsetWidth; s.classList.add("cited"); });
+    found.focus({ preventScroll: true });
+  });
+
+  // A target hidden in a closed <details> (a summary key point, #kp-2) is opened, put in view and focused.
+  function reveal(el, behavior) {
+    for (let d = el.closest("details:not([open])"); d; d = d.parentElement && d.parentElement.closest("details:not([open])")) d.open = true;
+    view(el.closest(".hl-col") ? "highlights" : "transcript");
+    if (!el.hasAttribute("tabindex")) el.setAttribute("tabindex", "-1");
+    requestAnimationFrame(() => { center(el, behavior); el.focus({ preventScroll: true }); });
+  }
+  // "Back to the summary" on the same page: no reload, the key point comes back into view.
+  document.querySelectorAll('.cite-back[href^="#"]').forEach(a => a.addEventListener("click", e => {
+    const el = document.getElementById(a.getAttribute("href").slice(1));
+    if (!el) return;
+    e.preventDefault();
+    reveal(el, motion());
+  }));
+  if (/^#kp-\d+$/.test(hash) && !kept) {
+    const el = document.getElementById(hash.slice(1));
+    if (el) reveal(el, "auto");
+  }
+
   // Arriving with #h-<id> (after saving a highlight, or from a link): the card and its passage both in the middle.
   if (hash.startsWith("#h-")) {
     const id = hash.slice(3), card = mark(id), span = passage(id);

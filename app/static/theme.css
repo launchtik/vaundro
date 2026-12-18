@@ -646,6 +646,28 @@ button.guide-open[hidden] { display: none; }
 .empty.guide .empty-more { font-size: .98rem; padding-top: .7rem; }
 @media (max-width: 640px) { .empty.guide { padding: 1.1rem 1rem .9rem; } .empty.guide .empty-title { font-size: 1.25rem; } }
 @media print { .empty.guide, button.guide-open { display: none; } }
+/* Cited quotes (?cite=…): a note above the transcript says where the quote came from and leads back; the quote
+   itself lights up, then settles to a thin underline so it doesn't sit there shouting. Words that were edited away
+   are marked in the warning colour instead. "Show the quote again" (highlight-focus.js) replays the light. */
+.cite-bar { margin: .2rem 0 .6rem; padding: .55rem .8rem; background: var(--card); border: var(--border); border-left: 3px solid var(--accent); border-radius: var(--radius); }
+.cite-bar p { margin: 0; }
+.cite-bar p + p { margin-top: .25rem; }
+.cite-bar p:empty { display: none; }
+.cite-bar .cite-actions { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem 1rem; }
+.cite-bar button.link { font-size: inherit; }
+@media (min-width: 861px) { .reader .cite-bar { position: sticky; top: 0; z-index: 3; } }
+.body .found.cited { background: transparent; box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--accent) 55%, transparent); animation: cite-light 2.8s ease-out 1; }
+.body .found.cited.stale { box-shadow: inset 0 -2px 0 var(--warn); animation-name: cite-light-stale; }
+@keyframes cite-light { 0%, 50% { background: color-mix(in srgb, var(--accent) 24%, transparent); box-shadow: inset 0 -2px 0 var(--accent); } }
+@keyframes cite-light-stale { 0%, 50% { background: color-mix(in srgb, var(--warn) 22%, transparent); } }
+@media (prefers-reduced-motion: reduce) {
+  .body .found.cited { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+  .body .found.cited.stale { background: color-mix(in srgb, var(--warn) 14%, transparent); }
+}
+/* Back on the AI page: the [n] that was followed, in the middle of the screen, lit for a moment. */
+.answer-text .cite { scroll-margin-block: 35vh; border-radius: 3px; }
+.answer-text .cite:target { animation: cite-light 2.8s ease-out 1; outline: 2px solid var(--accent); outline-offset: 1px; }
+.citations li, .key-point { scroll-margin-block: 20vh; }
 /* First run: the sample-project offer on sheets 2 and 3, a plain line under the sheet's note. */
 .sample-start { margin: .6rem 0 0; }
 .sample-start button.link { font: inherit; text-decoration: underline; text-underline-offset: .15em; }
