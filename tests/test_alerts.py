@@ -21,6 +21,8 @@ def on(client, monkeypatch):
     with SessionLocal() as db:
         db.execute(text("DELETE FROM alert_state"))
         db.execute(text("DELETE FROM backup_runs"))
+        db.execute(text("DELETE FROM mail_counts"))           # other tests' email and transcription would
+        db.execute(text("DELETE FROM transcription_usage"))   # look like a spike (app/ops_responses.py)
         db.commit()
     alerts._take_errors()
     mail.outbox.clear()

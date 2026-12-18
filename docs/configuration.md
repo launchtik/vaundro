@@ -88,6 +88,7 @@ payments. Without it, nothing is ever emailed. Any SMTP service works; see [emai
 | `MAIL_REPLY_TO` | none | Where replies go, such as your support address |
 | `MAIL_BACKEND` | `smtp` | `resend` sends through Resend's HTTPS API instead of SMTP, for hosts that block SMTP (Railway's Trial and Hobby plans); needs `MAIL_FROM`. `memory` keeps messages in the process instead of sending them (tests) |
 | `RESEND_API_KEY` | `SMTP_PASSWORD` | Resend API key for `MAIL_BACKEND=resend`. Unset = the key already in `SMTP_PASSWORD` |
+| `RESEND_WEBHOOK_SECRET` | none | Signing secret of a Resend webhook pointed at `/hooks/resend`, so bounces and spam reports are counted ([alerts.md](alerts.md#email-bounces)) |
 | `EMAIL_CHECK_SIGNUPS` | on when email is set up | `false` lets accounts from open sign-up in without confirming their address. Accounts from invite links and `/setup` are never asked |
 | `MAIL_ONLY_TO` | none | Only these recipients get email: addresses and whole domains, comma-separated (`me@example.com, @example.com`). Messages to anyone else are logged as held and not sent. For a staging copy; with `STAGING=true`, unset means nobody gets email |
 
@@ -155,6 +156,10 @@ See [alerts.md](alerts.md).
 | `ALERT_CHECK_MINUTES` | `5` | How often to check |
 | `ALERT_REPEAT_HOURS` | `12` | Repeat an alert this often while the problem lasts |
 | `ALERT_ERROR_THRESHOLD` | `5` | Server errors in one check before an alert |
+| `ALERT_EMAIL_FAILURES` | `3` | Emails that couldn't be sent in about an hour before an alert |
+| `ALERT_SPIKE_FACTOR` | `3` | A day with this many times the usual daily transcription or email counts as a spike |
+| `ALERT_SPIKE_MIN_HOURS` | `3` | ...and only with at least this many hours transcribed that day |
+| `ALERT_SPIKE_MIN_EMAILS` | `60` | ...or at least this many emails sent that day |
 
 ## Error reports
 

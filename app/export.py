@@ -53,7 +53,7 @@ NOT_EXPORTED = {
     "audit_events": "the server's own record; stays where it happened",
     "transcript_views": "the server's own record; stays where it happened",
     "railway_audit_events": "server", "railway_audit_runs": "server", "backup_runs": "server",
-    "restore_drills": "server", "alert_state": "server", "transcription_workers": "server",
+    "restore_drills": "server", "alert_state": "server", "mail_counts": "server", "transcription_workers": "server",
     "billing_subscriptions": "billing belongs to the server that bills", "billing_webhook_events": "billing",
     "billing_notices": "billing", "billing_orders": "billing", "transcription_usage": "billing", "usage_counts": "server analytics",
     "usage_seen": "server analytics", "workspace_onboarding": "server analytics",

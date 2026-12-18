@@ -183,9 +183,42 @@ def test_unexpected_error_is_not_shown_raw(client, tx_on):
     _, proj = make_project(client)
     pid = proj["id"]
     _upload(client, pid)
-    _worker(FakeTranscriber(error=RuntimeError("onnxruntime: secret internal detail"))).run_once()
-    err = client.get(f"/p/{pid}/recordings.json").json()["jobs"][0]["error"]
-    assert "secret" not in err and "server log" in err
+    w = _worker(FakeTranscriber(error=RuntimeError("onnxruntime: secret internal detail")))
+    w.run_once()
+    job = client.get(f"/p/{pid}/recordings.json").json()["jobs"][0]
+    assert job["status"] == "queued" and not job["error"]       # the server's fault: tried again first
+    assert _audio_pieces(job["id"]) > 0                          # with the recording it already has
+    w.run_once()
+    job = client.get(f"/p/{pid}/recordings.json").json()["jobs"][0]
+    assert job["status"] == "failed"
+    assert "secret" not in job["error"] and "server log" in job["error"]
+    row = _job(job["id"])
+    assert row.server_fault and row.retried_at is not None and row.attempts == 2
+    assert _audio_pieces(job["id"]) == 0
+
+
+def test_an_error_about_the_file_is_not_retried(client, tx_on):
+    _, proj = make_project(client)
+    pid = proj["id"]
+    _upload(client, pid)
+    _worker(FakeTranscriber(error=TranscriptionError("This file has no sound track."))).run_once()
+    job_id = client.get(f"/p/{pid}/recordings.json").json()["jobs"][0]["id"]
+    row = _job(job_id)
+    assert row.status == "failed" and row.attempts == 1 and not row.server_fault and row.retried_at is None
+
+
+def test_a_crash_then_success_finishes(client, tx_on):
+    _, proj = make_project(client)
+    pid = proj["id"]
+    _upload(client, pid)
+    job_id = client.get(f"/p/{pid}/recordings.json").json()["jobs"][0]["id"]
+    fake = FakeTranscriber(error=MemoryError())
+    w = _worker(fake)
+    w.run_once()
+    fake.error = None
+    w.run_once()
+    row = _job(job_id)
+    assert row.status == "done" and row.transcript_id and row.retried_at is not None and not row.server_fault
 
 
 def test_no_speech_fails_clearly(client, tx_on):
@@ -222,7 +255,7 @@ def test_stale_jobs_are_retried_then_failed(client, tx_on):
     w = _worker(FakeTranscriber())
     with SessionLocal() as db:
         w._requeue_stale(db)
-    assert _job(job_id).status == "queued"
+    assert _job(job_id).status == "queued" and _job(job_id).retried_at is not None
     with SessionLocal() as db:
         db.execute(text("UPDATE transcription_jobs SET status='running', attempts=2, "
                         "heartbeat_at = now() - interval '1 hour' WHERE id = :j"), {"j": job_id})
@@ -230,6 +263,7 @@ def test_stale_jobs_are_retried_then_failed(client, tx_on):
         w._requeue_stale(db)
     job = _job(job_id)
     assert job.status == "failed" and "stopped twice" in job.error and _audio_pieces(job_id) == 0
+    assert job.server_fault
 
 
 def test_worker_frees_its_model_when_idle_and_reloads_it(client, tx_on, monkeypatch):
@@ -374,7 +408,9 @@ def test_a_model_that_cant_be_downloaded_is_explained(client, tx_on):
     def factory(model, language):
         raise mdl.ModelUnavailable("parakeet-v3: download does not match its pinned SHA-256")
 
-    jobs.Worker(transcriber_factory=factory, worker_id="test-worker").run_once()
+    w = jobs.Worker(transcriber_factory=factory, worker_id="test-worker")
+    w.run_once()  # a download can fail once and work the next time: tried again first
+    w.run_once()
     err = client.get(f"/p/{pid}/recordings.json").json()["jobs"][0]["error"]
     assert err == jobs.MODEL_UNAVAILABLE and "SHA" not in err
 

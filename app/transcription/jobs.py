@@ -282,9 +282,11 @@ class Worker:
         for job in stale:
             if job.attempts >= MAX_ATTEMPTS:
                 self._fail(db, job, "The transcription stopped twice before finishing (the server may have run "
-                                    "out of memory). Try a shorter recording, or ask whoever runs this server.")
+                                    "out of memory). Try a shorter recording, or ask whoever runs this server.",
+                           server_fault=True)
             else:
-                job.status, job.stage, job.progress = "queued", None, 0
+                job.status, job.stage, job.progress, job.retried_at = "queued", None, 0, _now(db)
+                log.warning("transcription %s stopped without finishing; queued again", job.id)
         # The form is read whole before a job exists, so "uploading" only lasts while it is copied into the
         # database. One left in that state was cut off by a restart: without this it showed as uploading forever.
         for job in db.scalars(select(TranscriptionJob).where(
@@ -319,8 +321,8 @@ class Worker:
         db.commit()
         return row[0] if row else None
 
-    def _fail(self, db: Session, job: TranscriptionJob, message: str) -> None:
-        job.status, job.error, job.finished_at = "failed", message, _now(db)
+    def _fail(self, db: Session, job: TranscriptionJob, message: str, *, server_fault: bool = False) -> None:
+        job.status, job.error, job.finished_at, job.server_fault = "failed", message, _now(db), server_fault
         db.execute(text("DELETE FROM transcription_audio WHERE job_id = :j"), {"j": job.id})
 
     def _transcriber(self, model: str, language: str):
@@ -399,6 +401,7 @@ class Worker:
         except Held:
             log.info("transcription %s is held until the workspace's plan has room for it", job_id)
         except Exception as e:
+            server_fault = not isinstance(e, engine.TranscriptionError)  # a TranscriptionError is about the file
             if isinstance(e, engine.TranscriptionError):
                 message = str(e)
             elif isinstance(e, mdl.ModelUnavailable):
@@ -408,10 +411,18 @@ class Worker:
                 log.exception("transcription %s failed", job_id)
                 message = "Something went wrong while transcribing this recording. The details are in the server log."
             with self.session_factory() as db:
-                job = db.get(TranscriptionJob, job_id)
-                if job is not None:
-                    self._fail(db, job, message)
-                    db.commit()
+                job = db.get(TranscriptionJob, job_id, with_for_update=True)
+                if job is None or job.status != "running":
+                    pass  # cancelled or already handed on meanwhile
+                elif server_fault and job.attempts < MAX_ATTEMPTS:
+                    # The server's fault, and maybe passing (memory, a download, the database): one more try.
+                    # The recording is still in transcription_audio, so nothing has to be uploaded again.
+                    job.status, job.stage, job.progress, job.error = "queued", None, 0, None
+                    job.retried_at = _now(db)
+                    log.warning("transcription %s failed on try %d; queued again", job_id, job.attempts)
+                else:
+                    self._fail(db, job, message, server_fault=server_fault)
+                db.commit()
         finally:
             stop_beat.set()
             if path and os.path.exists(path):

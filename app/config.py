@@ -100,6 +100,13 @@ class Settings(BaseSettings):
     alert_check_minutes: int = 5
     alert_repeat_hours: int = 12             # repeat while a problem lasts
     alert_error_threshold: int = 5           # server errors in one check before an alert
+    # Automatic ops responses (master plan step 31, docs/alerts.md): failed recordings, email that can't be sent
+    # or bounces, and days that cost far more than usual.
+    alert_email_failures: int = 3            # emails that couldn't be sent in an hour before an alert
+    alert_spike_factor: float = 3.0          # a day this many times the 7-day daily average is a spike
+    alert_spike_min_hours: float = 3.0       # ...and at least this many hours transcribed in the day
+    alert_spike_min_emails: int = 60         # ...or this many emails sent in the day
+    resend_webhook_secret: SecretStr | None = None  # Resend's webhook signing secret (whsec_...): bounce counts
 
     # Error reports to Sentry (docs/error-reports.md): each unhandled error with its stack trace, never
     # interview text, request bodies, query strings, cookies, headers, IP addresses or who was signed in.
@@ -226,7 +233,7 @@ class Settings(BaseSettings):
     @field_validator("secret_key", "ai_api_key", "ai_model", "ai_base_url", "ai_api_version", "ai_allow_private_urls", "setup_token", "base_url", "cookie_secure",
                      "railway_audit_token", "railway_audit_workspace_id", "railway_audit_project_id",
                      "railway_project_id", "backup_s3_endpoint", "backup_s3_bucket", "backup_s3_access_key_id",
-                     "backup_s3_secret_access_key", "backup_age_recipient", "alert_email", "alert_watch_url", "sentry_dsn", "sentry_environment", "sentry_release", "resend_api_key", "polar_access_token", "polar_webhook_secret", "polar_product_starter",
+                     "backup_s3_secret_access_key", "backup_age_recipient", "alert_email", "alert_watch_url", "sentry_dsn", "sentry_environment", "sentry_release", "resend_api_key", "resend_webhook_secret", "polar_access_token", "polar_webhook_secret", "polar_product_starter",
                      "polar_product_team", "polar_product_business", "polar_product_starter_yearly",
                      "polar_product_team_yearly", "polar_product_business_yearly", "polar_launch_discount_starter",
                      "polar_launch_discount_team", "polar_launch_discount_business", "polar_launch_discount_starter_yearly",

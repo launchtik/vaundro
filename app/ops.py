@@ -307,6 +307,7 @@ class Infra:
     railway: dict
     mail_on: bool
     mail_backend: str
+    responses: dict  # app.ops_responses.summary: email in 24 hours, recordings retried/failed by the server
 
 
 def last_drill(db: Session) -> RestoreDrill | None:
@@ -323,7 +324,7 @@ def record_drill(db: Session, recorded_by: str | None, copy_key: str | None = No
 
 
 def infrastructure(db: Session, settings: Settings | None = None, now: datetime | None = None) -> Infra:
-    from app import alerts, backups, mail, railway_audit
+    from app import alerts, backups, mail, ops_responses, railway_audit
     s = settings or get_settings()
     now = now or billing.now()
     workers = [(wid, seen, now - seen < timedelta(minutes=5)) for wid, seen in db.execute(text(
@@ -344,7 +345,8 @@ def infrastructure(db: Session, settings: Settings | None = None, now: datetime 
         drill_due=bool(b["enabled"]) and (drill is None or now - drill.done_at > timedelta(days=DRILL_DUE_DAYS)),
         alerts_on=alerts.enabled(s),
         open_alerts=[(r.title, r.since) for r in db.execute(text("SELECT title, since FROM alert_state ORDER BY since"))],
-        railway=railway_audit.status(db, s), mail_on=mail.can_send(s), mail_backend=s.mail_backend)
+        railway=railway_audit.status(db, s), mail_on=mail.can_send(s), mail_backend=s.mail_backend,
+        responses=ops_responses.summary(db))
 
 
 # --- formatting ---------------------------------------------------------------------------------------------
