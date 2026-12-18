@@ -11,14 +11,14 @@
   interviews in the file, so each download is recorded in the transcript access log.
 - export_emails: the owners who want an email when a scheduled export is ready (a link only, never content).
 
-Revision ID: 0042
-Revises: 0041
+Revision ID: 0043
+Revises: 0042
 Create Date: 2026-12-18
 """
 from alembic import op
 
-revision = "0042"
-down_revision = "0041"
+revision = "0043"
+down_revision = "0042"
 branch_labels = None
 depends_on = None
 

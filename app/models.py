@@ -714,7 +714,7 @@ class TagVersion(Base):
 
 
 class ExportSchedule(Base):
-    """A workspace's scheduled exports (app/scheduled_exports.py, migration 0042)."""
+    """A workspace's scheduled exports (app/scheduled_exports.py, migration 0043)."""
     __tablename__ = "export_schedules"
     workspace_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("workspaces.id", ondelete="CASCADE"), primary_key=True)
     every: Mapped[str] = mapped_column(Text)  # week | month
