@@ -133,11 +133,11 @@ Product name: Vaundro (picked by the maintainer on 11 Dec 2026). The name appear
 ## Branches and deploys (docs/releases.md)
 
 - `main` deploys the demo, the private staging copy (Railway service `staging`, `STAGING=true`, its own
-  database, Polar sandbox) and vaundro.com. `release` deploys app.vaundro.com (service `vaundro`) and the
+  database, Polar sandbox) and vaundro.com. `live` deploys app.vaundro.com (service `vaundro`) and the
   transcription worker (service `transcribe`, same database as the app, so it must match the app's migrations).
-- Release = fast-forward `release` to a tested commit on `main`: `python3 scripts/release_app.py` (refuses
-  anything else). Never commit to, force-push or delete `release`. Hotfix: PR into `release`, then merge
-  `release` into `main` with a merge commit.
+- Release = fast-forward `live` to a tested commit on `main`: `python3 scripts/release_app.py` (refuses
+  anything else). Never commit to, force-push or delete `live`. Hotfix: PR into `live`, then merge
+  `live` into `main` with a merge commit.
 - A Railway rollback can't cross a migration (older code won't start on a newer schema): fix forward.
 - Staging email goes only to `MAIL_ONLY_TO`; staging refuses `POLAR_SERVER=production`.
 
