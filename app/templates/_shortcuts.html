@@ -1,0 +1,26 @@
+{#- The keyboard shortcuts, from app/shortcuts.py: in the sheet that ? opens (base.html) and on the Help page.
+    `editor` leaves out the keys that only editors can use. -#}
+{% macro keys(s) -%}
+{%- for k in s.keys %}{% if not loop.first %}<span class="kb-then"> then </span>{% endif %}<kbd>{{ k }}</kbd>{% endfor -%}
+{%- endmacro %}
+{% macro shortcut_list(editor=True, heading='h3') %}
+<div class="kb-groups">
+{%- for label, items in shortcut_groups %}
+  {%- set shown = items if editor else items|rejectattr('editors_only')|list %}
+  {%- if shown %}
+  <section class="kb-group">
+    <{{ heading }} class="kb-group-h">{{ label }}</{{ heading }}>
+    <dl class="kb-list">
+      {%- for s in shown %}
+      <div class="kb-row"><dt>{{ keys(s) }}</dt><dd>{{ s.action }}</dd></div>
+      {%- endfor %}
+    </dl>
+  </section>
+  {%- endif %}
+{%- endfor %}
+</div>
+{% endmacro %}
+{% macro shortcut_switch() %}
+<p class="kb-switch" hidden><label><input type="checkbox" data-kb-switch> Use single-key shortcuts</label>
+  <span class="small muted">Turn them off if they get in the way of a screen reader or speech input. This browser remembers your choice.</span></p>
+{% endmacro %}

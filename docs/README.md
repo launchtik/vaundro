@@ -20,6 +20,7 @@ is protected, is explained on the website: [security](https://vaundro.com/securi
 - [Redacting sensitive details](redaction.md): take names, emails, phone numbers and account details out of an interview, with a preview first
 - [Collections](collections.md): shared sets of highlights from any project
 - [Recycle bin and version history](recycle-bin.md): bring back deleted work and earlier versions of reports
+- [Keyboard shortcuts](keyboard-shortcuts.md): the keys for search, moving through highlights and interviews, and tagging
 - [Alerts by email](alerts.md): hear when the site is down or a backup stops
 - [Error reports](error-reports.md): send app and worker errors to Sentry, cleaned of personal details (off by default)
 - [Operator dashboard](admin-dashboard.md): revenue, customers, usage and server health on one private page

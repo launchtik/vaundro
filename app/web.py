@@ -28,7 +28,7 @@ from app.ai import settings as ai_settings
 from app import help as help_topics
 from app.ai.providers import AIError
 from app.api.deps import SessionDep
-from app import demo_mode, flash
+from app import demo_mode, flash, shortcuts
 from app.config import get_settings
 from app.importers.dovetail_csv import FIELDS, CsvImportError, import_dovetail_csv
 from app.importers.dovetail_csv import read_csv as read_dovetail_csv
@@ -75,6 +75,7 @@ templates.env.globals["play_link"] = recording.play_link
 # "Team plan" / "Business plan": the cheapest hosted plan with a feature, for _plan_note.html.
 templates.env.globals["plan_names"] = lambda feature: f"{billing.cheapest_plan_with(feature).name} plan"
 templates.env.globals["host_label"] = recording.host_label
+templates.env.globals["shortcut_groups"] = shortcuts.GROUPS  # the keyboard shortcuts sheet (base.html, help.html)
 templates.env.globals["recording_help"] = help_topics.for_transcription  # a failed recording's fixes
 
 
@@ -1068,6 +1069,18 @@ def _cited(db: Session, p: Project, t: Transcript, ref: str) -> dict | None:
             "place": citations.place_of(t.body, c)}
 
 
+def _neighbours(db: Session, p: Project, t: Transcript) -> dict:
+    """The interviews before and after this one in the project page's list (newest interview date first), for the
+    Previous and Next links and the n / p keys. Ids and titles only."""
+    rows = db.execute(select(Transcript.id, Transcript.title).where(Transcript.project_id == p.id)
+                      .order_by(Transcript.interview_date.desc().nulls_last(), Transcript.created_at.desc(),
+                                Transcript.id.desc())).all()
+    i = next((n for n, r in enumerate(rows) if r.id == t.id), None)
+    if i is None:
+        return {"prev": None, "next": None}
+    return {"prev": rows[i - 1] if i > 0 else None, "next": rows[i + 1] if i + 1 < len(rows) else None}
+
+
 @router.get("/p/{project_id}/t/{transcript_id}", response_class=HTMLResponse)
 def transcript(project_id: uuid.UUID, transcript_id: uuid.UUID, request: Request, at: str = "", src: str = "",
                cite: str = "", user: User = WebUser, db: Session = SessionDep):
@@ -1092,7 +1105,7 @@ def transcript(project_id: uuid.UUID, transcript_id: uuid.UUID, request: Request
     summary = summary[0] if summary else None
     from app import comments, comments_web
     talk = comments_web.discussion(request, db, p, ws, comments.target(db, p, "transcript", t.id), user)
-    return _render(request, "transcript.html", ws=ws, project=p, t=t, items=items,
+    return _render(request, "transcript.html", ws=ws, project=p, t=t, items=items, near=_neighbours(db, p, t),
                    body_html=render_body(t, items, found, mark), cited=cited,
                    talk=talk, hl_talk=comments.counts(db, "highlight", [h.id for h in items]),
                    correctable=correct.correctable(t), to_check=to_check(t.segments),
