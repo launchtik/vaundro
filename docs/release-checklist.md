@@ -123,5 +123,9 @@ Written 14 December 2026, after transcription (#22) was merged; decisions update
 - Before `site/.well-known/security.txt` expires (its `Expires` line, 14 Dec 2027), set a
   new date up to a year ahead.
 - Watch the first issues and the Railway template's deploys for setup problems.
+- At a new minor version (0.2, 0.3 ...): change both image tags in
+  `deploy/railway/template.toml` and in the Railway template itself
+  ([railway-template.md](railway-template.md)), and say in `CHANGELOG.md` that Railway
+  servers change their image tag ([updating.md](updating.md#on-railway)).
 - Recheck the Fireflies and Grain formats against the first real exports people send
   ([recorder-formats.md](recorder-formats.md)).

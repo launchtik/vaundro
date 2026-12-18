@@ -1,0 +1,52 @@
+# The Railway template that self-hosters deploy with one click ("Deploy on Railway").
+#
+# Railway has no file format for templates: the maintainer builds the template by hand in
+# Railway's template composer, and this file is the spec it is built from. How to build, test
+# and publish it: docs/railway-template.md. tests/test_railway_template.py checks this file
+# against the app's settings, the release images and the docs.
+#
+# The template runs the released image, not the repository: a template built from `main`
+# would give self-hosters code that hasn't been released yet, and every deploy would wait
+# for a Docker build. The image tag follows the minor version (0.1 gets 0.1.1, 0.1.2 ...);
+# at a new minor release, change both tags here and in the template.
+
+[template]
+name = "Vaundro"
+description = "Open-source user research repository: interviews, highlights, tags, search and AI on your own key"
+
+[services.Postgres]
+# Railway's own PostgreSQL database (Add New, Database, PostgreSQL), with its volume.
+# Leave its settings as they are. The service must be called "Postgres": the variables
+# below refer to it by that name.
+source = "railway-postgres"
+
+[services.Vaundro]
+image = "ghcr.io/launchtik/vaundro:0.1"
+# The image's own command runs the migrations, then the app on port 8000.
+start_command = ""
+public_networking = "http"
+port = 8000
+healthcheck_path = "/healthz"
+
+[services.Vaundro.variables]
+DATABASE_URL = "${{Postgres.DATABASE_URL}}"
+SECRET_KEY = '${{secret(64, "abcdef0123456789")}}'
+SETUP_TOKEN = "${{secret(32)}}"
+BASE_URL = "https://${{RAILWAY_PUBLIC_DOMAIN}}"
+FORWARDED_ALLOW_IPS = "*"
+PORT = "8000"
+ALLOW_SIGNUP = "false"
+TRANSCRIBE = "off"
+
+# Not part of the template: the transcription worker, which owners add afterwards in a few
+# clicks (docs/installation.md#add-transcription-on-railway). Railway templates can't mark
+# a service as optional, and an idle worker would cost every deploy money.
+[addons.Transcribe]
+image = "ghcr.io/launchtik/vaundro:0.1-transcribe"
+start_command = "vaundro transcribe worker"
+volume = "/models"
+
+[addons.Transcribe.variables]
+DATABASE_URL = "${{Postgres.DATABASE_URL}}"
+TRANSCRIBE = "worker"
+TRANSCRIBE_MODEL_DIR = "/models"

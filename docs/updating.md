@@ -19,6 +19,21 @@ If you turned on [transcription](transcription.md), add `--profile transcribe` t
 Read [CHANGELOG.md](../CHANGELOG.md) before you update: it says when a release needs anything
 from you, such as a new setting.
 
+## On Railway
+
+If you deployed with the Railway template or the steps in
+[installation.md](installation.md#deploy-on-railway), your services run the image tag `0.1`
+(`0.1-transcribe` for the worker), which moves to every 0.1.x release.
+
+- **Fixes in 0.1.x**: on each service, **Settings**, **Source**, **Configure Auto Updates**,
+  and pick a maintenance window. Railway then redeploys when a new 0.1 image is published.
+- **A new minor version** (0.2): read [CHANGELOG.md](../CHANGELOG.md) first. Make a backup
+  ([backups.md](backups.md#making-a-backup)), then in the Vaundro service's **Settings**,
+  **Source**, change the image to `ghcr.io/launchtik/vaundro:0.2` and deploy. Once it is
+  running, change the worker to `0.2-transcribe`. The app updates the database when it
+  starts; a worker on newer code than the app could look for tables that aren't there yet,
+  so the app goes first.
+
 ## Without Docker
 
 ```sh

@@ -38,7 +38,13 @@ a recording is being transcribed.
 
 ### Railway
 
-Add a second service from the same repository, for the worker:
+If Vaundro runs from the ready-made image (the Railway template, or the steps in
+[installation.md](installation.md#deploy-on-railway)), add the worker as
+[installation.md](installation.md#add-transcription-on-railway) describes: the `-transcribe`
+image has the speech libraries built in.
+
+If your Railway service builds from the repository instead, add a second service from the same
+repository, for the worker:
 
 1. **Variables**: the same `DATABASE_URL` as the app, `TRANSCRIBE=worker`, and
    `RAILWAY_DOCKERFILE_PATH=Dockerfile`. Under **Build**, add the build argument `EXTRAS=transcribe`

@@ -153,7 +153,8 @@ https address. When the deploy finishes, open that address, copy `SETUP_TOKEN` f
 the Vaundro service's **Variables** tab into the setup page, and create the first
 account. Railway bills your own Railway account for what the two services use.
 To turn on AI for every workspace, add `AI_API_KEY` under **Variables**, or paste
-a key per workspace under **AI settings**.
+a key per workspace under **AI settings**. Transcription and updates on Railway:
+[docs/installation.md](docs/installation.md#deploy-on-railway).
 release:end -->
 
 ## Running it on a server

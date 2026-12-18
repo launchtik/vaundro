@@ -7,6 +7,7 @@ Compose, on your laptop to try it or on a small server for your team.
 - [Install with Docker Compose](#install-with-docker-compose)
 - [Create the first account](#create-the-first-account)
 - [Put it on a server with HTTPS](#put-it-on-a-server-with-https)
+- [Deploy on Railway](#deploy-on-railway)
 - [Install without Docker](#install-without-docker)
 - [After installing](#after-installing)
 
@@ -104,9 +105,92 @@ nginx, Traefik or a cloud load balancer work the same way, as long as they pass
 the app's containers can reach it.
 
 **Railway and similar hosts** end HTTPS for you. Set `BASE_URL` to the https address and
-`FORWARDED_ALLOW_IPS=*`. Railway setup, including the transcription worker, is in
-[transcription.md](transcription.md#railway); the audit log copy is in
-[backups.md](backups.md#railway).
+`FORWARDED_ALLOW_IPS=*`. On Railway, follow [Deploy on Railway](#deploy-on-railway) below.
+
+## Deploy on Railway
+
+[Railway](https://railway.com) runs Vaundro and its Postgres database on your own Railway
+account, with HTTPS and an address of its own. Railway bills that account for what the services
+use. You get the released image (`ghcr.io/launchtik/vaundro:0.1`), not a build of the
+repository.
+
+<!-- release:if railway_template (off)
+[![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/new/template/{{railway_template}}?utm_medium=integration&utm_source=button&utm_campaign=vaundro)
+
+Press **Deploy on Railway**. Railway creates two services, Vaundro and Postgres, generates
+`SECRET_KEY` and `SETUP_TOKEN`, and gives the app an `up.railway.app` address. When the deploy
+finishes, go on to [the first account](#the-first-account-on-railway). To set the same thing up
+yourself instead, follow the steps below.
+release:end -->
+
+### Set it up step by step
+
+1. In Railway, create a project and add a database: **Add New**, **Database**,
+   **PostgreSQL**. Keep its name, `Postgres`.
+2. In the same project, add the app: **Add New**, **Docker Image**,
+   `ghcr.io/launchtik/vaundro:0.1`. Rename the service `Vaundro` if you like.
+3. On the app's service, open **Variables**, then **Raw Editor**, and paste:
+
+   ```
+   DATABASE_URL=${{Postgres.DATABASE_URL}}
+   SECRET_KEY=PASTE_A_SECRET_HERE
+   SETUP_TOKEN=PASTE_ANOTHER_SECRET_HERE
+   BASE_URL=https://${{RAILWAY_PUBLIC_DOMAIN}}
+   FORWARDED_ALLOW_IPS=*
+   PORT=8000
+   ALLOW_SIGNUP=false
+   TRANSCRIBE=off
+   ```
+
+   Replace the two placeholders with long random values, for example from
+   `openssl rand -hex 32` run twice. **Keep a copy of `SECRET_KEY`**: it encrypts the AI keys
+   that workspaces save, and with a different one owners must paste them again.
+4. Under **Settings**: in **Networking**, **Generate Domain** for port 8000; in **Deploy**, set
+   the healthcheck path to `/healthz`. Leave the start command empty: the image runs the
+   database migrations and then the app.
+5. Deploy. The app's log ends with "Application startup complete", and
+   `https://YOUR-ADDRESS/healthz` answers `{"status":"ok"}`.
+
+### The first account on Railway
+
+Open the app's address. The setup page asks for the setup token: copy `SETUP_TOKEN` from the
+Vaundro service's **Variables** and create your account. You become the owner of the first
+workspace. Then work through [After installing](#after-installing). On Railway that means:
+
+- **AI**: add `AI_API_KEY` under **Variables** for every workspace, or paste a key per
+  workspace under **AI settings** ([ai-providers.md](ai-providers.md)).
+- **Backups**: Railway keeps the database on a volume. For a nightly encrypted copy somewhere
+  else, see [backups.md](backups.md); Railway's audit log copy is in
+  [backups.md](backups.md#railway).
+- **Email** (password resets, invitations): Railway's Hobby plan blocks SMTP, so send through Resend
+  over HTTPS ([email.md](email.md#hosts-that-block-smtp-railway)).
+- **Updates**: [updating.md](updating.md#on-railway).
+
+### Add transcription on Railway
+
+Transcription runs in a second service, the worker, so the web pages stay fast while a recording
+is being transcribed. It needs about 3 GB of memory while it works and about 1 GB of disk for the
+speech models ([transcription.md](transcription.md)).
+
+1. In the same project: **Add New**, **Docker Image**, `ghcr.io/launchtik/vaundro:0.1-transcribe`.
+   Name it `Transcribe`.
+2. Its **Variables**, **Raw Editor**:
+
+   ```
+   DATABASE_URL=${{Postgres.DATABASE_URL}}
+   TRANSCRIBE=worker
+   TRANSCRIBE_MODEL_DIR=/models
+   ```
+
+3. Its **Settings**, **Deploy**: start command `vaundro transcribe worker`. It needs no public
+   address.
+4. Right-click the service, **Attach Volume**, mount path `/models`, so the speech models are
+   downloaded once and not on every deploy.
+5. On the Vaundro service, change `TRANSCRIBE` to `worker`, so it shows the upload box for
+   recordings.
+
+The worker's log says "transcription worker ... started". The first recording takes a few
+minutes longer while the model downloads.
 
 ## Install without Docker
 
