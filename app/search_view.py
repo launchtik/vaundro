@@ -11,7 +11,8 @@ lists the highlights the filters keep, so a saved search such as "Pricing, from 
 quarter" works without a search word.
 
 Matching is the same Postgres `english` text search as `services.search` (word forms, common words ignored); see
-docs/feature-inventory.md "Search".
+docs/feature-inventory.md "Search". ``search_meaning`` answers the same page by meaning instead (app/meaning.py,
+docs/search-by-meaning.md), with the same filters and groupings.
 """
 from __future__ import annotations
 
@@ -97,6 +98,8 @@ class Results:
     group_by: str = "interview"
     browsing: bool = False            # no words: the highlights the filters keep
     interviews: list[Group] = field(default_factory=list)  # always the interview groups, whatever group_by is
+    by: str = "words"                 # "words" | "meaning" (app/meaning.py)
+    meaning: object | None = None     # meaning.Status when search by meaning was asked for or can be offered
 
     def __post_init__(self):
         if not self.interviews:
@@ -367,6 +370,110 @@ def search(db: Session, q: str, *, project_id: uuid.UUID | None = None, workspac
         else:
             g.matches.append(Match("name", Markup(escape(t.title)), f"/p/{t.project_id}/t/{tid}", rank=r["rank"]))
 
+    return _finish(groups, browsing=browsing, group_by=group_by, project_names=project_names, capped=capped,
+                   highlights_capped=highlights_capped)
+
+
+def search_meaning(db: Session, ws, q: str, *, project_id: uuid.UUID | None = None, hidden: Sequence[uuid.UUID] = (),
+                   filters: Filters | None = None, group_by: str = "interview",
+                   project_names: dict | None = None) -> Results:
+    """The same page, by meaning (app/meaning.py): the passages and highlights closest to what ``q`` says, whatever
+    words they use. The filters work as in word search. With no words it is word search's list of highlights.
+    ``Results.meaning`` says whether search by meaning can run here and how far its vectors are."""
+    from app import meaning
+    from app.ai.providers import AIError
+
+    f = filters or Filters()
+    group_by = group_by if group_by in GROUPINGS else "interview"
+    q = q.strip()[:200]
+    scope_ids = [project_id] if project_id else None
+    state = meaning.status(db, ws, scope_ids)
+    if not q or not state.usable:
+        out = (search(db, q, project_id=project_id, workspace_id=None if project_id else ws.id, hidden=hidden,
+                      filters=f, group_by=group_by, project_names=project_names)
+               if not q else Results([], group_by=group_by))
+        out.by, out.meaning = "meaning", state
+        return out
+    params: dict = {}
+    conds = []
+    if f.projects:
+        conds.append("p.id = ANY(CAST(:f_projects AS uuid[]))")
+        params["f_projects"] = list(f.projects)
+    if not f.wants_highlights:
+        conds.append("i.transcript_id IS NOT NULL")
+    if not f.wants_transcripts:
+        conds.append("i.highlight_id IS NOT NULL")
+    if f.tags:
+        conds.append("EXISTS (SELECT 1 FROM highlight_tags ht WHERE ht.highlight_id = h.id"
+                     " AND ht.tag_id = ANY(CAST(:f_tags AS uuid[])))")
+        params["f_tags"] = list(f.tags)
+    conds += _interview_conditions(f, params)
+    try:
+        found = meaning.find(db, ws, q, project_id=project_id, hidden=hidden, conditions=conds, params=params)
+    except meaning.Unavailable as e:
+        return Results([], group_by=group_by, by="meaning", meaning=meaning.Status(e.state, e.message))
+    except AIError as e:  # the workspace's own AI server didn't answer for the words searched
+        return Results([], group_by=group_by, by="meaning",
+                       meaning=meaning.Status("error", f"Couldn't search by meaning just now: {e.message}"))
+
+    hl_ids = [h.highlight_id for h in found.hits if h.highlight_id]
+    hls = {h.id: h for h in db.scalars(select(Highlight).where(Highlight.id.in_(hl_ids))
+                                       .options(selectinload(Highlight.tags)))} if hl_ids else {}
+    t_ids = {h.transcript_id for h in found.hits if h.transcript_id}
+    transcripts = {t.id: t for t in db.scalars(select(Transcript).where(Transcript.id.in_(list(t_ids))))} if t_ids else {}
+
+    groups: dict[object, Group] = {}
+
+    def group_for(pid: uuid.UUID, t: Transcript | None) -> Group:
+        key = t.id if t else ("unlinked", pid)
+        if key not in groups:
+            groups[key] = (Group(pid, t.id, t.title, t.participant, t.interview_date) if t
+                           else Group(pid, None, "Imported quotes with no transcript", None, None))
+        return groups[key]
+
+    covered: dict[uuid.UUID, list[tuple[int, int]]] = {}
+    for hit in found.hits:
+        h = hls.get(hit.highlight_id) if hit.highlight_id else None
+        if h is None:                    # a passage (next loop), or a highlight deleted a moment ago
+            continue
+        t = transcripts.get(h.transcript_id) if h.transcript_id else None
+        href = (f"/p/{h.project_id}/t/{h.transcript_id}#h-{h.id}" if h.transcript_id
+                else f"/p/{h.project_id}/highlights#h-{h.id}")
+        g = group_for(h.project_id, t)
+        g.matches.append(Match("highlight", Markup(escape(h.text)), href, h.start_ms, h.start_offset,
+                               sorted(h.tags, key=lambda x: natural_key(x.name)),
+                               Markup(escape(h.note)) if h.note else None, hit.score))
+        g.rank = max(g.rank, hit.score)
+        if h.transcript_id and h.start_offset is not None:
+            covered.setdefault(h.transcript_id, []).append((h.start_offset, h.end_offset))
+    for hit in found.hits:
+        if hit.highlight_id or hit.transcript_id not in transcripts or hit.start_offset is None:
+            continue
+        t = transcripts[hit.transcript_id]
+        s, e = hit.start_offset, hit.end_offset
+        if e > len(t.body) or any(a < e and s < b for a, b in covered.get(t.id, [])):
+            continue                     # a matching highlight already shows this passage
+        g = group_for(t.project_id, t)
+        g.matches.append(Match("transcript", _excerpt(t.body[s:e]), f"/p/{t.project_id}/t/{t.id}?at={s}-{e}#found",
+                               hit.start_ms, s, rank=hit.score))
+        g.rank = max(g.rank, hit.score)
+    out = _finish(groups, browsing=False, group_by=group_by, project_names=project_names, by="meaning")
+    out.meaning = state
+    return out
+
+
+def _excerpt(passage: str, limit: int = 420) -> Markup:
+    """A passage found by meaning, shortened at a word end. Nothing is marked: no single word is the match."""
+    passage = " ".join(passage.split())
+    if len(passage) > limit:
+        cut = passage.rfind(" ", 0, limit)
+        passage = passage[:cut if cut > limit // 2 else limit].rstrip(",;: ") + " …"
+    return Markup(escape(passage))
+
+
+def _finish(groups: dict, *, browsing: bool, group_by: str, project_names: dict | None, capped: bool = False,
+            highlights_capped: bool = False, by: str = "words") -> Results:
+    """Order the interview groups (and the matches in each, in reading order) and regroup them by project or tag."""
     for g in groups.values():
         g.matches.sort(key=lambda m: (m.offset is None, m.offset or 0))
         for m in g.matches:
@@ -392,7 +499,8 @@ def search(db: Session, q: str, *, project_id: uuid.UUID | None = None, workspac
     for g in ordered:
         del g.matches[KEPT_PER_GROUP:]
     return Results(shown, capped=capped, highlights_capped=highlights_capped, group_by=group_by,
-                   browsing=browsing, interviews=ordered)
+                   browsing=browsing, interviews=ordered, by=by)
+
 
 
 def _wide_group(kind: str, title: str, matches: list[Match], *, project_id=None, tag: Tag | None = None) -> Group:

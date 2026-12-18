@@ -124,7 +124,8 @@ copy into a new, empty scratch database and checks every table against the manif
    python3 -m app.restore --latest --identity vaundro-backup-key.txt --into postgresql://localhost/vaundro_drill
    ```
 
-   It checks the copy against its manifest, refuses any database that isn't empty, decrypts the copy
+   The drill database needs pgvector, as the copy includes it (Postgres.app and Homebrew's
+   `pgvector` package have it). It checks the copy against its manifest, refuses any database that isn't empty, decrypts the copy
    straight into `pg_restore` (the plain dump never touches your disk), then compares every table.
    It ends with `Every table matches the copy's manifest.` and exits 0, or lists each table that
    differs and exits 1.
@@ -158,7 +159,10 @@ When the live database is lost or damaged:
 
 ## Restoring
 
-Restore into an empty database, with the same or a newer Vaundro version:
+Restore into an empty database, with the same or a newer Vaundro version. Where search by meaning was set
+up, the copy includes the pgvector extension, so the database you restore into needs pgvector too
+(Railway's Postgres and the `pgvector/pgvector` image in `docker-compose.yml` have it;
+[search-by-meaning.md](search-by-meaning.md)):
 
 ```sh
 # On a new machine: clone the repository and put your saved .env back first.

@@ -18,7 +18,7 @@ from app import imports_web
 from app import account_web, redaction_web, cross_web, digest, email_web, evidence_web, tag_rules_web, collections_web, ai_team_web, webhooks, webhooks_web
 from app import scheduled_exports, scheduled_exports_web
 from app.ai import tag_suggest
-from app import tag_suggest_web
+from app import meaning, meaning_web, tag_suggest_web
 from app.billing import notices as billing_notices
 from app.billing import web as billing_web
 from app.ai.providers import AIError
@@ -45,6 +45,7 @@ async def lifespan(app: FastAPI):
     digest.start_background()              # only when email is set up
     webhooks.start_background()            # sends webhook messages (not in demo mode)
     tag_suggest.start_background()         # AI tag suggestions queued for new interviews (not in demo mode)
+    meaning.start_background()             # vectors for search by meaning (not in demo mode)
     if not get_settings().demo_mode:
         scheduled_exports.start_background()  # app/scheduled_exports.py
     async with AsyncExitStack() as stack:
@@ -59,6 +60,7 @@ async def lifespan(app: FastAPI):
     digest.stop_background()
     webhooks.stop_background()
     tag_suggest.stop_background()
+    meaning.stop_background()
     scheduled_exports.stop_background()
     demo_mode.stop_background()
     railway_audit.stop_background()
@@ -76,6 +78,7 @@ app.include_router(cross_web.api_router, prefix="/api/v1")
 app.include_router(evidence_web.api_router, prefix="/api/v1")
 app.include_router(collections_web.api_router, prefix="/api/v1")
 app.include_router(tag_suggest_web.api_router, prefix="/api/v1")
+app.include_router(meaning_web.api_router, prefix="/api/v1")
 app.include_router(transcription_routes.api_router, prefix="/api/v1")
 app.include_router(redaction_web.api_router, prefix="/api/v1")
 app.include_router(web_auth.router)
@@ -94,6 +97,7 @@ app.include_router(share_web.router)  # /s/{token}: shared reports
 app.include_router(collections_web.router)
 app.include_router(tag_suggest_web.router)
 app.include_router(imports_web.router)
+app.include_router(meaning_web.router)
 app.include_router(ai_team_web.router)
 app.include_router(decisions_web.router)
 app.include_router(cross_web.router)
@@ -216,6 +220,13 @@ def healthz_backup():
     """Whether the nightly off-site copy keeps working (times and sizes only, nothing else)."""
     with SessionLocal() as db:
         return backups.status(db)
+
+
+@app.get("/healthz/meaning")
+def healthz_meaning():
+    """Whether this server can search by meaning: pgvector, its tables and the built-in model (no data)."""
+    with SessionLocal() as db:
+        return meaning.server_status(db)
 
 
 @app.exception_handler(AIError)

@@ -39,6 +39,11 @@ class Workspace(Base):
     # AI tag suggestions on every new interview (migration 0046, app/ai/tag_suggest.py): an owner's switch, off by
     # default, because each new interview then goes to the workspace's AI provider without anyone pressing a button.
     ai_tag_suggestions: Mapped[bool] = mapped_column(Boolean, server_default="false", default=False)
+    # Search by meaning (migration 0047, app/meaning.py): 'built_in' | 'own_key' | 'off', and for 'own_key' the
+    # embeddings model on the workspace's own AI server. The vectors live in meaning_items / meaning_vectors, which
+    # exist only where Postgres has pgvector, so they have no ORM classes: app/meaning.py uses plain SQL.
+    meaning_search: Mapped[str] = mapped_column(Text, server_default="built_in", default="built_in")
+    meaning_model: Mapped[str | None] = mapped_column(Text)
 
 
 class Project(Base):

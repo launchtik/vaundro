@@ -1,4 +1,5 @@
 import uuid
+from typing import Literal
 
 from fastapi import APIRouter, Body, Depends, File, HTTPException, Query, Request, Response, UploadFile
 from sqlalchemy import select
@@ -231,10 +232,15 @@ def delete_tag(tag_id: uuid.UUID, request: Request, ws: Workspace = Depends(get_
 
 @router.get("/{workspace_id}/search", response_model=list[SearchHit])
 def search_workspace(request: Request, q: str = Query(min_length=1, max_length=200), tag_id: uuid.UUID | None = None,
-                     limit: int = Query(20, ge=1, le=100), ws: Workspace = Depends(get_workspace), db: Session = SessionDep):
-    """Full-text search across every project in the workspace this account can see."""
-    return services.search(db, q, workspace_id=ws.id, tag_id=tag_id, limit=limit,
-                           hidden=auth.hidden_project_ids(db, request.state.user, [ws.id]))
+                     limit: int = Query(20, ge=1, le=100), by: Literal["words", "meaning"] = "words",
+                     ws: Workspace = Depends(get_workspace), db: Session = SessionDep):
+    """Full-text search across every project in the workspace this account can see. With `by=meaning`, the
+    passages and highlights closest in meaning, whatever words they use (409 when that can't run here)."""
+    hidden = auth.hidden_project_ids(db, request.state.user, [ws.id])
+    if by == "meaning":
+        from app.meaning_web import api_search
+        return api_search(db, ws, q, hidden=hidden, tag_id=tag_id, limit=limit)
+    return services.search(db, q, workspace_id=ws.id, tag_id=tag_id, limit=limit, hidden=hidden)
 
 
 @router.get("/{workspace_id}/audit", response_model=list[AuditEventOut])

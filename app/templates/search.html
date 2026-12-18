@@ -32,6 +32,20 @@
     <input name="q" value="{{ q }}" placeholder='Try: onboarding "too slow" -pricing' {% if not page.any %}autofocus {% endif %}aria-label="Search words">
     <button>Search</button>
   </div>
+  {% set ms = results.meaning %}
+  {% if ms and (ms.usable or page.by == 'meaning') %}
+  <fieldset class="search-by small">
+    <legend class="label">Search by</legend>
+    <label class="check"><input type="radio" name="by" value=""{% if page.by != 'meaning' %} checked{% endif %}> Words</label>
+    <label class="check"><input type="radio" name="by" value="meaning"{% if page.by == 'meaning' %} checked{% endif %}> Meaning</label>
+  </fieldset>
+  {% endif %}
+  {% if page.by == 'meaning' and ms %}
+    {% if not ms.usable %}<p class="notice-pop inline small">{{ ms.message }} Search by words still works.</p>
+    {% elif ms.state == 'failing' %}<p class="notice-pop inline small">{{ ms.message }} Interviews that are ready are still searched. It tries again in a few minutes.</p>
+    {% elif ms.state == 'preparing' %}<p class="muted small">Still preparing search by meaning: {{ ms.indexed }} of {{ ms.total }} interview{{ 's' if ms.total != 1 }} ready. The rest are searched as they finish.</p>
+    {% endif %}
+  {% endif %}
   {% if page.group != 'interview' %}<input type="hidden" name="group" value="{{ page.group }}">{% endif %}
   <details class="filters"{% if f.active %} open{% endif %}>
     <summary>Filters{% if narrowed %} <span class="n">{{ narrowed|length }}</span>{% endif %}</summary>
@@ -97,7 +111,8 @@
   <details class="search-help">
     <summary class="muted small">How search matches words</summary>
     <ul class="small">
-      <li>It looks for the words you type, not their meaning: “expensive” won’t find “costs too much”.</li>
+      <li>By words, it looks for the words you type, not their meaning: “expensive” won’t find “costs too much”.{% if ms and ms.usable %} Choose Meaning to find what people said in other words.{% endif %}</li>
+      <li>By meaning, it lists the passages and highlights closest to what you typed, closest first, whatever words they use. Write it the way a participant might say it. The rules below are for words only.</li>
       <li>English words match in any form: “pause” also finds “paused” and “pausing”.</li>
       <li>Very common words such as “not”, “too” and “the” are skipped, so “not working” searches for “working”.</li>
       <li>Whole words only: “invoi” won’t find “invoice”. Accents count: “cafe” won’t find “café”.</li>
@@ -158,6 +173,10 @@
   <p class="lead">Every word you searched for is one that search skips, such as “not” or “the”. Add a more specific word.</p>
 {% elif results.browsing and f.only == 'transcripts' and not f.tags %}
   <p class="lead">Transcripts are searched by their words. Type a word, or look in highlights.</p>
+{% elif results.by == 'meaning' and page.q and not (ms and ms.usable) %}
+  <p class="lead"><a href="{{ page.url(path, by=None) }}">Search these words instead</a>.</p>
+{% elif results.by == 'meaning' and not results.groups %}
+  <p class="lead">Nothing came close enough in meaning{% if f.active %} with these filters{% endif %}. Try saying it another way, or <a href="{{ page.url(path, by=None) }}">search by words</a>.</p>
 {% elif not results.groups %}
   <p class="lead">Nothing matched{% if f.active %} with these filters{% endif %}. Try fewer or different words{% if f.active %}, or remove a filter{% endif %}.</p>
 {% else %}
