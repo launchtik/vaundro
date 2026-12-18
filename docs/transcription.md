@@ -64,12 +64,15 @@ Add a second service from the same repository, for the worker:
 
 | `TRANSCRIBE_MODEL` | Languages | Speed (4 CPU threads) | Words wrong on the test set | Unsure words marked | Download |
 |---|---|---|---|---|---|
-| `whisper-turbo` (default) | 99, including Korean, Japanese, Chinese | about 25 min of CPU per hour of audio | 1.0% | No (only patterns: repeats, too few or too many words) | 564 MB |
+| `whisper-turbo` (default) | 99, including Korean, Japanese, Chinese | about 25 min per hour of audio | 1.0% | No (only patterns: repeats, too few or too many words) | 564 MB |
 | `parakeet-v3` | English and 24 other European languages | about 9 min per hour | 1.6% | Yes, word by word | 487 MB |
 | `whisper-small` | 99, less accurate, for servers with little memory | about 36 min per hour | not in the gate | No | 639 MB |
 
-Speed includes telling speakers apart, measured on a 4-core cloud machine; with 2 threads expect
-roughly 1.7 times as long. While a recording is being transcribed the worker uses about 2.5 GB of
+Speed is the time until the transcript is ready, including telling speakers apart, measured on a
+4-core cloud machine. On a Railway server (December 2026, `whisper-turbo`) 2 threads were only about
+10% slower than 4 (about 28 instead of 26 min per hour of audio) and used about 40% less CPU in total
+(about 50 instead of 86 CPU minutes per hour of audio), so more threads mostly cost more on hosts that
+bill CPU time. While a recording is being transcribed the worker uses about 2.5 to 2.8 GB of
 memory with `whisper-turbo` and about 1.6 GB with `parakeet-v3` or `whisper-small`, plus about 4 MB
 per minute of recording. After 5 minutes with nothing to do it frees the model and drops to about
 150 MB, which matters on hosts that bill memory by the second (Railway, Render, Fly). The next
