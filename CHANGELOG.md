@@ -128,6 +128,8 @@ gets them as they go out. New migrations (0015 to 0051) run on start.
   ([docs/transcription.md](docs/transcription.md)).
 - Operator dashboard for the server's admins: customers, usage and health, no interview
   content ([docs/admin-dashboard.md](docs/admin-dashboard.md)).
+- The operator dashboard estimates this month's costs and margin per plan from the monthly bills
+  set in `COST_*_USD` and the audio hours transcribed.
 - New guides: [using the hosted service](docs/hosted-guide.md), an [FAQ](docs/faq.md) and
   [Claude and MCP](docs/mcp.md).
 - Railway: step-by-step setup from the ready-made image, adding the transcription worker,

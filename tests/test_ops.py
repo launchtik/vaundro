@@ -9,7 +9,7 @@ from sqlalchemy import select, update
 from app import billing, cli, ops
 from app.config import get_settings
 from app.db import SessionLocal
-from app.models import AuditEvent, BillingSubscription, RestoreDrill, User
+from app.models import AuditEvent, BillingSubscription, RestoreDrill, TranscriptionUsage, User, Workspace
 from tests.conftest import MAIN_EMAIL
 from tests.test_billing import hosted, main_user_id  # noqa: F401
 
@@ -168,6 +168,61 @@ def test_page_with_billing_on(operator, hosted):  # noqa: F811
     r = operator.get("/ops")
     assert r.status_code == 200
     assert "Monthly recurring" in r.text and "Customers and usage" in r.text
+    assert "Margin by plan" in r.text and "<td>Business</td>" in r.text
+
+
+FAKE_COSTS = {"cost_railway_usd": 50, "cost_r2_usd": 5.5, "cost_resend_usd": 20, "cost_sentry_usd": 0,
+              "cost_other_usd": 4.5, "cost_transcription_per_hour_usd": 0.04}
+
+
+def test_costs_and_margin_per_plan(client, hosted, monkeypatch):  # noqa: F811
+    for k, v in FAKE_COSTS.items():
+        monkeypatch.setattr(get_settings(), k, v)
+    uid = uuid.UUID(main_user_id())
+    with SessionLocal() as db:
+        before = ops.costs(db, ops.revenue(db))
+        team = _sub(uid, "team")                                          # $89 a month
+        db.add(team)
+        db.flush()
+        tag = secrets.token_hex(4)
+        db.add_all([Workspace(name="Costco", slug=f"costco-{tag}-{i}", billing_subscription_id=team.id)
+                    for i in range(2)])
+        db.add_all([TranscriptionUsage(seconds=3 * 3600, billing_subscription_id=team.id),
+                    TranscriptionUsage(seconds=3600),                       # a trial's hour
+                    TranscriptionUsage(seconds=7200, billing_subscription_id=team.id,   # last month: not counted
+                                       recorded_at=datetime.now(UTC).replace(day=1) - timedelta(days=1))])
+        db.flush()
+        rev = ops.revenue(db)
+        after = ops.costs(db, rev)
+        db.rollback()
+    b, a = ({ln.plan: ln for ln in c.lines} for c in (before, after))
+    t, n = a["Team"], a[ops.NO_PLAN]
+    assert [ln.plan for ln in after.lines] == ["Starter", "Team", "Business", ops.NO_PLAN]
+    assert t.customers - b["Team"].customers == 1 and t.revenue - b["Team"].revenue == pytest.approx(89)
+    assert t.workspaces - b["Team"].workspaces == 2
+    assert t.hours - b["Team"].hours == pytest.approx(3) and n.hours - b[ops.NO_PLAN].hours == pytest.approx(1)
+    assert t.transcription == pytest.approx(t.hours * 0.04)
+    assert after.fixed_total == 80 and after.fixed == [("Railway", 50), ("R2 storage", 5.5), ("Resend", 20),
+                                                       ("Sentry", 0), ("Other", 4.5)]
+    total_ws = sum(ln.workspaces for ln in after.lines)
+    assert t.fixed == pytest.approx(80 * t.workspaces / total_ws)
+    assert sum(ln.fixed for ln in after.lines) == pytest.approx(80)
+    assert t.margin == pytest.approx(t.revenue - t.transcription - t.fixed)
+    assert after.revenue == pytest.approx(rev.mrr)
+    assert after.total == pytest.approx(80 + sum(ln.hours for ln in after.lines) * 0.04)
+    assert after.margin == pytest.approx(after.revenue - after.total)
+
+
+def test_costs_show_zeros_when_nothing_is_set(operator, monkeypatch):
+    monkeypatch.setattr(get_settings(), "cost_transcription_per_hour_usd", 0)
+    with SessionLocal() as db:
+        c = ops.costs(db, ops.revenue(db))
+    assert [ln.plan for ln in c.lines] == [ops.NO_PLAN]           # billing off: no plans to split by
+    assert c.total == 0 and c.revenue == 0 and c.margin == 0 and c.lines[0].fixed == 0
+    r = operator.get("/ops")
+    assert r.status_code == 200 and "Costs and margin (estimate)" in r.text
+    assert "<dt>Monthly cost</dt><dd>$0</dd>" in r.text and "<dt>Margin</dt><dd>$0</dd>" in r.text
+    assert "Railway $0, R2 storage $0" in r.text
 
 
 def test_record_a_restore_drill(operator):
@@ -198,5 +253,6 @@ def test_restore_drill_due_only_with_backups(client):
 def test_formatters():
     assert ops.size(None) == "0 B" and ops.size(2048) == "2.0 kB" and ops.size(3_400_000_000) == "3.4 GB"
     assert ops.money(1234.0) == "$1,234" and ops.money(74.1666) == "$74.17"
+    assert ops.money(-40.5) == "-$40.50" and ops.money(-0.001) == "$0" and ops.money(0.04) == "$0.04"
     now = datetime(2027, 1, 1, tzinfo=UTC)
     assert ops.ago(None) == "never" and ops.ago(now - timedelta(days=3), now) == "3 days ago"
