@@ -1,7 +1,8 @@
 """/org: the organization admin page for Business plans (master plan step 72, app/org.py, docs/organization.md).
 
 Only the payer of a Business subscription and its organization admins can open it; anyone else gets 404. It shows
-workspaces, people, roles and invites, never research.
+workspaces, people, roles and invites, and at /org/usage what they use of the plan (step 73), never
+research.
 """
 import uuid
 
@@ -28,16 +29,19 @@ def org_page(request: Request, user: User = WebUser, db: Session = SessionDep):
 
 @router.get("/org/usage", response_class=HTMLResponse)
 def usage_page(request: Request, user: User = WebUser, db: Session = SessionDep):
+    """Hours used and left, per workspace, members, API use, a 6-month history (step 73) and AI calls this
+    month (step 79). Numbers only."""
     subs = org.manageable(db, user)
     if not subs:
         raise HTTPException(404, "not found")
+    from app.billing.usage import fmt_hours
     since = org_ai.month_start()
     rows = []
     for s in subs:
-        wss = org.workspaces(db, s)
-        counts = org_ai.usage(db, [w.id for w in wss], since)
-        rows.append([(w, counts[w.id]) for w in wss])
-    return _render(request, "org_usage.html", orgs=rows, kinds=org_ai.KINDS, since=since)
+        u = org.usage(db, s)
+        counts = org_ai.usage(db, [w.ws.id for w in u.workspaces], since)
+        rows.append((u, [(w.ws, counts[w.ws.id]) for w in u.workspaces]))
+    return _render(request, "org_usage.html", orgs=rows, kinds=org_ai.KINDS, since=since, fmt_hours=fmt_hours)
 
 
 @router.post("/org/{sub_id}/ai")

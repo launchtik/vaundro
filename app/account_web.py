@@ -72,9 +72,11 @@ def usage_page(slug: str, request: Request, user: User = WebUser, db: Session = 
                             .group_by(WorkspaceMember.role)).all())
     editors = roles.get("owner", 0) + roles.get("editor", 0)
     plan = st.plan if st.hosted else None
-    linked = None
+    linked = org_usage = None
     if st.hosted and st.subscription is not None and plan is not None and plan.max_workspaces > 1:
         linked = len(billing.covered_workspace_ids(db, st.subscription))
+        from app import org
+        org_usage = any(s.id == st.subscription.id for s in org.manageable(db, user))
     history = hours_by_month(db, ws.id)
     return _render(
         request, "usage.html", ws=ws, st=st, plan=plan,
@@ -83,7 +85,7 @@ def usage_page(slug: str, request: Request, user: User = WebUser, db: Session = 
         recordings=recordings(db, ws.id),
         editors=editors, viewers=roles.get("viewer", 0), free_viewers=billing.FREE_VIEWERS,
         invites=open_invites(db, ws.id) if is_owner else None,
-        linked=linked,
+        linked=linked, org_usage=org_usage,
         api_per_minute=plan.api_per_minute if plan else None,
         counts=deletion.workspace_counts(db, ws) if is_owner else None,
         in_bin=recycle_bin.count(db, ws.id) if is_owner and recycle_bin.enabled() else None,

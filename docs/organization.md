@@ -11,6 +11,7 @@ can open it. Self-hosted servers have no plans, so the page isn't there.
 - Who is in more than one of them.
 - Open invite links in each workspace.
 - The organization admins.
+- A link to [Usage](#usage).
 
 It never shows projects, interviews, highlights or any other research. An organization admin sees a
 workspace's research only as a member of that workspace, under the usual roles, and private projects
@@ -29,6 +30,23 @@ stay private.
 Every change is written to the activity log of each workspace it touches (`member.added`,
 `member.role_changed`, `member.removed`, `org_admin.added`, `org_admin.removed`), marked "via
 organization admin".
+
+## Usage
+
+**Usage** (`/org/usage`, linked from the Organization page and from each covered workspace's Usage page)
+opens for the same people. It shows numbers only, never research:
+
+- Transcription hours used and left this month across the plan, when they reset, and the hours each
+  workspace used. Every covered workspace draws on the one pool, so the total is what each workspace's
+  own Usage page shows. Hours a workspace used before it left the plan still count, on a line of their
+  own; a workspace that was never on the plan never counts.
+- Owners and editors, and viewers, in each workspace.
+- API use: how many API tokens the people in these workspaces hold, how many were used in the last
+  30 days, and the per-token limit. A token works in every workspace its owner belongs to, so it isn't
+  split by workspace.
+- Hours transcribed on the plan in each of the last six calendar months (UTC), in total and by
+  workspace.
+- AI calls in each workspace this month ([below](#ai-policy)).
 
 A workspace drops off the page as soon as the plan stops covering it. When the plan ends, the page
 closes; organization admins are kept for when a Business plan pays again.
@@ -50,7 +68,7 @@ allowed. Settings saved before the policy are left as they are, so check each wo
 after tightening it. A change is written to the activity log of every workspace the plan covers
 (`org_ai_policy.changed`).
 
-**AI usage** (`/org/usage`) counts the AI calls in each workspace since the start of the month (UTC):
+The [Usage](#usage) page (`/org/usage`) also counts the AI calls in each workspace since the start of the month (UTC):
 themes, summaries, answers, answers across projects, evidence checks and tag suggestion runs. It counts
 the results the workspaces keep, so a deleted result isn't counted.
 
