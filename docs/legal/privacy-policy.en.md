@@ -1,14 +1,11 @@
 # Vaundro Privacy Policy (개인정보 처리방침)
 
-> **DRAFT — not legal advice, needs lawyer review.** Fill in every `[PLACEHOLDER]` and resolve
-> every item marked **OPEN** before publishing. Updated 18 Dec 2026 from the legal and tax review
-> of that date; points it answered are marked "answered by 18 Dec review, pending lawyer sign-off".
-> This English text is the master version. A Korean version for Korean users is in
-> `privacy-policy.ko.md`; list and link the English version first and more prominently.
-> **OPEN (lawyer):** which language prevails if the two differ (see open point 9 in `README.md`).
+This English text is the governing version. A Korean translation is available for Korean users
+([개인정보 처리방침](https://vaundro.com/ko/privacy-policy)). If the two differ, the English version
+prevails, except where Korean law requires otherwise.
 
-Effective date: [EFFECTIVE DATE]
-Last updated: [DATE]
+Effective date: 7 January 2027
+Last updated: 18 December 2026
 
 Vaundro is run by Donghwa Shin, a sole proprietor in the Republic of Korea trading as Vaundro
 ("we", "us"). Vaundro is not a company or corporation. We run the hosted Vaundro service at
@@ -65,15 +62,15 @@ analytics or error-monitoring tools.
 | Account and membership | The account is deleted. Workspace owners can remove members at any time. |
 | Sessions | Sign-out, 2 hours without activity, or 30 days after sign-in, whichever comes first |
 | API tokens | Revoked by the user, or the account is deleted |
-| Security and audit log, transcript access log | At least 1 year from the event (the database refuses deletion before then), then deleted. **OPEN:** 2 years if a threshold applies (answered in part by 18 Dec review, pending lawyer sign-off: count identifiable people, including interview participants, against each rule's own criteria) |
+| Security and audit log, transcript access log | At least 1 year from the event (the database refuses deletion before then), then deleted. If the number of people whose information we hold reaches a level at which the law requires 2 years, we keep them 2 years. |
 | AI key | Removed by the workspace owner, or the workspace is deleted |
 | Workspace progress | The workspace is deleted (it goes with the workspace) |
-| Customer Content | Deleted by the customer, or within [30] days after the workspace or subscription ends, as set out in the DPA |
+| Customer Content | Deleted by the customer, or within 30 days after the workspace or subscription ends, as set out in the DPA |
 | Uploaded transcript files and import CSVs | Not kept. The file is read while it is uploaded (a file over 1 MB passes through a temporary file that is removed when the upload ends), its text, file name and highlights become Customer Content, and the file itself is discarded |
 | Recordings uploaded for transcription (part of Customer Content) | Kept temporarily for transcription: until the transcript is made, or the transcription fails or is cancelled, then deleted from the database. Restricted recovery backups may contain a recording until the backup deletion cycle below completes. Backup copies are not used for ordinary processing |
-| Backups | Encrypted nightly copies of the database, deleted by the storage's deletion rule after [30] days |
-| Billing records we keep | 5 years for tax purposes (Framework Act on National Taxes Art. 85-3) **OPEN: confirm**. Polar keeps its own records under its policy |
-| Support emails | [3] years after the last message |
+| Backups | Encrypted nightly copies of the database, deleted by the storage's deletion rule after 30 days |
+| Billing records we keep | 5 years for tax purposes (Framework Act on National Taxes Art. 85-3). Polar keeps its own records under its policy |
+| Support emails | 3 years after the last message |
 | Waitlist | Unsubscribe, or 30 days after the launch email |
 
 When the retention period ends or the purpose is achieved, we delete electronic data so that it
@@ -87,7 +84,7 @@ you are the only member are deleted with it; if you are the only owner of a work
 people use, make someone else owner or delete the workspace first. A workspace owner can download a
 full export of the workspace and delete the workspace and everything in it (workspace Settings
 page). Deletion takes effect immediately in the live database; copies in backups are deleted as
-set out above. You can also ask us to delete data at privacy@vaundro.com; we act within [N] days.
+set out above. You can also ask us to delete data at privacy@vaundro.com; we act within 10 days.
 
 ## 4. Independent recipients
 
@@ -95,21 +92,21 @@ We do not sell personal information and do not provide it to third parties, exce
 direct us to (for example the customer's own AI provider, §7), where the law requires it, or
 in an emergency affecting someone's life or safety (PIPA Art. 17–18).
 
-**Polar** ([POLAR LEGAL NAME, verify]) is our merchant of record. Polar processes checkout,
+**Polar** (Polar Software, Inc., United States) is our merchant of record. Polar processes checkout,
 billing, taxes, fraud prevention and related transaction information under its own privacy policy
-([POLAR PRIVACY URL]), as an independent controller, not as our processor. Vaundro receives the
+(https://polar.sh/legal/privacy), as an independent controller, not as our processor. Vaundro receives the
 subscription information needed to provide and administer the purchased services (§2, Billing).
-Polar does not receive Customer Content. (Answered by 18 Dec review, pending lawyer sign-off.)
+Polar does not receive Customer Content.
 
 ## 5. Processors we use (처리위탁)
 
 | Processor | Task | Data |
 |---|---|---|
-| Railway Corporation ([LEGAL NAME, verify]) | Servers and database for the hosted application | All data in §2 and Customer Content |
-| Cloudflare, Inc. ([LEGAL NAME, verify]) | R2 object storage for encrypted database backups | Encrypted copies of all data in §2 and Customer Content |
-| Kit, Inc. | Waitlist storage and launch emails | Waitlist data |
-| Resend ([LEGAL NAME, verify]) | Account and billing emails: password reset links, sign-up address checks, invitations a workspace owner chooses to email, trial and failed-payment notices | Email address, message content |
-| Functional Software, Inc. d/b/a Sentry ([LEGAL NAME, verify]) | Error reports from the app and the transcription worker | Error type, place in Vaundro's code, route pattern, app version and time. Email addresses, IP addresses, quoted text, long numbers and keys are removed before sending; no Customer Content, cookies, sign-in headers or form contents are sent |
+| Railway Corporation | Servers and database for the hosted application | All data in §2 and Customer Content |
+| Cloudflare, Inc. | R2 object storage for encrypted database backups | Encrypted copies of all data in §2 and Customer Content |
+| Kit Inc. | Waitlist storage and launch emails | Waitlist data |
+| Plus Five Five, Inc. (Resend) | Account and billing emails: password reset links, sign-up address checks, invitations a workspace owner chooses to email, trial and failed-payment notices | Email address, message content |
+| Functional Software, Inc. d/b/a Sentry | Error reports from the app and the transcription worker | Error type, place in Vaundro's code, route pattern, app version and time. Email addresses, IP addresses, quoted text, long numbers and keys are removed before sending; no Customer Content, cookies, sign-in headers or form contents are sent |
 
 We bind our processors by contract to use data only for our purposes and to protect it, and we
 check how they handle it. We keep this list up to date and will update it before adding or
@@ -124,25 +121,20 @@ disclose the following. For waitlist members, the transfer is covered by the con
 form. For interview participants, the customer that uploaded the interview establishes the basis
 (§1); we follow its documented instructions.
 
-Countries and retention below are stated only where we have checked them; entries marked
-[verify] are still to be confirmed and must not be published unchecked.
-
 | Recipient (contact) | Country | Data | When and how | Purpose and retention |
 |---|---|---|---|---|
-| Railway Corporation ([PRIVACY CONTACT, verify]) | United States (the service is deployed in Railway's US East region; [verify where logs and volumes are processed]) | All data in §2, Customer Content | Continuously while you use the service, over encrypted connections | Hosting; retention as in §3 |
-| Cloudflare, Inc. ([CONTACT, verify]) | [verify the bucket's jurisdiction] | Encrypted database backups | Nightly, encrypted before they leave the server | Backups; deleted after [30] days |
-| Kit, Inc. (legal@kit.com) | United States (and other countries, per Kit's privacy policy) | Waitlist data | On sign-up or when an email is sent | Sending email; as in §3 |
-| Resend ([CONTACT, verify]) | [verify] | Account email address, message content | When an account or billing email is sent, over encrypted connections | Sending account and billing emails; [verify retention] |
-| Functional Software, Inc. d/b/a Sentry ([CONTACT, verify]) | Stored in the EU (Germany, Sentry's DE region is configured); [verify other processing] | Error details as in §5, with personal information removed before sending | When the app or worker hits an error, over HTTPS | Finding and fixing errors; [verify retention] |
-| Polar, independent controller ([CONTACT, verify]) | [verify] | Checkout and billing data | At checkout, over HTTPS | Payment and tax; under Polar's policy (§4) |
-| Customer's chosen AI provider, if the customer turns AI on (e.g. Anthropic PBC, privacy@anthropic.com, verify) | Depends on the provider and its configuration | Selected transcript text and prompts (§7) | Only when a workspace member runs an AI action, over HTTPS | AI analysis under the provider agreement (§7) |
+| Railway Corporation (privacy@railway.com) | United States (the service is deployed in Railway's US East region) | All data in §2, Customer Content | Continuously while you use the service, over encrypted connections | Hosting; retention as in §3 |
+| Cloudflare, Inc. (privacyquestions@cloudflare.com) | A Cloudflare storage region chosen by Cloudflare; Cloudflare stores data mainly in the United States and the European Economic Area | Encrypted database backups | Nightly, encrypted before they leave the server | Backups; deleted after 30 days |
+| Kit Inc. (legal@kit.com) | United States (and other countries, per Kit's privacy policy) | Waitlist data | On sign-up or when an email is sent | Sending email; as in §3 |
+| Plus Five Five, Inc. (Resend; support@resend.com) | United States | Account email address, message content | When an account or billing email is sent, over encrypted connections | Sending account and billing emails; kept under Resend's retention terms |
+| Functional Software, Inc. d/b/a Sentry (compliance@sentry.io) | Error reports stored in Germany (Frankfurt); Sentry account and project settings in the United States | Error details as in §5, with personal information removed before sending | When the app or worker hits an error, over HTTPS | Finding and fixing errors; kept under Sentry's retention terms |
+| Polar Software, Inc., independent controller (privacy@polar.sh) | United States, and other countries under Polar's privacy policy | Checkout and billing data | At checkout, over HTTPS | Payment and tax; under Polar's policy (§4) |
+| Customer's chosen AI provider, if the customer turns AI on (e.g. Anthropic PBC, privacy@anthropic.com) | Depends on the provider and its configuration | Selected transcript text and prompts (§7) | Only when a workspace member runs an AI action, over HTTPS | AI analysis under the provider agreement (§7) |
 
 **How to refuse and what happens:** you can refuse the transfer by not signing up or by deleting
 your account. Because the service runs on these servers, it cannot be provided without the
 transfer. For the AI provider, a workspace can simply not configure an AI key; all other features
 still work.
-
-**OPEN:** decide whether EU customers need an EU region.
 
 ## 7. AI features on the customer's own key
 
@@ -160,11 +152,8 @@ With a self-hosted or local model on the customer's own network, nothing goes to
 provider. With an external provider, the selected content does leave our servers for that
 provider. We do not use Customer Content to train any model.
 
-**OPEN (lawyer):** whether a provider chosen and paid by the customer is the customer's own
-recipient or our sub-processor. Answered in part by 18 Dec review, pending lawyer sign-off: it
-depends on who engages the provider; where our server sends the content, document the routing,
-recipient and the provider's retention and data-use terms. Both documents name it in both places
-so customers are informed either way.
+We name the customer's chosen provider here and in the DPA so that customers and participants are
+informed of where the content goes.
 
 ## 8. Your rights and how to use them
 
@@ -205,10 +194,8 @@ log. Railway keeps those entries only 48 hours to 30 days, so the service copies
 into its own database, where they are kept at least 1 year and cannot be changed or deleted before
 then.
 
-**OPEN:** (1) the copies sit in the same database as the service, so they share its backups; (2)
-direct database connections with the database password, outside the dashboard, are not in
-Railway's audit log; restrict or log them (e.g. Postgres connection logging) before the hosted
-plan opens, or adjust this section.
+Direct connections to the database with its password are possible only for the administrator and
+are not recorded in that log.
 
 ## 11. Privacy officer (개인정보 보호책임자)
 
@@ -222,7 +209,7 @@ You can contact the privacy officer about any privacy question, complaint or req
 
 ## 12. Help from outside
 
-If you need help beyond us, you can contact (**verify before publishing**):
+If you need help beyond us, you can contact:
 
 - Personal Information Dispute Mediation Committee: www.kopico.go.kr, 1833-6972
 - Personal Information Infringement Report Center (KISA): privacy.kisa.or.kr, 118
@@ -231,17 +218,16 @@ If you need help beyond us, you can contact (**verify before publishing**):
 
 ## 13. Users in the EU and UK
 
-**OPEN (lawyer):** if hosted Vaundro is deliberately offered to people in the EU or UK, add the
-GDPR and UK GDPR items here (legal bases, retention, the right to complain to a supervisory
-authority, data portability, special-category safeguards, and an EU and UK representative under
-Art. 27 unless the narrow exception applies). The 18 Dec review notes that a globally reachable
-English site alone does not mean the GDPR applies, that a continuously offered subscription should
-not assume the "occasional" exception, and that the EU and UK adequacy decisions for Korea do not
-cover onward transfers to the United States, which need their own safeguards. Answered by 18 Dec
-review, pending lawyer sign-off.
+Hosted Vaundro is not currently directed at people in the European Union or the United Kingdom.
+If the EU or UK GDPR applies to your information anyway, you have the rights it gives you,
+including access, correction, deletion, restriction, objection and data portability, and the
+right to complain to your data protection supervisory authority. Contact the privacy officer
+(§11) to use them. Transfers from the EU or UK to Korea rely on the adequacy decisions for Korea;
+onward transfers to the United States rely on each provider's own safeguards (for example the
+EU-US Data Privacy Framework or standard contractual clauses).
 
 ## 14. Changes to this policy
 
 We will post any change here with its effective date, and announce material changes by email or
 in the app at least 7 days before they take effect (30 days for changes that reduce your rights).
-Previous versions: [LINK TO VERSION HISTORY].
+Previous versions: https://github.com/launchtik/vaundro/commits/main/docs/legal/privacy-policy.en.md

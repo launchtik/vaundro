@@ -1,87 +1,95 @@
-# Legal drafts
+# Legal texts
 
-> **DRAFT — not legal advice, needs lawyer review.** None of these documents is published or in
-> force, except the waitlist privacy notice (`site/privacy.html`), finalized 15 Dec 2026. Fill in every `[PLACEHOLDER]` and resolve every **OPEN** item first.
+The terms of service, privacy policy and DPA are final and published on vaundro.com, effective
+7 January 2027, when paid plans open. The maintainer's lawyer approved them on 18 Dec 2026, and the
+maintainer asked for every recommendation in the drafts to be followed. The Markdown files here are
+the source: after changing one, run `python3 scripts/build_legal_pages.py` (needs `pip install
+markdown`), commit the pages it writes, and change `TERMS_VERSION` if the terms changed.
 
-Drafted 11 Dec 2026 from the PIPA checklist made the same day. Updated 18 Dec 2026 from the
+Drafted 11 Dec 2026 from the PIPA checklist made the same day; updated 18 Dec 2026 from the
 maintainer's legal and tax review of that date (kept with the project's files, outside this
-repository). Points it answered are marked "answered by 18 Dec review, pending lawyer sign-off";
-everything stays a draft until a lawyer signs off. The review's Korean business-registration and
-tax items (commencement date, business code, VAT and zero-rating, 통신판매업 report) are covered
-in that review file and are deliberately left out of this repository.
+repository). The review's Korean business-registration and tax items (commencement date, business
+code, VAT and zero-rating, 통신판매업 report) are covered in that review file and are deliberately
+left out of this repository.
 
 **Decisions on 18 Dec 2026 (maintainer):** the privacy officer is named as "Donghwa Shin,
-proprietor of Vaundro (Republic of Korea)", with a privacy email and a business telephone (number
-still to come); Korean versions of the terms and the privacy policy are kept, with the English
+proprietor of Vaundro (Republic of Korea)", with privacy@vaundro.com and a business telephone; Korean versions of the terms and the privacy policy are kept, with the English
 versions first and more prominent wherever both are listed or linked; and the promise to serve
 yearly customers for their full term is replaced by the wind-down clause (notice, export,
 prorated refund of an undelivered prepaid period, subject to law).
 
-| File | What it is | Needed by |
+| File | Published at | What it is |
 |---|---|---|
-| `../../site/privacy.html` | Short waitlist privacy notice (English only; Korean text in `waitlist-korean-text.md`). Finalized 15 Dec 2026 at the maintainer's request: no draft banner, no business details, effective 15 Dec 2026 | Live with the waitlist |
-| `../../site/index.html` | Required consent box under the waitlist form | Waitlist goes live |
-| `privacy-policy.en.md` | Full privacy policy (개인정보 처리방침) for the hosted service. English master version | Hosted plan takes money |
-| `terms-of-service.md` | Terms of service for hosted workspaces. English master version | Hosted plan |
-| `data-processing-agreement.md` | Standard DPA for every hosted customer: Vaundro as processor of Customer Content, sub-processor list | Hosted plan |
-| `privacy-policy.ko.md` | Korean version of the privacy policy, for Korean users. Secondary: list and link it after the English one | Hosted plan |
-| `terms-of-service.ko.md` | Korean version of the terms (Korean standard-terms law expects one). Secondary: list and link it after the English one | Hosted plan |
+| `terms-of-service.md` | https://vaundro.com/terms | Terms of service for hosted workspaces. Governing version |
+| `privacy-policy.en.md` | https://vaundro.com/privacy-policy | Privacy policy (개인정보 처리방침) for the hosted service. Governing version |
+| `data-processing-agreement.md` | https://vaundro.com/dpa | Standard DPA for every hosted customer, with the sub-processor list. English only |
+| `terms-of-service.ko.md` | https://vaundro.com/ko/terms | Korean translation of the terms, linked after the English one |
+| `privacy-policy.ko.md` | https://vaundro.com/ko/privacy-policy | Korean translation of the privacy policy, linked after the English one |
+| `../../site/privacy.html` | https://vaundro.com/privacy | Waitlist privacy notice (Korean text in `waitlist-korean-text.md`) |
+
+If the English and Korean versions differ, the English version prevails, except where Korean law
+requires otherwise; the terms also read any unclear term in the customer's favor.
 
 ## Publishing the terms
 
-Once the terms and privacy policy are final and published, set `TERMS_URL`, `TERMS_VERSION` and
-`PRIVACY_URL` on the server (the English versions). Publish the Korean versions too, linked after
-the English ones and less prominently. Sign-up then asks people to tick a box agreeing to the terms, and keeps
+Set `TERMS_URL=https://vaundro.com/terms`, `TERMS_VERSION=2027-01-07` and
+`PRIVACY_URL=https://vaundro.com/privacy-policy` on the hosted server (the English versions). Sign-up then asks people to tick a box agreeing to the terms, and keeps
 the version each account agreed to. Change `TERMS_VERSION` whenever the terms change.
 
-## Placeholders to fill in
+## Still to fill in
 
-Business registration number, business address, security / support / contact emails,
-effective dates (the waitlist
-service is Kit, Inc., filled in 13 Dec 2026 from kit.com/privacy), hosting provider and region, Polar's legal entity and
-URLs, retention numbers in brackets.
+Once the business is registered: the business registration number and business address, in the
+terms' contact section (English and Korean). Until then the terms name the operator as Donghwa Shin,
+sole proprietor, Republic of Korea, with the phone number and emails.
 
-The business telephone (+82 10-8686-1969) and the privacy email (privacy@vaundro.com, which
-forwards to the maintainer) were filled in on 18 Dec 2026.
+## Placeholders filled in
 
-## Open points for the lawyer
+On 18 Dec 2026: effective dates (7 January 2027), security, support and contact emails, the
+business telephone (+82 10-8686-1969), the privacy email (privacy@vaundro.com, which forwards to
+the maintainer), Polar's legal entity and URLs, sub-processor names, contacts and countries (each
+checked that day on the provider's own privacy or legal page), and retention numbers. The
+waitlist service is Kit Inc.
+
+## Points the lawyer review settled
+
+Kept as the record of what was asked; each is now settled in the published texts as recommended.
 
 1. Whether a customer-chosen AI provider on the customer's own key (e.g. Anthropic) is the
    customer's own recipient or our sub-processor, and how to word it. Drafts name it in both the
-   policy and the DPA annex. Answered in part by 18 Dec review, pending lawyer sign-off: it
+   policy and the DPA annex. Answered in part by 18 Dec review, approved by the lawyer 18 Dec 2026: it
    depends on who engages the provider; the review's facilitation wording is now in all three
    documents, and nothing promises that no data leaves the server when external AI is on.
 2. Whether interview participants count toward the 10,000 / 50,000-person thresholds, and whether
    health-related interviews make the system "sensitive" (2-year logs). Terms currently forbid
-   sensitive data unless agreed. Answered by 18 Dec review, pending lawyer sign-off: count
+   sensitive data unless agreed. Answered by 18 Dec review, approved by the lawyer 18 Dec 2026: count
    identifiable people, participants included, against each rule's own criteria; the thresholds
    are not general limits. Identifiable health information is sensitive; the terms now forbid
    clinical patient records, regulated health datasets and national IDs unless agreed.
 3. Whether PIPA's transfer-abroad rules reach non-Korean customers' data stored abroad.
-   Answered by 18 Dec review, pending lawyer sign-off: yes, PIPA has no nationality test. The
+   Answered by 18 Dec review, approved by the lawyer 18 Dec 2026: yes, PIPA has no nationality test. The
    policy now uses the contract basis only for people who contract with us, leaves interview
    participants' basis to the customer, adds Cloudflare R2, and marks every unverified country
    and retention period `[verify]`.
 4. GDPR: EU representative (Art. 27), EU section of the policy. Answered in part by 18 Dec
-   review, pending lawyer sign-off (see the policy, §13).
+   review, approved by the lawyer 18 Dec 2026 (see the policy, §13).
 5. 통신판매업 report when Polar is merchant of record; refund wording vs 전자상거래법. Refund
-   wording answered by 18 Dec review, pending lawyer sign-off (statutory withdrawal rights kept);
+   wording answered by 18 Dec review, approved by the lawyer 18 Dec 2026 (statutory withdrawal rights kept);
    the report question is in the review file.
 6. Polar: controller or processor; where it belongs in the policy. Answered by 18 Dec review,
-   pending lawyer sign-off: independent controller, listed under independent recipients (§4).
+   approved by the lawyer 18 Dec 2026: independent controller, listed under independent recipients (§4).
 7. How processor and controller breach notices split after the 11 Sept 2026 amendment.
-   Answered by 18 Dec review, pending lawyer sign-off: we notify the customer without undue
+   Answered by 18 Dec review, approved by the lawyer 18 Dec 2026: we notify the customer without undue
    delay and meet our own duties; neither side waits for the other's approval (DPA §9).
 8. Liability cap enforceability (약관규제법) and data protection carve-out; court choice.
-   Answered in part by 18 Dec review, pending lawyer sign-off: the cap now excludes fraud,
+   Answered in part by 18 Dec review, approved by the lawyer 18 Dec 2026: the cap now excludes fraud,
    deliberate misconduct, gross negligence and non-waivable liability, and the court clause
    keeps mandatory consumer rights. Still open: a separate, higher cap for privacy and security
    claims.
 9. Whether a Korean version of the terms or the privacy policy is needed. Answered by 18 Dec
-   review, pending lawyer sign-off: keep a Korean version of the terms, and of the privacy policy
+   review, approved by the lawyer 18 Dec 2026: keep a Korean version of the terms, and of the privacy policy
    for Korean users. Added as `terms-of-service.ko.md` and `privacy-policy.ko.md`; English stays
    first and more prominent (maintainer, 18 Dec 2026), and the rest of the site stays English.
-   **OPEN:** which language prevails if the versions differ, and a check of the translations.
+   Settled: the English version prevails, except where Korean law requires otherwise.
 10. Verify helpline numbers and URLs (KISA 118, kopico, police, prosecutors) and sub-processor
     contact details. KISA (privacy.kisa.or.kr, 118) and kopico (www.kopico.go.kr) checked
     15 Dec 2026 against pipc.go.kr and easylaw.go.kr.
@@ -91,7 +99,7 @@ forwards to the maintainer) were filled in on 18 Dec 2026.
     and whether a trade name alone is enough before registration. On 15 Dec 2026 the maintainer
     asked to remove business details from the waitlist notice entirely; it now names "Vaundro"
     and hello@vaundro.com only, with no named privacy officer, department or phone number.
-    Answered by 18 Dec review, pending lawyer sign-off: name the proprietor with a privacy email
+    Answered by 18 Dec review, approved by the lawyer 18 Dec 2026: name the proprietor with a privacy email
     and a business telephone. On 18 Dec 2026 the maintainer agreed: the drafts and the waitlist
     notice now name "Donghwa Shin, proprietor of Vaundro"; the waitlist notice gives no phone yet.
 12. Korean on the waitlist page. The site is English only since 13 Dec 2026 (the maintainer's request);
@@ -107,7 +115,7 @@ forwards to the maintainer) were filled in on 18 Dec 2026.
     new subscriptions; the internal cap on founding customers is not advertised. Confirm checkout
     shows the introductory amount, its period and the renewal price.
 
-## Product gaps the drafts depend on
+## Product gaps the texts depend on
 
 The documents describe these as "to be completed"; build them or change the text:
 

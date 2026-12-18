@@ -1,10 +1,9 @@
 # Vaundro Data Processing Agreement (개인정보 처리위탁 계약)
 
-> **DRAFT — not legal advice, needs lawyer review.** Fill in every `[PLACEHOLDER]` and resolve
-> every item marked **OPEN** before publishing. Written to cover PIPA Art. 26 and its Enforcement
-> Decree Art. 28 and, for EU customers, GDPR Art. 28. Updated 18 Dec 2026 from the legal and tax
-> review of that date; points it answered are marked "answered by 18 Dec review, pending lawyer
-> sign-off". English is the master version. **OPEN:** whether to provide a Korean translation.
+Effective date: 7 January 2027
+
+This DPA covers PIPA Art. 26 and its Enforcement Decree Art. 28 and, for customers to whom it
+applies, GDPR Art. 28. It is in English only.
 
 This Data Processing Agreement ("DPA") forms part of the Vaundro Terms of Service between the
 Customer (the **controller**, 위탁자) and Donghwa Shin, a sole proprietor in the Republic of
@@ -53,7 +52,7 @@ improve them but will not reduce their overall level.
 
 - The Customer gives general consent to the sub-processors in Annex 3 (PIPA Art. 26(6)).
 - We will give at least 30 days' notice before adding or replacing a sub-processor, by email to
-  workspace owners and on [SUB-PROCESSOR LIST URL]. The Customer may object on reasonable data
+  workspace owners and on https://vaundro.com/dpa. The Customer may object on reasonable data
   protection grounds; if we cannot resolve the objection, the Customer may end the affected
   service and receive a pro-rata refund.
 - We bind each sub-processor by written contract to protections no weaker than this DPA and
@@ -66,10 +65,7 @@ sends the selected transcript text, highlights and the instructions for that act
 provider, using the Customer's key. Processing by that provider is governed by the applicable
 provider agreement; we act only to facilitate the authorized integration, and we follow the
 Customer's documented instructions for it. This does not remove our own duties as processor for
-the processing we do. We list the provider in Annex 3 for transparency. **OPEN (lawyer):** confirm
-the characterization under PIPA and GDPR (answered in part by 18 Dec review, pending lawyer
-sign-off: it depends on who engages the provider; record the routing, recipient and the
-provider's retention and data-use terms).
+the processing we do. We list the provider in Annex 3 for transparency.
 
 ## 7. Transfers abroad
 
@@ -80,9 +76,10 @@ interview participants' information abroad; we process it only on the Customer's
 instructions and keep our own outsourcing safeguards. Where PIPA Art. 28-8 or GDPR Chapter V
 requires a transfer basis or disclosure, we will provide the information the Customer needs
 (categories of data, country, timing and method, recipient and contact, purpose and retention).
-**OPEN:** decide whether EU customers need an EU region. The EU and UK adequacy decisions for
-Korea do not cover onward transfers to the United States; document safeguards for each transfer
-chain (answered by 18 Dec review, pending lawyer sign-off).
+The hosted service runs in the United States and offers no EU region. The EU and UK adequacy
+decisions for Korea do not cover onward transfers to the United States; those rely on each
+sub-processor's own safeguards (for example the EU-US Data Privacy Framework or standard
+contractual clauses).
 
 ## 8. Help with requests and duties
 
@@ -91,7 +88,7 @@ Taking into account the nature of the processing, we will help the Customer:
 - answer data subject requests (access, correction, deletion, suspension). The service lets the
   Customer find, edit, export and delete transcripts and highlights itself, and delete a whole
   workspace; if we receive a request
-  directly, we forward it to the Customer within [5] business days and do not answer it
+  directly, we forward it to the Customer within 5 business days and do not answer it
   ourselves unless instructed;
 - carry out impact assessments and consult authorities where required; and
 - meet its breach notification duties (§9).
@@ -110,8 +107,7 @@ Taking into account the nature of the processing, we will help the Customer:
 - Where the law places a notice or reporting duty on us as processor directly (PIPA Art. 26(8)
   with Art. 34, generally within 72 hours), we perform it ourselves. The Customer performs its own
   controller duties. We coordinate communications with the Customer, but neither party may delay
-  a legally required notice while awaiting the other party's approval. (Answered by 18 Dec
-  review, pending lawyer sign-off.)
+  a legally required notice while awaiting the other party's approval.
 
 ## 10. Audits and oversight
 
@@ -127,8 +123,8 @@ available.
 - While the subscription is active, workspace owners can export the whole workspace (a zip of
   transcripts, highlights, tags and AI results) and delete Customer Content, or the whole
   workspace, themselves in the app.
-- When the agreement ends, the Customer has [30] days to export. We then delete Customer personal
-  information within [30] days. Encrypted backups are deleted after [30] days by the storage's
+- When the agreement ends, the Customer has 30 days to export. We then delete Customer personal
+  information within 30 days. Encrypted backups are deleted after 30 days by the storage's
   deletion rule; until then a deleted item can remain in a backup, which is not used for ordinary
   processing, and anything deleted is deleted again if a backup is ever restored. On request we
   will confirm deletion in writing.
@@ -142,9 +138,7 @@ available.
 Each party is liable for damage caused by its own breach of this DPA or of data protection law.
 The limitation of liability in the Terms applies, with its exclusions (fraud, deliberate
 misconduct, gross negligence and liability that cannot be limited by law). Nothing in this DPA
-limits the statutory rights of data subjects. **OPEN (lawyer):** whether to agree a separate,
-higher cap for privacy, security and confidentiality claims rather than unlimited liability
-(answered in part by 18 Dec review, pending lawyer sign-off).
+limits the statutory rights of data subjects.
 
 ## 13. Term
 
@@ -164,7 +158,7 @@ This DPA lasts as long as we process Customer personal information.
 
 ## Annex 2: Security measures
 
-Measures in place in the current software (verify before publishing):
+Measures in place:
 
 - Passwords hashed with Argon2id; browser sessions and API tokens stored only as SHA-256 hashes;
   session cookies HTTP-only, SameSite=Lax and Secure over HTTPS.
@@ -181,28 +175,24 @@ Measures in place in the current software (verify before publishing):
   with IP address, under the same rules; workspace owners can read it in the app.
 - Self-service workspace export and deletion, and account deletion.
 - Nightly database backups, encrypted on the server before they leave it, stored with Cloudflare
-  R2 and deleted after [30] days; restore drill described in `docs/backups.md`.
+  R2 and deleted after 30 days; restores are rehearsed regularly.
 - HTTPS on all traffic (Railway, since 12 Dec 2026); the app sets Secure cookies and HSTS because
   `BASE_URL` is https and the proxy is trusted.
 - Single administrator with named personal accounts; strong second factor for server access.
 
-To be completed before the hosted plan opens (**OPEN**):
-
-- Records of administrator database/server access, kept at least 1 year (2 years if the
-  thresholds apply). Dashboard access, deployments and setting changes from Railway's workspace
-  audit log are copied every 6 hours and kept at least 1 year; direct database connections with
-  the password are not yet recorded. Customer users' views of transcripts are already recorded
-  (above).
-- Login lockout is held in memory per process; move it to the database if more than one worker runs.
+- Administrator access to the server and database through the hosting provider's dashboard, and
+  deployments and setting changes, are copied from the hosting provider's audit log every 6 hours
+  and kept at least 1 year. Direct database connections with the database password are possible
+  only for the administrator and are not recorded in that log.
 
 ## Annex 3: Sub-processors and recipients
 
 | Name | Role | Location | Data |
 |---|---|---|---|
-| Railway Corporation ([LEGAL NAME and contact, verify]) | Hosting and database | United States (deployed in the US East region; [verify logs and volumes]) | All Customer Content and account data |
-| Cloudflare, Inc. ([LEGAL NAME and contact, verify]) | R2 storage for encrypted backups | [verify the bucket's jurisdiction] | Encrypted copies of all Customer Content and account data |
-| Resend ([LEGAL NAME and contact, verify]) | Account and billing emails | [verify] | Users' email addresses, workspace names in billing notices |
-| Functional Software, Inc. d/b/a Sentry ([LEGAL NAME and contact, verify]) | Error reports from the app and transcription worker | EU (Germany) data storage; US company [verify] | Error type, code location, route pattern, version; personal data and Customer Content removed or never sent |
+| Railway Corporation (privacy@railway.com) | Hosting and database | United States (US East region) | All Customer Content and account data |
+| Cloudflare, Inc. (privacyquestions@cloudflare.com) | R2 storage for encrypted backups | A Cloudflare storage region chosen by Cloudflare (mainly the United States and the European Economic Area) | Encrypted copies of all Customer Content and account data |
+| Plus Five Five, Inc. (Resend; support@resend.com) | Account and billing emails | United States | Users' email addresses, workspace names in billing notices |
+| Functional Software, Inc. d/b/a Sentry (compliance@sentry.io) | Error reports from the app and transcription worker | Error reports in Germany (Frankfurt); account and project settings in the United States | Error type, code location, route pattern, version; personal data and Customer Content removed or never sent |
 | Customer-chosen AI provider, e.g. Anthropic PBC (listed for transparency; see §6) | AI analysis on the Customer's key, only if the Customer turns it on | Depends on the provider and its configuration | Text the Customer's users choose to analyze |
 
 Polar (merchant of record) processes checkout and billing data under its own privacy policy, as
