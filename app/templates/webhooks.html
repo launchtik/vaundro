@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% from "_plan_note.html" import plan_note %}
+{% block title %}Webhooks · {{ ws.name }}{% endblock %}
+{% block crumbs %}<span>/</span><a href="/w/{{ ws.slug }}/settings">Settings</a><span>/</span><span>Webhooks</span>{% endblock %}
+{% block content %}
+<h1>Webhooks {{ plan_note(plan_state, "webhooks") }}</h1>
+<p class="muted">Vaundro sends a short, signed message to your address when an interview is added, a highlight is
+  tagged or a report is published, so another tool can react. Messages carry ids, names and links, not interview
+  text. <a href="https://github.com/launchtik/vaundro/blob/main/docs/webhooks.md">How to check the signature</a>.</p>
+{% if problem %}<p class="warn small">{{ problem }} Addresses you already added are kept but nothing is sent to them.
+  You can still turn them off or remove them.</p>{% endif %}
+
+{% if endpoints %}
+<div class="table-scroll" tabindex="0" role="region" aria-label="Webhook addresses">
+<table class="list log-stack">
+  <thead><tr><th>Address</th><th>Events</th><th>State</th></tr></thead>
+  <tbody>
+  {% for ep in endpoints %}
+  <tr>
+    <td data-label="Address"><a href="/w/{{ ws.slug }}/webhooks/{{ ep.id }}">{{ ep.url }}</a>
+      {% if ep.description %}<br><span class="small muted">{{ ep.description }}</span>{% endif %}</td>
+    <td data-label="Events" class="small">{% for e in ep.events %}<code>{{ e }}</code>{% if not loop.last %} {% endif %}{% endfor %}</td>
+    <td data-label="State" class="small">{% if ep.enabled %}On{% else %}<span class="warn">Off</span>{% endif %}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<p>No webhook addresses yet.</p>
+{% endif %}
+
+{% if allowed and endpoints|length < max_endpoints %}
+<h2 id="add">Add an address</h2>
+{% if not secret_ok %}
+<p class="small muted">Webhooks need <code>SECRET_KEY</code> set on this server, so their signing secrets can be stored encrypted.</p>
+{% else %}
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+<form method="post" action="/w/{{ ws.slug }}/webhooks" class="stack">
+  <label>Address <input name="url" type="url" required maxlength="500" placeholder="https://" value="{{ form.get('url', '') if form else '' }}" autocomplete="off"></label>
+  <label>Note for yourself <span class="muted small">Optional, like "Zapier: new interviews to Slack".</span>
+    <input name="description" maxlength="200" value="{{ form.get('description', '') if form else '' }}"></label>
+  <fieldset class="checks">
+    <legend>Send when</legend>
+    {% set chosen = form.getlist('events') if form else events.keys()|list %}
+    {% for key, label in events.items() %}
+    <label class="check"><input type="checkbox" name="events" value="{{ key }}"{% if key in chosen %} checked{% endif %}> {{ label }} <code class="small">{{ key }}</code></label>
+    {% endfor %}
+  </fieldset>
+  <label class="check"><input type="checkbox" name="include_quotes"{% if form and form.get('include_quotes') %} checked{% endif %}>
+    Include highlight quotes</label>
+  <p class="muted small">Off by default. With it on, a tagged highlight's words go to this address too. Interview
+    text and report text are never sent.</p>
+  <label class="check"><input type="checkbox" name="include_private"{% if form and form.get('include_private') %} checked{% endif %}>
+    Also send events from private projects</label>
+  {% if private_ok %}<p class="muted small">This server lets webhooks go to private and local addresses, and over http.</p>{% endif %}
+  <div><button>Add address</button></div>
+</form>
+{% endif %}
+{% elif allowed %}
+<p class="muted small">A workspace can have up to {{ max_endpoints }} webhook addresses.</p>
+{% endif %}
+{% endblock %}

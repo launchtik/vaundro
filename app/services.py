@@ -8,6 +8,7 @@ from fastapi import HTTPException
 from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session
 
+from app import webhooks  # noqa: F401  (registers the session hooks for webhooks and tagging rules)
 from app.importers.common import safe_ms, clean_text
 from app.importers.transcripts import ParsedTranscript, TranscriptFormatError, parse_file, parse_text
 from app.models import Highlight, HighlightTag, Project, Tag, Transcript

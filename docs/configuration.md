@@ -55,6 +55,15 @@ Workspaces can also set their own provider and key under **AI settings**; theirs
 | `AI_EFFORT` | `medium` | `anthropic` only: `low`, `medium`, `high`, `xhigh` or `max` |
 | `AI_MAX_INPUT_CHARS` | `400000` | Most interview text sent in one request. Lower it for local models with a small context window |
 
+## Webhooks
+
+See [Webhooks](webhooks.md).
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `WEBHOOK_ALLOW_PRIVATE_URLS` | `false` | Let owners send webhooks to private or local addresses, and over plain `http://`. For tools on the server's own network |
+| `WEBHOOKS_BACKGROUND` | `true` | Send webhook messages from the app. Leave it on; the tests turn it off |
+
 ## Transcription
 
 Details: [transcription.md](transcription.md).

@@ -36,7 +36,7 @@
 {% block content %}
 <article class="report">
 <header class="report-head">
-  <p class="report-kicker">Research report</p>
+  <p class="report-kicker">Research report{% if r.published_at %} · <span class="badge" title="Marked published {{ r.published_at.strftime('%-d %B %Y') }}">Published</span>{% endif %}</p>
   <h1>{{ r.title }}</h1>
   {% if rv.total.highlights %}<p class="spread-line"><strong>{{ rv.total.label }}</strong>{% if rv.total.note %} <span class="muted small">{{ rv.total.note }}</span>{% endif %}</p>{% endif %}
   {% if rv.removed %}<p class="small muted">{{ rv.removed }} quote{{ 's' if rv.removed != 1 }} {{ 'were' if rv.removed != 1 else 'was' }} removed from the project after {{ 'they were' if rv.removed != 1 else 'it was' }} added. {{ 'They are' if rv.removed != 1 else 'It is' }} kept as {{ 'they were' if rv.removed != 1 else 'it was' }} and not counted.</p>{% endif %}
@@ -46,6 +46,13 @@
     {% if can_edit %}<a class="button secondary" href="{{ base }}/add">Add quotes</a>{% endif %}
     <a class="history-link small" href="{{ base }}/history">Version history</a>{{ plan_note(plan_state, 'version_history') }}
   </p>
+  {% if can_edit %}
+  <form method="post" action="{{ base }}/publish" class="inline small publish-form">
+    {% if r.published_at %}<input type="hidden" name="published" value="off"><span class="muted">Marked published {{ r.published_at.strftime('%-d %B %Y') }}.</span> <button class="link">Unmark</button>
+    {% else %}<input type="hidden" name="published" value="on"><button class="secondary">Mark as published</button>
+    <span class="muted">Says the report is final. It stays inside this workspace{% if has_webhooks %}, and your webhooks hear about it{% endif %}.</span>{% endif %}
+  </form>
+  {% endif %}
   {% if cited_by %}<p class="cited-by">Decisions based on this report:
     {% for dd in cited_by %}<a href="/p/{{ project.id }}/d/{{ dd.id }}">{{ dd.title }}</a> <span class="dstatus dstatus-{{ dd.status }}">{{ decision_status_label(dd.status) }}</span>{{ ';' if not loop.last }}
     {% endfor %}</p>{% endif %}

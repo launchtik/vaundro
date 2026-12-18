@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% from "_plan_note.html" import plan_note %}
+{% from "_tag.html" import chip %}
+{% block title %}Tagging rules · {{ ws.name }}{% endblock %}
+{% block crumbs %}<span>/</span><span>Tagging rules</span>{% endblock %}
+
+{% macro preview_block(pv) -%}
+<div class="panel rule-preview" role="status">
+  {% if not pv.looked_at %}
+  <p>There are no highlights yet where {{ chip(pv.tag) }} can go.</p>
+  {% elif pv.would_tag %}
+  <p><strong>{{ pv.would_tag }}</strong> of {{ pv.looked_at }} existing highlight{{ 's' if pv.looked_at != 1 }}
+    would get {{ chip(pv.tag) }}{% if pv.already %}, and {{ pv.already }} already have it{% endif %}.{% if pv.capped %}
+    <span class="muted">Only the newest highlights were checked.</span>{% endif %}</p>
+  {% else %}
+  <p>None of {{ pv.looked_at }} existing highlight{{ 's' if pv.looked_at != 1 }} would get the tag{% if pv.already %}
+    ({{ pv.already }} already have it){% endif %}.</p>
+  {% endif %}
+  {% if pv.sentences is not none %}
+  <p class="small">In the {{ pv.interviews_looked_at }} newest interview{{ 's' if pv.interviews_looked_at != 1 }},
+    {{ pv.sentences }} sentence{{ 's' if pv.sentences != 1 }} would have become a new tagged highlight.</p>
+  {% endif %}
+  {% if pv.samples %}
+  <ul class="rule-samples">
+    {% for h, p in pv.samples %}
+    <li><blockquote>{{ h.text|truncate(240) }}</blockquote>
+      <span class="small muted">{{ p.name }}{% if h.transcript_id %} · <a href="/p/{{ p.id }}/t/{{ h.transcript_id }}#h-{{ h.id }}">Open</a>{% endif %}</span></li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+</div>
+{%- endmacro %}
+
+{% block content %}
+<h1>Tagging rules {{ plan_note(plan_state, "tagging_rules") }}</h1>
+<p class="muted">A rule puts a tag on any new highlight whose words include one of its phrases. "too expensive" can
+  tag Pricing, for example. Rules match whole words and ignore case and punctuation. No AI is involved, and a rule
+  never removes a tag.</p>
+{% if problem %}<p class="warn small">{{ problem }} Rules you already have are kept but do nothing. You can still
+  turn them off or delete them.</p>{% endif %}
+
+{% if rules %}
+{% for rule, tag in rules %}
+<section class="panel rule" id="rule-{{ rule.id }}">
+  <h2 class="rule-head">{{ chip(tag) }}
+    {% if not rule.enabled %}<span class="warn small">Off</span>{% endif %}
+    <span class="small muted">Tagged {{ rule.tagged_count }} highlight{{ 's' if rule.tagged_count != 1 }} so far</span></h2>
+  <ul class="rule-phrases">{% for ph in rule.phrases %}<li>{{ ph }}</li>{% endfor %}</ul>
+  {% if rule.new_interviews %}<p class="small">Also looks through new interviews and makes a highlight of each sentence that matches, up to {{ max_per_interview }} an interview.</p>{% endif %}
+
+  {% if existing and existing_rule == rule.id %}{{ preview_block(existing) }}{% endif %}
+
+  {% if can_edit %}
+  <div class="actions">
+    {% if allowed %}
+    <form method="post" action="/w/{{ ws.slug }}/tag-rules/{{ rule.id }}/preview" class="inline"><button class="link">Check existing highlights</button></form>
+    <form method="post" action="/w/{{ ws.slug }}/tag-rules/{{ rule.id }}/apply" class="inline" data-confirm="Tag existing highlights {{ tag.name }}?" data-confirm-text="Every existing highlight this rule matches gets the tag. You can remove it from a highlight later." data-confirm-action="Tag them"><button class="link">Apply to existing highlights</button></form>
+    {% endif %}
+    {% if rule.enabled %}
+    <form method="post" action="/w/{{ ws.slug }}/tag-rules/{{ rule.id }}/off" class="inline"><button class="link">Turn off</button></form>
+    {% elif allowed %}
+    <form method="post" action="/w/{{ ws.slug }}/tag-rules/{{ rule.id }}/on" class="inline"><button class="link">Turn on</button></form>
+    {% endif %}
+    <form method="post" action="/w/{{ ws.slug }}/tag-rules/{{ rule.id }}/delete" class="inline" data-confirm="Delete this rule?" data-confirm-text="Tags it already added stay." data-confirm-action="Delete rule"><button class="link quiet-danger">Delete</button></form>
+  </div>
+  {% if allowed %}
+  <details{% if error_rule == rule.id %} open{% endif %}>
+    <summary>Change phrases</summary>
+    {% if error and error_rule == rule.id %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+    <form method="post" action="/w/{{ ws.slug }}/tag-rules/{{ rule.id }}/edit" class="stack">
+      <label>Phrases <span class="muted small">One a line.</span>
+        <textarea name="phrases" rows="4" required>{{ rule.phrases|join('\n') }}</textarea></label>
+      <label class="check"><input type="checkbox" name="new_interviews"{% if rule.new_interviews %} checked{% endif %}> Also look through new interviews</label>
+      <div><button>Save rule</button></div>
+    </form>
+  </details>
+  {% endif %}
+  {% endif %}
+</section>
+{% endfor %}
+{% else %}
+<p>No tagging rules yet.</p>
+{% endif %}
+
+{% if can_edit and allowed %}
+<h2 id="add">Add a rule</h2>
+{% if not tags %}
+<p class="muted">Make a tag first, then come back to add a rule for it.</p>
+{% else %}
+{% if error and not error_rule %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+<form method="post" action="/w/{{ ws.slug }}/tag-rules#add" class="stack">
+  <label>Tag
+    <select name="tag_id" required>
+      {% for t in tags %}<option value="{{ t.id }}"{% if draft and draft.tag_id == t.id|string %} selected{% endif %}>{{ t.name }}</option>{% endfor %}
+    </select></label>
+  <label>Phrases <span class="muted small">One a line, like "too expensive" or "pricing page".</span>
+    <textarea name="phrases" rows="4" required>{{ draft.phrases if draft else '' }}</textarea></label>
+  <label class="check"><input type="checkbox" name="new_interviews"{% if draft and draft.new_interviews %} checked{% endif %}>
+    Also look through new interviews</label>
+  <p class="muted small">With this on, each sentence of a new interview that matches becomes a highlight with the tag.
+    Without it, the rule only tags highlights people make.</p>
+  <div class="actions"><button name="action" value="preview" class="secondary">Preview</button>
+    <button name="action" value="add">Add rule</button></div>
+</form>
+{% if preview %}{{ preview_block(preview) }}{% endif %}
+{% endif %}
+{% endif %}
+{% endblock %}

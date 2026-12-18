@@ -504,6 +504,9 @@ class Report(Base):
     created_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
+    # Marked published by an editor (migration 0041): the report.published webhook event. Set with plain SQL so it
+    # isn't a version of the report's text (app/versions.py).
+    published_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
 class ReportFinding(Base):
@@ -759,3 +762,55 @@ class SupportTemplate(Base):
     body: Mapped[str] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class WebhookEndpoint(Base):
+    """An address an owner wants events sent to (migration 0041, app/webhooks.py). The secret is encrypted."""
+    __tablename__ = "webhook_endpoints"
+    id: Mapped[uuid.UUID] = _pk()
+    workspace_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("workspaces.id", ondelete="CASCADE"))
+    url: Mapped[str] = mapped_column(Text)
+    description: Mapped[str | None] = mapped_column(Text)
+    events: Mapped[list[str]] = mapped_column(ARRAY(Text))
+    secret_enc: Mapped[str] = mapped_column(Text)
+    include_quotes: Mapped[bool] = mapped_column(Boolean, server_default="false", default=False)
+    include_private: Mapped[bool] = mapped_column(Boolean, server_default="false", default=False)
+    enabled: Mapped[bool] = mapped_column(Boolean, server_default="true", default=True)
+    disabled_reason: Mapped[str | None] = mapped_column(Text)
+    failed_in_a_row: Mapped[int] = mapped_column(Integer, server_default="0", default=0)
+    created_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
+
+
+class WebhookDelivery(Base):
+    """One event for one endpoint: the outbox and, for 30 days, the delivery log (migration 0041)."""
+    __tablename__ = "webhook_deliveries"
+    id: Mapped[uuid.UUID] = _pk()
+    endpoint_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("webhook_endpoints.id", ondelete="CASCADE"))
+    event: Mapped[str] = mapped_column(Text)
+    payload: Mapped[dict] = mapped_column(JSONB)
+    status: Mapped[str] = mapped_column(Text, server_default="pending", default="pending")
+    attempts: Mapped[int] = mapped_column(Integer, server_default="0", default=0)
+    next_attempt_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    claimed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    last_status: Mapped[int | None] = mapped_column(Integer)
+    last_error: Mapped[str | None] = mapped_column(Text)
+    is_test: Mapped[bool] = mapped_column(Boolean, server_default="false", default=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class TagRule(Base):
+    """Words or phrases that tag a highlight without AI (migration 0041, app/tag_rules.py)."""
+    __tablename__ = "tag_rules"
+    id: Mapped[uuid.UUID] = _pk()
+    workspace_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("workspaces.id", ondelete="CASCADE"))
+    tag_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("tags.id", ondelete="CASCADE"))
+    phrases: Mapped[list[str]] = mapped_column(ARRAY(Text))
+    new_interviews: Mapped[bool] = mapped_column(Boolean, server_default="false", default=False)
+    enabled: Mapped[bool] = mapped_column(Boolean, server_default="true", default=True)
+    tagged_count: Mapped[int] = mapped_column(Integer, server_default="0", default=0)
+    created_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
