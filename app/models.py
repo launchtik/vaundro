@@ -604,6 +604,9 @@ class Notification(Base):
     actor_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     read_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    emailed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))  # app/notify_email.py
+
+
 # --- recycle bin and version history (migration 0034, app/recycle_bin.py, app/versions.py) ---------------
 
 class BinItem(Base):
@@ -645,3 +648,45 @@ class DecisionVersion(Base):
     saved_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     saved_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class NotificationPrefs(Base):
+    """Which emails one person wants (app/notify_email.py). Made the first time it is needed; all on by default."""
+    __tablename__ = "notification_prefs"
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    email_mention: Mapped[bool] = mapped_column(Boolean, server_default="true", default=True)
+    email_reply: Mapped[bool] = mapped_column(Boolean, server_default="true", default=True)
+    email_assigned: Mapped[bool] = mapped_column(Boolean, server_default="true", default=True)
+    email_digest: Mapped[bool] = mapped_column(Boolean, server_default="true", default=True)
+    email_key: Mapped[str] = mapped_column(Text)  # signs this person's "stop these emails" links
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
+
+
+class DigestOptout(Base):
+    """A person who stopped one workspace's digest."""
+    __tablename__ = "digest_optouts"
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    workspace_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("workspaces.id", ondelete="CASCADE"), primary_key=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class WorkspaceEmailSettings(Base):
+    """What a workspace's owners chose about email: the digest, and whether emails may show quotes."""
+    __tablename__ = "workspace_email_settings"
+    workspace_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("workspaces.id", ondelete="CASCADE"), primary_key=True)
+    digest_enabled: Mapped[bool] = mapped_column(Boolean, server_default="false", default=False)
+    digest_audience: Mapped[str] = mapped_column(Text, server_default="everyone", default="everyone")
+    digest_every_days: Mapped[int] = mapped_column(Integer, server_default="7", default=7)
+    digest_weekday: Mapped[int] = mapped_column(Integer, server_default="0", default=0)  # 0 = Monday
+    email_quotes: Mapped[bool] = mapped_column(Boolean, server_default="false", default=False)
+    last_sent_on: Mapped[date | None] = mapped_column(Date)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
+    updated_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+
+
+class DigestSend(Base):
+    __tablename__ = "digest_sends"
+    workspace_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("workspaces.id", ondelete="CASCADE"), primary_key=True)
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    period_key: Mapped[str] = mapped_column(Text, primary_key=True)
+    sent_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

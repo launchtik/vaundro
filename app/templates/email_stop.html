@@ -1,0 +1,20 @@
+{% extends "_auth_base.html" %}
+{% block title %}Email settings{% endblock %}
+{% block card %}
+{% if not valid %}
+<h1>This link doesn't work</h1>
+<p>It may have been copied only in part. You can change which emails you get under
+  <a href="/account/email">Email settings</a> once you sign in.</p>
+{% elif done %}
+<h1>Done</h1>
+<p>{{ account }} won't get {{ what }} any more.</p>
+<p class="muted small">You can turn them back on under <a href="/account/email">Email settings</a>.</p>
+{% else %}
+<h1>Stop these emails?</h1>
+<p>This stops {{ what }} for {{ account }}. Your inbox in the app keeps everything.</p>
+<form method="post" action="/email/stop/{{ token }}" class="stack">
+  <button>Stop {{ what }}</button>
+</form>
+<p class="muted small">Or choose which emails you get under <a href="/account/email">Email settings</a>.</p>
+{% endif %}
+{% endblock %}

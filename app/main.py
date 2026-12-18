@@ -13,7 +13,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from app import (alerts, auth, backups, billing, bin_web, comments_web, decisions_web, demo_mode, flash, history_web,
                  mcp_server, ops_web, railway_audit, recycle_bin, reports_web, search_web, usage_web, web, web_auth,
                  web_two_factor)
-from app import cross_web, evidence_web
+from app import cross_web, digest, email_web, evidence_web
 from app.billing import notices as billing_notices
 from app.billing import web as billing_web
 from app.ai.providers import AIError
@@ -34,6 +34,7 @@ async def lifespan(app: FastAPI):
     transcription_jobs.start_background()  # only when TRANSCRIBE=app
     billing_notices.start_background()     # only when HOSTED=true and email is set up
     recycle_bin.start_background()         # unless BIN_DAYS=0
+    digest.start_background()              # only when email is set up
     async with AsyncExitStack() as stack:
         if get_settings().mcp_http and not get_settings().demo_mode:  # MCP at /mcp (docs/mcp.md)
             mcp_app = mcp_server.web_app()
@@ -43,6 +44,7 @@ async def lifespan(app: FastAPI):
         yield
     transcription_jobs.stop_background()
     billing_notices.stop_background()
+    digest.stop_background()
     demo_mode.stop_background()
     railway_audit.stop_background()
     backups.stop_background()
@@ -72,6 +74,7 @@ app.include_router(search_web.router)
 app.include_router(comments_web.router)
 app.include_router(bin_web.router)
 app.include_router(history_web.router)  # also turns on version saving (app/versions.py)
+app.include_router(email_web.router)
 app.include_router(ops_web.router)
 app.add_route(mcp_server.WEB_PATH, mcp_server.web_mount, methods=["GET", "POST", "DELETE"],
               include_in_schema=False)
@@ -122,7 +125,10 @@ async def same_origin_writes(request: Request, call_next):
     """Refuse state-changing browser requests that come from another site (CSRF)."""
     # Polar's webhook is a server-to-server post with no Origin; its signature is checked instead.
     # /e takes vaundro.com's launch counts (an event name, nothing else; app/usage_web.py).
-    if not (request.url.path in (billing_web.WEBHOOK_PATH, usage_web.BEACON_PATH) or auth.check_origin(request)):
+    # /email/stop/ is the unsubscribe link that mail apps post to (RFC 8058); it can only turn email off.
+    if not (request.url.path in (billing_web.WEBHOOK_PATH, usage_web.BEACON_PATH)
+            or (request.method == "POST" and request.url.path.startswith(email_web.STOP_PREFIX))
+            or auth.check_origin(request)):
         return PlainTextResponse("Cross-site request refused: the Origin of this request is not this site. "
                                  "If Vaundro runs behind a proxy, set BASE_URL.", status_code=403)
     demo = demo_mode.enabled()

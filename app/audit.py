@@ -83,6 +83,7 @@ LABELS = {
     "billing.checkout_started": "Checkout started",
     "billing.changed": "Plan or payment status changed",
     "billing.notice_sent": "Billing email sent to the owners",
+    "workspace.email_settings": "Email settings changed (digest, quotes in emails)",
     "billing.workspace_added": "Workspace added to a plan",
     "billing.workspace_chosen": "Workspace chosen for the plan",
     "billing.workspace_uncovered": "Plan moved to another workspace",

@@ -51,6 +51,7 @@ button.danger { background: transparent; color: var(--danger); border: 1px solid
 .row { display: flex; gap: .5rem; align-items: center; }
 .small { font-size: .9rem; }
 .check { display: flex; gap: .4rem; align-items: center; }
+fieldset.plain { border: 0; padding: 0; margin: 0; min-width: 0; }
 .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem .8rem; margin-top: .5rem; }
 .grid2 label { display: flex; flex-direction: column; font-size: .85rem; color: var(--muted); }
 details > summary { cursor: pointer; }

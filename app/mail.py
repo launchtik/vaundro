@@ -8,7 +8,9 @@ happens in a background thread: a slow or failing mail service never holds up a 
 without the address.
 
 Every message is plain text, from MAIL_FROM. Nothing here is marketing: each message is about the
-recipient's own account or workspace.
+recipient's own account or workspace. Mention and reply emails and the weekly digest (app/notify_email.py,
+app/digest.py) carry List-Unsubscribe headers and a link that stops them; nothing else can be turned off because
+nothing else is optional.
 """
 import json
 import logging
@@ -34,6 +36,7 @@ class Mail:
     to: str
     subject: str
     body: str
+    headers: tuple[tuple[str, str], ...] = ()  # extra headers, such as List-Unsubscribe
 
 
 # MAIL_BACKEND=memory keeps messages here instead of sending them (tests).
@@ -95,6 +98,8 @@ def build(mail: Mail) -> EmailMessage:
         msg["Reply-To"] = s.mail_reply_to
     msg["Message-ID"] = make_msgid(domain=_sender().rpartition("@")[2].strip("> ") or None)
     msg["Auto-Submitted"] = "auto-generated"  # RFC 3834: no out-of-office replies to these
+    for k, v in mail.headers:
+        msg[k] = v
     msg.set_content(mail.body)
     return msg
 
@@ -141,7 +146,7 @@ def _deliver_resend(mail: Mail) -> bool:
                     mail.subject)
         return False
     payload = {"from": s.mail_from, "to": [mail.to], "subject": mail.subject, "text": mail.body,
-               "headers": {"Auto-Submitted": "auto-generated"}}
+               "headers": {"Auto-Submitted": "auto-generated", **dict(mail.headers)}}
     if s.mail_reply_to:
         payload["reply_to"] = s.mail_reply_to
     req = urllib.request.Request(RESEND_URL, data=json.dumps(payload).encode(), method="POST",
@@ -173,13 +178,13 @@ def _send_later(mails: list[Mail]) -> None:
     threading.Thread(target=lambda: [deliver(m) for m in mails], name="mail", daemon=True).start()
 
 
-def queue(db: Session, to: str, subject: str, body: str) -> None:
+def queue(db: Session, to: str, subject: str, body: str, headers: dict[str, str] | None = None) -> None:
     """Send this message once ``db`` commits (nothing is sent if it rolls back). No-op when email is off."""
     if not enabled() or not to:
         return
     if not db.in_transaction():
         db.begin()  # so a rollback before any query still drops the message
-    db.info.setdefault("mail_queue", []).append(Mail(to, subject, body))
+    db.info.setdefault("mail_queue", []).append(Mail(to, subject, body, tuple((headers or {}).items())))
 
 
 @event.listens_for(Session, "after_commit")

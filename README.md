@@ -202,9 +202,11 @@ closed. Then set up backups, and know how to update:
 - **Email**: a self-hosted server sends none until you set up an SMTP
   service ([docs/email.md](docs/email.md)). Then it sends password reset
   links and an address check for open sign-ups. The hosted service sends
-  these, plus billing notices, through Resend. Nothing else: no newsletters
-  or digests, and no interview text. Without email, reset passwords with
-  `vaundro reset-password`.
+  these, plus billing notices, through Resend. Once email works, people can
+  also get comment notifications and a workspace's research digest
+  ([docs/notifications.md](docs/notifications.md)); these leave out comment
+  text and interview quotes unless an owner allows them. No newsletters.
+  Without email, reset passwords with `vaundro reset-password`.
 - **Activity log**: owners see it from the workspace or **Members** page (and
   at `GET /api/v1/workspaces/{id}/audit`). It records members' sign-ins,
   failed and blocked ones included, password changes and API tokens, plus
