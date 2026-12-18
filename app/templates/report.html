@@ -91,6 +91,7 @@
     <a class="button secondary" href="{{ base }}/md" download>Markdown</a>
     {% if can_edit %}<a class="button secondary" href="{{ base }}/add">Add quotes</a>{% endif %}
     {% if can_edit %}<a class="button secondary" href="{{ base }}/share">Share{% if live_links %} <span class="count">{{ live_links }}</span>{% endif %}</a>{% endif %}
+    {% if is_owner and notion_ready %}<form method="post" action="{{ base }}/notion" class="inline"><button class="secondary">Export to Notion</button></form>{% endif %}
     <a class="history-link small" href="{{ base }}/history">Version history</a>{{ plan_note(plan_state, 'version_history') }}
   </p>
   {% if can_edit %}

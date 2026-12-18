@@ -20,7 +20,7 @@ from app import (audit, auth, comments, comments_web, decisions, recycle_bin, re
                  report_templates, reports, services, spread, usage, webhooks)
 from app.api.deps import SessionDep
 from app.config import get_settings
-from app.models import Highlight, Project, Report, Tag, User, WebhookEndpoint
+from app.models import Highlight, IntegrationSetting, Project, Report, Tag, User, WebhookEndpoint
 from app.web import (WebUser, _bin_note, _page_of, _paged, _pager, _project, _redirect, _render, _tag_param,
                      _transcript_names, _uuid, templates)
 from app.models import ReportFinding
@@ -104,7 +104,8 @@ def _report_page(request: Request, db: Session, p: Project, ws, r: Report, user:
                    base_fp=reports.fingerprints(r, ("title",) + reports.SECTIONS),
                    finding_fp={fv.f.id: reports.fingerprints(fv.f, ("title", "body")) for fv in rv.findings},
                    changed=reports.changes(db, r, [fv.f for fv in rv.findings]), conflicts=conflicts or [],
-                   live_links=live, templates_allowed=report_templates.allowed(db, ws, st))
+                   live_links=live, notion_ready=db.get(IntegrationSetting, (ws.id, "notion")) is not None,
+                   templates_allowed=report_templates.allowed(db, ws, st))
 
 
 def _base(form, fields) -> dict[str, str] | None:

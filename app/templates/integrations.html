@@ -72,6 +72,32 @@
 {% endif %}
 </section>
 
+<section id="notion">
+<h2>Notion</h2>
+<p class="muted small">Export a report to Notion as a page with its findings and quotes. In Notion, make an
+  internal integration (Settings → Connections → Develop or manage integrations), copy its token, and share the
+  parent page with that integration. Exports go under that page.</p>
+{% if notion %}
+<p class="small">Connected. Token ending {{ notion.key_hint }}, exports go under page <code>{{ notion.settings.parent_page_id }}</code>.
+  Use <strong>Export to Notion</strong> on a report's page.</p>
+<form method="post" action="/w/{{ ws.slug }}/integrations/notion/remove" class="inline"><button class="danger">Disconnect Notion</button></form>
+{% endif %}
+{% if allowed %}
+{% if not secret_ok %}
+<p class="small muted">Notion needs <code>SECRET_KEY</code> set on this server, so the token can be stored encrypted.</p>
+{% else %}
+{% if notion_error %}<p class="error" role="alert">{{ notion_error }}</p>{% endif %}
+<form method="post" action="/w/{{ ws.slug }}/integrations/notion" class="stack">
+  <label>Notion integration token <span class="muted small">Stored encrypted and not shown again.</span>
+    <input name="token" type="password" required maxlength="200" autocomplete="off"></label>
+  <label>Parent page <span class="muted small">The page's address or id.</span>
+    <input name="parent" required maxlength="300" value="{{ notion.settings.parent_page_id if notion else '' }}"></label>
+  <div><button>{{ 'Replace token' if notion else 'Connect Notion' }}</button></div>
+</form>
+{% endif %}
+{% endif %}
+</section>
+
 <section id="reports">
 <h2>Scheduled reports</h2>
 <p class="muted small">Email a report every week or every month. The email holds the report's title and links to
