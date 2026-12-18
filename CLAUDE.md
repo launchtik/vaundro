@@ -261,6 +261,12 @@ once we see one. API-key importer is next.
 - Keep endpoints under `/api/v1`. Validate project/workspace ownership on every
   cross-object reference (see `_project_tags`).
 - No secrets in code; config via env / `.env`.
+- Working rules for agents (also in AGENTS.md, which Codex reads): branch from the latest `main`, one master-plan
+  step per PR, rebase on `main` and rerun the whole suite before opening it; commit as
+  `351092765+launchtik@users.noreply.github.com`, never a personal address; English only (no Korean text);
+  never push to `live` (releasing is `scripts/release_app.py`, only when the maintainer asks); a new migration
+  takes the next free number after rebasing, so `alembic heads` shows one head. Briefs for the remaining steps:
+  `docs/agent-briefs/`.
 - Before calling something done: `pytest` passes against Postgres
   (`tests/test_e2e_sample_set.py` runs the whole sample set through the API and UI;
   `tests/test_e2e_ai_mcp.py` runs AI analysis and the MCP tools on it).
