@@ -345,3 +345,12 @@ def test_demo_blocks_two_factor_pages():
     for path in ("/account/2fa/setup", "/account/2fa/enable", "/account/2fa/disable", "/account/2fa/recovery-codes"):
         assert demo_mode.blocked("POST", path)
     assert not demo_mode.blocked("POST", "/login/code")
+
+
+def test_qr_code_scales_without_cropping():
+    # The page sizes the QR code with CSS (width 12rem, height auto). With a fixed width and height
+    # and no viewBox, the browser cropped the bottom of the code so phones couldn't scan it.
+    svg = two_factor.qr_svg("otpauth://totp/Vaundro:a@example.com?secret=JBSWY3DPEHPK3PXP&issuer=Vaundro")
+    tag = svg[:svg.index(">")]
+    assert re.search(r'viewBox="0 0 \d+ \d+"', tag)
+    assert "width=" not in tag and "height=" not in tag

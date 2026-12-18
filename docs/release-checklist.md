@@ -33,8 +33,7 @@ Written 14 December 2026, after transcription (#22) was merged; decisions update
      its text and file name: `services.transcript_from_upload` and the Dovetail importer
      read the file in memory and store only what they parse (Starlette spools uploads over
      1 MB to a temporary file that is removed when the request ends). Any future feature
-     that keeps original files must change this sentence. The privacy policy drafts (`docs/legal/`, English and
-     Korean) and the DPA now list recordings and that rule, with one **OPEN** item for the
+     that keeps original files must change this sentence. The privacy policy draft (`docs/legal/`, English only since 18 Dec 2026) and the DPA now list recordings and that rule, with one **OPEN** item for the
      lawyer: whether a database backup can hold a recording that was waiting. Before hosted
      opens, the Railway app needs a worker service and `TRANSCRIBE=worker`
      ([transcription.md](transcription.md#railway)).
