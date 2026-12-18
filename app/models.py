@@ -671,8 +671,8 @@ class Notification(Base):
     __tablename__ = "notifications"
     id: Mapped[uuid.UUID] = _pk()
     user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
-    project_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("projects.id", ondelete="CASCADE"))
-    kind: Mapped[str] = mapped_column(Text)  # mention | reply | assigned | urgent | published | review
+    project_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("projects.id", ondelete="CASCADE"))  # None: security
+    kind: Mapped[str] = mapped_column(Text)  # mention | reply | assigned | urgent | published | review | security
     comment_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("comments.id", ondelete="CASCADE"))
     decision_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("decisions.id", ondelete="CASCADE"))
     # Automations (migration 0050, app/automations.py): kind urgent -> highlight_id, published -> report_id,
@@ -685,6 +685,8 @@ class Notification(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     read_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     emailed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))  # app/notify_email.py
+    # Security alerts (migration 0052, app/security_alerts.py): kind security, for the workspace's owners.
+    alert_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("security_alerts.id", ondelete="CASCADE"))
 
 
 # --- recycle bin and version history (migration 0034, app/recycle_bin.py, app/versions.py) ---------------
@@ -1138,3 +1140,43 @@ class AutomationThemeReview(Base):
     tag_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("tags.id", ondelete="CASCADE"), primary_key=True)
     interviews: Mapped[int] = mapped_column(Integer)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+# --- security alerts (migration 0052, app/security_alerts.py) --------------------------------------------------
+
+class SecurityAlertSettings(Base):
+    """The owners' switch and thresholds for security alerts. No row means the defaults."""
+    __tablename__ = "security_alert_settings"
+    workspace_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("workspaces.id", ondelete="CASCADE"), primary_key=True)
+    turned_on: Mapped[bool] = mapped_column(Boolean, server_default="true", default=True)
+    view_limit: Mapped[int] = mapped_column(Integer, server_default="50", default=50)
+    view_minutes: Mapped[int] = mapped_column(Integer, server_default="60", default=60)
+    export_limit: Mapped[int] = mapped_column(Integer, server_default="3", default=3)
+    export_hours: Mapped[int] = mapped_column(Integer, server_default="24", default=24)
+    domains: Mapped[str | None] = mapped_column(Text)  # space-separated, lower case; NULL: the sign-in rule's
+    updated_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
+
+
+class SecurityAlert(Base):
+    """Something unusual one person did, told to the workspace's owners (inbox and email)."""
+    __tablename__ = "security_alerts"
+    id: Mapped[uuid.UUID] = _pk()
+    workspace_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("workspaces.id", ondelete="CASCADE"))
+    kind: Mapped[str] = mapped_column(Text)  # many_views | many_exports | new_token | new_device | two_factor_off | outside_domain
+    person_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    person_email: Mapped[str | None] = mapped_column(Text)
+    details: Mapped[dict] = mapped_column(JSONB, server_default="{}", default=dict)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class OrgAIPolicy(Base):
+    """A Business subscription's AI policy for the workspaces it covers (migration 0052, app/org_ai.py)."""
+    __tablename__ = "org_ai_policies"
+    billing_subscription_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("billing_subscriptions.id", ondelete="CASCADE"), primary_key=True)
+    providers: Mapped[list[str]] = mapped_column(ARRAY(Text))
+    servers: Mapped[str] = mapped_column(Text, server_default="", default="")  # allowed AI server hosts, one per line
+    instructions: Mapped[str] = mapped_column(Text, server_default="", default="")
+    updated_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

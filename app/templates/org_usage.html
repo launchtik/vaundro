@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}AI usage{% endblock %}
+{% block crumbs %}<span>/</span><a href="/org">Organization</a><span>/</span><span>AI usage</span>{% endblock %}
+{% block content %}
+<h1>AI usage</h1>
+<p class="muted">AI calls in each workspace since {{ since.strftime("%-d %B %Y") }} (UTC), counted from the answers and checks the workspaces keep. Deleted results aren't counted.</p>
+{% for rows in orgs %}
+{% if orgs|length > 1 %}<h2>Business plan {{ loop.index }}</h2>{% endif %}
+{% if rows %}
+<table class="list stack-sm">
+  <thead><tr><th>Workspace</th>{% for k, label in kinds.items() %}<th>{{ label }}</th>{% endfor %}<th>Total</th></tr></thead>
+  <tbody>
+  {% for w, c in rows %}
+  <tr><td><a href="/w/{{ w.slug }}">{{ w.name }}</a></td>{% for k, label in kinds.items() %}<td data-label="{{ label }}">{{ c[k] }}</td>{% endfor %}<td data-label="Total"><strong>{{ c.values()|sum }}</strong></td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}<p class="muted">This plan doesn't cover any workspaces yet.</p>{% endif %}
+{% endfor %}
+{% endblock %}
