@@ -81,6 +81,29 @@
 {% endif %}
 {% endif %}
 
+<h2 id="costs">Costs and margin (estimate)</h2>
+<dl class="ops-figures">
+  <div><dt>Monthly cost</dt><dd>{{ money(costs.total) }}</dd></div>
+  <div><dt>Fixed</dt><dd>{{ money(costs.fixed_total) }}</dd></div>
+  <div><dt>Transcription since {{ costs.since.day }} {{ costs.since.strftime('%b') }}</dt><dd>{{ money(costs.transcription) }}</dd></div>
+  <div><dt>Monthly recurring</dt><dd>{{ money(costs.revenue) }}</dd></div>
+  <div{% if costs.margin < 0 %} class="ops-bad"{% endif %}><dt>Margin</dt><dd>{{ money(costs.margin) }}</dd></div>
+</dl>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Margin by plan">
+<table class="list ops-num">
+  <thead><tr><th>Plan</th><th>Customers</th><th>Workspaces</th><th>Revenue</th><th>Audio hours</th><th>Transcription</th><th>Share of fixed</th><th>Margin</th></tr></thead>
+  <tbody>
+  {% for ln in costs.lines %}
+  <tr><td>{{ ln.plan }}</td><td>{{ ln.customers }}</td><td>{{ ln.workspaces }}</td><td>{{ money(ln.revenue) }}</td><td>{{ '%.1f'|format(ln.hours) }}</td><td>{{ money(ln.transcription) }}</td><td>{{ money(ln.fixed) }}</td><td{% if ln.margin < 0 %} class="warn"{% endif %}>{{ money(ln.margin) }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+<p class="muted small">An estimate. Fixed costs are the monthly bills set in <code>COST_*_USD</code>
+  ({% for label, v in costs.fixed %}{{ label }} {{ money(v) }}{{ ', ' if not loop.last }}{% endfor %}), split by each plan's share of workspaces.
+  Transcription is this calendar month's audio hours times {{ money(costs.per_hour) }} an hour, on the plan that paid for each recording.
+  Revenue is the monthly recurring figure above. "{{ costs.lines[-1].plan }}" holds trials, failed payments and workspaces without a plan.</p>
+
 {% if conv %}
 <h2 id="conversion">Conversion</h2>
 <p class="ops-tabs small">{% for d in windows %}{% if d == funnel_days %}<strong>{{ d }} days</strong>{% else %}<a href="/ops?funnel={{ d }}#conversion">{{ d }} days</a>{% endif %}{{ ' · ' if not loop.last }}{% endfor %}</p>

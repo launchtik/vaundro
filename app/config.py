@@ -184,6 +184,14 @@ class Settings(BaseSettings):
     # server health, from account details only. Off unless set: a comma-separated list of account email addresses
     # that may open it. Those accounts also need two-factor sign-in turned on. Everyone else gets "not found".
     operator_emails: str = ""
+    # Monthly running costs in US dollars, for the estimated margin per plan on /ops. All optional (0 = not set).
+    cost_railway_usd: float = 0
+    cost_r2_usd: float = 0
+    cost_resend_usd: float = 0
+    cost_sentry_usd: float = 0
+    cost_other_usd: float = 0
+    # What an hour of audio costs to transcribe (server time), measured on 18 Dec 2026.
+    cost_transcription_per_hour_usd: float = 0.04
 
     # Plans sold by talking to us instead of at checkout (comma-separated plan keys). Business stays "Contact us"
     # until its launch package is ready. Billing shows a Contact us link to SALES_EMAIL for these plans, checkout

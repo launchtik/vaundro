@@ -29,8 +29,9 @@ def ops_page(request: Request, funnel: int = 30, user: User = WebUser, db: Sessi
     now = billing.now()
     days = funnel if funnel in conversion.WINDOWS else 30
     rows, total = ops.customers(db)
+    rev = ops.revenue(db, now)
     page = dict(
-        now=now, hosted=billing.enabled(), rev=ops.revenue(db, now), rows=rows, total=total,
+        now=now, hosted=billing.enabled(), rev=rev, costs=ops.costs(db, rev, now=now), rows=rows, total=total,
         counts=ops.status_counts(rows), funnel=onboarding.funnel(db), steps=onboarding.STEPS,
         infra=ops.infrastructure(db, now=now), trial_days=get_settings().hosted_trial_days,
         money=ops.money, size=ops.size, ago=ops.ago, renewal_days=ops.RENEWAL_DAYS,

@@ -205,6 +205,8 @@ public demo".
 | `USAGE_VIEW_PASSWORD` | empty | Demo only: password for the `/usage` page; empty means no page |
 | `USAGE_KEEP_DAYS` | `400` | Demo only: days of counts to keep |
 | `OPERATOR_EMAILS` | empty | Accounts (comma-separated email addresses) that may open the operator dashboard at `/ops`; they also need two-factor sign-in. Empty means no dashboard ([admin-dashboard.md](admin-dashboard.md)) |
+| `COST_RAILWAY_USD`, `COST_R2_USD`, `COST_RESEND_USD`, `COST_SENTRY_USD`, `COST_OTHER_USD` | `0` | Monthly bills in US dollars, for the estimated costs and margin per plan on `/ops` ([admin-dashboard.md](admin-dashboard.md)) |
+| `COST_TRANSCRIPTION_PER_HOUR_USD` | `0.04` | What an hour of audio costs to transcribe, for the same estimate (measured on 18 Dec 2026) |
 | `SUPPORT_REPLY_HOURS` | `24` | Hours the operator has to answer a support request ([support.md](support.md)) |
 | `SUPPORT_PRIORITY_REPLY_HOURS` | `8` | The same for workspaces on the Business plan |
 

@@ -23,8 +23,15 @@ from sqlalchemy.orm import Session
 from app import billing, onboarding
 from app.billing import usage as hours
 from app.config import Settings, get_settings
-from app.models import (BillingSubscription, RestoreDrill, User, Workspace, WorkspaceMember,
-                        WorkspaceOnboarding)
+from app.models import (
+    BillingSubscription,
+    RestoreDrill,
+    TranscriptionUsage,
+    User,
+    Workspace,
+    WorkspaceMember,
+    WorkspaceOnboarding,
+)
 
 MAX_CUSTOMERS = 300      # rows on the page, newest workspaces first
 DRILL_DUE_DAYS = 35      # a restore drill a month, with a few days' slack
@@ -180,6 +187,95 @@ def revenue(db: Session, now: datetime | None = None) -> Revenue:
         out.trial_ended_90 = len(rows)
         out.trial_converted_90 = sum(1 for _, st in rows if st and st not in billing.NEVER_STARTED_STATUSES)
     return out
+
+
+# --- costs and margin ---------------------------------------------------------------------------------------
+
+FIXED_COSTS = (("Railway", "cost_railway_usd"), ("R2 storage", "cost_r2_usd"), ("Resend", "cost_resend_usd"),
+               ("Sentry", "cost_sentry_usd"), ("Other", "cost_other_usd"))
+NO_PLAN = "No paying plan"
+
+
+@dataclass
+class CostLine:
+    plan: str
+    customers: int = 0       # paying plans, as in the revenue table
+    workspaces: int = 0      # what the fixed costs are split by
+    revenue: float = 0.0
+    hours: float = 0.0       # audio hours transcribed this calendar month
+    transcription: float = 0.0
+    fixed: float = 0.0
+
+    @property
+    def margin(self) -> float:
+        return self.revenue - self.transcription - self.fixed
+
+
+@dataclass
+class Costs:
+    fixed: list[tuple[str, float]]
+    per_hour: float
+    since: datetime
+    lines: list[CostLine]
+
+    @property
+    def fixed_total(self) -> float:
+        return sum(v for _, v in self.fixed)
+
+    @property
+    def transcription(self) -> float:
+        return sum(ln.transcription for ln in self.lines)
+
+    @property
+    def total(self) -> float:
+        return self.fixed_total + self.transcription
+
+    @property
+    def revenue(self) -> float:
+        return sum(ln.revenue for ln in self.lines)
+
+    @property
+    def margin(self) -> float:
+        return self.revenue - self.total
+
+
+def costs(db: Session, rev: Revenue, settings: Settings | None = None, now: datetime | None = None) -> Costs:
+    """This month's estimated costs and margin per plan. Fixed costs come from settings and are split by workspace
+    count; transcription is this calendar month's audio hours times COST_TRANSCRIPTION_PER_HOUR_USD, put on the
+    plan whose subscription paid for each recording. Revenue is the revenue view's monthly figure."""
+    s = settings or get_settings()
+    now = now or billing.now()
+    since = now.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+    names = [p.name for p in billing.PLANS.values()] if billing.enabled() else []
+    lines = {n: CostLine(n) for n in names + [NO_PLAN]}
+
+    def line_for(plan: str | None, status: str | None = None) -> CostLine:
+        ok = plan in billing.PLANS and billing.enabled() and (status is None or status in billing.PAID_STATUSES)
+        return lines[billing.PLANS[plan].name] if ok else lines[NO_PLAN]
+
+    for ln in rev.lines:                      # empty when billing is off
+        lines[ln.plan].customers += ln.count
+        lines[ln.plan].revenue += ln.mrr
+    for plan, status, n in db.execute(
+            select(BillingSubscription.plan, BillingSubscription.status, func.count(Workspace.id))
+            .select_from(Workspace)
+            .outerjoin(BillingSubscription, BillingSubscription.id == Workspace.billing_subscription_id)
+            .group_by(BillingSubscription.plan, BillingSubscription.status)):
+        line_for(plan, status).workspaces += n
+    for plan, seconds in db.execute(
+            select(BillingSubscription.plan, func.sum(TranscriptionUsage.seconds))
+            .select_from(TranscriptionUsage)
+            .outerjoin(BillingSubscription, BillingSubscription.id == TranscriptionUsage.billing_subscription_id)
+            .where(TranscriptionUsage.recorded_at >= since).group_by(BillingSubscription.plan)):
+        line_for(plan).hours += float(seconds or 0) / 3600
+
+    fixed = [(label, float(getattr(s, key))) for label, key in FIXED_COSTS]
+    fixed_total = sum(v for _, v in fixed)
+    workspaces = sum(ln.workspaces for ln in lines.values())
+    for ln in lines.values():
+        ln.transcription = ln.hours * s.cost_transcription_per_hour_usd
+        ln.fixed = fixed_total * ln.workspaces / workspaces if workspaces else 0.0
+    return Costs(fixed=fixed, per_hour=s.cost_transcription_per_hour_usd, since=since, lines=list(lines.values()))
 
 
 # --- customers ----------------------------------------------------------------------------------------------
@@ -362,8 +458,9 @@ def size(n: int | None) -> str:
 
 
 def money(v: float) -> str:
-    """$1,234 or $12.50 (cents only when there are some)."""
-    return f"${v:,.0f}" if abs(v - round(v)) < 0.005 else f"${v:,.2f}"
+    """$1,234 or $12.50 (cents only when there are some); -$40 for a loss."""
+    sign, v = ("-" if v <= -0.005 else ""), abs(v)
+    return sign + (f"${v:,.0f}" if abs(v - round(v)) < 0.005 else f"${v:,.2f}")
 
 
 def ago(when: datetime | None, now: datetime | None = None) -> str:

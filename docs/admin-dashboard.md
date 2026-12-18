@@ -29,6 +29,15 @@ it. Each visit is written to the server's activity log (`vaundro audit`) as "Ope
   It is worked out from each plan's list price (the launch price for a founding customer's first
   12 months; a yearly plan counts as a twelfth a month). Amounts actually charged, refunds, upgrades and
   tax are in Polar's dashboard.
+- **Costs and margin (estimate):** this month's running costs, revenue and an estimated margin, in
+  total and per plan (customers, workspaces, revenue, audio hours, transcription cost, share of fixed
+  cost, margin). Fixed costs are the monthly bills you set in `COST_RAILWAY_USD`, `COST_R2_USD`,
+  `COST_RESEND_USD`, `COST_SENTRY_USD` and `COST_OTHER_USD` ([configuration.md](configuration.md)),
+  split between plans by their share of workspaces. Transcription is the audio hours transcribed since
+  the 1st of this month times `COST_TRANSCRIPTION_PER_HOUR_USD` (default $0.04, measured on
+  18 December 2026), put on the plan whose subscription paid for each recording. Revenue is the monthly
+  recurring figure from Revenue. "No paying plan" holds trials, failed payments and workspaces without a
+  plan (on a self-hosted server: every workspace). Nothing set means 0s, not an error.
 - **Conversion** (hosted servers): visits to vaundro.com, click-throughs to the app, trials started,
   trials that added an interview of their own, and trials that paid, for the last 7, 30 or 90 days
   and for each of the last eight weeks. See [analytics.md](analytics.md#conversion-funnel-ops) for what
