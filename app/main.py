@@ -14,7 +14,7 @@ from app import (alerts, auth, backups, billing, bin_web, comments_web, decision
                  mcp_server, ops_responses, ops_web, railway_audit, recycle_bin, reports_web, search_web, support_web,
                  usage_web, web, web_auth,
                  web_two_factor, web_workspace_rules)
-from app import account_web, cross_web, digest, email_web, evidence_web
+from app import account_web, cross_web, digest, email_web, evidence_web, tag_rules_web, webhooks, webhooks_web
 from app.billing import notices as billing_notices
 from app.billing import web as billing_web
 from app.ai.providers import AIError
@@ -39,6 +39,7 @@ async def lifespan(app: FastAPI):
     billing_notices.start_background()     # only when HOSTED=true and email is set up
     recycle_bin.start_background()         # unless BIN_DAYS=0
     digest.start_background()              # only when email is set up
+    webhooks.start_background()            # sends webhook messages (not in demo mode)
     async with AsyncExitStack() as stack:
         if get_settings().mcp_http and not get_settings().demo_mode:  # MCP at /mcp (docs/mcp.md)
             mcp_app = mcp_server.web_app()
@@ -49,6 +50,7 @@ async def lifespan(app: FastAPI):
     transcription_jobs.stop_background()
     billing_notices.stop_background()
     digest.stop_background()
+    webhooks.stop_background()
     demo_mode.stop_background()
     railway_audit.stop_background()
     backups.stop_background()
@@ -73,6 +75,8 @@ app.include_router(billing_web.router)
 app.include_router(usage_web.router)
 app.include_router(account_web.router)
 app.include_router(reports_web.router)
+app.include_router(webhooks_web.router)
+app.include_router(tag_rules_web.router)
 app.include_router(decisions_web.router)
 app.include_router(cross_web.router)
 app.include_router(evidence_web.router)

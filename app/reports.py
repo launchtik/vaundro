@@ -371,7 +371,7 @@ def export_rows(db: Session, project_id: uuid.UUID) -> list[dict]:
                             .order_by(ReportQuote.position, ReportQuote.created_at)).all()
         out.append({
             "id": r.id, "title": r.title, **{s: getattr(r, s) for s in SECTIONS},
-            "created_at": r.created_at, "updated_at": r.updated_at,
+            "created_at": r.created_at, "updated_at": r.updated_at, "published_at": r.published_at,
             "findings": [{"id": f.id, "title": f.title, "body": f.body} for f in findings],
             "quotes": [{"finding_id": q.finding_id, "highlight_id": q.highlight_id, "stance": q.stance,
                         "quote": q.quote, "transcript_title": q.transcript_title, "participant": q.participant,

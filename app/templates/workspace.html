@@ -55,6 +55,7 @@
   {% else %}
   <p class="muted small">No tags yet. Shared tags work in every project; tags made inside a project stay there.</p>
   {% endif %}
+  <p class="small"><a href="/w/{{ ws.slug }}/tag-rules">Tagging rules</a> <span class="muted">put tags on new highlights by their words.</span></p>
   {% if can_edit %}
   <form method="post" action="/w/{{ ws.slug }}/tags" class="inline small">
     <input name="name" placeholder="New shared tag" required aria-label="New shared tag">

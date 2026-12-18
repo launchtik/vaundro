@@ -9,14 +9,15 @@ import uuid
 
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import HTMLResponse, Response
-from sqlalchemy import func, select
+from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session, object_session
+from sqlalchemy.orm.attributes import set_committed_value
 
 from app import (audit, comments, comments_web, decisions, recycle_bin, report_md, report_pdf, reports, services, spread,
-                 usage)
+                 usage, webhooks)
 from app.api.deps import SessionDep
 from app.config import get_settings
-from app.models import Highlight, Project, Report, Tag, User
+from app.models import Highlight, Project, Report, Tag, User, WebhookEndpoint
 from app.web import (WebUser, _bin_note, _page_of, _paged, _pager, _project, _redirect, _render, _tag_param,
                      _transcript_names, _uuid, templates)
 
@@ -79,6 +80,8 @@ def report_page(project_id: uuid.UUID, report_id: uuid.UUID, request: Request, u
     talk = comments_web.discussion(request, db, p, ws, comments.target(db, p, "report", r.id), user)
     return _render(request, "report.html", ws=ws, project=p, rv=rv, r=r, talk=talk,
                    cited_by=decisions.citing_report(db, p.id, r.id),
+                   has_webhooks=db.scalar(select(func.count()).select_from(WebhookEndpoint).where(
+                       WebhookEndpoint.workspace_id == ws.id, WebhookEndpoint.enabled.is_(True))) > 0,
                    missing=sorted(report_pdf.missing_characters(_all_text(rv)))[:12])
 
 
@@ -105,6 +108,28 @@ async def report_edit(project_id: uuid.UUID, report_id: uuid.UUID, request: Requ
         return _redirect(_here(p, r, "text"), str(e))
     db.commit()
     return _redirect(_here(p, r, "text"), "Report saved.")
+
+
+@router.post("/p/{project_id}/r/{report_id}/publish")
+async def report_publish(project_id: uuid.UUID, report_id: uuid.UUID, request: Request, user: User = WebUser,
+                         db: Session = SessionDep):
+    """Mark the report published (or not). It stays inside the workspace; publishing is what webhooks hear about
+    (app/webhooks.py, event report.published). Set with plain SQL so it isn't a new version of the text."""
+    p, ws = _project(request, db, project_id, "editor")
+    r = _report(db, p, report_id)
+    on = (await request.form()).get("published") == "on"
+    if on == (r.published_at is not None):
+        return _redirect(_here(p, r, ""))
+    when = webhooks.now() if on else None
+    db.execute(update(Report).where(Report.id == r.id).values(published_at=when))
+    set_committed_value(r, "published_at", when)  # so the session doesn't see a change to save as a version
+    audit.record(db, "report.published" if on else "report.unpublished", request=request, actor=user,
+                 workspace_id=p.workspace_id, target=audit.preview(r.title), project=p.name)
+    if on:
+        webhooks.emit(db, ws, p, "report.published", lambda q: webhooks.report_data(r, p))
+    db.commit()
+    return _redirect(_here(p, r, ""), "Marked published. People in the workspace see it as final." if on
+                     else "No longer marked published.")
 
 
 @router.post("/p/{project_id}/r/{report_id}/delete")

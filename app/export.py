@@ -70,6 +70,9 @@ NOT_EXPORTED = {
     "bin_items": "deleted items wait in the recycle bin on this server; restore one before exporting to include it",
     "report_versions": "earlier versions stay on this server; the export holds each report as it is now",
     "decision_versions": "earlier versions stay on this server; the export holds each decision note as it is now",
+    "webhook_endpoints": "addresses and signing secrets belong to this server's set-up; add them again on the new one",
+    "webhook_deliveries": "the server's own record of messages it sent",
+    "tag_rules": "automation set up on this server; the tags it added are exported, and rules are made again there",
 }
 
 README = """Vaundro workspace export

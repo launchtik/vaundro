@@ -32,6 +32,11 @@ class Settings(BaseSettings):
     # May a workspace point AI at a private or local address (Ollama on this machine, a server on
     # the office network)? Unset = yes when self-hosted, no when HOSTED=true. See app/ai/endpoints.py.
     ai_allow_private_urls: bool | None = None
+    # Webhooks (app/webhooks.py): may an owner send them to a private or local address, or over plain http?
+    # Off by default everywhere; a self-hosted server can turn it on for tools on its own network.
+    webhook_allow_private_urls: bool = False
+    # Send webhook messages from a background thread in the app. Tests turn it off and send by hand.
+    webhooks_background: bool = True
     ai_effort: str = "medium"               # low | medium | high | xhigh | max
     # Upper limit on interview text sent in one AI request. Bigger projects get a
     # clear error (themes, summaries) or a narrowed, disclosed search (Q&A),

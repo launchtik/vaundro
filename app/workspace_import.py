@@ -472,7 +472,7 @@ def _plan_project(plan: _Plan, c: _Check, d: dict, tag_ids: dict[str, dict]) -> 
                              **{k: rc.text(r, k, 200_000) or "" for k in
                                 ("summary", "objectives", "limitations", "recommendations")},
                              "created_by": rc.email(r, "created_by"), "created_at": rc.when(r, "created_at"),
-                             "updated_at": rc.when(r, "updated_at")})
+                             "updated_at": rc.when(r, "updated_at"), "published_at": rc.when(r, "published_at")})
         for n, f in enumerate(rc.list(r, "findings")):
             fc = rc.at(f"finding {n + 1}")
             fc.obj(f)
@@ -687,8 +687,13 @@ def run(db: Session, ws: Workspace, data: bytes, importer: User, *, add_members:
         res.counts["saved searches"] = len(_searches_kept(plan, _known(db, ws, plan, importer, res)))
         return res
     billing.check_writable(db, ws)
-    with db.begin_nested():
-        _write(db, ws, plan, importer, add_members, res)
+    db.info["no_automation"] = True  # imported interviews and highlights don't set off webhooks or tagging rules
+    try:
+        with db.begin_nested():
+            _write(db, ws, plan, importer, add_members, res)
+        db.flush()
+    finally:
+        db.info.pop("no_automation", None)
     res.written = True
     audit.record(db, "workspace.imported", request=request, actor=importer, workspace_id=ws.id, target=ws.name,
                  source=plan.source_name[:200], format_version=plan.version,
@@ -756,7 +761,7 @@ def _write(db: Session, ws: Workspace, plan: _Plan, importer: User, add_members:
     for r in plan.reports:
         db.add(Report(id=_u(ids, r["id"]), project_id=_u(ids, r["project_id"]), title=r["title"], summary=r["summary"],
                       objectives=r["objectives"], limitations=r["limitations"], recommendations=r["recommendations"],
-                      created_by=who(r["created_by"]), **_ts(r, "created_at", "updated_at")))
+                      created_by=who(r["created_by"]), **_ts(r, "created_at", "updated_at", "published_at")))
     db.flush()
     for f in plan.findings:
         db.add(ReportFinding(id=_u(ids, f["id"]), report_id=_u(ids, f["report_id"]), position=f["position"],

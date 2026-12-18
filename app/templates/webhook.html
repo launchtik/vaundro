@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% from "_plan_note.html" import plan_note %}
+{% block title %}Webhook · {{ ws.name }}{% endblock %}
+{% block crumbs %}<span>/</span><a href="/w/{{ ws.slug }}/webhooks">Webhooks</a><span>/</span><span>{{ ep.url|truncate(50) }}</span>{% endblock %}
+{%- set base = '/w/' ~ ws.slug ~ '/webhooks/' ~ ep.id %}
+{% block content %}
+<h1 class="break">{{ ep.url }}</h1>
+{% if ep.description %}<p class="muted">{{ ep.description }}</p>{% endif %}
+
+{% if new_secret %}
+<section class="panel secret-once" aria-labelledby="secret-h">
+  <h2 id="secret-h">Signing secret</h2>
+  <p>Copy it now and keep it with the tool that receives these messages. It isn't shown again; if you lose it,
+    make a new one below.</p>
+  <p><code class="secret">{{ new_secret }}</code></p>
+  <p class="muted small">Each message has <code>webhook-id</code>, <code>webhook-timestamp</code> and
+    <code>webhook-signature</code> headers, in the Standard Webhooks format. <a href="https://github.com/launchtik/vaundro/blob/main/docs/webhooks.md">How to check them</a>.</p>
+</section>
+{% endif %}
+
+{% if problem %}<p class="warn small">{{ problem }} Nothing is sent to this address while that's so. You can still turn it off or remove it.</p>{% endif %}
+
+<h2>State</h2>
+{% if ep.enabled %}
+<p>On. New events go to this address.</p>
+<form method="post" action="{{ base }}/off" class="inline small"><button class="secondary">Turn off</button></form>
+{% else %}
+<p class="warn">{{ ep.disabled_reason or 'Off. Nothing is sent to this address.' }}</p>
+{% if allowed %}<form method="post" action="{{ base }}/on" class="inline small"><button>Turn on</button></form>{% endif %}
+{% endif %}
+{% if allowed %}
+<form method="post" action="{{ base }}/test" class="inline small"><button class="secondary">Send a test</button></form>
+<span class="muted small">Sends a <code>ping</code> event now and shows what the address answered.</span>
+{% endif %}
+
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+<details class="panel" id="settings"{% if error %} open{% endif %}>
+  <summary>Change the address or events</summary>
+  <form method="post" action="{{ base }}/edit" class="stack">
+    <label>Address <input name="url" type="url" required maxlength="500" value="{{ ep.url }}" autocomplete="off"></label>
+    <label>Note for yourself <input name="description" maxlength="200" value="{{ ep.description or '' }}"></label>
+    <fieldset class="checks">
+      <legend>Send when</legend>
+      {% for key, label in events.items() %}
+      <label class="check"><input type="checkbox" name="events" value="{{ key }}"{% if key in ep.events %} checked{% endif %}> {{ label }} <code class="small">{{ key }}</code></label>
+      {% endfor %}
+    </fieldset>
+    <label class="check"><input type="checkbox" name="include_quotes"{% if ep.include_quotes %} checked{% endif %}> Include highlight quotes</label>
+    <label class="check"><input type="checkbox" name="include_private"{% if ep.include_private %} checked{% endif %}> Also send events from private projects</label>
+    {% if allowed %}<div><button>Save</button></div>{% endif %}
+  </form>
+</details>
+
+<h2 id="log">Deliveries</h2>
+<p class="muted small">The last 50, kept for {{ keep_days }} days. A message that doesn't get a 2xx answer within
+  10 seconds is tried again {{ retries }} more times over about four days. After {{ disable_after }} messages in a row
+  fail, the address is turned off. Times are UTC.</p>
+{% if log %}
+<div class="table-scroll" tabindex="0" role="region" aria-label="Deliveries">
+<table class="list log-stack">
+  <thead><tr><th>When (UTC)</th><th>Event</th><th>Result</th><th>Tries</th><th></th></tr></thead>
+  <tbody>
+  {% for d in log %}
+  <tr>
+    <td data-label="When (UTC)"><time datetime="{{ d.created_at.isoformat() }}">{{ d.created_at.strftime('%Y-%m-%d %H:%M') }}</time></td>
+    <td data-label="Event"><code>{{ d.event }}</code></td>
+    <td data-label="Result" class="small">
+      {%- if d.status == 'sent' %}Delivered ({{ d.last_status }})
+      {%- elif d.status == 'failed' %}<span class="warn">Failed</span>{% if d.last_error %}: {{ d.last_error }}{% endif %}
+      {%- elif d.status == 'sending' %}Sending
+      {%- else %}{% if d.attempts %}Waiting to try again{% if d.last_error %} ({{ d.last_error }}){% endif %}, next at {{ d.next_attempt_at.strftime('%H:%M') }}{% else %}Queued{% endif %}{% endif %}</td>
+    <td data-label="Tries" class="small">{{ d.attempts }}</td>
+    <td class="small">{% if d.status == 'failed' and not d.is_test and allowed and ep.enabled %}
+      <form method="post" action="{{ base }}/deliveries/{{ d.id }}/resend" class="inline"><button class="link">Send again</button></form>{% endif %}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<p>Nothing sent yet.</p>
+{% endif %}
+
+<h2>Signing secret</h2>
+{% if allowed %}
+<form method="post" action="{{ base }}/rotate" class="stack small" data-confirm="Make a new signing secret?" data-confirm-text="The current secret stops working at once, so update the receiving tool straight after." data-confirm-action="Make a new secret">
+  <p>Make a new secret if the old one may have been seen by someone else. The old one stops working at once.</p>
+  <div><button class="secondary">Make a new secret</button></div>
+</form>
+{% endif %}
+
+<h2>Remove</h2>
+<form method="post" action="{{ base }}/delete" class="stack small" data-confirm="Remove this webhook address?" data-confirm-text="Its delivery log goes with it. Nothing is sent to it again." data-confirm-action="Remove">
+  <div><button class="danger">Remove address</button></div>
+</form>
+{% endblock %}
