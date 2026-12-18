@@ -6,7 +6,7 @@ What changed in each Vaundro release, newest first. Upgrading is described in
 ## Not yet released
 
 On `main` since 0.1.0. Self-hosted servers get these with the next release; the hosted service
-gets them as they go out. New migrations (0015 to 0052) run on start.
+gets them as they go out. New migrations (0015 to 0053) run on start.
 
 ### Research
 
@@ -160,7 +160,7 @@ invoices on Billing, a usage page, and a private staging copy ([docs/hosted.md](
   activity and access logs, with no new tracking ([docs/organization.md](docs/organization.md)).
 - Organization AI policy (Business): on `/org`, choose which AI providers and AI servers the plan's
   workspaces may use, and add instructions to every AI answer; a workspace can't save AI settings
-  outside the policy. `/org/usage` counts AI calls per workspace this month. Migration 0052.
+  outside the policy. `/org/usage` counts AI calls per workspace this month. Migration 0053.
 
 <!-- release:if not released (off)
 ## 0.1.0 (not yet released)
