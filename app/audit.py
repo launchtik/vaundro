@@ -70,6 +70,8 @@ LABELS = {
     "tag_rule.deleted": "Tagging rule deleted",
     "tag_rule.applied": "Tagging rule applied to existing highlights",
     "automations.changed": "Automations changed",
+    "security_alerts.changed": "Security alerts changed",
+    "org_ai_policy.changed": "Organization AI policy changed",
     "automations.turned_off": "Automation turned off",
     "report.published": "Report marked published",
     "report.unpublished": "Report no longer marked published",

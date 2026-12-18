@@ -6,7 +6,7 @@ What changed in each Vaundro release, newest first. Upgrading is described in
 ## Not yet released
 
 On `main` since 0.1.0. Self-hosted servers get these with the next release; the hosted service
-gets them as they go out. New migrations (0015 to 0051) run on start.
+gets them as they go out. New migrations (0015 to 0052) run on start.
 
 ### Research
 
@@ -153,6 +153,14 @@ invoices on Billing, a usage page, and a private staging copy ([docs/hosted.md](
   everyone's roles across the plan's workspaces on one page, add someone to several workspaces at once,
   change roles and remove someone from all of them, with each change in every workspace's activity log.
   It shows no research ([docs/organization.md](docs/organization.md)). Migration 0051.
+- Security alerts (Business): workspace owners get an inbox line and an email when one person opens
+  many interviews or exports the workspace several times in a short time, makes an API token, signs in
+  from a new device or turns two-factor sign-in off, or when someone from outside the expected email
+  domains joins. Limits are adjustable under **Security alerts** in workspace settings. Built from the
+  activity and access logs, with no new tracking ([docs/organization.md](docs/organization.md)).
+- Organization AI policy (Business): on `/org`, choose which AI providers and AI servers the plan's
+  workspaces may use, and add instructions to every AI answer; a workspace can't save AI settings
+  outside the policy. `/org/usage` counts AI calls per workspace this month. Migration 0052.
 
 <!-- release:if not released (off)
 ## 0.1.0 (not yet released)

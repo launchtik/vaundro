@@ -25,6 +25,9 @@ your team talks:
 The note can't change the rules that keep answers to quoted interview material: the AI is told those rules win. It
 is sent to the AI service you chose, with the rest of each request. Up to 2,000 characters.
 
+On a Business plan, the organization can also add instructions for all its workspaces, and limit which AI
+providers and servers they use ([organization.md](organization.md#ai-policy)).
+
 AI instructions come with the Team and Business plans. If the plan no longer includes them, the note is kept but not
 sent, and an owner can still remove it.
 

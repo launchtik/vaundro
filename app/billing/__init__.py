@@ -90,6 +90,9 @@ FEATURES: dict[str, Feature] = {f.key: f for f in (
     Feature("retention", "Retention rules", True),
     Feature("audit_streaming", "Audit log streaming and alerts", False),
     Feature("custom_roles", "Custom roles", True),
+    Feature("security_alerts", "Security alerts to owners (unusual views and exports, new tokens and devices)", True,
+            built=True),
+    Feature("ai_governance", "Organization AI policies (approved providers and servers, shared instructions)", True, built=True),
 )}
 TEAM_FEATURES = frozenset({"log_tools", "private_projects", "decision_tracking", "cross_project_ai",
                            "comments", "evidence_ai",
@@ -97,7 +100,7 @@ TEAM_FEATURES = frozenset({"log_tools", "private_projects", "decision_tracking",
                            "report_templates", "report_sharing", "collections", "ai_history", "ai_instructions",
                            "question_templates", "scheduled_exports", "redaction_terms", "automations"})
 BUSINESS_FEATURES = TEAM_FEATURES | {"org_admin", "sso", "retention", "audit_streaming", "custom_roles",
-                                     "redaction_rules"}
+                                     "redaction_rules", "security_alerts", "ai_governance"}
 
 
 @dataclass(frozen=True)

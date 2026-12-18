@@ -116,7 +116,8 @@ def login(request: Request, email: str = Form(""), password: str = Form(""), nex
         resp = _redirect("/login/code")
         two_factor.set_challenge_cookie(resp, request, raw)
         return resp
-    audit.record(db, "login.success", ip=ip, actor=user, target=user.email)
+    audit.record(db, "login.success", ip=ip, actor=user, target=user.email,
+                 device=auth.device_label(request.headers.get("user-agent")))
     db.commit()
     return _login_response(request, db, user, _safe_next(next))
 
@@ -164,6 +165,7 @@ def login_code(request: Request, code: str = Form(""), db: Session = SessionDep)
     to = _safe_next(ch.next)
     db.delete(ch)
     audit.record(db, "login.success", ip=ip, actor=user, target=user.email,
+                 device=auth.device_label(ch.user_agent),
                  second_step="recovery code" if how == "recovery" else "authenticator app")
     if how == "recovery":
         left = two_factor.recovery_left(db, user)

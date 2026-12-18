@@ -31,6 +31,7 @@ from sqlalchemy.orm import Session
 
 from app import auth, notify_email
 from app.models import (Comment, CommentMention, Decision, Highlight, Notification, Project, ProjectMember, Report,
+                        SecurityAlert,
                         Tag, Transcript, User, Workspace, WorkspaceMember)
 
 FEATURE = "comments"
@@ -382,10 +383,17 @@ def _visible(user: User):
                                                               WorkspaceMember.user_id == user_id))
                 .where(or_(Project.private.is_(False), WorkspaceMember.role == "owner",
                            exists().where(ProjectMember.project_id == Project.id, ProjectMember.user_id == user_id))))
+    # Security alerts (app/security_alerts.py) are for the owners of their workspace, while they stay owners.
+    owned = select(WorkspaceMember.workspace_id).where(WorkspaceMember.user_id == user_id,
+                                                       WorkspaceMember.role == "owner")
     if not auth._two_factor_on(user):
         projects = projects.join(Workspace, Workspace.id == Project.workspace_id).where(
             Workspace.require_two_factor.is_(False))
-    return and_(Notification.user_id == user_id, Notification.project_id.in_(projects))
+        owned = owned.join(Workspace, Workspace.id == WorkspaceMember.workspace_id).where(
+            Workspace.require_two_factor.is_(False))
+    alerts = select(SecurityAlert.id).where(SecurityAlert.workspace_id.in_(owned))
+    return and_(Notification.user_id == user_id,
+                or_(Notification.project_id.in_(projects), Notification.alert_id.in_(alerts)))
 
 
 def unread_count(db: Session, user: User) -> int:
@@ -420,12 +428,17 @@ def inbox(db: Session, user: User, *, unread_only: bool = False, page: int = 1) 
     rows = db.scalars(q.order_by(Notification.created_at.desc(), Notification.id.desc())
                       .offset((page - 1) * INBOX_PAGE).limit(INBOX_PAGE)).all()
     actors = _authors(db, [n.actor_id for n in rows])
-    projects = {p.id: p for p in db.scalars(select(Project).where(Project.id.in_({n.project_id for n in rows})))}
+    projects = {p.id: p for p in db.scalars(select(Project).where(
+        Project.id.in_({n.project_id for n in rows if n.project_id})))}
     out = []
     for n in rows:
         a = actors.get(n.actor_id)
         who = a.display_name if a else FORMER
-        if n.kind in AUTOMATION_KINDS:
+        if n.kind == "security":
+            from app import security_alerts
+            text, where, url = security_alerts.note_parts(db, n)
+            out.append(NoteView(n, who, text, where, "", url))
+        elif n.kind in AUTOMATION_KINDS:
             out.append(_automation_view(db, n, who, projects[n.project_id].name))
         elif n.comment_id:
             c = db.get(Comment, n.comment_id)
@@ -473,6 +486,9 @@ def open_note(db: Session, user: User, note_id: uuid.UUID) -> str | None:
     if n is None:
         return None
     n.read_at = n.read_at or now()
+    if n.kind == "security":
+        from app import security_alerts
+        return security_alerts.note_parts(db, n)[2]
     if n.kind in AUTOMATION_KINDS:
         return _automation_url(n)
     if n.comment_id:

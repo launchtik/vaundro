@@ -32,3 +32,41 @@ organization admin".
 
 A workspace drops off the page as soon as the plan stops covering it. When the plan ends, the page
 closes; organization admins are kept for when a Business plan pays again.
+
+## AI policy
+
+Under **AI policy** on `/org`, the person who pays and the organization admins choose:
+
+- **Allowed AI providers**: Anthropic, OpenAI or an OpenAI-compatible server, and Azure OpenAI.
+- **Allowed AI servers**: the host names an OpenAI-compatible or Azure server may have, such as
+  `llm.example.com`. Leave it empty to allow any.
+- **Instructions for every AI answer**: added to every theme, summary, answer and evidence check in
+  the plan's workspaces, before each workspace's own AI instructions. Up to 4,000 characters. Like the
+  workspace's own instructions, they can't change the rules that keep answers to quoted interview
+  material.
+
+A workspace on the plan can't save AI settings outside the policy; it gets a message naming what is
+allowed. Settings saved before the policy are left as they are, so check each workspace's AI settings
+after tightening it. A change is written to the activity log of every workspace the plan covers
+(`org_ai_policy.changed`).
+
+**AI usage** (`/org/usage`) counts the AI calls in each workspace since the start of the month (UTC):
+themes, summaries, answers, answers across projects, evidence checks and tag suggestion runs. It counts
+the results the workspaces keep, so a deleted result isn't counted.
+
+## Security alerts
+
+Each workspace's owners get an inbox line and an email (when email is set up) when:
+
+- one person opens many interviews in a short time (50 in 60 minutes by default),
+- one person exports the workspace several times (3 in 24 hours by default),
+- someone in the workspace makes an API token,
+- someone signs in from a device they haven't used in the last 180 days,
+- someone turns two-factor sign-in off, or it is reset for them,
+- someone joins from outside the expected email domains (the workspace's sign-in rule domains, or a
+  list set on the alerts page).
+
+An alert about the same person and kind isn't repeated within its window. Owners change the limits or
+turn alerts off under **Security alerts** in workspace settings (`/w/{slug}/security-alerts`), where
+the latest alerts are listed. Alerts are built only from the activity log and the interview access
+log; nothing new is tracked. Security alerts and the AI policy come with the Business plan.
