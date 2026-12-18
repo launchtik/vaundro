@@ -11,6 +11,10 @@
 <section class="hl-col">
   <div class="t-head">
   <h1>{{ t.title }}</h1>
+  {% if near.prev or near.next %}<nav class="t-near small" aria-label="Other interviews in this project">
+    {%- if near.prev %}<a href="/p/{{ project.id }}/t/{{ near.prev.id }}" rel="prev" data-kb-prev title="{{ near.prev.title }}">← Previous interview</a>{% endif %}
+    {%- if near.next %}<a href="/p/{{ project.id }}/t/{{ near.next.id }}" rel="next" data-kb-next title="{{ near.next.title }}">Next interview →</a>{% endif -%}
+  </nav>{% endif %}
   <p class="muted">{% if t.participant %}{{ t.participant }} · {% endif %}{% if t.interview_date %}{{ t.interview_date }} · {% endif %}{{ t.source }}{% if t.source_ref %} ({{ t.source_ref }}){% endif %}{% if t.recording_url %} · <a href="{{ t.recording_url }}" target="_blank" rel="noopener noreferrer">Recording on {{ host_label(t.recording_url) }}</a>{% endif %}{% if is_owner %} · <a href="/w/{{ ws.slug }}/access?transcript={{ t.id }}">Who opened this</a>{% endif %}</p>
   {% if walk %}{% set n = walk.step %}
   <aside class="walk" data-walk="{{ n }}" aria-labelledby="walk-cap">

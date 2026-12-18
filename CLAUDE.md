@@ -141,6 +141,10 @@ Product name: Vaundro (picked by the maintainer on 11 Dec 2026). The name appear
   Billing's cancel/undo (`polar.set_cancel`, PATCH, never revokes), payments from `order.*` webhooks
   (`billing_orders`, migration 0037, amounts and dates only) and invoices (`polar.invoice_url`, payer only);
   `app/invite_mail.py` invitation emails.
+- Keyboard shortcuts (master plan step 46, all plans): the list is `app/shortcuts.py`, shown by `_shortcuts.html` in the
+  `?` sheet (base.html, signed-in pages) and on /help#shortcuts; `app/static/shortcuts.js` does them. Single keys or
+  g-then-a-key only, never in fields, menus or open dialogs, off switch in localStorage. A new key goes in both files
+  (tests/test_shortcuts.py checks they agree; tests/browser/test_browser_shortcuts.py presses them). docs/keyboard-shortcuts.md.
 - `app/export.py` workspace export zip (owners; `/w/{slug}/export`, `GET /api/v1/workspaces/{id}/export`)
   Format 2 with `manifest.json` checksums; secrets never exported; every table is either exported or listed in
   `export.NOT_EXPORTED` (a test checks). `app/workspace_import.py` loads an export into an EMPTY workspace

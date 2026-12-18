@@ -88,6 +88,7 @@
   {% endif %}
   <ul class="side-list side-help">
     <li><a href="/help"{% if path == '/help' %} aria-current="page"{% endif %}>Help</a></li>
+    <li><a href="/help#shortcuts" data-kb-open aria-haspopup="dialog">Keyboard shortcuts <kbd class="side-kbd" aria-hidden="true">?</kbd></a></li>
     <li><a href="/support"{% if path.startswith('/support') %} aria-current="page"{% endif %}>Support requests{% if support_waiting %} <span class="side-count"><span class="visually-hidden">, </span>{{ support_waiting }}<span class="visually-hidden"> with a reply for you</span></span>{% endif %}</a></li>
   </ul>
   <div class="side-foot">
@@ -143,6 +144,20 @@ release:end #}
 <script src="{{ asset('select.js') }}" defer></script>
 <script src="{{ asset('ui.js') }}" defer></script>
 <script src="{{ asset('copy-quote.js') }}" defer></script>
+{% if user %}
+{% from "_shortcuts.html" import shortcut_list, shortcut_switch %}
+<dialog class="kb-sheet" id="kb-sheet" aria-labelledby="kb-sheet-h">
+  <div class="kb-sheet-box">
+    <div class="kb-sheet-head"><h2 id="kb-sheet-h">Keyboard shortcuts</h2>
+      <form method="dialog"><button class="link kb-sheet-x" aria-label="Close">×</button></form></div>
+    <p class="small muted">They do nothing while you type in a field. Press <kbd>Esc</kbd> to close this.</p>
+    {{ shortcut_list(can_edit) }}
+    {{ shortcut_switch() }}
+  </div>
+</dialog>
+<p class="kb-note" role="status" aria-live="polite"></p>
+<script src="{{ asset('shortcuts.js') }}" defer></script>
+{% endif %}
 {% block scripts %}{% endblock %}
 </body>
 </html>

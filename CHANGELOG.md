@@ -10,6 +10,10 @@ gets them as they go out. New migrations (0015 to 0045) run on start.
 
 ### Research
 
+- Keyboard shortcuts: `/` search, `j` and `k` through highlights, interviews and results, `o` to open,
+  `h` for a new highlight, `t` to tag one, `n` and `p` for the next and previous interview, `g` then a key to
+  go to the inbox, projects or highlights. `?` lists them; they can be turned off
+  ([docs/keyboard-shortcuts.md](docs/keyboard-shortcuts.md)).
 - Research reports: findings with the quotes for and against them, as a page, a PDF or
   Markdown. "Copy with source" on any quote ([docs/reports.md](docs/reports.md)).
 - Editing a report together: each section and finding saves on its own, and when two people

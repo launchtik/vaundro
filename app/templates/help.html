@@ -24,6 +24,12 @@
 </section>
 {% endfor %}
 {% endfor %}
+{% from "_shortcuts.html" import shortcut_list, shortcut_switch %}
+<h2 id="shortcuts">Keyboard shortcuts</h2>
+<p>On every plan. Press <kbd>?</kbd> on any page to see them. They do nothing while you type in a field, and none of them uses Ctrl, Alt or Cmd, so the browser's and your screen reader's own keys keep working.</p>
+{{ shortcut_list(True, 'h3') }}
+<p class="small muted">The keys marked for new highlights and tags need an editor or owner role.</p>
+{{ shortcut_switch() }}
 <h2 id="still-stuck">Still stuck</h2>
 {% if demo %}
 <p>Support requests aren't available in the demo. On your own copy of {{ app_name }}, they're under Support requests in the sidebar.</p>

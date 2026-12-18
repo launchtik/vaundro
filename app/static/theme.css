@@ -764,3 +764,46 @@ section.rule .actions { margin: .5rem 0 .2rem; display: flex; flex-wrap: wrap; g
 .share-links td.state.off { color: var(--muted); }
 .shared-banner { font-family: var(--font-mono); font-size: .75rem; color: var(--muted); border-bottom: 1px solid var(--line); padding: .4rem 0; margin-bottom: 1.4rem; }
 .shared-gate { max-width: 26rem; margin: 3rem auto; }
+
+/* Keyboard shortcuts (shortcuts.js): keys drawn as small keycaps in the UI face, the sheet in the confirm box's
+   style, the item j / k has chosen, and the short note a key leaves when it can't act. */
+kbd { display: inline-block; min-width: 1.45em; padding: .05rem .38rem; font-family: var(--font-mono); font-size: .78rem; font-weight: 600;
+  line-height: 1.35; text-align: center; color: var(--fg); background: var(--card); border: 1px solid var(--fg); border-radius: var(--radius);
+  box-shadow: 0 2px 0 var(--fg); vertical-align: .08em; }
+.side-kbd { margin-left: .35rem; min-width: 1.2em; padding: 0 .3rem; font-size: .68rem; color: var(--muted); border-color: var(--line); box-shadow: 0 1px 0 var(--line); }
+dialog.kb-sheet { width: min(34rem, calc(100vw - 2rem)); max-width: none; max-height: calc(100vh - 2rem); padding: 0; margin: auto;
+  color: var(--fg); background: var(--card); border: 1px solid var(--fg); border-radius: var(--radius);
+  box-shadow: 4px 4px 0 color-mix(in srgb, var(--accent) 22%, transparent); overflow: auto; }
+dialog.kb-sheet::backdrop { background: rgba(15, 17, 22, .32); }
+.kb-sheet-box { padding: 1.1rem 1.3rem 1.2rem; }
+.kb-sheet-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
+dialog.kb-sheet h2 { margin: 0; font-family: var(--font-body); font-size: 1.3rem; font-weight: 600; color: var(--fg); letter-spacing: 0; }
+dialog.kb-sheet h2::before { display: none; }
+.kb-sheet-head form { margin: 0; }
+.kb-sheet-x { font-size: 1.4rem; line-height: 1; color: var(--muted); text-decoration: none; }
+.kb-sheet .small.muted { margin: .35rem 0 .2rem; }
+.kb-groups { display: grid; gap: .2rem 1.6rem; }
+@media (min-width: 640px) { dialog.kb-sheet .kb-groups { grid-template-columns: 1fr 1fr; } dialog.kb-sheet .kb-group:first-child { grid-row: span 2; } }
+.kb-group-h { margin: 1rem 0 .4rem; font-family: var(--font-ui); font-size: .72rem; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+.kb-group-h::before { display: none; }
+.kb-list { margin: 0; }
+.kb-row { display: grid; grid-template-columns: 5.2rem 1fr; gap: .6rem; align-items: baseline; padding: .28rem 0; border-top: 1px solid var(--line); }
+.kb-row:first-child { border-top: 0; }
+.kb-row dt { white-space: nowrap; }
+.kb-row dd { margin: 0; font-size: .9rem; }
+.kb-then { font-size: .72rem; color: var(--muted); }
+.kb-switch { margin: 1.1rem 0 0; padding-top: .8rem; border-top: 1px solid var(--fg); }
+.kb-switch label { display: flex; gap: .5rem; align-items: center; font-weight: 600; }
+.kb-switch .small { display: block; margin-top: .2rem; }
+main > .kb-groups { max-width: 44rem; }
+.kb-on, .kb-on:focus { outline: 2px solid var(--accent); outline-offset: 2px; }
+table.rows-link tr.kb-on { outline-offset: -2px; }
+.hl-list .hl-card.kb-on, .hl-list .hl-card.kb-on:focus { outline: none; }
+.kb-note { position: fixed; left: 1rem; bottom: 1rem; z-index: 60; margin: 0; padding: .45rem .7rem; max-width: calc(100vw - 2rem);
+  font-family: var(--font-ui); font-size: .8rem; color: var(--card); background: var(--fg); border-radius: var(--radius);
+  opacity: 0; transform: translateY(4px); pointer-events: none; }
+.kb-note.on { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: no-preference) { .kb-note { transition: opacity .12s, transform .12s; } }
+.t-near { display: flex; justify-content: space-between; gap: 1rem; margin: -.2rem 0 .4rem; font-family: var(--font-ui); }
+.t-near a[rel=next] { margin-left: auto; }
+@media print { dialog.kb-sheet, .kb-note, .t-near { display: none; } }
