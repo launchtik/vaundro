@@ -1,14 +1,14 @@
 # Runs every test, including the speech-to-text quality gate (tests/test_transcription_quality.py),
-# on pull requests, on main and on release. A failure stops a release: the Docker image workflow runs
+# on pull requests, on main and on live. A failure stops a release: the Docker image workflow runs
 # these tests first and publishes nothing if they fail, and in Railway "Wait for CI" keeps a red commit
-# from being deployed: main to staging and the demo, release to app.vaundro.com and the worker
+# from being deployed: main to staging and the demo, live to app.vaundro.com and the worker
 # (docs/releases.md). Railway's "Wait for CI" needs a push trigger on each branch it deploys.
 name: tests
 
 on:
   pull_request:
   push:
-    branches: [main, release]
+    branches: [main, live]
   workflow_call:
   workflow_dispatch:
 

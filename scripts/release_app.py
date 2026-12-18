@@ -1,12 +1,14 @@
-"""Release to app.vaundro.com: fast-forward the `release` branch to a commit on `main` (docs/releases.md).
+"""Release to app.vaundro.com: fast-forward the `live` branch to a commit on `main` (docs/releases.md).
 
     python3 scripts/release_app.py                # the newest commit on main
     python3 scripts/release_app.py 50e59c6        # a given commit on main
     python3 scripts/release_app.py --dry-run      # check and show what would go out, change nothing
 
-Railway deploys app.vaundro.com and the transcription worker from `release`, so moving it is the release.
-Refuses unless the commit is on main, `release` can move to it without losing anything (fast-forward only)
-and the `tests` workflow passed on that commit. Uses the GitHub CLI (`gh api`), standard library only.
+Railway deploys app.vaundro.com and the transcription worker from `live`, so moving it is the release.
+Refuses unless the commit is on main, `live` can move to it without losing anything (fast-forward only)
+and the `tests` workflow passed on that commit. Checks with the GitHub CLI (`gh api`), then moves the branch
+with a plain `git push` from this clone (never forced, so git itself refuses anything but a fast-forward).
+Run it inside a clone of the repository. Standard library only.
 """
 import argparse
 import json
@@ -14,7 +16,7 @@ import subprocess
 import sys
 
 REPO = "launchtik/vaundro"
-BRANCH = "release"
+BRANCH = "live"
 
 
 def gh(path: str, *args: str):
@@ -25,7 +27,7 @@ def gh(path: str, *args: str):
 def problems(release_to_target: str, target_to_main: str, test_conclusions: list[str]) -> list[str]:
     """Why this release can't go ahead; empty when it can.
 
-    release_to_target: GitHub's compare status from `release` to the commit ("ahead" = fast-forward).
+    release_to_target: GitHub's compare status from `live` to the commit ("ahead" = fast-forward).
     target_to_main: compare status from the commit to `main` ("ahead" or "identical" = the commit is on main).
     test_conclusions: conclusions of the `tests` workflow runs on that commit.
     """
@@ -33,10 +35,10 @@ def problems(release_to_target: str, target_to_main: str, test_conclusions: list
     if target_to_main not in ("ahead", "identical"):
         found.append("the commit is not on main: release only what main already has")
     if release_to_target == "identical":
-        found.append("release is already at this commit: nothing to release")
+        found.append("live is already at this commit: nothing to release")
     elif release_to_target != "ahead":
-        found.append(f"release can't fast-forward to this commit (compare says {release_to_target!r}): "
-                     "release has commits main doesn't. Merge release into main first (docs/releases.md#hotfix)")
+        found.append(f"live can't fast-forward to this commit (compare says {release_to_target!r}): "
+                     "live has commits main doesn't. Merge live into main first (docs/releases.md#hotfix)")
     if "success" not in test_conclusions:
         found.append("the tests workflow hasn't passed on this commit yet"
                      + (f" ({', '.join(c or 'running' for c in test_conclusions)})" if test_conclusions else
@@ -70,8 +72,9 @@ def main() -> int:
     if a.dry_run:
         print("Dry run: nothing changed.")
         return 0
-    gh(f"repos/{REPO}/git/refs/heads/{BRANCH}", "-X", "PATCH", "-f", f"sha={sha}", "-F", "force=false")
-    print(f"release is now {sha[:7]}. Railway waits for the tests on it, then deploys the app and the worker.")
+    subprocess.run(["git", "fetch", "--quiet", "--depth=50", "origin", "main"], check=True)
+    subprocess.run(["git", "push", "origin", f"{sha}:refs/heads/{BRANCH}"], check=True)
+    print(f"live is now {sha[:7]}. Railway waits for the tests on it, then deploys the app and the worker.")
     return 0
 
 

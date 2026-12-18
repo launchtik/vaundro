@@ -1,4 +1,4 @@
-# Releases: main, release and staging
+# Releases: main, live and staging
 
 How changes reach the hosted service. Self-hosted servers don't need any of this: they update
 from tagged images ([updating.md](updating.md)).
@@ -10,13 +10,14 @@ from tagged images ([updating.md](updating.md)).
 | `main` | the private staging copy | `staging` (its own database) |
 | `main` | the public demo, demo.vaundro.com | `demo` (its own database) |
 | `main` | the website, vaundro.com | Cloudflare Pages, not Railway |
-| `release` | the hosted app, app.vaundro.com | `vaundro` |
-| `release` | the transcription worker | `transcribe` |
+| `live` | the hosted app, app.vaundro.com | `vaundro` |
+| `live` | the transcription worker | `transcribe` |
 
 A merge to `main` changes the staging copy, the demo and the website. The hosted app changes only
-when `release` moves.
+when `live` moves. (The branch is `live`, not `release`: the old `release/v0.1.0` branches would clash
+with that name.)
 
-The transcription worker follows `release` because it shares the hosted app's database. The app
+The transcription worker follows `live` because it shares the hosted app's database. The app
 runs `alembic upgrade head` when it starts and the worker doesn't, so a worker on newer code than
 the app could read columns that don't exist yet. The demo and staging have their own databases,
 so they can run ahead on `main`.
@@ -30,7 +31,7 @@ change that announces a new feature merges once that feature is released.
 2. Check staging (below). `/healthz` answers `ok`; sign in, open a project, search. If billing
    changed, run the sandbox checks in [hosted.md](hosted.md#setting-it-up) step 5. If the release
    has a migration, the staging deploy log shows `alembic upgrade` reaching it.
-3. Move `release` to that commit:
+3. Move `live` to that commit:
 
    ```sh
    python3 scripts/release_app.py --dry-run   # what would go out
@@ -38,23 +39,24 @@ change that announces a new feature merges once that feature is released.
    python3 scripts/release_app.py 50e59c6     # or a given commit on main
    ```
 
-   The script (GitHub CLI, `gh api`) refuses unless the commit is on `main`, `release` can
+   Run it in a clone of the repository. The script checks with the GitHub CLI (`gh api`), then
+   moves `live` with a plain `git push`, never forced. It refuses unless the commit is on `main`, `live` can
    fast-forward to it, and the `tests` workflow passed on it. It lists what goes out and warns
    when there is a migration.
-4. The push to `release` runs the `tests` workflow again on that commit. Railway's "Wait for CI"
+4. The push to `live` runs the `tests` workflow again on that commit. Railway's "Wait for CI"
    holds the app and the worker until it passes, then deploys both.
 5. Check https://app.vaundro.com/healthz and `/healthz/backup`.
 
 A release changes the live app, so it happens when the maintainer says so (the project notes
 hold any standing rule about it).
 
-Never commit straight to `release`, force-push it or delete it: the hosted app deploys from it.
+Never commit straight to `live`, force-push it or delete it: the hosted app deploys from it.
 
 ### Hotfix
 
 When `main` has work that shouldn't go live yet and the hosted app needs a fix now: branch from
-`release`, open a pull request into `release` with the fix, and merge it once the tests pass.
-Then merge `release` into `main` with a merge commit (not squash), so `release` is again part of
+`live`, open a pull request into `live` with the fix, and merge it once the tests pass.
+Then merge `live` into `main` with a merge commit (not squash), so `live` is again part of
 `main` and the next release can fast-forward.
 
 ### Going back
@@ -110,8 +112,8 @@ at Railway's prices in December 2026 (about $10 per GB of memory a month; the ap
 
 Done once, in this order, so the hosted app never points at a branch that doesn't exist:
 
-1. Create `release` on GitHub from the newest `main` (Claude does it through the API).
-2. Railway, `vaundro` service, Settings, Source: change the branch from `main` to `release`.
+1. Create `live` on GitHub from the newest `main` (Claude does it with `git push`).
+2. Railway, `vaundro` service, Settings, Source: change the branch from `main` to `live`.
    "Wait for CI" stays on.
 3. The same for the `transcribe` service.
 4. Leave `demo` on `main`.
