@@ -117,7 +117,8 @@ gets them as they go out. New migrations (0015 to 0047) run on start.
   [Claude and MCP](docs/mcp.md).
 - Railway: step-by-step setup from the ready-made image, adding the transcription worker,
   and updating ([docs/installation.md](docs/installation.md#deploy-on-railway)). The
-  one-click Railway template is built from the same spec (`deploy/railway/template.toml`).
+  one-click "Deploy on Railway" button (README, homepage, installation guide) deploys a
+  template built from the same spec (`deploy/railway/template.toml`).
 
 ### Hosted plans
 
