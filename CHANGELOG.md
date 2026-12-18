@@ -10,6 +10,10 @@ gets them as they go out. New migrations (0015 to 0049) run on start.
 
 ### Research
 
+- Transcript imports keep fractional timestamps in recorder text and Markdown, read linked Grain
+  timestamps, and recover Fireflies speaker names from the JSON speaker list. The import guide
+  covers Zoom, Google Meet, Otter, Fireflies, Grain, Fathom and tl;dv
+  ([docs/imports.md](docs/imports.md)).
 - Search by meaning: choose **Meaning** on the search page to find what people said in other words
   ("too expensive" finds "the price put me off"). It runs on a small built-in model on your own server,
   or on a workspace's own OpenAI-compatible embeddings key, and needs pgvector in Postgres:

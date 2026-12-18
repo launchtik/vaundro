@@ -71,11 +71,10 @@ Compared with Condens and Aurelius: [vaundro.com/vs-condens-aurelius](https://va
 - **Transcripts**: upload one or many `.vtt`, `.srt`, `.docx`, `.txt`, `.md`,
   `.json` or `.csv` files, or paste text. Exports from Zoom, Teams, Google
   Meet, Otter, Fireflies, Grain, Granola, Tactiq and Dovetail keep their speakers and
-  timestamps, and the call's title and date when the file has them. Transcripts
-  copied from Fathom or tl;dv can be pasted. These are file and paste imports,
-  not live connections to those tools; the Google Meet, Teams `.docx`, Fireflies,
-  Grain, Granola, Tactiq and tl;dv layouts haven't been checked against real files yet
-  ([docs/recorder-formats.md](docs/recorder-formats.md)).
+  timestamps, and the call's title and date when the file has them. Paste copied
+  transcripts from Fathom or tl;dv, or upload them as text. You can also upload a saved
+  Fathom transcript JSON response. See the supported layouts and verification status
+  in [docs/recorder-formats.md](docs/recorder-formats.md).
 - **Recordings transcribed on your own server** (optional, see
   [Transcribing recordings](#transcribing-recordings)): upload audio or video and
   get a transcript with timestamps and speakers. Open speech models run on the
