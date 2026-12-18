@@ -18,6 +18,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field
 from sqlalchemy import select
+from starlette.concurrency import run_in_threadpool
 from sqlalchemy.orm import Session
 
 from app import auth
@@ -76,7 +77,9 @@ async def ask_post(slug: str, request: Request, user: User = WebUser, db: Sessio
     question = str(form.get("question", ""))
     ids = _project_ids([str(v) for v in form.getlist("project")])
     try:
-        a = cross.ask(db, ws, user, question, ids or None, st=getattr(request.state, "plan_state", None))
+        # in a worker thread: an async route that waits on the AI here would stop every other request meanwhile
+        a = await run_in_threadpool(cross.ask, db, ws, user, question, ids or None,
+                                    st=getattr(request.state, "plan_state", None))
     except AIError as e:
         return _redirect(f"/w/{ws.slug}/ask", e.message, help=e.help)
     return _redirect(f"/w/{ws.slug}/ask?r={a.id}#answer-{a.id}")

@@ -52,6 +52,14 @@ def test_plain_prose_stays_plain():
     assert p.fmt == "text" and p.segments is None and p.body == prose
 
 
+def test_docx_that_unpacks_too_large(monkeypatch):
+    import app.importers.transcripts as transcripts
+    data = make_docx(["Priya  0:01", "Search is the worst part."])
+    monkeypatch.setattr(transcripts, "DOCX_MAX_UNPACKED", 1000)
+    with pytest.raises(TranscriptFormatError, match="too large"):
+        parse_file("call.docx", data)
+
+
 def test_docx_with_speakers():
     data = make_docx(["Priya  0:01", "Search is the worst part.", "Interviewer  0:09", "Tell me more."])
     p = parse_file("call.docx", data)

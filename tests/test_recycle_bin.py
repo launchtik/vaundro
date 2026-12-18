@@ -340,11 +340,34 @@ def test_comments_come_back_with_their_highlight(client, study):
     r = client.post(f"/p/{pid}/comments", data={"on": f"highlight:{study['h1']}", "body": "Worth a follow-up"},
                     follow_redirects=False)
     assert r.status_code == 303, r.text
+    with SessionLocal() as db:
+        top = db.execute(text("SELECT id FROM comments WHERE highlight_id = :h"), {"h": study["h1"]}).scalar()
+    r = client.post(f"/p/{pid}/comments", data={"on": f"highlight:{study['h1']}", "body": "Agreed",
+                                                "reply_to": str(top)}, follow_redirects=False)
+    assert r.status_code == 303, r.text
     client.delete(f"/api/v1/projects/{pid}/highlights/{study['h1']}")
     with SessionLocal() as db:
         assert db.execute(text("SELECT count(*) FROM comments WHERE highlight_id = :h"), {"h": study["h1"]}).scalar() == 0
     e = _entry(client, ws["id"], study["h1"])
     assert client.post(f"/api/v1/workspaces/{ws['id']}/bin/{e['id']}/restore").status_code == 200
     with SessionLocal() as db:
-        assert db.execute(text("SELECT body FROM comments WHERE highlight_id = :h"), {"h": study["h1"]}).scalars().all() \
-            == ["Worth a follow-up"]
+        assert db.execute(text("SELECT body FROM comments WHERE highlight_id = :h ORDER BY created_at"),
+                          {"h": study["h1"]}).scalars().all() == ["Worth a follow-up", "Agreed"]
+
+
+def test_restored_highlight_follows_its_words_after_the_interview_changed(client, study):
+    pid, ws = study["pid"], study["ws"]
+    for h in ("h1", "h2"):
+        client.delete(f"/api/v1/projects/{pid}/highlights/{study[h]}")
+    new_body = "Some words first. Pricing was fine for us. Setup was quick in the end."
+    with SessionLocal() as db:
+        db.execute(text("UPDATE transcripts SET body = :b WHERE id = :t"), {"b": new_body, "t": study["tid"]})
+        db.commit()
+    for h in ("h1", "h2"):
+        e = _entry(client, ws["id"], study[h])
+        assert client.post(f"/api/v1/workspaces/{ws['id']}/bin/{e['id']}/restore").status_code == 200
+    got = _highlights(client, pid)
+    moved, gone = got[study["h2"]], got[study["h1"]]
+    assert new_body[moved["start_offset"]:moved["end_offset"]] == "Pricing was fine for us"
+    # its words are no longer there: the quote stays, the place goes
+    assert gone["start_offset"] is None and gone["text"] == "Setup took three weeks"

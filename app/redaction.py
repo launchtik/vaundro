@@ -733,10 +733,10 @@ def run(db: Session, t: Transcript, findings: list[Finding], *, actor_id=None, w
                     db.execute(text(f"UPDATE {table} SET result = CAST(:r AS jsonb), {cols} = :w WHERE id = :id"),
                                {"r": json.dumps(new), "w": nw, "id": rid})
 
-    # this interview's highlights waiting in the recycle bin
+    # this interview's highlights waiting in the recycle bin, and other binned projects' answers across projects
     for bid, kind, title, detail, snap in db.execute(text(
-            "SELECT id, kind, title, detail, snapshot FROM bin_items WHERE project_id = :pid"),
-            {"pid": t.project_id}).all():
+            "SELECT id, kind, title, detail, snapshot FROM bin_items WHERE project_id = :pid "
+            "OR (workspace_id = :ws AND kind = 'project')"), {"pid": t.project_id, "ws": p.workspace_id}).all():
         snap = copy.deepcopy(snap)
         tables = snap.get("tables") or {}
         hit = False
@@ -754,6 +754,26 @@ def run(db: Session, t: Transcript, findings: list[Finding], *, actor_id=None, w
                 if str(q.get("highlight_id")) in hid_set | mine or (q.get("highlight_id") is None
                                                                       and q.get("transcript_title") == old_title):
                     hit |= _scrub_quote_dict(r, q)
+        for vt, key in (("report_versions", "quotes"), ("decision_versions", "evidence")):  # binned with their report
+            for v in tables.get(vt) or []:
+                for q in (v.get("snapshot") or {}).get(key) or []:
+                    if str(q.get("highlight_id")) in hid_set | mine or (q.get("highlight_id") is None
+                                                                          and q.get("transcript_title") == old_title):
+                        hit |= _scrub_quote_dict(r, q)
+        for sg in tables.get("tag_suggestions") or []:  # binned with their highlight
+            if sg.get("transcript_id") == str(t.id):
+                before = dict(sg)
+                if m.changed:
+                    _move_spot(sg, m, old_body, new_body, "quote")
+                sg["quote"], sg["reason"] = r.sub(sg.get("quote")), r.sub(sg.get("reason"))
+                hit |= before != sg
+        for at, col in (("cross_answers", "question"), ("evidence_checks", "claim")):  # binned with a project
+            for row in tables.get(at) or []:
+                new, n = ai_json(row.get("result") or {})
+                nw = r.sub(row.get(col))
+                if n or nw != row.get(col) or new != row.get("result"):
+                    row["result"], row[col] = new, nw
+                    hit = True
         root_mine = kind == "highlight" and str((snap.get("root") or [None, None])[1]) in mine
         new_title, new_detail = (r.sub(title), r.sub(detail)) if root_mine else (title, detail)
         if hit or (new_title, new_detail) != (title, detail):

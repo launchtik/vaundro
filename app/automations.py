@@ -360,8 +360,10 @@ def run_due(db: Session, limit: int = 5) -> int:
                        error="The server stopped before this was done."))
     db.commit()
     n = 0
+    from app.ai.providers import down_workspaces
     while n < limit:
-        run = db.scalar(select(AutomationRun).where(AutomationRun.status == "queued")
+        run = db.scalar(select(AutomationRun).where(AutomationRun.status == "queued",
+                                                    AutomationRun.workspace_id.not_in(down_workspaces()))
                         .order_by(AutomationRun.created_at).limit(1).with_for_update(skip_locked=True))
         if run is None:
             break
@@ -395,9 +397,11 @@ def _run_one(db: Session, run_id: uuid.UUID) -> None:
     if billing.enabled() and not billing.state(db, ws).writable:
         return _finish(db, run_id, "skipped", "Not run: the workspace is read-only on its current plan.")
     try:
-        result = analysis.summarize(db, t)
+        from app.ai.providers import Released, get_provider, note_down
+        result = analysis.summarize(db, t, provider=Released(db, get_provider(db, ws.id)))
     except AIError as e:
         db.rollback()
+        note_down(ws.id, e)
         return _finish(db, run_id, "failed", e.message)
     except Exception:  # noqa: BLE001  (one bad run mustn't stop the queue)
         db.rollback()

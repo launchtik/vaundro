@@ -11,6 +11,7 @@ upload is named and dated without retyping.
 """
 import io
 import re
+import zipfile
 from dataclasses import dataclass
 from datetime import date
 
@@ -282,11 +283,20 @@ def decode(data: bytes) -> str:
         raise TranscriptFormatError("the file is not UTF-8 text; save it as UTF-8 and try again")
 
 
+DOCX_MAX_UNPACKED = 50 * 1024 * 1024  # a .docx is a zip: a few MB can unpack to gigabytes and fill the memory
+
+
 def docx_to_text(data: bytes) -> str:
     try:
         from docx import Document
     except ImportError:  # pragma: no cover - dependency is in pyproject
         raise TranscriptFormatError(".docx support needs the python-docx package")
+    try:
+        unpacked = sum(i.file_size for i in zipfile.ZipFile(io.BytesIO(data)).infolist())
+    except Exception:
+        raise TranscriptFormatError("could not read this .docx file")
+    if unpacked > DOCX_MAX_UNPACKED:  # zipfile never unpacks more than these sizes, so they can be trusted
+        raise TranscriptFormatError("this .docx file is too large once unpacked")
     try:
         doc = Document(io.BytesIO(data))
     except Exception:

@@ -88,6 +88,8 @@ async def rule_add(slug: str, request: Request, user: User = WebUser, db: Sessio
 async def rule_edit(slug: str, rule_id: str, request: Request, user: User = WebUser, db: Session = SessionDep):
     ws = _ws(request, db, slug, "editor")
     rule, tag = _rule(db, ws, rule_id)
+    if tag.project_id and tag.project_id in _hidden(request, db, ws):
+        raise HTTPException(404, "rule not found")
     form = await request.form()
     try:
         phrases = tag_rules.parse_phrases(str(form.get("phrases", "")))

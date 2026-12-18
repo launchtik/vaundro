@@ -81,10 +81,12 @@ def enable(request: Request, code: str = Form(""), user: User = WebUser, db: Ses
     two_factor.code_throttle.reset(key)
     # other devices logged in with the password alone; they now need the code too
     auth.end_all_sessions(db, user.id, keep_token=request.cookies.get(auth.SESSION_COOKIE))
+    auth.end_tokens(db, user.id)  # made with the password alone
     audit.record(db, "account.2fa_enabled", request=request, actor=user, target=user.email)
     _security_mail(db, user, "Two-factor sign-in is on",
                    "Two-factor sign-in was turned on for your account. From now on you need a code from your "
-                   "authenticator app, or a recovery code, to log in.")
+                   "authenticator app, or a recovery code, to log in. Your API tokens were revoked: make new ones "
+                   "on your account page.")
     db.commit()
     return _codes_page(request, codes, first=True)
 

@@ -282,6 +282,23 @@ def test_deleting_a_project_deletes_its_answers(client, two, use):
     assert answers(client, ws) == []
     with SessionLocal() as db:
         assert db.scalar(select(CrossAnswer).where(CrossAnswer.workspace_id == uuid.UUID(ws["id"]))) is None
+    # restoring the project from the bin brings its answers back with it
+    from tests.test_recycle_bin import _entry
+    e = _entry(client, ws["id"], b["id"])
+    assert client.post(f"/api/v1/workspaces/{ws['id']}/bin/{e['id']}/restore").status_code == 200
+    assert len(answers(client, ws)) == 1
+
+
+def test_an_answer_stays_gone_when_its_other_project_went_meanwhile(client, two, use):
+    ws, a, b = two
+    use(FakeProvider())
+    ask(client, ws)
+    from tests.test_recycle_bin import _entry
+    assert client.delete(f"/api/v1/projects/{b['id']}").status_code == 204
+    assert client.delete(f"/api/v1/projects/{a['id']}").status_code == 204
+    e = _entry(client, ws["id"], b["id"])
+    assert client.post(f"/api/v1/workspaces/{ws['id']}/bin/{e['id']}/restore").status_code == 200
+    assert answers(client, ws) == []
 
 
 def test_in_the_workspace_export(client, two, use):

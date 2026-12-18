@@ -31,6 +31,10 @@ highlight. This is off by default.
 Nothing changes. Rules only touch new highlights until someone presses **Apply to existing highlights** on the
 rule, which asks first and records how many highlights got the tag.
 
+Each rule shows how many highlights it has tagged so far. Everyone in the workspace sees that number, so highlights
+in private projects are not counted in it. A rule about a private project's own tag can only be seen and changed by
+people who can see that project.
+
 ## Plans and exports
 
 When a hosted plan stops including tagging rules, the rules are kept but stop running. They can still be turned

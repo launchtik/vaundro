@@ -44,7 +44,7 @@
 <section class="panel rule" id="rule-{{ rule.id }}">
   <h2 class="rule-head">{{ chip(tag) }}
     {% if not rule.enabled %}<span class="warn small">Off</span>{% endif %}
-    <span class="small muted">Tagged {{ rule.tagged_count }} highlight{{ 's' if rule.tagged_count != 1 }} so far</span></h2>
+    <span class="small muted">Tagged {{ rule.tagged_count }} highlight{{ 's' if rule.tagged_count != 1 }} so far outside private projects</span></h2>
   <ul class="rule-phrases">{% for ph in rule.phrases %}<li>{{ ph }}</li>{% endfor %}</ul>
   {% if rule.new_interviews %}<p class="small">Also looks through new interviews and makes a highlight of each sentence that matches, up to {{ max_per_interview }} an interview.</p>{% endif %}
 

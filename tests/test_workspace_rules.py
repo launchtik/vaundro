@@ -124,6 +124,8 @@ def test_requiring_two_factor(app, client, new_client):
     # once the member turns it on, everything opens again
     turn_on(member)
     assert member.get(f"/p/{proj['id']}").status_code == 200
+    assert api.get(f"/api/v1/projects/{proj['id']}").status_code == 401  # turning it on ended the old tokens
+    api = TestClient(app, headers={"authorization": f"Bearer {api_token(member.email)}"})
     assert api.get(f"/api/v1/projects/{proj['id']}").status_code == 200
     assert ws["id"] in [w["id"] for w in api.get("/api/v1/workspaces").json()]
 

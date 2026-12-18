@@ -60,6 +60,8 @@ def test_off_without_smtp_or_base_url(client, monkeypatch):
 
 def test_password_reset(client, new_client, mail_on):
     u = new_client()
+    from tests.helpers import api_token
+    raw_token = api_token(u.email)
     with fresh(client.app) as c:
         assert 'href="/forgot"' in c.get("/login").text
         # an unknown address gets the same answer and no mail
@@ -77,8 +79,9 @@ def test_password_reset(client, new_client, mail_on):
         r = c.post(new, data={"password": "a brand new password"}, follow_redirects=False)
         assert r.status_code == 303 and r.headers["location"].startswith("/login")
         assert c.get(new).status_code == 404  # works once
-        # every device is logged out; the new password works
+        # every device is logged out and API tokens revoked; the new password works
         assert u.get("/account", follow_redirects=False).headers["location"].startswith("/login")
+        assert c.get("/api/v1/me", headers={"authorization": f"Bearer {raw_token}"}).status_code == 401
         assert c.post("/login", data={"email": u.email, "password": "a brand new password"},
                       follow_redirects=False).headers["location"] == "/"
     with SessionLocal() as db:
@@ -171,15 +174,31 @@ def test_confirm_link_works_in_another_browser(client, open_signup):
 def test_invites_and_existing_accounts_are_not_asked(client, open_signup, new_client):
     assert new_client().get("/account").status_code == 200  # made directly: confirmed by default
     ws = new_ws(client)
-    inv = client.post(f"/w/{ws['slug']}/members/invite", data={"role": "editor", "email": ""},
+    email = f"inv{next(_n)}@example.com"
+    inv = client.post(f"/w/{ws['slug']}/members/invite", data={"role": "editor", "email": email},
                       follow_redirects=True)
     token = re.search(r"/invite/([\w-]+)", inv.text).group(1)
     with fresh(client.app) as c:
-        r = c.post("/signup", data={"email": f"inv{next(_n)}@example.com", "password": "a long enough password",
-                                    "invite": token}, follow_redirects=False)
+        r = c.post("/signup", data={"email": email, "password": "a long enough password", "invite": token},
+                   follow_redirects=False)
         assert r.headers["location"] == f"/w/{ws['slug']}"
         assert c.get("/account").status_code == 200
     assert not open_signup
+
+
+def test_invite_without_an_address_still_confirms_it(client, open_signup):
+    # else anyone could claim someone else's address through their own workspace's invite link
+    ws = new_ws(client)
+    inv = client.post(f"/w/{ws['slug']}/members/invite", data={"role": "viewer", "email": ""},
+                      follow_redirects=True)
+    token = re.search(r"/invite/([\w-]+)", inv.text).group(1)
+    email = f"squat{next(_n)}@example.com"
+    with fresh(client.app) as c:
+        r = c.post("/signup", data={"email": email, "password": "a long enough password", "invite": token},
+                   follow_redirects=False)
+        assert r.headers["location"] == "/confirm-email"
+        assert c.get("/api/v1/workspaces").status_code == 403
+    assert [m.to for m in open_signup] == [email]
 
 
 def test_check_can_be_turned_off(client, open_signup, monkeypatch):
@@ -337,10 +356,23 @@ def test_resend_api_delivery(monkeypatch, caplog):
                                      io.BytesIO(b'{"message": "The vaundro.com domain is not verified."}'))
 
     monkeypatch.setattr(urllib.request, "urlopen", refused)
+    monkeypatch.setattr(mail, "RETRY_AFTER", (0, 0))
     with caplog.at_level("WARNING"):
         assert not mail.deliver(mail.Mail("you@example.com", "Hello", "Body text"))
+    assert caplog.text.count("Resend answered 403") == 1  # refused for good: not tried again
     assert "Resend answered 403 The vaundro.com domain is not verified." in caplog.text
     assert "you@example.com" not in caplog.text and "re_other" not in caplog.text
+
+    tries = []
+
+    def busy_then_fine(req, timeout):  # Resend's rate limit: the same email goes through on the next try
+        tries.append(1)
+        if len(tries) == 1:
+            raise urllib.error.HTTPError(req.full_url, 429, "Too Many Requests", {}, io.BytesIO(b"{}"))
+        return Answer(b'{"id": "abc"}')
+
+    monkeypatch.setattr(urllib.request, "urlopen", busy_then_fine)
+    assert mail.deliver(mail.Mail("you@example.com", "Hello", "Body text")) and len(tries) == 2
 
     monkeypatch.setattr(s, "mail_from", None)  # Resend needs a sender on a verified domain
     assert not mail.can_send()
@@ -356,6 +388,7 @@ def test_smtp_blocked_hint(monkeypatch, caplog):
         raise TimeoutError("timed out")
 
     monkeypatch.setattr(smtplib, "SMTP", blocked)
+    monkeypatch.setattr(mail, "RETRY_AFTER", (0, 0))
     with caplog.at_level("WARNING"):
         assert not mail.deliver(mail.Mail("you@example.com", "Hello", "Body text"))
     assert "MAIL_BACKEND=resend" in caplog.text

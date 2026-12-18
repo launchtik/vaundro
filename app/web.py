@@ -16,6 +16,7 @@ from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 from markupsafe import Markup, escape
 from sqlalchemy import func, select
+from starlette.concurrency import run_in_threadpool
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, defer
 
@@ -401,6 +402,7 @@ def create_workspace(request: Request, name: str = Form(...), user: User = WebUs
         except IntegrityError:
             if attempt == 4:
                 raise
+    billing.claim_trial(ws, user)
     auth.add_member(db, ws.id, user.id, "owner")
     audit.record(db, "workspace.created", request=request, actor=user, workspace_id=ws.id, target=ws.name)
     db.commit()
@@ -869,7 +871,7 @@ async def paste_transcript(request: Request, project_id: uuid.UUID, user: User =
 
 
 @router.post("/p/{project_id}/transcripts/upload", response_class=HTMLResponse)
-async def upload_transcripts(project_id: uuid.UUID, request: Request, files: list[UploadFile] = File(...),
+def upload_transcripts(project_id: uuid.UUID, request: Request, files: list[UploadFile] = File(...),
                              preview: str = Form(""), user: User = WebUser, db: Session = SessionDep):
     """One upload is one import (app/imports.py). Files that look like interviews already here, or a preview
     someone asked for, wait on the preview page; otherwise everything is added at once."""
@@ -878,7 +880,7 @@ async def upload_transcripts(project_id: uuid.UUID, request: Request, files: lis
     for f in files:
         if not f.filename:
             continue
-        items.append(import_batches.read(len(items), f.filename, await f.read(services.MAX_UPLOAD_BYTES + 1)))
+        items.append(import_batches.read(len(items), f.filename, f.file.read(services.MAX_UPLOAD_BYTES + 1)))
     if not items:
         return _redirect(f"/p/{p.id}", "Choose at least one file.")
     import_batches.check(db, p, items)
@@ -930,8 +932,9 @@ async def import_csv(project_id: uuid.UUID, request: Request, file: UploadFile |
     try:
         if not dry_run:
             batch = import_batches.new_batch(db, p, "dovetail_csv", filename or "highlights.csv", user)
-        report = import_dovetail_csv(db, p, data, mapping or None, dry_run=bool(dry_run),
-                                     allow_duplicates=allow_dups, source_map=source_map, batch=batch)
+        # in a worker thread: a big CSV would otherwise stop every other request while it is read
+        report = await run_in_threadpool(import_dovetail_csv, db, p, data, mapping or None, dry_run=bool(dry_run),
+                                         allow_duplicates=allow_dups, source_map=source_map, batch=batch)
         error = None
     except CsvImportError as e:
         db.rollback()

@@ -317,6 +317,21 @@ def test_request_time_check_blocks_private_address_on_hosted(settings, monkeypat
     assert server.requests == []  # nothing was sent
 
 
+def test_request_goes_to_the_address_that_was_checked(settings, monkeypatch, server):
+    # the name is looked up once: a second look-up could answer with a private address (DNS rebinding)
+    looked_up = []
+
+    def checked(url):
+        looked_up.append(url)
+        return "127.0.0.1"  # as if the name had resolved to this public address
+    monkeypatch.setattr(endpoints, "check_reachable_from_here", checked)
+    port = server.url.split(":")[2].split("/")[0]
+    p = OpenAICompatProvider(base_url=f"http://ai.example.invalid:{port}/v1", model="m", check_url=True)
+    assert p.generate_json(system="s", prompt="TASK: themes", schema=SCHEMA) == {"themes": []}
+    assert len(looked_up) == 1  # the name never resolves: only the checked address could have been reached
+    assert {k.lower(): v for k, v in server.requests[-1]["headers"].items()}["host"] == f"ai.example.invalid:{port}"
+
+
 # --- workspace settings and keys -------------------------------------------------------
 
 def test_workspace_local_server_without_key(client, settings, server):

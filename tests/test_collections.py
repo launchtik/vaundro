@@ -123,6 +123,9 @@ def test_viewers_read_and_private_projects_stay_hidden(client, new_client):
     assert client.get(f"{base}/{cid}").json()["highlights"] == 2  # the owner sees both
     # an editor who can't see the private project can't add from it
     assert ed.post(f"{base}/{cid}/highlights", json={"highlight_ids": [hl[secret["id"]]]}).status_code == 422
+    # ... nor take one out of the collection
+    assert ed.delete(f"{base}/{cid}/highlights/{hl[secret['id']]}").status_code == 404
+    assert client.get(f"{base}/{cid}").json()["highlights"] == 2
     # viewers can't change anything
     assert vi.post(base, json={"name": "Nope"}).status_code == 403
     assert vi.post(f"/w/{ws['slug']}/collections/{cid}/delete").status_code == 403

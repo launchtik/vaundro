@@ -21,6 +21,7 @@ BeforeQuery = Query(None, ge=-(2**63), le=2**63 - 1, description="the smallest `
 def create_workspace(body: WorkspaceIn, user: User = UserDep, db: Session = SessionDep):
     """Create a workspace. You become its owner."""
     ws = Workspace(name=body.name, slug=body.slug)
+    billing.claim_trial(ws, user)
     db.add(ws)
     try:
         db.flush()
@@ -53,6 +54,8 @@ def delete_workspace(request: Request, confirm: str = Query(..., description="th
     require_role(request, "owner")
     if confirm != ws.slug:
         raise HTTPException(422, "confirm must be the workspace's slug")
+    if problem := deletion.plan_problem(db, ws):
+        raise HTTPException(409, problem)
     deletion.delete_workspace(db, ws, request=request)
     db.commit()
     return Response(status_code=204)
@@ -104,7 +107,7 @@ def download_scheduled_export(export_id: uuid.UUID, request: Request, ws: Worksp
 
 
 @router.post("/{workspace_id}/import")
-async def import_workspace(request: Request, file: UploadFile = File(..., description="a workspace export zip"),
+def import_workspace(request: Request, file: UploadFile = File(..., description="a workspace export zip"),
                            dry_run: bool = Query(False, description="only check the file and say what would come in"),
                            add_members: bool = Query(False, description="add the export's members who have an "
                                                      "account with a confirmed email on this server"),
@@ -114,7 +117,7 @@ async def import_workspace(request: Request, file: UploadFile = File(..., descri
     See docs/export-import.md."""
     require_role(request, "owner")
     try:
-        data = await workspace_import.read_upload(file)
+        data = workspace_import.read_upload(file)
         res = workspace_import.run(db, ws, data, request.state.user, add_members=add_members, dry_run=dry_run,
                                    request=request)
     except workspace_import.ImportProblem as e:

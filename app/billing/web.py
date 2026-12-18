@@ -1,4 +1,5 @@
 """Billing pages for workspace owners, and Polar's webhook. Every route here is 404 unless HOSTED=true."""
+import threading
 import uuid
 
 from typing import Annotated
@@ -8,6 +9,7 @@ from fastapi.responses import HTMLResponse, JSONResponse
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
+from starlette.concurrency import run_in_threadpool
 
 from app import audit, auth, billing
 from app.api.deps import SessionDep
@@ -376,12 +378,20 @@ async def polar_webhook(request: Request):
     """Polar's webhook endpoint. Answers within Polar's 10 seconds; anything not from Polar gets 400."""
     _enabled()
     body = await request.body()
-    with SessionLocal() as db:
+    try:  # in a worker thread: it may call Polar, which would otherwise stop every other request meanwhile
+        outcome = await run_in_threadpool(_handle_webhook, body, request.headers)
+    except polar.WebhookError as e:
+        return JSONResponse({"detail": str(e)}, status_code=400)
+    return JSONResponse({"ok": True, "outcome": outcome}, status_code=202)
+
+
+_webhook_lock = threading.Lock()  # one event at a time, as before: two events for one new subscription mustn't race
+
+
+def _handle_webhook(body: bytes, headers) -> str:
+    with _webhook_lock, SessionLocal() as db:
         try:
-            outcome = polar.handle_webhook(db, body, request.headers)
-        except polar.WebhookError as e:
-            return JSONResponse({"detail": str(e)}, status_code=400)
+            return polar.handle_webhook(db, body, headers)
         except IntegrityError:  # the same delivery arrived twice at once
             db.rollback()
-            outcome = "duplicate"
-    return JSONResponse({"ok": True, "outcome": outcome}, status_code=202)
+            return "duplicate"

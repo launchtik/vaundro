@@ -172,6 +172,10 @@ def capture(db: Session, table: str, item_id: uuid.UUID) -> dict:
     if not root:
         raise LookupError(table)
     queue = [(table, add(table, root))]
+    if table == "projects":  # answers across projects name it in an id list, not a foreign key; a trigger deletes them
+        for t in ACROSS_PROJECTS:
+            queue.append((t, add(t, [r[0] for r in db.execute(text(
+                f"SELECT to_jsonb(x) FROM {t} x WHERE x.project_ids @> ARRAY[CAST(:id AS uuid)]"), {"id": item_id})])))
     pointers: list[tuple[FK, list[dict]]] = []
     while queue:
         t, new = queue.pop(0)
@@ -198,6 +202,9 @@ def capture(db: Session, table: str, item_id: uuid.UUID) -> dict:
                           "set": {c: row[c] for c in fk.child_cols}, "parent": fk.parent,
                           "parent_cols": list(fk.parent_cols)})
     return {"root": [table, str(item_id)], "tables": {t: list(b.values()) for t, b in rows.items()}, "links": links}
+
+
+ACROSS_PROJECTS = ("cross_answers", "evidence_checks")
 
 
 def _order(tables: list[str]) -> list[str]:
@@ -291,7 +298,13 @@ def put_back(db: Session, snap: dict, ws_id=None) -> bool:
     """Insert a snapshot's rows again and link pointers back up. True if the item itself is back."""
     tables = snap["tables"]
     for t in _order(list(tables)):
-        _insert(db, t, tables[t])
+        while _insert(db, t, tables[t]):  # again: a reply's parent comment goes in with it, unseen by its own INSERT
+            pass
+    for t in ACROSS_PROJECTS:  # an answer whose other project is gone meanwhile stays gone, as the trigger would have it
+        if ids := [r["id"] for r in tables.get(t, [])]:
+            db.execute(text(f"DELETE FROM {t} x WHERE x.id = ANY(CAST(:ids AS uuid[])) AND EXISTS ("
+                            "SELECT 1 FROM unnest(x.project_ids) i WHERE NOT EXISTS (SELECT 1 FROM projects p WHERE p.id = i))"),
+                       {"ids": ids})
     missing = [link for link in snap.get("links", []) if not _relink(db, link)]
     if ws_id is not None:
         _relink_in_bin(db, ws_id, missing)
@@ -455,6 +468,24 @@ def _why_not(db: Session, b: BinItem) -> str:
     return "Something with the same name is already here. Rename it, then try again."
 
 
+def _replace(db: Session, h: Highlight | None) -> None:
+    """The interview may have been edited while its highlight sat in the bin: if the old offsets no longer hold the
+    quote, move it to the one place its words are, else keep the quote unpinned (as versions._restore_transcript)."""
+    from app import textmatch
+    from app.importers.common import safe_ms
+    if h is None or h.transcript_id is None or h.start_offset is None:
+        return
+    t = db.get(Transcript, h.transcript_id)
+    if t.body[h.start_offset:h.end_offset] == h.text:
+        return
+    span = textmatch.find_span(t.body, h.text) if h.text.strip() else None
+    if span is not None and textmatch.find_span(t.body[span[1]:], h.text) is None:
+        h.start_offset, h.end_offset, h.text = span[0], span[1], t.body[span[0]:span[1]]
+        h.start_ms = safe_ms(textmatch.ms_at_offset(t.segments, span[0])) if t.segments else h.start_ms
+    else:
+        h.start_offset = h.end_offset = None
+
+
 def restore(db: Session, b: BinItem, *, request=None, actor: User | None = None) -> None:
     """Put an item back. Raises BinError (nothing changed) if it can't come back. The caller commits."""
     nested = db.begin_nested()
@@ -467,6 +498,8 @@ def restore(db: Session, b: BinItem, *, request=None, actor: User | None = None)
         nested.rollback()
         raise BinError(_why_not(db, b))
     nested.commit()
+    if b.kind == "highlight":
+        _replace(db, db.get(Highlight, uuid.UUID(b.snapshot["root"][1])))
     audit.record(db, "bin.restored", request=request, actor=actor, workspace_id=b.workspace_id, target=b.title,
                  kind=b.kind)
     db.delete(b)

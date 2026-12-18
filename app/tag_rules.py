@@ -144,7 +144,7 @@ def on_flush(session: Session, transcripts: list[Transcript], highlights: list[H
                 if tag_usable(live.tag, p) and live.tag not in h.tags and matches(live.pat, h.text):
                     h.tags.append(live.tag)
                     marks.setdefault(id(h), set()).add(live.tag.id)
-                    live.rule.tagged_count += 1
+                    live.rule.tagged_count += not p.private  # the count is shown to everyone: private ones stay out
         for t in transcripts:
             p = projects.get(t.project_id)
             wanted = [lv for lv in rules.get(p.workspace_id, []) if lv.rule.new_interviews and tag_usable(lv.tag, p)] \
@@ -167,7 +167,7 @@ def _highlight_sentences(session: Session, t: Transcript, p: Project, wanted: li
         session.add(h)
         marks[id(h)] = {lv.tag.id for lv in tags}
         for lv in tags:
-            lv.rule.tagged_count += 1
+            lv.rule.tagged_count += not p.private
         made += 1
 
 
@@ -260,11 +260,12 @@ def apply_existing(db: Session, ws: Workspace, rule: TagRule, tag: Tag, hidden: 
     """Put the rule's tag on existing highlights it matches, in projects the person can see. The caller audits
     and commits."""
     pat = pattern(rule.phrases)
+    private = set(db.scalars(select(Project.id).where(Project.workspace_id == ws.id, Project.private.is_(True))))
     n = 0
     for h in _candidates(db, _scope(db, ws, tag, hidden))[:SCAN_LIMIT]:
         if tag not in h.tags and matches(pat, h.text):
             h.tags.append(tag)
             db.info.setdefault("rule_tags", {}).setdefault(id(h), set()).add(tag.id)
             n += 1
-    rule.tagged_count += n
+            rule.tagged_count += h.project_id not in private
     return n

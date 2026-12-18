@@ -21,7 +21,8 @@ Create an account at https://app.vaundro.com/signup with your email address and 
 Vaundro emails you a link to confirm the address. Then create a workspace: one workspace holds
 one team's projects, members and plan.
 
-Each new workspace gets a 14-day free trial. No card is needed. The trial has the Team plan's
+The first workspace you make gets a 14-day free trial. No card is needed; workspaces you make
+after that start without one. The trial has the Team plan's
 features and member limits, and 2 hours of transcription. Three days before it ends, the
 workspace's owners get an email. If no plan is chosen by then, the workspace becomes read-only
 (see [below](#when-a-plan-ends-or-gets-smaller)). Nothing is deleted.

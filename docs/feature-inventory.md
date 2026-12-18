@@ -239,7 +239,7 @@ Limits live in `PLANS` in `app/billing/__init__.py` and in `site/index.html`.
 - Launch price: for founding customers, for their first 12 months on a monthly plan or their
   first year on a yearly plan, while the launch offer is open (Polar discounts,
   `POLAR_LAUNCH_DISCOUNT_*`; monthly and yearly share one limit). Billing shows "Founding customer".
-- Free trial: 14 days per new hosted workspace, Team limits, no card (`HOSTED_TRIAL_DAYS`).
+- Free trial: 14 days for a person's first hosted workspace (`users.trial_used_at`), Team limits, no card (`HOSTED_TRIAL_DAYS`).
 
 - AI is billed by the customer's own provider on every plan.
 - A workspace without a working plan becomes read-only; nothing is deleted.

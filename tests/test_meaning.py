@@ -34,6 +34,7 @@ def fake_model():
     yield
     meaning.set_embedder_override(None)
     meaning._failed.clear()
+    meaning._settled.clear()
 
 
 def _ws(wid) -> Workspace:
@@ -344,3 +345,20 @@ def test_own_key(client, monkeypatch):
         assert out["state"] == "own_key_unset" and "Anthropic" in out["message"]
     finally:
         srv.close()
+
+
+def test_rounds_skip_idle_workspaces_and_release_the_lock(client, monkeypatch):
+    # an idle workspace isn't queried every 20 s; a new interview makes it due again; the lock never stays held
+    ws, proj, *_ = _setup(client, "Meaning rounds")
+    looked_at = []
+    real = meaning.index_workspace
+    monkeypatch.setattr(meaning, "index_workspace", lambda db, w: looked_at.append(str(w.id)) or real(db, w))
+    with SessionLocal() as db:
+        while meaning.index_due(db):
+            pass
+        looked_at.clear()
+        meaning.index_due(db)
+        assert ws["id"] not in looked_at  # nothing new: left alone until RECHECK
+        client.post(f"/api/v1/projects/{proj['id']}/transcripts", json={"title": "New call", "body": TOM + " More."})
+        assert meaning.index_due(db) >= 1 and ws["id"] in looked_at
+        assert db.scalar(text("SELECT count(*) FROM pg_locks WHERE locktype = 'advisory'")) == 0

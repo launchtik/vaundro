@@ -157,6 +157,7 @@ def test_a_recording_longer_than_whats_left_waits_and_is_kept(client, hosted, tx
     with SessionLocal() as db:
         job = db.scalar(select(TranscriptionJob).where(TranscriptionJob.project_id == proj["id"]))
     assert job.status == "held" and job.duration_s == 2 * HOUR
+    assert job.attempts == 0  # waiting isn't a try: a restart after it is released mustn't count as the second
     assert job.error.startswith("Waiting: the recording is 2 h long, and this workspace has 30 min of "
                                 "transcription left this month. They reset on ")
     assert job.error.endswith("The recording is kept until then.")

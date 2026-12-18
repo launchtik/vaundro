@@ -259,7 +259,11 @@ def test_password_change_and_reset_keep_two_factor(app, client):
 
 def test_api_tokens_keep_working(app, client):
     c = signed_in_client(app)
-    turn_on(c)
+    with SessionLocal() as db:
+        user = db.scalar(select(User).where(User.email == c.email))
+        before = auth.create_token(db, user, "made with the password alone", "write")[1]
+    turn_on(c)  # revokes it: else it would get past a workspace's two-factor rule
+    assert TestClient(app).get("/api/v1/me", headers={"authorization": f"Bearer {before}"}).status_code == 401
     with SessionLocal() as db:
         user = db.scalar(select(User).where(User.email == c.email))
         raw = auth.create_token(db, user, "script", "read")[1]

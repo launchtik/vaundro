@@ -74,12 +74,12 @@ class Result:
     written: bool = False
 
 
-async def read_upload(file) -> bytes:
+def read_upload(file) -> bytes:
     """The uploaded zip's bytes, refusing more than IMPORT_MAX_MB (read in pieces, never all at once first)."""
     from app.config import get_settings
     limit = get_settings().import_max_mb * 1024 * 1024
     out = bytearray()
-    while piece := await file.read(1024 * 1024):
+    while piece := file.file.read(1024 * 1024):
         out += piece
         if len(out) > limit:
             raise ImportProblem(f"The file is larger than {get_settings().import_max_mb} MB, the most this server "

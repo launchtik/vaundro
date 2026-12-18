@@ -218,7 +218,7 @@ Only for the paid hosted service. Self-hosted servers leave all of these unset. 
 | Variable | Default | Meaning |
 |---|---|---|
 | `HOSTED` | `false` | Turns on plans, limits and billing |
-| `HOSTED_TRIAL_DAYS` | `14` | Days a new workspace can be used, free and with no card, before it needs a plan |
+| `HOSTED_TRIAL_DAYS` | `14` | Days a person's first workspace can be used, free and with no card, before it needs a plan (later ones start without a trial) |
 | `POLAR_SERVER` | `sandbox` | `sandbox` or `production` |
 | `POLAR_ACCESS_TOKEN` | none | Polar organization token |
 | `POLAR_WEBHOOK_SECRET` | none | The webhook endpoint's secret |

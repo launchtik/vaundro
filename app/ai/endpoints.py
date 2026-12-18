@@ -100,14 +100,15 @@ def _is_public(ip: ipaddress.IPv4Address | ipaddress.IPv6Address) -> bool:
     return ip.is_global and not ip.is_multicast
 
 
-def check_reachable_from_here(url: str) -> None:
+def check_reachable_from_here(url: str) -> str | None:
     """Refuse a workspace's base URL that points into the server's private network, when that is not allowed.
 
     Called when the setting is saved and again before every request (the name could resolve
-    somewhere else later).
+    somewhere else later). Returns the address checked, for the request to connect to (``pinned``), or None
+    when any address is allowed.
     """
     if private_urls_allowed():
-        return
+        return None
     host = urlsplit(url).hostname or ""
     try:
         infos = socket.getaddrinfo(host, None, proto=socket.IPPROTO_TCP)
@@ -118,6 +119,14 @@ def check_reachable_from_here(url: str) -> None:
         if not _is_public(ip):
             raise AIError("This server only connects to AI servers on the public internet. "
                           f"{host!r} is a private or local address.", 400)
+    return infos[0][4][0].split("%", 1)[0]
+
+
+def pinned(url: str, ip: str) -> str:
+    """``url`` with its host name replaced by ``ip``: looking the name up again could give a private address."""
+    parts = urlsplit(url)
+    host = f"[{ip}]" if ":" in ip else ip
+    return urlunsplit(parts._replace(netloc=host + (f":{parts.port}" if parts.port else "")))
 
 
 def host_of(url: str) -> str:

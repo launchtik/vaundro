@@ -55,6 +55,18 @@ def client(app):
         yield c
 
 
+@pytest.fixture(autouse=True)
+def _fresh_trial(request):
+    """The free trial is once per person (billing.claim_trial): each test that uses the shared account starts as if
+    it hadn't made a workspace yet, so the first one it makes gets a trial."""
+    if "client" in request.fixturenames and not os.environ.get("VAUNDRO_E2E_BASE_URL"):
+        from sqlalchemy import text
+        from app.db import SessionLocal
+        with SessionLocal() as db:
+            db.execute(text("UPDATE users SET trial_used_at = NULL"))
+            db.commit()
+
+
 @pytest.fixture
 def new_client(app, client):
     """Factory: a TestClient signed in as a new account (client fixture runs setup first)."""

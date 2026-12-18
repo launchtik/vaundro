@@ -44,6 +44,7 @@ from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
 from app.config import get_settings
+from app.db import engine
 from app.models import Highlight, Project, Transcript, Workspace
 
 log = logging.getLogger("vaundro.meaning")
@@ -156,8 +157,6 @@ class OwnKey:
         from app.ai.providers import AIError
 
         p = self.provider
-        if p.check_url:  # a URL a workspace typed: checked before every request (the name could move)
-            endpoints.check_reachable_from_here(p.base_url)
         p._url = lambda: self.url_of(p)  # noqa: SLF001  (the same request code as chat, another path)
         p._not_found = lambda host: (f"The AI server at {host} didn't find the embeddings model {p.model!r}. Check "  # noqa: SLF001
                                      "the model name, for example text-embedding-3-small on OpenAI or "
@@ -409,6 +408,7 @@ def index_transcript(db: Session, ws: Workspace, t: Transcript, emb: Embedder) -
     """Vectors for every passage of one interview (replacing any older ones). Commits. Returns the passage count."""
     pieces = chunks(t)
     body = t.body
+    db.commit()  # no transaction held open while the model or the workspace's AI server works
     vecs = emb.documents([body[s:e] for s, e, _ in pieces]) if pieces else []
     db.execute(text("DELETE FROM meaning_items WHERE transcript_id = :t"), {"t": t.id})
     item = db.execute(text("""INSERT INTO meaning_items (workspace_id, transcript_id, model, passages)
@@ -433,6 +433,7 @@ def index_highlights(db: Session, ws: Workspace, hls: list[Highlight], emb: Embe
     hls = [h for h in hls if (h.text or "").strip()]
     if not hls:
         return 0
+    db.commit()  # no transaction held open while the model or the workspace's AI server works
     vecs = emb.documents([_highlight_text(h) for h in hls])
     ids = [h.id for h in hls]
     db.execute(text("DELETE FROM meaning_items WHERE highlight_id = ANY(CAST(:ids AS uuid[]))"), {"ids": ids})
@@ -496,22 +497,53 @@ def index_workspace(db: Session, ws: Workspace, *, interviews: int = 10, highlig
 def index_due(db: Session) -> int:
     """One round over every workspace with search by meaning on. Safe in more than one process: only one indexes
     at a time (an advisory lock). Returns how many interviews and highlights got vectors."""
-    from app.ai.providers import AIError
-
     s = get_settings()
     if s.demo_mode or not s.meaning_search or not tables_ready(db):
         return 0
-    if not db.execute(text("SELECT pg_try_advisory_lock(hashtext('vaundro.meaning'))")).scalar():
-        return 0
+    with engine.connect() as lock:  # its own connection: the session's commits hand theirs back to the pool
+        if not lock.scalar(text("SELECT pg_try_advisory_lock(hashtext('vaundro.meaning'))")):
+            return 0
+        try:
+            return _index_round(db)
+        finally:
+            lock.execute(text("SELECT pg_advisory_unlock(hashtext('vaundro.meaning'))"))
+
+
+# A workspace that had nothing to index is looked at again only when it has an interview or highlight with no
+# vectors at all (new or edited), or after RECHECK (a changed model or AI server): not every round, which made a
+# few queries per workspace every 20 seconds however idle.
+RECHECK = 10 * 60
+_settled: dict[uuid.UUID, float] = {}  # workspace -> when it last had nothing to index
+
+_NEW_ITEMS = text("""
+    SELECT p.workspace_id FROM transcripts t JOIN projects p ON p.id = t.project_id
+     WHERE NOT EXISTS (SELECT 1 FROM meaning_items i WHERE i.transcript_id = t.id)
+    UNION
+    SELECT p.workspace_id FROM highlights h JOIN projects p ON p.id = h.project_id
+     WHERE btrim(h.text) <> '' AND NOT EXISTS (SELECT 1 FROM meaning_items i WHERE i.highlight_id = h.id)""")
+
+
+def _index_round(db: Session) -> int:
+    from app.ai.providers import AIError
+
     done = 0
     try:
+        fresh = set(db.scalars(_NEW_ITEMS))
         for ws in db.scalars(select(Workspace).where(Workspace.meaning_search != "off").order_by(Workspace.created_at)):
+            if ws.id not in fresh and time.time() - _settled.get(ws.id, 0) < RECHECK:
+                continue
             failed = _failed.get(ws.id)
             if failed and time.time() - failed[0] < OWN_KEY_PAUSE:
                 continue
             try:
-                done += index_workspace(db, ws)
+                n = index_workspace(db, ws)
+                done += n
+                if n == 0:
+                    _settled[ws.id] = time.time()
+                else:
+                    _settled.pop(ws.id, None)
             except Unavailable:
+                _settled[ws.id] = time.time()
                 continue
             except AIError as e:
                 log.warning("search by meaning: workspace %s: %s", ws.id, e.message)
@@ -520,7 +552,6 @@ def index_due(db: Session) -> int:
                 _failed[ws.id] = (time.time(), "Something went wrong on the server. It tries again later.")
                 log.exception("search by meaning: indexing failed")
     finally:
-        db.execute(text("SELECT pg_advisory_unlock(hashtext('vaundro.meaning'))"))
         db.commit()
     return done
 
@@ -538,6 +569,7 @@ def set_source(db: Session, ws: Workspace, source: str, model: str | None = None
     ws.meaning_search = source
     ws.meaning_model = model if source == "own_key" else ws.meaning_model
     _failed.pop(ws.id, None)
+    _settled.pop(ws.id, None)  # its model may have changed: index it on the next round
     if source == "off":
         forget_workspace(db, ws)
 

@@ -298,10 +298,12 @@ def reset(token: str, request: Request, password: str = Form(""), db: Session = 
     if user.email_confirmed_at is None:
         user.email_confirmed_at = auth.now()  # the link reached this address
     auth.end_all_sessions(db, user.id)
+    auth.end_tokens(db, user.id)
     auth.throttle.reset(f"e:{user.email}")
     audit.record(db, "account.password_reset_by_email", request=request, actor=user, target=user.email)
     db.commit()
-    return _redirect("/login", "Your password is changed, and every device was logged out. Log in with the new one.")
+    return _redirect("/login", "Your password is changed, every device was logged out and your API tokens were "
+                     "revoked. Log in with the new one.")
 
 
 @router.get("/confirm-email", response_class=HTMLResponse)
@@ -406,7 +408,8 @@ def signup(request: Request, email: str = Form(""), name: str = Form(""), passwo
                      via="invite" if inv else "open sign-up")
         if terms.enabled():
             terms.accept(db, user, request)
-        if inv is None and mail.check_signups():
+        # an invite that names the address was sent to it; any other address must prove it is theirs
+        if not (inv and inv.email) and mail.check_signups():
             user.email_confirmed_at = None
             _confirm_mail(db, user)
         if inv:
@@ -418,8 +421,8 @@ def signup(request: Request, email: str = Form(""), name: str = Form(""), passwo
         db.rollback()
         return _render(request, "signup.html", status_code=400, error=str(e), invite=invite if inv else "",
                        email=email, name=name, locked_email=bool(inv and inv.email), user=None, **terms.links())
-    to = f"/w/{db.get(Workspace, inv.workspace_id).slug}" if inv else (
-        "/confirm-email" if user.email_confirmed_at is None else "/")
+    to = "/confirm-email" if user.email_confirmed_at is None else (
+        f"/w/{db.get(Workspace, inv.workspace_id).slug}" if inv else "/")
     return _login_response(request, db, user, to)
 
 
@@ -638,7 +641,7 @@ def workspace_export(slug: str, request: Request, user: User = WebUser, db: Sess
 
 
 @router.post("/w/{slug}/import", response_class=HTMLResponse)
-async def workspace_import_(slug: str, request: Request, file: UploadFile = File(None), add_members: str = Form(""),
+def workspace_import_(slug: str, request: Request, file: UploadFile = File(None), add_members: str = Form(""),
                             action: str = Form("check"), user: User = WebUser, db: Session = SessionDep):
     """Load a workspace export into this empty workspace. "check" reads the file and shows what would come in;
     "import" does it. Nothing is written unless the whole file checks out."""
@@ -647,7 +650,7 @@ async def workspace_import_(slug: str, request: Request, file: UploadFile = File
     try:
         if file is None:
             raise workspace_import.ImportProblem("Choose the export's .zip file first.")
-        data = await workspace_import.read_upload(file)
+        data = workspace_import.read_upload(file)
         res = workspace_import.run(db, ws, data, user, add_members=bool(add_members), dry_run=dry, request=request)
     except workspace_import.ImportProblem as e:
         db.rollback()
@@ -668,6 +671,8 @@ def workspace_delete(slug: str, request: Request, confirm: str = Form(""), user:
     ws = _ws(request, db, slug, "owner")
     if confirm.strip() != ws.slug:
         return _redirect(f"/w/{slug}/settings", f"Type the workspace's short name, {ws.slug}, to delete it.")
+    if problem := deletion.plan_problem(db, ws):
+        return _redirect(f"/w/{slug}/settings", problem)
     name = ws.name
     deletion.delete_workspace(db, ws, request=request, actor=user)
     db.commit()

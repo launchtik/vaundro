@@ -133,9 +133,10 @@ def main(argv: list[str] | None = None) -> None:
                 sys.exit(problem)
             user.password_hash = auth.hash_password(pw)
             auth.end_all_sessions(db, user.id)
+            auth.end_tokens(db, user.id)
             audit.record(db, "account.password_reset", actor_email=CLI, target=user.email, via="command line")
             db.commit()
-            print(f"Password reset for {user.email}; their sessions were ended.")
+            print(f"Password reset for {user.email}; their sessions were ended and API tokens revoked.")
         elif args.cmd == "reset-2fa":
             user = _user(db, args.email)
             if not two_factor.is_on(user):
