@@ -426,6 +426,26 @@ class BillingWebhookEvent(Base):
     received_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
+class BillingOrder(Base):
+    """A Polar order (one payment) as Polar's webhooks last described it (migration 0037). Amounts in cents."""
+    __tablename__ = "billing_orders"
+    id: Mapped[uuid.UUID] = _pk()
+    polar_order_id: Mapped[str] = mapped_column(Text, unique=True)
+    polar_subscription_id: Mapped[str | None] = mapped_column(Text)
+    billing_subscription_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("billing_subscriptions.id", ondelete="SET NULL"))
+    status: Mapped[str] = mapped_column(Text)  # pending | paid | refunded | partially_refunded
+    billing_reason: Mapped[str | None] = mapped_column(Text)  # purchase | subscription_create | _cycle | _update
+    total_amount: Mapped[int] = mapped_column(Integer, server_default="0")
+    refunded_amount: Mapped[int] = mapped_column(Integer, server_default="0")
+    currency: Mapped[str] = mapped_column(Text, server_default="usd")
+    invoice_number: Mapped[str | None] = mapped_column(Text)
+    invoice_ready: Mapped[bool] = mapped_column(Boolean, server_default="false")
+    ordered_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    polar_modified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
 class TranscriptionUsage(Base):
     """Seconds of audio one finished transcription used, for hosted plans' hours (migration 0015)."""
     __tablename__ = "transcription_usage"

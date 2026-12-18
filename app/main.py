@@ -13,7 +13,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from app import (alerts, auth, backups, billing, bin_web, comments_web, decisions_web, demo_mode, flash, history_web,
                  mcp_server, ops_web, railway_audit, recycle_bin, reports_web, search_web, usage_web, web, web_auth,
                  web_two_factor, web_workspace_rules)
-from app import cross_web, digest, email_web, evidence_web
+from app import account_web, cross_web, digest, email_web, evidence_web
 from app.billing import notices as billing_notices
 from app.billing import web as billing_web
 from app.ai.providers import AIError
@@ -67,6 +67,7 @@ app.include_router(web.router)
 app.include_router(transcription_routes.router)
 app.include_router(billing_web.router)
 app.include_router(usage_web.router)
+app.include_router(account_web.router)
 app.include_router(reports_web.router)
 app.include_router(decisions_web.router)
 app.include_router(cross_web.router)

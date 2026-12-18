@@ -8,8 +8,8 @@ from fastapi.responses import HTMLResponse
 from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
-from app import (access_log, audit, auth, billing, deletion, demo_mode, email_links, export, log_tools, mail, terms,
-                 two_factor, usage, workspace_import, workspace_rules)
+from app import (access_log, account_web, audit, auth, billing, deletion, demo_mode, email_links, export, invite_mail,
+                 log_tools, mail, terms, two_factor, usage, workspace_import, workspace_rules)
 from app.api.deps import SessionDep
 from app.config import get_settings
 from app.models import ApiToken, User, Workspace, WorkspaceInvite, WorkspaceMember
@@ -496,6 +496,7 @@ def _account(request: Request, db: Session, user: User, **extra):
     sessions.sort(key=lambda s: not s["current"])  # this device first
     return _render(request, "account.html", tokens=tokens, n_sessions=len(sessions), sessions=sessions,
                    memberships=auth.all_workspaces_for(db, user), base=auth.base_url(request),
+                   ws_rows=account_web.workspace_rows(db, auth.all_workspaces_for(db, user)),
                    plan=deletion.account_plan(db, user), two_factor_on=two_factor.is_on(user),
                    recovery_left=two_factor.recovery_left(db, user) if two_factor.is_on(user) else 0,
                    two_factor_possible=two_factor.can_set_up(),
@@ -680,7 +681,7 @@ def _members_page(request: Request, db: Session, ws: Workspace, **extra):
         WorkspaceInvite.workspace_id == ws.id, WorkspaceInvite.accepted_at.is_(None),
         WorkspaceInvite.expires_at > auth.now()).order_by(WorkspaceInvite.created_at.desc())).all()
     return _render(request, "members.html", ws=ws, members=members, invites=invites, roles=auth.ROLES,
-                   owners=auth.owner_count(db, ws.id), **extra)
+                   owners=auth.owner_count(db, ws.id), mail_on=mail.enabled(), **extra)
 
 
 @router.get("/w/{slug}/members", response_class=HTMLResponse)
@@ -698,8 +699,8 @@ def members(slug: str, request: Request, user: User = WebUser, db: Session = Ses
 
 
 @router.post("/w/{slug}/members/invite", response_class=HTMLResponse)
-def invite(slug: str, request: Request, email: str = Form(""), role: str = Form("editor"), user: User = WebUser,
-           db: Session = SessionDep):
+def invite(slug: str, request: Request, email: str = Form(""), role: str = Form("editor"), notify: str = Form(""),
+           user: User = WebUser, db: Session = SessionDep):
     ws = _ws(request, db, slug, "owner")
     email_n = auth.normalize_email(email)
     existing = db.scalar(select(User).where(User.email == email_n)) if email_n else None
@@ -714,17 +715,28 @@ def invite(slug: str, request: Request, email: str = Form(""), role: str = Form(
             auth.add_member(db, ws.id, existing.id, role)
             audit.record(db, "member.added", request=request, actor=user, workspace_id=ws.id,
                          target=existing.email, role=role)
+            told = ""
+            if notify and invite_mail.problem(db, ws) is None:
+                invite_mail.send_added(db, request, ws, user, existing, role)
+                told = " They'll get an email saying so."
             db.commit()
-            return _redirect(f"/w/{slug}/members", f"Added {existing.email} as {role}.")
+            return _redirect(f"/w/{slug}/members", f"Added {existing.email} as {role}.{told}")
         if problem := billing.member_limit_problem(db, ws, counting_invites=True, role=role):
             return _redirect(f"/w/{slug}/members", problem)
         inv, raw = auth.create_invite(db, ws.id, role, user, email_n or None)
         audit.record(db, "invite.created", request=request, actor=user, workspace_id=ws.id,
                      target=inv.email or "anyone with the link", role=role)
+        msg = None
+        if notify and inv.email:
+            if why := invite_mail.problem(db, ws):
+                msg = f"Made the invite but didn't email it. {why}"
+            else:
+                invite_mail.send_invite(db, request, ws, user, inv, raw)
+                msg = f"Emailed the invite to {inv.email}. The link is below too, in case it doesn't arrive."
         db.commit()
     except ValueError as e:
         return _redirect(f"/w/{slug}/members", str(e))
-    resp = _redirect(f"/w/{slug}/members")
+    resp = _redirect(f"/w/{slug}/members", msg) if msg else _redirect(f"/w/{slug}/members")
     auth.set_once_cookie(resp, request, f"/w/{slug}/members", f"{inv.id}:{raw}")
     return resp
 

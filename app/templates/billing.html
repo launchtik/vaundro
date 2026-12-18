@@ -3,6 +3,9 @@
 {% block crumbs %}<span>/</span><span>Billing</span>{% endblock %}
 {% block content %}
 <h1>Billing</h1>
+<p class="muted small"><a href="/w/{{ ws.slug }}/usage">Usage and limits</a> · <a href="/w/{{ ws.slug }}/members">Members</a> ·
+  <a href="/w/{{ ws.slug }}/settings#export">Export</a> · <a href="/w/{{ ws.slug }}/bin">Recycle bin</a> ·
+  <a href="/account">Your account</a></p>
 {% if request.query_params.get('paid') and st.status in ('none', 'lapsed', 'trial', 'over_workspaces') %}
 <p class="flash" role="status">Thanks. The plan starts as soon as Polar confirms the payment, usually within a minute. Reload this page to check.</p>
 {% endif %}
@@ -62,12 +65,44 @@
 
 {% if sub and st.status not in ('lapsed', 'none') %}
 {% if pays_here %}
+{% if sub.cancel_at_period_end %}
+<form method="post" action="/w/{{ ws.slug }}/billing/resume" class="inline">
+  <button>Keep the plan</button>
+  <span class="muted small">Undoes the cancel: the plan renews{% if sub.current_period_end %} on {{ sub.current_period_end.strftime('%-d %B %Y') }}{% endif %} as before.</span>
+</form>
+{% endif %}
 <form method="post" action="/w/{{ ws.slug }}/billing/portal" class="inline">
   <button class="secondary">Manage billing</button>
-  <span class="muted small">Opens Polar, where you can change the plan or card, cancel, and download invoices.</span>
+  <span class="muted small">Opens Polar, where you can change the plan, the card and the billing address.</span>
 </form>
+{% if not sub.cancel_at_period_end %}
+<p class="small"><a href="/w/{{ ws.slug }}/billing/cancel">Cancel the plan</a></p>
+{% endif %}
 {% else %}
 <p class="muted small">Someone else pays for this plan: the person who bought it. Only they can change or cancel it.</p>
+{% endif %}
+{% endif %}
+
+{% if pays_here %}
+<h2 id="payments">Payments</h2>
+{% if orders %}
+<table class="list stack-sm">
+  <thead><tr><th>Date</th><th>For</th><th>Amount</th><th>Status</th><th><span class="visually-hidden">Invoice</span></th></tr></thead>
+  <tbody>
+  {% for o in orders %}
+  <tr>
+    <td class="who nowrap">{{ o.ordered_at.strftime('%-d %b %Y') if o.ordered_at else '' }}</td>
+    <td data-label="For">{{ order_reasons.get(o.billing_reason, 'Payment') }}</td>
+    <td data-label="Amount" class="nowrap">{{ money(o.total_amount, o.currency) }}{% if o.refunded_amount %}<br><span class="muted small">{{ money(o.refunded_amount, o.currency) }} refunded</span>{% endif %}</td>
+    <td data-label="Status" class="nowrap">{{ order_statuses.get(o.status, o.status) }}</td>
+    <td>{% if o.status in ('paid', 'refunded', 'partially_refunded') %}<a href="/w/{{ ws.slug }}/billing/invoice/{{ o.id }}">Invoice{% if o.invoice_number %} {{ o.invoice_number }}{% endif %}</a>{% endif %}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+<p class="muted small">Amounts include any sales tax Polar added. Polar also emails a receipt for each payment.</p>
+{% else %}
+<p class="muted small">No payments yet. They show here once Polar reports them.</p>
 {% endif %}
 {% endif %}
 

@@ -7,7 +7,7 @@
 {% if is_owner %}<p class="small"><a href="/w/{{ ws.slug }}/audit">Activity log</a>: sign-ins, role changes, invites, AI key changes and deletions.</p>{% endif %}
 {% if invite_link %}
 <div class="flash secret" role="status">
-  <p>Invite link for {{ invite_obj.email or 'anyone with the link' }} as {{ invite_obj.role }}. Send it yourself; it works once and expires in 14 days.</p>
+  <p>Invite link for {{ invite_obj.email or 'anyone with the link' }} as {{ invite_obj.role }}. It works once and expires in 14 days.</p>
   <code class="copy">{{ invite_link }}</code>
 </div>
 {% endif %}
@@ -46,8 +46,11 @@
   <input type="email" name="email" placeholder="Email (optional)" aria-label="Email (optional)">
   <select name="role" aria-label="Role"><option>editor</option><option>viewer</option><option>owner</option></select>
   <button>Invite</button>
+  {% if mail_on %}<label class="small"><input type="checkbox" name="notify" value="1" checked> Email them</label>{% endif %}
 </form>
-<p class="muted small">Leave the email empty for a link anyone can use once. People who already have an account here are added straight away. Others get a link to send them; {{ app_name }} does not email invites.</p>
+<p class="muted small">Leave the email empty for a link anyone can use once. People who already have an account here are added straight away.
+  {%- if mail_on %} With an address and “Email them” ticked, {{ app_name }} emails the invite link, or tells people with an account that they were added. You see the link here either way.
+  {%- else %} Others get a link to send them; this server doesn't send email.{% endif %}</p>
 {% if invites %}
 <h2>Open invite links</h2>
 <table class="list stack-sm">

@@ -159,7 +159,17 @@ workspaces). When retention rules or shared report links are built, its
 
 Checkout and the customer portal are at Polar (merchant of record). Vaundro
 creates a checkout for the plan, and Polar tells Vaundro what happened through
-a webhook. The webhook is the only thing that changes a plan.
+a webhook. The webhook is the only thing that changes a plan, with one
+exception: when the payer cancels, or undoes a cancel, on Billing, Vaundro asks
+Polar's API to do it and applies the subscription Polar sends back straight
+away, so the page is right before the webhook arrives. A cancel always waits
+for the end of the paid period; nothing in Vaundro ends a plan early.
+
+Payments (Polar's orders) are kept from the `order.*` webhooks with only what
+the list on Billing shows: date, amount, currency, status, the reason (first
+payment, renewal, plan change) and the invoice number. Names, addresses and
+card details stay at Polar. An invoice is fetched from Polar when the payer
+asks for it.
 
 Webhook: `POST /billing/polar/webhook`. Signatures follow the Standard
 Webhooks scheme and are checked against `POLAR_WEBHOOK_SECRET`; requests
@@ -180,10 +190,12 @@ events that arrive out of order are ignored by `modified_at`.
    limited to one yearly product: Starter $100 off, Team $300 off, Business
    $500 off. Set each discount's maximum redemptions to the number of founding
    places.
-2. Create an organization access token with `checkouts:write` and
-   `customer_sessions:write`.
+2. Create an organization access token with `checkouts:write`,
+   `customer_sessions:write`, `subscriptions:write` (cancelling and undoing a
+   cancel from Billing) and `orders:read` (invoices from Billing).
 3. Add a webhook endpoint `https://YOUR_HOST/billing/polar/webhook`, format
-   Raw, subscribed to all `subscription.*` events. Copy its secret.
+   Raw, subscribed to all `subscription.*` and `order.*` events (the orders
+   fill the payments list on Billing). Copy its secret.
 4. Set on the server (and on the transcription worker, which checks the hours
    left): `HOSTED=true`, `ALLOW_SIGNUP=true`, `BASE_URL`,
    `POLAR_SERVER`, `POLAR_ACCESS_TOKEN`, `POLAR_WEBHOOK_SECRET`,
@@ -207,7 +219,9 @@ events that arrive out of order are ignored by `modified_at`.
    CVC; nothing moves real money) check: a purchase shows on Billing; a refund;
    a renewal; a failed payment (switch the card to a Stripe test card that
    declines) shows the warning and the email; cancelling at the period end,
-   then the end; changing plan up and down in the portal.
+   then the end; cancelling and undoing it from Billing; the payment shows
+   under Payments and its invoice downloads (Polar needs a billing name and
+   address first); changing plan up and down in the portal.
 6. In production, with `HOSTED=true`, check only that checkout works, with a
    free product or a 100% discount code. Watch the first real customer's
    payment and its webhooks separately.

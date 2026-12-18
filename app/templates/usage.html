@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Usage and limits · {{ ws.name }}{% endblock %}
+{% block crumbs %}<span>/</span><span>Usage and limits</span>{% endblock %}
+{% block content %}
+<h1>Usage and limits</h1>
+{% if plan %}
+<p class="lead">What {{ ws.name }} uses of the {{ plan.name }} {{ 'trial' if st.status == 'trial' else 'plan' }}.</p>
+{% elif st.hosted %}
+<p class="lead">{{ ws.name }} has no plan right now, so it's read-only.{% if is_owner %} Pick one under <a href="/w/{{ ws.slug }}/billing">Billing</a>.{% endif %}</p>
+{% else %}
+<p class="lead">This server sets no plan limits. The numbers below are what {{ ws.name }} uses.</p>
+{% endif %}
+<p class="muted small">{% if is_owner and st.hosted %}<a href="/w/{{ ws.slug }}/billing">Billing</a> · {% endif %}<a href="/w/{{ ws.slug }}/members">Members</a>{% if is_owner %} · <a href="/w/{{ ws.slug }}/settings#export">Export</a>{% endif %}</p>
+
+<table class="list stack-sm">
+  <tbody>
+  <tr><th scope="row">Transcription</th>
+    <td>{% if hours %}<meter class="hours" min="0" max="100" value="{{ hours.percent }}" aria-hidden="true"></meter> {{ hours.summary }}
+      {%- if plan and plan.max_workspaces > 1 %} The plan's workspaces share these hours.{% endif %}
+      {%- elif st.hosted and not plan %}None until the workspace has a plan
+      {%- else %}No monthly limit{% endif %}</td></tr>
+  {% if recordings.held or recordings.working or recordings.failed %}
+  <tr><th scope="row">Recordings</th>
+    <td>{% set parts = [] %}
+      {%- if recordings.held %}{% set _ = parts.append(recordings.held ~ ' waiting for transcription hours') %}{% endif %}
+      {%- if recordings.working %}{% set _ = parts.append(recordings.working ~ ' being transcribed') %}{% endif %}
+      {%- if recordings.failed %}{% set _ = parts.append(recordings.failed ~ ' failed') %}{% endif %}
+      {{ parts|join(', ') }}</td></tr>
+  {% endif %}
+  <tr><th scope="row">{{ 'Editors' if (plan and free_viewers) else 'Owners and editors' }}</th>
+    <td>{{ editors }}{% if plan and plan.max_members %} of {{ plan.max_members }}{% endif %}</td></tr>
+  <tr><th scope="row">Viewers</th>
+    <td>{{ viewers }}{% if plan and free_viewers %}, free on every plan{% endif %}</td></tr>
+  {% if invites is not none %}
+  <tr><th scope="row">Open invites</th><td>{{ invites }}{% if invites %} · <a href="/w/{{ ws.slug }}/members">See them</a>{% endif %}</td></tr>
+  {% endif %}
+  {% if linked is not none %}
+  <tr><th scope="row">Workspaces on this plan</th><td>{{ linked }} of {{ plan.max_workspaces }}</td></tr>
+  {% endif %}
+  {% if api_per_minute %}
+  <tr><th scope="row">API and MCP</th><td>{{ api_per_minute }} requests a minute for each API token</td></tr>
+  {% endif %}
+  </tbody>
+</table>
+
+<h2>Hours transcribed</h2>
+<p class="small muted">Recordings transcribed in {{ ws.name }}, by calendar month (UTC). Imported transcripts don't count.</p>
+<table class="list">
+  <thead><tr><th>Month</th><th>Hours</th></tr></thead>
+  <tbody>
+  {% for start, secs in history|reverse %}
+  <tr><td>{{ start.strftime('%B %Y') }}</td><td>{{ fmt_hours(secs) if secs else '0' }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+{% if counts %}
+<h2>What this workspace holds</h2>
+<table class="list stack-sm">
+  <tbody>
+  <tr><th scope="row">Projects</th><td>{{ counts.projects }}</td></tr>
+  <tr><th scope="row">Interviews</th><td>{{ counts.transcripts }}</td></tr>
+  <tr><th scope="row">Highlights</th><td>{{ counts.highlights }}</td></tr>
+  <tr><th scope="row">Tags</th><td>{{ counts.tags }}</td></tr>
+  {% if in_bin is not none %}<tr><th scope="row">In the recycle bin</th><td>{{ in_bin }}{% if in_bin %} · <a href="/w/{{ ws.slug }}/bin">Open the bin</a>{% endif %}</td></tr>{% endif %}
+  </tbody>
+</table>
+{% endif %}
+{% endblock %}

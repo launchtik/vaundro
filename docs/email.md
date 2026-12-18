@@ -15,6 +15,10 @@ Vaundro sends no email until you set it up. With it set up, it sends:
 - **Comment notifications**, if the person wants them: when someone mentions them, replies in a
   discussion they wrote in, or makes them the owner of a decision note. See
   [Notifications by email](notifications.md).
+- **Invitations**, when an owner invites someone by address and leaves "Email them" ticked: the invite
+  link (it works once, for 14 days), or, for someone who already has an account on the server, a note that
+  they were added. The owner sees the link on the Members page either way. A workspace sends at most 20 of
+  these in 24 hours; past that the invite is still made and the owner sends the link themselves.
 - **The research digest**, once a workspace owner turns it on (weekly or every two weeks). See
   [Notifications by email](notifications.md#the-research-digest).
 
