@@ -37,6 +37,9 @@
     var back = from || document.activeElement;
     sheet.addEventListener("close", function onClose() {
       sheet.removeEventListener("close", onClose);
+      // The close event comes a moment after Escape; a key pressed meanwhile may already have moved focus.
+      var a = document.activeElement;
+      if (a && a !== document.body && !sheet.contains(a)) return;
       if (back && back.isConnected && back.focus) back.focus({ preventScroll: true });
     });
     sheet.showModal();
