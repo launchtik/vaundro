@@ -128,8 +128,10 @@ def highlight_page(project_id: uuid.UUID, highlight_id: uuid.UUID, request: Requ
         raise HTTPException(404, "highlight not found")
     tr = db.get(Transcript, h.transcript_id) if h.transcript_id else None
     t = comments.target(db, p, "highlight", h.id)
+    from app import collections_web, research_collections
     return _render(request, "highlight.html", ws=ws, project=p, h=h, tr=tr,
-                   tags=services.tags_for_project(db, p), talk=discussion(request, db, p, ws, t, user))
+                   tags=services.tags_for_project(db, p), talk=discussion(request, db, p, ws, t, user),
+                   collect=collections_web.picker(request, db, ws), in_collections=research_collections.of_highlight(db, h.id))
 
 
 # --- the inbox ----------------------------------------------------------------------------------------

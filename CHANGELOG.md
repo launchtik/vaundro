@@ -6,7 +6,7 @@ What changed in each Vaundro release, newest first. Upgrading is described in
 ## Not yet released
 
 On `main` since 0.1.0. Self-hosted servers get these with the next release; the hosted service
-gets them as they go out. New migrations (0015 to 0043) run on start.
+gets them as they go out. New migrations (0015 to 0044) run on start.
 
 ### Research
 
@@ -33,6 +33,10 @@ gets them as they go out. New migrations (0015 to 0043) run on start.
   highlights and cited quotes onto the restored text ([docs/recycle-bin.md](docs/recycle-bin.md)).
 - Scheduled workspace exports, weekly or monthly, kept for owners to download, with an
   optional link-only email ([docs/export-import.md](docs/export-import.md)).
+- Collections: shared sets of highlights from any project that the team keeps adding to
+  ([docs/collections.md](docs/collections.md)).
+- AI history for the whole team, the team's own AI instructions, and research question
+  templates next to every question box ([docs/team-ai.md](docs/team-ai.md)).
 - Comments and replies on highlights, interviews, reports and decision notes, @mentions and an
   inbox ([docs/comments.md](docs/comments.md)).
 - Email for mentions and replies, and a weekly research digest, each with a stop link that

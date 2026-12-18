@@ -1,0 +1,10 @@
+{# Research question templates next to a question box (app/ai/team.py). A link only fills in the box; nothing is asked. #}
+{% macro question_templates(questions, base, anchor, ws) -%}
+{% if questions %}
+<details class="q-templates">
+  <summary>Start from a template</summary>
+  <ul>{% for q in questions %}<li><a href="{{ base }}?q={{ q|urlencode }}#{{ anchor }}">{{ q }}</a></li>{% endfor %}</ul>
+  <p class="small muted"><a href="/w/{{ ws.slug }}/team-ai#templates">Your team's templates</a></p>
+</details>
+{% endif %}
+{%- endmacro %}

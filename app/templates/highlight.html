@@ -2,6 +2,7 @@
 {% from "_tag.html" import chip %}
 {% from "_comments.html" import discussion with context %}
 {% from "_recording.html" import play with context %}
+{% from "_collect.html" import collect_box %}
 {% block title %}Highlight · {{ project.name }}{% endblock %}
 {% block crumbs %}<span>/</span><a href="/p/{{ project.id }}/highlights">Highlights</a>{% endblock %}
 {% block content %}
@@ -16,6 +17,8 @@
   </p>
   {% if h.tags %}<div class="chips">{% for tag in h.tags %}{{ chip(tag) }}{% endfor %}</div>{% endif %}
   {% if h.note %}<p class="note note-text">{{ h.note }}</p>{% endif %}
+  {% if in_collections %}<p class="small muted">In {% for c in in_collections %}<a href="/w/{{ ws.slug }}/collections/{{ c.id }}">{{ c.name }}</a>{{ ', ' if not loop.last }}{% endfor %}</p>{% endif %}
+  {{ collect_box(collect, '/p/' ~ project.id ~ '/h/' ~ h.id ~ '/collect') }}
 </article>
 {{ discussion(talk) }}
 {% endblock %}

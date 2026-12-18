@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% from "_plan_note.html" import plan_note %}
+{% block title %}AI instructions and templates · {{ ws.name }}{% endblock %}
+{% block crumbs %}<span>/</span><span>AI instructions and templates</span>{% endblock %}
+{% block content %}
+<h1>AI instructions and templates</h1>
+
+<section id="instructions">
+<h2>Instructions {{ plan_note(plan_state, "ai_instructions") }}</h2>
+<p class="muted">A note the AI reads before every theme, summary and answer in {{ ws.name }}. Use it for how your
+  team talks, like "Our customers are finance teams. Call them customers, not users." It can't change the rules
+  that keep answers to quoted interview material.</p>
+{% if instructions_problem %}<p class="warn small">{{ instructions_problem }}{% if note %} The note below is kept but not sent to the AI. An owner can still remove it.{% endif %}</p>{% endif %}
+{% if is_owner and instructions_on %}
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+<form method="post" action="/w/{{ ws.slug }}/team-ai/instructions" class="stack">
+  <label>Instructions <span class="muted small">Up to {{ '{:,}'.format(max_instructions) }} characters. Leave it empty to remove them.</span>
+    <textarea name="body" rows="5" maxlength="{{ max_instructions }}">{{ draft if draft is defined else (note.body if note else '') }}</textarea></label>
+  <div><button>Save instructions</button></div>
+</form>
+{% if note %}<p class="small muted">Last changed {{ note.updated_at|ago }}.</p>{% endif %}
+{% elif is_owner and note %}
+<blockquote class="panel">{{ note.body }}</blockquote>
+<form method="post" action="/w/{{ ws.slug }}/team-ai/instructions" class="inline"><input type="hidden" name="body" value=""><button class="link quiet-danger">Remove instructions</button></form>
+{% elif note %}
+<blockquote class="panel">{{ note.body }}</blockquote>
+<p class="small muted">Only a workspace owner can change these.</p>
+{% else %}
+<p>No instructions.{% if not is_owner %} A workspace owner can add them.{% endif %}</p>
+{% endif %}
+</section>
+
+<section id="templates">
+<h2>Question templates {{ plan_note(plan_state, "question_templates") }}</h2>
+<p class="muted">Questions your team asks often. They show next to every question box in {{ ws.name }}; picking one
+  only fills in the box.</p>
+{% if templates_problem %}<p class="warn small">{{ templates_problem }}{% if templates %} Your templates below are kept but not shown next to question boxes.{% endif %}</p>{% endif %}
+{% if templates %}
+<ul class="history-list">
+  {% for t in templates %}
+  <li>{{ t.question }}{% if role in ('editor', 'owner') %}
+    <form method="post" action="/w/{{ ws.slug }}/team-ai/templates/{{ t.id }}/delete" class="inline"><button class="link quiet-danger small">Delete</button></form>{% endif %}</li>
+  {% endfor %}
+</ul>
+{% endif %}
+{% if role in ('editor', 'owner') and templates_on %}
+{% if template_error %}<p class="error" role="alert">{{ template_error }}</p>{% endif %}
+{% if templates|length < max_templates %}
+<form method="post" action="/w/{{ ws.slug }}/team-ai/templates#templates" class="inline">
+  <input name="question" maxlength="500" required placeholder="e.g. What do admins say about permissions?" aria-label="New template" value="{{ template_draft or '' }}">
+  <button>Add template</button>
+</form>
+{% endif %}
+{% endif %}
+<h3>Built in</h3>
+<p class="muted small">Every workspace gets these.</p>
+<ul>{% for q in built_in %}<li>{{ q }}</li>{% endfor %}</ul>
+</section>
+{% endblock %}

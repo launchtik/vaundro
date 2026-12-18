@@ -23,7 +23,7 @@ from app.importers.common import clean_text
 from app import textmatch
 from app import (access_log, audit, auth, billing, citations, onboarding, recording, recycle_bin, search_view, services,
                  spread, terms, usage)
-from app.ai import analysis
+from app.ai import analysis, team
 from app.ai import settings as ai_settings
 from app import help as help_topics
 from app.ai.providers import AIError
@@ -452,10 +452,12 @@ def workspace_highlights(slug: str, request: Request, tag: str = "", user: User 
                       .where(Project.workspace_id == ws.id, Project.id.notin_(hidden))).all()
     titles, recordings = {r.id: r.title for r in rows}, {r.id: r.recording_url for r in rows if r.recording_url}
     shared = services.sort_tags(db.scalars(select(Tag).where(Tag.workspace_id == ws.id, Tag.project_id.is_(None))).all())
+    from app import collections_web
     return _render(request, "ws_highlights.html", ws=ws, items=items, total=total, titles=titles, recordings=recordings,
                    filtered=spread.of_query(db, q) if tag_id else None,
                    project_names=projects, pager=_pager(request, page, total, len(items)),
-                   tags=shared, current=current, tag_id=tag_id, tag_counts=spread.by_tag(db, ws.id, hidden=hidden))
+                   tags=shared, current=current, tag_id=tag_id, tag_counts=spread.by_tag(db, ws.id, hidden=hidden),
+                   collect=collections_web.picker(request, db, ws) if tag_id else None)
 
 
 @router.post("/w/{slug}/projects")
@@ -930,13 +932,14 @@ def highlights(project_id: uuid.UUID, request: Request, tag: str = "", untagged:
     items = _paged(db, q.order_by(Highlight.created_at.desc(), Highlight.id.desc()), page)
     titles, recordings = _transcript_names(db, p.id)
     tags = services.tags_for_project(db, p)
-    from app import comments
+    from app import collections_web, comments
     return _render(request, "highlights.html", ws=ws, project=p, items=items, titles=titles, recordings=recordings,
                    hl_talk=comments.counts(db, "highlight", [h.id for h in items]),
                    talk_on=billing.allows(db, ws, comments.FEATURE, getattr(request.state, "plan_state", None)),
                    filtered=spread.of_query(db, q) if tag_id or untagged else None,
                    tags=tags, total=total, pager=_pager(request, page, total, len(items)),
-                   tag_id=tag_id, untagged=bool(untagged), tag_counts=spread.by_tag(db, ws.id, p.id))
+                   tag_id=tag_id, untagged=bool(untagged), tag_counts=spread.by_tag(db, ws.id, p.id),
+                   collect=collections_web.picker(request, db, ws) if tag_id or untagged else None)
 
 
 # --- transcripts -----------------------------------------------------------------
@@ -1325,7 +1328,8 @@ def ai_page(project_id: uuid.UUID, request: Request, user: User = WebUser, db: S
                    n_transcripts=n_transcripts, n_highlights=n_highlights, places=citations.places(db, p.id, answers),
                    recordings={str(k): v for k, v in _transcript_names(db, p.id)[1].items()},
                    ai=ai_settings.read(db, ws.id), sample_questions=closest + [q for q in samples if q not in closest],
-                   closest=closest)
+                   closest=closest, prefill=request.query_params.get("q", "")[:2000],
+                   template_questions=[] if samples else team.questions(db, ws, getattr(request.state, "plan_state", None)))
 
 
 def _ints(raw: str | None, below: int, most: int = 3) -> list[int]:

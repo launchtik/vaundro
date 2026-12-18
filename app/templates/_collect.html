@@ -1,0 +1,13 @@
+{# The "Add to collection" box. `collect` comes from collections_web.picker(). Typing a new name makes the collection. #}
+{% macro collect_box(collect, action, label="Add to collection", hidden_fields={}) -%}
+{% if collect and collect.on %}
+<form method="post" action="{{ action }}" class="inline collect-box">
+  {% for k, v in hidden_fields.items() %}{% if v %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endif %}{% endfor %}
+  {% set lid = 'collections-' ~ (action|replace('/', '-')) %}
+  <label class="small">{{ label }}
+    <input name="name" list="{{ lid }}" maxlength="120" required placeholder="{{ 'Pick or name a collection' if collect.names else 'Name a new collection' }}"></label>
+  <datalist id="{{ lid }}">{% for n in collect.names %}<option value="{{ n }}">{% endfor %}</datalist>
+  <button class="secondary small">Add</button>
+</form>
+{% endif %}
+{%- endmacro %}

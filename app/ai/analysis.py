@@ -22,6 +22,7 @@ from sqlalchemy.orm import Session
 from app.ai.providers import AIError, AIProvider, get_provider
 from app.config import get_settings
 from app.models import AIResult, Highlight, Project, Transcript
+from app.ai import team
 from app.textmatch import find_span, ms_at_offset
 
 SYSTEM = """You are a careful user-research analyst working inside Vaundro, a customer interview repository.
@@ -125,6 +126,7 @@ def _locate(quote: str, passage: Passage | None, transcript: Transcript | None) 
 def _save(db: Session, provider: AIProvider, project: Project, kind: str, result: dict,
           transcript_id: uuid.UUID | None = None, question: str | None = None) -> AIResult:
     row = AIResult(project_id=project.id, transcript_id=transcript_id, kind=kind, question=question, result=result,
+                   asked_by=db.info.get("actor_id"),
                    provider=provider.name, model=provider.model)
     db.add(row)
     db.commit()
@@ -182,7 +184,7 @@ def themes(db: Session, project: Project, provider: AIProvider | None = None) ->
     prompt = "\n".join(lines)
     _check_size(prompt, "This project's highlights text")
 
-    data = provider.generate_json(system=SYSTEM, prompt=prompt, schema=THEMES_SCHEMA)
+    data = provider.generate_json(system=team.system_for(db, project.workspace_id, SYSTEM), prompt=prompt, schema=THEMES_SCHEMA)
     out, dropped = [], 0
     for theme in data.get("themes", []):
         members = []
@@ -247,7 +249,7 @@ def summarize(db: Session, transcript: Transcript, provider: AIProvider | None =
         _passages_block(passages),
     ])
     _check_size(prompt, "This transcript")
-    data = provider.generate_json(system=SYSTEM, prompt=prompt, schema=SUMMARY_SCHEMA)
+    data = provider.generate_json(system=team.system_for(db, project.workspace_id, SYSTEM), prompt=prompt, schema=SUMMARY_SCHEMA)
     points = []
     for kp in data.get("key_points", []):
         p = by_id.get(str(kp.get("passage_id", "")).strip("[] "))
@@ -331,7 +333,7 @@ def ask(db: Session, project: Project, question: str, provider: AIProvider | Non
         "said something when that matters. If the interviews do not answer the question, say so and cite nothing.",
         _passages_block(passages),
     ])
-    data = provider.generate_json(system=SYSTEM, prompt=prompt, schema=ANSWER_SCHEMA)
+    data = provider.generate_json(system=team.system_for(db, project.workspace_id, SYSTEM), prompt=prompt, schema=ANSWER_SCHEMA)
     citations = []
     for i, c in enumerate(data.get("citations", []), 1):
         quote = c.get("quote", "")

@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_questions.html" import question_templates %}
 {% from "_ai.html" import quote_block with context %}
 {% block title %}AI analysis · {{ project.name }}{% endblock %}
 {% block crumbs %}<span>/</span><span>AI analysis</span>{% endblock %}
@@ -26,8 +27,9 @@
     {% endfor %}
   </form>
   {% elif demo %}<p class="muted small">The demo has no prepared answers for this project.</p>{% endif %}
+  {{ question_templates(template_questions, '/p/' ~ project.id ~ '/ai', 'answers', ws) }}
   <form method="post" action="/p/{{ project.id }}/ai/ask" class="stack ask-form">
-    <textarea name="question" rows="2" maxlength="2000" required placeholder="{{ 'Or type a question' if demo and sample_questions else 'e.g. Why do people give up during setup?' }}" aria-label="Question"></textarea>
+    <textarea name="question" rows="2" maxlength="2000" required placeholder="{{ 'Or type a question' if demo and sample_questions else 'e.g. Why do people give up during setup?' }}" aria-label="Question"{% if prefill %} autofocus{% endif %}>{{ prefill }}</textarea>
     <button>Ask</button>
   </form>
   {% else %}<p class="muted small">Viewers can read saved answers. Ask an editor to run new ones.</p>{% endif %}

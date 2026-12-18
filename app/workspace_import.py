@@ -30,9 +30,10 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app import audit, auth, billing, workspace_rules
-from app.models import (AIResult, Comment, CommentMention, CrossAnswer, Decision, DecisionEvent, DecisionEvidence,
-                        DecisionLink, EvidenceCheck, Highlight, HighlightTag, Project, ProjectMember, Report,
-                        ReportFinding, ReportQuote, ReportTemplate, SavedSearch, Tag, Transcript, User, Workspace,
+from app.models import (AIInstructions, AIQuestionTemplate, AIResult, Collection, CollectionItem, Comment,
+                        CommentMention, CrossAnswer, Decision, DecisionEvent, DecisionEvidence, DecisionLink,
+                        EvidenceCheck, Highlight, HighlightTag, Project, ProjectMember, Report, ReportFinding,
+                        ReportQuote, ReportTemplate, SavedSearch, Tag, Transcript, User, Workspace,
                         WorkspaceAISettings, WorkspaceMember)
 
 SUPPORTED = (1, 2)
@@ -275,7 +276,10 @@ class _Plan:
     cross: list[dict] = field(default_factory=list)
     checks: list[dict] = field(default_factory=list)
     searches: list[dict] = field(default_factory=list)
-    templates: list[dict] = field(default_factory=list)
+    collections: list[dict] = field(default_factory=list)    # + "highlight_ids"
+    ai_instructions: str | None = None
+    templates: list[dict] = field(default_factory=list)    # report templates
+    question_templates: list[dict] = field(default_factory=list)
     ai_settings: dict | None = None
     notes: list[str] = field(default_factory=list)
 
@@ -392,6 +396,31 @@ def _plan(ws: dict) -> _Plan:
             "findings": [{"title": str(f.get("title") or "")[:300], "body": str(f.get("body") or "")[:10_000]}
                          for f in findings[:60] if str(f.get("title") or "").strip()],
             "created_at": tc.when(t, "created_at")})
+    hl_ids = {h["id"] for h in plan.highlights}
+    coll_names: set[str] = set()
+    for i, col in enumerate(c.list(ws, "collections")):
+        cc = c.at(f"collection {i + 1}")
+        cc.obj(col)
+        name = cc.text(col, "name", 120, required=True, empty_ok=False)
+        if name.lower() in coll_names:
+            continue
+        coll_names.add(name.lower())
+        hids = [cc.id({"x": x}, "x") for x in (col.get("highlight_ids") or []) if x is not None]
+        plan.collections.append({"id": cc.id(col, "id", required=True), "name": name,
+                                 "description": cc.text(col, "description", 2000),
+                                 "created_by": cc.email(col, "created_by"), "created_at": cc.when(col, "created_at"),
+                                 "updated_at": cc.when(col, "updated_at"),
+                                 "highlight_ids": list(dict.fromkeys(h for h in hids if h in hl_ids))})
+    if ws.get("ai_instructions") is not None:
+        plan.ai_instructions = c.text(ws, "ai_instructions", 2000) or None
+    seen_q: set[str] = set()
+    for i, t in enumerate(c.list(ws, "question_templates")):
+        tc = c.at(f"question template {i + 1}")
+        tc.obj(t)
+        q = " ".join((tc.text(t, "question", 500, required=True, empty_ok=False) or "").split())
+        if q.lower() not in seen_q:
+            seen_q.add(q.lower())
+            plan.question_templates.append({"question": q, "created_at": tc.when(t, "created_at")})
 
     ai = ws.get("ai_settings")
     if ai is not None:
@@ -632,7 +661,7 @@ def _remap(db: Session, plan: _Plan) -> dict[str, str]:
     groups = ((Project, plan.projects), (Tag, plan.tags), (Transcript, plan.transcripts), (Highlight, plan.highlights),
               (AIResult, plan.ai_results), (Report, plan.reports), (ReportFinding, plan.findings),
               (Decision, plan.decisions), (Comment, plan.comments), (CrossAnswer, plan.cross),
-              (EvidenceCheck, plan.checks), (SavedSearch, plan.searches))
+              (EvidenceCheck, plan.checks), (SavedSearch, plan.searches), (Collection, plan.collections))
     out: dict[str, str] = {}
     for model, rows in groups:
         ids = [r["id"] for r in rows]
@@ -671,7 +700,8 @@ def is_empty(db: Session, ws: Workspace) -> bool:
               select(Tag.id).where(Tag.workspace_id == ws.id),
               select(SavedSearch.id).where(SavedSearch.workspace_id == ws.id),
               select(CrossAnswer.id).where(CrossAnswer.workspace_id == ws.id),
-              select(EvidenceCheck.id).where(EvidenceCheck.workspace_id == ws.id)):
+              select(EvidenceCheck.id).where(EvidenceCheck.workspace_id == ws.id),
+              select(Collection.id).where(Collection.workspace_id == ws.id)):
         if db.scalar(q.limit(1)) is not None:
             return False
     return True
@@ -693,7 +723,8 @@ def run(db: Session, ws: Workspace, data: bytes, importer: User, *, add_members:
                   "highlights": len(plan.highlights), "tags": len(plan.tags), "reports": len(plan.reports),
                   "decision notes": len(plan.decisions), "comments": len(plan.comments),
                   "saved AI results": len(plan.ai_results), "AI answers across projects": len(plan.cross),
-                  "evidence checks": len(plan.checks), "saved searches": len(plan.searches)}
+                  "evidence checks": len(plan.checks), "saved searches": len(plan.searches),
+                  "collections": len(plan.collections), "question templates": len(plan.question_templates)}
     if plan.ai_settings and plan.ai_settings.get("key_saved"):
         res.notes.append("The AI key wasn't in the export (keys never are). Enter it again under AI settings.")
     if plan.version == 1:
@@ -856,6 +887,18 @@ def _write(db: Session, ws: Workspace, plan: _Plan, importer: User, add_members:
                               **_ts(t, "created_at")))
     if plan.templates:
         res.counts["report templates"] = len(plan.templates)
+    for col in plan.collections:
+        db.add(Collection(id=_u(ids, col["id"]), workspace_id=ws.id, name=col["name"], description=col["description"],
+                          created_by=who(col["created_by"]), **_ts(col, "created_at", "updated_at")))
+    db.flush()
+    for col in plan.collections:
+        for h in col["highlight_ids"]:
+            db.add(CollectionItem(collection_id=_u(ids, col["id"]), highlight_id=_u(ids, h)))
+    if plan.ai_instructions:
+        db.add(AIInstructions(workspace_id=ws.id, body=plan.ai_instructions, updated_by=importer.id))
+    for t in plan.question_templates:
+        db.add(AIQuestionTemplate(workspace_id=ws.id, question=t["question"], created_by=importer.id,
+                                  **_ts(t, "created_at")))
     _ai_settings(db, ws, plan, res)
     db.flush()
 

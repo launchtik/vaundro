@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% from "_plan_note.html" import plan_note %}
+{% from "_tag.html" import chip %}
+{% block title %}{{ c.name }} · Collections · {{ ws.name }}{% endblock %}
+{% block crumbs %}<span>/</span><a href="/w/{{ ws.slug }}/collections">Collections</a><span>/</span><span>{{ c.name }}</span>{% endblock %}
+{% block content %}
+<h1>{{ c.name }}</h1>
+{% if c.description %}<p>{{ c.description }}</p>{% endif %}
+<p class="small muted">Made{% if made_by %} by {{ made_by.display_name }}{% endif %} {{ c.created_at|ago }} · changed {{ c.updated_at|ago }}</p>
+{% if spread.highlights %}<p class="spread-line"><strong>{{ spread.label }}</strong> · from {{ n_projects }} project{{ 's' if n_projects != 1 }}{% if spread.note %} <span class="muted small">{{ spread.note }}</span>{% endif %}</p>{% endif %}
+{% if problem %}<p class="warn small">{{ problem }} You can still take highlights out or delete the collection.</p>{% endif %}
+
+{% for g in groups %}
+<section class="collection-group">
+  <h2><a href="/p/{{ g.project.id }}">{{ g.project.name }}</a> <small class="muted">{{ g.items|length }}</small></h2>
+  <div class="hl-grid">
+  {% for h, tr in g.items %}
+    <article class="hl-card">
+      <blockquote>{{ h.text }}</blockquote>
+      <p class="muted">
+        {% if tr %}<a href="/p/{{ g.project.id }}/t/{{ tr.id }}#h-{{ h.id }}">{{ tr.title }}{% if h.start_ms is not none %} · {{ h.start_ms|ms }}{% endif %}</a>{% if tr.participant %} · {{ tr.participant }}{% endif %}
+        {% else %}Not linked to a transcript{% endif %}
+        · <a href="/p/{{ g.project.id }}/h/{{ h.id }}">Open</a>
+        {% if editor %} · <form method="post" action="/w/{{ ws.slug }}/collections/{{ c.id }}/remove/{{ h.id }}" class="inline"><button class="link">Take out</button></form>{% endif %}
+      </p>
+      {% if h.note %}<p class="note">{{ h.note }}</p>{% endif %}
+      <div class="chips">{% for tag in h.tags %}{{ chip(tag) }} {% endfor %}</div>
+    </article>
+  {% endfor %}
+  </div>
+</section>
+{% else %}
+<p class="muted">No highlights here yet. Open a highlight, or a project's highlights list, and use “Add to collection”.</p>
+{% endfor %}
+
+{% if editor %}
+<div class="actions">
+  {% if allowed %}
+  <details id="edit">
+    <summary>Rename or describe</summary>
+    <form method="post" action="/w/{{ ws.slug }}/collections/{{ c.id }}/edit" class="stack">
+      <label>Name <input name="name" maxlength="120" required value="{{ c.name }}"></label>
+      <label>What it's for <textarea name="description" rows="3" maxlength="2000">{{ c.description or '' }}</textarea></label>
+      <div><button>Save</button></div>
+    </form>
+  </details>
+  {% endif %}
+  <form method="post" action="/w/{{ ws.slug }}/collections/{{ c.id }}/delete" class="inline" data-confirm="Delete {{ c.name }}?" data-confirm-text="Only the collection goes. Its highlights stay in their projects." data-confirm-action="Delete collection"><button class="link quiet-danger">Delete collection</button></form>
+</div>
+{% endif %}
+{% endblock %}

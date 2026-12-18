@@ -50,6 +50,8 @@
     <li><a href="/w/{{ ws.slug }}/ask"{% if path == '/w/' ~ ws.slug ~ '/ask' %} aria-current="page"{% endif %}>Ask across projects</a></li>
     {%- endif %}
     <li><a href="/w/{{ ws.slug }}/evidence"{% if path == '/w/' ~ ws.slug ~ '/evidence' %} aria-current="page"{% elif path.startswith('/w/' ~ ws.slug ~ '/evidence/') %} aria-current="true"{% endif %}>Weigh the evidence</a></li>
+    <li><a href="/w/{{ ws.slug }}/collections"{% if path == '/w/' ~ ws.slug ~ '/collections' %} aria-current="page"{% elif path.startswith('/w/' ~ ws.slug ~ '/collections/') %} aria-current="true"{% endif %}>Collections</a></li>
+    <li><a href="/w/{{ ws.slug }}/ai-history"{% if path == '/w/' ~ ws.slug ~ '/ai-history' %} aria-current="page"{% endif %}>AI history</a></li>
   </ul>
   {%- endif %}
   {%- if role in ('editor', 'owner') %}

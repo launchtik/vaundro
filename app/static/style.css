@@ -215,6 +215,17 @@ td select, .row select, .inline select { width: auto; }
 .note-text { white-space: pre-line; }
 
 .ai-settings [hidden] { display: none !important; }
+.q-templates { margin: .4rem 0 .6rem; }
+.q-templates ul { margin: .4rem 0; padding-left: 1.1rem; }
+.q-templates li { margin: .2rem 0; }
+.collect-box { display: inline-flex; flex-wrap: wrap; gap: .4rem; align-items: end; margin-top: .6rem; }
+.collect-box input { width: auto; min-width: 14rem; }
+.collection-list { list-style: none; padding: 0; display: grid; gap: .6rem; }
+.collection-list h2 { margin: 0 0 .2rem; font-size: 1.05rem; }
+.collection-group { margin-top: 1.4rem; }
+.history-list { list-style: none; padding: 0; }
+.history-list li { padding: .6rem 0; border-bottom: 1px solid var(--line); }
+.history-list h3 { margin: 0 0 .15rem; font-size: 1rem; font-weight: 600; }
 .q-choices { display: flex; flex-wrap: wrap; gap: .45rem; align-items: center; margin: .6rem 0 .8rem; }
 .q-choices button.q-choice { white-space: normal; text-align: left; box-shadow: none; }
 .q-choices button.closest { border-width: 2px; }
