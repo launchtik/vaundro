@@ -1,6 +1,9 @@
 # Vaundro documentation
 
-For people who run Vaundro on their own server. What Vaundro does with your data, and how it
+Using the hosted service at app.vaundro.com? Start with [Using Vaundro on app.vaundro.com](hosted-guide.md).
+Short answers to common questions are in the [FAQ](faq.md).
+
+The rest is for people who run Vaundro on their own server. What Vaundro does with your data, and how it
 is protected, is explained on the website: [security](https://vaundro.com/security),
 [data and privacy](https://vaundro.com/data).
 
@@ -31,7 +34,7 @@ is protected, is explained on the website: [security](https://vaundro.com/securi
 - [Workspace export and import](export-import.md): move a workspace between Vaundro servers,
   hosted or your own
 - [Call recorder export formats](recorder-formats.md): details for each tool
-- [MCP](mcp.md): read your interviews from Claude or another assistant
+- [Claude and MCP](mcp.md): read and quote your interviews from Claude Code, Claude Desktop or another assistant
 - [API](api.md): the JSON API and tokens
 
 ## For maintainers

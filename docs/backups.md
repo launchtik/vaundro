@@ -93,10 +93,15 @@ copy into a new, empty scratch database and checks every table against the manif
 1. **Install the tools** (once). On a Mac with [Homebrew](https://brew.sh):
 
    ```sh
-   brew install age postgresql@17
-   brew services start postgresql@17
-   export PATH="$(brew --prefix postgresql@17)/bin:$PATH"
+   brew install age postgresql@18
+   brew services start postgresql@18
+   export PATH="$(brew --prefix postgresql@18)/bin:$PATH"
    ```
+
+   On a Mac without Homebrew: install [Postgres.app](https://postgresapp.com) (its tools are in
+   `/Applications/Postgres.app/Contents/Versions/latest/bin`; add that folder to `PATH`), and download
+   `age` from its [releases page](https://github.com/FiloSottile/age/releases) and unpack it into a
+   folder such as `~/age`.
 
    On Debian or Ubuntu: `sudo apt install age postgresql`. The PostgreSQL tools must be the same major
    version as the server that made the copy, or newer. Python 3.9 or newer is enough; you don't need to

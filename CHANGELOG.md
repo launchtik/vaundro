@@ -3,6 +3,91 @@
 What changed in each Vaundro release, newest first. Upgrading is described in
 [docs/updating.md](docs/updating.md); migrations run on start.
 
+## Not yet released
+
+On `main` since 0.1.0. Self-hosted servers get these with the next release; the hosted service
+gets them as they go out. New migrations (0015 to 0040) run on start.
+
+### Research
+
+- Research reports: findings with the quotes for and against them, as a page, a PDF or
+  Markdown. "Copy with source" on any quote ([docs/reports.md](docs/reports.md)).
+- Decision notes: the question, what was decided and why, its status, evidence for and
+  against, and the reports behind it, with a history. Owners, the Implemented status and new
+  evidence since the decision on top ([docs/decisions.md](docs/decisions.md)).
+- Search results grouped by interview, project or tag, with filters (project, tags,
+  participant, interview, dates, highlights or transcripts only) and saved searches.
+- Highlight counts come with how many interviews and participants they are from
+  ("17 highlights · 8 interviews · 6 participants"), in tag lists, search, AI answers, the API
+  and MCP.
+- Questions across several projects at once, with checked quotes from each.
+- Evidence checks: weigh a claim or decision against chosen projects, interview by
+  interview, with contradicting quotes shown side by side.
+- Citations open the transcript at the quoted words.
+- Comments and replies on highlights, interviews, reports and decision notes, @mentions and an
+  inbox ([docs/comments.md](docs/comments.md)).
+- Email for mentions and replies, and a weekly research digest, each with a stop link that
+  works without signing in ([docs/notifications.md](docs/notifications.md)).
+- Recycle bin: deleted projects, interviews, highlights, tags, reports and decision notes kept
+  30 days and restored whole. Version history for reports and decision notes
+  ([docs/recycle-bin.md](docs/recycle-bin.md)).
+- Import a workspace export into a new, empty workspace on any Vaundro
+  ([docs/export-import.md](docs/export-import.md)).
+- First run: a sample project and a three-step walk through the first highlight and question.
+
+### Accounts and security
+
+- Two-factor sign-in with an authenticator app and 10 recovery codes;
+  `vaundro reset-2fa` on the server.
+- Owners can require two-factor sign-in and limit which email domains can join.
+- The Account page lists signed-in devices; log out one or all the others.
+- Private projects: only owners and the people added see them, everywhere including search,
+  the API and MCP.
+- Filters and CSV download for the activity and access logs.
+- Invites can be emailed (20 a day per workspace).
+- Terms at sign-up, with the accepted version recorded (`TERMS_URL`, `TERMS_VERSION`).
+- Security pass: a content security policy and other headers, limits on new accounts and setup
+  tokens, and reset links that stop working after a password change.
+- Deleting an account removes every invite holding its address; tests check what remains.
+
+### Help
+
+- Errors from AI providers and failed recordings say what they mean and what to try, also on
+  one page at `/help`.
+- Support requests at `/support`, answered by the server's operators at `/ops/support`
+  ([docs/support.md](docs/support.md)).
+
+### Running it
+
+- Email: password reset links, the sign-up address check and notices, over SMTP or Resend's
+  HTTPS API where SMTP is blocked ([docs/email.md](docs/email.md)).
+- Nightly encrypted database copy to Cloudflare R2 or S3 (`BACKUP_*`), checked at
+  `/healthz/backup`, with a tested restore and a restore drill
+  ([docs/backups.md](docs/backups.md)). The image now has the PostgreSQL 18 tools, so it can
+  back up Postgres 18 servers.
+- Alerts by email when the site is down, errors pile up, a backup stops, recordings wait,
+  email bounces or a day costs far more than usual ([docs/alerts.md](docs/alerts.md)).
+- Optional error reports to your own Sentry project, cleaned of personal details
+  ([docs/error-reports.md](docs/error-reports.md)).
+- Crashed recordings are tried again once.
+- The MCP server can run inside the web app at `/mcp` (`MCP_HTTP=true`)
+  ([docs/mcp.md](docs/mcp.md)).
+- Transcription: workspaces take turns in the queue, and correcting a line no longer moves a
+  highlight onto other words. Measured speed: a 1-hour recording in about 28 minutes on 2 vCPUs
+  ([docs/transcription.md](docs/transcription.md)).
+- Operator dashboard for the server's admins: customers, usage and health, no interview
+  content ([docs/admin-dashboard.md](docs/admin-dashboard.md)).
+- New guides: [using the hosted service](docs/hosted-guide.md), an [FAQ](docs/faq.md) and
+  [Claude and MCP](docs/mcp.md).
+
+### Hosted plans
+
+Only with `HOSTED=true`: transcription hours (10, 40 and 150 a month) and API and MCP
+requests a minute per plan, 80% and 100% hour emails, read-only instead of deleted when a plan
+ends, owners choosing who stays an editor after a downgrade, cancel and undo, payments and
+invoices on Billing, a usage page, and a private staging copy ([docs/hosted.md](docs/hosted.md),
+[docs/releases.md](docs/releases.md)).
+
 <!-- release:if not released (off)
 ## 0.1.0 (not yet released)
 release:end -->

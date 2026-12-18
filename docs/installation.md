@@ -16,7 +16,8 @@ Compose, on your laptop to try it or on a small server for your team.
   Mac and Windows includes both.
 - A small server is enough: the app and database use about 150 MB of memory when idle, so
   1 GB leaves room for a team. Turning on [transcription](transcription.md) needs about 3 GB
-  more and a few GB of disk for the speech models.
+  more while a recording is being transcribed and about 1 GB of disk for the speech models.
+  On a 2-vCPU, 4 GB machine an hour of audio takes about 28 minutes.
 - `git` and `openssl` (both come with macOS and most Linux systems).
 
 Nothing else: no account with us and no licence key. Vaundro has no telemetry or update checks.
@@ -127,7 +128,7 @@ it behind HTTPS as above. Run `alembic upgrade head` again after every update.
 ## After installing
 
 - [ ] `.env` is copied somewhere safe, apart from the server.
-- [ ] Backups run every night: [backups.md](backups.md).
+- [ ] Backups run every night, and you have restored one once: [backups.md](backups.md).
 - [ ] Someone hears when it's down: [alerts.md](alerts.md).
 - [ ] On the internet: HTTPS in front, port 8000 closed, `BASE_URL` set.
 - [ ] AI, if you want it: a key from [Anthropic, OpenAI or Azure](ai-providers.md), or a
@@ -135,5 +136,39 @@ it behind HTTPS as above. Run `alembic upgrade head` again after every update.
 - [ ] Transcription, if you want it: [transcription.md](transcription.md).
 - [ ] Moving from Dovetail or a call recorder: [imports.md](imports.md).
 - [ ] You know how to update: [updating.md](updating.md).
+
+## Running it for a team
+
+What the hosted service does for itself, and what each piece needs on your own server.
+
+**Backups.** `pg_dump` by hand works ([backups.md](backups.md#making-a-backup)). For a team,
+set the `BACKUP_*` settings: every night the server dumps the database, encrypts it with an
+[age](https://age-encryption.org) key whose private half stays off the server, and uploads it to
+Cloudflare R2 or any S3 bucket. `/healthz/backup` answers `stale` when the last copy is more
+than a day old. A backup you have never restored is a guess, so do the
+[restore drill](backups.md#restore-drill) once after setting it up and then about once a month.
+It restores the newest copy into a scratch database and checks it, without touching the live
+one.
+
+**Alerts.** With email set up, `ALERT_EMAIL` gets an email when the site stops answering,
+errors pile up, a backup stops, recordings wait with no worker, or email starts bouncing
+([alerts.md](alerts.md)). Send yourself a test with `vaundro alerts test`. Add an outside
+uptime monitor on `/healthz` as well, since a server that is down can't email you.
+
+**Error reports.** Off by default. Set `SENTRY_DSN` to send app and worker errors to
+[Sentry](https://sentry.io), with names, email addresses, interview text and request bodies
+taken out first ([error-reports.md](error-reports.md)).
+
+**Transcription.** Run it as its own worker (`TRANSCRIBE=worker`) so a long recording never
+slows the web app. Measured in December 2026 on a Railway worker with 4 GB of memory and 2
+vCPUs, the default `whisper-turbo` model, `TRANSCRIBE_THREADS=2`: a 1-hour recording took about
+28 minutes and peaked at about 2.75 GB. A 2 GB machine is too small for `whisper-turbo`; use
+`parakeet-v3` (about 1.6 GB, 25 European languages) or a bigger machine. More threads finish
+sooner on a dedicated machine but use more CPU time in total
+([transcription.md](transcription.md#speech-models)).
+
+**Updates.** Every merge to `main` has passed the full test suite; releases are tagged
+(`v0.1.0`) and published as Docker images. Read the changelog first, back up, and update as
+[updating.md](updating.md) describes. Migrations run when the app starts.
 
 Something not working? See [troubleshooting.md](troubleshooting.md).

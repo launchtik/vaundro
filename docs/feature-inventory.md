@@ -86,8 +86,8 @@ is a direct integration.
 | Recording links ("Play at 12:34") to the team's own copy | Available | `app/recording.py`, `tests/test_recording_links.py`, migration 0011. Vaundro stores only the link |
 | Video clips and highlight reels | Not supported | No code |
 | Transcription on the public demo | Not supported | Demo blocks uploads (`app/demo_mode.py`) |
-| Transcription on hosted plans | Planned, included on every hosted plan (pricing table, 14 Dec 2026) | Worker runs on app.vaundro.com (set up 14 Dec) |
-| Monthly transcription hour limit per hosted plan | Planned, to be set before hosted opens | No plan limits in `app/billing/__init__.py` yet |
+| Transcription on hosted plans | Built, included on every hosted plan; opens with the hosted plans | Worker runs on app.vaundro.com; 1-hour recording in about 28 minutes on 2 vCPUs (`docs/transcription.md`) |
+| Monthly transcription hour limit per hosted plan | Built: 10, 40 and 150 hours, trial 2; 100 MB per file on the hosted service | `PLANS` in `app/billing/__init__.py`, `app/billing/usage.py`, `HOSTED_MAX_UPLOAD_MB`, `tests/test_transcription_hours.py` |
 
 ## AI providers
 
@@ -157,7 +157,8 @@ Checked by running `services.search` on the sample interviews (Postgres 16, 14 D
 | Tools | `list_projects`, `list_transcripts`, `search`, `get_transcript`, `list_tags`, `get_highlights` | `app/mcp_server.py` |
 | Permissions | Acts as one account through its API token; sees exactly that account's workspaces; never writes; never calls an AI provider; `get_transcript` is logged in the access log | `_allowed()`, `READ_ONLY` annotations, `app/access_log.py` |
 | Writing through MCP (create highlights, tags) | Not supported | |
-| MCP for the hosted service (app.vaundro.com) | Planned, with the hosted launch | No MCP endpoint is deployed or documented for hosted yet; the pricing table says "With hosted launch" |
+| MCP inside the web app at `/mcp` (`MCP_HTTP=true`), Bearer token | Available with configuration | `app/mcp_server.py`, `tests/test_mcp_web.py`, `docs/mcp.md` |
+| MCP for the hosted service (app.vaundro.com) | Built (`MCP_HTTP`); opens with the hosted plans | `docs/mcp.md`; requests a minute per plan (`app/billing/ratelimit.py`) |
 
 ## API
 
@@ -186,7 +187,7 @@ Checked by running `services.search` on the sample interviews (Postgres 16, 14 D
 | Security reports (SOC 2 and the like) | Not supported | |
 | Sending email: password reset links, the open sign-up address check, hosted billing notices | Available when set up (SMTP) | `app/mail.py`, `app/email_links.py`, `app/billing/notices.py`, docs/email.md |
 | Terms checkbox at sign-up, accepted version recorded, agree again when terms change | Available when set up (TERMS_URL, TERMS_VERSION) | `app/terms.py`, docs/configuration.md |
-| Emailing invites | Not supported | Owners send invite links themselves |
+| Emailing invites | Available when email is set up; 20 a day per workspace; the owner always sees the link too | `app/invite_mail.py` |
 
 ## Data ownership
 
@@ -206,7 +207,7 @@ Checked by running `services.search` on the sample interviews (Postgres 16, 14 D
 |---|---|---|
 | Hosted plans with payments | Planned, February 2027. Plan and billing code is built and off (`HOSTED=false`); not tested against a real Polar account | `app/billing/`, `docs/hosted.md` |
 | Hosting region | Railway, United States (US East) | Pricing FAQ, comparison pages |
-| Nightly backups on the hosted service | Built (encrypted copy to R2); turned on before hosted opens, once the bucket and key are set | Pricing table and its note |
+| Nightly backups on the hosted service | Running since 18 Dec 2026 (encrypted copy to R2); restore drill done the same day | `/healthz/backup`, `docs/backups.md` |
 | Waitlist | Available | Kit form on vaundro.com |
 | Public demo | Available | demo.vaundro.com, `DEMO_MODE=true`, prepared AI answers, no uploads |
 
@@ -228,7 +229,7 @@ Limits live in `PLANS` in `app/billing/__init__.py` and in `site/index.html`.
 
 - AI is billed by the customer's own provider on every plan.
 - A workspace without a working plan becomes read-only; nothing is deleted.
-- No transcription hours, storage or project limits are set in the code.
+- Transcription hours (10, 40, 150 a month; trial 2) and API and MCP requests a minute (60, 120, 300) are set in `PLANS`. No storage or project limits.
 
 ## Roadmap
 
@@ -238,7 +239,8 @@ Limits live in `PLANS` in `app/billing/__init__.py` and in `site/index.html`.
 | Single sign-on | Planned (Business) | Pricing table, comparison pages |
 | Direct connections to note-takers and meeting recorders | Not planned | Dropped from the pricing table 14 Dec 2026; `docs/recorder-formats.md` |
 | One-step import of a workspace export | Available (see Data ownership) | Pricing table, FAQ, security page, roadmap |
-| Hosted MCP | Planned, with the hosted launch | Pricing table |
+| Hosted MCP | Built, opens with the hosted plans | Pricing table, `docs/mcp.md` |
 | Video clips and highlight reels | Not supported | Comparison pages say "not yet" |
 | Writing through MCP | Not supported | Dovetail page says Vaundro's MCP is read-only |
-| Evidence-aware AI, semantic search | Not supported (Phase 8 ideas, not promised publicly) | Pre-launch plan |
+| Evidence-aware AI, questions across projects | Available (see AI providers) | Roadmap "Built since 0.1.0" |
+| Semantic search | Not supported (idea) | Roadmap "Under consideration" |
