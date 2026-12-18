@@ -17,9 +17,9 @@ from dataclasses import dataclass, field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.importers.common import decode_text, safe_ms
-from app.models import Highlight, Project, Tag, Transcript
-from app.schemas import ImportReport, ImportRowError
+from app.importers.common import decode_text, safe_ms, time_to_ms
+from app.models import Highlight, ImportBatch, Project, Tag, Transcript
+from app.schemas import ImportDuplicate, ImportReport, ImportRowError, ImportSource, ImportUnmatched
 from app.textmatch import find_span, ms_at_offset
 
 SOURCE = "dovetail_csv"
@@ -36,6 +36,8 @@ HEADER_ALIASES: dict[str, list[str]] = {
     "id": ["id", "highlight id", "uuid"],
     "url": ["url", "link", "highlight url", "highlight link"],
     "created": ["created", "created at", "created date", "date"],
+    "start": ["start", "start time", "timestamp", "start timestamp", "starts at", "time"],
+    "end": ["end", "end time", "end timestamp", "ends at"],
 }
 FIELDS = list(HEADER_ALIASES)
 MAX_BYTES = 20 * 1024 * 1024
@@ -158,10 +160,13 @@ class _TagCache:
         for t in sorted(tags, key=lambda t: t.project_id is not None):
             self.by_name[t.name.lower()] = t
 
+    batch_id: uuid.UUID | None = None
+
     def get(self, name: str) -> Tag:
         tag = self.by_name.get(name.lower())
         if tag is None:
-            tag = Tag(id=uuid.uuid4(), workspace_id=self.project.workspace_id, project_id=self.project.id, name=name)
+            tag = Tag(id=uuid.uuid4(), workspace_id=self.project.workspace_id, project_id=self.project.id, name=name,
+                      import_batch_id=self.batch_id)
             self.db.add(tag)
             self.by_name[name.lower()] = tag
             self.created.append(name)
@@ -173,27 +178,60 @@ def _norm_title(s: str) -> str:
     return re.sub(r"\s+", " ", s)
 
 
+def _time(value: str) -> int | None:
+    """A start or end time from the CSV: '00:01:02', '1:02', '62.5' (seconds) or '62500ms'."""
+    v = (value or "").strip()
+    if not v:
+        return None
+    if re.fullmatch(r"\d+(\.\d+)?\s*ms", v):
+        return safe_ms(int(float(v[:-2].strip())))
+    if re.fullmatch(r"\d+(\.\d+)?\s*s?", v):
+        return safe_ms(int(float(v.rstrip("s").strip()) * 1000))
+    return time_to_ms(v)
+
+
+def _plural(n: int, one: str, many: str | None = None) -> str:
+    return f"{n} {one if n == 1 else (many or one + 's')}"
+
+
 def import_dovetail_csv(db: Session, project: Project, data: bytes, mapping: dict[str, str] | None = None,
-                        dry_run: bool = False) -> ImportReport:
+                        dry_run: bool = False, *, allow_duplicates: bool = False,
+                        source_map: dict[str, str] | None = None, batch: ImportBatch | None = None) -> ImportReport:
+    """Import (or with ``dry_run``, preview) the highlights in a Dovetail CSV.
+
+    Duplicates (a row imported before, by its Dovetail id or else by its source and quote, or a row repeated in
+    the file) are skipped with a warning; ``allow_duplicates`` imports them anyway. ``source_map``
+    names, for a source in the CSV's transcript column, the id of the interview its rows belong to (for sources
+    whose name doesn't match an interview's title). With ``batch``, the highlights and new tags remember it,
+    so the whole import can be undone."""
     headers, rows, misshapen = _read_csv(data)
     m = detect_mapping(headers, mapping)
     col = lambda row, fld: row.get(m[fld], "") if fld in m else ""  # noqa: E731
 
     transcripts = db.scalars(select(Transcript).where(Transcript.project_id == project.id)).all()
+    by_id = {str(t.id): t for t in transcripts}
     # Several transcripts can share a title (or file name): a row naming it is anchored only if its quote is in
     # exactly one of them, as with rows that name no transcript.
     by_title: dict[str, list[Transcript]] = {}
     for t in transcripts:
         for name in {_norm_title(t.title), _norm_title(t.source_ref or "")} - {""}:
             by_title.setdefault(name, []).append(t)
-    existing_refs = set(db.scalars(select(Highlight.source_ref).where(
-        Highlight.project_id == project.id, Highlight.source == SOURCE, Highlight.source_ref.is_not(None))).all())
-    tags = _TagCache(db, project)
+    chosen: dict[str, Transcript] = {}
+    for name, tid in (source_map or {}).items():
+        t = by_id.get(str(tid).strip())
+        if t is not None and _norm_title(name):
+            chosen[_norm_title(name)] = t
+    existing_refs = {ref: hid for ref, hid in db.execute(select(Highlight.source_ref, Highlight.id).where(
+        Highlight.project_id == project.id, Highlight.source == SOURCE, Highlight.source_ref.is_not(None)))}
+    tags = _TagCache(db, project, batch_id=batch.id if batch is not None else None)
     normalized: dict = {}   # transcript bodies, normalized once for the whole file
+    file_refs: dict[str, int] = {}
+    sources: dict[str, ImportSource] = {}
 
     report = ImportReport(dry_run=dry_run, rows=len(rows), created=0, skipped_duplicates=0, linked_to_transcript=0,
                           unlinked=0, tags_created=[], mapping=m,
-                          unmapped_headers=[h for h in headers if h and h not in m.values()], errors=[])
+                          unmapped_headers=[h for h in headers if h and h not in m.values()], errors=[],
+                          batch_id=batch.id if batch is not None else None)
     for n, row in enumerate(rows, start=1):
         if n in misshapen:
             report.errors.append(ImportRowError(row=n, message=misshapen[n]))
@@ -205,16 +243,43 @@ def import_dovetail_csv(db: Session, project: Project, data: bytes, mapping: dic
             continue
         tname = col(row, "transcript")
         ref = col(row, "id") or hashlib.sha1(f"{_norm_title(tname)}\x1f{text}".encode()).hexdigest()
+        dup = None
         if ref in existing_refs:
-            report.skipped_duplicates += 1
-            continue
-        existing_refs.add(ref)
+            dup = ImportDuplicate(row=n, message="imported before", existing_highlight_id=existing_refs[ref])
+        elif ref in file_refs:
+            dup = ImportDuplicate(row=n, message=f"same highlight as row {file_refs[ref]}")
+        file_refs.setdefault(ref, n)
 
-        transcript, span = None, None
-        candidates = by_title.get(_norm_title(tname), []) if tname else transcripts
+        transcript, span, why = None, None, None
+        src = sources.get(_norm_title(tname)) if tname else None
+        if tname and src is None:
+            src = sources[_norm_title(tname)] = ImportSource(name=tname, rows=0, placed=0)
+        if src is not None:
+            src.rows += 1
+        if tname and _norm_title(tname) in chosen:
+            candidates = [chosen[_norm_title(tname)]]
+        else:
+            candidates = by_title.get(_norm_title(tname), []) if tname else transcripts
         found = [(t, s) for t in candidates if (s := find_span(t.body, text, normalized))]
         if len(found) == 1:
             transcript, span = found[0]
+        elif tname and not candidates:
+            why = f"no interview called “{tname}” in this project"
+        elif not candidates:
+            why = "there are no interviews in this project yet"
+        elif not found:
+            why = (f"quote not found in “{tname}”" if tname else "quote not found in any interview")
+        else:
+            why = f"quote found in {_plural(len(found), 'interview')}, so it's unclear which one"
+
+        if dup is not None:
+            dup.added_anyway = allow_duplicates
+            report.duplicates.append(dup)
+            if not allow_duplicates:
+                report.skipped_duplicates += 1
+                continue
+            if ref in existing_refs or ref in file_refs and file_refs[ref] != n:
+                ref = f"{ref}#copy-{uuid.uuid4().hex[:8]}"  # a deliberate copy keeps its own reference
 
         note_parts = []
         title = col(row, "title")
@@ -231,21 +296,34 @@ def import_dovetail_csv(db: Session, project: Project, data: bytes, mapping: dic
 
         h = Highlight(project_id=project.id, text=text if span is None else transcript.body[span[0]:span[1]],
                       note="\n".join(note_parts) or None, source=SOURCE, source_ref=ref,
+                      import_batch_id=batch.id if batch is not None else None,
                       tags=[tags.get(name) for name in split_tags(col(row, "tags"))])
+        csv_start, csv_end = _time(col(row, "start")), _time(col(row, "end"))
         if transcript is not None:
             h.transcript_id = transcript.id
             h.start_offset, h.end_offset = span
             h.start_ms = safe_ms(ms_at_offset(transcript.segments, span[0]))
+            if h.start_ms is None:
+                h.start_ms = csv_start
+            h.end_ms = csv_end if csv_end is not None and h.start_ms == csv_start else None
             report.linked_to_transcript += 1
+            if src is not None:
+                src.placed += 1
+                src.transcript_id, src.transcript_title = transcript.id, transcript.title
+                src.chosen = _norm_title(tname) in chosen
         else:
+            h.start_ms, h.end_ms = csv_start, csv_end
             report.unlinked += 1
+            report.unmatched.append(ImportUnmatched(row=n, source=tname or None, reason=why or "not placed"))
+        if h.start_ms is not None:
+            report.times_kept += 1
         db.add(h)
         report.created += 1
 
+    report.sources = list(sources.values())
     report.tags_created = tags.created
     if dry_run:
         db.rollback()
     else:
         db.commit()
     return report
-

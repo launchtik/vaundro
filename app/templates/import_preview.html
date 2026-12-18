@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Check this upload · {{ project.name }}{% endblock %}
+{% block crumbs %}<span>/</span><a href="/p/{{ project.id }}">{{ project.name }}</a><span>/</span><span>Upload</span>{% endblock %}
+{% block content %}
+{%- set dups = items|selectattr('duplicate')|list %}
+{%- set good = items|selectattr('ok')|list %}
+<h1>{% if dups %}Some of this is already here{% else %}Check this upload{% endif %}</h1>
+{% if dups %}
+<p class="lead">{{ dups|length }} of {{ items|length }} file{{ 's' if items|length != 1 }} {{ 'has' if dups|length == 1 else 'have' }} the same text as an interview you already have. {{ 'It' if dups|length == 1 else 'They' }} won't be added unless you tick “Add anyway”.</p>
+{% else %}
+<p class="lead">Nothing has been added yet. Untick anything you don't want, then import.</p>
+{% endif %}
+<form method="post" action="/p/{{ project.id }}/imports/{{ batch.id }}/confirm" class="stack">
+<div class="table-scroll" tabindex="0" role="region" aria-label="Files in this upload">
+<table class="list log-stack import-preview">
+  <thead><tr><th>Add</th><th>File</th><th>Speakers</th><th>Length</th><th>Note</th></tr></thead>
+  <tbody>
+  {% for it in items %}
+  <tr id="f-{{ it.position }}"{% if not it.ok %} class="fail"{% endif %}>
+    <td data-label="Add">{% if it.ok %}<label class="check"><input type="checkbox" name="add_{{ it.position }}" value="1"{% if not it.duplicate %} checked{% endif %}><span class="visually-hidden">Add {{ it.filename }}</span>{% if it.duplicate %} <span class="small">Add anyway</span>{% endif %}</label>{% endif %}</td>
+    <td data-label="File"><strong>{{ it.title }}</strong>{% if it.parsed %} <span class="badge">{{ it.parsed.fmt }}</span>{% endif %}{% if it.title != it.filename %}<br><span class="small muted">{{ it.filename }}</span>{% endif %}</td>
+    <td data-label="Speakers" class="small">{% if it.speakers %}{{ it.speakers[:6]|join(', ') }}{% if it.speakers|length > 6 %} and {{ it.speakers|length - 6 }} more{% endif %}{% elif it.ok %}<span class="muted">None marked</span>{% endif %}</td>
+    <td data-label="Length" class="small nowrap">{{ length_text(it.length_ms) or ('No times' if it.ok else '') }}</td>
+    <td data-label="Note" class="small">{% if not it.ok %}<span class="warn">Can't be added: {{ it.error }}</span>
+      {%- elif it.duplicate_of %}<span class="warn">{{ it.warning(names) }}</span> <a href="/p/{{ project.id }}/t/{{ it.duplicate_of.id }}">Open it</a>
+      {%- else %}{% set w = it.warning(names) %}{% if w %}<span class="warn">{{ w }}</span>{% endif %}{% endif %}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+<div class="inline-actions">
+  {% if good %}<button>Import ticked files</button>{% endif %}
+  <button class="secondary" formaction="/p/{{ project.id }}/imports/{{ batch.id }}/cancel">Cancel</button>
+</div>
+</form>
+<p class="small muted">Duplicates are found by comparing the text, ignoring spacing and capital letters. An interview with the same name but different text is only noted. These files wait here for a day at most.</p>
+{% endblock %}

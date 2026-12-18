@@ -60,6 +60,11 @@ curl -X POST -H "Authorization: Bearer $TOKEN" -F file=@interview.vtt \
   $URL/api/v1/projects/PROJECT_ID/transcripts/upload
 ```
 
+Text that is already in the project is refused with 409, so nothing is added twice by
+accident; send `allow_duplicate` (`"allow_duplicate": true` in JSON, `-F allow_duplicate=true`
+for a file) to add it anyway. `.../transcripts/upload-batch` uploads many files as one import
+that can be undone; see [imports.md](imports.md#in-the-api).
+
 Search a workspace:
 
 ```sh

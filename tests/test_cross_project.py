@@ -45,7 +45,8 @@ def use():
 
 def add_interview(client, pid, title, body, participant=None, highlight=None):
     t = client.post(f"/api/v1/projects/{pid}/transcripts",
-                    json={"title": title, "body": body, "participant": participant, "parse": False}).json()
+                    json={"title": title, "body": body, "participant": participant, "parse": False,
+                          "allow_duplicate": True}).json()
     if highlight:
         s = body.index(highlight)
         r = client.post(f"/api/v1/projects/{pid}/highlights",

@@ -59,6 +59,8 @@ NOT_EXPORTED = {
     "billing_notices": "billing", "billing_orders": "billing", "transcription_usage": "billing", "usage_counts": "server analytics",
     "usage_seen": "server analytics", "workspace_onboarding": "server analytics",
     "api_rate_counts": "server (API rate limits)",
+    "import_batches": "the record of each upload stays where it happened",
+    "import_staged_files": "files waiting for a decision, kept a day at most",
     "support_tickets": "an account's requests to this server's operator, not the workspace's research",
     "support_messages": "support (see support_tickets)", "support_templates": "the operator's saved replies",
     "transcription_jobs": "work in progress on this server", "transcription_audio": "recordings are never kept",

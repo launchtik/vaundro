@@ -5,12 +5,13 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Reques
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app import access_log, audit, recycle_bin, services
+from app import access_log, audit, imports, recycle_bin, services
 from app.api.deps import SessionDep, get_project
 from app.importers.dovetail_csv import CsvImportError, import_dovetail_csv
 from app.models import Highlight, Project, Tag, Transcript
-from app.schemas import (HighlightIn, HighlightOut, HighlightUpdate, ImportReport, ProjectOut, ProjectUpdate, SearchHit,
-                         TranscriptIn, TranscriptOut, TranscriptSummary, TranscriptUpdate, UploadResult)
+from app.schemas import (HighlightIn, HighlightOut, HighlightUpdate, ImportBatchOut, ImportReport, ProjectOut,
+                         ProjectUpdate, SearchHit, TranscriptIn, TranscriptOut, TranscriptSummary, TranscriptUpdate,
+                         UploadResult)
 
 router = APIRouter(prefix="/projects/{project_id}", tags=["projects"])
 
@@ -42,8 +43,9 @@ def delete_project(request: Request, project: Project = Depends(get_project), db
 
 @router.post("/transcripts", response_model=TranscriptOut, status_code=201)
 def paste_transcript(body: TranscriptIn, project: Project = Depends(get_project), db: Session = SessionDep):
+    """Add a transcript from text. Text already in the project is refused with 409 unless allow_duplicate is true."""
     t = services.transcript_from_paste(db, project, body.title, body.body, body.participant, body.interview_date,
-                                       parse=body.parse)
+                                       parse=body.parse, allow_duplicate=body.allow_duplicate)
     if body.recording_url:
         t.recording_url = body.recording_url
         db.commit()
@@ -56,30 +58,65 @@ async def upload_transcript(
     file: UploadFile = File(...),
     title: str | None = Form(None),
     participant: str | None = Form(None, max_length=200),
+    allow_duplicate: bool = Form(False),
     project: Project = Depends(get_project),
     db: Session = SessionDep,
 ):
     """Upload one transcript: .vtt, .srt, .txt, .md, .docx, .json or .csv (UTF-8 for text files).
-    Without a title, the meeting title in the file is used, then the file name."""
+    Without a title, the meeting title in the file is used, then the file name. Text already in the project is
+    refused with 409 unless allow_duplicate is true."""
     data = await file.read(services.MAX_UPLOAD_BYTES + 1)
     name = file.filename or "transcript"
     try:
-        t, _ = services.transcript_from_upload(db, project, name, data, title, participant)
+        t, _ = services.transcript_from_upload(db, project, name, data, title, participant,
+                                               allow_duplicate=allow_duplicate)
     except HTTPException as e:
         raise HTTPException(e.status_code, f"{name}: {e.detail}")
     return t
 
 
 @router.post("/transcripts/upload-batch", response_model=list[UploadResult])
-async def upload_transcripts(files: list[UploadFile] = File(...), project: Project = Depends(get_project),
-                             db: Session = SessionDep):
-    """Upload several transcripts at once. Each file succeeds or fails on its own."""
+async def upload_transcripts(request: Request, files: list[UploadFile] = File(...),
+                             duplicates: str = Form("skip", pattern="^(skip|allow)$"), dry_run: bool = Form(False),
+                             project: Project = Depends(get_project), db: Session = SessionDep):
+    """Upload several transcripts at once, as one import that can be undone (``POST .../imports/{batch_id}/undo``).
+    Each file succeeds or fails on its own. A file whose text is already in the project (or in an earlier file of
+    the same upload) is skipped with ``skipped: true`` and ``duplicate_of``; ``duplicates=allow`` adds it anyway.
+    ``dry_run=true`` reads and checks the files without saving anything."""
+    items = [imports.read(i, f.filename or "transcript", await f.read(services.MAX_UPLOAD_BYTES + 1))
+             for i, f in enumerate(files)]
+    imports.check(db, project, items)
+    names = {it.position: it.filename for it in items}
+    batch = None
+    saved: dict[int, dict] = {}
+    if not dry_run:
+        batch = imports.new_batch(db, project, "interviews", imports.batch_label([it.filename for it in items]),
+                                  getattr(request.state, "user", None))
+        include = {it.position for it in items} if duplicates == "allow" else None
+        report = imports.save(db, project, batch, items, include=include)
+        saved = {e["position"]: e for e in report.get("imported", []) if "position" in e}
     results = []
-    for f in files:
-        r = services.upload_one(db, project, f.filename or "transcript", await f.read(services.MAX_UPLOAD_BYTES + 1))
-        if r["ok"]:
-            r["transcript"] = TranscriptSummary.model_validate(r["transcript"])
-        results.append(UploadResult(**r))
+    for it in items:
+        r = UploadResult(filename=it.filename, ok=False, batch_id=batch.id if batch else None,
+                         format=it.parsed.fmt if it.parsed else None, speakers=it.speakers[:12],
+                         length_ms=it.length_ms,
+                         duplicate_of=it.duplicate_of.id if it.duplicate_of is not None else None)
+        warning = it.warning(names)
+        if not it.ok:
+            r.error = it.error
+        elif dry_run:
+            r.ok = not it.duplicate or duplicates == "allow"
+            r.skipped = not r.ok
+            r.error = warning if r.skipped else None
+            r.note = warning if r.ok else None
+        elif it.position in saved:
+            r.ok, r.note = True, saved[it.position].get("note")
+            r.transcript = TranscriptSummary.model_validate(db.get(Transcript, uuid.UUID(saved[it.position]["id"])))
+        elif it.duplicate:
+            r.skipped, r.error = True, warning
+        else:
+            r.error = "this file could not be saved"
+        results.append(r)
     return results
 
 
@@ -216,25 +253,68 @@ def search(q: str = Query(min_length=1, max_length=200), tag_id: uuid.UUID | Non
 
 @router.post("/imports/dovetail-csv", response_model=ImportReport)
 async def import_dovetail(
+    request: Request,
     file: UploadFile = File(...),
     mapping: str | None = Form(None, description='Optional JSON, e.g. {"text": "Highlight", "tags": "Tags"}'),
     dry_run: bool = Form(False),
+    allow_duplicates: bool = Form(False, description="Import rows that duplicate a highlight already here"),
+    source_map: str | None = Form(None, description='Optional JSON: source name in the CSV -> interview id, '
+                                                     'e.g. {"Call with Dana": "<transcript id>"}'),
     project: Project = Depends(get_project),
     db: Session = SessionDep,
 ):
     """Import highlights from a Dovetail highlights CSV. Upload the matching transcripts first
-    (Dovetail exports them as .vtt) so highlights can be anchored to their text."""
-    try:
-        overrides = json.loads(mapping) if mapping else None
-        if overrides is not None and not (isinstance(overrides, dict) and all(isinstance(v, str) for v in overrides.values())):
-            raise CsvImportError('mapping must be a JSON object of field -> column name')
-    except json.JSONDecodeError:
-        raise HTTPException(422, "mapping is not valid JSON")
-    except CsvImportError as e:
-        raise HTTPException(422, str(e))
+    (Dovetail exports them as .vtt) so highlights can be anchored to their text. The report lists duplicates
+    (skipped unless allow_duplicates), every failed row and why, and the highlights that could not be placed in an
+    interview and why. A real import is one batch that can be undone (``POST .../imports/{batch_id}/undo``)."""
+    def json_object(raw: str | None, what: str) -> dict | None:
+        try:
+            value = json.loads(raw) if raw else None
+        except json.JSONDecodeError:
+            raise HTTPException(422, f"{what} is not valid JSON")
+        if value is not None and not (isinstance(value, dict) and all(isinstance(v, str) for v in value.values())):
+            raise HTTPException(422, f"{what} must be a JSON object of strings")
+        return value
+    overrides = json_object(mapping, "mapping")
+    sources = json_object(source_map, "source_map")
     data = await file.read(20 * 1024 * 1024 + 1)
     try:
-        return import_dovetail_csv(db, project, data, overrides, dry_run=dry_run)
+        batch = None if dry_run else imports.new_batch(db, project, "dovetail_csv", file.filename or "highlights.csv",
+                                                      getattr(request.state, "user", None))
+        report = import_dovetail_csv(db, project, data, overrides, dry_run=dry_run, allow_duplicates=allow_duplicates,
+                                     source_map=sources, batch=batch)
     except CsvImportError as e:
         db.rollback()
         raise HTTPException(422, str(e))
+    if batch is not None:
+        imports.record_csv(db, batch, report)
+        db.commit()
+    return report
+
+
+# --- imports (each upload and CSV import, its report, and undo) ---------------------------------------------------
+
+@router.get("/imports", response_model=list[ImportBatchOut])
+def list_imports(project: Project = Depends(get_project), db: Session = SessionDep):
+    """This project's imports, newest first, each with its report."""
+    return imports.for_project(db, project)
+
+
+@router.get("/imports/{batch_id}", response_model=ImportBatchOut)
+def get_import(batch_id: uuid.UUID, project: Project = Depends(get_project), db: Session = SessionDep):
+    return imports.get(db, project, batch_id)
+
+
+@router.post("/imports/{batch_id}/undo", response_model=ImportBatchOut)
+def undo_import(batch_id: uuid.UUID, request: Request, project: Project = Depends(get_project),
+                db: Session = SessionDep):
+    """Move everything this import added into the recycle bin: its interviews (with highlights made on them since),
+    its highlights, and the tags it made that nothing uses any more. Each can be restored from the bin."""
+    b = imports.get(db, project, batch_id)
+    try:
+        imports.undo(db, project, b, actor=getattr(request.state, "user", None), request=request)
+    except imports.UndoError as e:
+        raise HTTPException(409, str(e))
+    db.commit()
+    db.refresh(b)
+    return b

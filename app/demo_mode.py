@@ -66,6 +66,7 @@ BLOCKED: list[tuple[str, re.Pattern]] = [(m, re.compile(p)) for m, p in [
     ("POST", r"/w/[^/]+/webhooks(/.*)?"), ("POST", r"/w/[^/]+/tag-suggestions"),
     ("POST", r"/p/[^/]+/r/[^/]+/share"), ("*", r"/s/.*"),
     ("POST", r"/p/[^/]+/transcripts/(paste|upload)"), ("POST", r"/p/[^/]+/import"), ("POST", r"/p/[^/]+/recordings"),
+    ("POST", r"/p/[^/]+/imports/.*"),
 ]]
 BLOCKED_MESSAGE = "That isn't available in the demo. On your own copy of Vaundro it works."
 

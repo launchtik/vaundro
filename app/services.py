@@ -28,13 +28,14 @@ def clean_participant(participant: str | None) -> str | None:
 
 
 def add_transcript(db: Session, project: Project, title: str, parsed: ParsedTranscript, *, source: str,
-                   source_ref: str | None = None, participant: str | None = None, interview_date=None) -> Transcript:
+                   source_ref: str | None = None, participant: str | None = None, interview_date=None,
+                   import_batch_id=None) -> Transcript:
     guest = _single_guest(parsed.segments)
     t = Transcript(project_id=project.id, title=clean_text(title).strip()[:300] or "Transcript", body=parsed.body,
                    segments=parsed.segments,
                    participant=clean_participant(participant) or clean_participant(guest),
                    interview_date=interview_date, source=source,
-                   source_ref=clean_text(source_ref) if source_ref else None)
+                   source_ref=clean_text(source_ref) if source_ref else None, import_batch_id=import_batch_id)
     db.add(t)
     db.commit()
     db.refresh(t)
@@ -63,9 +64,25 @@ def title_from_filename(filename: str) -> str:
     return (stem[:1].upper() + stem[1:]) if stem else "Transcript"
 
 
+class DuplicateTranscript(HTTPException):
+    """The text is already in the project as ``existing``; send again with allow_duplicate to add it anyway."""
+    def __init__(self, existing: Transcript):
+        super().__init__(409, f"same text as “{existing.title}”, already in this project (id {existing.id}); "
+                              "send it again with allow_duplicate to add it anyway")
+        self.existing = existing
+
+
+def _refuse_duplicate(db: Session, project: Project, body: str) -> None:
+    from app import imports
+    existing = imports.find_duplicate(db, project, body)
+    if existing is not None:
+        raise DuplicateTranscript(existing)
+
+
 def transcript_from_upload(db: Session, project: Project, filename: str, data: bytes, title: str | None = None,
-                           participant: str | None = None) -> tuple[Transcript, str]:
-    """Raises HTTPException with a message about the file (without its name: callers show the name)."""
+                           participant: str | None = None, allow_duplicate: bool = True) -> tuple[Transcript, str]:
+    """Raises HTTPException with a message about the file (without its name: callers show the name).
+    Without ``allow_duplicate``, text already in the project is refused with DuplicateTranscript (409)."""
     if len(data) > MAX_UPLOAD_BYTES:
         raise HTTPException(413, "transcript file is larger than 5 MB")
     try:
@@ -75,6 +92,8 @@ def transcript_from_upload(db: Session, project: Project, filename: str, data: b
     except Exception:  # a parser bug must not take the whole request (or a batch) down
         log.exception("could not parse uploaded transcript %r", filename)
         raise HTTPException(415, "this file could not be read as a transcript")
+    if not allow_duplicate:
+        _refuse_duplicate(db, project, parsed.body)
     title = (title or "").strip() or parsed.title or title_from_filename(filename)
     t = add_transcript(db, project, title, parsed, source="upload",
                        source_ref=filename, participant=participant, interview_date=parsed.interview_date)
@@ -97,13 +116,15 @@ def upload_one(db: Session, project: Project, filename: str, data: bytes) -> dic
 
 
 def transcript_from_paste(db: Session, project: Project, title: str, body: str, participant: str | None = None,
-                          interview_date=None, parse: bool = True) -> Transcript:
+                          interview_date=None, parse: bool = True, allow_duplicate: bool = True) -> Transcript:
     if len(body.encode("utf-8", "surrogatepass")) > MAX_UPLOAD_BYTES:
         raise HTTPException(413, "The pasted text is larger than 5 MB. Split it, or save it as a file and upload it.")
     body = clean_text(body)
     parsed = parse_text(body) if parse else ParsedTranscript(body.strip(), None, "text")
     if not parsed.body.strip():
         raise HTTPException(422, "transcript is empty")
+    if not allow_duplicate:
+        _refuse_duplicate(db, project, parsed.body)
     return add_transcript(db, project, title, parsed, source="paste", participant=participant,
                           interview_date=interview_date)
 

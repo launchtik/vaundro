@@ -78,9 +78,9 @@ def test_help_page_lists_every_shortcut(client):
 def test_previous_and_next_interview_follow_the_project_list(client):
     _, proj = make_project(client)
     url = f"/api/v1/projects/{proj['id']}/transcripts"
-    old = client.post(url, json={"title": "Old call", "body": "one two three", "interview_date": "2026-10-01"}).json()
-    mid = client.post(url, json={"title": "Mid call", "body": "one two three", "interview_date": "2026-11-01"}).json()
-    new = client.post(url, json={"title": "New call", "body": "one two three", "interview_date": "2026-12-01"}).json()
+    old = client.post(url, json={"title": "Old call", "body": "one two three", "allow_duplicate": True, "interview_date": "2026-10-01"}).json()
+    mid = client.post(url, json={"title": "Mid call", "body": "one two three", "allow_duplicate": True, "interview_date": "2026-11-01"}).json()
+    new = client.post(url, json={"title": "New call", "body": "one two three", "allow_duplicate": True, "interview_date": "2026-12-01"}).json()
     table = client.get(f"/p/{proj['id']}").text.split('<table class="list stack-sm rows-link">', 1)[1].split("</table>")[0]
     listed = re.findall(r'<a href="/p/[^/]+/t/([^"]+)">', table)
     assert listed == [new["id"], mid["id"], old["id"]]
