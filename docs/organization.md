@@ -96,3 +96,24 @@ An alert about the same person and kind isn't repeated within its window. Owners
 turn alerts off under **Security alerts** in workspace settings (`/w/{slug}/security-alerts`), where
 the latest alerts are listed. Alerts are built only from the activity log and the interview access
 log; nothing new is tracked. Security alerts and the AI policy come with the Business plan.
+## Templates
+
+**Organization > Templates** (`/org/templates`) lets you reuse one workspace's set-up in the others.
+
+- **Save a template** from a workspace the plan covers. It takes the workspace's tags (not tags kept
+  in one project), its own research question templates and its report templates for the whole
+  workspace (not ones kept in one project, so nothing from a private project leaves it). You need to be
+  a member of that workspace, so a template never shows you anything its members can't already see.
+- **Add a template** to any covered workspace, or type a project name to make a new project there and
+  add the tags and report templates to that project only. Question templates always go to the whole
+  workspace.
+- Adding only fills in what's missing. A tag or report template whose name the workspace already has
+  (in any case) is left as it is, so adding the same template twice changes nothing. Nothing is
+  renamed, changed or removed. A workspace at its limit for question templates (50) or report
+  templates (100) gets as many as fit, and the page says how many were left out.
+- **Delete a template** when you no longer need it. Workspaces keep what it added.
+
+Saving and deleting are written to every covered workspace's activity log (`org_template.saved`,
+`org_template.deleted`); adding is written to the workspace it changed (`org_template.applied`, with
+the counts). Templates belong to the organization, not to one workspace, so a workspace export
+doesn't include them; the tags and templates they added are exported as usual.

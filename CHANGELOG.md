@@ -6,7 +6,7 @@ What changed in each Vaundro release, newest first. Upgrading is described in
 ## Not yet released
 
 On `main` since 0.1.0. Self-hosted servers get these with the next release; the hosted service
-gets them as they go out. New migrations (0015 to 0056) run on start.
+gets them as they go out. New migrations (0015 to 0057) run on start.
 
 ### Research
 
@@ -186,6 +186,10 @@ invoices on Billing, a usage page, and a private staging copy ([docs/hosted.md](
 - Organization usage (Business): `/org/usage` shows the plan's transcription hours used and left, per
   workspace and in total, editors and viewers in each workspace, API token use and a 6-month history, beside
   the AI calls. Numbers only ([docs/organization.md](docs/organization.md#usage)).
+- Organization templates (Business): at **Organization > Templates** (`/org/templates`), save one
+  workspace's tags, question templates and report templates, then add them to any workspace the plan
+  covers or to a new project. Adding only fills in what's missing; nothing is renamed or removed
+  ([docs/organization.md](docs/organization.md#templates)). Migration 0057.
 
 <!-- release:if not released (off)
 ## 0.1.0 (not yet released)

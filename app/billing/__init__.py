@@ -87,6 +87,8 @@ FEATURES: dict[str, Feature] = {f.key: f for f in (
     Feature("automations", "Predefined automations", True, built=True),
     Feature("integrations", "Integrations (Slack, scheduled reports, Notion, Google Drive)", True, built=True),
     Feature("org_admin", "Organization admin across workspaces", False, built=True),
+    Feature("org_templates", "Organization templates (tags, question and report templates for every workspace)", True,
+            built=True),
     Feature("sso", "Single sign-on and SCIM", False),
     Feature("retention", "Retention rules", True, built=True),
     Feature("audit_streaming", "Audit log streaming", False, built=True),
@@ -102,8 +104,8 @@ TEAM_FEATURES = frozenset({"log_tools", "private_projects", "decision_tracking",
                            "report_templates", "report_sharing", "collections", "ai_history", "ai_instructions",
                            "question_templates", "scheduled_exports", "redaction_terms", "automations",
                            "integrations"})
-BUSINESS_FEATURES = TEAM_FEATURES | {"org_admin", "sso", "retention", "audit_streaming", "service_accounts", "custom_roles",
-                                     "redaction_rules", "security_alerts", "ai_governance"}
+BUSINESS_FEATURES = TEAM_FEATURES | {"org_admin", "org_templates", "sso", "retention", "audit_streaming", "service_accounts",
+                                     "custom_roles", "redaction_rules", "security_alerts", "ai_governance"}
 
 
 @dataclass(frozen=True)

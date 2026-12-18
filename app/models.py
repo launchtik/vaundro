@@ -466,6 +466,20 @@ class OrgAdmin(Base):
     user: Mapped[User] = relationship(lazy="joined", foreign_keys=[user_id])
 
 
+class OrgTemplate(Base):
+    """A Business organization's set-up to reuse across its workspaces (migration 0057, app/org_templates.py)."""
+    __tablename__ = "org_templates"
+    id: Mapped[uuid.UUID] = _pk()
+    billing_subscription_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("billing_subscriptions.id", ondelete="CASCADE"))
+    name: Mapped[str] = mapped_column(Text)
+    description: Mapped[str] = mapped_column(Text, server_default="", default="")
+    tags: Mapped[list] = mapped_column(JSONB, server_default="[]", default=list)  # {name, color, description}
+    questions: Mapped[list] = mapped_column(JSONB, server_default="[]", default=list)  # question texts
+    report_templates: Mapped[list] = mapped_column(JSONB, server_default="[]", default=list)  # {name, description, sections, findings}
+    created_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
 class BillingWebhookEvent(Base):
     __tablename__ = "billing_webhook_events"
     id: Mapped[str] = mapped_column(Text, primary_key=True)  # Polar's webhook-id header
