@@ -15,8 +15,10 @@ railway_template = ""      # the template code from Railway; non-empty shows "De
 
 # Launch analytics (docs/analytics.md). Set true once both are switched on: Cloudflare Web
 # Analytics on the Pages project, and USAGE_COUNTS=true on the demo service. true adds the
-# count address and site/count.js to vaundro.com's pages and changes the privacy notice.
+# count addresses and site/count.js to vaundro.com's pages and changes the privacy notice. The site sends each
+# count to both addresses: the demo keeps its launch counts, the hosted app starts its /ops conversion funnel from them.
 analytics = true
 counter_url = "https://demo.vaundro.com/e"
+app_counter_url = "https://app.vaundro.com/e"   # the hosted app: visits and click-throughs for /ops (app/funnel.py)
 
 repo_url = "https://github.com/launchtik/vaundro"

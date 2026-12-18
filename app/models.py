@@ -182,6 +182,10 @@ class WorkspaceOnboarding(Base):
     first_highlight_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     first_question_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     sample_opened_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # Migration 0048 (conversion funnel): the first interview the team added itself (not the sample project's), and
+    # when a payment for its plan first went through.
+    first_own_transcript_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    first_paid_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
 class WorkspaceAISettings(Base):

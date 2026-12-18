@@ -81,6 +81,44 @@
 {% endif %}
 {% endif %}
 
+{% if conv %}
+<h2 id="conversion">Conversion</h2>
+<p class="ops-tabs small">{% for d in windows %}{% if d == funnel_days %}<strong>{{ d }} days</strong>{% else %}<a href="/ops?funnel={{ d }}#conversion">{{ d }} days</a>{% endif %}{{ ' · ' if not loop.last }}{% endfor %}</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Conversion, {{ conv.window.label|lower }}">
+<table class="list ops-num ops-funnel">
+  <thead><tr><th>{{ conv.window.label }}</th><th>Count</th><th>Of the step before</th></tr></thead>
+  <tbody>
+  {% for key, label in funnel_steps %}
+  {%- set share = conv.window.share(key) %}
+  <tr{% if key == 'trials' %} class="ops-funnel-break"{% endif %}><th scope="row">{{ label }}</th><td>{{ conv.window.count(key) }}</td>
+    <td>{% if share is not none %}{{ share }}%{% else %}–{% endif %}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+<p class="muted small">Visits and click-throughs are totals per day that vaundro.com sends, with nothing about who it was, so they can't be followed into the app: they are the same days as the trials below them, not the same people.
+  From a trial on, each row follows the same workspaces.
+  {%- if conv.window.days_to_interview is not none %} Median time to their own interview: {{ conv.window.days_to_interview }} days.{% endif %}
+  {%- if conv.window.days_to_paid is not none %} Median time to paying: {{ conv.window.days_to_paid }} days.{% endif %}
+  {%- if conv.window.in_trial %} {{ conv.window.in_trial }} of these trials {{ 'is' if conv.window.in_trial == 1 else 'are' }} still running, so they may pay later.{% endif %}
+  The sample project's interviews don't count as their own. Workspaces with an operator in them are left out.
+  {%- if not conv.site_counts %} No site counts have arrived yet: they start once the site's counting script, which sends to this server, is live and <code>analytics = true</code> in <code>release.toml</code>.{% endif %}</p>
+
+<h3>By week</h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Conversion by week">
+<table class="list ops-num">
+  <thead><tr><th>Week</th><th>Visits</th><th>Click-throughs</th><th>Trials</th><th>Own interview</th><th>Paid</th><th>Still in trial</th></tr></thead>
+  <tbody>
+  {% for w in conv.weeks %}
+  <tr><th scope="row">{{ w.label }}</th><td>{{ w.visits }}</td><td>{{ w.clicks }}</td><td>{{ w.trials }}</td>
+    <td>{{ w.own_interview }}</td><td>{{ w.paid }}</td><td>{{ w.in_trial or '–' }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+<p class="muted small">Weeks run Monday to Sunday, UTC. A trial is counted in the week its workspace was made, and its interview and payment stay with that week whenever they happen.</p>
+{% endif %}
+
 <h2 id="customers">Customers and usage</h2>
 <p>{{ total }} workspace{{ '' if total == 1 else 's' }}{% if counts %}: {% for label, n in counts %}{{ n }} {{ label|lower }}{{ ', ' if not loop.last }}{% endfor %}{% endif %}.
   {% if total > rows|length %}<span class="muted">The newest {{ rows|length }} are listed.</span>{% endif %}</p>

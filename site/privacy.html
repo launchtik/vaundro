@@ -10,11 +10,13 @@
   <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="stylesheet" href="style.css?v=474c1a36">
-  <!-- release:if analytics | counter_url=https://demo.vaundro.com/e
+  <!-- release:if analytics | app_counter_url=https://app.vaundro.com/e | counter_url=https://demo.vaundro.com/e
   <meta name="vaundro-counter" content="{{counter_url}}">
+  <meta name="vaundro-counter" content="{{app_counter_url}}">
   <script src="/count.js" defer></script>
   release:then -->
   <meta name="vaundro-counter" content="https://demo.vaundro.com/e">
+  <meta name="vaundro-counter" content="https://app.vaundro.com/e">
   <script src="/count.js" defer></script>
   <!-- release:end -->
 </head>
@@ -90,8 +92,9 @@
     release:end -->
     <!-- release:if analytics -->
     <p>This site sets no cookies. It uses Cloudflare Web Analytics, which counts page views
-      without cookies and without keeping your IP address. It also counts a few clicks, such as
-      on the demo link, as totals per day, with nothing that identifies you.</p>
+      without cookies and without keeping your IP address. It also counts visits and a few clicks,
+      such as on the demo link or the link to sign up, as totals per day, with nothing that
+      identifies you.</p>
     <!-- release:end -->
 
   </main>

@@ -204,6 +204,10 @@ checked in `app/recording.py` and by a CHECK constraint). `play_link` turns it a
 "Play at 12:34" (start time for YouTube, Vimeo, Loom and media files; the time shown for other hosts).
 Migration 0025: `workspace_onboarding`, the time each workspace first reached each getting-started step, written by
 triggers on insert into projects/transcripts/highlights/ai_results (`app/onboarding.py`, `vaundro onboarding`).
+Migration 0048 adds `first_own_transcript_at` (a trigger that skips rows inserted inside `onboarding.loading_sample`,
+the sample project button) and `first_paid_at` (`onboarding.note_paid`, from Polar's paid orders). `app/funnel.py`
+turns them, with the site's `site_visit`/`trial_cta` counts (`POST /e`, which the hosted app also takes, site events
+only), into the Conversion section of `/ops`. Counts only: never read project, file or interview text there.
 Sessions: `expires_at` is fixed at sign-in + `SESSION_DAYS`; idle sign-out after `SESSION_IDLE_MINUTES` uses
 `last_seen_at` (refreshed at most every min(10 min, idle/4)). Hosted plans will bill per workspace, so membership and
 roles hang off workspaces, not off a separate org table.

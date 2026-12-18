@@ -374,6 +374,10 @@ button.link.copy-quote { font: inherit; min-width: 7.5em; text-align: left; }
 .ops-figures dd small { font-size: .8rem; color: var(--muted); }
 .ops-figures .ops-bad dd { color: var(--danger); }
 .ops-num td { font-variant-numeric: tabular-nums; }
+.table-scroll table.ops-funnel { min-width: 0; max-width: 34rem; }
+.ops-funnel tbody th { font-weight: normal; text-align: left; }
+.ops-funnel-break th, .ops-funnel-break td { border-top: 2px solid var(--fg); }
+.ops-tabs { margin: -.3rem 0 .5rem; }
 .ops-customers td { white-space: nowrap; }
 .ops-customers td:first-child { white-space: normal; min-width: 8rem; }
 .ops-flag td:first-child { box-shadow: inset 3px 0 0 var(--warn); }

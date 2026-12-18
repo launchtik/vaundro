@@ -10,6 +10,7 @@ from fastapi.responses import HTMLResponse
 from sqlalchemy.orm import Session
 
 from app import audit, billing, error_reports, onboarding, ops, support
+from app import funnel as conversion
 from app.api.deps import SessionDep
 from app.config import get_settings
 from app.models import User
@@ -19,13 +20,14 @@ router = APIRouter()
 
 
 @router.get("/ops", response_class=HTMLResponse, include_in_schema=False)
-def ops_page(request: Request, user: User = WebUser, db: Session = SessionDep):
+def ops_page(request: Request, funnel: int = 30, user: User = WebUser, db: Session = SessionDep):
     state = ops.access(user)
     if state == "hidden":
         return render_not_found(request)
     if state == "needs_2fa":
         return _render(request, "ops_2fa.html", status_code=403)
     now = billing.now()
+    days = funnel if funnel in conversion.WINDOWS else 30
     rows, total = ops.customers(db)
     page = dict(
         now=now, hosted=billing.enabled(), rev=ops.revenue(db, now), rows=rows, total=total,
@@ -34,7 +36,10 @@ def ops_page(request: Request, user: User = WebUser, db: Session = SessionDep):
         money=ops.money, size=ops.size, ago=ops.ago, renewal_days=ops.RENEWAL_DAYS,
         drill_due_days=ops.DRILL_DUE_DAYS, errors_on=error_reports.enabled(),
         resend_hook=get_settings().resend_webhook_secret is not None, errors_env=error_reports.environment(),
-        support=support.counts(db), tickets=support.open_by_workspace(db))
+        support=support.counts(db), tickets=support.open_by_workspace(db),
+        conv=conversion.build(db, days, now, get_settings().hosted_trial_days) if billing.enabled() else None,
+        funnel_days=days,
+        windows=conversion.WINDOWS, funnel_steps=conversion.STEPS)
     audit.record(db, "operator.dashboard_opened", request=request, actor=user)
     db.commit()
     return _render(request, "ops.html", **page)
