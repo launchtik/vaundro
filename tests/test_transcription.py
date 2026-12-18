@@ -12,7 +12,7 @@ from sqlalchemy import func, select, text
 from app.config import get_settings
 from app.db import SessionLocal
 from app.models import Highlight, Transcript, TranscriptionJob
-from app.transcription import engine, jobs
+from app.transcription import engine, jobs, routes
 from app.transcription.engine import Part, Result, TranscriptionError
 from tests.helpers import make_project
 
@@ -314,6 +314,22 @@ def test_upload_limits(client, tx_on, monkeypatch):
                          .where(TranscriptionJob.project_id == pid)) == 0
 
 
+def test_upload_limit_defaults(monkeypatch):
+    """app.vaundro.com sits behind Cloudflare, which refuses requests over 100 MiB; self-hosted servers keep 500
+    MB, and the setting still wins on either."""
+    s = get_settings()
+    monkeypatch.setattr(s, "transcribe_max_upload_mb", None)
+    monkeypatch.setattr(s, "hosted", False)
+    assert jobs.max_upload_mb() == 500
+    monkeypatch.setattr(s, "hosted", True)
+    assert jobs.max_upload_mb() == 100
+    # the largest accepted request, with the form's other fields, still gets through Cloudflare
+    assert jobs.max_upload_bytes() + routes.FORM_SLACK_BYTES < 104_857_600
+    assert "just the audio" in jobs.too_big_message()
+    monkeypatch.setattr(s, "transcribe_max_upload_mb", 2000)
+    assert jobs.max_upload_mb() == 2000
+
+
 def test_roles_for_recordings(client, new_client, tx_on):
     ws, proj = make_project(client)
     pid = proj["id"]
@@ -359,7 +375,7 @@ def test_upload_over_the_limit_is_refused_before_it_is_read(client, tx_on, monke
     assert r.status_code == 303 and "#recordings" in r.headers["location"]
     assert "larger+than+1+MB" in r.headers["location"].replace("%20", "+")
     r = client.post(f"/api/v1/projects/{pid}/recordings", files={"file": ("a.mp3", big)})
-    assert r.status_code == 413 and "larger than 1 MB" in r.json()["detail"]
+    assert r.status_code == 413 and "larger than 1 MB" in r.json()["detail"] and "just the audio" in r.json()["detail"]
 
     def chunked():  # no Content-Length: stopped once more than the limit has come in
         yield b'--b\r\nContent-Disposition: form-data; name="file"; filename="a.mp3"\r\n\r\n'
@@ -924,13 +940,13 @@ def test_dropped_recordings_of_any_audio_type_are_taken_and_size_is_checked(tmp_
     harness = _FAKE_DOM + """
 const input = el({}); input.multiple = false; input.files = []; input.msg = ""; input.setCustomValidity = m => input.msg = m;
 const picked = el({});
-const box = el({"data-accept": ".mp3,.m4a,audio/*,video/*", "data-max-bytes": String(500 * 1048576)});
+const box = el({"data-accept": ".mp3,.m4a,audio/*,video/*", "data-max-bytes": String(500 * 1000000)});
 box.querySelector = s => s === ".drop-input" ? input : picked; box.nextElementSibling = null;
 global.document = { querySelectorAll: () => [box] };
 global.DataTransfer = function () { const files = []; this.items = { add: f => files.push(f) }; this.files = files; };
 eval(fs.readFileSync(process.argv[2], "utf8"));
 for (const f of [{name: "memo.aiff", type: "audio/aiff", size: 10}, {name: "talk.mts", type: "video/mp2t", size: 10},
-                 {name: "notes.pdf", type: "application/pdf", size: 10}, {name: "call.mp3", type: "", size: 900 * 1048576}]) {
+                 {name: "notes.pdf", type: "application/pdf", size: 10}, {name: "call.mp3", type: "", size: 900 * 1000000}]) {
   box.listeners.drop({ preventDefault() {}, dataTransfer: { items: [], files: [f] } });
   console.log(JSON.stringify([input.files.map(x => x.name), picked.textContent, input.msg, box.classList.contains("too-big")]));
 }
@@ -939,8 +955,8 @@ for (const f of [{name: "memo.aiff", type: "audio/aiff", size: 10}, {name: "talk
     assert aiff == [["memo.aiff"], "memo.aiff", "", False]
     assert mts[0] == ["talk.mts"]
     assert pdf[0] == [] and "Left out 1 file of another type" in pdf[1]
-    assert big == [["call.mp3"], "call.mp3 is 900 MB; the limit on this server is 500 MB.",
-                   "call.mp3 is 900 MB; the limit on this server is 500 MB.", True]
+    assert big == [["call.mp3"], "call.mp3 is 900 MB, and the most this server accepts is 500 MB.",
+                   "call.mp3 is 900 MB, and the most this server accepts is 500 MB.", True]
 
 
 def test_recordings_page_reloads_only_when_a_recording_finishes(tmp_path):

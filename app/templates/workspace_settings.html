@@ -66,7 +66,7 @@
   workspace, so nothing here is overwritten. The file is checked first, and if anything in it is wrong nothing is
   imported. Private projects stay private.</p>
 <form method="post" action="/w/{{ ws.slug }}/import" enctype="multipart/form-data" class="stack small">
-  {{ drop('file', '.zip,application/zip', 'Workspace export (.zip)', max_bytes=import_max_mb * 1024 * 1024) }}
+  {{ drop('file', '.zip,application/zip', 'Workspace export (.zip)', max_bytes=import_max_mb * 1000000) }}
   <label class="check"><input type="checkbox" name="add_members" value="1"> Add the export's members who already
     have an account here, with their roles</label>
   <p class="muted small">Without this, you're the only member and can invite people later. People who don't have

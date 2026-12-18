@@ -220,7 +220,9 @@ class Settings(BaseSettings):
     transcribe_threads: int = 2                # CPU threads for one transcription
     transcribe_speakers: bool = True           # tell speakers apart ("Speaker 1", "Speaker 2")
     transcribe_max_minutes: int = 120          # longest recording accepted (memory: about 4 MB per minute while it runs)
-    transcribe_max_upload_mb: int = 500        # largest file accepted
+    # Largest file accepted, in MB (1 MB = 1,000,000 bytes). Unset: 100 on hosted servers, which sit behind
+    # Cloudflare (it refuses any request over 100 MiB), and 500 everywhere else. Self-hosters can set more.
+    transcribe_max_upload_mb: int | None = None
     transcribe_idle_unload_minutes: float = 5
     # Workspace re-import (app/workspace_import.py): largest export zip accepted through the web page or the API.
     import_max_mb: int = 500  # free the model's memory after this long with no work (0 = keep it loaded)
@@ -244,7 +246,7 @@ class Settings(BaseSettings):
                      "polar_product_team", "polar_product_business", "polar_product_starter_yearly",
                      "polar_product_team_yearly", "polar_product_business_yearly", "polar_launch_discount_starter",
                      "polar_launch_discount_team", "polar_launch_discount_business", "polar_launch_discount_starter_yearly",
-                     "polar_launch_discount_team_yearly", "polar_launch_discount_business_yearly", "launch_offer_limit", mode="before")
+                     "polar_launch_discount_team_yearly", "polar_launch_discount_business_yearly", "launch_offer_limit", "transcribe_max_upload_mb", mode="before")
     @classmethod
     def _blank_is_unset(cls, v):
         # docker-compose passes unset variables as empty strings.

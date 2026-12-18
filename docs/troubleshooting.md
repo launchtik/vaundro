@@ -128,8 +128,10 @@ Transcription needs about 2.5 GB with `whisper-turbo` and more for long recordin
 
 **"The recording is … long; the limit on this server is …"**, or the file is refused as too
 big.
-Raise `TRANSCRIBE_MAX_MINUTES` or `TRANSCRIBE_MAX_UPLOAD_MB`, with the memory note above in
-mind.
+Upload just the audio where you can: an .m4a or .mp3 of an hour is usually 30 to 60 MB, while
+the video of the same call can be several hundred. On your own server, raise
+`TRANSCRIBE_MAX_MINUTES` or `TRANSCRIBE_MAX_UPLOAD_MB`, with the memory note above in mind. Behind
+Cloudflare, keep the upload limit at 100 MB or less, because Cloudflare refuses larger requests.
 
 **"This file has no sound track."**, **"No speech was found in this recording."**
 Check that the file plays and has sound. A video with a separate audio file needs the audio

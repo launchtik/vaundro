@@ -57,7 +57,7 @@ Add a second service from the same repository, for the worker:
 | `TRANSCRIBE_THREADS` | `2` | CPU threads for one transcription |
 | `TRANSCRIBE_SPEAKERS` | `true` | Tell speakers apart ("Speaker 1", "Speaker 2") |
 | `TRANSCRIBE_MAX_MINUTES` | `120` | Longest recording accepted |
-| `TRANSCRIBE_MAX_UPLOAD_MB` | `500` | Largest file accepted. A proxy in front of the app may have its own limit (Cloudflare's free plan: 100 MB) |
+| `TRANSCRIBE_MAX_UPLOAD_MB` | `500` (`100` when `HOSTED` is on) | Largest file accepted, in MB (1 MB = 1,000,000 bytes). A proxy in front of the app may have its own limit: Cloudflare refuses any request over 100 MiB (104,857,600 bytes), so keep this at 100 or less behind Cloudflare. Without such a proxy, set it higher |
 | `TRANSCRIBE_IDLE_UNLOAD_MINUTES` | `5` | Free the model's memory after this many minutes with nothing to transcribe. `0` keeps it loaded |
 
 ## Speech models
@@ -72,7 +72,8 @@ Speed is the time until the transcript is ready, including telling speakers apar
 4-core cloud machine. On a Railway server (December 2026, `whisper-turbo`) 2 threads were only about
 10% slower than 4 (about 28 instead of 26 min per hour of audio) and used about 40% less CPU in total
 (about 50 instead of 86 CPU minutes per hour of audio), so more threads mostly cost more on hosts that
-bill CPU time. While a recording is being transcribed the worker uses about 2.5 to 2.8 GB of
+bill CPU time. On a Railway worker with 4 GB of memory and 2 vCPUs, a 1-hour recording took about
+28 minutes, peaked at about 2.75 GB with 2 threads, and cost about 4 US cents in CPU and memory. While a recording is being transcribed the worker uses about 2.5 to 2.8 GB of
 memory with `whisper-turbo` and about 1.6 GB with `parakeet-v3` or `whisper-small`, plus about 4 MB
 per minute of recording. After 5 minutes with nothing to do it frees the model and drops to about
 150 MB, which matters on hosts that bill memory by the second (Railway, Render, Fly). The next

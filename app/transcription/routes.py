@@ -67,15 +67,14 @@ class UploadLimit:
         if not m or scope.get("method") != "POST":
             return await self.app(scope, receive, send)
         limit = jobs.max_upload_bytes() + FORM_SLACK_BYTES
-        mb = get_settings().transcribe_max_upload_mb
-        too_big = f"The file is larger than {mb} MB, the limit on this server"
+        too_big = jobs.too_big_message()
         try:
             length = int(Headers(scope=scope).get("content-length") or -1)
         except ValueError:
             length = -1
         if length > limit:
             if scope["path"].startswith("/api/"):
-                response = JSONResponse({"detail": too_big[:1].lower() + too_big[1:]}, status_code=413,
+                response = JSONResponse({"detail": too_big + "."}, status_code=413,
                                         headers={"Connection": "close"})
             else:
                 response = RedirectResponse(f"/p/{m[1]}?{flash.query(too_big + '.')}#recordings", status_code=303,
@@ -89,7 +88,7 @@ class UploadLimit:
             if message["type"] == "http.request":
                 seen += len(message.get("body", b""))
                 if seen > limit:
-                    raise HTTPException(413, too_big[:1].lower() + too_big[1:])
+                    raise HTTPException(413, too_big + ".")
             return message
 
         return await self.app(scope, limited, send)
