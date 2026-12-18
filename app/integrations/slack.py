@@ -20,7 +20,7 @@ from app import webhooks
 from app.models import WebhookEndpoint, Workspace
 
 HOST = "hooks.slack.com"
-EVENTS = {**webhooks.EVENTS,
+EVENTS = {**{k: v for k, v in webhooks.EVENTS.items() if k != "audit.event"},  # the log stream is for webhooks
           "automation.urgent": "A highlight gets the urgent tag (the urgent automation)",
           "automation.review": "A tag reaches the review threshold (the review automation)"}
 MAX_CONNECTIONS = 5

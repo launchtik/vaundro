@@ -6,7 +6,7 @@ What changed in each Vaundro release, newest first. Upgrading is described in
 ## Not yet released
 
 On `main` since 0.1.0. Self-hosted servers get these with the next release; the hosted service
-gets them as they go out. New migrations (0015 to 0055) run on start.
+gets them as they go out. New migrations (0015 to 0056) run on start.
 
 ### Research
 
@@ -121,7 +121,7 @@ gets them as they go out. New migrations (0015 to 0055) run on start.
 - Service accounts: owners add non-person members with an editor or viewer role and their own API
   tokens; they can't sign in to the web app ([docs/api.md](docs/api.md)). Business on the hosted service.
 - Audit streaming: a webhook address can get every new activity log entry, signed and retried like
-  other webhooks ([docs/webhooks.md](docs/webhooks.md)). Business on the hosted service. Migration 0055.
+  other webhooks ([docs/webhooks.md](docs/webhooks.md)). Business on the hosted service. Migration 0056.
 
 ### Help
 
