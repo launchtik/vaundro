@@ -28,7 +28,9 @@ change that announces a new feature merges once that feature is released.
 ## How a release happens
 
 1. Merge to `main` once the tests pass. Railway deploys it to staging and the demo.
-2. Check staging (below). `/healthz` answers `ok`; sign in, open a project, search. If billing
+2. Check that staging has deployed the commit and `/healthz` answers `ok`. In GitHub Actions,
+   select **staging-e2e → Run workflow**, choose `main` and wait for the [browser checks](#browser-checks)
+   to pass before moving `live`. If billing
    changed, run the sandbox checks in [hosted.md](hosted.md#setting-it-up) step 5. If the release
    has a migration, the staging deploy log shows `alembic upgrade` reaching it.
 3. Move `live` to that commit:
@@ -79,6 +81,22 @@ with `POLAR_SERVER=production`, so it can't take real money.
 
 It uses Railway's generated address (`something.up.railway.app`), not a vaundro.com name: it
 isn't linked from anywhere, sign-up is closed, and Polar's sandbox webhook can reach it there.
+
+### Browser checks
+
+Once, create a confirmed staging account with password sign-in and a single writable workspace
+with slug `staging-e2e` (name it **Staging E2E**). Keep it empty of other research, integrations
+and automations. Add the HTTPS origin, email and password as GitHub Actions repository secrets
+`STAGING_E2E_URL`, `STAGING_E2E_EMAIL` and `STAGING_E2E_PASSWORD`. The workflow runs by hand only.
+
+Expect two passes (paste, highlight, tag and search, plus keyboard shortcuts) and four skips
+(email verification and journeys needing another account). Polar checkout and server restore
+stay separate from these browser checks. Each test deletes its own temporary project through
+the API, even on failure. Normal recycle bin retention applies.
+
+To run locally against staging, install the [browser dependencies](../CONTRIBUTING.md), set
+`VAUNDRO_E2E_BASE_URL`, `VAUNDRO_E2E_EMAIL` and `VAUNDRO_E2E_PASSWORD` in the test process
+and run `pytest tests/browser -q -rs`. No local database is needed.
 
 ### Variables
 

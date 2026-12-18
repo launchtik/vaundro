@@ -8,7 +8,10 @@ import os
 import pytest
 
 TEST_URL = os.environ.get("TEST_DATABASE_URL")
-if not TEST_URL:
+if os.environ.get("VAUNDRO_E2E_BASE_URL"):
+    # Browser helpers import app.db. Give its lazy engine an inert URL even if a real DB is configured.
+    TEST_URL = "postgresql+psycopg://localhost:1/unused"
+elif not TEST_URL:
     pytest.exit("TEST_DATABASE_URL is not set", returncode=2)
 os.environ["DATABASE_URL"] = TEST_URL
 os.environ.setdefault("WEBHOOKS_BACKGROUND", "false")  # tests send webhook messages by hand
@@ -33,6 +36,8 @@ ORIGIN = {"origin": "http://testserver"}  # browsers send Origin on posts; the a
 
 @pytest.fixture(scope="session")
 def app(alembic_cfg):
+    if os.environ.get("VAUNDRO_E2E_BASE_URL"):
+        pytest.fail("Remote mode only supports tests/browser and cannot reset a database")
     command.downgrade(alembic_cfg, "base")
     command.upgrade(alembic_cfg, "head")
     from app.main import app

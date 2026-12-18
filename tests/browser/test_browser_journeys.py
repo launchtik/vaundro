@@ -13,17 +13,8 @@ from playwright.sync_api import expect
 
 from app import mail
 from app.config import get_settings
-from tests.conftest import MAIN_EMAIL, MAIN_PASSWORD
+from tests.browser.conftest import local_only, log_in
 from tests.test_journeys import INTERVIEW, new_project, paste
-
-
-def log_in(page, email=MAIN_EMAIL, password=MAIN_PASSWORD):
-    page.goto("/login")
-    form = page.locator('form[action="/login"]')
-    form.locator('input[name="email"]').fill(email)
-    form.locator('input[name="password"]').fill(password)
-    form.locator("button").click()
-    expect(page).not_to_have_url(re.compile(r"/login"))
 
 
 def highlight_by_typing(page, words, tags="", note=""):
@@ -44,6 +35,7 @@ def highlight_by_typing(page, words, tags="", note=""):
 
 # 1. sign-up, then verification, then the first project
 
+@local_only("sign-up needs the in-memory confirmation email")
 def test_browser_01_signup_verify_first_project(new_page, live_settings, live_url, monkeypatch):
     monkeypatch.setattr(get_settings(), "allow_signup", True)
     email = f"newcomer-{uuid.uuid4().hex[:8]}@example.com"
@@ -73,10 +65,8 @@ def test_browser_01_signup_verify_first_project(new_page, live_settings, live_ur
 
 # 2. upload (paste), then highlight, then tag, then search
 
-def test_browser_02_paste_highlight_tag_search(new_page, client):
-    _, pid = new_project(client, "Browser", "Billing study")
-    page = new_page()
-    log_in(page)
+def test_browser_02_paste_highlight_tag_search(browser_project):
+    page, client, pid = browser_project
     page.goto(f"/p/{pid}")
     form = page.locator(f'form[action="/p/{pid}/transcripts/paste"]')
     form.locator("xpath=ancestor::details[1]/summary").click()
@@ -103,6 +93,7 @@ def test_browser_02_paste_highlight_tag_search(new_page, client):
 
 # 5. invite, then accept, then collaborate
 
+@local_only("inviting a colleague creates an account and workspace membership")
 def test_browser_05_invite_accept_collaborate(new_page, live_settings, live_url, client):
     slug, pid = new_project(client, "Browser team", "Team research")
     paste(client, pid, "Priya call", INTERVIEW)
@@ -137,6 +128,7 @@ def test_browser_05_invite_accept_collaborate(new_page, live_settings, live_url,
 
 # 6. private project, then permission restriction
 
+@local_only("checking private access needs a second workspace member")
 def test_browser_06_private_project(new_page, client, new_client):
     slug, pid = new_project(client, "Browser private", "Pricing secrets")
     editor = new_client()
@@ -162,6 +154,7 @@ def test_browser_06_private_project(new_page, client, new_client):
 
 # comments: mention someone from the menu, then they find it in their inbox
 
+@local_only("mentions and replies need a second account and inbox")
 def test_browser_comment_mention_inbox(new_page, client, new_client):
     slug, pid = new_project(client, "Browser talk", "Talk study")
     tid = paste(client, pid, "Priya call", INTERVIEW)["id"]

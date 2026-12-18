@@ -6,16 +6,23 @@ unchanged. The "browser" workflow (.github/workflows/browser.yml) installs both 
     pip install ".[dev,browser]" && playwright install --with-deps chromium
     pytest tests/browser
 
-The server runs in this process, on a free local port, against the same test database as the
+By default the server runs in this process, on a free local port, against the same test database as the
 TestClient journeys in tests/test_journeys.py. Settings changed with monkeypatch (sign-up on,
 mail kept in memory) therefore reach the server too.
 """
 import os
+import re
 import socket
 import threading
 import time
+import uuid
+from contextlib import contextmanager
+from urllib.parse import urlsplit
 
+import httpx
 import pytest
+
+from tests.conftest import MAIN_EMAIL, MAIN_PASSWORD
 
 try:
     from playwright import sync_api as playwright_api
@@ -31,7 +38,21 @@ def _free_port() -> int:
 
 
 @pytest.fixture(scope="session")
-def live_url(app, client):
+def live_url(request):
+    url = os.environ.get("VAUNDRO_E2E_BASE_URL")
+    if not url:
+        return request.getfixturevalue("local_server")
+    url = url.rstrip("/")
+    parsed = urlsplit(url)
+    local_http = parsed.scheme == "http" and parsed.hostname in ("localhost", "127.0.0.1")
+    if (not parsed.hostname or parsed.username is not None or parsed.path or parsed.query or parsed.fragment
+            or (parsed.scheme != "https" and not local_http)):
+        pytest.fail("VAUNDRO_E2E_BASE_URL must be an HTTPS origin or local test server")
+    return url
+
+
+@pytest.fixture(scope="session")
+def local_server(app, client):
     """The app on http://127.0.0.1:<port>. The `client` fixture has already made the first account."""
     import uvicorn
 
@@ -49,7 +70,8 @@ def live_url(app, client):
     thread.join(timeout=10)
 
 
-@pytest.fixture(scope="session")
+# Close Playwright’s event loop before non-browser tests call asyncio.run().
+@pytest.fixture(scope="module")
 def chromium():
     with playwright_api.sync_playwright() as p:
         try:
@@ -82,14 +104,16 @@ def new_page(chromium, live_url, request):
     def make():
         ctx = chromium.new_context(base_url=live_url)
         ctx.set_default_timeout(10_000)
-        ctx.tracing.start(screenshots=True, snapshots=True)
+        if not os.environ.get("VAUNDRO_E2E_BASE_URL"):  # remote traces would contain credentials
+            ctx.tracing.start(screenshots=True, snapshots=True)
         contexts.append(ctx)
         return ctx.new_page()
 
     yield make
     failed = getattr(request.node, "rep_call", None) is not None and request.node.rep_call.failed
     for i, ctx in enumerate(contexts):
-        ctx.tracing.stop(path=f"test-results/{request.node.name}-{i}.zip" if failed else None)
+        if not os.environ.get("VAUNDRO_E2E_BASE_URL"):
+            ctx.tracing.stop(path=f"test-results/{request.node.name}-{i}.zip" if failed else None)
         ctx.close()
 
 
@@ -107,3 +131,58 @@ def live_settings(live_url, monkeypatch):
     mail.outbox.clear()
     yield s
     mail.outbox.clear()
+
+
+def local_only(reason):
+    return pytest.mark.skipif(bool(os.environ.get("VAUNDRO_E2E_BASE_URL")), reason=f"Remote mode: {reason}")
+
+
+def log_in(page, email=MAIN_EMAIL, password=MAIN_PASSWORD):
+    page.goto("/login")
+    if os.environ.get("VAUNDRO_E2E_BASE_URL") and page.url != os.environ["VAUNDRO_E2E_BASE_URL"].rstrip("/") + "/login":
+        pytest.fail("Unexpected redirect before staging sign-in")
+    form = page.locator('form[action="/login"]')
+    form.locator('input[name="email"]').fill(email)
+    form.locator('input[name="password"]').fill(password)
+    form.locator("button").click()
+    playwright_api.expect(page).not_to_have_url(re.compile(r"/login"))
+
+
+@contextmanager
+def remote_project(client):
+    workspaces = client.get("/api/v1/workspaces").raise_for_status().json()
+    if len(workspaces) != 1 or workspaces[0]["slug"] != "staging-e2e":
+        pytest.fail("The test account must belong only to the staging-e2e workspace")
+    wid = workspaces[0]["id"]
+    name = f"Browser journey {uuid.uuid4().hex}"
+    response = client.post(f"/api/v1/workspaces/{wid}/projects", json={"name": name})
+    assert response.status_code == 201
+    project = response.json()
+    assert project["workspace_id"] == wid and project["name"] == name
+    pid = project["id"]
+    try:
+        yield pid
+    finally:
+        assert client.delete(f"/api/v1/projects/{pid}").status_code == 204
+
+
+@pytest.fixture
+def browser_project(request, new_page, live_url):
+    """A signed-in page and API client working in the same fresh project."""
+    page = new_page()
+    if not os.environ.get("VAUNDRO_E2E_BASE_URL"):
+        from tests.test_journeys import new_project
+
+        client = request.getfixturevalue("client")
+        _, pid = new_project(client, "Browser", "Billing study")
+        log_in(page)
+        yield page, client, pid
+        return
+
+    if not os.environ.get("VAUNDRO_E2E_EMAIL") or not os.environ.get("VAUNDRO_E2E_PASSWORD"):
+        pytest.fail("Set VAUNDRO_E2E_EMAIL and VAUNDRO_E2E_PASSWORD for remote mode")
+    log_in(page, os.environ["VAUNDRO_E2E_EMAIL"], os.environ["VAUNDRO_E2E_PASSWORD"])
+    cookies = {c["name"]: c["value"] for c in page.context.cookies(live_url)}
+    with httpx.Client(base_url=live_url, headers={"Origin": live_url}, cookies=cookies) as client:
+        with remote_project(client) as pid:
+            yield page, client, pid

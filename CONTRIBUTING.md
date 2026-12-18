@@ -48,6 +48,8 @@ pip install -e ".[dev,browser]" && playwright install chromium
 TEST_DATABASE_URL=postgresql+psycopg://app:app@localhost:5432/app_test pytest tests/browser
 ```
 
+For a manual run against staging, see [Browser checks](docs/releases.md#browser-checks).
+
 ## How the code is laid out
 
 [CLAUDE.md](CLAUDE.md) describes the layout, the data model and the rules
