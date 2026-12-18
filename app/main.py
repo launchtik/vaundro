@@ -14,7 +14,7 @@ from app import (alerts, auth, backups, billing, bin_web, comments_web, decision
                  mcp_server, ops_responses, ops_web, railway_audit, recycle_bin, reports_web, search_web, share_web, support_web,
                  usage_web, web, web_auth,
                  web_two_factor, web_workspace_rules)
-from app import account_web, cross_web, digest, email_web, evidence_web, tag_rules_web, collections_web, ai_team_web, webhooks, webhooks_web
+from app import account_web, redaction_web, cross_web, digest, email_web, evidence_web, tag_rules_web, collections_web, ai_team_web, webhooks, webhooks_web
 from app import scheduled_exports, scheduled_exports_web
 from app.billing import notices as billing_notices
 from app.billing import web as billing_web
@@ -71,6 +71,7 @@ app.include_router(cross_web.api_router, prefix="/api/v1")
 app.include_router(evidence_web.api_router, prefix="/api/v1")
 app.include_router(collections_web.api_router, prefix="/api/v1")
 app.include_router(transcription_routes.api_router, prefix="/api/v1")
+app.include_router(redaction_web.api_router, prefix="/api/v1")
 app.include_router(web_auth.router)
 app.include_router(web_two_factor.router)
 app.include_router(web_workspace_rules.router)
@@ -82,6 +83,7 @@ app.include_router(account_web.router)
 app.include_router(reports_web.router)
 app.include_router(webhooks_web.router)
 app.include_router(tag_rules_web.router)
+app.include_router(redaction_web.router)
 app.include_router(share_web.router)  # /s/{token}: shared reports
 app.include_router(collections_web.router)
 app.include_router(ai_team_web.router)

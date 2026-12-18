@@ -964,3 +964,14 @@ class AIQuestionTemplate(Base):
     question: Mapped[str] = mapped_column(Text)
     created_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class RedactionRules(Base):
+    """A workspace's redaction rules (migration 0045, app/redaction.py): terms, kinds ticked first, reminder."""
+    __tablename__ = "redaction_rules"
+    workspace_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("workspaces.id", ondelete="CASCADE"), primary_key=True)
+    terms: Mapped[list[str]] = mapped_column(ARRAY(Text), server_default="{}", default=list)
+    kinds: Mapped[list[str]] = mapped_column(ARRAY(Text), default=lambda: ["email", "phone", "address", "name", "payment"])
+    remind: Mapped[bool] = mapped_column(Boolean, server_default="false", default=False)
+    updated_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())

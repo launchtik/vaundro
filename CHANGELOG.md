@@ -6,7 +6,7 @@ What changed in each Vaundro release, newest first. Upgrading is described in
 ## Not yet released
 
 On `main` since 0.1.0. Self-hosted servers get these with the next release; the hosted service
-gets them as they go out. New migrations (0015 to 0044) run on start.
+gets them as they go out. New migrations (0015 to 0045) run on start.
 
 ### Research
 
@@ -52,6 +52,10 @@ gets them as they go out. New migrations (0015 to 0044) run on start.
   marked published ([docs/webhooks.md](docs/webhooks.md)).
 - Tagging rules: phrases that put a tag on new highlights, with a preview, no AI
   ([docs/tag-rules.md](docs/tag-rules.md)).
+- Redacting sensitive details: emails, phone numbers, addresses, names, card and account numbers
+  and your own terms, found and listed first, replaced only once a person confirms. The words also
+  go from the interview's saved versions, quotes, AI results and the recycle bin. Not
+  anonymization ([docs/redaction.md](docs/redaction.md)).
 
 ### Accounts and security
 

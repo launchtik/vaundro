@@ -73,6 +73,7 @@ NOT_EXPORTED = {
     "decision_versions": "earlier versions stay on this server; the export holds each decision note as it is now",
     "webhook_endpoints": "addresses and signing secrets belong to this server's set-up; add them again on the new one",
     "webhook_deliveries": "the server's own record of messages it sent",
+    "redaction_rules": "set up on this server by its owners; set them again on the new one",
     "tag_rules": "automation set up on this server; the tags it added are exported, and rules are made again there",
     "report_shares": "secret (links to reports); links never move to another server",
     "report_share_views": "the server's own record of who opened a shared link; stays where it happened",
