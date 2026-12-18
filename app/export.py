@@ -88,6 +88,8 @@ NOT_EXPORTED = {
     "scheduled_exports": "earlier exports stay on this server (an export never holds other exports)",
     "export_emails": "each owner's own email choices",
     "tag_suggestions": "AI suggestions waiting on this server; accepted ones are exported as the tags they added",
+    "retention_rules": "set up on this server by its owners; set it again on the new one",
+    "retention_notices": "warnings sent on this server; a rule on the new server warns again before deleting",
     "meaning_items": "search by meaning: made again from the interviews and highlights",
     "meaning_vectors": "search by meaning: made again from the interviews and highlights",
     "tag_suggestion_runs": "the server's own record of AI requests it made",
@@ -127,6 +129,7 @@ Highlight offsets (start_offset, end_offset) are character positions in the tran
 text. Times (start_ms, end_ms) are milliseconds from the start of the recording.
 
 recording_url is the link a team saved to its own copy of an interview's recording.
+archived_at is set when a retention rule archived the interview (read-only, hidden from lists).
 recording_link opens that recording at the highlight's time where the host allows it.
 Vaundro never kept the recordings themselves, so they are not in this export.
 """
@@ -280,7 +283,7 @@ def build_export(db: Session, ws: Workspace, who: User) -> tuple[bytes, list[Tra
                 "members": [_email(users, u) for u in project_people.get(p.id, []) if _email(users, u)],
                 "transcripts": [{"id": t.id, "title": t.title, "participant": t.participant,
                                  "interview_date": t.interview_date, "source": t.source, "source_ref": t.source_ref,
-                                 "recording_url": t.recording_url, "created_at": t.created_at, "file": t_files[t.id], "body": t.body,
+                                 "recording_url": t.recording_url, "archived_at": t.archived_at, "created_at": t.created_at, "file": t_files[t.id], "body": t.body,
                                  "segments": t.segments} for t in transcripts],
                 "highlights": [{"id": h.id, "transcript_id": h.transcript_id, "text": h.text, "note": h.note,
                                 "start_offset": h.start_offset, "end_offset": h.end_offset, "start_ms": h.start_ms,

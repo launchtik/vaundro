@@ -111,6 +111,8 @@ class Transcript(Base):
     # md5 of the text with spaces and case evened out, made by Postgres (migration 0047): finds an interview twice
     body_hash: Mapped[str | None] = mapped_column(Text, Computed("see migration", persisted=True), deferred=True)
     import_batch_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("import_batches.id", ondelete="SET NULL"))
+    # Set by a retention rule (app/retention.py, migration 0054): read-only, left out of default lists
+    archived_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
 
@@ -1180,3 +1182,23 @@ class OrgAIPolicy(Base):
     instructions: Mapped[str] = mapped_column(Text, server_default="", default="")
     updated_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class RetentionRule(Base):
+    """A workspace's retention rule (app/retention.py, migration 0054)."""
+    __tablename__ = "retention_rules"
+    workspace_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("workspaces.id", ondelete="CASCADE"), primary_key=True)
+    months: Mapped[int] = mapped_column(Integer)
+    action: Mapped[str] = mapped_column(Text)  # archive | delete
+    set_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    last_run_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    last_error: Mapped[str | None] = mapped_column(Text)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
+
+
+class RetentionNotice(Base):
+    """An interview a delete rule will remove, and when the owners were told (migration 0054)."""
+    __tablename__ = "retention_notices"
+    transcript_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("transcripts.id", ondelete="CASCADE"), primary_key=True)
+    workspace_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("workspaces.id", ondelete="CASCADE"))
+    warned_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

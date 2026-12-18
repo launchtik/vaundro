@@ -610,6 +610,7 @@ def run(db: Session, t: Transcript, findings: list[Finding], *, actor_id=None, w
     p = db.get(Project, t.project_id)
     if write:
         db.refresh(t, with_for_update=True)
+        db.info["archive_edit_ok"] = True  # redaction may change an archived interview (app/retention.py)
     old_title, old_body = t.title, t.body
     new_body, m = r.text(old_body)
     hl = list(db.scalars(select(Highlight).where(Highlight.transcript_id == t.id)))

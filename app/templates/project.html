@@ -47,6 +47,11 @@
   {% endif %}
 
   <h2>Transcripts <small class="muted">{{ '{:,}'.format(n_transcripts) }}</small></h2>
+  {% if show_archived %}
+  <p class="small">Archived by the workspace's <a href="/w/{{ ws.slug }}/retention">retention rule</a>: read-only and left out of search. <a href="/p/{{ project.id }}">Back to the current interviews</a></p>
+  {% elif n_archived %}
+  <p class="small muted"><a href="/p/{{ project.id }}?archived=1">{{ n_archived }} archived interview{{ 's' if n_archived != 1 }}</a> not listed.</p>
+  {% endif %}
   {% if jobs %}
   <ul id="recordings" class="jobs" data-poll="/p/{{ project.id }}/recordings.json">
     {% for j in jobs %}

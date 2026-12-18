@@ -243,7 +243,9 @@ def search(db: Session, q: str, *, project_id: uuid.UUID | None = None, workspac
     scope = project_id or workspace_id
     tsq = "websearch_to_tsquery('english', :q)"
     base = {"q": q, "scope": scope, "hidden": list(hidden)}
+    # t is the interview in both queries below (LEFT JOINed for highlights); archived ones are left out
     where_scope = (f"p.{'id' if project_id else 'workspace_id'} = :scope AND p.id <> ALL(CAST(:hidden AS uuid[]))"
+                   " AND t.archived_at IS NULL"
                    + (" AND p.id = ANY(CAST(:f_projects AS uuid[]))" if f.projects else ""))
     if f.projects:
         base["f_projects"] = list(f.projects)

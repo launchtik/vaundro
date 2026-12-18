@@ -122,8 +122,11 @@ def upload_transcripts(request: Request, files: list[UploadFile] = File(...),
 
 
 @router.get("/transcripts", response_model=list[TranscriptSummary])
-def list_transcripts(project: Project = Depends(get_project), db: Session = SessionDep):
-    return db.scalars(select(Transcript).where(Transcript.project_id == project.id).order_by(Transcript.created_at.desc())).all()
+def list_transcripts(project: Project = Depends(get_project), archived: bool = False, db: Session = SessionDep):
+    """Interviews in the project; ``archived=true`` lists the ones a retention rule archived instead."""
+    shown = Transcript.archived_at.is_not(None) if archived else Transcript.archived_at.is_(None)
+    return db.scalars(select(Transcript).where(Transcript.project_id == project.id, shown)
+                      .order_by(Transcript.created_at.desc())).all()
 
 
 def _transcript(db: Session, project: Project, transcript_id: uuid.UUID) -> Transcript:

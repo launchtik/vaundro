@@ -18,6 +18,7 @@ from app import imports_web, org_web
 from app import account_web, automations, automations_web, redaction_web, cross_web, digest, email_web, evidence_web, tag_rules_web, collections_web, ai_team_web, webhooks, webhooks_web
 from app import scheduled_exports, scheduled_exports_web
 from app import security_alerts, security_alerts_web  # noqa: F401 (security_alerts registers its session hooks)
+from app import retention, retention_web
 from app.ai import tag_suggest
 from app import meaning, meaning_web, tag_suggest_web
 from app.billing import notices as billing_notices
@@ -50,6 +51,7 @@ async def lifespan(app: FastAPI):
     meaning.start_background()             # vectors for search by meaning (not in demo mode)
     if not get_settings().demo_mode:
         scheduled_exports.start_background()  # app/scheduled_exports.py
+        retention.start_background()          # app/retention.py
     async with AsyncExitStack() as stack:
         if get_settings().mcp_http and not get_settings().demo_mode:  # MCP at /mcp (docs/mcp.md)
             mcp_app = mcp_server.web_app()
@@ -65,6 +67,7 @@ async def lifespan(app: FastAPI):
     automations.stop_background()
     meaning.stop_background()
     scheduled_exports.stop_background()
+    retention.stop_background()
     demo_mode.stop_background()
     railway_audit.stop_background()
     backups.stop_background()
@@ -113,6 +116,7 @@ app.include_router(bin_web.router)
 app.include_router(history_web.router)  # also turns on version saving (app/versions.py)
 app.include_router(email_web.router)
 app.include_router(scheduled_exports_web.router)
+app.include_router(retention_web.router)
 app.include_router(ops_web.router)
 app.include_router(org_web.router)
 app.include_router(ops_responses.router)

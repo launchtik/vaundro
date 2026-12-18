@@ -64,8 +64,8 @@ A locked control shows a small "Team plan" note beside it.
 
 Business is for several products or clients: one plan covers up to five workspaces, which
 share its 150 hours. Its payer manages people across them on one page
-([organization admin](organization.md)). Single sign-on and retention rules are planned for
-Business and not built yet; the [roadmap](https://vaundro.com/roadmap) shows where they stand.
+([organization admin](organization.md)), and owners can set [retention rules](retention.md). Single
+sign-on is planned for Business and not built yet; the [roadmap](https://vaundro.com/roadmap) shows where it stands.
 
 Hours reset each month on the day your billing period started, yearly plans included. A
 failed or stopped recording uses no time. Deleting a transcript gives no time back.

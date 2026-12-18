@@ -139,9 +139,8 @@ and what they can choose (`plan_ended`, `plan_limits` in
 `tests/test_billing_matrix.py` runs every plan change, monthly and yearly, against a
 workspace with one of everything and compares it row for row (also every plan and
 interval from trial to expiry, the launch-offer count and Business with five
-workspaces). When retention rules are built, its
-`test_rules_for_features_not_built_yet` fails as a reminder to test their row. Shared report links
-are tested in `tests/test_report_collab.py`.
+workspaces). Retention rules stopping with the plan are tested in `tests/test_retention.py`, shared
+report links in `tests/test_report_collab.py`.
 
 | Change | What happens |
 | --- | --- |

@@ -661,11 +661,16 @@ def project(project_id: uuid.UUID, request: Request, user: User = WebUser, db: S
 
 
 def _project_page(request: Request, db: Session, p: Project, ws: Workspace, status_code: int = 200, **extra) -> HTMLResponse:
-    n_transcripts = db.scalar(select(func.count()).select_from(Transcript).where(Transcript.project_id == p.id))
+    # Interviews a retention rule archived (app/retention.py) are listed only with ?archived=1.
+    show_archived = request.query_params.get("archived") == "1"
+    shown = Transcript.archived_at.is_not(None) if show_archived else Transcript.archived_at.is_(None)
+    n_archived = db.scalar(select(func.count()).select_from(Transcript).where(Transcript.project_id == p.id,
+                                                                              Transcript.archived_at.is_not(None)))
+    n_transcripts = db.scalar(select(func.count()).select_from(Transcript).where(Transcript.project_id == p.id, shown))
     page = _page_of(request, n_transcripts)
     # The list needs no transcript text: leaving it out keeps a page of long interviews quick to load.
     transcripts = _paged(db, select(Transcript).options(defer(Transcript.body), defer(Transcript.segments))
-                         .where(Transcript.project_id == p.id)
+                         .where(Transcript.project_id == p.id, shown)
                          .order_by(Transcript.interview_date.desc().nulls_last(), Transcript.created_at.desc(),
                                    Transcript.id.desc()), page)
     h_counts = dict(db.execute(select(Highlight.transcript_id, func.count()).where(Highlight.project_id == p.id)
@@ -683,7 +688,7 @@ def _project_page(request: Request, db: Session, p: Project, ws: Workspace, stat
     return _render(request, "project.html", status_code=status_code, ws=ws, project=p, transcripts=transcripts,
                    n_suggestions=n_suggestions,
                    first_run=_first_run(request, db, p, ws, n_transcripts, h_counts),
-                   n_transcripts=n_transcripts, pager=_pager(request, page, n_transcripts, len(transcripts)),
+                   n_transcripts=n_transcripts, n_archived=n_archived, show_archived=show_archived, pager=_pager(request, page, n_transcripts, len(transcripts)),
                    h_counts=h_counts, sample_questions=samples, tour_first=tour_first, **extra,
                    unlinked=h_counts.get(None, 0), tags=tags, tag_counts=spread.by_tag(db, ws.id, p.id),
                    fields=FIELDS, field_labels=FIELD_LABELS, jobs=transcription_jobs.jobs_for(db, p.id),

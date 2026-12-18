@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% from "_plan_note.html" import plan_note %}
+{% block title %}Retention rules · {{ ws.name }}{% endblock %}
+{% block crumbs %}<span>/</span><a href="/w/{{ ws.slug }}/settings">Settings</a><span>/</span><span>Retention rules</span>{% endblock %}
+{% macro row(t, extra=None) %}
+<tr><td><a href="/p/{{ t.project_id }}/t/{{ t.id }}">{{ t.title }}</a></td><td>{{ projects.get(t.project_id, '') }}</td>
+  <td>{{ (t.interview_date or t.created_at.date()).strftime('%-d %b %Y') }}</td>{% if extra %}<td>{{ extra }}</td>{% endif %}</tr>
+{% endmacro %}
+{% block content %}
+<h1>Retention rules {{ plan_note(plan_state, 'retention') }}</h1>
+<p>Keep interviews only as long as you need them. Interviews older than the period you set (counted from the
+  interview date, or the day the interview was added when it has none) are archived or deleted, with their
+  highlights, once a day. Every run, and every interview it archives or deletes, is recorded in the activity log.
+  The rule covers every project, private ones included, which is why only owners can see this page.</p>
+<ul class="small">
+  <li><strong>Archive</strong>: the interview stays, read-only, and is left out of the project's interview list and
+    search. Turning the rule off brings every archived interview back.</li>
+  <li><strong>Delete</strong>: the owners get an email {{ notice_days }} days before an interview is deleted. It then
+    goes to the <a href="/w/{{ ws.slug }}/bin">recycle bin</a>, where an owner can restore it until the bin period ends.</li>
+</ul>
+
+{% if not allowed and not r %}
+<p>Retention rules are on the {{ plan_names('retention') }}. A workspace owner can change the plan under Billing.</p>
+{% else %}
+{% if not allowed %}<p class="warn small">This workspace's plan no longer includes retention rules, so nothing is archived or deleted. The rule is kept and starts again if the plan comes back.</p>{% endif %}
+{% if demo %}
+<p class="muted">Retention rules aren't available in the demo.</p>
+{% else %}
+<form method="post" action="/w/{{ ws.slug }}/retention" class="stack small">
+  <label>Interviews older than
+    <input type="number" name="months" min="1" max="{{ max_months }}" value="{{ r.months if r else 24 }}"{% if not allowed %} disabled{% endif %}> months</label>
+  <fieldset class="plain">
+    <legend>What happens to them</legend>
+    <label class="check"><input type="radio" name="action" value="off"{% if not r %} checked{% endif %}> Nothing (off)</label>
+    {% for key, label in actions.items() %}
+    <label class="check"><input type="radio" name="action" value="{{ key }}"{% if r and r.action == key %} checked{% endif %}{% if not allowed %} disabled{% endif %}> {{ label }}</label>
+    {% endfor %}
+  </fieldset>
+  <p><button>Save</button></p>
+</form>
+{% if r %}
+<p class="small">{% if r.last_run_at %}Last run <time datetime="{{ r.last_run_at.isoformat() }}">{{ r.last_run_at.strftime('%-d %b %Y, %H:%M') }} UTC</time>.{% else %}Not run yet: the first run is within the next day.{% endif %}
+  {% if r.last_error %}<span class="warn">{{ r.last_error }}</span>{% endif %}</p>
+{% endif %}
+{% endif %}
+
+{% if plan and allowed %}
+<h2>What the next run does</h2>
+{% if r.action == 'archive' %}
+{% if plan.now %}
+<p class="small">Archives {{ plan.now|length }} interview{{ 's' if plan.now|length != 1 }}:</p>
+<table class="list stack-sm small"><thead><tr><th>Interview</th><th>Project</th><th>Dated</th></tr></thead>
+  <tbody>{% for t in plan.now %}{{ row(t) }}{% endfor %}</tbody></table>
+{% else %}<p class="muted">Nothing to archive.</p>{% endif %}
+{% else %}
+{% if plan.now %}
+<p class="small">Deletes {{ plan.now|length }} interview{{ 's' if plan.now|length != 1 }} (the owners were told {{ notice_days }} days ago):</p>
+<table class="list stack-sm small"><thead><tr><th>Interview</th><th>Project</th><th>Dated</th></tr></thead>
+  <tbody>{% for t in plan.now %}{{ row(t) }}{% endfor %}</tbody></table>
+{% endif %}
+{% if plan.warn %}
+<p class="small">Emails the owners that {{ plan.warn|length }} interview{{ 's' if plan.warn|length != 1 }} will be deleted {{ notice_days }} days later:</p>
+<table class="list stack-sm small"><thead><tr><th>Interview</th><th>Project</th><th>Dated</th></tr></thead>
+  <tbody>{% for t in plan.warn %}{{ row(t) }}{% endfor %}</tbody></table>
+{% endif %}
+{% if plan.waiting %}
+<p class="small">Already announced, deleted on the date shown:</p>
+<table class="list stack-sm small"><thead><tr><th>Interview</th><th>Project</th><th>Dated</th><th>Deleted from</th></tr></thead>
+  <tbody>{% for t, on in plan.waiting %}{{ row(t, on.strftime('%-d %b %Y')) }}{% endfor %}</tbody></table>
+{% endif %}
+{% if not (plan.now or plan.warn or plan.waiting) %}<p class="muted">Nothing to delete.</p>{% endif %}
+{% endif %}
+{% endif %}
+{% endif %}
+{% endblock %}
