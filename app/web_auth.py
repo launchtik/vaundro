@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 
 from app import (access_log, account_web, audit, auth, billing, deletion, demo_mode, email_links, export, invite_mail,
                  log_tools, mail, org, terms, two_factor, usage, workspace_import, workspace_rules)
+from app import service_accounts
 from app.api.deps import SessionDep
 from app.config import get_settings
 from app.models import ApiToken, User, Workspace, WorkspaceInvite, WorkspaceMember
@@ -685,8 +686,10 @@ def workspace_delete(slug: str, request: Request, confirm: str = Form(""), user:
 # --- workspace members ------------------------------------------------------------------------------------
 
 def _members_page(request: Request, db: Session, ws: Workspace, **extra):
-    members = db.scalars(select(WorkspaceMember).where(WorkspaceMember.workspace_id == ws.id)
+    members = db.scalars(select(WorkspaceMember).join(User, User.id == WorkspaceMember.user_id)
+                         .where(WorkspaceMember.workspace_id == ws.id, User.service_workspace_id.is_(None))
                          .order_by(WorkspaceMember.created_at)).all()
+    extra.setdefault("service_accounts", service_accounts.for_workspace(db, ws.id))
     invites = db.scalars(select(WorkspaceInvite).where(
         WorkspaceInvite.workspace_id == ws.id, WorkspaceInvite.accepted_at.is_(None),
         WorkspaceInvite.expires_at > auth.now()).order_by(WorkspaceInvite.created_at.desc())).all()
@@ -718,6 +721,8 @@ def invite(slug: str, request: Request, email: str = Form(""), role: str = Form(
         if existing is not None:  # already has an account here: add them straight away
             if auth.member_role(db, existing, ws.id):
                 return _redirect(f"/w/{slug}/members", f"{existing.email} is already a member.")
+            if existing.is_service:
+                return _redirect(f"/w/{slug}/members", "That address belongs to a service account.")
             if problem := workspace_rules.join_problem(ws, existing.email):
                 return _redirect(f"/w/{slug}/members", problem)
             if problem := billing.member_limit_problem(db, ws, role=role):
@@ -759,6 +764,8 @@ def change_role(slug: str, user_id: uuid.UUID, request: Request, role: str = For
     m = db.get(WorkspaceMember, (ws.id, user_id))
     if m is None or role not in auth.ROLES:
         raise HTTPException(404, "member not found")
+    if m.user.is_service:
+        return _redirect(f"/w/{slug}/service-accounts", "Change a service account's role on this page.")
     if problem := org.role_change_problem(db, ws, m, role, self_=user_id == user.id):
         return _redirect(f"/w/{slug}/members", problem)
     old = m.role
@@ -779,6 +786,8 @@ def remove_member(slug: str, user_id: uuid.UUID, request: Request, user: User = 
     m = db.get(WorkspaceMember, (ws.id, user_id))
     if m is None:
         raise HTTPException(404, "member not found")
+    if m.user.is_service:
+        return _redirect(f"/w/{slug}/service-accounts", "Remove a service account on this page.")
     if problem := org.removal_problem(db, ws, m, self_=leaving_self):
         return _redirect(f"/w/{slug}/members", problem)
     email = m.user.email

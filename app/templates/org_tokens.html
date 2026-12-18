@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Organization tokens{% endblock %}
+{% block crumbs %}<span>/</span><a href="/org">Organization</a><span>/</span><span>API tokens</span>{% endblock %}
+{% block content %}
+<h1>API tokens</h1>
+<p class="muted">Every API token held by people and service accounts in the workspaces your Business plan covers. A token works in every workspace its account belongs to, including ones outside this plan. Revoking one stops it at once.</p>
+{% for sub, tokens, roles in orgs %}
+<section class="stack" id="org-{{ sub.id }}">
+{% if orgs|length > 1 %}<h2>Business plan {{ loop.index }}</h2>{% endif %}
+{% if not tokens %}
+<p class="muted">Nobody in these workspaces has an API token.</p>
+{% else %}
+<table class="list stack-sm">
+  <thead><tr><th>Who</th><th>Token</th><th>Scope</th><th>Last used</th><th><span class="visually-hidden">Actions</span></th></tr></thead>
+  <tbody>
+  {% for t, owner in tokens %}
+  <tr>
+    <td class="who">{{ owner.display_name }}{% if owner.is_service %} <span class="badge">service account</span>{% elif owner.name %} <span class="muted">{{ owner.email }}</span>{% endif %}
+      {%- for ws, role in roles.get(t.user_id, []) %} <span class="badge">{{ ws.name }}: {{ role }}</span>{% endfor %}</td>
+    <td data-label="Token">{{ t.name }} <span class="muted">{{ t.prefix }}…</span></td>
+    <td data-label="Scope">{{ t.scope }}</td>
+    <td data-label="Last used">{% if t.last_used_at %}{{ t.last_used_at.strftime('%Y-%m-%d %H:%M') }} UTC{% else %}<span class="muted">never</span>{% endif %}</td>
+    <td><form method="post" action="/org/{{ sub.id }}/tokens/{{ t.id }}/revoke" class="inline small"><button class="secondary">Revoke</button></form></td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+</section>
+{% endfor %}
+{% endblock %}

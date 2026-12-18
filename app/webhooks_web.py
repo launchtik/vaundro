@@ -96,7 +96,7 @@ async def webhook_edit(slug: str, endpoint_id: str, request: Request, user: User
         url = webhooks.check_url(str(form.get("url", "")))
         if url != ep.url:
             webhooks.check_reachable(url)
-        events = webhooks.clean_events(form.getlist("events"))
+        events = webhooks.clean_events(form.getlist("events"), db, ws)
     except webhooks.WebhookError as e:
         return _endpoint_page(request, db, ws, ep, error=str(e))
     changes = []

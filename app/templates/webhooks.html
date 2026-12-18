@@ -42,7 +42,7 @@
     <input name="description" maxlength="200" value="{{ form.get('description', '') if form else '' }}"></label>
   <fieldset class="checks">
     <legend>Send when</legend>
-    {% set chosen = form.getlist('events') if form else events.keys()|list %}
+    {% set chosen = form.getlist('events') if form else events.keys()|reject('equalto', 'audit.event')|list %}
     {% for key, label in events.items() %}
     <label class="check"><input type="checkbox" name="events" value="{{ key }}"{% if key in chosen %} checked{% endif %}> {{ label }} <code class="small">{{ key }}</code></label>
     {% endfor %}

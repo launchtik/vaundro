@@ -14,6 +14,7 @@ up to 10 addresses. Every change is written to the workspace's activity log.
 | `interview.added` | An interview is added to a project: pasted, uploaded, imported or transcribed. |
 | `highlight.tagged` | A tag is put on a highlight, by a person, an import or a [tagging rule](tag-rules.md). |
 | `report.published` | An editor marks a report published (the button on the report). |
+| `audit.event` | Anything is written to the workspace's activity log (audit streaming, below). |
 | `ping` | Someone presses **Send a test** on the address's page. |
 
 Pick the events each address gets when you add it, and change them later on its page.
@@ -91,6 +92,17 @@ Addresses must use `https://`. Vaundro refuses private, loopback, link-local and
 when you save the address and just before each send, so a name that later points inside a network is caught.
 
 A self-hosted server can allow its own network (and plain `http://`) with `WEBHOOK_ALLOW_PRIVATE_URLS=true`.
+
+## Audit streaming
+
+Tick **An activity log entry is made** on an address to get every new activity log entry as it happens: sign-ins,
+role changes, tokens made or revoked, exports, deletions and the rest. The message's `data.entry` holds the
+entry as owners see it on the activity log page: `action`, `what` (its label), `at`, `actor_id`, `actor_email`,
+`target`, `ip`, `details` and `workspace_entry` (false for account events such as signing in, which go to every
+workspace the person belongs to). Messages are signed, retried and refused for private addresses like every
+other event. The activity log itself stays the record; the stream is a copy for your own SIEM or log store.
+
+On the hosted service audit streaming is part of the Business plan; the other events need Team or Business.
 
 ## Plans
 

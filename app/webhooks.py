@@ -62,6 +62,7 @@ EVENTS = {
     "interview.added": "An interview is added",
     "highlight.tagged": "A highlight is tagged",
     "report.published": "A report is published",
+    "audit.event": "An activity log entry is made (audit streaming)",
 }
 MAX_ENDPOINTS = 10
 TIMEOUT = 10
@@ -183,10 +184,14 @@ def endpoints(db: Session, workspace_id: uuid.UUID) -> list[WebhookEndpoint]:
                            .order_by(WebhookEndpoint.created_at)))
 
 
-def clean_events(chosen) -> list[str]:
+def clean_events(chosen, db: Session | None = None, ws: Workspace | None = None) -> list[str]:
     out = [e for e in EVENTS if e in set(chosen or [])]
     if not out:
         raise WebhookError("Pick at least one event to send.")
+    if "audit.event" in out and db is not None:  # audit streaming is its own plan feature (app/audit_stream.py)
+        from app import billing
+        if problem := billing.feature_problem(db, ws, "audit_streaming"):
+            raise WebhookError(problem)
     return out
 
 
@@ -202,7 +207,7 @@ def create(db: Session, ws: Workspace, user_id, url: str, events, description: s
     check_reachable(url)
     secret = new_secret()
     ep = WebhookEndpoint(workspace_id=ws.id, url=url, description=" ".join((description or "").split())[:200] or None,
-                         events=clean_events(events), secret_enc=encrypt(secret), include_quotes=include_quotes,
+                         events=clean_events(events, db, ws), secret_enc=encrypt(secret), include_quotes=include_quotes,
                          include_private=include_private, created_by=user_id)
     db.add(ep)
     db.flush()
@@ -279,8 +284,11 @@ def _live_endpoints(db: Session, ws: Workspace, event: str) -> list[WebhookEndpo
     eps = [e for e in db.scalars(select(WebhookEndpoint).where(WebhookEndpoint.workspace_id == ws.id,
                                                                WebhookEndpoint.enabled.is_(True)))
            if event in e.events]
-    # Slack connections (app/integrations/slack.py) are the "integrations" plan feature, webhooks their own.
-    allowed = {k: billing.allows(db, ws, FEATURE if k == "webhook" else "integrations") for k in {e.kind for e in eps}}
+    # Slack connections (app/integrations/slack.py) are the "integrations" plan feature, webhooks their own;
+    # the activity log stream (audit.event) is "audit_streaming".
+    webhook_feature = "audit_streaming" if event == "audit.event" else FEATURE
+    allowed = {k: billing.allows(db, ws, webhook_feature if k == "webhook" else "integrations")
+               for k in {e.kind for e in eps}}
     return [e for e in eps if allowed[e.kind]]
 
 

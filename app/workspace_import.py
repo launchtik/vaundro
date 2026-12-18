@@ -616,7 +616,8 @@ def _people(db: Session, ws: Workspace, plan: _Plan, importer: User, add_members
         .where(WorkspaceMember.workspace_id == ws.id))}
     wanted = [m for m in plan.members if m["email"] not in present]
     accounts = {u.email: u for u in db.scalars(select(User).where(
-        User.email.in_([m["email"] for m in wanted]), User.email_confirmed_at.is_not(None)))} if wanted else {}
+        User.email.in_([m["email"] for m in wanted]), User.email_confirmed_at.is_not(None),
+        User.service_workspace_id.is_(None)))} if wanted else {}
     owners_first = sorted(wanted, key=lambda m: ROLES.index(m["role"]))
     room_used = 0
     for m in owners_first:

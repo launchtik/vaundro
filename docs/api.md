@@ -28,6 +28,16 @@ curl -H "Authorization: Bearer vd_..." https://research.example.com/api/v1/me
   Past that, requests get `429` with a `Retry-After` header in seconds. Self-hosted servers have
   no limit.
 
+### Service accounts
+
+For scripts and other tools, an owner can add a **service account** under **Members**, then
+**Service accounts**: a member of one workspace with a name, a role (editor or viewer, never owner)
+and its own API tokens. It can't sign in to the web app, can't join another workspace, gets no
+email, and is listed apart from people. Its tokens work like anyone's and stop working the moment
+they're revoked or the account is removed; both are written to the activity log. A workspace can
+have 20. On the hosted service they're part of the Business plan, and an editor service account
+counts against the plan's editors.
+
 From a browser session, pages can also call the API; writes must come from the same site.
 
 ## Examples
