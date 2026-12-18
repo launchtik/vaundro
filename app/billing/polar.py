@@ -29,7 +29,7 @@ import time
 import urllib.error
 import urllib.request
 import uuid
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Any, Callable
 
 from sqlalchemy import select
@@ -424,4 +424,45 @@ def handle_webhook(db: Session, body: bytes, headers: Any) -> str:
     db.add(BillingWebhookEvent(id=msg_id, event_type=etype[:100],
                                polar_subscription_id=_str(data.get("id")) if etype.startswith("subscription.") else None))
     db.commit()
+    if etype.startswith("subscription."):
+        outcome += match_launch_discount(db, data)
     return outcome
+
+
+ACTIVE_FOR_DISCOUNT = {"active", "trialing", "past_due"}
+
+
+def match_launch_discount(db: Session, data: dict, now: datetime | None = None) -> str:
+    """Keep a founding customer on the launch price of the plan they are on now.
+
+    Polar keeps a subscription's discount when its product changes, and the launch discounts are fixed
+    amounts per plan, so a founding Starter customer moving to Team would pay $79 (Team's $89 less
+    Starter's $10) instead of Team's $59 launch price. Decided 18 Dec 2026: they get the new plan's launch
+    price. So when a founding subscription's discount isn't the launch discount for its plan and interval,
+    it is swapped through ``PATCH /v1/subscriptions/{id}`` (Polar applies it from the next charge). Only while
+    the launch price still applies (the first LAUNCH_MONTHS months). Polar's webhook for the change then
+    carries the right discount, so this runs once. A subscription with no discount left is never given one. A failure is logged and never fails the webhook."""
+    from app import ops
+
+    sid = _str(data.get("id"))
+    if not sid or _str(data.get("status")) not in ACTIVE_FOR_DISCOUNT or data.get("ended_at"):
+        return ""
+    sub = db.scalar(select(BillingSubscription).where(BillingSubscription.polar_subscription_id == sid))
+    if sub is None or not sub.founding or not ops.launch_price_applies(sub, now or datetime.now(timezone.utc)):
+        return ""
+    product_id = _str(data.get("product_id")) or _str(_obj(data.get("product")).get("id"))
+    plan = billing.product_ids().get(product_id)
+    interval = billing.product_interval(product_id)
+    want = billing.launch_discounts(interval or "month").get(plan) if plan else None
+    have = _str(data.get("discount_id")) or _str(_obj(data.get("discount")).get("id"))
+    # Only replace one launch discount with another. No discount means Polar's 12 months ran out (or it
+    # was taken off on purpose): adding one then would start a new 12 months.
+    if not want or want == have or have not in billing.launch_discount_ids():
+        return ""
+    try:
+        _call("PATCH", f"/v1/subscriptions/{sid}", {"discount_id": want})
+    except PolarError as e:
+        log.warning("could not move founding subscription %s to the %s launch discount: %s", sid, plan, e)
+        return ", launch discount not swapped (Polar error)"
+    log.info("founding subscription %s moved to the %s %s launch discount", sid, plan, interval)
+    return f", launch discount swapped to {plan}"
