@@ -115,8 +115,10 @@
 <p>This deletes <strong>{{ ws.name }}</strong> and everything in it straight away:
   {{ counts.projects }} project{{ 's' if counts.projects != 1 }}, {{ counts.transcripts }} transcript{{ 's' if counts.transcripts != 1 }},
   {{ counts.highlights }} highlight{{ 's' if counts.highlights != 1 }}, {{ counts.tags }} tag{{ 's' if counts.tags != 1 }},
-  saved AI results, the saved AI key, members and invite links. It cannot be undone, so download an export first if
-  you may need any of it. The activity log and transcript access log keep their entries for at least a year.</p>
+  reports and their earlier versions, decision notes, comments, saved AI results and questions, the saved AI key,
+  recordings waiting to be transcribed, members, invite links and everything in the recycle bin. It cannot be undone,
+  so download an export first if you may need any of it. The activity log and transcript access log keep their entries
+  for at least a year. {{ backup_note() }}</p>
 {% if plan_state and plan_state.subscription and plan_state.status in ('active', 'past_due') %}
 <p class="warn">Deleting the workspace doesn't cancel its {{ plan_state.plan.name }} plan. Cancel it first under
   <a href="/w/{{ ws.slug }}/billing">Billing</a> if you don't want to be charged again.</p>

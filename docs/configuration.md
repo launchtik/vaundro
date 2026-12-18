@@ -140,6 +140,7 @@ such as Cloudflare R2. Off until the first five are set. Setup and restore steps
 | `BACKUP_S3_REGION` | `auto` | `auto` for R2; the bucket's region on other services |
 | `BACKUP_PREFIX` | empty | Put before each copy's name, e.g. `prod/` |
 | `BACKUP_HOUR_UTC` | `18` | Hour of the nightly copy in UTC (18 = 03:00 in Seoul) |
+| `BACKUP_KEEP_DAYS` | `30` | How many days the bucket's lifecycle rule keeps each copy. Vaundro doesn't delete copies; this only tells people, next to the delete buttons, when deleted data is gone from backups too. Set it to match the rule |
 
 ## Alerts
 

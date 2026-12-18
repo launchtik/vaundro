@@ -52,8 +52,11 @@ deletes one for good. Deleting through the API puts things in the bin the same
 way the web pages do.
 
 On the hosted service the recycle bin is on every plan. A workspace that is
-read-only because of its plan can still delete things from the bin for good,
-but can't restore them until the plan works again.
+read-only because of its plan (the plan ended, or it is an extra workspace a
+smaller plan doesn't cover) can still restore things from the bin and delete
+them for good. Items still leave the bin for good when their days are up,
+whatever the plan, so a read-only workspace doesn't have to pay again to get
+back something it deleted by mistake.
 
 ## Version history
 

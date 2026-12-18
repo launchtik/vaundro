@@ -271,7 +271,8 @@ def test_bin_is_not_in_the_export(client, study):
     assert "Pricing was fine for us" not in r.content.decode("utf-8", "ignore")
 
 
-def test_read_only_plan_can_delete_for_good_but_not_restore(client, monkeypatch, study):
+def test_read_only_plan_can_restore_and_delete_for_good(client, monkeypatch, study):
+    """The bin keeps deleting what's past its days whatever the plan, so restoring can't wait for a new plan."""
     from app import billing
     ws, pid = study["ws"], study["pid"]
     client.delete(f"/api/v1/projects/{pid}/highlights/{study['h1']}")
@@ -281,7 +282,13 @@ def test_read_only_plan_can_delete_for_good_but_not_restore(client, monkeypatch,
         if str(w.id) == ws["id"]:
             raise billing.PlanLocked(w, "This workspace is read-only.")
     monkeypatch.setattr(billing, "check_writable", locked)
-    assert client.post(f"/api/v1/workspaces/{ws['id']}/bin/{e['id']}/restore").status_code == 402
+    assert client.post(f"/api/v1/workspaces/{ws['id']}/bin/{e['id']}/restore").status_code == 200
+    assert study["h1"] in _highlights(client, pid)
+    assert client.delete(f"/api/v1/projects/{pid}/highlights/{study['h1']}").status_code == 402  # still read-only
+    monkeypatch.undo()
+    client.delete(f"/api/v1/projects/{pid}/highlights/{study['h1']}")
+    e = _entry(client, ws["id"], study["h1"])
+    monkeypatch.setattr(billing, "check_writable", locked)
     assert client.delete(f"/api/v1/workspaces/{ws['id']}/bin/{e['id']}").status_code == 204
 
 

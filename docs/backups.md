@@ -49,7 +49,9 @@ The Docker image includes `pg_dump` and `age`. Without Docker, install `postgres
    It prints the public key (`age1...`). Keep the file safe and off the server, for example in
    your password manager. Without it the copies can't be opened.
 2. **Make a bucket.** On Cloudflare: R2, Create bucket. Add a lifecycle rule that deletes
-   objects after the number of days you want to keep (for example 30).
+   objects after the number of days you want to keep (for example 30). If it isn't 30, set
+   `BACKUP_KEEP_DAYS` to the same number: the delete buttons tell people when deleted data is
+   gone from the backups too.
 3. **Make an access key for that bucket only**, with object read and write (R2: Manage API
    tokens, Object Read & Write, this bucket). Vaundro never deletes copies, so the key needs no
    more; the lifecycle rule does the deleting.
