@@ -104,6 +104,13 @@
     <form method="post" action="/w/{{ ws.slug }}/ai-settings" class="inline small"><input type="hidden" name="remove" value="1"><button class="danger">Remove AI settings</button></form>
     {% endif %}
     <p class="small"><a href="/w/{{ ws.slug }}/team-ai">AI instructions and question templates</a> <span class="muted">for the whole team.</span></p>
+    <form method="post" action="/w/{{ ws.slug }}/tag-suggestions" class="stack small" id="tag-suggestions">
+      <h3>Suggested tags on new interviews</h3>
+      <p>{% if ws.ai_tag_suggestions %}On. Each new interview goes to this workspace's AI provider once, and the AI suggests which existing tags fit. Nothing is tagged until an editor accepts a suggestion.
+        {% else %}Off. Editors can still ask for suggestions on any interview. When on, each new interview goes to this workspace's AI provider once, without anyone clicking a button, which uses your AI key.{% endif %}</p>
+      <input type="hidden" name="on" value="{{ '' if ws.ai_tag_suggestions else '1' }}">
+      <button class="secondary">{{ 'Turn off' if ws.ai_tag_suggestions else 'Turn on' }}</button>
+    </form>
   </details>
   {% endif %}
 </aside>

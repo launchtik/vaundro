@@ -45,6 +45,8 @@ replaced in:
 - quotes copied into reports and decision notes from this interview, and their saved versions;
 - AI themes, summaries and answers in the project (citations still open the right place), questions across
   projects and evidence checks;
+- AI tag suggestions on this interview: ones still waiting are dropped (ask again for new ones), decided ones keep
+  their place without the words;
 - this interview's highlights waiting in the recycle bin;
 - webhook messages still stored for the workspace's delivery log.
 

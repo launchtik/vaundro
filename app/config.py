@@ -37,6 +37,9 @@ class Settings(BaseSettings):
     webhook_allow_private_urls: bool = False
     # Send webhook messages from a background thread in the app. Tests turn it off and send by hand.
     webhooks_background: bool = True
+    # Run queued AI tag suggestions for new interviews (app/ai/tag_suggest.py) from a background thread in the app.
+    # Tests turn it off and run them by hand.
+    tag_suggestions_background: bool = True
     ai_effort: str = "medium"               # low | medium | high | xhigh | max
     # Upper limit on interview text sent in one AI request. Bigger projects get a
     # clear error (themes, summaries) or a narrowed, disclosed search (Q&A),

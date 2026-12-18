@@ -16,6 +16,8 @@ from app import (alerts, auth, backups, billing, bin_web, comments_web, decision
                  web_two_factor, web_workspace_rules)
 from app import account_web, redaction_web, cross_web, digest, email_web, evidence_web, tag_rules_web, collections_web, ai_team_web, webhooks, webhooks_web
 from app import scheduled_exports, scheduled_exports_web
+from app.ai import tag_suggest
+from app import tag_suggest_web
 from app.billing import notices as billing_notices
 from app.billing import web as billing_web
 from app.ai.providers import AIError
@@ -41,6 +43,7 @@ async def lifespan(app: FastAPI):
     recycle_bin.start_background()         # unless BIN_DAYS=0
     digest.start_background()              # only when email is set up
     webhooks.start_background()            # sends webhook messages (not in demo mode)
+    tag_suggest.start_background()         # AI tag suggestions queued for new interviews (not in demo mode)
     if not get_settings().demo_mode:
         scheduled_exports.start_background()  # app/scheduled_exports.py
     async with AsyncExitStack() as stack:
@@ -54,6 +57,7 @@ async def lifespan(app: FastAPI):
     billing_notices.stop_background()
     digest.stop_background()
     webhooks.stop_background()
+    tag_suggest.stop_background()
     scheduled_exports.stop_background()
     demo_mode.stop_background()
     railway_audit.stop_background()
@@ -70,6 +74,7 @@ app.include_router(ai.router, prefix="/api/v1")
 app.include_router(cross_web.api_router, prefix="/api/v1")
 app.include_router(evidence_web.api_router, prefix="/api/v1")
 app.include_router(collections_web.api_router, prefix="/api/v1")
+app.include_router(tag_suggest_web.api_router, prefix="/api/v1")
 app.include_router(transcription_routes.api_router, prefix="/api/v1")
 app.include_router(redaction_web.api_router, prefix="/api/v1")
 app.include_router(web_auth.router)
@@ -86,6 +91,7 @@ app.include_router(tag_rules_web.router)
 app.include_router(redaction_web.router)
 app.include_router(share_web.router)  # /s/{token}: shared reports
 app.include_router(collections_web.router)
+app.include_router(tag_suggest_web.router)
 app.include_router(ai_team_web.router)
 app.include_router(decisions_web.router)
 app.include_router(cross_web.router)

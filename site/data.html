@@ -251,15 +251,20 @@
 
       <section id="external-ai">
         <h2>Self-hosted, with an AI provider</h2>
-        <p>AI runs only when a person presses a button: find themes, summarize an interview, or
-          ask a question. Nothing is sent in the background. At that moment, Vaundro sends the
-          provider (Anthropic, OpenAI, Azure OpenAI or another service you set up) this:</p>
+        <p>AI runs when a person presses a button: find themes, summarize an interview, suggest
+          tags or ask a question. The one exception is suggested tags for new interviews, which a
+          workspace owner can turn on; each new interview is then sent once, on its own. At that
+          moment, Vaundro sends the provider (Anthropic, OpenAI, Azure OpenAI or another service you
+          set up) this:</p>
         <ul>
           <li><strong>Themes:</strong> the text of every highlight in the project, with its tags
             and note, the project's name, and each interview's title, participant name and
             date.</li>
           <li><strong>Summary:</strong> the full text of that one interview, with its title,
             participant name and date.</li>
+          <li><strong>Suggest tags:</strong> the full text of that one interview, with its title,
+            participant name and date, the names and descriptions of the tags that can be used
+            in its project, and its existing highlights with their tags.</li>
           <li><strong>Ask:</strong> your question and the full text of the project's interviews,
             with titles, participant names and dates. When they don't all fit, only the
             interviews that best match the question are sent, and the answer says how many were

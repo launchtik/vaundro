@@ -63,7 +63,7 @@ BLOCKED: list[tuple[str, re.Pattern]] = [(m, re.compile(p)) for m, p in [
     ("POST", r"/account/password"), ("POST", r"/account/tokens(/.*)?"), ("POST", r"/account/delete"), ("POST", r"/account/2fa(/.*)?"),
     ("POST", r"/w/[^/]+/members/.*"), ("POST", r"/w/[^/]+/invites/.*"),
     ("POST", r"/w/[^/]+/ai-settings"), ("POST", r"/w/[^/]+/ask"), ("POST", r"/w/[^/]+/evidence"), ("POST", r"/w/[^/]+/settings/.*"), ("POST", r"/w/[^/]+/delete"), ("POST", r"/w/[^/]+/import"), ("POST", r"/w/[^/]+/exports(/.*)?"), ("POST", r"/w/[^/]+/sample-project"),
-    ("POST", r"/w/[^/]+/webhooks(/.*)?"),
+    ("POST", r"/w/[^/]+/webhooks(/.*)?"), ("POST", r"/w/[^/]+/tag-suggestions"),
     ("POST", r"/p/[^/]+/r/[^/]+/share"), ("*", r"/s/.*"),
     ("POST", r"/p/[^/]+/transcripts/(paste|upload)"), ("POST", r"/p/[^/]+/import"), ("POST", r"/p/[^/]+/recordings"),
 ]]
@@ -145,6 +145,9 @@ class ScriptedProvider:
             return self._summary(prompt)
         if task.startswith("TASK: answer"):
             return self._answer(prompt)
+        if task.startswith("TASK: tag suggestions"):
+            raise AIError("The demo has no prepared tag suggestions. On your own copy, the AI suggests tags on your "
+                          "own key.", 400)
         raise AIError("The demo has no prepared answer for this.", 400)
 
     def _themes(self, task: str, prompt: str) -> dict:

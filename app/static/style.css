@@ -484,3 +484,11 @@ button.link.copy-quote { font: inherit; min-width: 7.5em; text-align: left; }
 .redact-spots mark { color: var(--fg); }
 .redact-reach { margin-top: 1rem; }
 .redact-reminder { border-left: 3px solid var(--warn); padding-left: .6rem; }
+/* AI tag suggestions (transcript panel and /p/{id}/suggestions) */
+.suggestion { padding: .5rem 0; border-top: 1px solid var(--line, #ddd); }
+.suggestion:first-of-type { border-top: 0; }
+.suggestion blockquote { margin: 0 0 .3rem; border-left: 3px solid var(--hl-mark); padding-left: .6rem; font-family: var(--font-body); }
+.suggested { list-style: none; margin: 0; padding: 0; }
+.suggested li { display: flex; flex-wrap: wrap; align-items: baseline; gap: .4rem; padding: .15rem 0; }
+.suggested .decide { margin-left: auto; display: inline-flex; gap: .3rem; }
+.suggestion-group h2 { font-size: 1rem; margin: .4rem 0; }

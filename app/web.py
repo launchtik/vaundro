@@ -673,7 +673,10 @@ def _project_page(request: Request, db: Session, p: Project, ws: Workspace, stat
     if demo and samples and n_transcripts:
         tour_first = min(db.scalars(select(Transcript).options(defer(Transcript.body), defer(Transcript.segments))
                                     .where(Transcript.project_id == p.id)).all(), key=lambda t: t.title)
+    from app.ai import tag_suggest
+    n_suggestions = tag_suggest.pending_count(db, p.id) if auth.has_role(request.state.role, "editor") else 0
     return _render(request, "project.html", status_code=status_code, ws=ws, project=p, transcripts=transcripts,
+                   n_suggestions=n_suggestions,
                    first_run=_first_run(request, db, p, ws, n_transcripts, h_counts),
                    n_transcripts=n_transcripts, pager=_pager(request, page, n_transcripts, len(transcripts)),
                    h_counts=h_counts, sample_questions=samples, tour_first=tour_first, **extra,
@@ -1105,7 +1108,12 @@ def transcript(project_id: uuid.UUID, transcript_id: uuid.UUID, request: Request
     summary = summary[0] if summary else None
     from app import comments, comments_web
     talk = comments_web.discussion(request, db, p, ws, comments.target(db, p, "transcript", t.id), user)
+    suggestions, sugg_run = [], None
+    if auth.has_role(request.state.role, "editor"):  # AI tag suggestions (app/ai/tag_suggest.py): editors decide
+        from app.ai import tag_suggest
+        suggestions, sugg_run = tag_suggest.groups(tag_suggest.pending(db, p.id, t.id)), tag_suggest.last_run(db, t.id)
     return _render(request, "transcript.html", ws=ws, project=p, t=t, items=items, near=_neighbours(db, p, t),
+                   suggestions=suggestions, sugg_run=sugg_run,
                    body_html=render_body(t, items, found, mark), cited=cited,
                    talk=talk, hl_talk=comments.counts(db, "highlight", [h.id for h in items]),
                    correctable=correct.correctable(t), to_check=to_check(t.segments),

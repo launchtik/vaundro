@@ -36,6 +36,9 @@ class Workspace(Base):
     # Links that share a report outside the workspace (migration 0042, app/report_shares.py): an owner's switch, off
     # by default.
     report_sharing: Mapped[bool] = mapped_column(Boolean, server_default="false", default=False)
+    # AI tag suggestions on every new interview (migration 0046, app/ai/tag_suggest.py): an owner's switch, off by
+    # default, because each new interview then goes to the workspace's AI provider without anyone pressing a button.
+    ai_tag_suggestions: Mapped[bool] = mapped_column(Boolean, server_default="false", default=False)
 
 
 class Project(Base):
@@ -975,3 +978,47 @@ class RedactionRules(Base):
     remind: Mapped[bool] = mapped_column(Boolean, server_default="false", default=False)
     updated_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
+
+
+class TagSuggestionRun(Base):
+    """One AI pass over one interview for tag suggestions (migration 0046, app/ai/tag_suggest.py)."""
+    __tablename__ = "tag_suggestion_runs"
+    id: Mapped[uuid.UUID] = _pk()
+    project_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("projects.id", ondelete="CASCADE"))
+    transcript_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("transcripts.id", ondelete="CASCADE"))
+    status: Mapped[str] = mapped_column(Text, server_default="queued", default="queued")  # queued|running|done|failed
+    trigger: Mapped[str] = mapped_column(Text, server_default="person", default="person")  # person|new_interview
+    asked_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    provider: Mapped[str | None] = mapped_column(Text)
+    model: Mapped[str | None] = mapped_column(Text)
+    made: Mapped[int] = mapped_column(Integer, server_default="0", default=0)
+    dropped: Mapped[int] = mapped_column(Integer, server_default="0", default=0)
+    error: Mapped[str | None] = mapped_column(Text)
+    help: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+    transcript: Mapped[Transcript] = relationship()
+
+
+class TagSuggestion(Base):
+    """A tag the AI proposes for a passage or a highlight; a person accepts or rejects it (migration 0046)."""
+    __tablename__ = "tag_suggestions"
+    id: Mapped[uuid.UUID] = _pk()
+    run_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("tag_suggestion_runs.id", ondelete="SET NULL"))
+    project_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("projects.id", ondelete="CASCADE"))
+    transcript_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("transcripts.id", ondelete="CASCADE"))
+    tag_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("tags.id", ondelete="CASCADE"))
+    highlight_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("highlights.id", ondelete="CASCADE"))
+    start_offset: Mapped[int] = mapped_column(Integer)
+    end_offset: Mapped[int] = mapped_column(Integer)
+    quote: Mapped[str] = mapped_column(Text)
+    start_ms: Mapped[int | None] = mapped_column(Integer)
+    reason: Mapped[str | None] = mapped_column(Text)
+    status: Mapped[str] = mapped_column(Text, server_default="pending", default="pending")  # pending|accepted|rejected
+    decided_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+    tag: Mapped[Tag] = relationship(lazy="joined")

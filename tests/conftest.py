@@ -12,6 +12,7 @@ if not TEST_URL:
     pytest.exit("TEST_DATABASE_URL is not set", returncode=2)
 os.environ["DATABASE_URL"] = TEST_URL
 os.environ.setdefault("WEBHOOKS_BACKGROUND", "false")  # tests send webhook messages by hand
+os.environ.setdefault("TAG_SUGGESTIONS_BACKGROUND", "false")  # tests run queued tag suggestions by hand
 
 from alembic import command  # noqa: E402
 from alembic.config import Config  # noqa: E402

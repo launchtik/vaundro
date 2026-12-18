@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% from "_tag.html" import chip %}
+{% block title %}Suggested tags · {{ project.name }}{% endblock %}
+{% block crumbs %}<span>/</span><span>Suggested tags</span>{% endblock %}
+{% block content %}
+<h1>Suggested tags <small class="muted">{{ total }}</small></h1>
+<p class="muted">The AI picks from tags you already have and points at the words each one is about. A tag goes on a
+  highlight only when someone here accepts it. A rejected suggestion is not made again.</p>
+{% if is_owner %}<p class="small">{% if auto %}New interviews get suggestions by themselves.{% else %}Suggestions are made when someone asks on an interview.{% endif %}
+  <a href="/w/{{ ws.slug }}#ai">Change this</a></p>
+{% elif auto %}<p class="small muted">New interviews get suggestions by themselves.</p>{% endif %}
+
+{% for r in failed %}
+<p class="warn small">{{ titles_failed.get(r.transcript_id) }}: {{ r.error }}</p>
+{% endfor %}
+
+{% for iv in interviews %}
+{% set here = '/p/' ~ project.id ~ '/suggestions' %}
+<section class="panel suggestion-group">
+  <h2><a href="/p/{{ project.id }}/t/{{ iv.id }}">{{ iv.title }}</a></h2>
+  {% for g in iv.groups %}
+  <div class="suggestion">
+    <blockquote>{% if g.start_ms is not none %}<span class="ts">{{ g.start_ms|ms }}</span> {% endif %}{{ g.quote|truncate(400) }}</blockquote>
+    <p class="small muted"><a href="/p/{{ project.id }}/t/{{ iv.id }}?at={{ g.start }}-{{ g.end }}#found">Read it in the interview</a>{% if g.highlight_id %} · already a highlight{% endif %}</p>
+    <ul class="suggested">
+      {% for s in g['items'] %}
+      <li>{{ chip(s.tag) }}{% if s.reason %} <span class="small muted">{{ s.reason }}</span>{% endif %}
+        {% if can_edit %}<span class="decide">
+          <form method="post" action="/p/{{ project.id }}/tag-suggestions/{{ s.id }}/accept?next={{ here|urlencode }}" class="inline"><button class="secondary small">Accept</button></form>
+          <form method="post" action="/p/{{ project.id }}/tag-suggestions/{{ s.id }}/reject?next={{ here|urlencode }}" class="inline"><button class="link small">Reject</button></form>
+        </span>{% endif %}</li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endfor %}
+</section>
+{% else %}
+<p>Nothing to review. Open an interview and use <strong>Suggest tags with AI</strong> under its summary.</p>
+{% endfor %}
+{% endblock %}
