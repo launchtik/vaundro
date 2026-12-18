@@ -240,7 +240,7 @@ def main() -> None:
 
     Path(args.out).write_text(json.dumps(results, indent=1))
     print(f"\n{'method':28} {'recall@5':>8} {'recall@10':>9} {'MRR@10':>7} {'nDCG@10':>8} "
-          f"{'paraphr.':>8} {'concept':>8} {'keyword':>8} {'words/s':>8} {'query ms':>8} {'peak MB':>8}")
+          f"{'paraphr.':>8} {'concept':>8} {'keyword':>8} {'words/s':>8} {'query ms':>8} {'load s':>7} {'peak MB':>8} {'model MB':>8}")
     for name, r in results["methods"].items():
         if "error" in r:
             print(f"{name:28} failed")
