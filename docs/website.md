@@ -23,7 +23,7 @@ migration, MCP and API, pricing, questions, and the waitlist. Every claim on it 
 
 Meant to be served at https://vaundro.com from Cloudflare Pages (the domain's DNS is on
 Cloudflare). The hosted app itself runs on Railway at https://app.vaundro.com. Both are live;
-the hosted plans open in February 2027.
+the hosted plans open on 7 January 2027.
 
 Cloudflare Pages settings, if the project is connected to this repository: no framework,
 no build command, build output directory `site`, production branch `main`. Every push to

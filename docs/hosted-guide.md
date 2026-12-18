@@ -1,7 +1,7 @@
 # Using Vaundro on app.vaundro.com
 
 This page is for people who use the hosted service. If you run Vaundro on your own server,
-start with [installation.md](installation.md) instead. The hosted plans open in February 2027;
+start with [installation.md](installation.md) instead. The hosted plans open on 7 January 2027;
 until then this page describes how the service works, so you know what to expect.
 
 - [Sign up and the free trial](#sign-up-and-the-free-trial)

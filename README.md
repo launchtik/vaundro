@@ -408,7 +408,7 @@ Its settings (`DEMO_MODE`, `DEMO_TTL_HOURS`, `DEMO_STARTS_PER_HOUR`,
 
 ## Hosted version
 
-Don't want to run a server? A hosted Vaundro is planned to open in February
+Don't want to run a server? A hosted Vaundro is planned to open on 7 January
 2027, at $29, $89 and $199 a month, or $290, $890 and $1,990 a year, with a
 14-day free trial. Founding customers pay a launch price of $19, $59 and $149
 a month for their first 12 months, or $190, $590 and $1,490 for the first year
