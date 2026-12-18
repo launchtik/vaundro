@@ -242,5 +242,5 @@ def test_upload_uses_title_and_date_from_the_file(client):
     assert res[1]["transcript"]["title"] == "Notes"
     # A title typed by the user still wins.
     one = client.post(f"/api/v1/projects/{proj['id']}/transcripts/upload",
-                      files={"file": ("ff.json", json.dumps(FIREFLIES).encode())}, data={"title": "Ana, Dec"}).json()
+                      files={"file": ("ff.json", json.dumps(FIREFLIES).encode())}, data={"title": "Ana, Dec", "allow_duplicate": "true"}).json()
     assert one["title"] == "Ana, Dec"

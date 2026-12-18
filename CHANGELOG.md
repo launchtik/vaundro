@@ -6,7 +6,7 @@ What changed in each Vaundro release, newest first. Upgrading is described in
 ## Not yet released
 
 On `main` since 0.1.0. Self-hosted servers get these with the next release; the hosted service
-gets them as they go out. New migrations (0015 to 0046) run on start.
+gets them as they go out. New migrations (0015 to 0047) run on start.
 
 ### Research
 
@@ -50,6 +50,13 @@ gets them as they go out. New migrations (0015 to 0046) run on start.
   ([docs/recycle-bin.md](docs/recycle-bin.md)).
 - Import a workspace export into a new, empty workspace on any Vaundro
   ([docs/export-import.md](docs/export-import.md)).
+- Duplicate-safe imports: an interview whose text is already in the project is held back on a
+  preview until you add it anyway; every upload and Dovetail import keeps a report (added,
+  skipped, failed and why, highlights not placed and why) and can be undone as a whole into the
+  recycle bin. The Dovetail preview lets you match sources to interviews and reads start and end
+  times ([docs/imports.md](docs/imports.md)). In the API, adding one interview whose text is
+  already in the project now answers 409 unless `allow_duplicate` is sent, and `upload-batch`
+  skips such files unless `duplicates=allow`.
 - First run: a sample project and a three-step walk through the first highlight and question.
 - Webhooks: signed calls to your own https address when an interview is added, a highlight is
   tagged or a report is published, with retries, a delivery log and a test button. Reports can be

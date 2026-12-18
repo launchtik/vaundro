@@ -92,7 +92,8 @@ def _run():
 
 
 def _interview(client, pid, body="We left because it was too expensive for us.", title="Call"):
-    r = client.post(f"/api/v1/projects/{pid}/transcripts", json={"title": title, "participant": "Mina", "body": body})
+    r = client.post(f"/api/v1/projects/{pid}/transcripts", json={"title": title, "participant": "Mina", "body": body,
+                                                                     "allow_duplicate": True})
     assert r.status_code == 201, r.text
     return r.json()["id"]
 

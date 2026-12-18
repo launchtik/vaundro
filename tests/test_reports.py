@@ -33,7 +33,8 @@ def study(client):
 
     def interview(title, participant, body):
         return client.post(f"/api/v1/projects/{pid}/transcripts",
-                           json={"title": title, "participant": participant, "body": body}).json()["id"]
+                           json={"title": title, "participant": participant, "body": body,
+                                 "allow_duplicate": True}).json()["id"]
 
     m1 = interview("Mina, first call", "Mina Park", MINA)
     m2 = interview("Mina, follow-up", "mina park", MINA)

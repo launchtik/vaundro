@@ -99,7 +99,8 @@ def fill(client, ws, word):
     assert client.post(f"/w/{ws['slug']}/evidence", data={"claim": f"People say {word}"},
                        follow_redirects=False).status_code == 303
     # into the recycle bin: an interview with its highlight, and a whole project
-    gone = client.post(f"/api/v1/projects/{pid}/transcripts", json={"title": f"Binned {word}", "body": body}).json()
+    gone = client.post(f"/api/v1/projects/{pid}/transcripts", json={"title": f"Binned {word}", "body": body,
+                                                                  "allow_duplicate": True}).json()
     client.post(f"/api/v1/projects/{pid}/highlights",
                 json={"transcript_id": gone["id"], "start_offset": 0, "end_offset": 10})
     assert client.delete(f"/api/v1/projects/{pid}/transcripts/{gone['id']}").status_code == 204

@@ -32,7 +32,8 @@ def _hl(client, pid, tid, body, phrase, tags=()):
 
 
 def _interview(client, pid, title, participant, body):
-    r = client.post(f"/api/v1/projects/{pid}/transcripts", json={"title": title, "participant": participant, "body": body})
+    r = client.post(f"/api/v1/projects/{pid}/transcripts", json={"title": title, "participant": participant, "body": body,
+                                                                    "allow_duplicate": True})
     assert r.status_code == 201, r.text
     return r.json()["id"]
 

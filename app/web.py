@@ -21,6 +21,7 @@ from sqlalchemy.orm import Session, defer
 
 from app.importers.common import clean_text
 from app import textmatch
+from app import imports as import_batches
 from app import (access_log, audit, auth, billing, citations, onboarding, recording, recycle_bin, search_view, services,
                  spread, terms, usage)
 from app.ai import analysis, team
@@ -32,7 +33,7 @@ from app import demo_mode, flash, shortcuts
 from app.config import get_settings
 from app.importers.dovetail_csv import FIELDS, CsvImportError, import_dovetail_csv
 from app.importers.dovetail_csv import read_csv as read_dovetail_csv
-from app.models import AIResult, Highlight, Project, ProjectMember, Tag, Transcript, User, Workspace, WorkspaceMember
+from app.models import AIResult, Highlight, ImportBatch, Project, ProjectMember, Tag, Transcript, User, Workspace, WorkspaceMember
 from app.billing import usage as plan_usage
 from app.transcription import correct
 from app.transcription import jobs as transcription_jobs
@@ -684,7 +685,10 @@ def _project_page(request: Request, db: Session, p: Project, ws: Workspace, stat
                    fields=FIELDS, field_labels=FIELD_LABELS, jobs=transcription_jobs.jobs_for(db, p.id),
                    tx=transcription_jobs.info(), tx_worker=transcription_jobs.worker_running(db),
                    tx_hours=plan_usage.allowance(db, ws, getattr(request.state, "plan_state", None)),
-                   languages=transcription_jobs.LANGUAGES, access=_access(request, db, p, ws))
+                   languages=transcription_jobs.LANGUAGES, access=_access(request, db, p, ws),
+                   has_imports=db.scalar(select(ImportBatch.id).where(ImportBatch.project_id == p.id,
+                                                                      ImportBatch.status != "cancelled").limit(1))
+                   is not None)
 
 
 def _first_run(request: Request, db: Session, p: Project, ws: Workspace, n_transcripts: int,
@@ -844,6 +848,15 @@ async def paste_transcript(request: Request, project_id: uuid.UUID, user: User =
         d = date.fromisoformat(interview_date.strip()) if interview_date.strip() else None
     except ValueError:
         return _redirect(f"/p/{p.id}", "Not added: the interview date wasn't understood. Use YYYY-MM-DD.")
+    item = import_batches.read(0, title.strip()[:300], body.encode("utf-8", "surrogatepass"), title=title,
+                               participant=services.clean_participant(participant), interview_date=d, pasted=True)
+    if item.ok:
+        import_batches.check(db, p, [item])
+        if item.duplicate:  # held back with a warning; "Add anyway" on the next page adds it on purpose
+            batch = import_batches.new_batch(db, p, "interviews", item.title, user, status="preview")
+            import_batches.stage(db, p, batch, [item])
+            db.commit()
+            return _redirect(f"/p/{p.id}/imports/{batch.id}")
     try:
         t = services.transcript_from_paste(db, p, title, body, participant.strip() or None, d)
     except HTTPException as e:
@@ -855,25 +868,36 @@ async def paste_transcript(request: Request, project_id: uuid.UUID, user: User =
 
 @router.post("/p/{project_id}/transcripts/upload", response_class=HTMLResponse)
 async def upload_transcripts(project_id: uuid.UUID, request: Request, files: list[UploadFile] = File(...),
-                             user: User = WebUser, db: Session = SessionDep):
+                             preview: str = Form(""), user: User = WebUser, db: Session = SessionDep):
+    """One upload is one import (app/imports.py). Files that look like interviews already here, or a preview
+    someone asked for, wait on the preview page; otherwise everything is added at once."""
     p, ws = _project(request, db, project_id, "editor")
-    results = []
+    items = []
     for f in files:
         if not f.filename:
             continue
-        results.append(services.upload_one(db, p, f.filename, await f.read(services.MAX_UPLOAD_BYTES + 1)))
-    if not results:
+        items.append(import_batches.read(len(items), f.filename, await f.read(services.MAX_UPLOAD_BYTES + 1)))
+    if not items:
         return _redirect(f"/p/{p.id}", "Choose at least one file.")
-    if all(r["ok"] for r in results):
-        n = len(results)
+    import_batches.check(db, p, items)
+    label = import_batches.batch_label([it.filename for it in items])
+    if preview or import_batches.needs_decision(items):
+        batch = import_batches.new_batch(db, p, "interviews", label, user, status="preview")
+        import_batches.stage(db, p, batch, items)
+        db.commit()
+        return _redirect(f"/p/{p.id}/imports/{batch.id}")
+    batch = import_batches.new_batch(db, p, "interviews", label, user)
+    report = import_batches.save(db, p, batch, items)
+    if not report.get("failed") and not any(e.get("note") for e in report.get("imported", [])):
+        n = len(report.get("imported", []))
         return _redirect(f"/p/{p.id}", f"Added {n} transcript{'s' if n != 1 else ''}.")
-    return _render(request, "upload_report.html", ws=ws, project=p, results=results)
+    return _redirect(f"/p/{p.id}/imports/{batch.id}")
 
 
 CARRY_LIMIT = 700 * 1024  # form fields are capped at 1 MB; base64 adds a third
 FIELD_LABELS = {"text": "Highlight text", "title": "Title", "tags": "Tags", "transcript": "Transcript it came from",
                 "note": "Note", "participant": "Participant", "id": "Dovetail id", "url": "Dovetail link",
-                "created": "Date"}
+                "created": "Date", "start": "Start time", "end": "End time"}
 
 
 @router.post("/p/{project_id}/import", response_class=HTMLResponse)
@@ -892,17 +916,38 @@ async def import_csv(project_id: uuid.UUID, request: Request, file: UploadFile |
             data = b""
     else:
         return _redirect(f"/p/{p.id}", "Choose a CSV file to import.")
+    allow_dups = bool(form.get("allow_duplicates"))
+    # "Match sources to interviews" on the preview: srcname_N is a source in the CSV, srcmap_N the interview chosen
+    source_map = {}
+    for key in form.keys():
+        if key.startswith("srcname_"):
+            chosen = str(form.get("srcmap_" + key[8:]) or "").strip()
+            if chosen:
+                source_map[str(form.get(key))] = chosen
+    batch = None
     try:
-        report = import_dovetail_csv(db, p, data, mapping or None, dry_run=bool(dry_run))
+        if not dry_run:
+            batch = import_batches.new_batch(db, p, "dovetail_csv", filename or "highlights.csv", user)
+        report = import_dovetail_csv(db, p, data, mapping or None, dry_run=bool(dry_run),
+                                     allow_duplicates=allow_dups, source_map=source_map, batch=batch)
         error = None
     except CsvImportError as e:
         db.rollback()
         msg = e.web or str(e)
         report, error = None, msg[:1].upper() + msg[1:] + ("" if msg.endswith(".") else ".")
+        batch = None
+    if batch is not None:
+        import_batches.record_csv(db, batch, report)
+        db.commit()
+        n = report.created
+        return _redirect(f"/p/{p.id}/imports/{batch.id}", f"Imported {n} highlight{'s' if n != 1 else ''}.")
     carry = base64.b64encode(data).decode() if len(data) <= CARRY_LIMIT else ""
+    transcripts = [] if error else db.execute(select(Transcript.id, Transcript.title).where(
+        Transcript.project_id == p.id).order_by(func.lower(Transcript.title))).all()
     return _render(request, "import_report.html", ws=ws, project=p, report=report, error=error,
                    filename=filename, fields=FIELDS, mapping=mapping, carry=carry, field_labels=FIELD_LABELS,
-                   columns=_csv_columns(data) if error else [])
+                   columns=_csv_columns(data) if error else [], transcripts=transcripts, source_map=source_map,
+                   allow_dups=allow_dups)
 
 
 def _csv_columns(data: bytes) -> list[str]:

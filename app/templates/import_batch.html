@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Dovetail import' if batch.kind == 'dovetail_csv' else 'Upload results' }} · {{ project.name }}{% endblock %}
+{% block crumbs %}<span>/</span><a href="/p/{{ project.id }}">{{ project.name }}</a><span>/</span><a href="/p/{{ project.id }}/imports">Imports</a>{% endblock %}
+{% block content %}
+{%- set r = report %}
+{%- set who = people.get(batch.created_by) %}
+<h1>{% if batch.status == 'undone' %}Import undone{% elif batch.kind == 'dovetail_csv' %}Import done{% else %}Upload results{% endif %}</h1>
+<p class="muted">{{ batch.label }} · <time datetime="{{ batch.created_at.isoformat() }}">{{ batch.created_at.strftime('%-d %b %Y, %H:%M') }}</time>{% if who %} by {{ who }}{% endif %}</p>
+{% if batch.status == 'undone' %}
+<p class="lead">Undone{% if batch.undone_at %} on {{ batch.undone_at.strftime('%-d %b %Y') }}{% endif %}{% if people.get(batch.undone_by) %} by {{ people.get(batch.undone_by) }}{% endif %}. {% if bin_on %}What it added went to the <a href="/w/{{ ws.slug }}/bin">recycle bin</a>, where each item can be restored.{% else %}What it added was deleted.{% endif %}</p>
+{% endif %}
+
+{% if batch.kind == 'interviews' %}
+{%- set imported = r.get('imported', []) %}{% set skipped = r.get('skipped', []) %}{% set failed = r.get('failed', []) %}
+<ul class="stats">
+  <li><strong>{{ imported|length }}</strong> interview{{ 's' if imported|length != 1 }} added</li>
+  <li><strong>{{ skipped|length }}</strong> skipped as duplicate{{ 's' if skipped|length != 1 }}</li>
+  <li><strong>{{ failed|length }}</strong> failed</li>
+</ul>
+{% if imported %}
+<h2>Added</h2>
+<ul class="results">
+{% for e in imported %}
+  <li class="ok">{% if e.id in alive %}<a href="/p/{{ project.id }}/t/{{ e.id }}">{{ e.title }}</a>{% else %}{{ e.title }} <span class="small muted">(not here any more)</span>{% endif %}
+    {%- if e.format %} <span class="badge">{{ e.format }}</span>{% endif %}
+    <span class="small muted">{% if e.speakers %}{{ e.speakers|length }} speaker{{ 's' if e.speakers|length != 1 }}{% else %}no speakers marked{% endif %}{% if e.length_ms %} · {{ length_text(e.length_ms) }}{% endif %}{% if e.title != e.filename %} · {{ e.filename }}{% endif %}</span>
+    {%- if e.note %}<br><span class="small warn">{{ e.note }}</span>{% endif %}</li>
+{% endfor %}
+</ul>
+{% if r.get('imported_more') %}<p class="muted">and {{ r.imported_more }} more</p>{% endif %}
+{% endif %}
+{% if skipped %}
+<h2>Skipped</h2>
+<ul class="results">
+{% for e in skipped %}
+  <li><strong>{{ e.filename }}</strong>: {{ e.reason }}{% if e.existing_id %} <a href="/p/{{ project.id }}/t/{{ e.existing_id }}">Open “{{ e.existing_title }}”</a>{% endif %}</li>
+{% endfor %}
+</ul>
+{% if batch.status == 'done' %}<p class="small muted">To add one of these on purpose, upload it again and tick “Add anyway”.</p>{% endif %}
+{% endif %}
+{% if failed %}
+<h2>Failed</h2>
+<ul class="results">
+{% for e in failed %}<li class="fail"><strong>{{ e.filename }}</strong>: {{ e.reason }}</li>{% endfor %}
+</ul>
+{% endif %}
+
+{% else %}
+{%- set errors = r.get('errors', []) %}{% set duplicates = r.get('duplicates', []) %}{% set unmatched = r.get('unmatched', []) %}
+<ul class="stats">
+  <li><strong>{{ r.get('rows', 0) }}</strong> row{{ 's' if r.get('rows', 0) != 1 }}</li>
+  <li><strong>{{ r.get('created', 0) }}</strong> highlight{{ 's' if r.get('created', 0) != 1 }} added</li>
+  <li><strong>{{ r.get('linked_to_transcript', 0) }}</strong> placed in a transcript</li>
+  <li><strong>{{ r.get('unlinked', 0) }}</strong> kept without a transcript</li>
+  <li><strong>{{ r.get('skipped_duplicates', 0) }}</strong> skipped as duplicate{{ 's' if r.get('skipped_duplicates', 0) != 1 }}</li>
+  {% if r.get('times_kept') %}<li><strong>{{ r.times_kept }}</strong> with a time</li>{% endif %}
+</ul>
+{% if r.get('tags_created') %}<p>New tags: {{ r.tags_created|join(', ') }}</p>{% endif %}
+{% if duplicates %}
+<h2>Duplicates</h2>
+<ul>{% for d in duplicates[:50] %}<li>Row {{ d.row }}: {{ d.message }}{% if d.added_anyway %} <span class="warn">Added anyway.</span>{% endif %}</li>{% endfor %}</ul>
+{% if duplicates|length > 50 %}<p class="muted">and {{ duplicates|length - 50 }} more</p>{% endif %}
+{% endif %}
+{% if unmatched %}
+<h2>Not placed in an interview</h2>
+<p class="small muted">These highlights were kept, but without a transcript to point to.</p>
+<ul>{% for u in unmatched[:50] %}<li>Row {{ u.row }}: {{ u.reason }}</li>{% endfor %}</ul>
+{% if unmatched|length > 50 %}<p class="muted">and {{ unmatched|length - 50 }} more</p>{% endif %}
+{% endif %}
+{% if errors %}
+<h2>Rows skipped</h2>
+<ul>{% for e in errors[:50] %}<li>Row {{ e.row }}: {{ e.message }}</li>{% endfor %}</ul>
+{% if errors|length > 50 %}<p class="muted">and {{ errors|length - 50 }} more</p>{% endif %}
+{% endif %}
+{% if contents.highlights and batch.status == 'done' %}<p><a href="/p/{{ project.id }}/highlights">See the highlights</a></p>{% endif %}
+{% endif %}
+
+{% if batch.status == 'done' and not contents.empty and can_edit %}
+<section class="undo-import">
+<h2>Undo this import</h2>
+<p>This takes out {% if contents.transcripts %}{{ contents.transcripts|length }} interview{{ 's' if contents.transcripts|length != 1 }}{% endif %}{% if contents.transcripts and contents.highlights %} and {% endif %}{% if contents.highlights %}{{ contents.highlights|length }} highlight{{ 's' if contents.highlights|length != 1 }}{% endif %} added by this import{% if contents.tags %}, and the new tags no other highlight uses{% endif %}.
+{%- if contents.later_highlights %} {{ contents.later_highlights }} highlight{{ 's' if contents.later_highlights != 1 }} made on these interviews since go{{ 'es' if contents.later_highlights == 1 }} with them.{% endif %}
+{%- if contents.comments %} So {{ 'does' if contents.comments == 1 else 'do' }} {{ contents.comments }} comment{{ 's' if contents.comments != 1 }}.{% endif %}</p>
+{% if bin_on %}<p class="small muted">Everything goes to the recycle bin for {{ bin_days }} day{{ 's' if bin_days != 1 }}, where you can restore it item by item.</p>{% endif %}
+<form method="post" action="/p/{{ project.id }}/imports/{{ batch.id }}/undo" data-confirm="Undo this import?" data-confirm-text="{{ 'Everything it added goes to the recycle bin.' if bin_on else 'Everything it added is deleted for good.' }}" data-confirm-action="Undo import"><button class="danger">Undo import</button></form>
+</section>
+{% endif %}
+<p><a class="button" href="/p/{{ project.id }}" aria-label="Back to the project {{ project.name }}" title="{{ project.name }}">Back to the project</a> <a href="/p/{{ project.id }}/imports">All imports</a></p>
+{% endblock %}

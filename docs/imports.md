@@ -17,6 +17,28 @@ On a project page, use **Upload** with one or many files at once (up to 5 MB eac
 Speakers, timestamps, the title and the date are kept when the file has them. You can also
 paste a transcript into the text box; Vaundro recognises the same layouts in pasted text.
 
+### Duplicates and the preview
+
+A file whose text is the same as an interview already in the project (spacing and capital
+letters don't count), or as another file in the same upload, is held back. The upload stops on
+a preview page that lists every file with its speakers, length and any warning; duplicates are
+unticked, with **Add anyway** next to them, so a copy is only ever added on purpose. Pasting
+text that is already there stops on the same page. Tick **Show me the files before adding
+them** to see the preview for any upload. A file with the same name as an interview but
+different text is added, with a note. Files waiting on a preview are kept for a day at most.
+
+### The report and undo
+
+Every upload and every Dovetail import is kept as one import, listed under **Past imports**
+(`/p/{project}/imports`). Its page says what was added, what was skipped as a duplicate (with
+a link to the interview it duplicates), and why each failed file or row failed.
+
+**Undo import** takes out everything that import added: its interviews, with any highlights
+made on them since, its highlights, and the tags it made that nothing else uses. They go to
+the [recycle bin](recycle-bin.md), so each one can still be restored on its own. Comments on
+them go with them. Version history isn't touched: an undone interview's history comes back
+with it if it's restored. Editors and above can undo.
+
 ## From a call recorder or note-taker
 
 | Tool | What to bring | How sure we are |
@@ -53,13 +75,32 @@ its highlights as a CSV.
 
 A highlight is placed on its passage when the CSV row names the transcript (by its title or
 file name), or when its quote appears in exactly one transcript. Others are kept as unlinked
-highlights with their source noted. Importing the same file again doesn't make duplicates.
+highlights with their source noted, and the preview says why each one couldn't be placed (no
+interview with that name, quote not found, or found in several). Where the CSV names an
+interview differently, **Match sources to interviews** on the preview lets you choose the
+interview for each name; press **Preview again** to check. A start time (and end time) column
+is read when the transcript itself has no times for the quote.
+
+Importing the same file again doesn't make duplicates: rows imported before, rows repeated in
+the file and quotes already highlighted at the same place are listed and skipped. Tick
+**Include highlights already here** to add them again on purpose.
 
 The CSV reader is **experimental**: its column names come from Dovetail's documentation and
 haven't been checked against a real export yet. Use the preview, and tell us if a column
 isn't found.
 
-The same import is in the API: `POST /api/v1/projects/{project_id}/imports/dovetail-csv`.
+## In the API
+
+- `POST /api/v1/projects/{project_id}/transcripts/upload-batch`: one import. Duplicates come
+  back with `skipped: true`, `duplicate_of` and the reason in `error`; send `duplicates=allow`
+  to add them anyway, or `dry_run=true` to check files without saving. Each result has
+  `batch_id`, `speakers` and `length_ms`.
+- `POST .../transcripts/upload` and `POST .../transcripts` (paste) answer **409** for text
+  that is already in the project; send `allow_duplicate=true` to add it anyway.
+- `POST .../imports/dovetail-csv`: the report adds `duplicates`, `unmatched` (with a reason
+  each), `sources`, `times_kept` and `batch_id`. Optional `allow_duplicates=true` and
+  `source_map` (JSON: source name in the CSV to interview id).
+- `GET .../imports`, `GET .../imports/{batch_id}` and `POST .../imports/{batch_id}/undo`.
 
 ## Recordings
 

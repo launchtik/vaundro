@@ -23,7 +23,8 @@ def test_paste_parses_structure_unless_disabled(client):
     raw = "Interviewer: How do you share findings?\nNoor: Slides, every Friday."
     t = client.post(f"/api/v1/projects/{pid}/transcripts", json={"title": "Noor", "body": raw}).json()
     assert t["segments"][1]["speaker"] == "Noor" and t["participant"] == "Noor"
-    t2 = client.post(f"/api/v1/projects/{pid}/transcripts", json={"title": "raw", "body": raw, "parse": False}).json()
+    t2 = client.post(f"/api/v1/projects/{pid}/transcripts", json={"title": "raw", "body": raw, "parse": False,
+                                                                     "allow_duplicate": True}).json()
     assert t2["segments"] is None
 
 

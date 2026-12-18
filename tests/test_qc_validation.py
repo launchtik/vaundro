@@ -54,6 +54,7 @@ def test_huge_before_is_refused(client):
 # --- odd files and text -------------------------------------------------------------------------------------------
 
 def _upload(client, pid, name, data, **form):
+    form.setdefault("allow_duplicate", "true")  # several tests send the same text in different encodings
     return client.post(f"/api/v1/projects/{pid}/transcripts/upload", files={"file": (name, data)}, data=form)
 
 

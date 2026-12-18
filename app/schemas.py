@@ -82,6 +82,8 @@ class TranscriptIn(BaseModel):
     parse: bool = True
     # Link to the team's own copy of the recording (http/https). Vaundro stores only the link.
     recording_url: str | None = None
+    # Text already in the project is refused with 409; true adds it anyway.
+    allow_duplicate: bool = False
 
     @field_validator("recording_url")
     @classmethod
@@ -131,6 +133,13 @@ class UploadResult(BaseModel):
     transcript: TranscriptSummary | None = None
     format: str | None = None
     error: str | None = None
+    # Held back as a duplicate (see duplicate_of / error); send again with duplicates=allow to add it anyway.
+    skipped: bool = False
+    duplicate_of: uuid.UUID | None = None
+    note: str | None = None        # e.g. added on purpose although it is a duplicate
+    batch_id: uuid.UUID | None = None
+    speakers: list[str] = []
+    length_ms: int | None = None
 
 
 class TagIn(BaseModel):
@@ -207,6 +216,30 @@ class ImportRowError(BaseModel):
     message: str
 
 
+class ImportDuplicate(BaseModel):
+    row: int
+    message: str
+    existing_highlight_id: uuid.UUID | None = None
+    added_anyway: bool = False
+
+
+class ImportUnmatched(BaseModel):
+    """A highlight kept without an interview, and why it couldn't be placed in one."""
+    row: int
+    source: str | None
+    reason: str
+
+
+class ImportSource(BaseModel):
+    """A source name in the CSV's transcript column, and the interview its rows went to."""
+    name: str
+    rows: int
+    placed: int
+    transcript_id: uuid.UUID | None = None
+    transcript_title: str | None = None
+    chosen: bool = False   # matched because source_map chose it
+
+
 class ImportReport(BaseModel):
     dry_run: bool
     rows: int
@@ -218,6 +251,22 @@ class ImportReport(BaseModel):
     mapping: dict[str, str]
     unmapped_headers: list[str]
     errors: list[ImportRowError]
+    duplicates: list[ImportDuplicate] = []
+    unmatched: list[ImportUnmatched] = []
+    sources: list[ImportSource] = []
+    times_kept: int = 0
+    batch_id: uuid.UUID | None = None
+
+
+class ImportBatchOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: uuid.UUID
+    kind: str
+    label: str
+    status: str
+    report: dict
+    created_at: datetime
+    undone_at: datetime | None = None
 
 
 # --- AI ------------------------------------------------------------------------

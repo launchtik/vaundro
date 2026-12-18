@@ -13,6 +13,7 @@
   <li><strong>{{ report.linked_to_transcript }}</strong> placed in a transcript</li>
   <li><strong>{{ report.unlinked }}</strong> kept without a transcript</li>
   <li><strong>{{ report.skipped_duplicates }}</strong> already imported</li>
+  {% if report.times_kept %}<li><strong>{{ report.times_kept }}</strong> with a time</li>{% endif %}
 </ul>
 {% if report.tags_created %}<p>New tags: {{ report.tags_created|join(', ') }}</p>{% endif %}
 <h2>Columns used</h2>
@@ -20,6 +21,18 @@
   {% for f, h in report.mapping.items() %}<tr><td>{{ field_labels.get(f, f) }}</td><td>{{ h }}</td></tr>{% endfor %}
 </tbody></table>
 {% if report.unmapped_headers %}<p class="muted">Ignored columns: {{ report.unmapped_headers|join(', ') }}</p>{% endif %}
+{% if report.duplicates %}
+<h2>Duplicates</h2>
+<p class="small muted">{% if allow_dups %}These would be added again, as you asked.{% else %}These are left out, so nothing is added twice.{% endif %}</p>
+<ul>{% for d in report.duplicates[:50] %}<li>Row {{ d.row }}: {{ d.message }}</li>{% endfor %}</ul>
+{% if report.duplicates|length > 50 %}<p class="muted">and {{ report.duplicates|length - 50 }} more</p>{% endif %}
+{% endif %}
+{% if report.unmatched %}
+<h2>Not placed in an interview</h2>
+<p class="small muted">These are kept as highlights without a transcript.</p>
+<ul>{% for u in report.unmatched[:50] %}<li>Row {{ u.row }}: {{ u.reason }}</li>{% endfor %}</ul>
+{% if report.unmatched|length > 50 %}<p class="muted">and {{ report.unmatched|length - 50 }} more</p>{% endif %}
+{% endif %}
 {% if report.errors %}
 <h2>Rows skipped</h2>
 <ul>{% for e in report.errors[:50] %}<li>Row {{ e.row }}: {{ e.message }}</li>{% endfor %}</ul>
@@ -29,6 +42,7 @@
 {% endif %}
 {% if report and report.dry_run and not report.created %}
 <p>Nothing new would be added{% if report.skipped_duplicates and not report.errors %}: every highlight in this file is already in the project{% endif %}, so there is nothing to import.</p>
+{% if report.skipped_duplicates %}<p class="small muted">To add them again on purpose, choose the file again with “Include highlights already here” ticked.</p>{% endif %}
 {% elif error or report.dry_run %}
 {% if error %}<p>{{ 'Choose the columns it could not find, then try again.' if columns else 'Fill in the column names it could not find, then try again.' }}</p>
 {% elif not carry %}<p>Choose the file again to import it.</p>{% endif %}
@@ -42,8 +56,26 @@
     </select>
     {%- else %} <input name="map_{{ f }}" value="{{ mapping.get(f, '') }}" placeholder="column name">{% endif %}</label>{% endfor %}</div>
   <label class="check"><input type="checkbox" name="dry_run" value="1" checked> Preview first</label>
-  {% else %}{% for f, h in report.mapping.items() %}<input type="hidden" name="map_{{ f }}" value="{{ h }}">{% endfor %}{% endif %}
+  {% else %}{% for f, h in report.mapping.items() %}<input type="hidden" name="map_{{ f }}" value="{{ h }}">{% endfor %}
+  {%- if report.sources and transcripts and (report.unmatched or source_map) %}
+  <fieldset class="source-map">
+    <legend>Match sources to interviews</legend>
+    <p class="small muted">Rows name the interview they came from. Where a name doesn't match an interview here, choose it, then preview again.</p>
+    <div class="grid2">
+    {% for s in report.sources %}{% if s.placed < s.rows or source_map.get(s.name) %}
+      <label>{{ s.name }} <span class="small muted">{{ s.placed }} of {{ s.rows }} placed</span>
+        <input type="hidden" name="srcname_{{ loop.index }}" value="{{ s.name }}">
+        <select name="srcmap_{{ loop.index }}"><option value="">Work it out</option>
+          {%- for t in transcripts %}<option value="{{ t.id }}"{% if source_map.get(s.name) == t.id|string %} selected{% endif %}>{{ t.title }}</option>{% endfor %}
+        </select></label>
+    {% endif %}{% endfor %}
+    </div>
+  </fieldset>
+  {%- endif %}
+  {% if report.duplicates %}<label class="check"><input type="checkbox" name="allow_duplicates" value="1"{% if allow_dups %} checked{% endif %}> Include highlights already here ({{ report.duplicates|length }})</label>{% endif %}
+  {% endif %}
   <button>{{ 'Import ' ~ report.created ~ ' highlight' ~ ('s' if report.created != 1 else '') if report and report.dry_run else 'Try again' }}</button>
+  {% if report and report.dry_run and (report.duplicates or report.sources) %}<button class="secondary" name="dry_run" value="1">Preview again</button>{% endif %}
 </form>
 {% endif %}
 <p>{% if report and not report.dry_run and report.created %}<a href="/p/{{ project.id }}/highlights">See the highlights</a> · {% endif %}<a href="/p/{{ project.id }}">Back to {{ project.name }}</a></p>

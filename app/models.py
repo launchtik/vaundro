@@ -101,6 +101,9 @@ class Transcript(Base):
     recording_url: Mapped[str | None] = mapped_column(Text)
     # Expression lives in the migration; Computed() keeps it out of INSERT/UPDATE.
     search: Mapped[str | None] = mapped_column(TSVECTOR, Computed("see migration", persisted=True), deferred=True)
+    # md5 of the text with spaces and case evened out, made by Postgres (migration 0047): finds an interview twice
+    body_hash: Mapped[str | None] = mapped_column(Text, Computed("see migration", persisted=True), deferred=True)
+    import_batch_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("import_batches.id", ondelete="SET NULL"))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
 
@@ -122,6 +125,7 @@ class Highlight(Base):
     source: Mapped[str] = mapped_column(String(40), server_default="manual")
     source_ref: Mapped[str | None] = mapped_column(Text)
     search: Mapped[str | None] = mapped_column(TSVECTOR, Computed("see migration", persisted=True), deferred=True)
+    import_batch_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("import_batches.id", ondelete="SET NULL"))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
     transcript: Mapped[Transcript | None] = relationship(back_populates="highlights")
@@ -144,6 +148,7 @@ class Tag(Base):
     name: Mapped[str] = mapped_column(String(120))
     color: Mapped[str | None] = mapped_column(String(7))
     description: Mapped[str | None] = mapped_column(Text)
+    import_batch_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("import_batches.id", ondelete="SET NULL"))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
@@ -1022,3 +1027,35 @@ class TagSuggestion(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
     tag: Mapped[Tag] = relationship(lazy="joined")
+
+
+# --- imports (migration 0047, app/imports.py) ---------------------------------------------------------------
+
+class ImportBatch(Base):
+    """One upload of interviews or one Dovetail CSV import: its report, and what to undo."""
+    __tablename__ = "import_batches"
+    id: Mapped[uuid.UUID] = _pk()
+    project_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("projects.id", ondelete="CASCADE"))
+    kind: Mapped[str] = mapped_column(Text)  # interviews | dovetail_csv
+    label: Mapped[str] = mapped_column(Text, server_default="", default="")
+    status: Mapped[str] = mapped_column(Text, server_default="done", default="done")  # preview|done|undone|cancelled
+    report: Mapped[dict] = mapped_column(JSONB, server_default="{}", default=dict)
+    created_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    undone_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    undone_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class ImportStagedFile(Base):
+    """A file (or pasted text) of an import that waits for a decision; gone once imported or cancelled."""
+    __tablename__ = "import_staged_files"
+    id: Mapped[uuid.UUID] = _pk()
+    batch_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("import_batches.id", ondelete="CASCADE"))
+    position: Mapped[int] = mapped_column(Integer)
+    filename: Mapped[str] = mapped_column(Text)
+    data: Mapped[bytes] = mapped_column(LargeBinary)
+    title: Mapped[str | None] = mapped_column(Text)
+    participant: Mapped[str | None] = mapped_column(Text)
+    interview_date: Mapped[date | None] = mapped_column(Date)
+    pasted: Mapped[bool] = mapped_column(Boolean, server_default="false", default=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

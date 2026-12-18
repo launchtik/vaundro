@@ -94,6 +94,8 @@
       <form method="post" action="/p/{{ project.id }}/transcripts/upload" enctype="multipart/form-data" class="stack">
         {{ drop('files', '.vtt,.srt,.txt,.md,.docx,.json,.csv', 'Transcript files', multiple=True, folder=True) }}
         <p class="muted">.vtt, .srt, .txt, .md, .docx, .json or .csv, up to 5 MB each. Exports from Zoom, Meet, Teams, Otter, Fireflies, Grain, Granola, Tactiq and Dovetail keep speakers and timestamps, and the call's title and date when the file has them. From Fathom or tl;dv, copy the transcript and paste it.</p>
+        <label class="check"><input type="checkbox" name="preview" value="1"> Show me the files before adding them</label>
+        <p class="muted small">A file with the same text as an interview already here is held back until you say to add it.{% if has_imports %} <a href="/p/{{ project.id }}/imports">Past imports</a>{% endif %}</p>
         <button>Upload</button>
       </form>
     </details>
@@ -133,6 +135,7 @@
         <p class="muted">In Dovetail, export the project's highlights as CSV and its transcripts as .vtt. Upload the transcripts here first, then the CSV, so each highlight can be placed in its transcript.</p>
         {{ drop('file', '.csv,text/csv', 'Highlights CSV') }}
         <label class="check"><input type="checkbox" name="dry_run" value="1" checked> Preview first (nothing is saved)</label>
+        <label class="check"><input type="checkbox" name="allow_duplicates" value="1"> Include highlights already here</label>
         <details><summary class="muted">Column names (only if the preview cannot find them)</summary>
           <div class="grid2">
           {% for f in fields %}<label>{{ field_labels.get(f, f) }} <input name="map_{{ f }}" placeholder="column name"></label>{% endfor %}

@@ -31,7 +31,8 @@ def _tag(client, ws, name):
 
 
 def _interview(client, pid, body=BODY, title="Call with Mina"):
-    r = client.post(f"/api/v1/projects/{pid}/transcripts", json={"title": title, "participant": "Mina", "body": body})
+    r = client.post(f"/api/v1/projects/{pid}/transcripts", json={"title": title, "participant": "Mina", "body": body,
+                                                                       "allow_duplicate": True})
     assert r.status_code == 201, r.text
     return r.json()["id"]
 
