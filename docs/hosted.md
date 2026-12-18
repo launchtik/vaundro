@@ -226,9 +226,20 @@ events that arrive out of order are ignored by `modified_at`.
    free product or a 100% discount code. Watch the first real customer's
    payment and its webhooks separately.
 
-Built from Polar's public documentation and not yet tested against a real
-Polar account: whether checkout metadata reaches the subscription, the
-customer-session response field, the exact webhook envelope, whether the
-subscription's `discount_id` arrives in webhooks (it marks founding customers),
-and what Polar does with a launch discount when a customer changes plan in the
-portal.
+Checked in Polar's sandbox on 18 Dec 2026 (master plan step 16): checkout
+metadata reaches the subscription, the customer-session field, the webhook
+envelope and signatures (Standard Webhooks), `discount_id` in webhooks, replays
+(answered "duplicate"), refunds and invoices. Polar's prices are tax-inclusive
+there: a $19 Starter nets $17.27 after US sales tax.
+
+When a customer changes plan or interval (in Polar's portal or through the API),
+Polar keeps the discount the subscription already has. A launch discount is a
+fixed amount off its own plan, so a Starter founding customer ($10 off) who
+moves to Team pays $79 a month, not Team's $59 launch price, and one who moves
+to a yearly plan gets $10 off the year. Billing shows Polar's own price
+(`amount` on the subscription, migration 0039) whenever it differs from the
+plan's price. A move from yearly to monthly makes an order with a negative
+total, which Billing lists as a credit.
+
+Not checked live, because the sandbox has no way to move time on: a renewal
+and a renewal that fails. The tests cover both with Polar's webhook shapes.

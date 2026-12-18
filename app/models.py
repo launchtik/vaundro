@@ -414,6 +414,9 @@ class BillingSubscription(Base):
     cancel_at_period_end: Mapped[bool] = mapped_column(Boolean, server_default="false")
     ended_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     polar_modified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # What Polar charges each period now, in cents after any discount (migration 0039); None until a webhook says.
+    amount: Mapped[int | None] = mapped_column(Integer)
+    currency: Mapped[str | None] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
 

@@ -57,7 +57,30 @@ def billing_page(slug: str, request: Request, user: User = WebUser, db: Session 
                    launch_months=billing.LAUNCH_MONTHS,
                    pays_here=sub is not None and sub.user_id == user.id,
                    orders=payments(db, sub) if sub is not None and sub.user_id == user.id else [],
+                   polar_price=polar_price(sub),
                    money=money, order_reasons=ORDER_REASONS, order_statuses=ORDER_STATUSES)
+
+
+def polar_price(sub: BillingSubscription | None, now=None) -> str | None:
+    """What Polar charges for ``sub`` each period, as "$79 a month", when it differs from the price worked out
+    from the plan (the launch price for a founding customer's first months, else the list price). None when they
+    agree or Polar hasn't said. They differ when a founding customer changed plan or interval in Polar's portal:
+    Polar keeps the first plan's launch discount, a fixed amount off, on the new plan."""
+    if sub is None or sub.amount is None:
+        return None
+    plan = billing.PLANS.get(sub.plan)
+    if plan is None or not plan.price_usd:
+        return None
+    from app import ops
+    launch = ops.launch_price_applies(sub, now or billing.now())
+    year = sub.billing_interval == "year"
+    if year:
+        expected = plan.launch_yearly_usd if launch else plan.yearly_usd
+    else:
+        expected = plan.launch_usd if launch else plan.price_usd
+    if sub.amount == expected * 100 and (sub.currency or "usd") == "usd":
+        return None
+    return f"{money(sub.amount, sub.currency or 'usd')} a {'year' if year else 'month'}"
 
 
 ORDER_REASONS = {"subscription_create": "First payment", "subscription_cycle": "Renewal",
@@ -67,9 +90,10 @@ ORDER_STATUSES = {"paid": "Paid", "pending": "Pending", "refunded": "Refunded",
 
 
 def money(cents: int, currency: str) -> str:
-    """$29.00 for US dollars, 29.00 EUR for anything else."""
-    amount = f"{(cents or 0) / 100:,.2f}"
-    return f"${amount}" if (currency or "usd").lower() == "usd" else f"{amount} {currency.upper()}"
+    """$29.00 for US dollars, 29.00 EUR for anything else; a credit (a negative order) as -$261.00."""
+    sign = "-" if (cents or 0) < 0 else ""
+    amount = f"{abs(cents or 0) / 100:,.2f}"
+    return f"{sign}${amount}" if (currency or "usd").lower() == "usd" else f"{sign}{amount} {currency.upper()}"
 
 
 def payments(db: Session, sub: BillingSubscription, limit: int = 24) -> list[BillingOrder]:

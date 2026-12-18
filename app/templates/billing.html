@@ -15,7 +15,8 @@
   <tbody>
   <tr><th scope="row">Plan</th>
     <td>{% if st.plan %}{{ st.plan.name }}
-      {%- if st.plan.price_usd %} · {% if sub and sub.billing_interval == 'year' and sub.founding %}${{ '{:,}'.format(st.plan.launch_yearly_usd) }} for the first year, then ${{ '{:,}'.format(st.plan.yearly_usd) }} a year
+      {%- if st.plan.price_usd %} · {% if polar_price %}{{ polar_price }}, as Polar charges it now
+      {%- elif sub and sub.billing_interval == 'year' and sub.founding %}${{ '{:,}'.format(st.plan.launch_yearly_usd) }} for the first year, then ${{ '{:,}'.format(st.plan.yearly_usd) }} a year
       {%- elif sub and sub.billing_interval == 'year' %}${{ '{:,}'.format(st.plan.yearly_usd) }} a year
       {%- elif sub and sub.founding %}${{ st.plan.launch_usd }} a month for the first {{ launch_months }} months, then ${{ st.plan.price_usd }}
       {%- else %}${{ st.plan.price_usd }} a month{% endif %}{% endif %}
@@ -94,7 +95,7 @@
     <td class="who nowrap">{{ o.ordered_at.strftime('%-d %b %Y') if o.ordered_at else '' }}</td>
     <td data-label="For">{{ order_reasons.get(o.billing_reason, 'Payment') }}</td>
     <td data-label="Amount" class="nowrap">{{ money(o.total_amount, o.currency) }}{% if o.refunded_amount %}<br><span class="muted small">{{ money(o.refunded_amount, o.currency) }} refunded</span>{% endif %}</td>
-    <td data-label="Status" class="nowrap">{{ order_statuses.get(o.status, o.status) }}</td>
+    <td data-label="Status" class="nowrap">{% if o.total_amount < 0 %}Credit{% else %}{{ order_statuses.get(o.status, o.status) }}{% endif %}</td>
     <td>{% if o.status in ('paid', 'refunded', 'partially_refunded') %}<a href="/w/{{ ws.slug }}/billing/invoice/{{ o.id }}">Invoice{% if o.invoice_number %} {{ o.invoice_number }}{% endif %}</a>{% endif %}</td>
   </tr>
   {% endfor %}
