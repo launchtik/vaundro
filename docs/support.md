@@ -46,8 +46,9 @@ unless email and `BASE_URL` are set up ([email.md](email.md)).
 
 ## Reminders
 
-When a request passes its deadline, the server's alert check ([alerts.md](alerts.md)) emails `ALERT_EMAIL`
-how many requests are late, never whose or what about. `app/support.py` also has `overdue(db)`,
+`ALERT_SUPPORT_HOURS` (4) before a reply is due, the operators get one email per deadline with the request's
+number, subject and a link ([alerts.md](alerts.md#automatic-responses)). When a request passes its deadline, the
+server's alert check emails `ALERT_EMAIL` how many requests are late, never whose or what about. `app/support.py` also has `overdue(db)`,
 `due_within(db, hours)` and `mark_reminded(db, ticket)` (False when a reminder was already sent for this
 deadline) for anything that reminds per request.
 

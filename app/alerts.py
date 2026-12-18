@@ -180,6 +180,8 @@ def run_once(db: Session, settings: Settings | None = None) -> list[Problem]:
         try:
             problems = check(db, settings, errors)
             _record(db, settings, problems)
+            from app import ops_responses
+            ops_responses.remind_support(db, settings)
             return problems
         finally:
             lock.execute(text("SELECT pg_advisory_unlock(:k)"), {"k": LOCK_KEY})

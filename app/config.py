@@ -106,6 +106,7 @@ class Settings(BaseSettings):
     alert_spike_factor: float = 3.0          # a day this many times the 7-day daily average is a spike
     alert_spike_min_hours: float = 3.0       # ...and at least this many hours transcribed in the day
     alert_spike_min_emails: int = 60         # ...or this many emails sent in the day
+    alert_support_hours: float = 4.0         # email the operators this long before a support reply is due
     resend_webhook_secret: SecretStr | None = None  # Resend's webhook signing secret (whsec_...): bounce counts
 
     # Error reports to Sentry (docs/error-reports.md): each unhandled error with its stack trace, never

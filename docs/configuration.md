@@ -160,6 +160,7 @@ See [alerts.md](alerts.md).
 | `ALERT_SPIKE_FACTOR` | `3` | A day with this many times the usual daily transcription or email counts as a spike |
 | `ALERT_SPIKE_MIN_HOURS` | `3` | ...and only with at least this many hours transcribed that day |
 | `ALERT_SPIKE_MIN_EMAILS` | `60` | ...or at least this many emails sent that day |
+| `ALERT_SUPPORT_HOURS` | `4` | Email the operators this long before a support reply is due (0 = off) |
 
 ## Error reports
 
