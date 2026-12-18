@@ -12,6 +12,11 @@ gets them as they go out. New migrations (0015 to 0041) run on start.
 
 - Research reports: findings with the quotes for and against them, as a page, a PDF or
   Markdown. "Copy with source" on any quote ([docs/reports.md](docs/reports.md)).
+- Editing a report together: each section and finding saves on its own, and when two people
+  change the same part both versions are shown to put together. Report templates, four built in
+  and your own. Links that share a report outside the workspace, off until an owner turns them
+  on, with optional password and end date, revoking and a view log
+  ([docs/reports.md](docs/reports.md)).
 - Decision notes: the question, what was decided and why, its status, evidence for and
   against, and the reports behind it, with a history. Owners, the Implemented status and new
   evidence since the decision on top ([docs/decisions.md](docs/decisions.md)).
