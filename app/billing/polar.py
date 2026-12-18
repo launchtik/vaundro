@@ -9,6 +9,10 @@ the customer-session response field.
   user id) and ``metadata.vaundro_workspace_id``; the customer is sent to the returned ``url``.
 - Customer portal (change plan, card, cancel, invoices): ``POST /v1/customer-sessions/``,
   then send the customer to ``customer_portal_url``.
+- Cancel and undo cancel inside Vaundro (account center, step 36): ``PATCH /v1/subscriptions/{id}`` with
+  ``cancel_at_period_end``; payments from ``order.*`` webhooks, and each order's invoice from
+  ``GET``/``POST /v1/orders/{id}/invoice``. Read in Polar's API reference (polar.sh/docs/api-reference) on 18 Dec 2026; unverified
+  against a real account until the sandbox test (master plan step 16).
 - Webhooks: every ``subscription.*`` event carries the whole subscription, so the handler
   copies its current state (status, plan, period end) instead of acting on the event name.
   Events can arrive out of order and more than once: ``modified_at`` and the webhook-id
@@ -33,7 +37,7 @@ from sqlalchemy.orm import Session
 
 from app import audit, billing
 from app.config import get_settings
-from app.models import BillingSubscription, BillingWebhookEvent, User, Workspace
+from app.models import BillingOrder, BillingSubscription, BillingWebhookEvent, User, Workspace
 
 log = logging.getLogger(__name__)
 
@@ -42,7 +46,9 @@ TOLERANCE_SECONDS = 300  # Polar: reject timestamps more than 5 minutes from our
 
 
 class PolarError(Exception):
-    pass
+    def __init__(self, message: str, status: int | None = None):
+        super().__init__(message)
+        self.status = status  # Polar's HTTP status, when it answered at all
 
 
 class WebhookError(Exception):
@@ -51,27 +57,29 @@ class WebhookError(Exception):
 
 # --- API calls ----------------------------------------------------------------------------------
 
-def _urlopen(method: str, url: str, token: str, payload: dict) -> dict:
-    req = urllib.request.Request(url, data=json.dumps(payload).encode(), method=method, headers={
-        "Authorization": f"Bearer {token}", "Content-Type": "application/json", "Accept": "application/json",
-        "User-Agent": "vaundro"})
+def _urlopen(method: str, url: str, token: str, payload: dict | None) -> dict:
+    headers = {"Authorization": f"Bearer {token}", "Accept": "application/json", "User-Agent": "vaundro"}
+    if payload is not None:
+        headers["Content-Type"] = "application/json"
+    req = urllib.request.Request(url, data=None if payload is None else json.dumps(payload).encode(),
+                                 method=method, headers=headers)
     try:
         with urllib.request.urlopen(req, timeout=20) as resp:
             return json.loads(resp.read() or b"{}")
     except urllib.error.HTTPError as e:
         detail = e.read()[:500].decode(errors="replace")
         log.warning("Polar %s %s failed: %s %s", method, url, e.code, detail)
-        raise PolarError(f"Polar answered {e.code}") from None
+        raise PolarError(f"Polar answered {e.code}", e.code) from None
     except (urllib.error.URLError, TimeoutError, ValueError) as e:
         log.warning("Polar %s %s failed: %s", method, url, e)
         raise PolarError("Polar could not be reached") from None
 
 
 # Tests replace this with a fake.
-send: Callable[[str, str, str, dict], dict] = _urlopen
+send: Callable[[str, str, str, dict | None], dict] = _urlopen
 
 
-def _call(method: str, path: str, payload: dict) -> dict:
+def _call(method: str, path: str, payload: dict | None = None) -> dict:
     s = get_settings()
     if not s.polar_access_token:
         raise PolarError("POLAR_ACCESS_TOKEN is not set")
@@ -119,6 +127,75 @@ def portal_url(sub: BillingSubscription) -> str:
     url = out.get("customer_portal_url")
     if not isinstance(url, str) or not url.startswith("https://"):
         raise PolarError("Polar's customer session had no link")
+    return url
+
+
+# Reasons Polar records for a cancellation (its ``customer_cancellation_reason``), in the order the cancel page
+# shows them. Optional: the payer can leave it empty.
+CANCEL_REASONS = {
+    "too_expensive": "It costs too much",
+    "missing_features": "It's missing something we need",
+    "unused": "We aren't using it enough",
+    "switched_service": "We moved to another tool",
+    "too_complex": "It's too hard to use",
+    "low_quality": "It doesn't work well enough",
+    "customer_service": "Support didn't help",
+    "other": "Something else",
+}
+
+
+def set_cancel(db: Session, sub: BillingSubscription, cancel: bool, reason: str | None = None,
+               comment: str | None = None) -> str:
+    """Cancel ``sub`` at the end of its billing period, or undo that, through Polar's API
+    (``PATCH /v1/subscriptions/{id}`` with ``cancel_at_period_end``). Polar answers with the subscription,
+    which is applied here at once, so the billing page is right before the webhook arrives. The caller commits.
+
+    Never revokes (ends the plan at once): a cancelled plan keeps working until the period it was paid for ends."""
+    payload: dict[str, Any] = {"cancel_at_period_end": bool(cancel)}
+    if cancel and reason in CANCEL_REASONS:
+        payload["customer_cancellation_reason"] = reason
+    if cancel and comment and comment.strip():
+        payload["customer_cancellation_comment"] = comment.strip()[:1000]
+    out = _call("PATCH", f"/v1/subscriptions/{sub.polar_subscription_id}", payload)
+    if isinstance(out, dict) and out.get("id") == sub.polar_subscription_id:
+        return apply_subscription(db, out)
+    sub.cancel_at_period_end = bool(cancel)  # Polar said yes; its webhook brings the rest
+    return "updated"
+
+
+class InvoiceNotReady(Exception):
+    """Polar can't give a link to this order's invoice now; ``str(e)`` says why, for the payer."""
+
+
+def invoice_url(db: Session, order: BillingOrder) -> str:
+    """A short-lived link to the PDF invoice for one order.
+
+    Polar serves an invoice only once it has been made (``GET /v1/orders/{id}/invoice`` is 404 before), and
+    makes one on request (``POST``, 202, a few seconds). A made invoice is final, and Polar refuses to make one
+    without the payer's billing name and address (422) or for an order that isn't eligible (409). So: GET; on 404,
+    ask Polar to make it and raise InvoiceNotReady("being made"); ``order.updated`` with
+    ``is_invoice_generated`` arrives when it's done. The caller commits."""
+    try:
+        out = _call("GET", f"/v1/orders/{order.polar_order_id}/invoice")
+    except PolarError as e:
+        if e.status != 404:
+            raise
+        try:
+            _call("POST", f"/v1/orders/{order.polar_order_id}/invoice")
+        except PolarError as e2:
+            if e2.status == 422:
+                raise InvoiceNotReady(
+                    "Polar needs your billing name and address before it can make the invoice. Add them under "
+                    "Manage billing, then try again. An invoice can't be changed once it's made.") from None
+            if e2.status == 409:
+                raise InvoiceNotReady("Polar doesn't make an invoice for this payment.") from None
+            raise
+        raise InvoiceNotReady("Polar is making the invoice. It's usually ready within a minute: "
+                              "try again then.") from None
+    url = out.get("url") if isinstance(out, dict) else None
+    if not isinstance(url, str) or not url.startswith("https://"):
+        raise PolarError("Polar's invoice had no link")
+    order.invoice_ready = True
     return url
 
 
@@ -266,6 +343,50 @@ def apply_subscription(db: Session, data: dict) -> str:
     return outcome
 
 
+def _int(value: Any) -> int:
+    return value if isinstance(value, int) and not isinstance(value, bool) else 0
+
+
+def apply_order(db: Session, data: dict) -> str:
+    """Copy an order's current state from an ``order.*`` webhook into billing_orders. Returns what happened.
+
+    Keeps only what the payments list shows: amounts, currency, status, the reason, the invoice number and
+    whether the invoice exists. Orders that aren't for a Vaundro subscription we know are kept too (they may
+    arrive before the subscription's own webhook) and linked once it does. The caller commits."""
+    oid = _str(data.get("id"))
+    if oid is None:
+        return "ignored: no order id"
+    modified = _when(data.get("modified_at")) or _when(data.get("created_at"))
+    order = db.scalar(select(BillingOrder).where(BillingOrder.polar_order_id == oid))
+    if order is None:
+        order = BillingOrder(polar_order_id=oid, status="")
+        db.add(order)
+        outcome = "order created"
+    elif order.polar_modified_at and modified and modified < order.polar_modified_at:
+        return "ignored: older than what we have"
+    else:
+        outcome = "order updated"
+    sid = _str(data.get("subscription_id")) or _str(_obj(data.get("subscription")).get("id"))
+    order.polar_subscription_id = sid or order.polar_subscription_id
+    if order.polar_subscription_id:
+        sub = db.scalar(select(BillingSubscription).where(
+            BillingSubscription.polar_subscription_id == order.polar_subscription_id))
+        order.billing_subscription_id = sub.id if sub else order.billing_subscription_id
+    order.status = (_str(data.get("status")) or order.status or "pending")[:40]
+    order.billing_reason = (_str(data.get("billing_reason")) or order.billing_reason or "")[:40] or None
+    total = data.get("total_amount", data.get("amount"))
+    if isinstance(total, int) and not isinstance(total, bool):
+        order.total_amount = total
+    order.refunded_amount = _int(data.get("refunded_amount")) or order.refunded_amount or 0
+    order.currency = (_str(data.get("currency")) or order.currency or "usd")[:10].lower()
+    order.invoice_number = (_str(data.get("invoice_number")) or order.invoice_number or "")[:80] or None
+    order.invoice_ready = bool(data.get("is_invoice_generated")) or bool(order.invoice_ready)
+    order.ordered_at = _when(data.get("created_at")) or order.ordered_at
+    order.polar_modified_at = modified or order.polar_modified_at
+    db.flush()
+    return outcome
+
+
 def handle_webhook(db: Session, body: bytes, headers: Any) -> str:
     """Verify and apply one webhook delivery. Raises WebhookError if it isn't from Polar."""
     secret = get_settings().polar_webhook_secret
@@ -286,6 +407,14 @@ def handle_webhook(db: Session, body: bytes, headers: Any) -> str:
     outcome = "ignored"
     if etype.startswith("subscription."):
         outcome = apply_subscription(db, data)
+        # An order that came first is linked now that its subscription exists.
+        if (sid := _str(data.get("id"))) and (sub := db.scalar(select(BillingSubscription).where(
+                BillingSubscription.polar_subscription_id == sid))):
+            for o in db.scalars(select(BillingOrder).where(BillingOrder.polar_subscription_id == sid,
+                                                           BillingOrder.billing_subscription_id.is_(None))):
+                o.billing_subscription_id = sub.id
+    elif etype.startswith("order."):
+        outcome = apply_order(db, data)
     db.add(BillingWebhookEvent(id=msg_id, event_type=etype[:100],
                                polar_subscription_id=_str(data.get("id")) if etype.startswith("subscription.") else None))
     db.commit()

@@ -60,6 +60,7 @@
   <h2 class="side-h">People</h2>
   <ul class="side-list">
     <li><a href="/w/{{ ws.slug }}/members"{% if path == '/w/' ~ ws.slug ~ '/members' %} aria-current="page"{% endif %}>Members</a></li>
+    <li><a href="/w/{{ ws.slug }}/usage"{% if path == '/w/' ~ ws.slug ~ '/usage' %} aria-current="page"{% endif %}>Usage and limits</a></li>
   </ul>
   {%- set al = [('/w/' ~ ws.slug ~ '/audit', 'Activity log'), ('/w/' ~ ws.slug ~ '/access', 'Transcript access'), ('/w/' ~ ws.slug ~ '/settings', 'Settings')] if is_owner else [] -%}
   {%- if is_owner and plan_state and plan_state.hosted -%}{%- set al = al + [('/w/' ~ ws.slug ~ '/billing', 'Billing')] -%}{%- endif %}

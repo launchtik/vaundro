@@ -246,7 +246,9 @@ def test_webhook_ignores_other_products_and_events(client, hosted):
     ev = sub_event()
     ev["data"]["product_id"] = "someone-elses-product"
     assert send_webhook(client, ev).json()["outcome"] == "ignored: not a Vaundro product"
-    assert send_webhook(client, {"type": "order.paid", "data": {"id": "ord_1"}}).json()["outcome"] == "ignored"
+    assert send_webhook(client, {"type": "checkout.created", "data": {"id": "chk_9"}}).json()["outcome"] == "ignored"
+    # orders are kept for the payments list (tests/test_account_center.py), even before their subscription
+    assert send_webhook(client, {"type": "order.paid", "data": {}}).json()["outcome"] == "ignored: no order id"
 
 
 def test_cancel_at_period_end_then_revoked(client, hosted):

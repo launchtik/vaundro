@@ -55,7 +55,7 @@ NOT_EXPORTED = {
     "railway_audit_events": "server", "railway_audit_runs": "server", "backup_runs": "server",
     "restore_drills": "server", "alert_state": "server", "transcription_workers": "server",
     "billing_subscriptions": "billing belongs to the server that bills", "billing_webhook_events": "billing",
-    "billing_notices": "billing", "transcription_usage": "billing", "usage_counts": "server analytics",
+    "billing_notices": "billing", "billing_orders": "billing", "transcription_usage": "billing", "usage_counts": "server analytics",
     "usage_seen": "server analytics", "workspace_onboarding": "server analytics",
     "api_rate_counts": "server (API rate limits)",
     "transcription_jobs": "work in progress on this server", "transcription_audio": "recordings are never kept",

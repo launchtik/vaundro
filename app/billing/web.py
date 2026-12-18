@@ -13,7 +13,7 @@ from app import audit, auth, billing
 from app.api.deps import SessionDep
 from app.billing import notices, polar
 from app.db import SessionLocal
-from app.models import BillingSubscription, User, Workspace
+from app.models import BillingOrder, BillingSubscription, User, Workspace
 from app.billing import usage
 from app.web import WebUser, _redirect, _render, _ws
 
@@ -55,7 +55,123 @@ def billing_page(slug: str, request: Request, user: User = WebUser, db: Session 
                    yearly=billing.yearly_ready(), launch_keys=set(billing.launch_discounts("month")) if billing.launch_offer_open(db) else set(),
                    launch_keys_yearly=set(billing.launch_discounts("year")) if billing.launch_offer_open(db, interval="year") else set(),
                    launch_months=billing.LAUNCH_MONTHS,
-                   pays_here=sub is not None and sub.user_id == user.id)
+                   pays_here=sub is not None and sub.user_id == user.id,
+                   orders=payments(db, sub) if sub is not None and sub.user_id == user.id else [],
+                   money=money, order_reasons=ORDER_REASONS, order_statuses=ORDER_STATUSES)
+
+
+ORDER_REASONS = {"subscription_create": "First payment", "subscription_cycle": "Renewal",
+                 "subscription_update": "Plan change", "purchase": "Purchase"}
+ORDER_STATUSES = {"paid": "Paid", "pending": "Pending", "refunded": "Refunded",
+                  "partially_refunded": "Partly refunded"}
+
+
+def money(cents: int, currency: str) -> str:
+    """$29.00 for US dollars, 29.00 EUR for anything else."""
+    amount = f"{(cents or 0) / 100:,.2f}"
+    return f"${amount}" if (currency or "usd").lower() == "usd" else f"{amount} {currency.upper()}"
+
+
+def payments(db: Session, sub: BillingSubscription, limit: int = 24) -> list[BillingOrder]:
+    """The plan's payments, newest first (Polar's orders, from its webhooks). Shown to the payer only."""
+    return list(db.scalars(select(BillingOrder).where(BillingOrder.billing_subscription_id == sub.id)
+                           .order_by(BillingOrder.ordered_at.desc().nullslast(), BillingOrder.created_at.desc())
+                           .limit(limit)))
+
+
+def _payer_sub(request: Request, slug: str, user: User) -> BillingSubscription | str:
+    """The subscription this owner pays for here, or why they can't act on it."""
+    st = request.state.plan_state
+    sub = st.subscription
+    if sub is None or st.status in ("lapsed", "none"):
+        return "This workspace has no plan to cancel."
+    if sub.user_id != user.id:
+        return "Only the person who pays for this plan can cancel it."
+    return sub
+
+
+@router.get("/w/{slug}/billing/cancel", response_class=HTMLResponse)
+def billing_cancel_page(slug: str, request: Request, user: User = WebUser, db: Session = SessionDep):
+    ws = _billing_ws(request, db, slug)
+    sub = _payer_sub(request, slug, user)
+    if isinstance(sub, str):
+        return _redirect(f"/w/{slug}/billing", sub)
+    if sub.cancel_at_period_end:
+        return _redirect(f"/w/{slug}/billing", "This plan is already cancelled. You can undo that on this page.")
+    covered = db.scalars(select(Workspace).where(Workspace.id.in_(billing.covered_workspace_ids(db, sub)))
+                         .order_by(Workspace.name)).all()
+    return _render(request, "billing_cancel.html", ws=ws, st=request.state.plan_state, sub=sub,
+                   covered=covered, reasons=polar.CANCEL_REASONS)
+
+
+@router.post("/w/{slug}/billing/cancel")
+def billing_cancel(slug: str, request: Request, reason: str = Form(""), comment: str = Form(""),
+                   user: User = WebUser, db: Session = SessionDep):
+    """Cancel at the end of the paid period (never at once), through Polar's API."""
+    ws = _billing_ws(request, db, slug)
+    sub = _payer_sub(request, slug, user)
+    if isinstance(sub, str):
+        return _redirect(f"/w/{slug}/billing", sub)
+    if sub.cancel_at_period_end:
+        return _redirect(f"/w/{slug}/billing", "This plan is already cancelled.")
+    try:
+        polar.set_cancel(db, sub, True, reason or None, comment or None)
+    except polar.PolarError:
+        db.rollback()
+        return _redirect(f"/w/{slug}/billing/cancel", "Couldn't reach Polar, so nothing changed. Try again in a "
+                                                      "minute, or cancel under Manage billing.")
+    audit.record(db, "billing.cancelled", request=request, actor=user, workspace_id=ws.id,
+                 target=billing.PLANS[sub.plan].name, reason=reason if reason in polar.CANCEL_REASONS else None)
+    db.commit()
+    end = billing._date(sub.current_period_end) if sub.current_period_end else "the end of the paid period"
+    return _redirect(f"/w/{slug}/billing", f"Cancelled. The {billing.PLANS[sub.plan].name} plan keeps working until "
+                                           f"{end}, and you won't be charged again. You can undo this until then.")
+
+
+@router.post("/w/{slug}/billing/resume")
+def billing_resume(slug: str, request: Request, user: User = WebUser, db: Session = SessionDep):
+    """Undo a cancel before the period ends: the plan renews as before."""
+    ws = _billing_ws(request, db, slug)
+    sub = _payer_sub(request, slug, user)
+    if isinstance(sub, str):
+        return _redirect(f"/w/{slug}/billing", sub.replace("cancel it", "change it"))
+    if not sub.cancel_at_period_end or request.state.plan_state.status not in ("ending", "active", "past_due"):
+        return _redirect(f"/w/{slug}/billing", "This plan isn't cancelled.")
+    try:
+        polar.set_cancel(db, sub, False)
+    except polar.PolarError:
+        db.rollback()
+        return _redirect(f"/w/{slug}/billing", "Couldn't reach Polar, so the plan is still cancelled. Try again in a "
+                                               "minute, or use Manage billing.")
+    audit.record(db, "billing.cancel_undone", request=request, actor=user, workspace_id=ws.id,
+                 target=billing.PLANS[sub.plan].name)
+    db.commit()
+    when = f" on {billing._date(sub.current_period_end)}" if sub.current_period_end else ""
+    return _redirect(f"/w/{slug}/billing", f"The {billing.PLANS[sub.plan].name} plan will renew{when} as before.")
+
+
+@router.get("/w/{slug}/billing/invoice/{order_id}")
+def billing_invoice(slug: str, order_id: uuid.UUID, request: Request, user: User = WebUser, db: Session = SessionDep):
+    """Send the payer to the PDF invoice for one payment (a short-lived link from Polar)."""
+    _billing_ws(request, db, slug)
+    sub = request.state.plan_state.subscription
+    order = db.get(BillingOrder, order_id)
+    # Invoices carry the payer's billing name and address, so only the payer gets them.
+    if sub is None or sub.user_id != user.id or order is None or order.billing_subscription_id != sub.id:
+        raise HTTPException(404, "payment not found")
+    if order.status not in ("paid", "refunded", "partially_refunded"):
+        return _redirect(f"/w/{slug}/billing#payments", "This payment hasn't gone through, so it has no invoice.")
+    try:
+        url = polar.invoice_url(db, order)
+    except polar.InvoiceNotReady as e:
+        db.commit()
+        return _redirect(f"/w/{slug}/billing#payments", str(e))
+    except polar.PolarError:
+        db.rollback()
+        return _redirect(f"/w/{slug}/billing#payments", "Couldn't get the invoice from Polar. Try again in a minute, "
+                                                        "or download it under Manage billing.")
+    db.commit()
+    return _redirect(url)
 
 
 @router.post("/w/{slug}/billing/checkout")

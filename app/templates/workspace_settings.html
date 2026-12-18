@@ -51,7 +51,7 @@
   Remove them on the <a href="/w/{{ ws.slug }}/members">Members</a> page if they shouldn't be here.</p>
 {% endif %}
 
-<h2>Export</h2>
+<h2 id="export">Export</h2>
 <p>Download everything in this workspace as one zip file: every transcript (as text and as JSON with timings),
   highlights and tags (as CSV and JSON), reports, decision notes, comments, saved searches, saved AI results,
   members and roles. Another Vaundro server, hosted or your own, can load it back in. Saved AI keys, passwords,
@@ -111,7 +111,7 @@
 <h2>Delete this workspace</h2>
 <p>The demo workspace deletes itself {{ demo_ttl_hours }} hour{{ '' if demo_ttl_hours == 1 else 's' }} after it was made.</p>
 {% else %}
-<h2>Delete this workspace</h2>
+<h2 id="delete">Delete this workspace</h2>
 <p>This deletes <strong>{{ ws.name }}</strong> and everything in it straight away:
   {{ counts.projects }} project{{ 's' if counts.projects != 1 }}, {{ counts.transcripts }} transcript{{ 's' if counts.transcripts != 1 }},
   {{ counts.highlights }} highlight{{ 's' if counts.highlights != 1 }}, {{ counts.tags }} tag{{ 's' if counts.tags != 1 }},

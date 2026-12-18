@@ -113,6 +113,12 @@ Product name: Vaundro (picked by the maintainer on 11 Dec 2026). The name appear
   compare with the manifest) are standard library only and Python 3.9 safe: they run on the operator's computer
   without Vaundro installed. Keep them that way (tests/test_backup_restore.py checks).
 - `app/ops.py` operator dashboard data (revenue from list prices, customers, usage, onboarding, server health), `app/ops_web.py` `/ops` (404 unless the account is in `OPERATOR_EMAILS`; also needs two-factor on; never in the demo; each visit audited), templates `ops.html`/`ops_2fa.html`, docs/admin-dashboard.md. Account details, counts and sizes only: never read or show project, transcript, highlight, tag, report or AI text there. Restore drills are recorded in `restore_drills` (migration 0028) from the page or `vaundro backup drill-done`.
+- Account center (master plan step 36): `/account` (profile, tokens, password, 2FA, sessions, every workspace with
+  its plan and owner links, delete account); `app/account_web.py` `/w/{slug}/usage` for every member (hours, held
+  recordings, editors/viewers, API limit; owners also see content counts; numbers only, never interview text);
+  Billing's cancel/undo (`polar.set_cancel`, PATCH, never revokes), payments from `order.*` webhooks
+  (`billing_orders`, migration 0037, amounts and dates only) and invoices (`polar.invoice_url`, payer only);
+  `app/invite_mail.py` invitation emails.
 - `app/export.py` workspace export zip (owners; `/w/{slug}/export`, `GET /api/v1/workspaces/{id}/export`)
   Format 2 with `manifest.json` checksums; secrets never exported; every table is either exported or listed in
   `export.NOT_EXPORTED` (a test checks). `app/workspace_import.py` loads an export into an EMPTY workspace
@@ -181,8 +187,8 @@ Accounts (added 2026-12-11): email + password, workspace roles, invite links, AP
 Out: keeping audio/video after transcription, billing (hosted plan comes in Feb),
 SSO, AI "digital twins". Email (added 2026-12-17, `app/mail.py`, docs/email.md) is off until SMTP
 is set up and covers password resets, the open sign-up address check, hosted billing notices (including the 80% and used-up transcription hours alerts) and
-(added 2026-12-18) comment notifications and the research digest, both with stop links; invites are
-still never emailed.
+(added 2026-12-18) comment notifications and the research digest, both with stop links, and (step 36)
+invitation emails when the owner ticks "Email them" (`app/invite_mail.py`, at most 20 a workspace a day).
 
 ## Dovetail import (decided 2026-12-11)
 
