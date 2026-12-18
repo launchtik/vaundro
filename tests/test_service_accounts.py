@@ -152,3 +152,35 @@ def test_audit_streaming_needs_its_plan(client, hosted, net):
     with SessionLocal() as db:
         from app.models import WebhookEndpoint
         assert db.scalar(select(WebhookEndpoint).where(WebhookEndpoint.workspace_id == uuid.UUID(ws["id"]))) is None
+
+
+# --- /org/tokens ----------------------------------------------------------------------------------------------------
+
+def test_org_tokens_lists_and_revokes_across_workspaces(client, hosted, new_client):
+    from tests.test_org import _audit, _business, _email
+    sub_id, wss = _business(client)
+    person = new_client()
+    client.post(f"/w/{wss[1]['slug']}/members/invite", data={"email": _email(person), "role": "editor"})
+    r = person.post("/account/tokens", data={"name": "laptop script", "scope": "read"})
+    assert r.status_code in (200, 303), r.text
+    bot = _make(client, wss[0], name="Org bot")
+    _token(client, wss[0], bot)
+    page = client.get("/org/tokens")
+    assert page.status_code == 200 and "laptop script" in page.text and "Org bot" in page.text
+    assert person.get("/org/tokens").status_code == 404
+    with SessionLocal() as db:
+        tok = db.scalar(select(ApiToken).where(ApiToken.name == "laptop script",
+                                               ApiToken.user_id == select(User.id).where(User.email == _email(person))
+                                               .scalar_subquery()))
+    r = client.post(f"/org/{sub_id}/tokens/{tok.id}/revoke", follow_redirects=False)
+    assert r.status_code == 303
+    with SessionLocal() as db:
+        assert db.get(ApiToken, tok.id) is None
+    assert any(e.details.get("via") == "organization admin"
+               for e in _audit(uuid.UUID(wss[1]["id"]), "token.revoked"))
+    # a token outside the plan's workspaces can't be reached from here
+    stranger = new_client()
+    stranger.post("/account/tokens", data={"name": "elsewhere", "scope": "read"})
+    with SessionLocal() as db:
+        other = db.scalar(select(ApiToken).where(ApiToken.name == "elsewhere"))
+    assert client.post(f"/org/{sub_id}/tokens/{other.id}/revoke").status_code == 404

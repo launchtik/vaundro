@@ -116,6 +116,8 @@ gets them as they go out. New migrations (0015 to 0055) run on start.
 - Security pass: a content security policy and other headers, limits on new accounts and setup
   tokens, and reset links that stop working after a password change.
 - Deleting an account removes every invite holding its address; tests check what remains.
+- Organization API tokens (`/org/tokens`): the payer and organization admins of a Business plan see
+  every token in its workspaces and can revoke any of them ([docs/organization.md](docs/organization.md)).
 - Service accounts: owners add non-person members with an editor or viewer role and their own API
   tokens; they can't sign in to the web app ([docs/api.md](docs/api.md)). Business on the hosted service.
 - Audit streaming: a webhook address can get every new activity log entry, signed and retried like

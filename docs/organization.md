@@ -27,6 +27,14 @@ stay private.
   an owner, as on the Members page; the page says which workspaces kept them.
 - **Add or remove organization admins** (the person who pays only). An admin can step down.
 
+## API tokens
+
+**API tokens** (`/org/tokens`, linked from the Organization page) lists every API token held by people
+and service accounts in the covered workspaces: whose it is, its name, scope and when it was last used.
+**Revoke** stops a token at once. A token works in every workspace its account belongs to, so revoking
+a person's token also stops it in workspaces outside the plan. Each revoke is written to the activity
+log of every covered workspace the token's account belongs to (`token.revoked`, "via organization admin").
+
 Every change is written to the activity log of each workspace it touches (`member.added`,
 `member.role_changed`, `member.removed`, `org_admin.added`, `org_admin.removed`), marked "via
 organization admin".

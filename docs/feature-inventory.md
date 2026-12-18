@@ -197,6 +197,7 @@ Checked by running `services.search` on the sample interviews (Postgres 16, 14 D
 | Same-site check on browser form posts; security headers | Available | `app/main.py` |
 | Activity (audit) log and transcript access log, append-only for a year | Available | `app/audit.py`, `app/access_log.py`, migrations 0005–0006 |
 | Log filters (who, what, dates) and CSV download for both logs; on the hosted service, Team and Business plans only | Available | `app/log_tools.py`, `/w/{slug}/audit.csv`, `/w/{slug}/access.csv` |
+| Organization API tokens (`/org/tokens`): every token in a Business plan's workspaces with who, scope and last use; revoke | Available (hosted Business) | `app/org_tokens_web.py`, `tests/test_service_accounts.py`, docs/organization.md. Not browser-checked |
 | Audit streaming: every new activity log entry sent to an owner's https address as the `audit.event` webhook, signed, retried, private addresses refused; Business on the hosted service | Available | `app/audit_stream.py`, `app/webhooks.py`, `tests/test_service_accounts.py`, docs/webhooks.md. Not browser-checked |
 | Railway audit log copy | Available with configuration (`RAILWAY_AUDIT_TOKEN`) | `app/railway_audit.py`. No alert if a copy fails |
 | No telemetry, analytics or update checks | Available | Outbound calls only in AI providers, Railway audit copy, Polar billing and the model download (`grep` of `httpx` use) |
