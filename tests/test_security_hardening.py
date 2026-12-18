@@ -17,7 +17,7 @@ from tests.helpers import signed_in_client
 PUBLIC = {
     ("GET", "/login"), ("GET", "/login/code"), ("GET", "/setup"), ("GET", "/signup"), ("GET", "/forgot"),
     ("GET", "/reset/{token}"), ("GET", "/invite/{token}"), ("GET", "/confirm-email/{token}"),
-    ("GET", "/healthz"), ("GET", "/healthz/backup"), ("GET", "/healthz/railway-audit"),
+    ("GET", "/healthz"), ("GET", "/healthz/backup"), ("GET", "/healthz/meaning"), ("GET", "/healthz/railway-audit"),
     ("GET", "/openapi.json"), ("GET", "/docs"), ("GET", "/docs/oauth2-redirect"), ("GET", "/redoc"),
     ("GET", "/help"),  # error explanations, readable when you can't sign in (docs/support.md)
 }
