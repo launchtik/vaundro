@@ -250,3 +250,9 @@ Only for the paid hosted service. Self-hosted servers leave all of these unset. 
 |---|---|
 | `TEST_DATABASE_URL` | Postgres database for the tests. The suite wipes it |
 | `VAUNDRO_REQUIRE_QC` | `1` makes the transcription quality check fail instead of skip when its models are missing (CI sets it) |
+
+## Staging browser tests
+
+Only the test runner uses `VAUNDRO_E2E_BASE_URL` (the staging origin), `VAUNDRO_E2E_EMAIL` and
+`VAUNDRO_E2E_PASSWORD` (a dedicated account). Leave them unset for the in-process tests.
+See [Browser checks](releases.md#browser-checks).

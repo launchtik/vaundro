@@ -213,6 +213,7 @@ Checked by running `services.search` on the sample interviews (Postgres 16, 14 D
 
 | Capability | Status | Evidence |
 |---|---|---|
+| Manual staging browser checks | Available with a dedicated test account | `.github/workflows/staging-e2e.yml`, `tests/browser/`, `docs/releases.md` |
 | Hosted plans with payments | Planned, 7 January 2027. Plan and billing code is built and off (`HOSTED=false`); not tested against a real Polar account | `app/billing/`, `docs/hosted.md` |
 | Hosting region | Railway, United States (US East) | Pricing FAQ, comparison pages |
 | Nightly backups on the hosted service | Running since 18 Dec 2026 (encrypted copy to R2); restore drill done the same day | `/healthz/backup`, `docs/backups.md` |

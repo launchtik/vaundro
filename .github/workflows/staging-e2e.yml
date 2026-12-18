@@ -1,0 +1,33 @@
+name: staging-e2e
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  journeys:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install ".[dev,browser]"
+      - run: python -m playwright install --with-deps chromium
+      - name: Run staging journeys
+        env:
+          VAUNDRO_BROWSER_REQUIRED: "1"
+          VAUNDRO_E2E_BASE_URL: ${{ secrets.STAGING_E2E_URL }}
+          VAUNDRO_E2E_EMAIL: ${{ secrets.STAGING_E2E_EMAIL }}
+          VAUNDRO_E2E_PASSWORD: ${{ secrets.STAGING_E2E_PASSWORD }}
+        run: |
+          : "${VAUNDRO_E2E_BASE_URL:?Missing STAGING_E2E_URL}"
+          : "${VAUNDRO_E2E_EMAIL:?Missing STAGING_E2E_EMAIL}"
+          : "${VAUNDRO_E2E_PASSWORD:?Missing STAGING_E2E_PASSWORD}"
+          pytest tests/browser -q -rs --tb=short

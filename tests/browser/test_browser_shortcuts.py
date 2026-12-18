@@ -4,12 +4,11 @@ import re
 
 from playwright.sync_api import expect
 
-from tests.browser.test_browser_journeys import log_in
-from tests.test_journeys import INTERVIEW, new_project, paste, select_text
+from tests.test_journeys import INTERVIEW, paste, select_text
 
 
-def test_browser_keyboard_shortcuts(new_page, client):
-    _, pid = new_project(client, "Keys", "Keys study")
+def test_browser_keyboard_shortcuts(browser_project):
+    page, client, pid = browser_project
     first = paste(client, pid, "Priya call", INTERVIEW)
     second = paste(client, pid, "Older call", "Sam: We pay on the last day of the month.")
     # the newer one is first in the project's list, so "n" on it goes to the other
@@ -19,8 +18,6 @@ def test_browser_keyboard_shortcuts(new_page, client):
     phrases = ["The first invoice is the scary one", "I chase it by phone"] if top == first["id"] else ["We pay"]
     ids = [select_text(client, pid, top, top_body, ph) for ph in phrases]
 
-    page = new_page()
-    log_in(page)
     page.goto(f"/p/{pid}/t/{top}")
     page.locator("main h1").click()   # focus on the page, not in a field
 
