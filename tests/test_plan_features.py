@@ -58,7 +58,7 @@ def test_decided_numbers():
                                               "version_history", "digest", "workspace_rules", "webhooks",
                                               "tagging_rules", "report_templates", "report_sharing", "collections",
                                               "ai_history", "ai_instructions", "question_templates",
-                                              "scheduled_exports", "redaction_terms", "automations"}
+                                              "scheduled_exports", "redaction_terms", "automations", "integrations"}
     assert billing.PLANS["starter"].features == frozenset()
     # the trial has Team's features but only 2 transcription hours
     assert billing.TRIAL.features == billing.PLANS["team"].features and billing.TRIAL.transcription_hours == 2

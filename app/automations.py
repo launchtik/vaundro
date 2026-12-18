@@ -302,6 +302,14 @@ def _urgent(db: Session, s: AutomationSettings, p: Project, h: Highlight, tag: T
     users = recipients(db, p, s.urgent_notify, s.urgent_person)
     done = _already(db, [u.id for u in users], "urgent", highlight_id=h.id) if users else set()
     _tell(db, [u for u in users if u.id not in done], p, "urgent", actor, highlight_id=h.id, tag_id=tag.id)
+    from app import webhooks
+    _slack(db, p, "automation.urgent", lambda q: webhooks.tagged_data(h, tag, p, by_rule=False, quotes=q))
+
+
+def _slack(db: Session, p: Project, event: str, make_data) -> None:
+    """Hand an automation's event to Slack connections that chose it (app/integrations/slack.py)."""
+    from app import webhooks
+    webhooks.emit(db, db.get(Workspace, p.workspace_id), p, event, make_data)
 
 
 def interviews_with(db: Session, project_id: uuid.UUID, tag_id: uuid.UUID) -> list[uuid.UUID]:
@@ -328,6 +336,9 @@ def _review(db: Session, s: AutomationSettings, p: Project, tag: Tag, actor) -> 
         users = recipients(db, p, "owners", None)
     # A review task is for the chosen person even when they tagged the last highlight themselves.
     _tell(db, users, p, "review", None, tag_id=tag.id, transcript_ids=ids[:REVIEW_LINKS])
+    from app import webhooks
+    _slack(db, p, "automation.review", lambda q: {"tag": {"id": str(tag.id), "name": tag.name},
+                                                  "interviews": len(ids), "project": webhooks._project(p)})
 
 
 def report_published(db: Session, ws: Workspace, p: Project, r: Report, actor_id: uuid.UUID | None) -> int:

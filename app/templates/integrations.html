@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% from "_plan_note.html" import plan_note %}
+{% block title %}Integrations · {{ ws.name }}{% endblock %}
+{% block crumbs %}<span>/</span><a href="/w/{{ ws.slug }}/settings">Settings</a><span>/</span><span>Integrations</span>{% endblock %}
+{% block content %}
+<h1>Integrations {{ plan_note(plan_state, "integrations") }}</h1>
+<p class="muted">Connect Vaundro to the tools your team already uses. For your own tools, use
+  <a href="/w/{{ ws.slug }}/webhooks">webhooks</a>.</p>
+{% if problem %}<p class="warn small">{{ problem }} What you already connected is kept, but nothing is sent. You can
+  still turn connections off or remove them.</p>{% endif %}
+
+<section id="slack">
+<h2>Slack</h2>
+<p class="muted small">A short message in a Slack channel when something happens, with a link back to Vaundro.
+  Messages carry titles and names, not interview text.</p>
+{% if slack_conns %}
+<div class="table-scroll" tabindex="0" role="region" aria-label="Slack channels">
+<table class="list log-stack">
+  <thead><tr><th>Channel</th><th>Events</th><th>State</th><th></th></tr></thead>
+  <tbody>
+  {% for c in slack_conns %}{% set d = slack_last[c.id] %}
+  <tr>
+    <td data-label="Channel">{{ c.description or "Slack channel" }}<br><span class="small muted">{{ c.url }}</span></td>
+    <td data-label="Events" class="small">{% for e in c.events %}<code>{{ e }}</code>{% if not loop.last %} {% endif %}{% endfor %}
+      {% if c.include_quotes %}<br>With highlight quotes{% endif %}{% if c.include_private %}<br>With private projects{% endif %}</td>
+    <td data-label="State" class="small">{% if c.enabled %}On{% else %}<span class="warn">Off</span>{% endif %}
+      {% if c.disabled_reason %}<br>{{ c.disabled_reason }}{% endif %}
+      {% if d %}<br>Last message: {{ d.status }}{% if d.last_error %} ({{ d.last_error }}){% endif %}{% endif %}</td>
+    <td class="small">
+      {% if allowed and c.enabled %}<form method="post" action="/w/{{ ws.slug }}/integrations/slack/{{ c.id }}/test" class="inline"><button>Send a test</button></form>{% endif %}
+      {% if c.enabled %}<form method="post" action="/w/{{ ws.slug }}/integrations/slack/{{ c.id }}/off" class="inline"><button>Turn off</button></form>
+      {% elif allowed %}<form method="post" action="/w/{{ ws.slug }}/integrations/slack/{{ c.id }}/on" class="inline"><button>Turn on</button></form>{% endif %}
+      <form method="post" action="/w/{{ ws.slug }}/integrations/slack/{{ c.id }}/delete" class="inline"><button class="danger">Remove</button></form>
+    </td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endif %}
+
+{% if allowed and slack_conns|length < slack_max %}
+{% if not secret_ok %}
+<p class="small muted">Slack needs <code>SECRET_KEY</code> set on this server, so the channel's address can be stored encrypted.</p>
+{% else %}
+{% if slack_error %}<p class="error" role="alert">{{ slack_error }}</p>{% endif %}
+<form method="post" action="/w/{{ ws.slug }}/integrations/slack" class="stack">
+  <label>Slack incoming-webhook address <span class="muted small">In Slack, add the Incoming Webhooks app to a
+    channel and copy its address. It is stored encrypted and not shown again.</span>
+    <input name="url" type="password" required maxlength="300" placeholder="https://hooks.slack.com/services/…" autocomplete="off"></label>
+  <label>Channel name for yourself <span class="muted small">Optional, like "#research".</span>
+    <input name="description" maxlength="200" value="{{ slack_form.get('description', '') if slack_form else '' }}"></label>
+  <fieldset class="checks">
+    <legend>Post when</legend>
+    {% set chosen = slack_form.getlist('events') if slack_form else ['interview.added', 'report.published'] %}
+    {% for key, label in slack_events.items() %}
+    <label class="check"><input type="checkbox" name="events" value="{{ key }}"{% if key in chosen %} checked{% endif %}> {{ label }}</label>
+    {% endfor %}
+  </fieldset>
+  <p class="muted small">The two automation events post only while that automation is on at
+    <a href="/w/{{ ws.slug }}/automations">Automations</a>.</p>
+  <label class="check"><input type="checkbox" name="include_quotes"{% if slack_form and slack_form.get('include_quotes') %} checked{% endif %}>
+    Include highlight quotes</label>
+  <p class="muted small">Off by default. With it on, a tagged highlight's words appear in the channel too.</p>
+  <label class="check"><input type="checkbox" name="include_private"{% if slack_form and slack_form.get('include_private') %} checked{% endif %}>
+    Also post events from private projects</label>
+  <div><button>Add Slack channel</button></div>
+</form>
+{% endif %}
+{% elif allowed %}
+<p class="muted small">A workspace can post to up to {{ slack_max }} Slack channels.</p>
+{% endif %}
+</section>
+{% endblock %}

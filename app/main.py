@@ -15,6 +15,7 @@ from app import (alerts, auth, backups, billing, bin_web, comments_web, decision
                  usage_web, web, web_auth,
                  web_two_factor, web_workspace_rules)
 from app import imports_web, org_web
+from app.integrations import web as integrations_web
 from app import account_web, automations, automations_web, redaction_web, cross_web, digest, email_web, evidence_web, tag_rules_web, collections_web, ai_team_web, webhooks, webhooks_web
 from app import scheduled_exports, scheduled_exports_web
 from app import security_alerts, security_alerts_web  # noqa: F401 (security_alerts registers its session hooks)
@@ -97,6 +98,7 @@ app.include_router(usage_web.router)
 app.include_router(account_web.router)
 app.include_router(reports_web.router)
 app.include_router(webhooks_web.router)
+app.include_router(integrations_web.router)
 app.include_router(tag_rules_web.router)
 app.include_router(automations_web.router)
 app.include_router(redaction_web.router)
