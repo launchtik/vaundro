@@ -87,7 +87,7 @@ you are the only member are deleted with it; if you are the only owner of a work
 people use, make someone else owner or delete the workspace first. A workspace owner can download a
 full export of the workspace and delete the workspace and everything in it (workspace Settings
 page). Deletion takes effect immediately in the live database; copies in backups are deleted as
-set out above. You can also ask us to delete data at [PRIVACY EMAIL]; we act within [N] days.
+set out above. You can also ask us to delete data at privacy@vaundro.com; we act within [N] days.
 
 ## 4. Independent recipients
 
@@ -170,7 +170,7 @@ so customers are informed either way.
 
 You can ask us to let you see your personal information, correct or delete it, stop processing
 it, or withdraw consent (PIPA Art. 35–37), and you can refuse or ask for an explanation of
-automated decisions (Art. 37-2; we make none). Email [PRIVACY EMAIL] or use the account settings
+automated decisions (Art. 37-2; we make none). Email privacy@vaundro.com or use the account settings
 page. We answer within 10 days. A legal representative or someone you authorize can make a
 request for you with proof of authority. We may refuse or limit a request where the law allows,
 and will tell you why.
@@ -215,8 +215,8 @@ plan opens, or adjust this section.
 | | |
 |---|---|
 | Privacy officer | Donghwa Shin, proprietor of Vaundro (Republic of Korea) |
-| Email | [PRIVACY EMAIL: privacy@vaundro.com once it is set up; hello@vaundro.com until then] |
-| Business telephone | [BUSINESS PHONE] |
+| Email | privacy@vaundro.com |
+| Business telephone | +82 10-8686-1969 |
 
 You can contact the privacy officer about any privacy question, complaint or request.
 
