@@ -569,6 +569,11 @@ class Report(Base):
     # Who last changed each section and when (migration 0042): {"summary": {"by": user id, "at": ISO time}}.
     edited: Mapped[dict] = mapped_column(JSONB, server_default="{}", default=dict)
     updated_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    # A reviewer's approval of the report as it is now (migration 0058, app/report_review.py). Set and cleared with
+    # plain SQL, so approving isn't a version of the text; any change to the text clears it.
+    approved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    approved_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    approved_hash: Mapped[str | None] = mapped_column(Text)
 
 
 class ReportFinding(Base):
@@ -1250,3 +1255,24 @@ class RetentionNotice(Base):
     transcript_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("transcripts.id", ondelete="CASCADE"), primary_key=True)
     workspace_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("workspaces.id", ondelete="CASCADE"))
     warned_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+# --- branded reports and approval (migration 0058, app/report_branding.py, app/report_review.py) ---------------
+
+class ReportSettings(Base):
+    """A workspace owners' report branding and approval switch. No row: no branding, no approval needed."""
+    __tablename__ = "report_settings"
+    workspace_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("workspaces.id", ondelete="CASCADE"), primary_key=True)
+    logo: Mapped[bytes | None] = mapped_column(LargeBinary, deferred=True)
+    logo_type: Mapped[str | None] = mapped_column(Text)
+    brand_color: Mapped[str | None] = mapped_column(Text)
+    footer: Mapped[str] = mapped_column(Text, server_default="", default="")
+    approval_on: Mapped[bool] = mapped_column(Boolean, server_default="false", default=False)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
+    updated_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+
+
+class ReportReviewer(Base):
+    __tablename__ = "report_reviewers"
+    workspace_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("workspaces.id", ondelete="CASCADE"), primary_key=True)
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)

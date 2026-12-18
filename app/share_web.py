@@ -13,7 +13,7 @@ from fastapi.responses import HTMLResponse
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app import audit, auth, report_shares, reports
+from app import audit, auth, report_branding, report_shares, reports
 from app.api.deps import SessionDep
 from app.config import get_settings
 from app.models import Project, Report, ReportShare, User
@@ -188,6 +188,7 @@ def _show(request: Request, db: Session, opened: report_shares.Opened):
     report_shares.record_view(db, share, auth.client_ip(request), request.headers.get("user-agent", ""))
     db.commit()
     return _public(request, "shared_report.html", rv=rv, r=r, where=where, who=who, share=share,
+                   brand=report_branding.for_workspace(db, opened.ws),
                    participants=[] if not share.show_names else rv.participants)
 
 

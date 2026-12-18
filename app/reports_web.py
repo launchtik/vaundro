@@ -16,8 +16,8 @@ from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session, object_session
 from sqlalchemy.orm.attributes import set_committed_value
 
-from app import (audit, auth, comments, comments_web, decisions, recycle_bin, report_md, report_pdf, report_shares,
-                 report_templates, reports, services, spread, usage, webhooks)
+from app import (audit, auth, comments, comments_web, decisions, recycle_bin, report_branding, report_md, report_pdf,
+                 report_review, report_shares, report_templates, reports, services, spread, usage, webhooks)
 from app.api.deps import SessionDep
 from app.config import get_settings
 from app.models import Highlight, IntegrationSetting, Project, Report, Tag, User, WebhookEndpoint
@@ -105,7 +105,10 @@ def _report_page(request: Request, db: Session, p: Project, ws, r: Report, user:
                    finding_fp={fv.f.id: reports.fingerprints(fv.f, ("title", "body")) for fv in rv.findings},
                    changed=reports.changes(db, r, [fv.f for fv in rv.findings]), conflicts=conflicts or [],
                    live_links=live, notion_ready=db.get(IntegrationSetting, (ws.id, "notion")) is not None,
-                   templates_allowed=report_templates.allowed(db, ws, st))
+                   templates_allowed=report_templates.allowed(db, ws, st),
+                   review_needed=report_review.required(db, ws, st),
+                   is_reviewer=report_review.is_reviewer(db, ws, user),
+                   approved_by=db.get(User, r.approved_by) if r.approved_by else None)
 
 
 def _base(form, fields) -> dict[str, str] | None:
@@ -153,6 +156,8 @@ async def report_publish(project_id: uuid.UUID, report_id: uuid.UUID, request: R
     on = (await request.form()).get("published") == "on"
     if on == (r.published_at is not None):
         return _redirect(_here(p, r, ""))
+    if on and (why := report_review.blocked(db, ws, r, getattr(request.state, "plan_state", None))):
+        return _redirect(_here(p, r, ""), why)
     when = webhooks.now() if on else None
     db.execute(update(Report).where(Report.id == r.id).values(published_at=when))
     set_committed_value(r, "published_at", when)  # so the session doesn't see a change to save as a version
@@ -367,7 +372,8 @@ def report_download(project_id: uuid.UUID, report_id: uuid.UUID, request: Reques
     p, ws = _project(request, db, project_id, "viewer")
     r = _report(db, p, report_id)
     base = get_settings().base_url or str(request.base_url)
-    data = report_pdf.render(reports.view(db, p, r), p.name, base)
+    brand = report_branding.for_workspace(db, ws, getattr(request.state, "plan_state", None))
+    data = report_pdf.render(reports.view(db, p, r), p.name, base, brand=brand)
     usage.record("report_pdf", ws.id)
     return Response(data, media_type="application/pdf", headers={
         "Content-Disposition": f'attachment; filename="{_filename(r.title)}"',
@@ -380,7 +386,8 @@ def report_markdown(project_id: uuid.UUID, report_id: uuid.UUID, request: Reques
     p, ws = _project(request, db, project_id, "viewer")
     r = _report(db, p, report_id)
     base = get_settings().base_url or str(request.base_url)
-    text = report_md.render(reports.view(db, p, r), p.name, base)
+    brand = report_branding.for_workspace(db, ws, getattr(request.state, "plan_state", None))
+    text = report_md.render(reports.view(db, p, r), p.name, base, brand=brand)
     usage.record("report_markdown", ws.id)
     name = _filename(r.title, "md")
     return Response(text, media_type="text/markdown; charset=utf-8", headers={

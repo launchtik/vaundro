@@ -139,6 +139,33 @@ agency. On the hosted service this is a Team and Business feature.
 Links and the view log are not in the workspace export: a link is a secret
 that belongs to this server.
 
+## Branding and approval
+
+On the hosted service both are Business features. An owner sets them in the
+workspace settings.
+
+- **Branding.** A logo (PNG or SVG, up to 200 KB), a colour and a footer line
+  (up to 200 characters). The logo sits at the top of the PDF and the shared
+  page, the colour is used for headings and rules there, and the footer line
+  is printed on every PDF page, under the title in Markdown downloads and at
+  the bottom of shared pages. Pages inside Vaundro keep their usual look. The
+  colour has to be dark enough to read on white (contrast 4.5:1). An SVG with
+  scripts, event handlers, outside links or embedded HTML is refused rather
+  than cleaned. The logo is stored in the database, not in the export; set it
+  again after moving to another server.
+- **Approval before publishing.** When an owner turns it on and names at least
+  one reviewer (any member), a report needs one reviewer's approval before an
+  editor can mark it published or make a share link. Its share links, old ones
+  included, open only while it is approved; readers see "This report is being
+  updated" in between. Any change to an approved report (text, findings,
+  quotes) sends it back to review; saving without a change doesn't. Reviewers
+  can withdraw an approval. Approving, withdrawing and being sent back show in
+  the report's version history and the activity log. A report already marked
+  published stays marked; only its links wait for the new approval.
+- **Plan changes.** If a hosted workspace leaves Business, branding is no
+  longer drawn and approval is no longer required. The settings are kept for
+  when it comes back.
+
 ## Version history
 
 Every report keeps its earlier versions: who changed it, when and what, with a way

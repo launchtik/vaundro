@@ -85,6 +85,8 @@ NOT_EXPORTED = {
     "redaction_rules": "set up on this server by its owners; set them again on the new one",
     "tag_rules": "automation set up on this server; the tags it added are exported, and rules are made again there",
     "report_shares": "secret (links to reports); links never move to another server",
+    "report_settings": "workspace setting (report logo, colour, footer, approval); set it again on the new server",
+    "report_reviewers": "workspace setting (who approves reports); set it again on the new server",
     "report_share_views": "the server's own record of who opened a shared link; stays where it happened",
     "transcript_versions": "earlier versions stay on this server; the export holds each interview as it is now",
     "tag_versions": "earlier versions stay on this server; the export holds each tag as it is now",

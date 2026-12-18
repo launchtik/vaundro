@@ -94,6 +94,15 @@
     {% if is_owner and notion_ready %}<form method="post" action="{{ base }}/notion" class="inline"><button class="secondary">Export to Notion</button></form>{% endif %}
     <a class="history-link small" href="{{ base }}/history">Version history</a>{{ plan_note(plan_state, 'version_history') }}
   </p>
+  {% if review_needed %}
+  <div class="review-state small">
+    {% if r.approved_at %}<p><strong>Approved</strong> by {{ approved_by.display_name if approved_by else 'a former reviewer' }}, {{ r.approved_at.strftime('%-d %B %Y') }}. Any change sends it back to review.
+      {% if is_reviewer %}<form method="post" action="{{ base }}/withdraw" class="inline"><button class="link">Withdraw approval</button></form>{% endif %}</p>
+    {% else %}<p><strong>Waiting for approval.</strong> A reviewer approves it before it can be marked published or shared.
+      {% if is_reviewer %}<form method="post" action="{{ base }}/approve" class="inline"><button class="secondary">Approve this version</button></form>{% endif %}</p>
+    {% endif %}
+  </div>
+  {% endif %}
   {% if can_edit %}
   <form method="post" action="{{ base }}/publish" class="inline small publish-form">
     {% if r.published_at %}<input type="hidden" name="published" value="off"><span class="muted">Marked published {{ r.published_at.strftime('%-d %B %Y') }}.</span> <button class="link">Unmark</button>

@@ -630,12 +630,13 @@ def account_delete(request: Request, password: str = Form(""), confirm: str = Fo
 @router.get("/w/{slug}/settings", response_class=HTMLResponse)
 def workspace_settings(slug: str, request: Request, user: User = WebUser, db: Session = SessionDep):
     ws = _ws(request, db, slug, "owner")
-    from app import email_web, share_web
+    from app import email_web, report_settings_web, share_web
     return _render(request, "workspace_settings.html", ws=ws, counts=deletion.workspace_counts(db, ws),
                    can_import=workspace_import.is_empty(db, ws), import_max_mb=get_settings().import_max_mb,
                    **email_web.workspace_context(db, ws),
                    **workspace_rules.settings_context(request, db, ws, user),
-                   **share_web.settings_context(request, db, ws))
+                   **share_web.settings_context(request, db, ws),
+                   **report_settings_web.settings_context(request, db, ws))
 
 
 @router.get("/w/{slug}/export")

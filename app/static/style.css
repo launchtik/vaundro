@@ -513,3 +513,11 @@ button.link.copy-quote { font: inherit; min-width: 7.5em; text-align: left; }
 .ws-center dt { color: var(--muted); }
 .ws-center dd { margin: 0; }
 @media (max-width: 560px) { .ws-center dl { grid-template-columns: 1fr; } .ws-center dd { margin-bottom: .3rem; } }
+
+/* Branded shared reports (app/report_branding.py): the workspace's logo, a rule in its colour, its footer line. */
+.report.branded { border-top: 3px solid var(--brand, var(--line)); padding-top: 1.1rem; }
+.brand-logo { margin: 0 0 1.2rem; }
+.brand-logo img { display: block; max-width: 220px; max-height: 48px; width: auto; height: auto; }
+.brand-foot { margin-top: 2.5rem; padding-top: .7rem; border-top: 1px solid var(--line); color: var(--muted); }
+.review-state p { margin: .4rem 0; }
+.review-state form.inline { margin-left: .4rem; }
