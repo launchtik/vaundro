@@ -107,6 +107,9 @@ Product name: Vaundro (picked by the maintainer on 11 Dec 2026). The name appear
 - `app/railway_audit.py` copies Railway's audit log (dashboard server/DB access, deploys) via the GraphQL API into
   `railway_audit_events` (migration 0007, append-only like `audit_events`) every 6h when `RAILWAY_AUDIT_TOKEN` is set;
   background thread started in `main.lifespan`, pg advisory lock, runs in `railway_audit_runs`. Tests fake the HTTP call.
+- `app/error_reports.py` Sentry error reports, only when `SENTRY_DSN` is set (sentry-sdk imported lazily; init in `main.py` and the
+  transcribe worker in `cli.py`). `scrub()` rebuilds each event from a whitelist and `clean_text()` strips emails, IPs, quoted
+  text, numbers and tokens; never add request bodies, headers, cookies, user, local variables or interview text. docs/error-reports.md.
 - `app/backups.py` nightly `pg_dump` encrypted with age to R2/S3, plus an encrypted manifest (row counts and
   checksums per table from the same snapshot), read back after upload; `health()` feeds `app/alerts.py`.
   `app/backup_store.py` (S3 signing) and `app/restore.py` (`python3 -m app.restore`: restore into an empty DB and

@@ -86,6 +86,7 @@ in an emergency affecting someone's life or safety (PIPA Art. 17–18).
 | Railway Corporation ([LEGAL NAME, verify]) | Servers, database and backups | All data in §2 and Customer Content |
 | Kit, Inc. | Waitlist storage and launch emails | Waitlist data |
 | Resend ([LEGAL NAME, verify]) | Account and billing emails: password reset links, sign-up address checks, trial and failed-payment notices | Email address, message content |
+| Functional Software, Inc. d/b/a Sentry ([LEGAL NAME, verify]) | Error reports from the app and the transcription worker | Error type, place in Vaundro's code, route pattern, app version and time. Email addresses, IP addresses, quoted text, long numbers and keys are removed before sending; no Customer Content, cookies, sign-in headers or form contents are sent |
 
 **Polar** ([POLAR LEGAL NAME, verify]) is the merchant of record for hosted plans: it is the legal
 seller, collects payment, handles tax, invoices and refunds, and processes billing details under
@@ -107,6 +108,7 @@ because storing it there is necessary to provide the service under our contract 
 | Polar ([CONTACT, verify]) | [United States, verify] | Billing data in §2 | At checkout, over HTTPS | Payment and tax; per Polar's policy |
 | Kit, Inc. (legal@kit.com) | United States (and other countries, per Kit's privacy policy) | Waitlist or email data | On sign-up or when an email is sent | Sending email; as in §3 |
 | Resend ([CONTACT, verify]) | [United States, verify] | Account email address, message content | When an account or billing email is sent, over encrypted connections | Sending account and billing emails; per Resend's retention, [verify] |
+| Functional Software, Inc. d/b/a Sentry ([CONTACT, verify]) | Stored in the EU (Germany); Sentry is a US company and its staff may access it [verify] | Error details as in §5, with personal information removed before sending | When the app or worker hits an error, over HTTPS | Finding and fixing errors; per Sentry's retention for the plan, [verify] |
 | Customer's chosen AI provider, e.g. Anthropic PBC (privacy@anthropic.com, verify) | United States | Transcript text and prompts the customer chooses to analyze | Only when a workspace member runs an AI action, over HTTPS | AI analysis under the customer's own agreement with the provider (§7) |
 
 **How to refuse and what happens:** you can refuse the transfer by not signing up or by deleting

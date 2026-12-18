@@ -156,6 +156,18 @@ See [alerts.md](alerts.md).
 | `ALERT_REPEAT_HOURS` | `12` | Repeat an alert this often while the problem lasts |
 | `ALERT_ERROR_THRESHOLD` | `5` | Server errors in one check before an alert |
 
+## Error reports
+
+Send each error from the app and the transcription worker to [Sentry](https://sentry.io), with
+personal details and interview text removed first. Off until `SENTRY_DSN` is set: a server
+without it sends nothing. See [error-reports.md](error-reports.md).
+
+| Setting | Default | What it does |
+|---|---|---|
+| `SENTRY_DSN` | none | The project's address from Sentry (Settings, Client Keys). Set it on each service that should report: the web app and the transcription worker |
+| `SENTRY_ENVIRONMENT` | `production` (`demo` in the demo, `staging` with `STAGING=true`) | Name shown on each report |
+| `SENTRY_RELEASE` | `vaundro@` version, plus the commit on Railway | Version shown on each report |
+
 ## Public demo
 
 Only for a separate demo server with its own empty database. See the README's "Running a

@@ -22,6 +22,9 @@ from app.config import get_settings
 from app.transcription import jobs as transcription_jobs
 from app.transcription import routes as transcription_routes
 from app.db import SessionLocal, engine
+from app import error_reports
+
+error_reports.init("app")  # only when SENTRY_DSN is set (docs/error-reports.md); before the app is built
 
 
 

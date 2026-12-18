@@ -95,6 +95,7 @@ LABELS = {
     "log.exported": "Log downloaded as CSV",
     "operator.dashboard_opened": "Operator dashboard opened",
     "operator.restore_drill_recorded": "Restore drill recorded",
+    "operator.test_error_report": "Test error report sent",
 }
 
 

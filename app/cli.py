@@ -9,6 +9,7 @@
     vaundro audit [--workspace SLUG] [--limit N]    # the audit log, newest first
     vaundro prune-logs [--days N]                   # delete audit/access log entries older than N days (min 365)
     vaundro railway-audit copy|status|list [--limit N]   # Railway's audit log copies (RAILWAY_AUDIT_TOKEN)
+    vaundro error-reports test                       # send one test error report (SENTRY_DSN)
     vaundro transcribe worker                        # transcribe uploaded recordings (TRANSCRIBE=worker)
     vaundro transcribe download [--model NAME]       # fetch the speech model files ahead of time
     vaundro transcribe file RECORDING [--speakers N] # transcribe one file and print it (a quick test)
@@ -22,7 +23,7 @@ import sys
 
 from sqlalchemy import delete, func, select
 
-from app import alerts, audit, auth, backups, railway_audit, two_factor
+from app import alerts, audit, auth, backups, error_reports, railway_audit, two_factor
 from app.db import SessionLocal
 from app.models import AuditEvent, BackupRun, RailwayAuditEvent, RailwayAuditRun, TranscriptView, User, Workspace
 
@@ -90,6 +91,8 @@ def main(argv: list[str] | None = None) -> None:
     ob.add_argument("--limit", type=int, default=50, help="workspaces to list, newest first")
     al = sub.add_parser("alerts", help="email alerts to ALERT_EMAIL (docs/alerts.md)")
     al.add_argument("action", choices=("test", "check"))
+    er = sub.add_parser("error-reports", help="error reports to Sentry (SENTRY_DSN, docs/error-reports.md)")
+    er.add_argument("action", choices=("test",))
     tr = sub.add_parser("transcribe", help="speech-to-text on this server (docs/transcription.md)")
     tr.add_argument("action", choices=("worker", "download", "file"))
     tr.add_argument("path", nargs="?", help="recording, for 'file'")
@@ -99,6 +102,12 @@ def main(argv: list[str] | None = None) -> None:
     args = ap.parse_args(argv)
     if args.cmd == "transcribe":
         return _transcribe(args)
+    if args.cmd == "error-reports":
+        if not error_reports.send_test("cli"):
+            sys.exit("Error reports are off: set SENTRY_DSN (docs/error-reports.md).")
+        print(f"Sent a test error report to Sentry (environment {error_reports.environment()}). "
+              "It shows under Issues as \"RuntimeError: Vaundro test error report\".")
+        return
 
     with SessionLocal() as db:
         if args.cmd == "create-user":
@@ -330,6 +339,7 @@ def _transcribe(args) -> None:
     for sig in (signal.SIGINT, signal.SIGTERM):
         signal.signal(sig, lambda *_: stop.set())
     alerts.start_background()  # ALERT_WATCH_URL here can watch the web app from this separate service
+    error_reports.init("transcribe")  # only when SENTRY_DSN is set (docs/error-reports.md)
     jobs.Worker().run_forever(stop)
 
 
