@@ -1188,7 +1188,11 @@ def delete_highlight(project_id: uuid.UUID, highlight_id: uuid.UUID, request: Re
 def _cite_links(answer: str, result_id=None, cites=(), project_id=None, places=None) -> Markup:
     """Escape an answer and turn [1], [2] into links. A quote that is still in its interview opens the interview at
     the quote; any other goes to its entry under the answer (#c-<result id>-<n>), which says what is wrong with it.
-    The first [n] of each number carries id ref-<result id>-<n>, so "Back to the answer" returns to it."""
+    The first [n] of each number carries id ref-<result id>-<n>, so "Back to the answer" returns to it.
+    Called with a prefix alone (cross-project answers), [n] links to #<prefix>-<n> on the same page."""
+    if project_id is None:
+        prefix = result_id or "c"
+        return Markup(re.sub(r"\[(\d{1,2})\]", rf'<a class="cite" href="#{prefix}-\1">[\1]</a>', str(escape(answer))))
     by_n = {c.get("n"): c for c in cites or []}
     seen: set[int] = set()
 
