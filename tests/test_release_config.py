@@ -107,7 +107,8 @@ def test_round_trip_when_a_value_also_appears_elsewhere_in_the_block(tmp_path):
     # utm_campaign=vaundro or https://railway.com/... were corrupted.
     repo = copy(tmp_path)
     before = snapshot(repo)
-    public = tomllib.loads((repo / "release.toml").read_text())["repo_public"]
+    start = tomllib.loads((repo / "release.toml").read_text())
+    public, original = start["repo_public"], start["railway_template"]
     for template in ["vaundro", "railway", "com", "https"]:
         set_values(repo, repo_public=True, railway_template=template)
         assert run(repo, "apply").returncode == 0
@@ -115,7 +116,7 @@ def test_round_trip_when_a_value_also_appears_elsewhere_in_the_block(tmp_path):
         readme = (repo / "README.md").read_text()
         assert (f"](https://railway.com/new/template/{template}?utm_medium=integration&utm_source=button"
                 "&utm_campaign=vaundro)") in readme
-        set_values(repo, repo_public=public, railway_template="")
+        set_values(repo, repo_public=public, railway_template=original)
         assert run(repo, "apply").returncode == 0
         assert run(repo, "check").returncode == 0
         assert snapshot(repo) == before, template
@@ -124,7 +125,8 @@ def test_round_trip_when_a_value_also_appears_elsewhere_in_the_block(tmp_path):
 def test_changing_a_value_while_shown(tmp_path):
     repo = copy(tmp_path)
     before = snapshot(repo)
-    public = tomllib.loads((repo / "release.toml").read_text())["repo_public"]
+    start = tomllib.loads((repo / "release.toml").read_text())
+    public, original = start["repo_public"], start["railway_template"]
     set_values(repo, repo_public=True, railway_template="abc")
     run(repo, "apply")
     set_values(repo, railway_template="xyz")
@@ -132,7 +134,7 @@ def test_changing_a_value_while_shown(tmp_path):
     assert run(repo, "apply").returncode == 0
     index = (repo / "site/index.html").read_text()
     assert "railway.com/new/template/xyz" in index and "railway.com/new/template/abc" not in index
-    set_values(repo, repo_public=public, railway_template="")
+    set_values(repo, repo_public=public, railway_template=original)
     run(repo, "apply")
     assert snapshot(repo) == before
 

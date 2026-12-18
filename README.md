@@ -2,9 +2,11 @@
 
 **The open-source user research repository, and a self-hosted Dovetail alternative. Self-host it free, keep interviews on your own server, and bring your own AI key. No AI credits.**
 
-<!-- release:if railway_template (off)
+<!-- release:if railway_template | railway_template=ogwF0q
 [![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/new/template/{{railway_template}}?utm_medium=integration&utm_source=button&utm_campaign=vaundro)
-release:end -->
+release:then -->
+[![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/new/template/ogwF0q?utm_medium=integration&utm_source=button&utm_campaign=vaundro)
+<!-- release:end -->
 
 Upload interview transcripts, highlight and tag the quotes that matter, search
 across every interview, and ask AI questions on your own API key. Claude can
@@ -144,7 +146,7 @@ of building, replace `build: .` under `api` in `docker-compose.yml` with
 libraries built in: use it for the `worker` service (in place of its `build:` section).
 <!-- release:end -->
 
-<!-- release:if railway_template (off)
+<!-- release:if railway_template -->
 ### One click on Railway
 
 Press **Deploy on Railway** at the top of this page. Railway sets up Vaundro and a
@@ -155,7 +157,7 @@ account. Railway bills your own Railway account for what the two services use.
 To turn on AI for every workspace, add `AI_API_KEY` under **Variables**, or paste
 a key per workspace under **AI settings**. Transcription and updates on Railway:
 [docs/installation.md](docs/installation.md#deploy-on-railway).
-release:end -->
+<!-- release:end -->
 
 ## Running it on a server
 
