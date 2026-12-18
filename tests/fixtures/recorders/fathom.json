@@ -1,0 +1,6 @@
+{
+  "transcript": [
+    {"speaker": {"display_name": "Sam Lee", "matched_calendar_invitee_email": null}, "text": "Thanks for joining again.", "timestamp": "00:00:03"},
+    {"speaker": {"display_name": "Ana Lima", "matched_calendar_invitee_email": "ana@example.com"}, "text": "The new export saved us time.", "timestamp": "00:00:09"}
+  ]
+}

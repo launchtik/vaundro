@@ -60,16 +60,16 @@ is a direct integration.
 
 | Tool | How it gets in | Status | Evidence |
 |---|---|---|---|
-| Zoom | `.vtt` upload | Available | `vtt.py`, `tests/test_recorders.py`, sample `01-hana-kim-bakery.vtt` |
+| Zoom | `.vtt` upload with cue times and speaker labels | Fixture-tested, real export unverified | `tests/fixtures/recorders/zoom.vtt`, `docs/recorder-formats.md` |
 | Microsoft Teams | `.vtt` or `.docx` upload, or copied text | Available (`.vtt`); Experimental (`.docx` layouts and copied text, from other importers' descriptions) | `docs/recorder-formats.md`, `tests/test_recorders.py` |
-| Google Meet | `.docx` or `.txt` download of the transcript Doc | Experimental (Doc layout not confirmed by Google's docs) | `docs/recorder-formats.md`, `test_meet_transcript_doc` |
-| Otter | `.txt`, `.docx`, `.srt` upload | Available | sample `03-aisha-bello-accountant.txt`, `tests/test_recorders.py` |
-| Fireflies | `.json`, `.csv`, `.md`, `.docx`, `.srt` upload | Experimental (built from Fireflies' API schema; CSV columns are guesses) | `docs/recorder-formats.md` |
-| Grain | `.md`, `.docx`, `.srt`, `.vtt` upload | Experimental (built from Grain's help page) | `docs/recorder-formats.md`, `tests/test_recorders.py` |
+| Google Meet | `.docx` or `.txt` download of the transcript Doc | Fixture-tested, real export unverified | `tests/test_recorders.py`, `docs/recorder-formats.md` |
+| Otter | `.txt`, `.docx`, `.srt` upload | Fixture-tested, real export unverified | `tests/test_recorders.py`, `docs/recorder-formats.md` |
+| Fireflies | `.json`, `.csv`, `.md`, `.docx`, `.srt` upload | Fixture-tested, real export unverified | `structured.py`, `tests/test_recorders.py`, `docs/recorder-formats.md` |
+| Grain | AI-optimized Markdown and standard `.md`, `.docx`, `.srt`, `.vtt` transcript upload | Fixture-tested, real export unverified | `tests/test_recorders.py`, `docs/recorder-formats.md` |
 | Granola | `.docx` or text with `[00:00:00] Name: text` lines | Experimental (shares the Google Meet layout; no Granola-specific test or real file) | `transcripts.py` docstring, sample `05-priya-nair-agency.docx` |
 | Tactiq | `.txt` upload | Experimental | `docs/recorder-formats.md` |
-| Fathom | Copied transcript, pasted | Available (paste only; Fathom has no file export) | sample `04-tom-becker-plumbing.txt`, `docs/recorder-formats.md` |
-| tl;dv | Copied transcript, pasted | Experimental (copied layout unverified) | `docs/recorder-formats.md` |
+| Fathom | Copied transcript pasted or uploaded as `.txt`, or saved transcript JSON | Fixture-tested, real export unverified | `tests/test_recorders.py`, `docs/recorder-formats.md` |
+| tl;dv | Copied transcript pasted or uploaded as `.txt` | Fixture-tested, real export unverified | `tests/test_recorders.py`, `docs/recorder-formats.md` |
 
 ## Transcription
 
