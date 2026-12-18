@@ -25,6 +25,15 @@ if `HOSTED=true` is set.
   monitor watches both ([alerts.md](alerts.md)).
 - When email is set up ([email.md](email.md)), owners get an email three
   days before the trial ends and when a payment fails, once each.
+- Transcription hours alerts (`hours_alert` in `app/billing/notices.py`): when a
+  finished transcription takes the month's hours (or the trial's 2) to 80%, owners
+  get one email; when they run out (under a minute left, as uploads count it),
+  another, which offers the plan with more hours (trial: any plan; Starter: Team;
+  Team: Business; Business: the reset date, add-ons come later). Each goes once per
+  plan month and plan, so moving to a bigger plan mid-month can warn again at its own
+  80%. On Business every covered workspace's owners are told, one email per person.
+  Recorded in `billing_notices` (`hours_80`, `hours_used_up`) and the audit log; a
+  problem sending it never loses the transcript. Tests: `tests/test_usage_alerts.py`.
 - Workspaces can't point AI at private or local addresses (see
   [ai-providers.md](ai-providers.md), `AI_ALLOW_PRIVATE_URLS`), so a workspace's AI
   setting can't be used to reach the server's own network.
@@ -126,7 +135,12 @@ A subscription change never silently exposes or deletes customer data. Ending
 or shrinking a plan only refuses new changes; owners are emailed what changed
 and what they can choose (`plan_ended`, `plan_limits` in
 `app/billing/notices.py`). `tests/test_billing_lifecycle.py` and
-`tests/test_billing_downgrade_choices.py` check each row.
+`tests/test_billing_downgrade_choices.py` check each row, and
+`tests/test_billing_matrix.py` runs every plan change, monthly and yearly, against a
+workspace with one of everything and compares it row for row (also every plan and
+interval from trial to expiry, the launch-offer count and Business with five
+workspaces). When retention rules or shared report links are built, its
+`test_rules_for_features_not_built_yet` fails as a reminder to test their row.
 
 | Change | What happens |
 | --- | --- |

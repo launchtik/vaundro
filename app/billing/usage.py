@@ -21,6 +21,7 @@ because of its plan (it ended, or no longer fits). So a smaller or ended plan ne
 from __future__ import annotations
 
 import calendar
+import logging
 import uuid
 from dataclasses import dataclass
 from datetime import datetime, timedelta
@@ -30,6 +31,8 @@ from sqlalchemy.orm import Session
 
 from app import billing
 from app.models import BillingSubscription, TranscriptionUsage, Workspace
+
+log = logging.getLogger(__name__)
 
 # A recording may run this far past what's left: a 31-minute file still fits in "30 minutes left".
 GRACE_SECONDS = 60
@@ -180,3 +183,15 @@ def record(db: Session, ws: Workspace, job_id: uuid.UUID | None, seconds: float)
     sub = paying_subscription(billing.state(db, ws)) if billing.enabled() else None
     db.add(TranscriptionUsage(workspace_id=ws.id, billing_subscription_id=sub.id if sub else None,
                               job_id=job_id, seconds=max(float(seconds), 0.0)))
+    if billing.enabled():
+        _alert(db, ws)
+
+
+def _alert(db: Session, ws: Workspace) -> None:
+    """The 80% and used-up emails (app/billing/notices.py). A problem there must never lose the transcript."""
+    from app.billing import notices
+    try:
+        with db.begin_nested():
+            notices.hours_alert(db, ws)
+    except Exception:  # noqa: BLE001
+        log.exception("Transcription hours alert failed for workspace %s", ws.id)

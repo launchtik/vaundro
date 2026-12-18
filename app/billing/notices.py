@@ -10,6 +10,10 @@ Four notices, each sent once per trial, billing period or plan change (billing_n
 - plan_limits: when a plan changes to one that no longer fits the workspace (more editors than the new
   plan includes, or more workspaces than it covers). Says what an owner can choose. Also sent to a
   workspace's owners when the payer chooses another workspace for the plan instead (``coverage_moved``).
+- hours_80 and hours_used_up (master plan step 13): when a finished transcription takes a plan month's (or
+  the trial's) transcription hours to 80%, and when they run out. Sent once per plan month and plan
+  (``hours_alert``, called from app/billing/usage.py as the transcription is counted). The second one offers
+  the plan with more hours; Business, the largest, waits for the reset (add-ons come later).
 
 Polar, as merchant of record, sends its own receipts and payment emails too; these say what it means
 for the workspace in Vaundro (it keeps working while Polar retries, it becomes read-only after the trial).
@@ -23,6 +27,7 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
 from app import audit, billing, mail
+from app.billing import usage
 from app.config import get_settings
 from app.db import SessionLocal
 from app.models import BillingNotice, BillingSubscription, User, Workspace, WorkspaceMember
@@ -206,6 +211,108 @@ You're getting this because you own {dropped.name}.
 """
     return _send(db, dropped, "plan_limits", f"{sub.id}:moved:{billing.now().isoformat()}",
                  f"{dropped.name} on {name} is read-only after a plan choice", body)
+
+
+# --- transcription hours (step 13) -------------------------------------------------------------------
+
+HOURS_WARN_AT = 0.8
+NEXT_PLAN = {"trial": None, "starter": "team", "team": "business", "business": None}
+
+
+def _hours_level(a: usage.Allowance) -> str | None:
+    if a.left_s < usage.GRACE_SECONDS:   # what usage.upload_problem treats as "none left"
+        return "hours_used_up"
+    if a.used_s >= HOURS_WARN_AT * a.limit_s:
+        return "hours_80"
+    return None
+
+
+def _upgrade(a: usage.Allowance, plan: billing.Plan) -> str:
+    if a.trial:
+        p = billing.PLANS
+        return (f"Picking a plan under Billing adds hours right away: {p['starter'].name} includes "
+                f"{p['starter'].transcription_hours} hours a month, {p['team'].name} "
+                f"{p['team'].transcription_hours} and {p['business'].name} {p['business'].transcription_hours}.")
+    nxt = billing.PLANS.get(NEXT_PLAN.get(plan.key) or "")
+    if nxt is None:
+        more = " If you need more before then, reply to this email." if get_settings().mail_reply_to else ""
+        return f"They reset on {billing._date(a.resets)}. {plan.name} is the plan with the most hours.{more}"
+    return (f"An owner can move to the {nxt.name} plan under Billing for {nxt.transcription_hours} hours a "
+            f"month; it starts right away, and the hours already used this month count toward it. "
+            f"Otherwise they reset on {billing._date(a.resets)}.")
+
+
+def hours_alert(db: Session, ws: Workspace) -> str | None:
+    """Email the owners when the transcription hours this plan month (or in the trial) reach 80%, and again
+    when they run out. Each once per plan month and plan: a move to a bigger plan in the same month can warn
+    again at its own 80%. On a Business plan the hours are shared, so every workspace the plan covers is told,
+    and someone who owns several of them gets one email. Returns the kind sent, if any. The caller commits."""
+    if not enabled():
+        return None
+    db.flush()
+    st = billing.state(db, ws)
+    a = usage.allowance(db, ws, st)
+    if a is None or not a.limit_s:
+        return None
+    kind = _hours_level(a)
+    if kind is None:
+        return None
+    plan = st.plan
+    if a.trial:
+        key, workspaces = "trial", [ws]
+    else:
+        sub = usage.paying_subscription(st)
+        start, _ = usage.month_of(sub)
+        key = f"{sub.id}:{plan.key}:{start.date().isoformat()}"
+        ids = billing.covered_workspace_ids(db, sub)
+        workspaces = list(db.scalars(select(Workspace).where(Workspace.id.in_(ids)).order_by(Workspace.created_at)))
+    to: dict[str, Workspace] = {}  # each owner once, with the first workspace they own
+    for w in workspaces:
+        owners = owner_emails(db, w.id)
+        if not owners or not _claim(db, w.id, kind, key):
+            continue
+        for addr in owners:
+            to.setdefault(addr, w)
+        audit.record(db, "billing.notice_sent", actor_email=get_settings().app_name, workspace_id=w.id,
+                     target=kind.replace("_", " "), recipients=len(owners))
+    if not to:
+        return None
+    name = get_settings().app_name
+    shared = ""
+    if len(workspaces) > 1:
+        shared = (f"\nThe {plan.name} plan shares these hours across its workspaces: "
+                  f"{', '.join(w.name for w in workspaces)}.\n")
+    for addr, w in to.items():
+        if kind == "hours_80":
+            subject = f"{w.name} has used {a.percent}% of its transcription hours"
+            body = f"""Hi,
+
+{w.name} on {name} is at {a.percent}% of its transcription hours: {a.summary}
+{shared}
+When they run out, new recordings wait: they're kept, not deleted, and transcribed once the hours reset or
+the plan changes. Pasting or importing transcripts never uses hours.
+
+See the hours and the plan here:
+{_billing_link(w)}
+
+You're getting this because you own {w.name}.
+"""
+        else:
+            subject = f"{w.name} has used all its transcription hours {a.period}"
+            body = f"""Hi,
+
+{w.name} on {name} has used all {a.limit_hours} hours of transcription {a.period}.
+{shared}
+New recordings wait until there are hours again: they're kept, not deleted. Pasting or importing
+transcripts still works.
+
+{_upgrade(a, plan)}
+{_billing_link(w)}
+
+You're getting this because you own {w.name}.
+"""
+        mail.queue(db, addr, subject, body)
+    return kind
 
 
 # --- background check -----------------------------------------------------------------------------

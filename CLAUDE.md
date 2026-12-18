@@ -180,7 +180,7 @@ README with comparison table.
 Accounts (added 2026-12-11): email + password, workspace roles, invite links, API tokens.
 Out: keeping audio/video after transcription, billing (hosted plan comes in Feb),
 SSO, AI "digital twins". Email (added 2026-12-17, `app/mail.py`, docs/email.md) is off until SMTP
-is set up and covers password resets, the open sign-up address check, hosted billing notices and
+is set up and covers password resets, the open sign-up address check, hosted billing notices (including the 80% and used-up transcription hours alerts) and
 (added 2026-12-18) comment notifications and the research digest, both with stop links; invites are
 still never emailed.
 
