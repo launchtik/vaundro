@@ -83,7 +83,7 @@ Product name: Vaundro (picked by the maintainer on 11 Dec 2026). The name appear
   audited in every workspace touched. Never reads research. `org.role_change_problem`/`removal_problem` are the
   membership rules the Members page shares. Plan feature `org_admin`. docs/organization.md.
 - `app/security_alerts.py` + `app/security_alerts_web.py` security alerts to owners (master plan step 79, migration
-  0052 `security_alert_settings`, `security_alerts`, `notifications.alert_id`): session hooks watch new `audit_events`
+  0053 `security_alert_settings`, `security_alerts`, `notifications.alert_id`): session hooks watch new `audit_events`
   and `transcript_views` and raise many views, many exports, new API token, new device (`login.success` `device`),
   two-factor off and outside-domain joins once per window; inbox kind `security` plus email to owners.
   `/w/{slug}/security-alerts` (owners). Plan feature `security_alerts` (Business).
