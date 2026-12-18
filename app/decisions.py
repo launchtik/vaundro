@@ -158,8 +158,6 @@ class DecisionView:
         return STATUS_LABELS.get(self.decision.status, self.decision.status)
 
 
-def _source_day(d: date | None) -> str:
-    return f"{d.day} {d:%b %Y}" if d else ""
 
 
 def _history_text(e: DecisionEvent) -> str:

@@ -43,8 +43,8 @@ def _codes_page(request: Request, codes: list[str], first: bool):
 def setup(request: Request, password: str = Form(""), user: User = WebUser, db: Session = SessionDep):
     if two_factor.is_on(user):
         return _redirect(HOME, "Two-factor sign-in is already on.")
-    if not auth.verify_password(user, password):
-        return _account(request, db, user, tf_error="Your password is not right.")
+    if error := auth.wrong_password(request, user, password):
+        return _account(request, db, user, tf_error=error)
     try:
         two_factor.begin_setup(user)
     except two_factor.TwoFactorError as e:
@@ -122,8 +122,8 @@ def disable(request: Request, password: str = Form(""), code: str = Form(""), us
         names = ", ".join(w.name for w in owned)
         return _account(request, db, user, tf_error=f"You own {names}, which requires two-factor sign-in. Turn "
                         "the rule off there first, or hand the workspace to another owner.")
-    if not auth.verify_password(user, password):
-        return _account(request, db, user, tf_error="Your password is not right.")
+    if error := auth.wrong_password(request, user, password):
+        return _account(request, db, user, tf_error=error)
     if error := _code_ok(request, db, user, code):
         return _account(request, db, user, tf_error=error)
     two_factor.turn_off(db, user)

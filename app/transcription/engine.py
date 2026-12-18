@@ -474,8 +474,6 @@ def _main_speaker(turns: list[tuple[float, float, int]], a: float, b: float) -> 
     return max(share, key=share.get) if share else _speaker_at(turns, (a + b) / 2)
 
 
-def plan_chunks(regions, turns, max_chunk_s: float):
-    return join_pieces(split_by_turns(regions, turns), max_chunk_s)
 
 
 def join_pieces(pieces: list[tuple[float, float, int | None]], max_chunk_s: float,

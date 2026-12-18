@@ -539,8 +539,8 @@ def account_profile(request: Request, name: str = Form(""), user: User = WebUser
 @router.post("/account/password", response_class=HTMLResponse)
 def account_password(request: Request, current: str = Form(""), new: str = Form(""), user: User = WebUser,
                      db: Session = SessionDep):
-    if not auth.verify_password(user, current):
-        return _account(request, db, user, pw_error="Your current password is not right.")
+    if error := auth.wrong_password(request, user, current, "Your current password is not right."):
+        return _account(request, db, user, pw_error=error)
     if problem := auth.password_problem(new):
         return _account(request, db, user, pw_error=problem)
     user.password_hash = auth.hash_password(new)
@@ -604,8 +604,8 @@ def account_delete(request: Request, password: str = Form(""), confirm: str = Fo
                    db: Session = SessionDep):
     if confirm.strip().lower() != DELETE_ACCOUNT_PHRASE:
         return _account(request, db, user, del_error=f"Type “{DELETE_ACCOUNT_PHRASE}” to confirm.")
-    if not auth.verify_password(user, password):
-        return _account(request, db, user, del_error="Your password is not right.")
+    if error := auth.wrong_password(request, user, password):
+        return _account(request, db, user, del_error=error)
     if two_factor.is_on(user) and two_factor.check(db, user, code) is None:
         db.commit()  # keeps a recovery code or app code from working twice; nothing else changed
         return _account(request, db, user, del_error="The two-factor code isn't right.")

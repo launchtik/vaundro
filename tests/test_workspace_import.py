@@ -335,6 +335,21 @@ def test_round_trip_into_an_empty_workspace_on_the_same_server(client, data, sou
         assert client.get(f"/p/{proj['id']}").status_code == 200
 
 
+def test_the_workspaces_own_ai_instructions_and_templates_are_kept(client, data):
+    target = empty_ws(client)
+    tid = uuid.UUID(target["id"])
+    with SessionLocal() as db:  # set up before importing: the workspace still counts as empty
+        db.add(AIInstructions(workspace_id=tid, body="Say participants."))
+        db.add(AIQuestionTemplate(workspace_id=tid, question="who owns the import?"))
+        db.commit()
+    r = do_import(client, target, data)
+    assert r.status_code == 200 and "Import done" in r.text, r.text
+    with SessionLocal() as db:
+        assert db.get(AIInstructions, tid).body == "Say participants."
+        assert db.scalars(select(AIQuestionTemplate.question)
+                          .where(AIQuestionTemplate.workspace_id == tid)).all() == ["who owns the import?"]
+
+
 def test_private_projects_stay_private(client, data, source):
     target = empty_ws(client)
     assert do_import(client, target, data).status_code == 200

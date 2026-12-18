@@ -16,7 +16,7 @@ from app.api.deps import SessionDep
 from app.billing import notices, plan_change, polar
 from app.config import get_settings
 from app.db import SessionLocal
-from app.models import BillingOrder, BillingSubscription, User, Workspace
+from app.models import BillingOrder, BillingSubscription, BillingWebhookEvent, User, Workspace
 from app.billing import usage
 from app.web import WebUser, _redirect, _render, _ws
 
@@ -392,6 +392,8 @@ def _handle_webhook(body: bytes, headers) -> str:
     with _webhook_lock, SessionLocal() as db:
         try:
             return polar.handle_webhook(db, body, headers)
-        except IntegrityError:  # the same delivery arrived twice at once
+        except IntegrityError:
             db.rollback()
-            return "duplicate"
+            if db.get(BillingWebhookEvent, headers.get("webhook-id")) is not None:  # the same delivery, twice at once
+                return "duplicate"
+            raise  # any other conflict: answer an error so Polar sends the event again

@@ -52,7 +52,9 @@ owner. The domain must match exactly: `example.com` doesn't cover `mail.example.
 Codes depend on the time. Set your phone's clock to update automatically, and check the server's clock too.
 
 **"Too many failed attempts. Wait 15 minutes and try again."**
-Ten wrong passwords in 15 minutes for one email, or from one IP address. Wait, or restart the
+Ten wrong passwords in 15 minutes for one email, or from one IP address. Wrong passwords on the account page
+(changing the password, two-factor, deleting the account) count too, and show "Too many wrong passwords". Wait, or
+restart the
 app, which clears the counter. Behind a proxy without `FORWARDED_ALLOW_IPS`, everyone looks
 like the same IP address, so one person's mistakes can lock out others: set it as in
 [installation.md](installation.md#put-it-on-a-server-with-https).

@@ -328,11 +328,6 @@ def embedder_for(db: Session, ws: Workspace) -> Embedder:
     return BuiltIn()
 
 
-def model_id_for(db: Session, ws: Workspace) -> str | None:
-    try:
-        return embedder_for(db, ws).model_id
-    except Unavailable:
-        return None
 
 
 @dataclass
