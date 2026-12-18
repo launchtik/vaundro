@@ -70,7 +70,8 @@ def local_server(app, client):
     thread.join(timeout=10)
 
 
-@pytest.fixture(scope="session")
+# Close Playwright’s event loop before non-browser tests call asyncio.run().
+@pytest.fixture(scope="module")
 def chromium():
     with playwright_api.sync_playwright() as p:
         try:
