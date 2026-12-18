@@ -24,12 +24,17 @@
 
 <article class="report version-view">
 <header class="report-head">
-  <p class="report-kicker">{{ 'Research report' if kind == 'report' else 'Decision note' }}</p>
+  <p class="report-kicker">{{ {'report': 'Research report', 'decision': 'Decision note', 'transcript': 'Interview'}[kind] }}</p>
   <h1>{{ it.title }}</h1>
   {% if kind == 'decision' and (it.decided_on or it.decided_by) %}<p class="small muted">Decided{% if it.decided_on %} on {{ it.decided_on }}{% endif %}{% if it.decided_by %} by {{ it.decided_by }}{% endif %}</p>{% endif %}
 </header>
 
-{% if kind == 'report' %}
+{% if kind == 'transcript' %}
+<section class="report-sec">
+  <p class="small muted">{% if it.participant %}{{ it.participant }}{% endif %}{% if it.participant and it.interview_date %} · {% endif %}{% if it.interview_date %}{{ it.interview_date }}{% endif %}{% if it.recording_url %} · recording link: {{ it.recording_url }}{% endif %}</p>
+  <div class="body">{{ it.body }}</div>
+</section>
+{% elif kind == 'report' %}
 {% for key, label in [('summary', 'Summary'), ('objectives', 'Objectives')] %}{% if it[key] %}<section class="report-sec"><h2>{{ label }}</h2><div class="report-prose">{{ it[key] }}</div></section>{% endif %}{% endfor %}
 {% set fs = snap.get('findings') or [] %}{% set qs = snap.get('quotes') or [] %}
 {% if fs %}

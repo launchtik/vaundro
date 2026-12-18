@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% from "_tag.html" import chip %}
+{%- set v = row.v %}
+{%- set when = v.saved_at.strftime('%-d %b %Y, %H:%M') %}
+{% block title %}{{ tag.name }} · History{% endblock %}
+{% block crumbs %}<span>/</span>{% if project %}<a href="/p/{{ project.id }}">{{ project.name }}</a>{% else %}<a href="/w/{{ ws.slug }}">Shared tags</a>{% endif %}<span>/</span><a href="{{ base }}/history">{{ tag.name|truncate(40) }} history</a><span>/</span><span>{{ when }}</span>{% endblock %}
+{% block content %}
+<p class="version-bar small">
+  {% if row.current %}This is the current version, saved {{ when }}{% if row.by %} by {{ row.by }}{% endif %}.
+  {% else %}You are looking at the version saved {{ when }}{% if row.by %} by {{ row.by }}{% endif %}.{% endif %}
+  {% if can_edit and not row.current %}
+  <form method="post" action="{{ base }}/history/{{ v.id }}/restore" class="inline" data-confirm="Restore the version saved {{ when }}?" data-confirm-text="The tag gets this name and colour back, and goes back on the highlights it was on then (those that still exist). What it is now is saved as a version first." data-confirm-action="Restore this version"><button class="secondary">Restore this version</button></form>
+  {% endif %}
+</p>
+<h1>{{ chip({'name': it.name, 'color': it.color}) }}</h1>
+{% if it.description %}<p>{{ it.description }}</p>{% endif %}
+<p class="small muted">Then on {{ n_then }} highlight{{ 's' if n_then != 1 }}{% if n_then %}, {{ still }} of which {{ 'is' if still == 1 else 'are' }} still here{% if still > 50 %} (the first 50 are shown){% endif %}{% endif %}.</p>
+{% if quotes %}
+<ul class="rq-list">
+  {% for h in quotes %}<li class="rq"><blockquote>{{ h.text }}</blockquote></li>{% endfor %}
+</ul>
+{% endif %}
+{% endblock %}

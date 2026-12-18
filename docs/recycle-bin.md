@@ -25,7 +25,7 @@ makes a new one.
 
 While something is in the bin it is gone from the app: it doesn't show up in
 search, counts, AI analysis, MCP, the API or the workspace export. The bin itself
-and the earlier versions of reports and decision notes aren't in a workspace export
+and the earlier versions of reports, decision notes, interviews and tags aren't in a workspace export
 either: the export holds everything as it is now ([export-import.md](export-import.md)).
 
 **Who sees what.** Viewers don't see the bin. Items from a private project are
@@ -82,6 +82,18 @@ On the hosted service, seeing and restoring versions is on the Team and
 Business plans. Versions are kept on every plan, so a workspace that moves up
 sees its history from before. Self-hosted installs have it all.
 
-Interview transcripts and tags don't have version history yet. Transcript text
-can be corrected, but restoring an old transcript text would move the
-highlights on it, so that needs more design first.
+### Interviews and tags
+
+Interviews keep earlier versions of their text, details (title, participant,
+date, recording link) and line times. Open **History** next to the transcript
+heading. Restoring a version puts that text back and moves each highlight onto
+the same words in it. A highlight whose words aren't in that text, or appear in
+it more than once, keeps its quote but loses its place, the same as after a
+correction. Quotes that AI answers and summaries cited are moved the same way,
+or shown as changed. Each interview keeps its newest 60 versions.
+
+Tags keep earlier versions of their name, colour, description and which
+highlights carry them. Open **History** next to a tag on the project page.
+Restoring a version changes tagging only in projects you can see, and only on
+highlights that still exist; private projects you aren't on are left as they
+are. If another tag has taken the old name since, the restore stops and says so.

@@ -6,7 +6,8 @@ are mapped read-only here.
 import uuid
 from datetime import date, datetime
 
-from sqlalchemy import BigInteger, Boolean, Computed, FetchedValue, Date, DateTime, Float, ForeignKey, Integer, String, Text, func
+from sqlalchemy import (BigInteger, Boolean, Computed, FetchedValue, Date, DateTime, Float, ForeignKey, Integer, LargeBinary,
+                        String, Text, func)
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB, TSVECTOR, UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -688,6 +689,62 @@ class DecisionVersion(Base):
     saved_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     saved_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class TranscriptVersion(Base):
+    __tablename__ = "transcript_versions"
+    id: Mapped[uuid.UUID] = _pk()
+    transcript_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("transcripts.id", ondelete="CASCADE"))
+    snapshot: Mapped[dict] = mapped_column(JSONB)
+    note: Mapped[str | None] = mapped_column(Text)
+    saved_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    saved_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class TagVersion(Base):
+    __tablename__ = "tag_versions"
+    id: Mapped[uuid.UUID] = _pk()
+    tag_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("tags.id", ondelete="CASCADE"))
+    snapshot: Mapped[dict] = mapped_column(JSONB)
+    note: Mapped[str | None] = mapped_column(Text)
+    saved_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    saved_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class ExportSchedule(Base):
+    """A workspace's scheduled exports (app/scheduled_exports.py, migration 0042)."""
+    __tablename__ = "export_schedules"
+    workspace_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("workspaces.id", ondelete="CASCADE"), primary_key=True)
+    every: Mapped[str] = mapped_column(Text)  # week | month
+    next_run_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    last_run_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    last_error: Mapped[str | None] = mapped_column(Text)
+    set_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
+
+
+class ScheduledExport(Base):
+    """One zip a schedule made, kept for the workspace's owners to download."""
+    __tablename__ = "scheduled_exports"
+    id: Mapped[uuid.UUID] = _pk()
+    workspace_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("workspaces.id", ondelete="CASCADE"))
+    filename: Mapped[str] = mapped_column(Text)
+    data: Mapped[bytes] = mapped_column(LargeBinary, deferred=True)
+    size_bytes: Mapped[int] = mapped_column(BigInteger)
+    sha256: Mapped[str] = mapped_column(Text)
+    transcripts: Mapped[int] = mapped_column(Integer, server_default="0", default=0)
+    transcript_ids: Mapped[list[uuid.UUID]] = mapped_column(ARRAY(UUID(as_uuid=True)), server_default="{}", default=list)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class ExportEmail(Base):
+    """An owner who wants an email (a link, never content) when a scheduled export is ready."""
+    __tablename__ = "export_emails"
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    workspace_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("workspaces.id", ondelete="CASCADE"), primary_key=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
 class NotificationPrefs(Base):

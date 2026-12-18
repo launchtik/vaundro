@@ -75,6 +75,11 @@ NOT_EXPORTED = {
     "tag_rules": "automation set up on this server; the tags it added are exported, and rules are made again there",
     "report_shares": "secret (links to reports); links never move to another server",
     "report_share_views": "the server's own record of who opened a shared link; stays where it happened",
+    "transcript_versions": "earlier versions stay on this server; the export holds each interview as it is now",
+    "tag_versions": "earlier versions stay on this server; the export holds each tag as it is now",
+    "export_schedules": "the new server's owners set their own schedule",
+    "scheduled_exports": "earlier exports stay on this server (an export never holds other exports)",
+    "export_emails": "each owner's own email choices",
 }
 
 README = """Vaundro workspace export

@@ -15,6 +15,7 @@ from app import (alerts, auth, backups, billing, bin_web, comments_web, decision
                  usage_web, web, web_auth,
                  web_two_factor, web_workspace_rules)
 from app import account_web, cross_web, digest, email_web, evidence_web, tag_rules_web, webhooks, webhooks_web
+from app import scheduled_exports, scheduled_exports_web
 from app.billing import notices as billing_notices
 from app.billing import web as billing_web
 from app.ai.providers import AIError
@@ -40,6 +41,8 @@ async def lifespan(app: FastAPI):
     recycle_bin.start_background()         # unless BIN_DAYS=0
     digest.start_background()              # only when email is set up
     webhooks.start_background()            # sends webhook messages (not in demo mode)
+    if not get_settings().demo_mode:
+        scheduled_exports.start_background()  # app/scheduled_exports.py
     async with AsyncExitStack() as stack:
         if get_settings().mcp_http and not get_settings().demo_mode:  # MCP at /mcp (docs/mcp.md)
             mcp_app = mcp_server.web_app()
@@ -51,6 +54,7 @@ async def lifespan(app: FastAPI):
     billing_notices.stop_background()
     digest.stop_background()
     webhooks.stop_background()
+    scheduled_exports.stop_background()
     demo_mode.stop_background()
     railway_audit.stop_background()
     backups.stop_background()
@@ -86,6 +90,7 @@ app.include_router(comments_web.router)
 app.include_router(bin_web.router)
 app.include_router(history_web.router)  # also turns on version saving (app/versions.py)
 app.include_router(email_web.router)
+app.include_router(scheduled_exports_web.router)
 app.include_router(ops_web.router)
 app.include_router(ops_responses.router)
 app.include_router(support_web.router)  # /help, /support, /ops/support

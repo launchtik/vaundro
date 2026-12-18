@@ -1,13 +1,13 @@
 {% extends "base.html" %}
 {% block title %}Version history · {{ item.title }}{% endblock %}
-{% block crumbs %}<span>/</span><a href="/p/{{ project.id }}">{{ project.name }}</a><span>/</span><a href="/p/{{ project.id }}/{{ 'reports' if kind == 'report' else 'decisions' }}">{{ 'Reports' if kind == 'report' else 'Decisions' }}</a><span>/</span><a href="{{ base }}">{{ item.title|truncate(50) }}</a><span>/</span><span>History</span>{% endblock %}
+{% block crumbs %}<span>/</span><a href="/p/{{ project.id }}">{{ project.name }}</a>{% if kind != 'transcript' %}<span>/</span><a href="/p/{{ project.id }}/{{ 'reports' if kind == 'report' else 'decisions' }}">{{ 'Reports' if kind == 'report' else 'Decisions' }}</a>{% endif %}<span>/</span><a href="{{ base }}">{{ item.title|truncate(50) }}</a><span>/</span><span>History</span>{% endblock %}
 {% block content %}
 <h1>Version history</h1>
 <p class="lead"><a href="{{ base }}">{{ item.title }}</a></p>
 {% if not allowed %}
 <p>Version history is on the {{ plan_names('version_history') }} and up. Earlier versions of this {{ noun }} are being kept, so they show here once the workspace moves to that plan. A workspace owner can change the plan under Billing.</p>
 {% else %}
-<p class="small muted">A version is saved each time the {{ noun }} changes. One person's edits within a few minutes count as one version. {% if kind == 'decision' %}Status and owner changes are in the note's own history, not here. {% endif %}Restoring a version saves the current one first, so it can be undone.</p>
+<p class="small muted">A version is saved each time the {{ noun }} changes. One person's edits within a few minutes count as one version. {% if kind == 'decision' %}Status and owner changes are in the note's own history, not here. {% endif %}{% if kind == 'transcript' %}Highlights and comments aren't part of an interview's versions: a restore puts the text back and moves the highlights with their words. {% endif %}Restoring a version saves the current one first, so it can be undone.</p>
 {% if rows %}
 <ol class="versions">
   {% for row in rows %}

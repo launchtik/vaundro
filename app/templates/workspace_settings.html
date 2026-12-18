@@ -86,6 +86,7 @@
   members and roles. Another Vaundro server, hosted or your own, can load it back in. Saved AI keys, passwords,
   two-factor secrets and API tokens are never exported. The export is recorded in the activity log.</p>
 <p><a class="button" href="/w/{{ ws.slug }}/export" download>Download export</a></p>
+<p class="small"><a href="/w/{{ ws.slug }}/exports">Scheduled exports</a>: a copy made every week or month and kept here. {{ plan_note(plan_state, "scheduled_exports") }}</p>
 
 <h2 id="import">Import</h2>
 {% if demo %}
