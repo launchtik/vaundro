@@ -1,0 +1,468 @@
+{
+ "interviews": [
+  {
+   "id": "a1-pm-tool",
+   "participant": "Priya Raman",
+   "role": "Engineering Program Manager, 220-person fintech company",
+   "turns": [
+    "Honestly the first week was rough. I mean, we migrated about 1,400 tickets from spreadsheets and the import tool kept mapping our 'blocked' status to 'done'. So for, what, three days, half the board looked finished when it wasn't. Our onboarding call guy was nice but he basically said re-import in smaller batches, which, fine, it worked, but nobody told us that upfront.",
+    "The notifications are a firehose. I get an email for every comment, every status change, every time someone drags a card. I counted once, 212 emails on a Tuesday. So I turned them all off, and then of course I missed a deadline change from our CFO's team. Now I just, I check the board manually at nine and at four. That's my system.",
+    "The worst one was the release in March. Someone changed the due date on a parent epic and it silently shifted, I think, nineteen child tasks by two weeks. Nobody noticed until the client asked why our timeline slipped. I had to rebuild the dates by hand from a screenshot I'd taken for a slide deck. Like, thank god for that slide deck.",
+    "Pricing is... it's per seat, and that's the problem, because half our people only look at the board maybe once a month. Stakeholders, finance folks. We're paying full price for, I'd say, sixty viewers who never touch anything. I asked about a read-only tier and the answer was 'it's on the roadmap', which, you know, everything's on the roadmap.",
+    "For status reports to leadership I still export everything to a spreadsheet every Friday. The built-in dashboards don't let me group by budget code, which is literally the thing finance cares about. So it's export, pivot table, paste into a doc. Takes maybe forty minutes. It's dumb, but it's reliable, and they trust the spreadsheet more anyway.",
+    "We came from a different tool, the one with the colorful boards, and honestly people miss it. It was simpler. This one is more powerful, sure, dependencies, resource planning, but my designers keep saying it feels like filing taxes. A couple of them still keep personal boards in the old tool and copy things over, which drives me a little crazy.",
+    "Support has been decent, actually. I mean slow, usually a day and a half for a first reply, but when they answer they actually read the ticket. One guy recorded a little video walking through our automation bug, which I appreciated. It's not chat support though, and when something's on fire a day and a half is forever.",
+    "The thing I genuinely love is the dependency view. When I drag a task, I see the knock-on effect on everything downstream, in red. Before, that lived in my head. Now I can show an engineering manager, look, if your API slips three days, QA slips, launch slips. It ends arguments. That view alone is probably why we haven't churned.",
+    "There's a weird politics thing. Engineering wants everything in tickets, marketing wants a calendar, and the tool kind of picks engineering's side. So marketing stopped updating their tasks. I've had to, sort of, become the translator. I sit with their lead every Monday and update twenty or thirty cards for them. It's not my job but otherwise the plan is fiction.",
+    "If I could wish for one thing: a real 'what changed since I last looked' summary. Not notifications, a digest. Like, 'three deadlines moved, one person reassigned, two tasks blocked.' Honestly that would replace my nine and four check-ins. I'd pay extra for that, and I don't say that about many features.",
+    "Permissions are confusing. We had a contractor who could see our salary-band planning project because he was added to a team that had inherited access. Nobody noticed for, I think, five weeks. Nothing bad happened as far as we know, but legal was not thrilled. Now I audit access manually every quarter with a spreadsheet.",
+    "I barely use the mobile app. It's fine for checking a card, but editing anything on a phone is painful. The date picker jumps around, and I once assigned a task to the wrong Priya because the search autocompleted. There are two of us. So I mostly just read on mobile and wait till I'm at my laptop.",
+    "The automations are powerful but scary. I built a rule that moved tasks to 'review' when a pull request opened, and it worked great until someone opened a draft PR on forty tasks at once. Suddenly the review column explodes. I don't really trust automations now unless I can see a log of what they did, and the log is kind of buried."
+   ]
+  },
+  {
+   "id": "a2-sales-crm",
+   "participant": "Marcus Delgado",
+   "role": "Sales Team Lead, 45-person logistics software company",
+   "turns": [
+    "Onboarding was quick for me, like two hours, but for my reps it was rough. The import from our old system dropped every note older than 2021, which was, I mean, years of relationship history. One of my reps lost all context on a customer they'd had for six years. We found out on a renewal call. Not a great moment.",
+    "The real issue is logging. Reps hate it. Every call, every email, you're supposed to log it, pick a stage, add next steps. My best closer just doesn't. Like, at all. His pipeline looks empty but he's at 140% of quota. So the data is basically lying to me about who's doing well.",
+    "Leadership loves the forecast number it spits out, but I don't trust it. It weights deals by stage, and stage is whatever the rep clicked last. Last quarter it said we'd hit 1.2 million, we hit, what, 870k. I keep my own forecast in a notebook, honestly, gut feel per deal, and mine was off by like four percent.",
+    "We pay around ninety-five a seat a month and then there's add-ons for everything. Want email sequences? Add-on. Want call recording? Different add-on. The price on the website was maybe half of what we actually ended up paying once sales got done with us. Kind of ironic, a sales tool upselling a sales team.",
+    "The task reminders are actually useful. I mean, when a deal goes quiet for ten days, it pings the rep. That alone saved, I'd guess, three or four deals last quarter that would've just rotted. Though the reps snooze them a lot. There's a snooze button and they've learned to love it.",
+    "Half my team is on the road visiting warehouses. The mobile app needs signal to save anything, and warehouses are basically Faraday cages. So reps write notes on paper, or in their phone's notes app, and then type them in at the hotel. Or don't. Mostly don't, if I'm being honest.",
+    "We trialed the big enterprise one, you know which one, for a month. It could do everything but setup needed a consultant, and the quote for the consultant was more than a year of our current license. So we stayed. I still think about it when reporting breaks, but, yeah, we're not a 2,000-person company.",
+    "Support's okay. There's a chat bubble, and the first layer is a bot that just sends you help articles you've already read. If you type 'human' three times you get a person. I've literally trained my team on that trick. Once you get a human they're quick, like fifteen minutes.",
+    "What I love is the email integration. You send from Gmail and it just shows up on the contact, threaded, no copy-paste. Before this we had reps BCC-ing a magic address and half the time they forgot. Now I can open an account and see the whole conversation history. That's the one feature I'd fight to keep.",
+    "There's tension between my reps and marketing over who owns a lead. The tool assigns leads round-robin, but marketing wants their webinar leads to go to whoever ran the demo. We had a shouting match, a real one, over a single lead worth maybe 30k. Ended up building a manual approval step, which slows everything down.",
+    "Reporting is where it falls apart. The dashboards are pretty but you can't do anything custom without, like, a formula language nobody understands. So every Monday our ops person exports deals to a CSV and does it in Excel. We bought a CRM to get away from Excel and we're back in Excel.",
+    "Wish list: let me log a call by just talking. Like, I hang up, hit a button, say 'talked to Dana, they want pricing for three warehouses, follow up Thursday,' and it fills in the fields. If logging took ten seconds my reps might actually do it. That's the whole problem, really, the friction.",
+    "Duplicates are a mess. We've got the same company in there four times: 'Acme Logistics', 'Acme Logistics Inc', 'ACME', and one with a typo. Each one has different deals hanging off it. The merge tool only does two at a time and sometimes loses the activity log. I spent a whole Saturday merging, like, 300 records."
+   ]
+  },
+  {
+   "id": "a3-analytics",
+   "participant": "Hannah Okafor",
+   "role": "Product Manager, 80-person consumer fitness app startup",
+   "turns": [
+    "Setup took way longer than the sales demo implied. The demo was like, drop in the snippet and you're done. In reality our engineers spent about three sprints instrumenting events properly, naming conventions, properties, all that. And the onboarding docs assume you already know what an event taxonomy is. Our junior devs definitely did not.",
+    "The thing that keeps me up is I'm never sure the numbers are right. We had a week where daily actives jumped 30% and everyone celebrated, and it turned out a bug was firing the 'session start' event twice on Android. So now when a chart looks good, my first reaction is suspicion, not joy. That's kind of a sad way to work.",
+    "I love the funnel builder, genuinely. I can go, signup, first workout, second workout within seven days, and see where people fall off in like thirty seconds. We found a 40% drop right after picking a plan, and that led to a redesign that lifted week-one retention by about eight points. That's real impact.",
+    "Pricing is by event volume, which, I mean, punishes you for instrumenting well. We hit our tier limit in month four because we tracked scroll depth, and the overage bill was around six thousand dollars. Now engineers ask me 'is this event worth the money?' before adding anything, which is a terrible incentive for an analytics tool.",
+    "Our CEO doesn't log in. Ever. So every Monday I screenshot five charts and paste them into a slide. I tried scheduling dashboard emails but the email version renders the charts as these tiny images, unreadable on a phone. So, screenshots. I've probably taken a thousand screenshots of this product.",
+    "Support is mostly a community forum. Which is fine for 'how do I do X', but when our data was delayed by eighteen hours before a board meeting, I posted and got a reply two days later. We're not on the enterprise plan so we don't get a dedicated person. I felt pretty alone that week.",
+    "We looked at switching to the open-source one you self-host. The price was attractive, basically free, but someone has to babysit the servers and that someone would be our one data engineer, who's already underwater. So it's a cost thing, but the hidden cost is people's time, right?",
+    "For anything nontrivial I export the raw events to our warehouse and write SQL. Cohort by acquisition channel AND device AND plan, the UI just chokes. Or it times out. So honestly the tool is my quick-look layer, and the real analysis happens in a notebook. I'm not sure the vendor would love hearing that.",
+    "There's a weird dynamic where everyone builds their own dashboards. We have, I counted, 340 dashboards for an 80-person company. Half are abandoned, a bunch have the same metric defined slightly differently, so marketing's 'active user' and product's 'active user' disagree. Meetings turn into arguing about whose number is right.",
+    "The anomaly alerts sounded great in the demo. In practice they fire on every weekend dip, because, surprise, people work out less on Sundays. We got so many that I muted the channel. And then, of course, we missed a real drop in signups for two days because of a broken signup button on iOS.",
+    "If I could have one thing, it's a shared definitions layer. Like, 'active user' is defined once, by someone accountable, and every chart uses it. A glossary that actually binds the charts. Honestly, that would kill half the arguments I have every week.",
+    "We're careful about privacy, health-adjacent data and all that. I wanted to delete a user's events on request and it's a ticket to support, takes up to thirty days. Our legal team flagged that. I ended up stripping personal fields before they even get sent, which means some analyses are just, impossible now.",
+    "Honestly I feel a bit dumb using it sometimes. There are like four different ways to define a cohort and they give slightly different answers. I took their certification course, six hours, and I'm still not confident. My designer colleague just refuses to open it, they ask me for numbers instead."
+   ]
+  },
+  {
+   "id": "a4-hr-payroll",
+   "participant": "Tomas Lindqvist",
+   "role": "Office and People Manager, 35-person architecture firm",
+   "turns": [
+    "Getting set up was, honestly, smoother than I expected. They assigned us an implementation specialist and we did four calls over two weeks. The hardest part was our data, not their tool. We had three people whose start dates were wrong in our old spreadsheet. Payroll went live on the first try, which I did not expect.",
+    "The scary one was last December. Holiday bonuses. I entered them as a one-off, and the system taxed them like regular monthly salary, annualized, so people's withholding was huge. One of our junior architects got a paycheck that was, like, 400 euros lighter than they expected right before Christmas. I had to issue a manual correction and apologize to everyone.",
+    "Price is per employee per month, about twelve euros, plus a base fee. For 35 people it's fine. What annoyed me is that the benefits module is separate, and the time-off module is separate, so it's this little stack of fees. The sales rep framed it as 'pay for what you use', which, okay, but I use all of it.",
+    "Time-off requests are the part people actually touch. Request, manager approves on their phone, done, the calendar updates. Before, it was emails, and I'd find out someone was on vacation when their desk was empty. That alone made the partners happy, because project planning finally knows who's around.",
+    "Employee self-service is mixed. People can download payslips themselves, great, I used to email PDFs every month. But changing a bank account requires them to re-upload ID, and the upload fails on some phones. So I still get, I'd say, two or three 'can you just do it for me' messages a month.",
+    "Their support is by phone, which I love, actually. Real people, in my time zone. When the bonus thing happened I called and someone walked me through the correction run in twenty minutes. They even called back the next day to check it went through. That's rare. I'd stay for the support alone.",
+    "What worries me is compliance changes. When the social contribution rates changed in January, I had no idea whether the system updated automatically. There was a banner, kind of vague. I ended up manually checking three payslips against the government calculator. They matched, but I didn't sleep great until I'd checked.",
+    "Our accountant wants a specific journal format for the general ledger. The export gives a CSV with the right numbers but wrong column order and different account codes. So every month I spend an hour remapping it in a spreadsheet before sending. I asked support, they said custom export templates are an enterprise feature.",
+    "Before this we used a local payroll bureau. They were cheaper on paper, like half the price, but every change was an email and a two-day wait. And I once had to drive to their office to sign a form. So it's more money now but I get my afternoons back.",
+    "The partners are, how do I say, not tech people. They wanted to keep approving expenses on paper. I had to do a sort of quiet campaign, sit with each one, show them the approve button on their phone. Took about two months. Now one of them brags about approving from the airport.",
+    "The reminder emails are too generic. 'You have pending items.' Which items? Click, log in, two-factor, find it. Our architects ignore them completely. I've started sending my own messages in our chat with a direct link, which kind of defeats the purpose of the system notifying people.",
+    "What I love is payroll day itself. It used to be a whole day of checking numbers and anxiety. Now it's maybe forty-five minutes. Review the variance report, see who changed, approve. The variance report highlights anyone whose pay moved more than five percent, and that's caught two mistakes already.",
+    "A wish? Proper contractor support. We use about eight freelance renderers and model makers, and they live completely outside the system. Their invoices are in email, their payments are bank transfers I set up by hand. I'd love one place for everyone who gets paid, employees or not."
+   ]
+  },
+  {
+   "id": "a5-design-collab",
+   "participant": "Aiko Brennan",
+   "role": "Senior Product Designer, 600-person e-commerce company",
+   "turns": [
+    "Onboarding new designers is easy, they mostly know it already. The hard part was onboarding engineers and PMs. We gave everyone view access and, I mean, a lot of them got lost in the canvas. One PM spent a week commenting on an old exploration page thinking it was the final spec. We now put giant 'ARCHIVED' banners on old frames.",
+    "The worst handoff was our checkout redesign. Engineering built from a frame that I'd already revised, because the link they had pointed to an older version. We shipped a button color that failed contrast checks. It took two sprints to unwind. Now I paste version timestamps into every ticket, which is tedious but nobody builds the wrong thing anymore.",
+    "The price went up about 30% at renewal, and they moved some features into a higher tier, branching specifically, which we already used. So we either pay more or lose the thing. Procurement was furious. We paid, obviously, because migrating 600 people's files is unthinkable.",
+    "Comment notifications are chaos. Every reply on every thread on every file I'm in. I get, maybe, a hundred a day. I filter them into a folder I check once in the afternoon. The problem is when a developer has an urgent question, it sits there for six hours behind 'love this!' comments.",
+    "What I love is real-time multiplayer. Seeing three cursors move in a file during a critique, people dropping stickies, someone fixing spacing while we talk. It changed how we review, honestly. We used to email PDFs back and forth. Now feedback happens in the file in, like, twenty minutes instead of three days.",
+    "Our design system library is where things get messy. We have maybe 800 components. When I publish an update, every file gets a little 'update available' prompt, and people just ignore it. So we've got files on component versions from a year ago. I can't force an update, I can only nag.",
+    "Big files get slow. Our main app file has, I think, 400 frames, and on my laptop it takes about a minute to open and the fans go crazy. We've split it into eight files by area, which helps, but now cross-linking is awkward and people can't find things.",
+    "Support for us is through an account manager since we're enterprise. Responsive, I'll say that. But when I report a bug, it disappears into a tracker I can't see. I've reported the same text-rendering glitch three times over a year and never heard if anyone even looked at it.",
+    "We used the old desktop tool, the one where you'd save files to a shared drive. Some senior designers still prefer it for detailed vector work, honestly. It's more precise. But collaboration was impossible, everyone had 'final_v7_REAL' files. Nobody wants to go back to that, even the people who miss it.",
+    "There's tension with the brand team. They want pixel-perfect control, we move fast and iterate. When they started editing our product files directly, like, changing illustration styles without telling us, we had a proper argument. Now we have a rule: brand comments, product edits. It's mostly holding.",
+    "Exporting assets for developers is still too manual. Icons come out at the wrong size, SVGs carry weird IDs, and engineers end up re-exporting things themselves. I wrote a little checklist, seven steps, that I paste into every handoff. It shouldn't need a checklist, but here we are.",
+    "They added AI features this year, generate a layout, rename layers. The layer renaming is actually nice, saves me time. The layout generation, honestly, gives you something that looks like every other app. Our leadership got excited, I'm less excited. It's fine for wireframes, not for anything that ships.",
+    "My wish is a better developer mode, or rather, a single source of truth that links a design frame to the actual coded component and says, 'these are out of sync.' Right now drift between design and code is invisible until QA catches it, or a customer does."
+   ]
+  }
+ ],
+ "queries": [
+  {
+   "q": "bringing old records over mislabeled stuck work as completed",
+   "kind": "paraphrase",
+   "relevant": [
+    [
+     "a1-pm-tool",
+     0
+    ]
+   ]
+  },
+  {
+   "q": "editing a top-level item's deadline quietly pushed back every sub-item",
+   "kind": "paraphrase",
+   "relevant": [
+    [
+     "a1-pm-tool",
+     2
+    ]
+   ]
+  },
+  {
+   "q": "outside freelancer gained visibility into sensitive pay ranges",
+   "kind": "paraphrase",
+   "relevant": [
+    [
+     "a1-pm-tool",
+     10
+    ]
+   ]
+  },
+  {
+   "q": "lack of transparency into what automation rules did",
+   "kind": "concept",
+   "relevant": [
+    [
+     "a1-pm-tool",
+     12
+    ]
+   ]
+  },
+  {
+   "q": "low-usage stakeholders inflating per-license costs",
+   "kind": "concept",
+   "relevant": [
+    [
+     "a1-pm-tool",
+     3
+    ]
+   ]
+  },
+  {
+   "q": "turned off notifications and missed a deadline change",
+   "kind": "keyword",
+   "relevant": [
+    [
+     "a1-pm-tool",
+     1
+    ]
+   ]
+  },
+  {
+   "q": "dependency view shows downstream tasks",
+   "kind": "keyword",
+   "relevant": [
+    [
+     "a1-pm-tool",
+     7
+    ]
+   ]
+  },
+  {
+   "q": "highest-earning seller skips record keeping, making reports understate their wins",
+   "kind": "paraphrase",
+   "relevant": [
+    [
+     "a2-sales-crm",
+     1
+    ]
+   ]
+  },
+  {
+   "q": "handheld app fails offline inside large storage facilities",
+   "kind": "paraphrase",
+   "relevant": [
+    [
+     "a2-sales-crm",
+     5
+    ]
+   ]
+  },
+  {
+   "q": "advertised rate roughly doubled after negotiating extras",
+   "kind": "paraphrase",
+   "relevant": [
+    [
+     "a2-sales-crm",
+     3
+    ]
+   ]
+  },
+  {
+   "q": "skepticism toward system-generated revenue predictions",
+   "kind": "concept",
+   "relevant": [
+    [
+     "a2-sales-crm",
+     2
+    ]
+   ]
+  },
+  {
+   "q": "getting past a chatbot to reach a real person",
+   "kind": "concept",
+   "relevant": [
+    [
+     "a2-sales-crm",
+     7
+    ]
+   ]
+  },
+  {
+   "q": "merge duplicate company records",
+   "kind": "keyword",
+   "relevant": [
+    [
+     "a2-sales-crm",
+     12
+    ]
+   ]
+  },
+  {
+   "q": "email integration conversation history on contact",
+   "kind": "keyword",
+   "relevant": [
+    [
+     "a2-sales-crm",
+     8
+    ]
+   ]
+  },
+  {
+   "q": "celebrated growth turned out to be double-counted tracking",
+   "kind": "paraphrase",
+   "relevant": [
+    [
+     "a3-analytics",
+     1
+    ]
+   ]
+  },
+  {
+   "q": "volume-based charges make developers reluctant to add tracking",
+   "kind": "paraphrase",
+   "relevant": [
+    [
+     "a3-analytics",
+     3
+    ]
+   ]
+  },
+  {
+   "q": "top executive never signs in, so graphs get captured as pictures",
+   "kind": "paraphrase",
+   "relevant": [
+    [
+     "a3-analytics",
+     4
+    ]
+   ]
+  },
+  {
+   "q": "conflicting definitions of the same metric across teams",
+   "kind": "concept",
+   "relevant": [
+    [
+     "a3-analytics",
+     8
+    ],
+    [
+     "a3-analytics",
+     10
+    ]
+   ]
+  },
+  {
+   "q": "muting noisy alerts and then missing a real problem",
+   "kind": "concept",
+   "relevant": [
+    [
+     "a3-analytics",
+     9
+    ],
+    [
+     "a1-pm-tool",
+     1
+    ]
+   ]
+  },
+  {
+   "q": "export raw events to warehouse and write SQL",
+   "kind": "keyword",
+   "relevant": [
+    [
+     "a3-analytics",
+     7
+    ]
+   ]
+  },
+  {
+   "q": "delete a user's events for privacy request",
+   "kind": "keyword",
+   "relevant": [
+    [
+     "a3-analytics",
+     11
+    ]
+   ]
+  },
+  {
+   "q": "end-of-year reward deductions were far too high for staff",
+   "kind": "paraphrase",
+   "relevant": [
+    [
+     "a4-hr-payroll",
+     1
+    ]
+   ]
+  },
+  {
+   "q": "slowly convincing non-technical senior owners to give up manual sign-offs",
+   "kind": "paraphrase",
+   "relevant": [
+    [
+     "a4-hr-payroll",
+     9
+    ]
+   ]
+  },
+  {
+   "q": "uncertain if new legal deduction percentages were applied, so I double-checked",
+   "kind": "paraphrase",
+   "relevant": [
+    [
+     "a4-hr-payroll",
+     6
+    ]
+   ]
+  },
+  {
+   "q": "support quality as a reason to stay with the vendor",
+   "kind": "concept",
+   "relevant": [
+    [
+     "a4-hr-payroll",
+     5
+    ]
+   ]
+  },
+  {
+   "q": "non-employees paid through manual side processes",
+   "kind": "concept",
+   "relevant": [
+    [
+     "a4-hr-payroll",
+     12
+    ]
+   ]
+  },
+  {
+   "q": "export general ledger CSV for accountant",
+   "kind": "keyword",
+   "relevant": [
+    [
+     "a4-hr-payroll",
+     7
+    ]
+   ]
+  },
+  {
+   "q": "time-off requests approved on phone",
+   "kind": "keyword",
+   "relevant": [
+    [
+     "a4-hr-payroll",
+     3
+    ]
+   ]
+  },
+  {
+   "q": "stale revision led to shipping low-legibility styling",
+   "kind": "paraphrase",
+   "relevant": [
+    [
+     "a5-design-collab",
+     1
+    ]
+   ]
+  },
+  {
+   "q": "colleagues skip refreshing reusable UI parts, so old versions linger",
+   "kind": "paraphrase",
+   "relevant": [
+    [
+     "a5-design-collab",
+     5
+    ]
+   ]
+  },
+  {
+   "q": "massive working document loads sluggishly, so we broke it into pieces",
+   "kind": "paraphrase",
+   "relevant": [
+    [
+     "a5-design-collab",
+     6
+    ]
+   ]
+  },
+  {
+   "q": "doubt that machine-generated layouts are good enough to ship",
+   "kind": "concept",
+   "relevant": [
+    [
+     "a5-design-collab",
+     11
+    ]
+   ]
+  },
+  {
+   "q": "drift between design and implementation going unnoticed",
+   "kind": "concept",
+   "relevant": [
+    [
+     "a5-design-collab",
+     12
+    ],
+    [
+     "a5-design-collab",
+     1
+    ]
+   ]
+  },
+  {
+   "q": "comment notifications bury urgent developer question",
+   "kind": "keyword",
+   "relevant": [
+    [
+     "a5-design-collab",
+     3
+    ]
+   ]
+  },
+  {
+   "q": "price increase at renewal moved features to higher tier",
+   "kind": "keyword",
+   "relevant": [
+    [
+     "a5-design-collab",
+     2
+    ]
+   ]
+  }
+ ]
+}

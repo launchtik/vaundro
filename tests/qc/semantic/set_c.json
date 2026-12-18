@@ -1,0 +1,469 @@
+{
+ "interviews": [
+  {
+   "id": "c1-clinic-booking",
+   "participant": "Marisol Ortega",
+   "role": "Office manager who books her own and her father's clinic appointments online",
+   "turns": [
+    "So I started using the online booking maybe, um, two years ago? Before that I'd call the front desk and honestly you'd sit on hold for like twenty minutes listening to the same piano loop. My coworker showed me the portal at lunch, I made an account on my phone right there, and the first time I booked a checkup in about three minutes I was like, okay, why didn't anyone tell me.",
+    "The worst one was in March. I booked a 9:15 slot for a skin check, got the confirmation email, took the morning off work, drove forty minutes, and the receptionist says, there's no appointment under your name. The doctor wasn't even in that day. Apparently the calendar hadn't synced with their internal system. I mean, they were apologetic, but I lost half a day of leave for nothing.",
+    "Price-wise it's confusing. The site never tells you what the visit will cost until after. I booked what I thought was a regular consult and got a bill for $180 because it was coded as a 'procedure' because they froze a little spot on my arm. If the booking page just said, hey, this type can be billed differently, I'd have at least been prepared.",
+    "When something goes wrong you still have to phone. There's a chat bubble, but it's a bot that just links you back to the FAQ. So I call, and the hold music again, and then they transfer me to scheduling, and scheduling transfers me to billing. Last time it was three transfers and, I think, forty-five minutes total.",
+    "What I do now, and this is kind of silly, after I book online I call the morning before just to confirm it actually exists. Every single time. It kind of defeats the purpose of booking online, honestly, but after March I don't trust the confirmation email anymore.",
+    "The reminders are... a lot. I get a text three days before, an email two days before, another text the day before, and then a 'please complete your check-in' email that morning. I mean, I appreciate it, but four messages for one appointment? I've started swiping them away without reading, which is probably how I'll miss something important.",
+    "My sister's clinic uses one of those big booking marketplaces where you see every doctor's open slots across the city. You can filter by insurance and it shows real reviews. I tried it once for an eye appointment and it was smoother, but my doctor isn't on there, and I'm not switching doctors over an app.",
+    "The thing nobody fixes is the waiting room. You book 10:30, you arrive 10:20 like they ask, and you're seen at 11:15. If the system knows the doctor's running late, why not text me? I could've stayed at my desk and answered emails instead of reading a 2019 magazine.",
+    "I also book for my dad, he's 74 and won't touch a computer. But the portal only allows one person per login, so I have his password written in my notes app and I log out of mine and into his. I'm terrified I'll book his cardiology follow-up under my account by mistake one day.",
+    "If I could wish for one thing it'd be a waitlist. Like, the earliest slot is in five weeks, but people cancel all the time. Let me say 'I'm free any Tuesday morning, ping me if something opens' and I'd grab it in a heartbeat. Honestly that alone would make me use it more.",
+    "Honestly what I love is cancelling. Before, cancelling meant a phone call and feeling guilty. Now it's two taps, it asks if you want to reschedule, done. I did it last week from the parking lot of my kid's soccer practice. That part they got exactly right.",
+    "Oh, and the intake forms. Every visit it asks for my medication list and allergies again from scratch, like it's never met me. Fifteen fields. On a phone. I've literally kept an old screenshot of the form so I can just copy from it and paste.",
+    "I did get a little uneasy once when a reminder text said the name of the specialty, like 'Your dermatology appointment.' My phone shows message previews on the lock screen, and it was sitting on the table in a work meeting. It's not a big secret, but still, I'd rather it just said 'appointment.'"
+   ]
+  },
+  {
+   "id": "c2-telehealth",
+   "participant": "Dev Raman",
+   "role": "Freelance graphic designer who uses a video-visit app provided by their health insurer",
+   "turns": [
+    "I got it because my insurance plan started pushing it, like every email from them had a banner. I downloaded it when I had a sinus thing last winter. Setup was okay, I mean, it made me photograph my insurance card front and back, and the camera kept saying 'too blurry' about six times until I put the card on a black notebook. Then it worked.",
+    "The first actual visit was rough. I waited in the virtual room for twenty-two minutes, and then the doctor joined and the video froze on the doctor's face mid-sentence. The call dropped. I got kicked back to the start of the queue, like, the very start, and the second doctor had to hear the whole story again. Total was almost an hour for a ten-minute conversation.",
+    "It's $45 a visit with my plan, which, honestly, is less than urgent care, which was $150 last time I went. So the price is fine. What annoys me is they charge the card when you join the queue, not when you actually see someone. If the call drops, you're already paid up and hoping it doesn't happen twice.",
+    "I emailed support after the dropped call to ask about a refund. Got an auto-reply saying 48 to 72 hours. Four days later someone answered with a template that said to 'check my internet connection.' My internet's fine, I work from home on video calls all day. I never got the refund, I just gave up.",
+    "Now I join from my laptop, not my phone, and I plug in with an ethernet cable and close everything else. And I keep the app open on my phone at the same time as a backup, signed into the same account, so if one drops I can jump on the other. Kind of paranoid, but it's worked the last three times.",
+    "Notifications are weirdly useless here. When you're in the queue it says 'estimated wait: 5 minutes' and it says that for twenty minutes. There's no buzz when the doctor's actually about to join, so you can't walk away and make tea. You just stare at a spinning circle.",
+    "Before this I used a pay-per-visit one that's not through insurance. It cost more, like $79, but you could pick the doctor and see their photo and their ratings, and they'd call you at a scheduled time instead of a queue. Honestly I miss being able to book a slot rather than wait in line.",
+    "The prescription part was good, actually. The doctor sent it straight to the pharmacy two blocks away and it was ready in like an hour. But the app had my old pharmacy from when I lived in Denver saved as the default, and I only noticed because I double-checked. If I hadn't, it'd have gone two states away.",
+    "One thing nobody talks about is where you're supposed to take the call. I share an apartment with two roommates and thin walls. I ended up doing a visit sitting in my car in the parking garage so nobody would hear me describe my symptoms. The connection in the garage was, uh, not great.",
+    "My mom wanted to use it for a rash and couldn't get past the identity check. It wanted her to scan her driver's license and take a selfie and match them, and it kept failing because of the lighting in her kitchen. She called me, really frustrated, and in the end she just went to the walk-in clinic.",
+    "I'd want a callback option. Like, put me in line, and call my phone when the doctor's two minutes away. Restaurants do it with those buzzers. I'd happily wait an hour if I could keep working instead of babysitting a video window.",
+    "What I genuinely love is the visit summary afterwards. It lands in the app with what we talked about, the diagnosis, the dosage, what to watch for. I screenshot it and send it to myself. With an in-person visit I forget half of what they said by the time I'm back at the car.",
+    "The big win is hours. I had an ear infection on a Sunday night, everything was closed, and I was talking to a doctor by 10:40pm in my pajamas. That one time made the whole thing worth it, honestly. I mean, I'd have been miserable until Monday otherwise."
+   ]
+  },
+  {
+   "id": "c3-school-app",
+   "participant": "Keisha Brown",
+   "role": "Parent of two elementary-school children using the school's communication app",
+   "turns": [
+    "The school sent home a paper flyer with a QR code the first week, and you had to enter a code that was unique to each kid. I have two kids, so two codes, and the second one had already 'expired' somehow. It took me a week of emailing the front office to get both kids linked to one account.",
+    "The worst was the field trip permission slip. It was posted in the app as a PDF attached to a post in the class feed, not as an actual form, and I missed it because it was buried under fifteen photos of the class hamster. My son was the only one who couldn't go to the aquarium. He cried the whole evening. I felt awful.",
+    "The notifications are all or nothing. Either I get pinged for every single photo, every 'like' on a post, every reply from other parents in the class thread, or I turn them off and miss things like early dismissal. I counted once, sixty-two notifications in one day during the bake sale.",
+    "They also do payments through it now, lunch money, the $25 field trip fee, yearbook. There's a $1.95 'convenience fee' on every payment, which, honestly, for a $3 bake sale item is ridiculous. I started sending cash in an envelope again for the small stuff.",
+    "There's a translate button, which my mother-in-law uses because she reads in Spanish. But it translates the teachers' posts kind of word by word, and once it turned 'picture day' into something like 'painting day,' so she sent my daughter in with a paint smock. We laugh about it now.",
+    "When something breaks there's no support in the app. You email the school office, and the office says it's the vendor, and the vendor's help page says to contact your school. I spent an entire lunch break going in a circle like that over a login issue.",
+    "My workaround is a group chat with three other moms from the class. Whoever sees something important in the app first screenshots it and drops it in the chat. Honestly, the group chat is more reliable than the app. We caught the early dismissal that way when two of us had notifications off.",
+    "My older one's middle school uses a totally different app, so now I have two apps, two logins, two calendars that don't sync. The middle school one is plainer, honestly worse looking, but it has a weekly digest email on Fridays that lists everything due. I'd trade the hamster photos for that in a second.",
+    "Messaging the teacher directly is actually great. I wrote about my son being bullied at recess, sorry, not bullied, more like left out, and the teacher replied that same evening, really kind, and followed up a week later. Before, it'd have been a note in the backpack that may or may not arrive.",
+    "My ex-husband and I share custody, and only one parent could be the 'primary' on the account. So for months he wasn't getting anything, and it caused fights because he thought I was keeping school stuff from him. They added a second guardian option eventually, but nobody told us, I just found it in settings.",
+    "If I could change one thing, I'd want a single 'action needed' list. Forms to sign, money to pay, things to bring. Separate from the photos and announcements. Just a checklist I can tick off on Sunday night while I pack lunches.",
+    "What I love is the photos, honestly, even though I complain about them. My daughter never tells me anything about her day, 'fine,' 'nothing,' but I see her in a photo building a volcano and at dinner I can ask about the volcano and suddenly she talks for twenty minutes.",
+    "Reporting an absence is easy now. My son had a fever in October, I tapped 'report absence,' picked 'illness,' done, at 6:50 in the morning. No more leaving a voicemail on the attendance line and hoping someone listens to it before first period.",
+    "I'd say I spend twenty minutes a day in that app. Which doesn't sound like a lot, but it's every day, and it's usually at 10 at night when I remember I haven't checked. It's this low-level guilt, like there's always something I've probably missed."
+   ]
+  },
+  {
+   "id": "c4-home-insurance",
+   "participant": "Gregory Lindqvist",
+   "role": "Retired teacher who filed an online home-insurance claim after a kitchen pipe leak",
+   "turns": [
+    "A pipe under the kitchen sink burst on a Saturday morning, water everywhere, into the cabinet and under the floor. After I shut off the main and mopped, I opened the insurer's app because the paper booklet said claims are 'fastest online.' I had to reset my password first, which took three tries because the reset email went to an old address I don't use anymore.",
+    "The claim form wanted photos, which makes sense, but it only let you upload five at a time and each one took a minute on our rural internet. I had forty-something photos. Halfway through, the session timed out and I lost everything I'd typed in the description box. I just sat there and swore at the screen.",
+    "Then the waiting. The app said 'an adjuster will contact you within 2 business days.' It was nine. Every day I'd open the app and the status just said 'Submitted.' Meanwhile the floor's warping and I don't know if I'm allowed to start fixing it or if that'll ruin the claim. That limbo was the worst part, really.",
+    "Eventually I phoned. Fifty minutes on hold. The fellow who picked up was very nice, but couldn't see my photos, said the online claims go into a separate system. So I ended up emailing the photos to him directly, which, I mean, what was the point of the upload?",
+    "The money side. My deductible is $1,000, which I knew, but the app's estimate tool said my payout would be about $6,400 and the final number was $3,850 after 'depreciation' on the cabinets. Nobody explained depreciation until I asked. If they'd shown that up front I'd have budgeted differently.",
+    "The plumber, and then the contractor, were the ones who really helped. The contractor had done dozens of these claims and wrote up the estimate in the exact format the insurer wanted, line by line, and that's what finally moved things. Honestly I'd tell anyone: find a contractor who knows insurance before you even file.",
+    "Their emails are all 'no-reply' addresses, which drives me up the wall. I'd get an email saying 'there's been an update on your claim,' click through, log in, and the update was a document I'd already sent them. Couldn't reply to ask what they actually needed.",
+    "My neighbor's with a different company, one of those app-first insurers, and when the basement flooded over there they did a video call with an adjuster the same afternoon and had a payment in four days. I looked at switching, but my premium would go up about $300 a year now that I've had a claim. So I'm stuck, sort of.",
+    "My daughter lives in Chicago and she ended up helping a lot over FaceTime. She'd say 'Dad, tap the three dots, no, the other three dots.' I'm not hopeless with computers, I taught for thirty-one years, but the app hides things in strange places. She also kept a spreadsheet of every call and every date, which turned out to be crucial.",
+    "If I did it again, I'd record a video walking around the house every year, just a normal day, so you have a 'before.' The adjuster asked me for proof of what the cabinets looked like before the leak and I had nothing except a blurry Christmas photo with the kitchen in the background.",
+    "What I wanted was a real timeline. Like a package tracker: received, assigned to adjuster, inspection scheduled, estimate approved, payment sent. With dates. Not a single word, 'In Review,' sitting there for three weeks.",
+    "To be fair, once it was approved, the payment came by direct deposit in two days, and the app showed every line item. And I could e-sign the settlement on my phone instead of mailing paper. That last stretch was genuinely smooth. It's the first three weeks that need fixing.",
+    "I've paid that company premiums for twenty-two years and never claimed once. And then the one time I need them, I feel like a suspect. They asked twice whether the leak was 'sudden' or 'gradual,' like they were trying to catch me out. It changed how I feel about them, honestly."
+   ]
+  },
+  {
+   "id": "c5-clothing-returns",
+   "participant": "Priya Nair",
+   "role": "Graduate student who buys most clothes online and returns about half of them",
+   "turns": [
+    "I order basically all my clothes online, because the stores near campus are tiny. And I return, honestly, maybe half of it. Sizes are all over the place, I'm a medium in one brand and an extra-large in another. So I order two sizes of everything and send one back. I know that's kind of the norm now.",
+    "The one that still bugs me: I returned a $120 coat in September, dropped it at the post office, kept the receipt. Six weeks later, no refund. The company said they never received it. The tracking showed it got to their warehouse on the 14th. It took me four emails and a screenshot of the tracking page to get my money back.",
+    "A lot of places started charging for returns. One store takes $7.99 out of your refund unless you return in-store, and they don't have a store in my state. So on a $30 top I'm getting back like $22. I've started checking the return policy before I even add something to the cart.",
+    "The label thing. Half the sites want you to print a label, and I don't own a printer, who does? I used to go to the campus library and pay ten cents a page. Now I only use places with a QR code you show at the drop-off counter. It's become, like, a real filter for where I shop.",
+    "Waiting for the refund is the stressful part. It's money I've basically spent twice until it comes back. One time I had $260 in pending refunds and my rent was due, and I was refreshing my bank app every morning. Like, I'm a student, that's real money.",
+    "The emails are kind of a mess. I get 'your return has been initiated,' 'your return is in transit,' 'your return has been received,' and then sometimes nothing about the actual refund. That's the one I care about! Meanwhile they send me three promo emails a day.",
+    "Support chat is hit or miss. One brand has a person reply in like two minutes and they just fix it. Another brand's bot kept asking 'Did this answer your question?' in a loop. I ended up DMing them on Instagram and got a reply in an hour, which is so dumb but it works.",
+    "There's this one shop that does 'try before you buy,' they ship it, you have seven days, and you only pay for what you keep. No refund waiting at all. Their stuff is pricier, like 20% more, but honestly sometimes I pay that just so I don't have to deal with the refund thing.",
+    "My roommate and I do a return run together every two weeks. We pile everything in a tote bag, walk to the drop-off point, and then get bubble tea. It's kind of become a ritual. Our record was eleven packages between the two of us.",
+    "Some brands send things in a bag you can reuse for the return, with a second sticky strip. That's genius. Others send a giant box, and once you tear it open you've got to find your own packaging. I've literally returned a dress in a cereal box taped shut.",
+    "What I really want is better size info. Not 'true to size,' that means nothing. Give me the actual measurements of the garment, or tell me 'people who wear medium in this other brand took a large.' I'd return maybe a third as much stuff.",
+    "What I love is when the refund is instant, like, the moment the drop-off scans it, the money's back. One retailer does that and I honestly order from them first now, even when another place is slightly cheaper. It just feels like they trust me.",
+    "I do feel guilty sometimes. I read that a lot of returned clothes just get thrown out or burned. So now when I'm on the fence I try to give something to my cousin instead of returning it, especially if it's from a brand that doesn't take returns anyway."
+   ]
+  }
+ ],
+ "queries": [
+  {
+   "q": "turned up in person and the reservation was never recorded",
+   "kind": "paraphrase",
+   "relevant": [
+    [
+     "c1-clinic-booking",
+     1
+    ]
+   ]
+  },
+  {
+   "q": "ringing ahead to double-check the reservation is real",
+   "kind": "paraphrase",
+   "relevant": [
+    [
+     "c1-clinic-booking",
+     4
+    ]
+   ]
+  },
+  {
+   "q": "using an older relative's credentials to manage their care",
+   "kind": "paraphrase",
+   "relevant": [
+    [
+     "c1-clinic-booking",
+     8
+    ]
+   ]
+  },
+  {
+   "q": "reminder overload causing user to tune them out",
+   "kind": "concept",
+   "relevant": [
+    [
+     "c1-clinic-booking",
+     5
+    ],
+    [
+     "c3-school-app",
+     2
+    ]
+   ]
+  },
+  {
+   "q": "unexpected charge revealed only after the service",
+   "kind": "concept",
+   "relevant": [
+    [
+     "c1-clinic-booking",
+     2
+    ]
+   ]
+  },
+  {
+   "q": "intake forms medication list allergies",
+   "kind": "keyword",
+   "relevant": [
+    [
+     "c1-clinic-booking",
+     11
+    ]
+   ]
+  },
+  {
+   "q": "waitlist for cancelled appointment slots",
+   "kind": "keyword",
+   "relevant": [
+    [
+     "c1-clinic-booking",
+     9
+    ]
+   ]
+  },
+  {
+   "q": "picture stalled, consultation cut off, restarted at back of the line",
+   "kind": "paraphrase",
+   "relevant": [
+    [
+     "c2-telehealth",
+     1
+    ]
+   ]
+  },
+  {
+   "q": "taking a medical consultation in a parked vehicle for privacy",
+   "kind": "paraphrase",
+   "relevant": [
+    [
+     "c2-telehealth",
+     8
+    ]
+   ]
+  },
+  {
+   "q": "script nearly routed to a drugstore in their former city",
+   "kind": "paraphrase",
+   "relevant": [
+    [
+     "c2-telehealth",
+     7
+    ]
+   ]
+  },
+  {
+   "q": "redundant devices as backup against technical failure",
+   "kind": "concept",
+   "relevant": [
+    [
+     "c2-telehealth",
+     4
+    ]
+   ]
+  },
+  {
+   "q": "heads-up when your turn nears so time is not wasted",
+   "kind": "concept",
+   "relevant": [
+    [
+     "c2-telehealth",
+     10
+    ],
+    [
+     "c2-telehealth",
+     5
+    ],
+    [
+     "c1-clinic-booking",
+     7
+    ]
+   ]
+  },
+  {
+   "q": "refund request support auto-reply template",
+   "kind": "keyword",
+   "relevant": [
+    [
+     "c2-telehealth",
+     3
+    ]
+   ]
+  },
+  {
+   "q": "visit summary diagnosis dosage",
+   "kind": "keyword",
+   "relevant": [
+    [
+     "c2-telehealth",
+     11
+    ]
+   ]
+  },
+  {
+   "q": "missed a signature request hidden among class pictures",
+   "kind": "paraphrase",
+   "relevant": [
+    [
+     "c3-school-app",
+     1
+    ]
+   ]
+  },
+  {
+   "q": "auto-translation mangling a teacher's message for a grandparent",
+   "kind": "paraphrase",
+   "relevant": [
+    [
+     "c3-school-app",
+     4
+    ]
+   ]
+  },
+  {
+   "q": "separated parents not both receiving school updates",
+   "kind": "paraphrase",
+   "relevant": [
+    [
+     "c3-school-app",
+     9
+    ]
+   ]
+  },
+  {
+   "q": "parents pooling info in a side chat over the official tool",
+   "kind": "concept",
+   "relevant": [
+    [
+     "c3-school-app",
+     6
+    ]
+   ]
+  },
+  {
+   "q": "nagging feeling of always having overlooked something",
+   "kind": "concept",
+   "relevant": [
+    [
+     "c3-school-app",
+     13
+    ]
+   ]
+  },
+  {
+   "q": "convenience fee on small payments",
+   "kind": "keyword",
+   "relevant": [
+    [
+     "c3-school-app",
+     3
+    ]
+   ]
+  },
+  {
+   "q": "report absence illness voicemail",
+   "kind": "keyword",
+   "relevant": [
+    [
+     "c3-school-app",
+     12
+    ]
+   ]
+  },
+  {
+   "q": "pictures transferring slowly over countryside connection and typed text wiped",
+   "kind": "paraphrase",
+   "relevant": [
+    [
+     "c4-home-insurance",
+     1
+    ]
+   ]
+  },
+  {
+   "q": "unsure whether repairs could begin without jeopardizing reimbursement",
+   "kind": "paraphrase",
+   "relevant": [
+    [
+     "c4-home-insurance",
+     2
+    ]
+   ]
+  },
+  {
+   "q": "settlement smaller than the early projection because of item aging",
+   "kind": "paraphrase",
+   "relevant": [
+    [
+     "c4-home-insurance",
+     4
+    ]
+   ]
+  },
+  {
+   "q": "feeling treated with suspicion by a long-time provider",
+   "kind": "concept",
+   "relevant": [
+    [
+     "c4-home-insurance",
+     12
+    ]
+   ]
+  },
+  {
+   "q": "wanting stage-by-stage progress visibility like parcel tracking",
+   "kind": "concept",
+   "relevant": [
+    [
+     "c4-home-insurance",
+     10
+    ]
+   ]
+  },
+  {
+   "q": "no-reply emails claim update",
+   "kind": "keyword",
+   "relevant": [
+    [
+     "c4-home-insurance",
+     6
+    ]
+   ]
+  },
+  {
+   "q": "contractor estimate insurance claim",
+   "kind": "keyword",
+   "relevant": [
+    [
+     "c4-home-insurance",
+     5
+    ]
+   ]
+  },
+  {
+   "q": "no home device for postage stickers, so stores picked by drop-off codes",
+   "kind": "paraphrase",
+   "relevant": [
+    [
+     "c5-clothing-returns",
+     3
+    ]
+   ]
+  },
+  {
+   "q": "cash flow squeeze from reimbursements still in limbo",
+   "kind": "paraphrase",
+   "relevant": [
+    [
+     "c5-clothing-returns",
+     4
+    ]
+   ]
+  },
+  {
+   "q": "buying one garment in several fits and sending back extras",
+   "kind": "paraphrase",
+   "relevant": [
+    [
+     "c5-clothing-returns",
+     0
+    ]
+   ]
+  },
+  {
+   "q": "contacting a company through social media when official channels fail",
+   "kind": "concept",
+   "relevant": [
+    [
+     "c5-clothing-returns",
+     6
+    ]
+   ]
+  },
+  {
+   "q": "fast money-back creating preference for one retailer",
+   "kind": "concept",
+   "relevant": [
+    [
+     "c5-clothing-returns",
+     11
+    ]
+   ]
+  },
+  {
+   "q": "return package received warehouse tracking refund",
+   "kind": "keyword",
+   "relevant": [
+    [
+     "c5-clothing-returns",
+     1
+    ]
+   ]
+  },
+  {
+   "q": "try before you buy pay only for what you keep",
+   "kind": "keyword",
+   "relevant": [
+    [
+     "c5-clothing-returns",
+     7
+    ]
+   ]
+  }
+ ]
+}
