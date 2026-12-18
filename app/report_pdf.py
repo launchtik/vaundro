@@ -7,9 +7,13 @@ characters are left out of the PDF, and the page in Vaundro says so before anyon
 
 Every quote ends with its source: the participant, the interview and the date, a link that opens the quote in
 its transcript in Vaundro (for people with access to the project), and the source number in the Sources list.
+
+A workspace's branding (app/report_branding.py) puts its logo at the top of the first page, its colour in place of
+the blue accent, and its footer line at the foot of every page.
 """
 from __future__ import annotations
 
+import io
 import logging
 from datetime import datetime
 from functools import lru_cache
@@ -18,6 +22,7 @@ from pathlib import Path
 from fpdf import FPDF
 from fpdf.enums import XPos, YPos
 
+from app.report_branding import Brand
 from app.reports import FindingView, QuoteView, ReportView
 
 FONTS = Path(__file__).parent / "fonts"
@@ -71,9 +76,11 @@ def _day(d) -> str:
 
 
 class _Doc(FPDF):
-    def __init__(self, title: str):
+    def __init__(self, title: str, brand: Brand | None = None):
         super().__init__(format="A4", unit="mm")
         self.report_title = title
+        self.brand_footer = brand.footer if brand else ""
+        self.accent = (brand.rgb if brand else None) or ACCENT
         self.set_margins(22, 20, 22)
         self.set_auto_page_break(True, margin=20)
         self.add_font("Literata", "", FONTS / "Literata-Regular.ttf")
@@ -93,11 +100,14 @@ class _Doc(FPDF):
         self.alias_nb_pages()
 
     def footer(self):
+        self.set_font("Plex", "", SMALL)
+        self.set_text_color(*MUTED)
+        if self.brand_footer:
+            self.set_y(-17 if self.page_no() > 1 else -13)
+            self.cell(0, 4, self.brand_footer if len(self.brand_footer) <= 110 else self.brand_footer[:109] + "…")
         if self.page_no() == 1:
             return
         self.set_y(-13)
-        self.set_font("Plex", "", SMALL)
-        self.set_text_color(*MUTED)
         title = self.report_title if len(self.report_title) <= 70 else self.report_title[:69] + "…"
         self.cell(self.epw - 20, 4, title)
         self.cell(20, 4, f"{self.page_no()} / {{nb}}", align="R")
@@ -135,7 +145,7 @@ class _Doc(FPDF):
         self.set_line_width(0.2)
         self.line(self.l_margin, self.get_y(), self.l_margin + self.epw, self.get_y())
         self.ln(3.2)
-        self.label(title, ACCENT, gap=2.2)
+        self.label(title, self.accent, gap=2.2)
 
     def keep_room(self, mm: float):
         if self.get_y() + mm > self.page_break_trigger:
@@ -168,12 +178,12 @@ class _Doc(FPDF):
         self.multi_cell(width - (12 if ref else 0), 4, line, new_x=XPos.RIGHT, new_y=YPos.TOP)
         if ref:
             self.set_font("Plex", "B", SMALL)
-            self.set_text_color(*(AGAINST if against else ACCENT))
+            self.set_text_color(*(AGAINST if against else self.accent))
             link = base + qv.link if qv.link else ""
             self.cell(12, 4, ref, align="R", link=link)
         self.set_xy(self.l_margin, self.get_y() + 4.4)
         if self.page_no() == page0:  # the bar beside the quote (skipped when a very long quote runs over a page)
-            self.set_draw_color(*(AGAINST if against else ACCENT))
+            self.set_draw_color(*(AGAINST if against else self.accent))
             self.set_line_width(0.6 if not against else 0.5)
             if against:
                 self.set_dash_pattern(dash=1.2, gap=0.9)
@@ -209,17 +219,24 @@ def _finding(pdf: _Doc, fv: FindingView, base: str):
     pdf.ln(2)
 
 
-def render(rv: ReportView, project_name: str, base_url: str, made: datetime | None = None) -> bytes:
+def render(rv: ReportView, project_name: str, base_url: str, made: datetime | None = None,
+           brand: Brand | None = None) -> bytes:
     """The PDF's bytes. ``base_url`` makes the quote links absolute (https://app.example.com)."""
     r = rv.report
     base = base_url.rstrip("/")
     made = made or datetime.now()
-    pdf = _Doc(r.title)
+    pdf = _Doc(r.title, brand)
     pdf.add_page()
+    if brand and brand.logo:
+        try:  # at most 48 x 14 mm, top left; the head moves down under it
+            pdf.image(io.BytesIO(brand.logo), x=pdf.l_margin, y=pdf.t_margin, w=48, h=14, keep_aspect_ratio=True)
+            pdf.set_y(pdf.t_margin + 14 + 6)
+        except Exception:  # a logo fpdf2 can't draw must not stop the export
+            logging.getLogger(__name__).warning("could not draw the workspace logo")
 
     # Head: what it is, the title, and how much evidence stands behind it.
     pdf.set_font("Plex", "B", SMALL)
-    pdf.set_text_color(*ACCENT)
+    pdf.set_text_color(*pdf.accent)
     pdf.set_char_spacing(0.6)
     head = f"RESEARCH REPORT · {project_name.upper()}"
     pdf.cell(pdf.epw - 45, 4, head if len(head) <= 60 else head[:59] + "…")
@@ -298,7 +315,7 @@ def _sources(pdf: _Doc, rv: ReportView, base: str):
     for s in rv.sources:
         pdf.keep_room(10)
         pdf.set_font("Plex", "B", SMALL)
-        pdf.set_text_color(*ACCENT)
+        pdf.set_text_color(*pdf.accent)
         pdf.cell(11, 4.6, s.label)
         pdf.set_font("Literata", "", 9.5)
         pdf.set_text_color(*INK)

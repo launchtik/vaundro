@@ -18,6 +18,8 @@ Rules, each checked here and nowhere else:
 - The shared page shows the report's text, findings and quotes with their interview names and dates, and nothing
   else: no links into the workspace, no recordings, no comments, no transcripts. It is not indexed, not cached,
   and sends no referrer.
+- While the workspace needs approval before sharing (app/report_review.py), a link opens only while its report is
+  approved; a change sends the report back to review and the link waits until it is approved again.
 - A password is checked with Argon2; 10 wrong tries lock the link for 15 minutes. A right password is remembered
   in a cookie for that link only, for 12 hours; it stops working when the link's password changes or it stops.
 """
@@ -51,6 +53,8 @@ LABEL_MAX = 120
 PASSWORD_MIN = 8
 REASONS = {"owner": "Revoked", "plan": "Stopped: the plan no longer includes sharing",
            "sharing_off": "Stopped: an owner turned sharing off", "deleted": "Stopped: the report was deleted"}
+
+REVIEWING = "This report is being updated. The link works again once the new version is approved."
 
 _fallback_key = secrets.token_bytes(32)
 
@@ -92,6 +96,9 @@ def create(db: Session, ws: Workspace, report: Report, user: User, *, label: str
     """A new link and its token (shown once). The caller commits."""
     if p := problem(db, ws, st):
         raise ShareError(p)
+    from app import report_review
+    if why := report_review.blocked(db, ws, report, st):
+        raise ShareError(why)
     label = " ".join((label or "").split())
     if len(label) > LABEL_MAX:
         raise ShareError(f"Keep the name under {LABEL_MAX} characters.")
@@ -236,6 +243,9 @@ def open_link(db: Session, raw: str) -> Opened:
         return Opened(share, None, None, GONE)
     if share.expires_at is not None and share.expires_at <= now():
         return Opened(share, None, None, "This link has expired. Ask the person who sent it for a new one.")
+    from app import report_review
+    if report_review.blocked(db, ws, report):
+        return Opened(share, None, None, REVIEWING)
     return Opened(share, report, ws)
 
 

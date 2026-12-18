@@ -81,6 +81,41 @@
 <p class="muted">Off. Your plan doesn't include sharing reports outside the workspace.</p>
 {% endif %}
 
+<h2 id="report-branding">Report branding {{ plan_note(plan_state, "report_branding") }}</h2>
+<p>Your logo, colour and footer line on report PDFs, at the top of Markdown downloads, and on shared report pages.
+  Pages inside {{ app_name }} keep their usual look.</p>
+{% if brand_ok %}
+<form method="post" action="/w/{{ ws.slug }}/settings/report-branding" enctype="multipart/form-data" class="stack small">
+  {% if brand and brand.logo_src %}<p class="brand-logo"><img src="{{ brand.logo_src }}" alt="Current logo" height="48"></p>
+  <label class="check"><input type="checkbox" name="remove_logo" value="on"> Remove the logo</label>{% endif %}
+  <label>Logo <span class="muted">(PNG or SVG, up to 200 KB)</span>
+    <input type="file" name="logo" accept="image/png,image/svg+xml,.png,.svg"></label>
+  <label>Colour <span class="muted">(six hex digits, dark enough to read on white)</span>
+    <input type="text" name="color" value="{{ brand.color if brand and brand.color else '' }}" placeholder="#1a43d4" pattern="#?[0-9A-Fa-f]{6}" maxlength="7"></label>
+  <label>Footer line <span class="muted">(up to 200 characters)</span>
+    <input type="text" name="footer" value="{{ brand.footer if brand else '' }}" maxlength="200" placeholder="Prepared for Acme by Northwind Research"></label>
+  <p><button class="secondary">Save branding</button></p>
+</form>
+{% else %}
+<p class="muted">Your plan doesn't include branded reports.</p>
+{% endif %}
+
+<h2 id="report-approval">Approval before publishing {{ plan_note(plan_state, "report_approval") }}</h2>
+<p>When this is on, a report needs one reviewer's approval before an editor can mark it published or make a share
+  link, and its share links open only while it is approved. Any change to an approved report sends it back to review.
+  Each approval is in the report's version history and the activity log.</p>
+{% if approval_ok or approval_on %}
+<form method="post" action="/w/{{ ws.slug }}/settings/report-approval" class="stack small">
+  <fieldset><legend>Reviewers</legend>
+    {% for m in review_members %}<label class="check"><input type="checkbox" name="reviewer" value="{{ m.id }}"{% if m.id in reviewer_ids %} checked{% endif %}> {{ m.display_name }} <span class="muted">{{ m.email }}</span></label>
+    {% endfor %}</fieldset>
+  <label class="check"><input type="checkbox" name="on" value="on"{% if approval_on %} checked{% endif %}{% if not approval_ok %} disabled{% endif %}> Reports need approval before they're published or shared</label>
+  <p><button class="secondary">Save approval settings</button></p>
+</form>
+{% else %}
+<p class="muted">Off. Your plan doesn't include approval before publishing.</p>
+{% endif %}
+
 <h2 id="export">Export</h2>
 <p>Download everything in this workspace as one zip file: every transcript (as text and as JSON with timings),
   highlights and tags (as CSV and JSON), reports, decision notes, comments, saved searches, saved AI results,

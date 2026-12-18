@@ -13,6 +13,10 @@ from app.reports import FindingView, QuoteView, ReportView
 _CELL = re.compile(r"([|\\])")
 
 
+def _inline(text: str) -> str:
+    return re.sub(r"([\\*_`\[\]<>])", r"\\\1", text)
+
+
 def _day(d) -> str:
     return f"{d.day} {d:%B %Y}" if d else ""
 
@@ -62,11 +66,15 @@ def _finding(fv: FindingView, base: str) -> list[str]:
     return out
 
 
-def render(rv: ReportView, project_name: str, base_url: str, made: datetime | None = None) -> str:
+def render(rv: ReportView, project_name: str, base_url: str, made: datetime | None = None, brand=None) -> str:
+    """``brand`` (app/report_branding.py): its footer line goes under the head. Markdown has no place for the logo
+    or colour."""
     r = rv.report
     base = base_url.rstrip("/")
     made = made or datetime.now()
     out = [f"# {r.title}", "", f"Research report · {project_name} · {_day(made.date())}", ""]
+    if brand and brand.footer:
+        out += [f"*{_inline(brand.footer)}*", ""]
     if rv.total.highlights:
         out += [f"**{rv.total.label}**" + (f" — {rv.total.note}" if rv.total.note else ""), ""]
     for name, text in (("Summary", r.summary), ("Objectives", r.objectives)):

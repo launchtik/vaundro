@@ -6,7 +6,7 @@ What changed in each Vaundro release, newest first. Upgrading is described in
 ## Not yet released
 
 On `main` since 0.1.0. Self-hosted servers get these with the next release; the hosted service
-gets them as they go out. New migrations (0015 to 0057) run on start.
+gets them as they go out. New migrations (0015 to 0058) run on start.
 
 ### Research
 
@@ -30,6 +30,11 @@ gets them as they go out. New migrations (0015 to 0057) run on start.
   and your own. Links that share a report outside the workspace, off until an owner turns them
   on, with optional password and end date, revoking and a view log
   ([docs/reports.md](docs/reports.md)).
+- Branded reports: a workspace's logo (PNG or SVG), colour and footer line on report PDFs, Markdown
+  downloads and shared report pages. Optional approval before publishing: owners name reviewers,
+  a report then needs one reviewer's approval before it can be marked published or shared, and any
+  change sends it back to review; each step is in the report's history and the activity log. On the
+  hosted service, Business ([docs/reports.md](docs/reports.md#branding-and-approval)).
 - Decision notes: the question, what was decided and why, its status, evidence for and
   against, and the reports behind it, with a history. Owners, the Implemented status and new
   evidence since the decision on top ([docs/decisions.md](docs/decisions.md)).

@@ -57,6 +57,11 @@ Product name: Vaundro (picked by the maintainer on 11 Dec 2026). The name appear
   `app/report_shares.py` + `app/share_web.py` links for people outside the workspace (`/p/{id}/r/{rid}/share`,
   public `/s/{token}`, owner switch `/w/{slug}/settings/report-sharing`; plan feature `report_sharing`, Team+;
   tables `report_shares`, `report_share_views`; `sweep()` stops links when the plan loses it).
+  `app/report_branding.py` logo/colour/footer checks and `for_workspace()` (PDF, Markdown, shared page; SVG refused,
+  not cleaned), `app/report_review.py` approval before publish/share (`blocked()`, a `before_commit` hook clears an
+  approval when the report's content hash changes), `app/report_settings_web.py` owner settings and
+  `/p/{id}/r/{rid}/approve|withdraw`. Plan features `report_branding`, `report_approval` (Business); migration 0058
+  tables `report_settings`, `report_reviewers`, columns `reports.approved_*`.
 - `app/decisions.py` decision notes (question, outcome, rationale, status, evidence for/against as highlight
   snapshots like report quotes, links to reports/findings, history in `decision_events`; migration 0028),
   `app/decisions_web.py` routes under `/p/{id}/decisions` and `/p/{id}/d/{did}`. Owners, the Implemented status and

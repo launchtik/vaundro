@@ -9,7 +9,8 @@
 {%- endmacro %}
 {% block content %}
 <p class="shared-banner">Shared with you{% if share.expires_at %} until {{ share.expires_at.strftime('%-d %b %Y') }}{% endif %}. Read only.</p>
-<article class="report">
+<article class="report{{ ' branded' if brand }}"{% if brand and brand.color %} style="--brand: {{ brand.color }}"{% endif %}>
+{% if brand and brand.logo_src %}<p class="brand-logo"><img src="{{ brand.logo_src }}" alt="" height="48"></p>{% endif %}
 <header class="report-head">
   <p class="report-kicker">Research report</p>
   <h1>{{ r.title }}</h1>
@@ -60,6 +61,7 @@
   </ol>
 </section>
 {% endif %}
+{% if brand and brand.footer %}<footer class="brand-foot small">{{ brand.footer }}</footer>{% endif %}
 </article>
 <p class="small muted">Made with {{ app_name }}.</p>
 {% endblock %}
