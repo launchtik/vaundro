@@ -337,3 +337,39 @@ def test_late_requests_raise_an_alert_without_details(client):
         found = ops_responses.late_support(db, get_settings())
     assert found and found[0][0] == "support_late"
     assert "Private-subject-5521" not in found[0][1] + found[0][2]
+
+
+def test_operators_are_reminded_once_before_a_reply_is_due(client, mail_on, monkeypatch):
+    from app import ops_responses
+    s = get_settings()
+    monkeypatch.setattr(s, "operator_emails", "ops-person@example.com")
+    with SessionLocal() as db:  # earlier tests' requests: already reminded, so only this one counts
+        db.execute(update(SupportTicket).values(reminded_at=SupportTicket.created_at))
+        db.commit()
+    n = open_request(client, subject="Export-reminder-7713", body="Private words 3391.")
+    mail.outbox.clear()
+    with SessionLocal() as db:
+        assert ops_responses.remind_support(db, s) == 0          # 24 hours left: not yet
+        db.execute(update(SupportTicket).where(SupportTicket.number == n).values(
+            reply_due_at=support.now() + timedelta(hours=3)))
+        db.commit()
+        assert ops_responses.remind_support(db, s) == 1
+        assert ops_responses.remind_support(db, s) == 0          # once per deadline
+    (m,) = mail.outbox
+    assert m.to == "ops-person@example.com" and f"#{n}" in m.subject and "Reply due in 2 h" in m.subject
+    assert "Export-reminder-7713" in m.body and f"/ops/support/{n}" in m.body
+    from tests.conftest import MAIN_EMAIL
+    assert "Private words" not in m.body and MAIN_EMAIL not in m.body
+    mail.outbox.clear()
+    with SessionLocal() as db:  # the customer writes again: a new deadline gets its own reminder
+        t = db.scalar(select(SupportTicket).where(SupportTicket.number == n))
+        t.reply_due_at, t.reminded_at = support.now() + timedelta(hours=1), None
+        db.commit()
+        assert ops_responses.remind_support(db, s) == 1
+
+
+def test_no_reminder_without_email(client, monkeypatch):
+    from app import ops_responses
+    monkeypatch.setattr(get_settings(), "base_url", None)
+    with SessionLocal() as db:
+        assert ops_responses.remind_support(db, get_settings()) == 0

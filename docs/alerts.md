@@ -56,6 +56,7 @@ The site counts as down after two failed checks in a row, 15 seconds each.
 | `ALERT_SPIKE_FACTOR` | `3` | A day with this many times the usual daily transcription or email counts as a spike |
 | `ALERT_SPIKE_MIN_HOURS` | `3` | ...and only with at least this many hours transcribed that day |
 | `ALERT_SPIKE_MIN_EMAILS` | `60` | ...or at least this many emails sent that day |
+| `ALERT_SUPPORT_HOURS` | `4` | Email the operators this long before a support reply is due (0 = off) |
 
 ## Automatic responses
 
@@ -73,6 +74,12 @@ Some problems are handled before anyone is emailed:
   hour is an alert. That alert is sent through the same email, so it may not reach you while sending is
   broken; /ops shows the counts and the open alert either way. An outside uptime monitor is still the
   only check that doesn't depend on the server.
+- **Support replies.** When a support request's reply is due within `ALERT_SUPPORT_HOURS` (4), each
+  operator in `OPERATOR_EMAILS` (or `ALERT_EMAIL` when none are set) gets one email with the request's
+  number, subject, deadline and a link to answer it: never the customer's words or address. One per
+  deadline: a customer's new message sets a new deadline and a new reminder. A request past its
+  deadline is an alert ([support.md](support.md#reminders)). This runs with the alert checks, so it
+  needs `ALERT_EMAIL` and `BASE_URL` set.
 - **Cost spikes.** Once a check, the last 24 hours are compared with the daily average of the 7 days
   before: hours transcribed (the worker's CPU time, the one thing a hosted server pays for per use) and
   emails sent (Resend's plans have daily and monthly limits). A day at `ALERT_SPIKE_FACTOR` times the

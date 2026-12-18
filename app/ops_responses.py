@@ -9,6 +9,8 @@ What the server does by itself before it emails the operator, and the extra chec
 - **Email.** Every send is counted by the hour in ``mail_counts`` (app/mail.py). Sends that fail are an alert
   (``ALERT_EMAIL_FAILURES`` in an hour); so are bounces and spam reports above the rates at which Resend starts
   to limit an account, counted from Resend's webhook (``/hooks/resend``, signed with RESEND_WEBHOOK_SECRET).
+- **Support replies.** A support request whose reply is due within ALERT_SUPPORT_HOURS emails the operators once
+  (``remind_support``); one past its deadline is an alert (``late_support``).
 - **Cost spikes.** The last 24 hours of transcription (the one thing a hosted server pays for per use: CPU time)
   and email (Resend's plan has a monthly allowance) against the daily average of the 7 days before.
 
@@ -18,6 +20,7 @@ from __future__ import annotations
 
 import json
 import logging
+from datetime import timezone
 
 from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse
@@ -60,6 +63,34 @@ def late_support(db: Session, settings: Settings) -> list[tuple[str, str, str]]:
     return [("support_late", f"{len(late)} support request(s) past their reply time",
              f"{len(late)} support request(s) haven't had an answer by their deadline. "
              "Answer them at /ops/support.")]
+
+
+def remind_support(db: Session, settings: Settings) -> int:
+    """Email the operators once per deadline when a support request's reply is due within ALERT_SUPPORT_HOURS.
+    The request's number, subject, deadline and a link: never the customer's words or address. Goes to
+    OPERATOR_EMAILS, or ALERT_EMAIL when none are set. Returns how many reminders were sent."""
+    from app import ops, support
+    if settings.alert_support_hours <= 0 or not mail.enabled():
+        return 0
+    to = sorted(ops.operator_emails(settings)) or [settings.alert_email]
+    to = [a for a in to if a]
+    sent = 0
+    for t in support.due_within(db, settings.alert_support_hours):
+        if t.reminded_at is not None or not support.mark_reminded(db, t):
+            continue
+        db.commit()  # claim it first, so a crash or a second container never sends it twice
+        left = t.reply_due_at - support.now()
+        hours, minutes = divmod(max(0, int(left.total_seconds() // 60)), 60)
+        left_s = f"{hours} h {minutes} min" if hours else f"{minutes} min"
+        due = t.reply_due_at.astimezone(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+        body = (f"Support request #{t.number} needs a reply within {left_s} (by {due}):\n"
+                f"\"{t.subject}\"" + (" · priority support" if t.priority else "") + "\n\n"
+                f"Answer it on the operator dashboard:\n{mail.link(f'/ops/support/{t.number}')}\n\n"
+                "One reminder per deadline. If it passes, the alerts email ALERT_EMAIL that requests are late.\n")
+        for a in to:
+            mail.deliver(mail.Mail(a, f"[{settings.app_name} support] Reply due in {left_s}: #{t.number}", body))
+        sent += 1
+    return sent
 
 
 def transcription_failures(db: Session, settings: Settings) -> list[tuple[str, str, str]]:

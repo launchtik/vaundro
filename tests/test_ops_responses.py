@@ -23,7 +23,7 @@ def on(client, monkeypatch):
     monkeypatch.setattr(s, "mail_backend", "memory")
     monkeypatch.setattr(s, "alert_email", "ops@example.com")
     with SessionLocal() as db:
-        for t in ("alert_state", "backup_runs", "mail_counts", "transcription_usage"):
+        for t in ("alert_state", "backup_runs", "mail_counts", "transcription_usage", "support_tickets"):
             db.execute(text(f"DELETE FROM {t}"))
         db.commit()
     alerts._take_errors()

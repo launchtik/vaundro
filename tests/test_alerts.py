@@ -23,6 +23,7 @@ def on(client, monkeypatch):
         db.execute(text("DELETE FROM backup_runs"))
         db.execute(text("DELETE FROM mail_counts"))           # other tests' email and transcription would
         db.execute(text("DELETE FROM transcription_usage"))   # look like a spike (app/ops_responses.py)
+        db.execute(text("DELETE FROM support_tickets"))       # or late support requests
         db.commit()
     alerts._take_errors()
     mail.outbox.clear()

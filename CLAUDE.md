@@ -118,7 +118,8 @@ Product name: Vaundro (picked by the maintainer on 11 Dec 2026). The name appear
 - `app/ops_responses.py` automatic ops responses (master plan step 31, docs/alerts.md#automatic-responses): extra
   alert checks run by `alerts.check` (recordings failed after a retry, a stuck queue, email failures/bounces/spam
   reports, transcription and email spikes against the 7 days before) and Resend's webhook `/hooks/resend` (Svix
-  signature, `RESEND_WEBHOOK_SECRET`; reads only the event type). The worker retries a crash that isn't about the
+  signature, `RESEND_WEBHOOK_SECRET`; reads only the event type), and `remind_support` (one email to the operators per
+  support deadline, `ALERT_SUPPORT_HOURS` before it; claimed with `support.mark_reminded`). The worker retries a crash that isn't about the
   file once (`transcription_jobs.retried_at`), and marks a failure that is the server's `server_fault`
   (migration 0038). `mail.deliver` counts every send by the hour in `mail_counts` (counts only, never an address).
 - `app/ops.py` operator dashboard data (revenue from list prices, customers, usage, onboarding, server health), `app/ops_web.py` `/ops` (404 unless the account is in `OPERATOR_EMAILS`; also needs two-factor on; never in the demo; each visit audited), templates `ops.html`/`ops_2fa.html`, docs/admin-dashboard.md. Account details, counts and sizes only: never read or show project, transcript, highlight, tag, report or AI text there. Restore drills are recorded in `restore_drills` (migration 0028) from the page or `vaundro backup drill-done`.
