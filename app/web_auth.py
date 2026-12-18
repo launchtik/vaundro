@@ -9,7 +9,7 @@ from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
 from app import (access_log, account_web, audit, auth, billing, deletion, demo_mode, email_links, export, invite_mail,
-                 log_tools, mail, terms, two_factor, usage, workspace_import, workspace_rules)
+                 log_tools, mail, org, terms, two_factor, usage, workspace_import, workspace_rules)
 from app.api.deps import SessionDep
 from app.config import get_settings
 from app.models import ApiToken, User, Workspace, WorkspaceInvite, WorkspaceMember
@@ -497,6 +497,7 @@ def _account(request: Request, db: Session, user: User, **extra):
     return _render(request, "account.html", tokens=tokens, n_sessions=len(sessions), sessions=sessions,
                    memberships=auth.all_workspaces_for(db, user), base=auth.base_url(request),
                    ws_rows=account_web.workspace_rows(db, auth.all_workspaces_for(db, user), user.id),
+                   manages_org=bool(org.manageable(db, user)),
                    plan=deletion.account_plan(db, user), two_factor_on=two_factor.is_on(user),
                    recovery_left=two_factor.recovery_left(db, user) if two_factor.is_on(user) else 0,
                    two_factor_possible=two_factor.can_set_up(),
@@ -750,13 +751,7 @@ def change_role(slug: str, user_id: uuid.UUID, request: Request, role: str = For
     m = db.get(WorkspaceMember, (ws.id, user_id))
     if m is None or role not in auth.ROLES:
         raise HTTPException(404, "member not found")
-    if m.role == "owner" and role != "owner" and auth.owner_count(db, ws.id) <= 1:
-        return _redirect(f"/w/{slug}/members", "A workspace needs at least one owner. Make someone else owner first.")
-    if m.role == "owner" and role != "owner" and (problem := billing.payer_leaving_problem(
-            db, ws, m.user, self_=user_id == user.id, demoting=True)):
-        return _redirect(f"/w/{slug}/members", problem)
-    if (m.role == "viewer" and role != "viewer" and billing.FREE_VIEWERS
-            and (problem := billing.member_limit_problem(db, ws, role=role))):
+    if problem := org.role_change_problem(db, ws, m, role, self_=user_id == user.id):
         return _redirect(f"/w/{slug}/members", problem)
     old = m.role
     m.role = role
@@ -776,9 +771,7 @@ def remove_member(slug: str, user_id: uuid.UUID, request: Request, user: User = 
     m = db.get(WorkspaceMember, (ws.id, user_id))
     if m is None:
         raise HTTPException(404, "member not found")
-    if m.role == "owner" and auth.owner_count(db, ws.id) <= 1:
-        return _redirect(f"/w/{slug}/members", "A workspace needs at least one owner. Make someone else owner first.")
-    if problem := billing.payer_leaving_problem(db, ws, m.user, self_=leaving_self):
+    if problem := org.removal_problem(db, ws, m, self_=leaving_self):
         return _redirect(f"/w/{slug}/members", problem)
     email = m.user.email
     audit.record(db, "member.left" if leaving_self else "member.removed", request=request, actor=user,

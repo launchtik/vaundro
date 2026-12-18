@@ -15,6 +15,7 @@
   <p class="muted small">Email: {{ user.email }} · <a href="/account/email">Email settings</a></p>
 
   <h2 id="workspaces">Workspaces, plans and billing</h2>
+  {% if manages_org %}<p class="small"><a href="/org">Organization</a>: people and roles across the workspaces your Business plan covers.</p>{% endif %}
   {% if ws_rows %}
   <ul class="plain small ws-center">
     {% for row in ws_rows %}{% set w = row.ws %}{% set closed = w.require_two_factor and not two_factor_on %}

@@ -443,6 +443,18 @@ class BillingSubscription(Base):
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
 
 
+class OrgAdmin(Base):
+    """Someone the payer of a Business subscription lets manage members across its workspaces (migration 0051)."""
+    __tablename__ = "org_admins"
+    billing_subscription_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("billing_subscriptions.id", ondelete="CASCADE"), primary_key=True)
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    added_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+    user: Mapped[User] = relationship(lazy="joined", foreign_keys=[user_id])
+
+
 class BillingWebhookEvent(Base):
     __tablename__ = "billing_webhook_events"
     id: Mapped[str] = mapped_column(Text, primary_key=True)  # Polar's webhook-id header
