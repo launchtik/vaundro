@@ -888,6 +888,11 @@ def upload_transcripts(project_id: uuid.UUID, request: Request, files: list[Uplo
         items.append(import_batches.read(len(items), f.filename, f.file.read(services.MAX_UPLOAD_BYTES + 1)))
     if not items:
         return _redirect(f"/p/{p.id}", "Choose at least one file.")
+    return _import_items(db, p, user, items, bool(preview))
+
+
+def _import_items(db: Session, p: Project, user: User, items: list, preview: bool) -> RedirectResponse:
+    """Add read files as one import (also used by the Google Drive import, app/integrations/web.py)."""
     import_batches.check(db, p, items)
     label = import_batches.batch_label([it.filename for it in items])
     if preview or import_batches.needs_decision(items):

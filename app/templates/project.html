@@ -103,6 +103,7 @@
         <p class="muted small">A file with the same text as an interview already here is held back until you say to add it.{% if has_imports %} <a href="/p/{{ project.id }}/imports">Past imports</a>{% endif %}</p>
         <button>Upload</button>
       </form>
+      {% if drive_on() %}<p class="small"><a href="/p/{{ project.id }}/drive">Import from Google Drive</a></p>{% endif %}
     </details>
     {% if tx.enabled %}
     <details class="panel" name="add-interview" id="record-panel">

@@ -3,18 +3,21 @@
 Everything that turns sending on needs the "integrations" plan feature; turning a connection off or removing it
 never does. Every change is in the activity log.
 """
+import secrets
+
 from fastapi import APIRouter, HTTPException, Request
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, RedirectResponse
 from sqlalchemy.orm import Session
 
-from app import audit, billing, mail, webhooks
+from app import audit, auth, billing, imports, mail, webhooks
 from app.api.deps import SessionDep
 from app.config import get_settings
-from app.integrations import FEATURE, notion, report_schedule, slack
+from app.integrations import FEATURE, drive, notion, report_schedule, slack
 from app.models import User, WebhookEndpoint, Workspace
-from app.web import WebUser, _project, _redirect, _render, _uuid, _ws
+from app.web import WebUser, _import_items, _project, _redirect, _render, _uuid, _ws, templates
 
 router = APIRouter(include_in_schema=False)
+templates.env.globals["drive_on"] = drive.enabled
 
 
 def _owner_ws(request: Request, db: Session, slug: str) -> Workspace:
@@ -41,7 +44,7 @@ def _page(request: Request, db: Session, ws: Workspace, **ctx) -> HTMLResponse:
                    every=report_schedule.EVERY, audiences=report_schedule.AUDIENCE, mail_on=mail.enabled(),
                    slack_events=slack.EVENTS, slack_max=slack.MAX_CONNECTIONS,
                    allowed=billing.allows(db, ws, FEATURE, st), problem=billing.feature_problem(db, ws, FEATURE, st),
-                   notion=notion.setting(db, ws), secret_ok=available(), **ctx)
+                   notion=notion.setting(db, ws), drive_on=drive.enabled(), secret_ok=available(), **ctx)
 
 
 @router.get("/w/{slug}/integrations", response_class=HTMLResponse)
@@ -170,3 +173,77 @@ def notion_export(project_id: str, report_id: str, request: Request, user: User 
         return _redirect(here, f"Not exported to Notion. {e}")
     db.commit()
     return _redirect(here, f"Exported to Notion: {url}" if url else "Exported to Notion.")
+
+
+# --- Google Drive import: a project's editors, while the server has a Google OAuth client ------------------------
+
+def _drive_project(request: Request, db: Session, project_id: str):
+    if not drive.enabled() or get_settings().demo_mode:
+        raise HTTPException(404, "not found")
+    p, ws = _project(request, db, _uuid(project_id), "editor")
+    _require(request, db, ws)
+    return p, ws
+
+
+@router.get("/p/{project_id}/drive", response_class=HTMLResponse)
+def drive_page(project_id: str, request: Request, q: str = "", user: User = WebUser, db: Session = SessionDep):
+    p, ws = _drive_project(request, db, project_id)
+    token = drive.token_from(request.cookies.get(drive.COOKIE), user.id)
+    if token is None:
+        state = drive.new_state()
+        resp = RedirectResponse(drive.auth_url(state, str(request.base_url)), status_code=303)
+        resp.set_cookie(drive.STATE_COOKIE, f"{state}.{p.id}", max_age=600, httponly=True, samesite="lax",
+                        secure=auth._cookie_secure(request), path=drive.CALLBACK)
+        return resp
+    try:
+        found, error = drive.files(token, q), None
+    except drive.DriveError as e:
+        found, error = [], str(e)
+    return _render(request, "drive_import.html", ws=ws, project=p, files=found, q=q, error=error,
+                   max_files=drive.MAX_FILES)
+
+
+@router.get(drive.CALLBACK)
+def drive_callback(request: Request, code: str = "", state: str = "", user: User = WebUser,
+                   db: Session = SessionDep):
+    if not drive.enabled():
+        raise HTTPException(404, "not found")
+    want, _, pid = (request.cookies.get(drive.STATE_COOKIE) or "").partition(".")
+    if not want or not state or not secrets.compare_digest(want, state):
+        raise HTTPException(400, "This Google sign-in link has expired. Start the Drive import again.")
+    p, _ = _drive_project(request, db, pid)
+    if not code:
+        return _redirect(f"/p/{p.id}", "Google Drive wasn't connected.")
+    try:
+        token = drive.exchange(code, str(request.base_url))
+    except drive.DriveError as e:
+        return _redirect(f"/p/{p.id}", str(e))
+    resp = RedirectResponse(f"/p/{p.id}/drive", status_code=303)
+    resp.delete_cookie(drive.STATE_COOKIE, path=drive.CALLBACK)
+    resp.set_cookie(drive.COOKIE, drive.cookie_value(token, user.id), max_age=drive.TOKEN_SECONDS, httponly=True,
+                    samesite="lax", secure=auth._cookie_secure(request), path="/p/")
+    return resp
+
+
+@router.post("/p/{project_id}/drive")
+async def drive_import(project_id: str, request: Request, user: User = WebUser, db: Session = SessionDep):
+    p, ws = _drive_project(request, db, project_id)
+    token = drive.token_from(request.cookies.get(drive.COOKIE), user.id)
+    if token is None:
+        return _redirect(f"/p/{p.id}/drive")
+    form = await request.form()
+    ids = [str(i) for i in form.getlist("file")][:drive.MAX_FILES + 1]
+    if not ids:
+        return _redirect(f"/p/{p.id}/drive", "Choose at least one file.")
+    if len(ids) > drive.MAX_FILES:
+        return _redirect(f"/p/{p.id}/drive", f"Choose up to {drive.MAX_FILES} files at a time.")
+    items = []
+    for fid in ids:
+        try:
+            name, data = drive.download(token, fid)
+        except drive.DriveError as e:
+            return _redirect(f"/p/{p.id}/drive", f"Nothing imported. {e}")
+        items.append(imports.read(len(items), name, data))
+    audit.record(db, "integration.drive_import", request=request, actor=user, workspace_id=ws.id, target=p.name,
+                 files=len(items))
+    return _import_items(db, p, user, items, form.get("preview") == "1")

@@ -70,6 +70,15 @@ See [Webhooks](webhooks.md).
 | `MEANING_THREADS` | `2` | CPU threads for the built-in search model |
 | `MEANING_BACKGROUND` | `true` | Prepare interviews for search by meaning in the background. Leave it on; the tests turn it off |
 
+## Google Drive import
+
+See [Integrations](integrations.md#google-drive-import). Off unless both are set (and `SECRET_KEY`).
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `GOOGLE_CLIENT_ID` | none | Client ID of a Google Cloud OAuth client (type "Web application") |
+| `GOOGLE_CLIENT_SECRET` | none | That client's secret |
+
 ## Transcription
 
 Details: [transcription.md](transcription.md).

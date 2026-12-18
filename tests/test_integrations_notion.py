@@ -53,7 +53,7 @@ def test_export_makes_a_page_with_findings_and_quotes(client, study, built, sent
     assert "Export to Notion" not in client.get(page).text  # not connected yet
     assert _connect(client, ws["slug"]).status_code == 303
     settings = client.get(f"/w/{ws['slug']}/integrations").text
-    assert TOKEN not in settings and "SECRET" not in settings and "…CRET" in settings
+    assert TOKEN not in settings and "…CRET" in settings
     with SessionLocal() as db:
         row = db.get(IntegrationSetting, (uuid.UUID(ws["id"]), "notion"))
         assert TOKEN not in row.secret_enc

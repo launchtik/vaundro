@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Import from Google Drive · {{ project.name }}{% endblock %}
+{% block crumbs %}<span>/</span><a href="/p/{{ project.id }}">{{ project.name }}</a><span>/</span><span>Google Drive</span>{% endblock %}
+{% block content %}
+<h1>Import from Google Drive</h1>
+<p class="muted">Word (.docx), text and .vtt transcript files and Google Docs you can open in Drive, newest first.
+  Up to {{ max_files }} at a time. They are added like an upload.</p>
+<form method="get" action="/p/{{ project.id }}/drive" class="inline">
+  <label>Name contains <input name="q" value="{{ q }}" maxlength="100"></label> <button class="secondary">Search</button>
+</form>
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+{% if files %}
+<form method="post" action="/p/{{ project.id }}/drive" class="stack">
+  <fieldset>
+    <legend>Files</legend>
+    {% for f in files %}
+    <label class="check"><input type="checkbox" name="file" value="{{ f.id }}"> {{ f.name }}
+      <span class="small muted">{{ f.modifiedTime[:10] if f.modifiedTime }}</span></label>
+    {% endfor %}
+  </fieldset>
+  <label class="check"><input type="checkbox" name="preview" value="1"> Show me the files before adding them</label>
+  <div><button>Import</button></div>
+</form>
+{% elif not error %}
+<p class="muted">No transcript files found{% if q %} with "{{ q }}" in the name{% endif %}.</p>
+{% endif %}
+{% endblock %}
