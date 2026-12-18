@@ -12,7 +12,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app import (alerts, auth, backups, billing, bin_web, comments_web, decisions_web, demo_mode, flash, history_web,
                  mcp_server, ops_web, railway_audit, recycle_bin, reports_web, search_web, usage_web, web, web_auth,
-                 web_two_factor)
+                 web_two_factor, web_workspace_rules)
 from app import cross_web, digest, email_web, evidence_web
 from app.billing import notices as billing_notices
 from app.billing import web as billing_web
@@ -62,6 +62,7 @@ app.include_router(evidence_web.api_router, prefix="/api/v1")
 app.include_router(transcription_routes.api_router, prefix="/api/v1")
 app.include_router(web_auth.router)
 app.include_router(web_two_factor.router)
+app.include_router(web_workspace_rules.router)
 app.include_router(web.router)
 app.include_router(transcription_routes.router)
 app.include_router(billing_web.router)
@@ -82,6 +83,16 @@ app.mount("/static", StaticFiles(directory=Path(__file__).parent / "static"), na
 # Added before same_origin_writes, which so wraps it: a cross-site post is refused before its size is looked at.
 app.add_middleware(transcription_routes.UploadLimit)
 app.add_middleware(alerts.ErrorCounter)  # counts server errors for ALERT_EMAIL (nothing else)
+
+
+@app.exception_handler(auth.TwoFactorRequired)
+async def two_factor_required(request: Request, exc: auth.TwoFactorRequired):
+    """A member opened a workspace whose owners require two-factor sign-in, without it on: the browser goes to the
+    account page to turn it on; the API and MCP get 403 with the same words."""
+    if request.method == "GET" and "text/html" in request.headers.get("accept", "") \
+            and not request.url.path.startswith("/api/"):
+        return RedirectResponse("/account?" + flash.query(exc.detail) + "#two-factor", status_code=303)
+    return await not_found_page(request, exc)  # a browser's form post gets the 403 page, the API its JSON
 
 
 @app.exception_handler(StarletteHTTPException)

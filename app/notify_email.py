@@ -198,6 +198,9 @@ def on_notification(db: Session, n: Notification) -> bool:
         return False
     project = db.get(Project, n.project_id)
     ws = db.get(Workspace, project.workspace_id)
+    from app import workspace_rules
+    if workspace_rules.closed_to(ws, user):
+        return False  # closed to them until they turn on two-factor sign-in; the inbox line waits for them
     actor = db.get(User, n.actor_id) if n.actor_id else None
     who = actor.display_name if actor else "Someone"
     quotes = quotes_allowed(db, ws.id)

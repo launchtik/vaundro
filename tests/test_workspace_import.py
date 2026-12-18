@@ -367,6 +367,16 @@ def test_members_join_only_when_the_owner_asks(client, data, source):
     assert "Read it, makes sense." in page and "ben" in page.lower()
 
 
+def test_members_outside_the_email_domains_stay_out(client, data, source):
+    target = empty_ws(client)
+    r = client.post(f"/w/{target['slug']}/settings/email-domains", data={"domains": "elsewhere.example"})
+    assert "Saved." in r.text
+    r = do_import(client, target, data)
+    assert r.status_code == 200 and "outside this workspace" in r.text
+    assert source["priya"].email in r.text and source["ben"].email in r.text
+    assert {e for e, *_ in snapshot(target["id"])["members"]} == {MAIN_EMAIL}
+
+
 def snapshot_pid(target, name):
     with SessionLocal() as db:
         return str(db.scalar(select(Project.id).where(Project.workspace_id == uuid.UUID(target["id"]),

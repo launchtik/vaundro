@@ -88,6 +88,7 @@ async def import_workspace(request: Request, file: UploadFile = File(..., descri
             "format_version": res.format_version, "source": res.source_name, "counts": res.counts,
             "members_added": res.members_added, "members_paused": res.members_paused,
             "members_not_on_this_server": res.members_not_here, "members_not_added": res.members_skipped,
+            "members_outside_email_domains": res.members_outside,
             "ids_replaced": res.ids_replaced, "notes": res.notes}
 
 

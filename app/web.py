@@ -292,9 +292,10 @@ def _paged(db: Session, q, page: int, per: int = PAGE_SIZE) -> list:
 @router.get("/", response_class=HTMLResponse)
 def index(request: Request, user: User = WebUser, db: Session = SessionDep):
     memberships = auth.workspaces_for(db, user)
-    if len(memberships) == 1 and not request.query_params.get("all"):
+    closed = auth.closed_workspaces_for(db, user)  # their owners require two-factor sign-in, which this user lacks
+    if len(memberships) == 1 and not closed and not request.query_params.get("all"):
         return _redirect(f"/w/{memberships[0][0].slug}")
-    return _render(request, "index.html", memberships=memberships,
+    return _render(request, "index.html", memberships=memberships, closed=closed,
                    overview=_workspace_overview(db, [w.id for w, _ in memberships],
                                                 auth.hidden_project_ids(db, user, [w.id for w, _ in memberships])))
 

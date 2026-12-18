@@ -9,7 +9,7 @@ from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
 from app import (access_log, audit, auth, billing, deletion, demo_mode, email_links, export, log_tools, mail, terms,
-                 two_factor, usage, workspace_import)
+                 two_factor, usage, workspace_import, workspace_rules)
 from app.api.deps import SessionDep
 from app.config import get_settings
 from app.models import ApiToken, User, Workspace, WorkspaceInvite, WorkspaceMember
@@ -459,7 +459,7 @@ def invite_page(token: str, request: Request, db: Session = SessionDep):
         return _render(request, "invite.html", status_code=404, inv=None, user=_signed_in(request, db))
     ws = db.get(Workspace, inv.workspace_id)
     user = _signed_in(request, db)
-    if user and auth.role_in(db, user, ws.id):
+    if user and auth.member_role(db, user, ws.id):
         return _redirect(f"/w/{ws.slug}", f"You are already in {ws.name}.")
     return _render(request, "invite.html", inv=inv, invited_ws=ws, token=token, user=user)
 
@@ -495,10 +495,13 @@ def _account(request: Request, db: Session, user: User, **extra):
                 for s in auth.live_sessions(db, user.id)]
     sessions.sort(key=lambda s: not s["current"])  # this device first
     return _render(request, "account.html", tokens=tokens, n_sessions=len(sessions), sessions=sessions,
-                   memberships=auth.workspaces_for(db, user), base=auth.base_url(request),
+                   memberships=auth.all_workspaces_for(db, user), base=auth.base_url(request),
                    plan=deletion.account_plan(db, user), two_factor_on=two_factor.is_on(user),
                    recovery_left=two_factor.recovery_left(db, user) if two_factor.is_on(user) else 0,
-                   two_factor_possible=two_factor.can_set_up(), **extra)
+                   two_factor_possible=two_factor.can_set_up(),
+                   tf_required=workspace_rules.requiring_two_factor(db, user),
+                   tf_owned=workspace_rules.owned_requiring_two_factor(db, user) if two_factor.is_on(user) else [],
+                   **extra)
 
 
 @router.get("/account", response_class=HTMLResponse)
@@ -621,7 +624,8 @@ def workspace_settings(slug: str, request: Request, user: User = WebUser, db: Se
     from app import email_web
     return _render(request, "workspace_settings.html", ws=ws, counts=deletion.workspace_counts(db, ws),
                    can_import=workspace_import.is_empty(db, ws), import_max_mb=get_settings().import_max_mb,
-                   **email_web.workspace_context(db, ws))
+                   **email_web.workspace_context(db, ws),
+                   **workspace_rules.settings_context(request, db, ws, user))
 
 
 @router.get("/w/{slug}/export")
@@ -701,8 +705,10 @@ def invite(slug: str, request: Request, email: str = Form(""), role: str = Form(
     existing = db.scalar(select(User).where(User.email == email_n)) if email_n else None
     try:
         if existing is not None:  # already has an account here: add them straight away
-            if auth.role_in(db, existing, ws.id):
+            if auth.member_role(db, existing, ws.id):
                 return _redirect(f"/w/{slug}/members", f"{existing.email} is already a member.")
+            if problem := workspace_rules.join_problem(ws, existing.email):
+                return _redirect(f"/w/{slug}/members", problem)
             if problem := billing.member_limit_problem(db, ws, role=role):
                 return _redirect(f"/w/{slug}/members", problem)
             auth.add_member(db, ws.id, existing.id, role)

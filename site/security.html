@@ -137,8 +137,11 @@
           <li><strong>New accounts</strong>: one network address can make at most 20 accounts an
             hour.</li>
         </ul>
-        <p>There is no single sign-on yet, and workspace owners can't yet require two-factor sign-in
-          for their members. See <a href="#limits">known limits</a>.</p>
+        <p>On the Team and Business plans, and on every self-hosted server, a workspace owner can
+          <strong>require two-factor sign-in</strong>: a member without it stays a member but can't open
+          the workspace, in the browser, the API or MCP, until they turn it on. Owners can also list the
+          <strong>email domains</strong> that may join; invites to other addresses are refused. There is no
+          single sign-on yet. See <a href="#limits">known limits</a>.</p>
       </section>
 
       <section id="isolation">
@@ -318,8 +321,7 @@
         <ul>
           <li>No independent security audit or penetration test has been done.</li>
           <li>No certifications or reports: no SOC 2, ISO 27001, HIPAA or similar.</li>
-          <li>No single sign-on (planned for the Business plan) and no SCIM. Two-factor sign-in is
-            each person's choice; owners can't require it yet.</li>
+          <li>No single sign-on (planned for the Business plan) and no SCIM.</li>
           <li>A self-hosted server sends no email until its admin sets up a mail service. Until
             then, forgotten passwords are reset by whoever runs the server, with a command. The
             hosted service sends its account emails through Resend.</li>

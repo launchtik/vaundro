@@ -4,7 +4,7 @@ from fastapi import APIRouter, Form, Request
 from fastapi.responses import HTMLResponse
 from sqlalchemy.orm import Session
 
-from app import audit, auth, two_factor
+from app import audit, auth, two_factor, workspace_rules
 from app.api.deps import SessionDep
 from app.models import User
 from app.web import WebUser, _redirect, _render
@@ -116,6 +116,10 @@ def disable(request: Request, password: str = Form(""), code: str = Form(""), us
             db: Session = SessionDep):
     if not two_factor.is_on(user):
         return _redirect(HOME)
+    if owned := workspace_rules.owned_requiring_two_factor(db, user):  # the owner would shut themselves out
+        names = ", ".join(w.name for w in owned)
+        return _account(request, db, user, tf_error=f"You own {names}, which requires two-factor sign-in. Turn "
+                        "the rule off there first, or hand the workspace to another owner.")
     if not auth.verify_password(user, password):
         return _account(request, db, user, tf_error="Your password is not right.")
     if error := _code_ok(request, db, user, code):
