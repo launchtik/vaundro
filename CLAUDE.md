@@ -147,7 +147,8 @@ Product name: Vaundro (picked by the maintainer on 11 Dec 2026). The name appear
   database, Polar sandbox) and vaundro.com. `live` deploys app.vaundro.com (service `vaundro`) and the
   transcription worker (service `transcribe`, same database as the app, so it must match the app's migrations).
 - Release = fast-forward `live` to a tested commit on `main`: `python3 scripts/release_app.py` (refuses
-  anything else). Never commit to, force-push or delete `live`. Hotfix: PR into `live`, then merge
+  anything else). No separate sign-off: release once tests and the staging checks pass. Never commit
+  to, force-push or delete `live`. Hotfix: PR into `live`, then merge
   `live` into `main` with a merge commit.
 - A Railway rollback can't cross a migration (older code won't start on a newer schema): fix forward.
 - Staging email goes only to `MAIL_ONLY_TO`; staging refuses `POLAR_SERVER=production`.
