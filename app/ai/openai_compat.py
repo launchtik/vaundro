@@ -18,6 +18,7 @@ from __future__ import annotations
 import json
 import logging
 import re
+from urllib.parse import urlsplit
 from dataclasses import dataclass, field
 
 from app.ai import endpoints
@@ -71,13 +72,18 @@ class OpenAICompatProvider:
 
         headers = {"content-type": "application/json", **self._auth_headers()}
         host = endpoints.host_of(self.base_url)
+        url, extensions = self._url(), {}
+        # a URL a workspace typed: checked before every request (the name could move), and the request goes to
+        # the address that was checked, with the name kept for the Host header and the certificate
+        if self.check_url and (ip := endpoints.check_reachable_from_here(self.base_url)):
+            extensions = {"sni_hostname": urlsplit(url).hostname}
+            url, headers["host"] = endpoints.pinned(url, ip), host
         try:
-            url = self._url()
             if self.http_client is not None:
-                return self.http_client.post(url, json=body, headers=headers)
+                return self.http_client.post(url, json=body, headers=headers, extensions=extensions)
             # No redirects: a redirect could send the request (and key) somewhere the URL check never saw.
             with httpx2.Client(timeout=httpx2.Timeout(self.timeout, connect=15), follow_redirects=False) as client:
-                return client.post(url, json=body, headers=headers)
+                return client.post(url, json=body, headers=headers, extensions=extensions)
         except httpx2.TimeoutException:
             raise AIError(f"The AI server at {host} took too long to answer. A local model may need a faster "
                           "machine, a smaller model, or a longer AI_TIMEOUT_SECONDS.", 504, help="ai-provider-down")
@@ -144,8 +150,6 @@ class OpenAICompatProvider:
 
     def generate_json(self, *, system: str, prompt: str, schema: dict, max_tokens: int = 16000) -> dict:
         self._check_ready()
-        if self.check_url:
-            endpoints.check_reachable_from_here(self.base_url)
         key = (self.base_url, self.model)
         mode_i, completion_tokens = _learned.get(key, (0, False))
         tried_token_switch = False

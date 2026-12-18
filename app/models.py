@@ -24,6 +24,8 @@ class Workspace(Base):
     name: Mapped[str] = mapped_column(String(200))
     slug: Mapped[str] = mapped_column(String(100), unique=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    # Hosted plans: false when its maker had already used their free trial (billing.claim_trial, migration 0051).
+    trial: Mapped[bool] = mapped_column(Boolean, server_default="true", default=True)
     # Hosted plans only (HOSTED=true): the Polar subscription that pays for this workspace.
     billing_subscription_id: Mapped[uuid.UUID | None] = mapped_column(
         ForeignKey("billing_subscriptions.id", ondelete="SET NULL"))
@@ -266,6 +268,7 @@ class User(Base):
     email_confirmed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), server_default=func.now())
     terms_version: Mapped[str | None] = mapped_column(Text)  # the TERMS_VERSION this account agreed to
     terms_accepted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    trial_used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))  # billing.claim_trial
     # Two-factor sign-in (app/two_factor.py). totp_secret is encrypted; totp_enabled_at NULL means off.
     totp_secret: Mapped[str | None] = mapped_column(Text)
     totp_enabled_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

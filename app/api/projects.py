@@ -55,7 +55,7 @@ def paste_transcript(body: TranscriptIn, project: Project = Depends(get_project)
 
 
 @router.post("/transcripts/upload", response_model=TranscriptOut, status_code=201)
-async def upload_transcript(
+def upload_transcript(
     file: UploadFile = File(...),
     title: str | None = Form(None),
     participant: str | None = Form(None, max_length=200),
@@ -66,7 +66,7 @@ async def upload_transcript(
     """Upload one transcript: .vtt, .srt, .txt, .md, .docx, .json or .csv (UTF-8 for text files).
     Without a title, the meeting title in the file is used, then the file name. Text already in the project is
     refused with 409 unless allow_duplicate is true."""
-    data = await file.read(services.MAX_UPLOAD_BYTES + 1)
+    data = file.file.read(services.MAX_UPLOAD_BYTES + 1)
     name = file.filename or "transcript"
     try:
         t, _ = services.transcript_from_upload(db, project, name, data, title, participant,
@@ -77,14 +77,14 @@ async def upload_transcript(
 
 
 @router.post("/transcripts/upload-batch", response_model=list[UploadResult])
-async def upload_transcripts(request: Request, files: list[UploadFile] = File(...),
+def upload_transcripts(request: Request, files: list[UploadFile] = File(...),
                              duplicates: str = Form("skip", pattern="^(skip|allow)$"), dry_run: bool = Form(False),
                              project: Project = Depends(get_project), db: Session = SessionDep):
     """Upload several transcripts at once, as one import that can be undone (``POST .../imports/{batch_id}/undo``).
     Each file succeeds or fails on its own. A file whose text is already in the project (or in an earlier file of
     the same upload) is skipped with ``skipped: true`` and ``duplicate_of``; ``duplicates=allow`` adds it anyway.
     ``dry_run=true`` reads and checks the files without saving anything."""
-    items = [imports.read(i, f.filename or "transcript", await f.read(services.MAX_UPLOAD_BYTES + 1))
+    items = [imports.read(i, f.filename or "transcript", f.file.read(services.MAX_UPLOAD_BYTES + 1))
              for i, f in enumerate(files)]
     imports.check(db, project, items)
     names = {it.position: it.filename for it in items}
@@ -259,7 +259,7 @@ def search(q: str = Query(min_length=1, max_length=200), tag_id: uuid.UUID | Non
 
 
 @router.post("/imports/dovetail-csv", response_model=ImportReport)
-async def import_dovetail(
+def import_dovetail(
     request: Request,
     file: UploadFile = File(...),
     mapping: str | None = Form(None, description='Optional JSON, e.g. {"text": "Highlight", "tags": "Tags"}'),
@@ -284,7 +284,7 @@ async def import_dovetail(
         return value
     overrides = json_object(mapping, "mapping")
     sources = json_object(source_map, "source_map")
-    data = await file.read(20 * 1024 * 1024 + 1)
+    data = file.file.read(20 * 1024 * 1024 + 1)
     try:
         batch = None if dry_run else imports.new_batch(db, project, "dovetail_csv", file.filename or "highlights.csv",
                                                       getattr(request.state, "user", None))

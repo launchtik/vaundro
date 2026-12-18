@@ -38,6 +38,19 @@ def workspace_counts(db: Session, ws: Workspace) -> dict:
     }
 
 
+def plan_problem(db: Session, ws: Workspace) -> str | None:
+    """Hosted plans: why ``ws`` can't be deleted yet, or None. Its plan's Billing page is the only place to cancel it,
+    so a plan that keeps renewing and covers no other workspace must be cancelled first."""
+    sub = db.get(BillingSubscription, ws.billing_subscription_id) if ws.billing_subscription_id else None
+    if not billing.enabled() or not billing.subscription_pays(sub) or sub.cancel_at_period_end:
+        return None
+    if db.scalar(select(func.count()).select_from(Workspace).where(Workspace.billing_subscription_id == sub.id,
+                                                                    Workspace.id != ws.id)):
+        return None
+    return ("This workspace's plan keeps renewing. Cancel it under Billing first (the person who pays for it can), "
+            "then delete the workspace: nothing is charged after the plan ends.")
+
+
 def delete_workspace(db: Session, ws: Workspace, *, request: Request | None = None, actor: User | None = None,
                      reason: str | None = None) -> dict:
     """Delete a workspace and everything in it. The caller checks the owner role and commits."""

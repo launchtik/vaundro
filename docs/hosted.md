@@ -126,8 +126,8 @@ if `HOSTED=true` is set.
   read-only; nothing is deleted. The trial happens in Vaundro, so checkouts
   send `allow_trial: false` and a trial set on a Polar product is ignored.
 - An account that pays for a plan that will keep renewing can't be deleted
-  until the plan is cancelled. Deleting a workspace does not cancel its plan;
-  the settings page says so.
+  until the plan is cancelled. Neither can a workspace whose plan keeps renewing and covers no other
+  workspace: its Billing page is the only place to cancel it (`deletion.plan_problem`).
 
 ## Plan changes and your data
 

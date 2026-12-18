@@ -363,6 +363,19 @@ def test_recordings_api(client, tx_on):
     assert client.get(f"/api/v1/projects/{pid}/recordings/{job['id']}").status_code == 404
 
 
+def test_other_posts_are_stopped_past_their_limit(client, monkeypatch):
+    """Transcript uploads and every other post: stopped once they send more than the limit, so a huge body never
+    fills the disk (the form parser keeps it there before the route or its sign-in check runs)."""
+    _, proj = make_project(client)
+    pid = proj["id"]
+    monkeypatch.setattr(routes, "OTHER_MAX_BYTES", 1024 * 1024)
+    big = b"x" * (2 * 1024 * 1024)
+    r = client.post(f"/api/v1/projects/{pid}/transcripts/upload", files={"file": ("a.txt", big)})
+    assert r.status_code == 413 and "too large" in r.json()["detail"]
+    r = client.post(f"/api/v1/projects/{pid}/transcripts/upload", files={"file": ("a.txt", b"Ana: hello there")})
+    assert r.status_code == 201, r.text
+
+
 def test_upload_over_the_limit_is_refused_before_it_is_read(client, tx_on, monkeypatch):
     """The form parser stores the whole upload on disk before the route runs, so the limit has to be checked
     before that: a file of any size was written to the server's disk first and refused only afterwards."""

@@ -240,6 +240,15 @@ def _date(d: datetime | None) -> str:
     return d.strftime("%-d %B %Y") if d else ""
 
 
+def claim_trial(ws: Workspace, user) -> None:
+    """A new workspace gets the free trial only if its maker hasn't had one: else a new workspace each fortnight,
+    with the last one's export imported, would never need a plan."""
+    if user.trial_used_at is not None:
+        ws.trial = False
+    else:
+        user.trial_used_at = now()
+
+
 def state(db: Session, ws: Workspace) -> PlanState:
     """What this workspace may do right now."""
     if not enabled():
@@ -275,7 +284,7 @@ def state(db: Session, ws: Workspace) -> PlanState:
             "export it. An owner can pick a plan under Billing to make changes again."))
     else:
         days = get_settings().hosted_trial_days
-        ends = ws.created_at + timedelta(days=days) if days > 0 and ws.created_at else None
+        ends = ws.created_at + timedelta(days=days) if days > 0 and ws.created_at and ws.trial else None
         if ends and now() < ends:
             st = PlanState("trial", True, TRIAL, None, members, trial_ends=ends, message=(
                 f"Free trial until {_date(ends)}. An owner can pick a plan under Billing."))

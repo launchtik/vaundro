@@ -172,6 +172,10 @@ def capture(db: Session, table: str, item_id: uuid.UUID) -> dict:
     if not root:
         raise LookupError(table)
     queue = [(table, add(table, root))]
+    if table == "projects":  # answers across projects name it in an id list, not a foreign key; a trigger deletes them
+        for t in ACROSS_PROJECTS:
+            queue.append((t, add(t, [r[0] for r in db.execute(text(
+                f"SELECT to_jsonb(x) FROM {t} x WHERE x.project_ids @> ARRAY[CAST(:id AS uuid)]"), {"id": item_id})])))
     pointers: list[tuple[FK, list[dict]]] = []
     while queue:
         t, new = queue.pop(0)
@@ -198,6 +202,9 @@ def capture(db: Session, table: str, item_id: uuid.UUID) -> dict:
                           "set": {c: row[c] for c in fk.child_cols}, "parent": fk.parent,
                           "parent_cols": list(fk.parent_cols)})
     return {"root": [table, str(item_id)], "tables": {t: list(b.values()) for t, b in rows.items()}, "links": links}
+
+
+ACROSS_PROJECTS = ("cross_answers", "evidence_checks")
 
 
 def _order(tables: list[str]) -> list[str]:
@@ -291,7 +298,13 @@ def put_back(db: Session, snap: dict, ws_id=None) -> bool:
     """Insert a snapshot's rows again and link pointers back up. True if the item itself is back."""
     tables = snap["tables"]
     for t in _order(list(tables)):
-        _insert(db, t, tables[t])
+        while _insert(db, t, tables[t]):  # again: a reply's parent comment goes in with it, unseen by its own INSERT
+            pass
+    for t in ACROSS_PROJECTS:  # an answer whose other project is gone meanwhile stays gone, as the trigger would have it
+        if ids := [r["id"] for r in tables.get(t, [])]:
+            db.execute(text(f"DELETE FROM {t} x WHERE x.id = ANY(CAST(:ids AS uuid[])) AND EXISTS ("
+                            "SELECT 1 FROM unnest(x.project_ids) i WHERE NOT EXISTS (SELECT 1 FROM projects p WHERE p.id = i))"),
+                       {"ids": ids})
     missing = [link for link in snap.get("links", []) if not _relink(db, link)]
     if ws_id is not None:
         _relink_in_bin(db, ws_id, missing)

@@ -156,8 +156,6 @@ class OwnKey:
         from app.ai.providers import AIError
 
         p = self.provider
-        if p.check_url:  # a URL a workspace typed: checked before every request (the name could move)
-            endpoints.check_reachable_from_here(p.base_url)
         p._url = lambda: self.url_of(p)  # noqa: SLF001  (the same request code as chat, another path)
         p._not_found = lambda host: (f"The AI server at {host} didn't find the embeddings model {p.model!r}. Check "  # noqa: SLF001
                                      "the model name, for example text-embedding-3-small on OpenAI or "

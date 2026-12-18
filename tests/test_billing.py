@@ -162,6 +162,19 @@ def test_trial_days(client, hosted, monkeypatch):
     assert "Free trial until" in client.get(f"/w/{ws['slug']}").text
 
 
+def test_trial_is_once_per_person(client, hosted, monkeypatch, new_client):
+    # else a new workspace every fortnight, with the last one's export imported, would never need a plan
+    monkeypatch.setattr(get_settings(), "hosted_trial_days", 14)
+    new_ws(client)
+    second = new_ws(client)
+    assert client.post(f"/api/v1/workspaces/{second['id']}/projects", json={"name": "p"}).status_code == 402
+    r = client.post("/workspaces", data={"name": "Third try"}, follow_redirects=False)
+    assert r.headers["location"].endswith("/billing")  # the web form sends them to pick a plan
+    other = new_client()  # someone else still gets their own trial
+    ws = new_ws(other)
+    assert other.post(f"/api/v1/workspaces/{ws['id']}/projects", json={"name": "p"}).status_code == 201
+
+
 # --- checkout and portal ----------------------------------------------------------------------------
 
 def test_checkout_sends_owner_to_polar(client, hosted):
@@ -268,6 +281,18 @@ def test_cancel_at_period_end_then_revoked(client, hosted):
     assert client.get(f"/api/v1/workspaces/{ws['id']}/export").status_code == 200
     assert client.put(f"/api/v1/workspaces/{ws['id']}/ai-settings", json={"provider": "anthropic"}).status_code == 200
     assert client.get(f"/w/{ws['slug']}/billing").text.count("Choose ") == 3
+    assert client.delete(f"/api/v1/workspaces/{ws['id']}", params={"confirm": ws["slug"]}).status_code == 204
+
+
+def test_a_workspace_whose_plan_renews_is_cancelled_before_it_is_deleted(client, hosted):
+    # its Billing page is the only place to cancel the plan: deleting it first would leave Polar charging
+    ws = new_ws(client)
+    sid = put_on_plan(client, ws["id"])
+    r = client.delete(f"/api/v1/workspaces/{ws['id']}", params={"confirm": ws["slug"]})
+    assert r.status_code == 409 and "Cancel it under Billing" in r.json()["detail"]
+    r = client.post(f"/w/{ws['slug']}/delete", data={"confirm": ws["slug"]}, follow_redirects=False)
+    assert r.headers["location"].startswith(f"/w/{ws['slug']}/settings")
+    send_webhook(client, sub_event(ws["id"], sid=sid, cancel=True, etype="subscription.canceled"))
     assert client.delete(f"/api/v1/workspaces/{ws['id']}", params={"confirm": ws["slug"]}).status_code == 204
 
 
@@ -398,7 +423,7 @@ def test_account_with_a_renewing_plan_cannot_be_deleted(hosted, new_client):
         uid = str(db.scalar(select(User.id).where(User.email == c.email)))
     ev = sub_event(ws["id"], plan="starter", user_id=uid)
     send_webhook(c, ev)
-    assert "Cancel it first" in c.get(f"/w/{ws['slug']}/settings").text
+    assert "cancel it first" in c.get(f"/w/{ws['slug']}/settings").text
     r = c.post("/account/delete", data={"password": "another long password", "confirm": "delete my account"})
     assert "keep renewing" in r.text
     send_webhook(c, sub_event(ws["id"], sid=ev["data"]["id"], plan="starter", user_id=uid, cancel=True))

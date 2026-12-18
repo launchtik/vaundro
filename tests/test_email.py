@@ -171,15 +171,31 @@ def test_confirm_link_works_in_another_browser(client, open_signup):
 def test_invites_and_existing_accounts_are_not_asked(client, open_signup, new_client):
     assert new_client().get("/account").status_code == 200  # made directly: confirmed by default
     ws = new_ws(client)
-    inv = client.post(f"/w/{ws['slug']}/members/invite", data={"role": "editor", "email": ""},
+    email = f"inv{next(_n)}@example.com"
+    inv = client.post(f"/w/{ws['slug']}/members/invite", data={"role": "editor", "email": email},
                       follow_redirects=True)
     token = re.search(r"/invite/([\w-]+)", inv.text).group(1)
     with fresh(client.app) as c:
-        r = c.post("/signup", data={"email": f"inv{next(_n)}@example.com", "password": "a long enough password",
-                                    "invite": token}, follow_redirects=False)
+        r = c.post("/signup", data={"email": email, "password": "a long enough password", "invite": token},
+                   follow_redirects=False)
         assert r.headers["location"] == f"/w/{ws['slug']}"
         assert c.get("/account").status_code == 200
     assert not open_signup
+
+
+def test_invite_without_an_address_still_confirms_it(client, open_signup):
+    # else anyone could claim someone else's address through their own workspace's invite link
+    ws = new_ws(client)
+    inv = client.post(f"/w/{ws['slug']}/members/invite", data={"role": "viewer", "email": ""},
+                      follow_redirects=True)
+    token = re.search(r"/invite/([\w-]+)", inv.text).group(1)
+    email = f"squat{next(_n)}@example.com"
+    with fresh(client.app) as c:
+        r = c.post("/signup", data={"email": email, "password": "a long enough password", "invite": token},
+                   follow_redirects=False)
+        assert r.headers["location"] == "/confirm-email"
+        assert c.get("/api/v1/workspaces").status_code == 403
+    assert [m.to for m in open_signup] == [email]
 
 
 def test_check_can_be_turned_off(client, open_signup, monkeypatch):

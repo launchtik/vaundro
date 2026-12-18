@@ -195,6 +195,22 @@ def test_preview_changes_nothing_and_apply_reaches_every_copy(client):
     assert redaction.VERSION_NOTE in client.get(f"/p/{pid}/t/{tid}/history").text
 
 
+def test_reaches_versions_of_a_report_in_the_bin(client):
+    # a binned report keeps its saved versions, which hold the quote: restoring it must not bring the words back
+    ws, pid, tid = _study(client)
+    h_mail = _hl(client, pid, tid, "email me at jane.doe@example.com")
+    rid, _ = _report(client, pid, [h_mail])
+    assert client.post(f"/p/{pid}/r/{rid}/delete").status_code in (200, 303)
+    with SessionLocal() as db:
+        snap = db.scalar(text("SELECT snapshot::text FROM bin_items WHERE item_id = :r"), {"r": rid})
+    assert "report_versions" in snap and "jane.doe@example.com" in snap
+    data = _form(client.get(f"/p/{pid}/t/{tid}/redact").text)
+    assert client.post(f"/p/{pid}/t/{tid}/redact", data=data, follow_redirects=False).status_code == 303
+    with SessionLocal() as db:
+        snap = db.scalar(text("SELECT snapshot::text FROM bin_items WHERE item_id = :r"), {"r": rid})
+    assert "jane.doe@example.com" not in snap
+
+
 def _has_finding_fk(db) -> bool:
     return bool(db.execute(text("SELECT 1 FROM information_schema.columns WHERE table_name = 'report_quotes' "
                                 "AND column_name = 'finding_id'")).first())

@@ -65,6 +65,7 @@ EVENTS = {
 }
 MAX_ENDPOINTS = 10
 TIMEOUT = 10
+TOTAL_TIMEOUT = 2 * TIMEOUT  # TIMEOUT is per read: a server answering a byte at a time would hold on for hours
 RETRY_AFTER = (60, 300, 1800, 7200, 21600, 86400, 172800)  # seconds before tries 2..8
 DISABLE_AFTER = 10
 KEEP_DAYS = 30
@@ -418,6 +419,18 @@ def post(url: str, secret: str, msg_id: str, payload: dict) -> tuple[int | None,
     host_header = parts.hostname if parts.port is None else f"{parts.hostname}:{parts.port}"
     conn = (_PinnedHTTPS(parts.hostname, port, ip, timeout=TIMEOUT, context=ssl.create_default_context())
             if https else _PinnedHTTP(parts.hostname, port, ip, timeout=TIMEOUT))
+    expired = threading.Event()
+
+    def stop():
+        expired.set()
+        if conn.sock is not None:
+            try:
+                conn.sock.shutdown(socket.SHUT_RDWR)
+            except OSError:
+                pass
+    deadline = threading.Timer(TOTAL_TIMEOUT, stop)
+    deadline.daemon = True
+    deadline.start()
     try:
         conn.putrequest("POST", path, skip_host=True, skip_accept_encoding=True)
         for k, v in (("Host", host_header), ("Content-Type", "application/json"), ("User-Agent", USER_AGENT),
@@ -429,13 +442,16 @@ def post(url: str, secret: str, msg_id: str, payload: dict) -> tuple[int | None,
         resp = conn.getresponse()
         resp.read(10_000)
         status = resp.status
-    except ssl.SSLError:
-        return None, "The server's HTTPS certificate couldn't be checked."
-    except socket.timeout:
-        return None, f"No answer within {TIMEOUT} seconds."
     except (OSError, http.client.HTTPException) as e:
+        if expired.is_set():
+            return None, f"No whole answer within {TOTAL_TIMEOUT} seconds."
+        if isinstance(e, ssl.SSLError):
+            return None, "The server's HTTPS certificate couldn't be checked."
+        if isinstance(e, socket.timeout):
+            return None, f"No answer within {TIMEOUT} seconds."
         return None, f"Couldn't connect ({type(e).__name__})."
     finally:
+        deadline.cancel()
         conn.close()
     if 200 <= status < 300:
         return status, None
@@ -481,10 +497,11 @@ def send_one(db: Session, d: WebhookDelivery, ep: WebhookEndpoint) -> bool:
 
 
 def send_test(db: Session, ep: WebhookEndpoint, ws: Workspace) -> WebhookDelivery:
-    d = WebhookDelivery(endpoint_id=ep.id, event="ping", payload=test_payload(ws), is_test=True, status="sending")
-    db.add(d)
-    db.flush()
+    d = WebhookDelivery(endpoint_id=ep.id, event="ping", payload=test_payload(ws), is_test=True, status="sending",
+                        attempts=0)
+    db.commit()  # no database connection held while the address takes its time to answer
     send_one(db, d, ep)
+    db.add(d)
     return d
 
 

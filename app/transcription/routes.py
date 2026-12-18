@@ -49,10 +49,13 @@ def _date_or_none(v: str) -> date | None:
 
 _UPLOAD_PATH = re.compile(r"^/(?:p|api/v1/projects)/([0-9a-fA-F-]{36})/recordings/?$")
 FORM_SLACK_BYTES = 1024 * 1024  # the form's other fields and multipart headers
+_IMPORT_PATH = re.compile(r"^/(?:w/[^/]+|api/v1/workspaces/[^/]+)/import/?$")  # workspace export zips (IMPORT_MAX_MB)
+OTHER_MAX_BYTES = 200 * 1024 * 1024  # any other post: room for a batch of 5 MB transcripts or a 20 MB CSV
 
 
 class UploadLimit:
-    """Refuse a recording larger than TRANSCRIBE_MAX_UPLOAD_MB before its body is read.
+    """Refuse a recording larger than TRANSCRIBE_MAX_UPLOAD_MB before its body is read, and any other post
+    larger than IMPORT_MAX_MB (workspace imports) or OTHER_MAX_BYTES once it has sent that much.
 
     The form parser writes the whole upload to a temporary file before the route runs, so without
     this a 20 GB upload filled the server's disk first and was refused only afterwards. A request
@@ -63,9 +66,15 @@ class UploadLimit:
         self.app = app
 
     async def __call__(self, scope, receive, send):
-        m = _UPLOAD_PATH.match(scope.get("path", "")) if scope["type"] == "http" else None
-        if not m or scope.get("method") != "POST":
+        if scope["type"] != "http" or scope.get("method") != "POST":
             return await self.app(scope, receive, send)
+        m = _UPLOAD_PATH.match(scope.get("path", ""))
+        if not m:
+            if _IMPORT_PATH.match(scope["path"]):
+                limit = get_settings().import_max_mb * 1024 * 1024 + FORM_SLACK_BYTES
+            else:
+                limit = OTHER_MAX_BYTES
+            return await self.app(scope, _counted(receive, limit, "This upload is too large for this server"), send)
         limit = jobs.max_upload_bytes() + FORM_SLACK_BYTES
         too_big = jobs.too_big_message()
         try:
@@ -80,18 +89,23 @@ class UploadLimit:
                 response = RedirectResponse(f"/p/{m[1]}?{flash.query(too_big + '.')}#recordings", status_code=303,
                                             headers={"Connection": "close"})
             return await response(scope, receive, send)
-        seen = 0
+        return await self.app(scope, _counted(receive, limit, too_big), send)
 
-        async def limited():
-            nonlocal seen
-            message = await receive()
-            if message["type"] == "http.request":
-                seen += len(message.get("body", b""))
-                if seen > limit:
-                    raise HTTPException(413, too_big + ".")
-            return message
 
-        return await self.app(scope, limited, send)
+def _counted(receive, limit: int, too_big: str):
+    """``receive`` that stops the request with 413 once more than ``limit`` bytes of body have come in."""
+    seen = 0
+
+    async def limited():
+        nonlocal seen
+        message = await receive()
+        if message["type"] == "http.request":
+            seen += len(message.get("body", b""))
+            if seen > limit:
+                raise HTTPException(413, too_big + ".")
+        return message
+
+    return limited
 
 
 # --- web: recordings ----------------------------------------------------------------------

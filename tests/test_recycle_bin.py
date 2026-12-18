@@ -340,11 +340,16 @@ def test_comments_come_back_with_their_highlight(client, study):
     r = client.post(f"/p/{pid}/comments", data={"on": f"highlight:{study['h1']}", "body": "Worth a follow-up"},
                     follow_redirects=False)
     assert r.status_code == 303, r.text
+    with SessionLocal() as db:
+        top = db.execute(text("SELECT id FROM comments WHERE highlight_id = :h"), {"h": study["h1"]}).scalar()
+    r = client.post(f"/p/{pid}/comments", data={"on": f"highlight:{study['h1']}", "body": "Agreed",
+                                                "reply_to": str(top)}, follow_redirects=False)
+    assert r.status_code == 303, r.text
     client.delete(f"/api/v1/projects/{pid}/highlights/{study['h1']}")
     with SessionLocal() as db:
         assert db.execute(text("SELECT count(*) FROM comments WHERE highlight_id = :h"), {"h": study["h1"]}).scalar() == 0
     e = _entry(client, ws["id"], study["h1"])
     assert client.post(f"/api/v1/workspaces/{ws['id']}/bin/{e['id']}/restore").status_code == 200
     with SessionLocal() as db:
-        assert db.execute(text("SELECT body FROM comments WHERE highlight_id = :h"), {"h": study["h1"]}).scalars().all() \
-            == ["Worth a follow-up"]
+        assert db.execute(text("SELECT body FROM comments WHERE highlight_id = :h ORDER BY created_at"),
+                          {"h": study["h1"]}).scalars().all() == ["Worth a follow-up", "Agreed"]

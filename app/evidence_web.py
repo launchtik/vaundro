@@ -20,6 +20,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field, model_validator
 from sqlalchemy import select
+from starlette.concurrency import run_in_threadpool
 from sqlalchemy.orm import Session
 
 from app.ai import evidence
@@ -67,8 +68,10 @@ async def evidence_post(slug: str, request: Request, user: User = WebUser, db: S
     decision_id = _one_id(form.get("decision"))
     back = str(form.get("back", ""))
     try:
-        c = evidence.check(db, ws, user, str(form.get("claim", "")), _ids([str(v) for v in form.getlist("project")])
-                           or None, decision_id, st=getattr(request.state, "plan_state", None))
+        # in a worker thread: an async route that waits on the AI here would stop every other request meanwhile
+        c = await run_in_threadpool(evidence.check, db, ws, user, str(form.get("claim", "")),
+                                    _ids([str(v) for v in form.getlist("project")]) or None, decision_id,
+                                    st=getattr(request.state, "plan_state", None))
     except AIError as e:
         d = db.get(Decision, decision_id) if decision_id else None
         here = f"/p/{d.project_id}/d/{d.id}#weigh" if d and back == "decision" else f"/w/{ws.slug}/evidence"

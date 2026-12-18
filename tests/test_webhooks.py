@@ -162,6 +162,35 @@ def test_internal_and_odd_addresses_are_refused(net, url):
         webhooks.check_reachable(url)
 
 
+def test_post_gives_up_on_an_answer_that_never_ends(net, monkeypatch):
+    # a server that sends one byte at a time stays under the per-read timeout: the whole post has a limit too
+    import socketserver
+    import threading
+
+    class Slow(socketserver.BaseRequestHandler):
+        def handle(self):
+            self.request.recv(65536)
+            for _ in range(50):
+                try:
+                    self.request.sendall(b"H")
+                except OSError:
+                    return
+                time.sleep(0.1)
+
+    srv = socketserver.ThreadingTCPServer(("127.0.0.1", 0), Slow)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    monkeypatch.setattr(webhooks, "resolve", lambda host, port: ["127.0.0.1"])
+    monkeypatch.setattr(webhooks, "TOTAL_TIMEOUT", 0.5)
+    try:
+        started = time.monotonic()
+        status, problem = webhooks.post(f"http://slow.example.com:{srv.server_address[1]}/x", webhooks.new_secret(),
+                                        "e", {"type": "ping"})
+        assert time.monotonic() - started < 3
+        assert status is None and "No whole answer within" in problem
+    finally:
+        srv.shutdown()
+
+
 def test_post_checks_the_address_again_before_sending(net, monkeypatch):
     def boom(*a, **kw):
         raise AssertionError("must not connect")
