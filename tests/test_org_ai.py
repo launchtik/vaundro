@@ -87,3 +87,24 @@ def test_usage_counts_match_results(client):
         got = org_ai.usage(db, [pa.workspace_id, pb.workspace_id], org_ai.month_start())
     assert got[pa.workspace_id] == {"themes": 1, "summary": 1, "answer": 2, "cross": 1, "evidence": 1, "tags": 0}
     assert got[pb.workspace_id]["themes"] == 1 and sum(got[pb.workspace_id].values()) == 1
+
+
+def test_org_page_sets_policy_and_shows_usage(client, hosted, new_client):
+    from tests.test_org import _audit, _business
+    sub_id, wss = _business(client)
+    page = client.get("/org").text
+    assert "AI policy" in page and "/org/usage" in page
+    r = client.post(f"/org/{sub_id}/ai", data={"providers": ["anthropic", "azure"], "servers": "",
+                                              "instructions": "Say customers."}, follow_redirects=False)
+    assert r.status_code == 303
+    for w in wss:
+        assert _audit(uuid.UUID(w["id"]), "org_ai_policy.changed")[0].details["changes"] == [
+            "providers: anthropic, azure", "instructions"]
+    r = client.put(f"/api/v1/workspaces/{wss[1]['id']}/ai-settings",
+                   json={"provider": "openai", "base_url": "http://127.0.0.1:1/v1", "model": "m"})
+    assert r.status_code == 422 and "doesn't allow openai" in r.text
+    usage = client.get("/org/usage")
+    assert usage.status_code == 200 and wss[0]["name"] in usage.text and "Evidence checks" in usage.text
+    other = new_client()
+    assert other.get("/org/usage").status_code == 404
+    assert other.post(f"/org/{sub_id}/ai", data={"providers": ["openai"]}).status_code == 404

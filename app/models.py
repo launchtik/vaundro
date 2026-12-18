@@ -682,7 +682,7 @@ class Notification(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     read_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     emailed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))  # app/notify_email.py
-    # Security alerts (migration 0051, app/security_alerts.py): kind security, for the workspace's owners.
+    # Security alerts (migration 0052, app/security_alerts.py): kind security, for the workspace's owners.
     alert_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("security_alerts.id", ondelete="CASCADE"))
 
 
@@ -1139,7 +1139,7 @@ class AutomationThemeReview(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
-# --- security alerts (migration 0051, app/security_alerts.py) --------------------------------------------------
+# --- security alerts (migration 0052, app/security_alerts.py) --------------------------------------------------
 
 class SecurityAlertSettings(Base):
     """The owners' switch and thresholds for security alerts. No row means the defaults."""
@@ -1168,7 +1168,7 @@ class SecurityAlert(Base):
 
 
 class OrgAIPolicy(Base):
-    """A Business subscription's AI policy for the workspaces it covers (migration 0051, app/org_ai.py)."""
+    """A Business subscription's AI policy for the workspaces it covers (migration 0052, app/org_ai.py)."""
     __tablename__ = "org_ai_policies"
     billing_subscription_id: Mapped[uuid.UUID] = mapped_column(
         ForeignKey("billing_subscriptions.id", ondelete="CASCADE"), primary_key=True)

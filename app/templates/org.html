@@ -80,6 +80,19 @@
   <button>Add admin</button>
 </form>
 {% endif %}
+<h2>AI policy</h2>
+<p class="muted small">Applies to every workspace above. A workspace can't save AI settings outside it; the instructions are added to every AI answer before the workspace's own. <a href="/org/usage">AI usage this month</a></p>
+{% set pol = ai_policy(o.sub) %}
+<form method="post" action="/org/{{ sid }}/ai" class="stack-sm">
+  <fieldset><legend>Allowed AI providers</legend>
+  {% for key, label in ai_providers.items() %}<label class="small"><input type="checkbox" name="providers" value="{{ key }}" {% if key in pol.providers %}checked{% endif %}> {{ label }}</label> {% endfor %}
+  </fieldset>
+  <label>Allowed AI servers <span class="muted small">(host names for OpenAI-compatible and Azure servers, one per line; empty allows any)</span>
+    <textarea name="servers" rows="2">{{ pol.servers }}</textarea></label>
+  <label>Instructions for every AI answer <span class="muted small">(up to 4,000 characters)</span>
+    <textarea name="instructions" rows="3" maxlength="4000">{{ pol.instructions }}</textarea></label>
+  <button>Save AI policy</button>
+</form>
 </section>
 {% endfor %}
 {% endblock %}

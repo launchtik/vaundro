@@ -65,6 +65,9 @@ def save(db: Session, workspace_id: uuid.UUID, provider: str, model: str | None,
     if provider not in PROVIDERS - {"fake"}:
         raise AIError(f"Unsupported provider {provider!r}. Supported: anthropic, openai (any OpenAI-compatible "
                       "server, such as Ollama, vLLM or LM Studio), azure.", 422)
+    from app import org_ai
+    if refused := org_ai.check(db, workspace_id, provider, None):  # before any lookup of the server's address
+        raise AIError(refused, 422)
     model = (model or "").strip() or None
     api_key = (api_key or "").strip()
     url = version = None
@@ -79,8 +82,7 @@ def save(db: Session, workspace_id: uuid.UUID, provider: str, model: str | None,
         model = model or deployment
         if not model:
             raise AIError("Enter the Azure deployment name.", 422)
-    from app import org_ai
-    if refused := org_ai.check(db, workspace_id, provider, url):
+    if url and (refused := org_ai.check(db, workspace_id, provider, url)):
         raise AIError(refused, 422)
     row = db.get(WorkspaceAISettings, workspace_id) or WorkspaceAISettings(workspace_id=workspace_id)
     notice = None

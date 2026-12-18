@@ -9,7 +9,7 @@ from fastapi import APIRouter, Form, HTTPException, Request
 from fastapi.responses import HTMLResponse
 from sqlalchemy.orm import Session
 
-from app import auth, org
+from app import audit, auth, org, org_ai
 from app.api.deps import SessionDep
 from app.models import User
 from app.web import WebUser, _redirect, _render
@@ -23,7 +23,36 @@ def org_page(request: Request, user: User = WebUser, db: Session = SessionDep):
     if not subs:
         raise HTTPException(404, "not found")
     return _render(request, "org.html", orgs=[org.overview(db, s) for s in subs], is_payer=org.is_payer,
-                   roles=auth.ROLES)
+                   roles=auth.ROLES, ai_policy=lambda s: org_ai.policy(db, s), ai_providers=org_ai.PROVIDERS)
+
+
+@router.get("/org/usage", response_class=HTMLResponse)
+def usage_page(request: Request, user: User = WebUser, db: Session = SessionDep):
+    subs = org.manageable(db, user)
+    if not subs:
+        raise HTTPException(404, "not found")
+    since = org_ai.month_start()
+    rows = []
+    for s in subs:
+        wss = org.workspaces(db, s)
+        counts = org_ai.usage(db, [w.id for w in wss], since)
+        rows.append([(w, counts[w.id]) for w in wss])
+    return _render(request, "org_usage.html", orgs=rows, kinds=org_ai.KINDS, since=since)
+
+
+@router.post("/org/{sub_id}/ai")
+def save_ai_policy(sub_id: uuid.UUID, request: Request, providers: list[str] = Form([]), servers: str = Form(""),
+                   instructions: str = Form(""), user: User = WebUser, db: Session = SessionDep):
+    sub = org.get(db, user, sub_id)
+    try:
+        changes = org_ai.save(db, sub, user, providers, servers, instructions)
+    except org_ai.PolicyError as e:
+        return _redirect("/org", str(e))
+    if not changes:
+        return _redirect("/org", "AI policy saved. Nothing changed.")
+    for ws in org.workspaces(db, sub):
+        audit.record(db, "org_ai_policy.changed", request=request, actor=user, workspace_id=ws.id, changes=changes)
+    return _done(db, "AI policy saved.")
 
 
 def _done(db: Session, lines: list[str] | str):

@@ -13,14 +13,14 @@ project, so ``project_id`` may now be empty for that kind.
 ``org_ai_policies``: a Business subscription's AI policy for the workspaces it covers (allowed providers and
 server hosts, instructions added to every AI answer).
 
-Revision ID: 0051
-Revises: 0050
+Revision ID: 0052
+Revises: 0051
 Create Date: 2026-12-18
 """
 from alembic import op
 
-revision = "0051"
-down_revision = "0050"
+revision = "0052"
+down_revision = "0051"
 branch_labels = None
 depends_on = None
 
