@@ -334,9 +334,12 @@ def api_add(collection_id: uuid.UUID, body: AddIn, ws: Workspace = Depends(get_w
 @api_router.delete("/workspaces/{workspace_id}/collections/{collection_id}/highlights/{highlight_id}",
                    status_code=204)
 def api_remove(collection_id: uuid.UUID, highlight_id: uuid.UUID, request: Request, ws: Workspace = Depends(get_workspace_owner_action),
-               db: Session = SessionDep):
+               user: User = UserDep, db: Session = SessionDep):
     require_role(request, "editor")  # allowed while the workspace is read-only
     c = _api_get(db, ws, collection_id)
+    h = db.get(Highlight, highlight_id)
+    if h is None or h.project_id in _api_hidden(db, user, ws):
+        raise HTTPException(404, "highlight not found")
     rc.remove(db, c, [highlight_id])
     db.commit()
 

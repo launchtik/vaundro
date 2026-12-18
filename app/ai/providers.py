@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import logging
 import re
+import time
 import uuid
 from dataclasses import dataclass, field
 from typing import Callable, Protocol
@@ -289,6 +290,41 @@ def set_provider_override(fn: Callable[[Session, uuid.UUID], AIProvider] | None)
 def workspace_configured(row) -> bool:
     """Whether a workspace's saved settings choose its own AI (and so never use the server's key)."""
     return bool(row and (row.api_key_encrypted or (row.provider in URL_PROVIDERS and row.base_url)))
+
+
+# Workspaces whose AI server timed out or couldn't be reached: the background queues (automations, tag suggestions)
+# skip their work for DOWN_PAUSE, so one dead server doesn't hold up every other workspace's for hours. Per process,
+# which is where those queues run.
+DOWN_PAUSE = 15 * 60
+_down: dict[uuid.UUID, float] = {}
+
+
+def note_down(workspace_id: uuid.UUID, e: "AIError") -> None:
+    if e.help == "ai-provider-down":
+        _down[workspace_id] = time.monotonic()
+
+
+def down_workspaces() -> list[uuid.UUID]:
+    """Workspaces to skip in the background queues for now."""
+    cutoff = time.monotonic() - DOWN_PAUSE
+    for ws_id in [w for w, t in _down.items() if t < cutoff]:
+        _down.pop(ws_id, None)
+    return list(_down)
+
+
+class Released:
+    """A provider for background work that owns its session: commits it before each AI call, so no transaction (and
+    the table locks it holds) stays open for the minutes a call can take, with a deploy's migration queued behind."""
+
+    def __init__(self, db, provider):
+        self._db, self._provider = db, provider
+
+    def __getattr__(self, name):
+        return getattr(self._provider, name)
+
+    def generate_json(self, **kw):
+        self._db.commit()
+        return self._provider.generate_json(**kw)
 
 
 def get_provider(db: Session, workspace_id: uuid.UUID) -> AIProvider:

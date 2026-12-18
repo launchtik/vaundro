@@ -186,6 +186,12 @@ def end_session(db: Session, token: str | None) -> None:
         db.commit()
 
 
+def end_tokens(db: Session, user_id: uuid.UUID) -> None:
+    """Revoke every API token: after a password reset or turning on two-factor sign-in, a token made by whoever
+    had the password alone must stop working (it would also get past a workspace's two-factor rule)."""
+    db.execute(delete(ApiToken).where(ApiToken.user_id == user_id))
+
+
 def end_all_sessions(db: Session, user_id: uuid.UUID, keep_token: str | None = None) -> None:
     q = delete(UserSession).where(UserSession.user_id == user_id)
     if keep_token:

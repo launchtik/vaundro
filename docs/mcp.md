@@ -30,7 +30,8 @@ access log. The [data page](https://vaundro.com/data#mcp) says more.
 ## 1. Make a token
 
 In Vaundro, open **Account**, API tokens, and create a token with the scope **read**. It is
-shown once; copy it (it starts with `vd_`). Delete it there when you stop using it. A write token
+shown once; copy it (it starts with `vd_`). Delete it there when you stop using it. A password reset or turning on two-factor sign-in deletes the
+account's tokens, so make a new one after either. A write token
 works too, but MCP never needs more.
 
 ## 2. Pick how Claude reaches Vaundro

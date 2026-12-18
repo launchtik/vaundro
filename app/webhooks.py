@@ -525,6 +525,7 @@ def run_due(db: Session, limit: int = 20) -> int:
             d.status, d.finished_at, d.last_error = "failed", now(), "Not sent: the address was turned off."
             d.claimed_at = None
         else:
+            db.commit()  # no transaction held open while the address answers
             send_one(db, d, ep)
         db.commit()
     return len(rows)

@@ -298,10 +298,12 @@ def reset(token: str, request: Request, password: str = Form(""), db: Session = 
     if user.email_confirmed_at is None:
         user.email_confirmed_at = auth.now()  # the link reached this address
     auth.end_all_sessions(db, user.id)
+    auth.end_tokens(db, user.id)
     auth.throttle.reset(f"e:{user.email}")
     audit.record(db, "account.password_reset_by_email", request=request, actor=user, target=user.email)
     db.commit()
-    return _redirect("/login", "Your password is changed, and every device was logged out. Log in with the new one.")
+    return _redirect("/login", "Your password is changed, every device was logged out and your API tokens were "
+                     "revoked. Log in with the new one.")
 
 
 @router.get("/confirm-email", response_class=HTMLResponse)

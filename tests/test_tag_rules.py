@@ -265,3 +265,25 @@ def test_team_plan_runs_rules(client, hosted):  # noqa: F811
     tid = _interview(client, pid)
     assert _tags_of(_hl(client, pid, tid, "too expensive")) == {"Pricing"}
     end_plan(client, ws["id"], sid, "team")
+
+
+def test_private_projects_stay_out_of_the_count_and_their_rules(client, new_client):
+    ws, proj = make_project(client, "Rules private")
+    secret = client.post(f"/api/v1/workspaces/{ws['id']}/projects", json={"name": "Secret"}).json()
+    assert client.post(f"/p/{secret['id']}/private").status_code in (200, 303)
+    tag = _tag(client, ws)
+    _rule(client, ws, tag, phrases="too expensive")
+    tid = _interview(client, secret["id"])
+    assert _tags_of(_hl(client, secret["id"], tid, "too expensive")) == {"Pricing"}  # it still tags there
+    assert _rules(ws)[0].tagged_count == 0  # but others can't learn from the count that it matched
+    with SessionLocal() as db:
+        local = Tag(workspace_id=uuid.UUID(ws["id"]), project_id=uuid.UUID(secret["id"]), name="Secret tag")
+        db.add(local)
+        db.commit()
+    _rule(client, ws, str(local.id), phrases="setup")
+    rule = next(r for r in _rules(ws) if r.tag_id == local.id)
+    editor = new_client()
+    add_member(client, ws, editor.email, "editor")
+    r = editor.post(f"/w/{ws['slug']}/tag-rules/{rule.id}/edit", data={"phrases": "anything"})
+    assert r.status_code == 404
+    assert next(r for r in _rules(ws) if r.tag_id == local.id).phrases == ["setup"]

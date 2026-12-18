@@ -42,7 +42,7 @@ from sqlalchemy.orm import Session
 
 from app.ai import team
 from app.ai.analysis import Passage, _check_size, _label, _locate, _passages_block, passages_for
-from app.ai.providers import AIError, AIProvider, get_provider
+from app.ai.providers import AIError, AIProvider, Released, down_workspaces, get_provider, note_down
 from app.config import get_settings
 from app.importers.common import safe_ms
 from app.models import (Highlight, Project, Tag, TagSuggestion, TagSuggestionRun, Transcript, Workspace)
@@ -315,8 +315,10 @@ def run_due(db: Session, limit: int = 5) -> int:
     db.commit()
     n = 0
     while n < limit:
-        run = db.scalar(select(TagSuggestionRun).where(TagSuggestionRun.status == "queued")
-                        .order_by(TagSuggestionRun.created_at).limit(1).with_for_update(skip_locked=True))
+        run = db.scalar(select(TagSuggestionRun).where(
+            TagSuggestionRun.status == "queued",
+            TagSuggestionRun.project_id.not_in(select(Project.id).where(Project.workspace_id.in_(down_workspaces()))))
+            .order_by(TagSuggestionRun.created_at).limit(1).with_for_update(skip_locked=True))
         if run is None:
             break
         run.status, run.started_at = "running", _now()
@@ -341,9 +343,10 @@ def _run_queued(db: Session, run_id: uuid.UUID) -> None:
             raise AIError("Not run: suggestions for new interviews were turned off before this interview's turn.", 409)
         if billing.enabled() and not billing.state(db, ws).writable:
             raise AIError("Not run: the workspace is read-only on its current plan.", 409)
-        _execute(db, run, t)
+        _execute(db, run, t, provider=Released(db, get_provider(db, ws.id)))
     except AIError as e:
         db.rollback()
+        note_down(ws.id, e)
         _fail(db, run_id, e.message, e.help)
         return
     except Exception:  # noqa: BLE001  (one bad run mustn't stop the queue)

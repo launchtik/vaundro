@@ -387,3 +387,48 @@ def test_no_automation_sessions_and_the_email_setting(client, new_client, fake_a
     highlight(client, pid, tid, [urgent])
     assert kinds(vi.uid) == ["urgent"] and [m for m in mail_on if m.to == vi.email] == []
     assert 'name="automation"' in vi.get("/account/email").text
+
+
+def test_background_ai_calls_hold_no_transaction(app):
+    # an AI call can take minutes: a transaction open meanwhile keeps table locks a deploy's migration waits for
+    from sqlalchemy import text
+    seen = []
+
+    class Slow(FakeProvider):
+        def generate_json(self, **kw):
+            seen.append(db.in_transaction())
+            return {}
+
+    with SessionLocal() as db:
+        db.execute(text("SELECT 1"))
+        assert db.in_transaction()
+        released = providers.Released(db, Slow())
+        assert released.generate_json(system="s", prompt="p", schema={}) == {} and released.name == "fake"
+    assert seen == [False]
+
+
+def test_a_dead_ai_server_holds_up_only_its_own_workspace(client):
+    # its runs wait DOWN_PAUSE; other workspaces' runs go ahead instead of queueing behind hours of timeouts
+    from app.ai.providers import AIError
+    dead_ws, dead_p = make_project(client, "Dead server")
+    ok_ws, ok_p = make_project(client, "Fine server")
+    for ws in (dead_ws, ok_ws):
+        own_key(ws)
+        assert save(client, ws, summary_on_upload=True).status_code == 303
+
+    class Dead(FakeProvider):
+        def generate_json(self, **kw):
+            raise AIError("The AI server took too long to answer.", 504, help="ai-provider-down")
+
+    providers.set_provider_override(lambda db, ws_id: Dead() if str(ws_id) == dead_ws["id"] else FakeProvider())
+    try:
+        interview(client, dead_p["id"], "First")
+        interview(client, dead_p["id"], "Second")
+        interview(client, ok_p["id"], "Other workspace")
+        with SessionLocal() as db:
+            automations.run_due(db, limit=50)
+        assert [r.status for r in runs(dead_ws)] == ["failed", "queued"]
+        assert [r.status for r in runs(ok_ws)] == ["done"]
+    finally:
+        providers.set_provider_override(None)
+        providers._down.clear()

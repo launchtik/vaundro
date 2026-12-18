@@ -3,7 +3,8 @@
 Vaundro sends no email until you set it up. With it set up, it sends:
 
 - **Password reset links.** "Forgot your password?" on the log-in page sends a link that works once,
-  for one hour. Using it logs the account out everywhere. Without email, an administrator resets
+  for one hour. Using it logs the account out everywhere and deletes its API tokens (so does turning on
+  two-factor sign-in, or `vaundro reset-password`). Without email, an administrator resets
   passwords with `vaundro reset-password EMAIL`.
 - **An address check at open sign-up.** With `ALLOW_SIGNUP=true`, a new account confirms its address
   through a link (valid 3 days) before it can use the app or the API. Accounts made from an invite

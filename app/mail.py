@@ -17,6 +17,7 @@ import logging
 import smtplib
 import ssl
 import threading
+import time
 import urllib.error
 import urllib.request
 from dataclasses import dataclass
@@ -142,7 +143,24 @@ def deliver(mail: Mail) -> bool:
     return ok
 
 
+# shortcut: retries live in the sending thread, so a restart still drops what is waiting; a mail outbox table
+# drained like webhook_deliveries would survive that, if lost digests ever show up in mail_counts.
+RETRY_AFTER = (2, 15)  # seconds before trying again after a busy (429) or briefly unreachable mail service
+
+
 def _deliver(mail: Mail, s) -> bool:
+    for wait in (*RETRY_AFTER, None):
+        ok = _attempt(mail, s)
+        if ok is not None:
+            return ok
+        if wait is None:
+            return False
+        time.sleep(wait)
+    return False
+
+
+def _attempt(mail: Mail, s) -> bool | None:
+    """True if sent, False if it can't be, None if it may go through on another try."""
     if s.mail_backend == "memory":
         outbox.append(mail)
         return True
@@ -170,7 +188,11 @@ def _deliver(mail: Mail, s) -> bool:
             hint = (" (some hosts block SMTP, such as Railway's Trial and Hobby plans; with Resend, "
                     "set MAIL_BACKEND=resend to send over HTTPS instead)")
         log.warning("Could not send the email %r: %s%s", mail.subject, e, hint)
-        return False
+        if isinstance(e, smtplib.SMTPResponseException):
+            return None if 400 <= e.smtp_code < 500 else False  # 4xx: try again later, as SMTP says
+        # couldn't connect, or the connection dropped: worth another try; anything else (refused recipient) isn't
+        return None if isinstance(e, smtplib.SMTPServerDisconnected) or not isinstance(e, smtplib.SMTPException) \
+            else False
 
 
 def _deliver_resend(mail: Mail) -> bool:
@@ -199,11 +221,11 @@ def _deliver_resend(mail: Mail) -> bool:
             why = ""
         log.warning("Could not send the email %r: Resend answered %s %s", mail.subject, e.code,
                     why.replace(mail.to, "[recipient]")[:300])
-        return False
+        return None if e.code == 429 or e.code >= 500 else False
     except (urllib.error.URLError, OSError) as e:
         log.warning("Could not send the email %r: could not reach Resend (%s)", mail.subject,
                     getattr(e, "reason", e))
-        return False
+        return None
 
 
 def _send_later(mails: list[Mail]) -> None:

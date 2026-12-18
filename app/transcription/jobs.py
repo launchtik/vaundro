@@ -383,6 +383,7 @@ class Worker:
                     # Keep the recording and wait; release_held queues it again once it fits.
                     job.status, job.error, job.stage, job.progress = HELD, reason, None, 0
                     job.duration_s = seconds
+                    job.attempts -= 1  # waiting isn't a try: else one restart after release counts as the second
                     db.commit()
                     raise Held()
                 db.commit()

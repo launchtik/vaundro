@@ -11,7 +11,8 @@
   only its SHA-256 is stored) that lives 10 minutes and takes 5 wrong codes before it ends. A
   per-account throttle (10 wrong codes in 15 minutes) stops guessing across new challenges.
 - API tokens and the MCP server keep working with their tokens alone: a token is its own secret,
-  shown once; revoke it on the account page if it leaks.
+  shown once; revoke it on the account page if it leaks. Turning 2FA on (and a password reset) revokes the
+  tokens made before, which only needed the password.
 """
 from __future__ import annotations
 
