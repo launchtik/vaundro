@@ -178,4 +178,4 @@ email address on the workspace owner's account and to [CONTACT EMAIL].
 
 ## Contact
 
-Donghwa Shin, trading as Vaundro, [BUSINESS ADDRESS], [CONTACT EMAIL], [BUSINESS PHONE]
+Donghwa Shin, trading as Vaundro, [BUSINESS ADDRESS], [CONTACT EMAIL], +82 10-8686-1969

@@ -36,12 +36,13 @@ the version each account agreed to. Change `TERMS_VERSION` whenever the terms ch
 
 ## Placeholders to fill in
 
-Business registration number, business address, privacy email (privacy@vaundro.com once its
-forwarding is set up; hello@vaundro.com until then), security / support / contact emails,
-business telephone (`[BUSINESS PHONE]`, a separate business number rather than a personal one),
+Business registration number, business address, security / support / contact emails,
 effective dates (the waitlist
 service is Kit, Inc., filled in 13 Dec 2026 from kit.com/privacy), hosting provider and region, Polar's legal entity and
 URLs, retention numbers in brackets.
+
+The business telephone (+82 10-8686-1969) and the privacy email (privacy@vaundro.com, which
+forwards to the maintainer) were filled in on 18 Dec 2026.
 
 ## Open points for the lawyer
 
