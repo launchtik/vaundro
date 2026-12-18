@@ -56,7 +56,7 @@
       <h1>Where your interview data goes.</h1>
       <p class="lead">Where interviews are stored, who can see them, and the exact moments they
         leave your server, for each way you can run Vaundro.</p>
-      <p class="checked">Describes Vaundro as of 17 December 2026. The hosted service is
+      <p class="checked">Describes Vaundro as of 18 December 2026. The hosted service is
         not open yet; its section says what is planned. For the waitlist form on this site, see the
         <a href="privacy.html">waitlist privacy notice</a>.</p>
     </div>
@@ -71,6 +71,7 @@
         <li><a href="#transcription">Transcription</a></li>
         <li><a href="#mcp">MCP connections</a></li>
         <li><a href="#hosted">Hosted Vaundro</a></li>
+        <li><a href="#deleting">When you delete something</a></li>
         <li><a href="#demo">Public demo</a></li>
         <li><a href="#other">Other connections</a></li>
       </ol>
@@ -355,9 +356,35 @@
             notifications and research digest each person can turn on or off. No newsletters or
             marketing from the app. Emails leave out interview text and comment words unless a
             workspace owner allows them.</li>
-          <li><strong>Backups:</strong> nightly, to be set up before the service opens.</li>
+          <li><strong>Backups:</strong> a copy of the database every night, encrypted on the
+            server before it leaves, stored with Cloudflare R2 (a storage service) and deleted
+            after 30 days. They will be running before the service opens.</li>
         </ul>
         <p>A full privacy policy for the hosted service will be published before it opens.</p>
+      </section>
+
+      <section id="deleting">
+        <h2>When you delete something</h2>
+        <ul>
+          <li><strong>An interview, highlight, tag, report, decision note or project</strong> goes
+            to the workspace's recycle bin for 30 days, so a mistake can be undone. After that it
+            is deleted for good. An editor can delete it for good from the bin sooner, for example
+            when a participant asks for their interview to be removed.</li>
+          <li><strong>A workspace</strong> is deleted with everything in it at once: interviews,
+            highlights, tags, reports and their earlier versions, decision notes, comments, saved
+            AI results, the saved AI key, recordings still waiting to be transcribed, and
+            everything in its recycle bin.</li>
+          <li><strong>An account</strong> is deleted with its sign-ins, API tokens and two-factor
+            settings, and with every workspace where it was the only member. Invites sent to its
+            email address are deleted too. What the person wrote in workspaces other people keep
+            stays there, without their name.</li>
+          <li><strong>What stays:</strong> the activity and access logs keep their entries for at
+            least a year. They hold email addresses, IP addresses and transcript titles, never
+            transcript text. On the hosted service, a payment record (plan and dates, no card
+            details) stays for bookkeeping, and deleted data stays in the nightly backups until
+            each copy is deleted, 30 days after it was made. On your own server, your backups
+            keep it for as long as you keep them.</li>
+        </ul>
       </section>
 
       <section id="demo">

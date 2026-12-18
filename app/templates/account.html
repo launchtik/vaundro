@@ -127,7 +127,8 @@
     {% if plan.deleted_with_account %}These workspaces have no other members and are deleted with it, including
     everything in them: {% for w in plan.deleted_with_account %}<a href="/w/{{ w.slug }}/settings">{{ w.name }}</a>{% if not loop.last %}, {% endif %}{% endfor %}.
     Download an export first if you may need them.{% endif %}
-    {% if plan.leaving %}You will leave {% for w, r in plan.leaving %}{{ w.name }}{% if not loop.last %}, {% endif %}{% endfor %}; what you added there stays.{% endif %}</p>
+    {% if plan.leaving %}You will leave {% for w, r in plan.leaving %}{{ w.name }}{% if not loop.last %}, {% endif %}{% endfor %}; what you added there stays, without your name.{% endif %}
+    Your email address stays only in the activity logs, which are kept for at least a year. {{ backup_note() }}</p>
   <form method="post" action="/account/delete" class="stack small" data-confirm="Delete your account?" data-confirm-text="This cannot be undone." data-confirm-action="Delete my account">
     <label>Password <input type="password" name="password" required autocomplete="current-password"></label>
     {% if two_factor_on %}<label>Code from your app or a recovery code <input name="code" required autocomplete="one-time-code" maxlength="40"></label>{% endif %}

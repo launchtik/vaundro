@@ -89,6 +89,9 @@ class Settings(BaseSettings):
     backup_age_recipient: str | None = None         # age1..., from `age-keygen`
     backup_prefix: str = ""                         # e.g. "prod/" to keep several servers apart
     backup_hour_utc: int = 18                       # 18:00 UTC = 03:00 in Seoul
+    # How long the bucket keeps each copy (its own lifecycle rule deletes them; Vaundro never does). Only said next
+    # to the delete buttons, so people know when deleted data is gone from backups too. Match it to the rule.
+    backup_keep_days: int = 30
 
     # Alerts by email (docs/alerts.md): the site down, server errors, a stopped backup or audit
     # copy, recordings waiting with no worker. Off until ALERT_EMAIL is set (and email, SMTP_HOST).

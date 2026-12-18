@@ -5,8 +5,12 @@ cascade): projects, transcripts, highlights, tags, saved AI results, the saved A
 key, members and invites. The audit log and the transcript access log keep their
 rows (they have no foreign keys and are kept for at least a year).
 
-Deleting an account removes the user, their sessions and API tokens, and their
-memberships. Workspaces where they are the only member are deleted with it.
+Deleting an account removes the user, their sessions and API tokens, their
+memberships, and every invite that holds their email address (ones they accepted,
+and ones still waiting for that address in other people's workspaces), so the
+address is left only in the logs. Workspaces where they are the only member are
+deleted with it. What they wrote in workspaces other people keep stays there,
+without their name (tests/test_verified_deletion.py checks all of this).
 Workspaces where they are the only owner but other people are members block the
 deletion: they must make someone else owner, or delete the workspace, first, so
 nobody else's work disappears without a decision.
@@ -14,11 +18,12 @@ nobody else's work disappears without a decision.
 from dataclasses import dataclass, field
 
 from fastapi import Request
-from sqlalchemy import delete, func, select
+from sqlalchemy import delete, func, or_, select
 from sqlalchemy.orm import Session
 
 from app import audit, auth, billing
-from app.models import BillingSubscription, Highlight, Project, Tag, Transcript, User, Workspace, WorkspaceMember
+from app.models import (BillingSubscription, Highlight, Project, Tag, Transcript, User, Workspace, WorkspaceInvite,
+                        WorkspaceMember)
 
 
 def workspace_counts(db: Session, ws: Workspace) -> dict:
@@ -94,5 +99,7 @@ def delete_account(db: Session, user: User, *, request: Request | None = None) -
                      role=role)
     audit.record(db, "account.deleted", request=request, actor=user, target=user.email,
                  workspaces_deleted=len(plan.deleted_with_account) or None)
+    db.execute(delete(WorkspaceInvite).where(or_(WorkspaceInvite.accepted_by == user.id,
+                                                 func.lower(WorkspaceInvite.email) == user.email.lower())))
     db.execute(delete(User).where(User.id == user.id))  # sessions, tokens, memberships cascade
     return plan

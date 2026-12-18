@@ -1,8 +1,9 @@
 """The recycle bin page (app/recycle_bin.py): what was deleted from a workspace, to restore or delete for good.
 
-Editors and owners see it; each item only if they could see its project. Restoring is a change to the research, so a
-workspace that is read-only because of its plan can't restore until the plan works again; deleting for good is
-always allowed, like any other delete. Emptying the whole bin is for owners.
+Editors and owners see it; each item only if they could see its project. Restoring and deleting for good both work
+while the workspace is read-only because of its plan: the bin keeps deleting what is older than its window whatever
+the plan, and the bin isn't in the export, so getting a thing back can't wait for a new plan. Emptying the whole bin
+is for owners.
 """
 import uuid
 
@@ -42,14 +43,14 @@ def bin_page(slug: str, request: Request, user: User = WebUser, db: Session = Se
     _editor(request)
     items = recycle_bin.entries(db, ws.id, user, request.state.role)
     db.commit()  # what purge_expired() removed
-    st = getattr(request.state, "plan_state", None)
     return _render(request, "bin.html", ws=ws, items=items, where=_where, bin_days=recycle_bin.days(),
-                   bin_on=recycle_bin.enabled(), can_restore=st is None or st.writable)
+                   bin_on=recycle_bin.enabled())
 
 
 @router.post("/w/{slug}/bin/{entry_id}/restore")
 def bin_restore(slug: str, entry_id: uuid.UUID, request: Request, user: User = WebUser, db: Session = SessionDep):
-    ws = _ws(request, db, slug, "editor")
+    ws = _ws(request, db, slug, "viewer")  # allowed while the workspace is read-only (see the top of this file)
+    _editor(request)
     b = _entry(request, db, ws, entry_id)
     title, kind = b.title, b.kind
     try:

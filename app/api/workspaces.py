@@ -208,8 +208,9 @@ def audit_log(request: Request, before: int | None = BeforeQuery, limit: int = Q
 
 
 # --- recycle bin (app/recycle_bin.py) -------------------------------------------------------------------------
-# Editors and owners; items from a private project only for the people who can see it. Restoring needs a
-# workspace that isn't read-only because of its plan; deleting for good is always allowed.
+# Editors and owners; items from a private project only for the people who can see it. Restoring and deleting for
+# good both work while the workspace is read-only because of its plan: the bin keeps deleting what's past its window
+# whatever the plan, and isn't in the export, so getting something back can't wait for a new plan.
 
 def _bin_item(request: Request, db: Session, ws: Workspace, entry_id: uuid.UUID):
     try:
@@ -227,8 +228,10 @@ def list_bin(request: Request, ws: Workspace = Depends(get_workspace), db: Sessi
 
 
 @router.post("/{workspace_id}/bin/{entry_id}/restore", response_model=BinRestoredOut)
-def restore_from_bin(entry_id: uuid.UUID, request: Request, ws: Workspace = Depends(get_workspace),
+def restore_from_bin(entry_id: uuid.UUID, request: Request, ws: Workspace = Depends(get_workspace_owner_action),
                      db: Session = SessionDep):
+    """Put a deleted item back where it was. Works while the workspace is read-only because of its plan."""
+    require_role(request, "editor")
     b = _bin_item(request, db, ws, entry_id)
     out = BinRestoredOut(kind=b.kind, item_id=b.item_id)
     try:

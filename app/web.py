@@ -101,6 +101,21 @@ def _bin_confirm(rest: str = "") -> str:
 templates.env.globals["bin_confirm"] = _bin_confirm
 
 
+def _backup_note() -> str:
+    """When deleted data is gone from this server's own nightly backups too (master plan step 28). Empty when the
+    server makes no backups of its own (app/backups.py): Vaundro can't know about backups made some other way."""
+    from app import backups
+    s = get_settings()
+    if not backups.enabled(s):
+        return ""
+    n = s.backup_keep_days
+    return (f"This server's nightly backups keep each copy for {n} day{'s' if n != 1 else ''}, so what you delete "
+            f"is gone from them too {n} day{'s' if n != 1 else ''} later.")
+
+
+templates.env.globals["backup_note"] = _backup_note
+
+
 def _back(request: Request, fallback: str) -> str:
     nxt = request.query_params.get("next") or ""
     return nxt if nxt.startswith("/") and not nxt.startswith("//") else fallback
