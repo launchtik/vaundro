@@ -57,7 +57,7 @@
       <p class="lead">What the code does today, what it doesn't, and who is responsible for what.
         Nothing here is a certification or a guarantee: Vaundro has not been audited by
         anyone outside the project.</p>
-      <p class="checked">Describes Vaundro as of 17 December 2026. The hosted service is
+      <p class="checked">Describes Vaundro as of 18 December 2026. The hosted service is
         not open yet; where this page talks about it, it says what is planned. Found something wrong?
         <a href="#report">Tell us</a>.</p>
     </div>
@@ -238,8 +238,8 @@
         <p><strong>Hosted:</strong> backups will be the project's job. Nightly database backups
           are planned and will be set up before the hosted service opens. They are not running
           today. How long they are kept will be published before then.</p>
-        <p>A workspace export (below) is a copy for people to read and keep. It is not a backup
-          you can restore; importing an export into another Vaundro is planned.</p>
+        <p>A workspace export (below) moves one workspace to another Vaundro. It is not a
+          backup of the server: it leaves out accounts, logs and everything secret.</p>
       </section>
 
       <section id="ai">
@@ -266,9 +266,15 @@
       <section id="export">
         <h2>Export and deletion</h2>
         <ul>
-          <li><strong>Export</strong>: an owner can download a workspace as a zip: transcripts
-            as text and JSON, highlights and tags as CSV and JSON, saved AI results, and members
-            with their roles. AI keys are never included. Each export is logged.</li>
+          <li><strong>Export</strong>: an owner can download a workspace as a zip: transcripts,
+            highlights and tags, reports, decision notes, comments, saved searches, saved AI
+            results, and members with their roles. AI keys, passwords, two-factor secrets, API
+            tokens and invite links are never included. Each export is logged.</li>
+          <li><strong>Import</strong>: an owner can load an export into a new, empty workspace on
+            this or another Vaundro. The file is checked first and refused whole if it was edited
+            or damaged, so nothing is half imported or overwritten. Members are added only if the
+            owner asks and they already have an account there, and private projects stay
+            private. Each import is logged.</li>
           <li><strong>Deleting a workspace</strong> removes everything in it from the database at
             once. The owner types the workspace's name to confirm.</li>
           <li><strong>Deleting your account</strong>: anyone can, with their password.

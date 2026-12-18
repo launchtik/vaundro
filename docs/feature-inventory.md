@@ -193,7 +193,7 @@ Checked by running `services.search` on the sample interviews (Postgres 16, 14 D
 | Capability | Status | Evidence |
 |---|---|---|
 | Workspace export as a zip (transcripts as text and JSON, highlights and tags as CSV and JSON, saved AI results, answers across projects and evidence checks, reports, decision notes, comments and mentions, saved searches, members and roles, who may see private projects; a checksum for every file; never AI keys, passwords, two-factor secrets, API tokens or invite links) | Available (owners) | `app/export.py`, `docs/export-import.md` |
-| Import of that export into an empty workspace on another (or the same) Vaundro: checked before anything is written, refused if edited, damaged or from a newer Vaundro; members only if the owner asks and they have an account; private projects stay private | Available (owners, every plan; web and API) | `app/workspace_import.py`, migration 0033, `tests/test_workspace_import.py`. Not checked in a browser yet. The website still says "planned" |
+| Import of that export into an empty workspace on another (or the same) Vaundro: checked before anything is written, refused if edited, damaged or from a newer Vaundro; members only if the owner asks and they have an account; private projects stay private | Available (owners, every plan; web and API) | `app/workspace_import.py`, migration 0033, `tests/test_workspace_import.py`. Not checked in a browser yet |
 | Delete a workspace, delete your own account | Available | `app/deletion.py` |
 | What stays after deletion | Activity and access log entries (emails, IP addresses, transcript titles, no transcript text) for at least a year, by design | migrations 0005–0006, `vaundro prune-logs` |
 | Recordings kept after transcription | Not supported (deleted) | `app/transcription/jobs.py` |
@@ -237,7 +237,7 @@ Limits live in `PLANS` in `app/billing/__init__.py` and in `site/index.html`.
 | Hosted plans | Planned, February 2027 | Site, README, comparison pages |
 | Single sign-on | Planned (Business) | Pricing table, comparison pages |
 | Direct connections to note-takers and meeting recorders | Not planned | Dropped from the pricing table 14 Dec 2026; `docs/recorder-formats.md` |
-| One-step import of a workspace export | Built (see Data ownership); the pricing table, FAQ, security page and roadmap still say planned | Pricing FAQ |
+| One-step import of a workspace export | Available (see Data ownership) | Pricing table, FAQ, security page, roadmap |
 | Hosted MCP | Planned, with the hosted launch | Pricing table |
 | Video clips and highlight reels | Not supported | Comparison pages say "not yet" |
 | Writing through MCP | Not supported | Dovetail page says Vaundro's MCP is read-only |
