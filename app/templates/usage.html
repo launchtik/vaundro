@@ -35,7 +35,7 @@
   <tr><th scope="row">Open invites</th><td>{{ invites }}{% if invites %} · <a href="/w/{{ ws.slug }}/members">See them</a>{% endif %}</td></tr>
   {% endif %}
   {% if linked is not none %}
-  <tr><th scope="row">Workspaces on this plan</th><td>{{ linked }} of {{ plan.max_workspaces }}</td></tr>
+  <tr><th scope="row">Workspaces on this plan</th><td>{{ linked }} of {{ plan.max_workspaces }}{% if org_usage %} · <a href="/org/usage">Usage across them</a>{% endif %}</td></tr>
   {% endif %}
   {% if api_per_minute %}
   <tr><th scope="row">API and MCP</th><td>{{ api_per_minute }} requests a minute for each API token</td></tr>

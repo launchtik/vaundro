@@ -28,7 +28,9 @@ workspace's owners get an email. If no plan is chosen by then, the workspace bec
 (see [below](#when-a-plan-ends-or-gets-smaller)). Nothing is deleted.
 
 To see how far you are, open the workspace's **Usage** page: hours transcribed this month,
-recordings waiting, editors and viewers, open invites and the API limit.
+recordings waiting, editors and viewers, open invites, the API limit and the hours transcribed in
+each of the last six months. On Business, the payer and organization admins also see
+[usage across all the plan's workspaces](organization.md#usage) at **Organization → Usage**.
 
 ## Plans and limits
 

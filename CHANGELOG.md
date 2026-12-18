@@ -161,6 +161,9 @@ invoices on Billing, a usage page, and a private staging copy ([docs/hosted.md](
 - Organization AI policy (Business): on `/org`, choose which AI providers and AI servers the plan's
   workspaces may use, and add instructions to every AI answer; a workspace can't save AI settings
   outside the policy. `/org/usage` counts AI calls per workspace this month. Migration 0053.
+- Organization usage (Business): `/org/usage` shows the plan's transcription hours used and left, per
+  workspace and in total, editors and viewers in each workspace, API token use and a 6-month history, beside
+  the AI calls. Numbers only ([docs/organization.md](docs/organization.md#usage)).
 
 <!-- release:if not released (off)
 ## 0.1.0 (not yet released)

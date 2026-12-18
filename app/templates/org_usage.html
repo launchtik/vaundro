@@ -1,20 +1,62 @@
 {% extends "base.html" %}
-{% block title %}AI usage{% endblock %}
-{% block crumbs %}<span>/</span><a href="/org">Organization</a><span>/</span><span>AI usage</span>{% endblock %}
+{% block title %}Organization usage{% endblock %}
+{% block crumbs %}<span>/</span><a href="/org">Organization</a><span>/</span><span>Usage</span>{% endblock %}
 {% block content %}
-<h1>AI usage</h1>
-<p class="muted">AI calls in each workspace since {{ since.strftime("%-d %B %Y") }} (UTC), counted from the answers and checks the workspaces keep. Deleted results aren't counted.</p>
-{% for rows in orgs %}
+<h1>Organization usage</h1>
+<p class="muted">What the workspaces your Business plan covers use of it. Numbers only: this page never shows research.</p>
+{% for u, ai in orgs %}
+<section class="stack" id="usage-{{ u.sub.id }}">
 {% if orgs|length > 1 %}<h2>Business plan {{ loop.index }}</h2>{% endif %}
-{% if rows %}
+<table class="list stack-sm">
+  <tbody>
+  <tr><th scope="row">Transcription</th>
+    <td><meter class="hours" min="0" max="100" value="{{ u.percent }}" aria-hidden="true"></meter>
+      {{ fmt_hours(u.used_s) if u.used_s else '0' }} of {{ fmt_hours(u.limit_s) }} hours used this month, {{ fmt_hours(u.left_s) if u.left_s else '0' }} left.
+      They reset on {{ u.resets.strftime('%-d %B %Y') }}. All the plan's workspaces share these hours.</td></tr>
+  <tr><th scope="row">API and MCP</th>
+    <td>{{ u.api_tokens }} API token{{ '' if u.api_tokens == 1 else 's' }} held by people in these workspaces, {{ u.api_tokens_used }} used in the last 30 days. Each token can make {{ u.api_per_minute }} requests a minute.</td></tr>
+  </tbody>
+</table>
+
+{% if u.workspaces %}
+<h2>This month by workspace</h2>
+<table class="list stack-sm">
+  <thead><tr><th>Workspace</th><th>Hours used</th><th>Owners and editors</th><th>Viewers</th></tr></thead>
+  <tbody>
+  {% for w in u.workspaces %}
+  <tr><td><a href="/w/{{ w.ws.slug }}/usage">{{ w.ws.name }}</a></td>
+    <td data-label="Hours used">{{ fmt_hours(w.used_s) if w.used_s else '0' }}</td>
+    <td data-label="Owners and editors">{{ w.editors }}</td><td data-label="Viewers">{{ w.viewers }}</td></tr>
+  {% endfor %}
+  {% if u.elsewhere_s %}<tr><td class="muted">Workspaces no longer on this plan</td><td data-label="Hours used">{{ fmt_hours(u.elsewhere_s) }}</td><td></td><td></td></tr>{% endif %}
+  </tbody>
+</table>
+
+<h2>Hours transcribed, last 6 months</h2>
+<p class="small muted">Recordings transcribed on this plan, by calendar month (UTC). Imported transcripts don't count.</p>
+<table class="list">
+  <thead><tr><th>Month</th><th>All workspaces</th>{% for w in u.workspaces %}<th>{{ w.ws.name }}</th>{% endfor %}</tr></thead>
+  <tbody>
+  {% for start, per, total in u.history|reverse %}
+  <tr><td class="nowrap">{{ start.strftime('%B %Y') }}</td><td data-label="All workspaces">{{ fmt_hours(total) if total else '0' }}</td>
+    {% for w in u.workspaces %}{% set s = per.get(w.ws.id, 0) %}<td data-label="{{ w.ws.name }}">{{ fmt_hours(s) if s else '0' }}</td>{% endfor %}</tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+<h2>AI calls this month</h2>
+<p class="small muted">AI calls in each workspace since {{ since.strftime("%-d %B %Y") }} (UTC), counted from the answers and checks the workspaces keep. Deleted results aren't counted.</p>
 <table class="list stack-sm">
   <thead><tr><th>Workspace</th>{% for k, label in kinds.items() %}<th>{{ label }}</th>{% endfor %}<th>Total</th></tr></thead>
   <tbody>
-  {% for w, c in rows %}
+  {% for w, c in ai %}
   <tr><td><a href="/w/{{ w.slug }}">{{ w.name }}</a></td>{% for k, label in kinds.items() %}<td data-label="{{ label }}">{{ c[k] }}</td>{% endfor %}<td data-label="Total"><strong>{{ c.values()|sum }}</strong></td></tr>
   {% endfor %}
   </tbody>
 </table>
-{% else %}<p class="muted">This plan doesn't cover any workspaces yet.</p>{% endif %}
+{% else %}
+<p class="muted">This plan doesn't cover any workspaces yet. Add one under a workspace's Billing.</p>
+{% endif %}
+</section>
 {% endfor %}
 {% endblock %}

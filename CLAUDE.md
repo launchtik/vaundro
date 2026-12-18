@@ -80,7 +80,8 @@ Product name: Vaundro (picked by the maintainer on 11 Dec 2026). The name appear
 - `app/org.py` + `app/org_web.py` organization admin (master plan step 72, migration 0051 `org_admins`): `/org` for
   the payer of a Business subscription and the organization admins they add (others 404); people, roles and open
   invites across `billing.covered_workspace_ids`, add to several workspaces, change a role, remove from all, each
-  audited in every workspace touched. Never reads research. `org.role_change_problem`/`removal_problem` are the
+  audited in every workspace touched; `/org/usage` (step 73, `org.usage`): the plan's hours pool per workspace,
+  members, API token use and a 6-month history, numbers only. Never reads research. `org.role_change_problem`/`removal_problem` are the
   membership rules the Members page shares. Plan feature `org_admin`. docs/organization.md.
 - `app/security_alerts.py` + `app/security_alerts_web.py` security alerts to owners (master plan step 79, migration
   0053 `security_alert_settings`, `security_alerts`, `notifications.alert_id`): session hooks watch new `audit_events`

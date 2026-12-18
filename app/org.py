@@ -2,18 +2,21 @@
 
 A Business subscription covers up to 5 workspaces (``billing.covered_workspace_ids``). Its payer, and the
 organization admins the payer adds (``org_admins``, migration 0051), manage the members of all of them in one
-place, /org (``app/org_web.py``). This module never reads research: only workspaces, members, roles and
-invites. An organization admin sees a workspace's content only as one of its members.
+place, /org (``app/org_web.py``), and see what they use of the plan at /org/usage (step 73). This module never
+reads research: only workspaces, members, roles, invites and usage numbers. An organization admin sees a
+workspace's content only as one of its members.
 """
 import uuid
 from dataclasses import dataclass, field
+from datetime import datetime, timedelta
 
 from fastapi import HTTPException, Request
-from sqlalchemy import or_, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from app import audit, auth, billing, workspace_rules
-from app.models import BillingSubscription, OrgAdmin, User, Workspace, WorkspaceInvite, WorkspaceMember
+from app.models import (ApiToken, BillingSubscription, OrgAdmin, TranscriptionUsage, User, Workspace, WorkspaceInvite,
+                        WorkspaceMember)
 
 
 def _manages(sub: BillingSubscription) -> bool:
@@ -198,3 +201,84 @@ def remove_admin(db: Session, request: Request, actor: User, sub: BillingSubscri
         audit.record(db, "org_admin.removed", request=request, actor=actor, workspace_id=ws.id, target=email)
     db.delete(a)
     return f"{email} is no longer an organization admin."
+
+
+# --- usage (master plan step 73, /org/usage) ---------------------------------------------------------
+
+API_DAYS = 30
+
+
+@dataclass
+class WorkspaceUsage:
+    ws: Workspace
+    used_s: float = 0.0  # this plan month, from this subscription's pool
+    editors: int = 0     # owners and editors
+    viewers: int = 0
+
+
+@dataclass
+class Usage:
+    sub: BillingSubscription
+    limit_s: float
+    used_s: float                 # the whole pool this plan month: equals billing.usage.allowance(...).used_s
+    resets: datetime
+    workspaces: list[WorkspaceUsage]
+    elsewhere_s: float            # pool hours used by workspaces no longer on the plan
+    history: list[tuple[datetime, dict, float]]  # (month start, workspace id -> seconds, total), oldest first
+    api_per_minute: int
+    api_tokens: int               # tokens held by members of the covered workspaces
+    api_tokens_used: int          # ... used in the last API_DAYS days
+
+    @property
+    def left_s(self) -> float:
+        return max(self.limit_s - self.used_s, 0.0)
+
+    @property
+    def percent(self) -> int:
+        return min(100, int(round(100 * self.used_s / self.limit_s))) if self.limit_s else 100
+
+
+def usage(db: Session, sub: BillingSubscription, now: datetime | None = None, months: int = 6) -> Usage:
+    """What a Business subscription's workspaces use of its plan. Numbers only, never research.
+
+    Hours are the subscription's ``transcription_usage`` rows (the pool every covered workspace draws on), so a
+    workspace outside the plan never counts and the total is the same as each workspace's allowance."""
+    from app.account_web import _month_starts
+    from app.billing import usage as plan_usage
+    now = now or billing.now()
+    plan = billing.PLANS[sub.plan]
+    wss = workspaces(db, sub)
+    by_id = {w.id: WorkspaceUsage(w) for w in wss}
+    start, resets = plan_usage.month_of(sub, now)
+    pool = TranscriptionUsage.billing_subscription_id == sub.id
+    used = dict(db.execute(select(TranscriptionUsage.workspace_id, func.sum(TranscriptionUsage.seconds))
+                           .where(pool, TranscriptionUsage.recorded_at >= start)
+                           .group_by(TranscriptionUsage.workspace_id)).all())
+    for ws_id, s in used.items():
+        if ws_id in by_id:
+            by_id[ws_id].used_s = float(s or 0)
+    total = float(sum(s or 0 for s in used.values()))
+    if by_id:
+        for ws_id, role, n in db.execute(select(WorkspaceMember.workspace_id, WorkspaceMember.role, func.count())
+                                         .where(WorkspaceMember.workspace_id.in_(by_id))
+                                         .group_by(WorkspaceMember.workspace_id, WorkspaceMember.role)):
+            if role == "viewer":
+                by_id[ws_id].viewers += n
+            else:
+                by_id[ws_id].editors += n
+
+    starts = _month_starts(now, months)
+    m = func.date_trunc("month", TranscriptionUsage.recorded_at, "UTC")
+    per: dict = {}
+    for month, ws_id, s in db.execute(select(m, TranscriptionUsage.workspace_id, func.sum(TranscriptionUsage.seconds))
+                                      .where(pool, TranscriptionUsage.recorded_at >= starts[0])
+                                      .group_by(m, TranscriptionUsage.workspace_id)):
+        per.setdefault((month.year, month.month), {})[ws_id] = float(s or 0)
+    history = [(s, per.get((s.year, s.month), {}), sum(per.get((s.year, s.month), {}).values())) for s in starts]
+
+    members = select(WorkspaceMember.user_id).where(WorkspaceMember.workspace_id.in_(by_id)).distinct()
+    tokens = db.execute(select(func.count(), func.count().filter(ApiToken.last_used_at >= now - timedelta(days=API_DAYS)))
+                        .where(ApiToken.user_id.in_(members))).one() if by_id else (0, 0)
+    return Usage(sub, plan.transcription_hours * 3600.0, total, resets, list(by_id.values()),
+                 total - sum(w.used_s for w in by_id.values()), history, plan.api_per_minute,
+                 tokens[0], tokens[1])
