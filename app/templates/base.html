@@ -52,6 +52,11 @@
     <li><a href="/w/{{ ws.slug }}/evidence"{% if path == '/w/' ~ ws.slug ~ '/evidence' %} aria-current="page"{% elif path.startswith('/w/' ~ ws.slug ~ '/evidence/') %} aria-current="true"{% endif %}>Weigh the evidence</a></li>
   </ul>
   {%- endif %}
+  {%- if role in ('editor', 'owner') %}
+  <ul class="side-list side-bin">
+    <li><a href="/w/{{ ws.slug }}/bin"{% if path == '/w/' ~ ws.slug ~ '/bin' %} aria-current="page"{% endif %}>Recycle bin</a></li>
+  </ul>
+  {%- endif %}
   <h2 class="side-h">People</h2>
   <ul class="side-list">
     <li><a href="/w/{{ ws.slug }}/members"{% if path == '/w/' ~ ws.slug ~ '/members' %} aria-current="page"{% endif %}>Members</a></li>

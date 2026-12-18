@@ -58,7 +58,7 @@ def test_transcript_page_confirms_and_moves_delete_highlight(client):
     assert "Its note goes with it." in form
     assert '<button class="link quiet-danger" aria-label="Delete highlight">Delete</button>' in card
     # Deleting the transcript names how many highlights go with it
-    assert 'data-confirm="Delete this transcript?" data-confirm-text="Its 1 highlight goes with it. This cannot be undone."' in page
+    assert 'data-confirm="Delete this transcript?" data-confirm-text="Its 1 highlight goes with it. It stays in the recycle bin for 30 days."' in page
     # Tag suggestions: the datalist stays for pages without the script; the popover's field takes several names
     assert '<datalist id="taglist"><option value="Export"></datalist>' in page
     assert 'list="taglist"' in card

@@ -18,7 +18,8 @@ Viewers can comment and reply as well as editors and owners. You can edit your
 own comments; edited ones say so. You can delete your own comments, and a
 workspace owner can delete anyone's (that shows in the audit log). A deleted
 comment with replies leaves a short "deleted" line so the replies still read.
-Deleting a highlight, interview, report or decision note deletes its comments.
+Deleting a highlight, interview, report or decision note deletes its comments;
+restoring it from the recycle bin ([recycle-bin.md](recycle-bin.md)) brings them back.
 
 A highlight, interview, report or note can hold up to 500 comments, replies
 included. A comment can be up to 5,000 characters.

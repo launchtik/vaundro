@@ -57,6 +57,8 @@ Product name: Vaundro (picked by the maintainer on 11 Dec 2026). The name appear
   and the inbox (`notifications`: mention, reply, assigned owner; hidden once the project can't be seen); migration
   0031. `app/comments_web.py` routes `/p/{id}/comments`, `/p/{id}/h/{hid}` (one highlight's page) and `/inbox`.
   Writing is plan feature `comments`. No email yet. docs/comments.md.
+- `app/recycle_bin.py` recycle bin (migration 0034 `bin_items`): deletes still delete, but `recycle_bin.put()` first copies the row and everything Postgres would delete with it (found from the foreign keys, so new tables are covered) and the pointers it empties; restore puts them back and relinks. Use `recycle_bin.put(db, kind, obj, actor=...)` instead of `db.delete()` for projects, transcripts, highlights, tags, reports and decisions. `app/bin_web.py` `/w/{slug}/bin`; API under `/api/v1/workspaces/{id}/bin`. `BIN_DAYS` (0 = off). docs/recycle-bin.md.
+- `app/versions.py` version history for reports and decision notes (migration 0034 `report_versions`, `decision_versions`), saved by session hooks on commit (actor from `db.info["actor_id"]`, set by `web_user` and `current_user`); `app/history_web.py` `/p/{id}/r|d/{id}/history`. Plan feature `version_history` (Team+); versions are saved on every plan. Changes made with plain SQL must call `versions.touch()`.
 - `app/ai/` AI analysis: `providers.py` (AIProvider protocol, AnthropicProvider, FakeProvider for tests,
   `get_provider`: a workspace's own settings (key, or an `openai`/`azure` server URL) win and then use only the
   workspace's key; otherwise env `AI_*` with `AI_API_KEY` > `ANTHROPIC_API_KEY`/`OPENAI_API_KEY`/`AZURE_OPENAI_API_KEY`),

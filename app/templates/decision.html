@@ -199,6 +199,7 @@
   <ol class="history">
     {% for ev in dv.history %}<li><time datetime="{{ ev.e.created_at.isoformat() }}">{{ ev.e.created_at.strftime('%-d %b %Y, %H:%M') }}</time> {{ ev.text }}</li>{% endfor %}
   </ol>
+  <p class="small"><a href="{{ base }}/history">Earlier versions of the text, evidence and linked reports</a> {{ plan_note(plan_state, 'version_history') }}</p>
 </section>
 </article>
 
@@ -207,7 +208,7 @@
 {% if can_edit %}
 <details class="settings">
   <summary class="muted">Delete this decision note</summary>
-  <form method="post" action="{{ base }}/delete" data-confirm="Delete “{{ d.title }}”?" data-confirm-text="The note and its history go for good. Its highlights and reports stay in the project." data-confirm-action="Delete decision note">
+  <form method="post" action="{{ base }}/delete" data-confirm="Delete “{{ d.title }}”?" data-confirm-text="{{ bin_confirm('Its highlights and reports stay in the project.') }}" data-confirm-action="Delete decision note">
     <button class="danger">Delete decision note</button></form>
 </details>
 {% endif %}

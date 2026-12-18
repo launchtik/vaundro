@@ -161,6 +161,16 @@ docker compose up -d --build
 
 The app applies any newer database migrations when it starts.
 
+## The recycle bin is not a backup either
+
+Deleted projects, interviews, highlights, tags, reports and decision notes stay in
+the workspace's recycle bin for `BIN_DAYS` (30 by default) and can be restored from
+there ([recycle-bin.md](recycle-bin.md)). The bin lives in the same database, so it
+doesn't protect against losing the database. It is in backups like everything else:
+a restored backup brings back the bin as it was that night. Deleting something for
+good from the bin doesn't remove it from backups made before; those expire on their
+own schedule.
+
 ## Workspace export is not a backup
 
 Owners can download one workspace as a zip (**Settings, export and delete**). It has

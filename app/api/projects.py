@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Reques
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app import access_log, audit, services
+from app import access_log, audit, recycle_bin, services
 from app.api.deps import SessionDep, get_project
 from app.importers.dovetail_csv import CsvImportError, import_dovetail_csv
 from app.models import Highlight, Project, Tag, Transcript
@@ -33,7 +33,7 @@ def update_project(body: ProjectUpdate, project: Project = Depends(get_project),
 def delete_project(request: Request, project: Project = Depends(get_project), db: Session = SessionDep):
     audit.record(db, "project.deleted", request=request, workspace_id=project.workspace_id, target=project.name,
                  project_id=str(project.id))
-    db.delete(project)
+    recycle_bin.put(db, "project", project, actor=getattr(request.state, "user", None))
     db.commit()
     return Response(status_code=204)
 
@@ -126,7 +126,7 @@ def delete_transcript(transcript_id: uuid.UUID, request: Request, project: Proje
     t = _transcript(db, project, transcript_id)
     audit.record(db, "transcript.deleted", request=request, workspace_id=project.workspace_id, target=t.title,
                  project=project.name)
-    db.delete(t)
+    recycle_bin.put(db, "transcript", t, actor=getattr(request.state, "user", None))
     db.commit()
     return Response(status_code=204)
 
@@ -180,7 +180,7 @@ def delete_highlight(highlight_id: uuid.UUID, request: Request, project: Project
     h = _highlight(db, project, highlight_id)
     audit.record(db, "highlight.deleted", request=request, workspace_id=project.workspace_id,
                  target=audit.preview(h.text), project=project.name)
-    db.delete(h)
+    recycle_bin.put(db, "highlight", h, actor=getattr(request.state, "user", None))
     db.commit()
     return Response(status_code=204)
 

@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}{{ item.title }} · History{% endblock %}
+{%- set it = snap['item'] %}
+{%- set v = row.v %}
+{%- set when = v.saved_at.strftime('%-d %b %Y, %H:%M') %}
+{% block crumbs %}<span>/</span><a href="/p/{{ project.id }}">{{ project.name }}</a><span>/</span><a href="{{ base }}">{{ item.title|truncate(40) }}</a><span>/</span><a href="{{ base }}/history">History</a><span>/</span><span>{{ when }}</span>{% endblock %}
+
+{% macro quotes(rows) -%}
+<ul class="rq-list">
+  {% for q in rows %}<li class="rq{{ ' against' if q.stance == 'contradicts' }}"><blockquote>{{ q.quote }}</blockquote>
+    <p class="rq-src small muted">{{ q.transcript_title or 'Not linked to an interview' }}{% if q.participant %}, {{ q.participant }}{% endif %}{% if q.stance == 'contradicts' %} · against{% endif %}</p></li>
+  {% endfor %}
+</ul>
+{%- endmacro %}
+
+{% block content %}
+<p class="version-bar small">
+  {% if row.current %}This is the current version, saved {{ when }}{% if row.by %} by {{ row.by }}{% endif %}.
+  {% else %}You are looking at the version saved {{ when }}{% if row.by %} by {{ row.by }}{% endif %}. <a href="{{ base }}">See the current {{ noun }}</a>.{% endif %}
+  {% if can_edit and not row.current %}
+  <form method="post" action="{{ base }}/history/{{ v.id }}/restore" class="inline" data-confirm="Restore the version saved {{ when }}?" data-confirm-text="The {{ noun }} goes back to this version. What it says now is saved as a version first." data-confirm-action="Restore this version"><button class="secondary">Restore this version</button></form>
+  {% endif %}
+</p>
+
+<article class="report version-view">
+<header class="report-head">
+  <p class="report-kicker">{{ 'Research report' if kind == 'report' else 'Decision note' }}</p>
+  <h1>{{ it.title }}</h1>
+  {% if kind == 'decision' and (it.decided_on or it.decided_by) %}<p class="small muted">Decided{% if it.decided_on %} on {{ it.decided_on }}{% endif %}{% if it.decided_by %} by {{ it.decided_by }}{% endif %}</p>{% endif %}
+</header>
+
+{% if kind == 'report' %}
+{% for key, label in [('summary', 'Summary'), ('objectives', 'Objectives')] %}{% if it[key] %}<section class="report-sec"><h2>{{ label }}</h2><div class="report-prose">{{ it[key] }}</div></section>{% endif %}{% endfor %}
+{% set fs = snap.get('findings') or [] %}{% set qs = snap.get('quotes') or [] %}
+{% if fs %}
+<section class="report-sec">
+  <h2>Findings <small class="muted">{{ fs|length }}</small></h2>
+  {% for f in fs %}
+  <section class="finding"><h3>{{ loop.index }}. {{ f.title }}</h3>{% if f.body %}<div class="report-prose">{{ f.body }}</div>{% endif %}
+    {{ quotes(qs|selectattr('finding_id', 'equalto', f.id)|list) }}</section>
+  {% endfor %}
+</section>
+{% endif %}
+{% set loose = qs|selectattr('finding_id', 'none')|list %}
+{% if loose %}<section class="report-sec"><h2>Quotes <small class="muted">{{ loose|length }}</small></h2>{{ quotes(loose) }}</section>{% endif %}
+{% for key, label in [('limitations', 'Limitations'), ('recommendations', 'Recommendations')] %}{% if it[key] %}<section class="report-sec"><h2>{{ label }}</h2><div class="report-prose">{{ it[key] }}</div></section>{% endif %}{% endfor %}
+{% else %}
+{% for key, label in [('question', 'Research question'), ('outcome', 'What was decided'), ('rationale', 'Why')] %}{% if it[key] %}<section class="report-sec"><h2>{{ label }}</h2><div class="report-prose">{{ it[key] }}</div></section>{% endif %}{% endfor %}
+{% set ev = snap.get('evidence') or [] %}
+{% set for_ = ev|rejectattr('stance', 'equalto', 'contradicts')|list %}{% set against = ev|selectattr('stance', 'equalto', 'contradicts')|list %}
+{% if for_ %}<section class="report-sec"><h2>Evidence for <small class="muted">{{ for_|length }}</small></h2>{{ quotes(for_) }}</section>{% endif %}
+{% if against %}<section class="report-sec"><h2>Evidence against <small class="muted">{{ against|length }}</small></h2>{{ quotes(against) }}</section>{% endif %}
+{% set links = snap.get('links') or [] %}
+{% if links %}<section class="report-sec"><h2>Based on</h2><ul>{% for l in links %}<li>{{ l.report_title }}{% if l.finding_title %}: {{ l.finding_title }}{% endif %}</li>{% endfor %}</ul></section>{% endif %}
+{% endif %}
+</article>
+{% endblock %}

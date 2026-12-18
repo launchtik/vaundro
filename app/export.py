@@ -61,6 +61,9 @@ NOT_EXPORTED = {
     "transcription_jobs": "work in progress on this server", "transcription_audio": "recordings are never kept",
     "notifications": "each person's inbox; the comments and mentions themselves are exported",
     "alembic_version": "server",
+    "bin_items": "deleted items wait in the recycle bin on this server; restore one before exporting to include it",
+    "report_versions": "earlier versions stay on this server; the export holds each report as it is now",
+    "decision_versions": "earlier versions stay on this server; the export holds each decision note as it is now",
 }
 
 README = """Vaundro workspace export

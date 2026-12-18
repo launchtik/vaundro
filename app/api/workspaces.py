@@ -5,10 +5,10 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app import access_log, audit, auth, deletion, export, services, spread, workspace_import
+from app import access_log, audit, auth, deletion, export, recycle_bin, services, spread, workspace_import
 from app.api.deps import SessionDep, UserDep, get_workspace, get_workspace_owner_action, require_role
 from app.models import Project, Tag, User, Workspace
-from app.schemas import AuditEventOut, TranscriptViewOut, ProjectIn, ProjectOut, SearchHit, TagIn, TagUpdate, TagWithCount, WorkspaceIn, WorkspaceOut
+from app.schemas import AuditEventOut, BinItemOut, BinRestoredOut, TranscriptViewOut, ProjectIn, ProjectOut, SearchHit, TagIn, TagUpdate, TagWithCount, WorkspaceIn, WorkspaceOut
 
 router = APIRouter(prefix="/workspaces", tags=["workspaces"])
 # Log ids are Postgres bigints; a larger number is refused instead of failing in the database.
@@ -184,7 +184,7 @@ def update_tag(tag_id: uuid.UUID, body: TagUpdate, request: Request, ws: Workspa
 def delete_tag(tag_id: uuid.UUID, request: Request, ws: Workspace = Depends(get_workspace), db: Session = SessionDep):
     tag = _tag(request, db, ws, tag_id)
     audit.record(db, "tag.deleted", request=request, workspace_id=ws.id, target=tag.name)
-    db.delete(tag)
+    recycle_bin.put(db, "tag", tag, actor=getattr(request.state, "user", None))
     db.commit()
     return Response(status_code=204)
 
@@ -204,3 +204,45 @@ def audit_log(request: Request, before: int | None = BeforeQuery, limit: int = Q
     the AI key, and deletions. Owners only. Page with `before` (the smallest `id` you have)."""
     require_role(request, "owner")
     return audit.for_workspace(db, ws.id, limit=limit, before=before)
+
+
+# --- recycle bin (app/recycle_bin.py) -------------------------------------------------------------------------
+# Editors and owners; items from a private project only for the people who can see it. Restoring needs a
+# workspace that isn't read-only because of its plan; deleting for good is always allowed.
+
+def _bin_item(request: Request, db: Session, ws: Workspace, entry_id: uuid.UUID):
+    try:
+        return recycle_bin.get(db, ws.id, entry_id, request.state.user, request.state.role)
+    except LookupError:
+        raise HTTPException(404, "not in the recycle bin")
+
+
+@router.get("/{workspace_id}/bin", response_model=list[BinItemOut])
+def list_bin(request: Request, ws: Workspace = Depends(get_workspace), db: Session = SessionDep):
+    require_role(request, "editor")
+    items = [e.item for e in recycle_bin.entries(db, ws.id, request.state.user, request.state.role)]
+    db.commit()
+    return items
+
+
+@router.post("/{workspace_id}/bin/{entry_id}/restore", response_model=BinRestoredOut)
+def restore_from_bin(entry_id: uuid.UUID, request: Request, ws: Workspace = Depends(get_workspace),
+                     db: Session = SessionDep):
+    b = _bin_item(request, db, ws, entry_id)
+    out = BinRestoredOut(kind=b.kind, item_id=b.item_id)
+    try:
+        recycle_bin.restore(db, b, request=request)
+    except recycle_bin.BinError as e:
+        db.rollback()
+        raise HTTPException(409, str(e))
+    db.commit()
+    return out
+
+
+@router.delete("/{workspace_id}/bin/{entry_id}", status_code=204)
+def delete_from_bin(entry_id: uuid.UUID, request: Request, ws: Workspace = Depends(get_workspace_owner_action),
+                    db: Session = SessionDep):
+    require_role(request, "editor")
+    recycle_bin.delete_forever(db, _bin_item(request, db, ws, entry_id), request=request)
+    db.commit()
+    return Response(status_code=204)

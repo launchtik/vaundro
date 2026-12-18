@@ -21,7 +21,8 @@ from sqlalchemy.orm import Session, defer
 
 from app.importers.common import clean_text
 from app import textmatch
-from app import access_log, audit, auth, billing, citations, onboarding, recording, search_view, services, spread, terms, usage
+from app import (access_log, audit, auth, billing, citations, onboarding, recording, recycle_bin, search_view, services,
+                 spread, terms, usage)
 from app.ai import analysis
 from app.ai import settings as ai_settings
 from app.ai.providers import AIError
@@ -80,6 +81,24 @@ def _redirect(url: str, msg: str | None = None) -> RedirectResponse:
         url, _, frag = url.partition("#")
         url += ("&" if "?" in url else "?") + flash.query(msg) + (f"#{frag}" if frag else "")
     return RedirectResponse(url, status_code=303)
+
+
+def _bin_note() -> str:
+    """Added to the notice after a delete, so people know it can come back."""
+    if not recycle_bin.enabled():
+        return ""
+    n = recycle_bin.days()
+    return f" You can restore it from the recycle bin for {n} day{'s' if n != 1 else ''}."
+
+
+def _bin_confirm(rest: str = "") -> str:
+    """The second line of a delete confirmation: where the item goes, then ``rest``."""
+    first = (f"It stays in the recycle bin for {recycle_bin.days()} day{'s' if recycle_bin.days() != 1 else ''}."
+             if recycle_bin.enabled() else "This cannot be undone.")
+    return f"{first} {rest}".strip()
+
+
+templates.env.globals["bin_confirm"] = _bin_confirm
 
 
 def _back(request: Request, fallback: str) -> str:
@@ -153,6 +172,7 @@ def web_user(request: Request, db: Session = SessionDep) -> User:
         raise TermsNotAccepted()
     from app import comments
     request.state.inbox_unread = comments.unread_count(db, user)
+    db.info["actor_id"] = user.id  # who saved a report or decision version (app/versions.py)
     return user
 
 
@@ -587,9 +607,9 @@ def delete_tag(slug: str, tag_id: uuid.UUID, request: Request, user: User = WebU
     tag = _tag(request, db, ws, tag_id)
     name = tag.name
     audit.record(db, "tag.deleted", request=request, actor=user, workspace_id=ws.id, target=name)
-    db.delete(tag)
+    recycle_bin.put(db, "tag", tag, actor=user)
     db.commit()
-    return _redirect(_back(request, f"/w/{slug}"), f"Deleted tag “{name}”. Its highlights are kept.")
+    return _redirect(_back(request, f"/w/{slug}"), f"Deleted tag “{name}”. Its highlights are kept.{_bin_note()}")
 
 
 def _uuid_or_none(value: str) -> uuid.UUID | None:
@@ -771,9 +791,9 @@ def delete_project(request: Request, project_id: uuid.UUID, confirm: str = Form(
         return _redirect(f"/p/{p.id}", "Type the project name exactly to delete it.")
     audit.record(db, "project.deleted", request=request, actor=user, workspace_id=ws.id, target=p.name,
                  project_id=str(p.id))
-    db.delete(p)
+    recycle_bin.put(db, "project", p, actor=user)
     db.commit()
-    return _redirect(f"/w/{ws.slug}", f"Deleted project “{p.name}”.")
+    return _redirect(f"/w/{ws.slug}", f"Deleted project “{p.name}”.{_bin_note()}")
 
 
 @router.post("/p/{project_id}/transcripts/paste")
@@ -1084,9 +1104,9 @@ def delete_transcript(request: Request, project_id: uuid.UUID, transcript_id: uu
     t = _transcript(db, p, transcript_id)
     audit.record(db, "transcript.deleted", request=request, actor=user, workspace_id=p.workspace_id, target=t.title,
                  project=p.name)
-    db.delete(t)
+    recycle_bin.put(db, "transcript", t, actor=user)
     db.commit()
-    return _redirect(f"/p/{p.id}", f"Deleted “{t.title}” and its highlights.")
+    return _redirect(f"/p/{p.id}", f"Deleted “{t.title}” and its highlights.{_bin_note()}")
 
 
 @router.post("/p/{project_id}/t/{transcript_id}/highlights")
@@ -1176,9 +1196,9 @@ def delete_highlight(project_id: uuid.UUID, highlight_id: uuid.UUID, request: Re
     back = _back(request, f"/p/{p.id}/t/{h.transcript_id}" if h.transcript_id else f"/p/{p.id}/highlights")
     audit.record(db, "highlight.deleted", request=request, actor=user, workspace_id=p.workspace_id,
                  target=audit.preview(h.text), project=p.name)
-    db.delete(h)
+    recycle_bin.put(db, "highlight", h, actor=user)
     db.commit()
-    return _redirect(back.split("#")[0], "Highlight deleted.")
+    return _redirect(back.split("#")[0], f"Highlight deleted.{_bin_note()}")
 
 
 # --- AI ---------------------------------------------------------------------------
