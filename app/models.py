@@ -70,7 +70,7 @@ class BillingNotice(Base):
     """A billing email already sent to a workspace's owners (app/billing/notices.py), so each goes once."""
     __tablename__ = "billing_notices"
     workspace_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("workspaces.id", ondelete="CASCADE"), primary_key=True)
-    kind: Mapped[str] = mapped_column(Text, primary_key=True)        # trial_ending | payment_failed | plan_ended | plan_limits
+    kind: Mapped[str] = mapped_column(Text, primary_key=True)        # trial_ending | payment_failed | plan_ended | plan_limits | hours_80 | hours_used_up
     period_key: Mapped[str] = mapped_column(Text, primary_key=True)  # which trial or billing period
     sent_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
