@@ -108,6 +108,9 @@ gets them as they go out. New migrations (0015 to 0046) run on start.
   content ([docs/admin-dashboard.md](docs/admin-dashboard.md)).
 - New guides: [using the hosted service](docs/hosted-guide.md), an [FAQ](docs/faq.md) and
   [Claude and MCP](docs/mcp.md).
+- Railway: step-by-step setup from the ready-made image, adding the transcription worker,
+  and updating ([docs/installation.md](docs/installation.md#deploy-on-railway)). The
+  one-click Railway template is built from the same spec (`deploy/railway/template.toml`).
 
 ### Hosted plans
 
