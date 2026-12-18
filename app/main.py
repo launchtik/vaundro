@@ -14,7 +14,7 @@ from app import (alerts, auth, backups, billing, bin_web, comments_web, decision
                  mcp_server, ops_responses, ops_web, railway_audit, recycle_bin, reports_web, search_web, share_web, support_web,
                  usage_web, web, web_auth,
                  web_two_factor, web_workspace_rules)
-from app import imports_web
+from app import imports_web, org_web
 from app import account_web, automations, automations_web, redaction_web, cross_web, digest, email_web, evidence_web, tag_rules_web, collections_web, ai_team_web, webhooks, webhooks_web
 from app import scheduled_exports, scheduled_exports_web
 from app.ai import tag_suggest
@@ -112,6 +112,7 @@ app.include_router(history_web.router)  # also turns on version saving (app/vers
 app.include_router(email_web.router)
 app.include_router(scheduled_exports_web.router)
 app.include_router(ops_web.router)
+app.include_router(org_web.router)
 app.include_router(ops_responses.router)
 app.include_router(support_web.router)  # /help, /support, /ops/support
 app.add_route(mcp_server.WEB_PATH, mcp_server.web_mount, methods=["GET", "POST", "DELETE"],

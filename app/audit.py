@@ -78,6 +78,8 @@ LABELS = {
     "member.role_changed": "Role changed",
     "member.removed": "Member removed",
     "member.left": "Member left",
+    "org_admin.added": "Organization admin added",
+    "org_admin.removed": "Organization admin removed",
     "invite.created": "Invite link created",
     "invite.revoked": "Invite link revoked",
     "invite.accepted": "Invite accepted",

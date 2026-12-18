@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Organization{% endblock %}
+{% block crumbs %}<span>/</span><span>Organization</span>{% endblock %}
+{% block content %}
+<h1>Organization</h1>
+<p class="muted">People and roles across the workspaces your Business plan covers. This page never shows research; you see a workspace's projects only if you are one of its members.</p>
+{% for o in orgs %}{% set sid = o.sub.id %}{% set payer = is_payer(o.sub, user) %}
+<section class="stack" id="org-{{ sid }}">
+{% if orgs|length > 1 %}<h2>Business plan {{ loop.index }}</h2>{% endif %}
+{% if not o.workspaces %}
+<p class="muted">This plan doesn't cover any workspaces yet. Add one under a workspace's Billing.</p>
+{% else %}
+<h2>People</h2>
+<table class="list stack-sm">
+  <thead><tr><th>Person</th>{% for w in o.workspaces %}<th><a href="/w/{{ w.slug }}/members">{{ w.name }}</a></th>{% endfor %}<th><span class="visually-hidden">Actions</span></th></tr></thead>
+  <tbody>
+  {% for p in o.people %}
+  <tr>
+    <td class="who">{{ p.user.display_name }}{% if p.user.name %} <span class="muted">{{ p.user.email }}</span>{% endif %}
+      {%- if p.user.id == o.sub.user_id %} <span class="badge">pays</span>{% endif %}
+      {%- if p.roles|length > 1 %} <span class="badge">in {{ p.roles|length }} workspaces</span>{% endif %}</td>
+    {% for w in o.workspaces %}
+    <td data-label="{{ w.name }}" class="nowrap">
+      {% if w.id in p.roles %}
+      <form method="post" action="/org/{{ sid }}/role" class="inline small">
+        <input type="hidden" name="ws_id" value="{{ w.id }}"><input type="hidden" name="user_id" value="{{ p.user.id }}">
+        <select name="role" aria-label="Role for {{ p.user.email }} in {{ w.name }}">{% for r in roles %}<option {% if r == p.roles[w.id] %}selected{% endif %}>{{ r }}</option>{% endfor %}</select>
+        <button class="secondary">Change</button>
+      </form>
+      {% else %}<span class="muted">not a member</span>{% endif %}
+    </td>
+    {% endfor %}
+    <td><form method="post" action="/org/{{ sid }}/people/{{ p.user.id }}/remove" data-confirm="Remove {{ p.user.name or p.user.email }} from all of these workspaces?" data-confirm-text="They can no longer open their projects. Workspaces that need them as owner keep them." data-confirm-action="Remove everywhere"><button class="danger small">Remove from all</button></form></td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% if o.in_several %}<p class="muted small">In more than one workspace: {% for p in o.in_several %}{{ p.user.email }}{% if not loop.last %}, {% endif %}{% endfor %}.</p>{% endif %}
+
+<h2>Add someone to several workspaces</h2>
+<form method="post" action="/org/{{ sid }}/add">
+  <p class="inline">
+    <input type="email" name="email" required placeholder="Email of someone with an account" aria-label="Email">
+    <select name="role" aria-label="Role"><option>editor</option><option>viewer</option><option>owner</option></select>
+  </p>
+  <fieldset><legend class="small">Workspaces</legend>
+    {% for w in o.workspaces %}<label class="small"><input type="checkbox" name="ws" value="{{ w.id }}"> {{ w.name }}</label> {% endfor %}
+  </fieldset>
+  <button>Add</button>
+</form>
+<p class="muted small">People without an account here get an invite link from a workspace's Members page.</p>
+
+{% set open = o.invites.values()|sum(start=[]) %}
+{% if open %}
+<h2>Open invite links</h2>
+<table class="list stack-sm">
+  <thead><tr><th>Workspace</th><th>For</th><th>Role</th><th>Expires</th></tr></thead>
+  <tbody>
+  {% for w in o.workspaces %}{% for i in o.invites[w.id] %}
+  <tr><td><a href="/w/{{ w.slug }}/members">{{ w.name }}</a></td><td class="who">{{ i.email or 'anyone with the link' }}</td><td data-label="Role">{{ i.role }}</td><td data-label="Expires" class="nowrap">{{ i.expires_at.strftime('%Y-%m-%d') }}</td></tr>
+  {% endfor %}{% endfor %}
+  </tbody>
+</table>
+{% endif %}
+{% endif %}
+
+<h2>Organization admins</h2>
+<p class="muted small">They manage people and roles here, like the person who pays. They see research only in workspaces they are members of.</p>
+{% if o.admins %}
+<ul class="plain small">
+  {% for a in o.admins %}
+  <li>{{ a.user.email }}{% if payer or a.user_id == user.id %}
+    <form method="post" action="/org/{{ sid }}/admins/{{ a.user_id }}/remove" class="inline"><button class="secondary small">{% if a.user_id == user.id %}Step down{% else %}Remove{% endif %}</button></form>{% endif %}</li>
+  {% endfor %}
+</ul>
+{% else %}<p class="muted small">None yet.</p>{% endif %}
+{% if payer %}
+<form method="post" action="/org/{{ sid }}/admins" class="inline">
+  <input type="email" name="email" required placeholder="Email of someone with an account" aria-label="Email of the new organization admin">
+  <button>Add admin</button>
+</form>
+{% endif %}
+</section>
+{% endfor %}
+{% endblock %}

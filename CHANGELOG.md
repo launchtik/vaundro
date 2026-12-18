@@ -6,7 +6,7 @@ What changed in each Vaundro release, newest first. Upgrading is described in
 ## Not yet released
 
 On `main` since 0.1.0. Self-hosted servers get these with the next release; the hosted service
-gets them as they go out. New migrations (0015 to 0050) run on start.
+gets them as they go out. New migrations (0015 to 0051) run on start.
 
 ### Research
 
@@ -147,6 +147,10 @@ requests a minute per plan, 80% and 100% hour emails, read-only instead of delet
 ends, owners choosing who stays an editor after a downgrade, cancel and undo, payments and
 invoices on Billing, a usage page, and a private staging copy ([docs/hosted.md](docs/hosted.md),
 [docs/releases.md](docs/releases.md)).
+- Organization admin (Business): the person who pays, and the organization admins they add, see
+  everyone's roles across the plan's workspaces on one page, add someone to several workspaces at once,
+  change roles and remove someone from all of them, with each change in every workspace's activity log.
+  It shows no research ([docs/organization.md](docs/organization.md)). Migration 0051.
 
 <!-- release:if not released (off)
 ## 0.1.0 (not yet released)
