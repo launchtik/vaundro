@@ -15,7 +15,7 @@ from app import (alerts, auth, backups, billing, bin_web, comments_web, decision
                  usage_web, web, web_auth,
                  web_two_factor, web_workspace_rules)
 from app import imports_web, org_web
-from app.integrations import web as integrations_web
+from app.integrations import report_schedule, web as integrations_web
 from app import account_web, automations, automations_web, redaction_web, cross_web, digest, email_web, evidence_web, tag_rules_web, collections_web, ai_team_web, webhooks, webhooks_web
 from app import scheduled_exports, scheduled_exports_web
 from app import security_alerts, security_alerts_web  # noqa: F401 (security_alerts registers its session hooks)
@@ -53,6 +53,7 @@ async def lifespan(app: FastAPI):
     if not get_settings().demo_mode:
         scheduled_exports.start_background()  # app/scheduled_exports.py
         retention.start_background()          # app/retention.py
+        report_schedule.start_background()    # app/integrations/report_schedule.py
     async with AsyncExitStack() as stack:
         if get_settings().mcp_http and not get_settings().demo_mode:  # MCP at /mcp (docs/mcp.md)
             mcp_app = mcp_server.web_app()
@@ -69,6 +70,7 @@ async def lifespan(app: FastAPI):
     meaning.stop_background()
     scheduled_exports.stop_background()
     retention.stop_background()
+    report_schedule.stop_background()
     demo_mode.stop_background()
     railway_audit.stop_background()
     backups.stop_background()

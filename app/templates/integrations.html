@@ -71,4 +71,44 @@
 <p class="muted small">A workspace can post to up to {{ slack_max }} Slack channels.</p>
 {% endif %}
 </section>
+
+<section id="reports">
+<h2>Scheduled reports</h2>
+<p class="muted small">Email a report every week or every month. The email holds the report's title and links to
+  it, its PDF and its Markdown, never its text. Only people who can see the report's project get it, and each
+  email has a link to stop it.</p>
+{% if not mail_on %}<p class="warn small">Email isn't set up on this server, so scheduled reports aren't sent.</p>{% endif %}
+{% if report_schedules %}
+<div class="table-scroll" tabindex="0" role="region" aria-label="Scheduled reports">
+<table class="list log-stack">
+  <thead><tr><th>Report</th><th>How often</th><th>Last sent</th><th></th></tr></thead>
+  <tbody>
+  {% for s, r, p in report_schedules %}
+  <tr>
+    <td data-label="Report"><a href="/p/{{ p.id }}/r/{{ r.id }}">{{ r.title }}</a><br><span class="small muted">{{ p.name }}</span></td>
+    <td data-label="How often" class="small">{{ every[s.every]|capitalize }}, to {{ audiences[s.audience] }}</td>
+    <td data-label="Last sent" class="small">{{ s.last_run_at.strftime("%-d %b %Y") if s.last_run_at else "Not yet" }}
+      {% if s.last_error %}<br><span class="warn">{{ s.last_error }}</span>{% endif %}</td>
+    <td class="small"><form method="post" action="/w/{{ ws.slug }}/integrations/reports/{{ r.id }}/off" class="inline"><button class="danger">Remove</button></form></td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endif %}
+{% if allowed %}
+{% if all_reports %}
+<form method="post" action="/w/{{ ws.slug }}/integrations/reports" class="stack">
+  <label>Report <select name="report_id" required>
+    {% for r, p in all_reports %}<option value="{{ r.id }}">{{ p.name }}: {{ r.title }}</option>{% endfor %}
+  </select></label>
+  <label>How often <select name="every">{% for k, v in every.items() %}<option value="{{ k }}">{{ v|capitalize }}</option>{% endfor %}</select></label>
+  <label>Send to <select name="audience">{% for k, v in audiences.items() %}<option value="{{ k }}">{{ v|capitalize }}</option>{% endfor %}</select></label>
+  <div><button>Schedule report</button></div>
+</form>
+{% else %}
+<p class="muted small">No reports yet. Make one in a project first.</p>
+{% endif %}
+{% endif %}
+</section>
 {% endblock %}

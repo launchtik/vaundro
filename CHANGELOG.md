@@ -89,6 +89,9 @@ gets them as they go out. New migrations (0015 to 0055) run on start.
   to post (new interviews, tagged highlights, published reports, the urgent and review
   automations). Messages carry titles and a link back, never interview text; quotes and private
   projects only when ticked ([docs/integrations.md](docs/integrations.md)).
+- Scheduled reports (Team and Business): owners email a report weekly or monthly to everyone who
+  can see its project, or to the owners. The email links to the report, its PDF and its Markdown,
+  never its text, and each one has a stop link.
 
 ### Accounts and security
 
