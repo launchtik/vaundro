@@ -4,7 +4,8 @@ The page sends everything in its query string, so any search, with its grouping 
 bookmarked or saved. `parse` reads that query; `search_view.search` answers it.
 
 Query parameters (several values of one kind mean any of them):
-- `q` the words (websearch syntax), `group` interview (default) | project | tag
+- `q` the words (websearch syntax), `by` meaning (search by meaning, app/meaning.py; default words),
+  `group` interview (default) | project | tag
 - `only` highlights | transcripts (default both), `tag` and `project` ids, `participant` names, `interview` an
   interview's id, `from` / `to` interview dates (YYYY-MM-DD)
 
@@ -26,7 +27,7 @@ from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app import search_view, services, usage
+from app import meaning, search_view, services, usage
 from app.api.deps import SessionDep
 from app.models import Project, SavedSearch, Tag, Transcript, User, Workspace
 from app.search_view import Filters, name_key
@@ -34,7 +35,7 @@ from app.web import WebUser, _back, _hidden, _project, _redirect, _render, _visi
 
 router = APIRouter(include_in_schema=False)
 
-KEYS = ("q", "group", "only", "project", "tag", "participant", "interview", "from", "to")
+KEYS = ("q", "by", "group", "only", "project", "tag", "participant", "interview", "from", "to")
 MULTI = {"project", "tag", "participant"}
 MAX_SAVED = 50              # per person per workspace
 MAX_INTERVIEW_CHOICES = 400  # the interview picker lists this many, newest first
@@ -54,6 +55,7 @@ class Choices:
 class Page:
     """The search page's query, with only values this reader may use."""
     q: str = ""
+    by: str = ""                 # "" (words) | "meaning"
     group: str = "interview"
     filters: Filters = field(default_factory=Filters)
     pairs: list[tuple[str, str]] = field(default_factory=list)   # the query again, in a fixed order
@@ -98,6 +100,7 @@ def parse(source, choices: Choices, *, project_scope: bool) -> Page:
     Unknown ids and names are dropped: they would otherwise filter everything out with no visible reason."""
     first = lambda k: (_values(source, k) or [""])[0]  # noqa: E731
     q = first("q")
+    by = "meaning" if first("by") == "meaning" else ""
     group = first("group")
     if group not in search_view.GROUPINGS or (group == "project" and project_scope):
         group = "interview"
@@ -117,6 +120,8 @@ def parse(source, choices: Choices, *, project_scope: bool) -> Page:
     f = Filters(projects=projects, tags=tags, participants=people, interview=interview, date_from=d_from,
                 date_to=d_to, only=only)
     pairs = [("q", q)] if q else []
+    if by:
+        pairs.append(("by", by))
     if group != "interview":
         pairs.append(("group", group))
     if only:
@@ -129,7 +134,7 @@ def parse(source, choices: Choices, *, project_scope: bool) -> Page:
         pairs.append(("from", d_from.isoformat()))
     if d_to:
         pairs.append(("to", d_to.isoformat()))
-    return Page(q, group, f, pairs)
+    return Page(q, by, group, f, pairs)
 
 
 def _choices(db: Session, ws: Workspace, scope: Project | None, projects: dict, tags: list[Tag],
@@ -169,7 +174,7 @@ def _labels(page: Page, choices: Choices, path: str) -> list[tuple[str, str]]:
     interviews = {str(i): label for i, label, _ in choices.interviews}
     out = []
     for k, v in page.pairs:
-        if k in ("q", "group"):
+        if k in ("q", "by", "group"):
             continue
         words = {"only": lambda: "Highlights only" if v == "highlights" else "Transcripts only",
                  "project": lambda: f"Project: {choices.projects.get(uuid.UUID(v), '')}",
@@ -207,18 +212,24 @@ def _search_page(request: Request, db: Session, ws: Workspace, scope: Project | 
     path = f"/p/{scope.id}/search" if scope else f"/w/{ws.slug}/search"
     choices = _choices(db, ws, scope, projects, tags, request.query_params.get("interview", ""))
     page = parse(request.query_params, choices, project_scope=scope is not None)
-    if scope:
-        results = search_view.search(db, page.q, project_id=scope.id, filters=page.filters, group_by=page.group,
-                                     project_names=projects)
+    if page.by == "meaning":
+        results = search_view.search_meaning(db, ws, page.q, project_id=scope.id if scope else None, hidden=hidden,
+                                             filters=page.filters, group_by=page.group, project_names=projects)
     else:
-        results = search_view.search(db, page.q, workspace_id=ws.id, hidden=hidden, filters=page.filters,
-                                     group_by=page.group, project_names=projects)
+        if scope:
+            results = search_view.search(db, page.q, project_id=scope.id, filters=page.filters, group_by=page.group,
+                                         project_names=projects)
+        else:
+            results = search_view.search(db, page.q, workspace_id=ws.id, hidden=hidden, filters=page.filters,
+                                         group_by=page.group, project_names=projects)
+        results.meaning = meaning.status(db, ws, [scope.id] if scope else None)  # to offer search by meaning
     if page.any:
         usage.record("search", ws.id)  # that a search ran; never what was searched
     saved = _saved(db, request.state.user, ws, hidden)
     here = page.url(path)
     current = next((s for s in saved if saved_href(ws, s) == here), None)
-    clear = Page(page.q, page.group, Filters(), [kv for kv in page.pairs if kv[0] in ("q", "group")]).url(path)
+    clear = Page(page.q, page.by, page.group, Filters(),
+                 [kv for kv in page.pairs if kv[0] in ("q", "by", "group")]).url(path)
     group_links = [(g, words, page.url(path, group=None if g == "interview" else g))
                    for g, words in (("interview", "Interview"), ("project", "Project"), ("tag", "Tag"))
                    if not (g == "project" and scope)]

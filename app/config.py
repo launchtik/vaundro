@@ -40,6 +40,14 @@ class Settings(BaseSettings):
     # Run queued AI tag suggestions for new interviews (app/ai/tag_suggest.py) from a background thread in the app.
     # Tests turn it off and run them by hand.
     tag_suggestions_background: bool = True
+    # Search by meaning (app/meaning.py, docs/search-by-meaning.md). MEANING_SEARCH=off turns it off for the whole
+    # server. The built-in model (bge-small-en-v1.5) needs the `meaning` extra and pgvector in Postgres; it is
+    # loaded into the app's memory (about 300 MB) the first time something is searched or indexed.
+    meaning_search: bool = True
+    meaning_model_dir: str = "/models/meaning"   # where the built-in model's files are kept (fetched once)
+    meaning_threads: int = 2                     # CPU threads the built-in model uses
+    # Turn new and changed interviews into vectors from a background thread in the app. Tests run it by hand.
+    meaning_background: bool = True
     ai_effort: str = "medium"               # low | medium | high | xhigh | max
     # Upper limit on interview text sent in one AI request. Bigger projects get a
     # clear error (themes, summaries) or a narrowed, disclosed search (Q&A),

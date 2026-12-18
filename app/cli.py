@@ -99,9 +99,15 @@ def main(argv: list[str] | None = None) -> None:
     tr.add_argument("--model", help="speech model (default: TRANSCRIBE_MODEL)")
     tr.add_argument("--speakers", type=int, help="number of speakers, for 'file' (default: work it out)")
     tr.add_argument("--language", default="", help="language code, for 'file' with Whisper (default: detect)")
+    mn = sub.add_parser("meaning", help="search by meaning (docs/search-by-meaning.md)")
+    mn.add_argument("action", choices=("status", "setup", "index", "download"),
+                    help="status; setup after installing pgvector; index everything waiting now; "
+                         "download the built-in model")
     args = ap.parse_args(argv)
     if args.cmd == "transcribe":
         return _transcribe(args)
+    if args.cmd == "meaning" and args.action == "download":
+        return _meaning_download()
     if args.cmd == "error-reports":
         if not error_reports.send_test("cli"):
             sys.exit("Error reports are off: set SENTRY_DSN (docs/error-reports.md).")
@@ -228,9 +234,40 @@ def main(argv: list[str] | None = None) -> None:
             _backup(db, args)
         elif args.cmd == "onboarding":
             _onboarding(db, args)
+        elif args.cmd == "meaning":
+            _meaning(db, args)
         elif args.cmd == "list-users":
             for u in db.scalars(select(User).order_by(User.created_at)):
                 print(u.email, u.name or "", sep="\t")
+
+
+def _meaning_download() -> None:
+    from app import meaning
+    if not meaning.model_installed():
+        sys.exit("The built-in model needs the `meaning` extra: pip install '.[meaning]'")
+    meaning.BuiltIn().query("a first search")
+    print(f"{meaning.BUILT_IN_ID} is ready in {meaning.model_dir()}")
+
+
+def _meaning(db, args) -> None:
+    from app import meaning
+    from app.models import Workspace
+    if args.action == "setup":
+        print(meaning.setup(db))
+        return
+    if args.action == "status":
+        for k, v in meaning.server_status(db).items():
+            print(f"{k}\t{v}")
+        for ws in db.scalars(select(Workspace).order_by(Workspace.created_at)):
+            st = meaning.status(db, ws)
+            print(ws.slug, ws.meaning_search, st.state, f"{st.indexed}/{st.total}", st.message, sep="\t")
+        return
+    if args.action == "index":
+        total = 0
+        while n := meaning.index_due(db):
+            total += n
+            print(f"{total} interviews and highlights prepared", flush=True)
+        print(f"Done: {total} prepared.")
 
 
 def _onboarding(db, args) -> None:

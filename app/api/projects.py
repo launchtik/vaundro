@@ -1,5 +1,6 @@
 import json
 import uuid
+from typing import Literal
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Request, Response, UploadFile
 from sqlalchemy import select
@@ -8,7 +9,7 @@ from sqlalchemy.orm import Session
 from app import access_log, audit, imports, recycle_bin, services
 from app.api.deps import SessionDep, get_project
 from app.importers.dovetail_csv import CsvImportError, import_dovetail_csv
-from app.models import Highlight, Project, Tag, Transcript
+from app.models import Highlight, Project, Tag, Transcript, Workspace
 from app.schemas import (HighlightIn, HighlightOut, HighlightUpdate, ImportBatchOut, ImportReport, ProjectOut,
                          ProjectUpdate, SearchHit, TranscriptIn, TranscriptOut, TranscriptSummary, TranscriptUpdate,
                          UploadResult)
@@ -246,8 +247,14 @@ def untag_highlight(highlight_id: uuid.UUID, tag_id: uuid.UUID, project: Project
 
 @router.get("/search", response_model=list[SearchHit])
 def search(q: str = Query(min_length=1, max_length=200), tag_id: uuid.UUID | None = None,
-           limit: int = Query(20, ge=1, le=100), project: Project = Depends(get_project), db: Session = SessionDep):
-    """Full-text search across transcripts and highlights (websearch syntax: "quoted", -exclude, or)."""
+           limit: int = Query(20, ge=1, le=100), by: Literal["words", "meaning"] = "words",
+           project: Project = Depends(get_project), db: Session = SessionDep):
+    """Full-text search across transcripts and highlights (websearch syntax: "quoted", -exclude, or). With
+    `by=meaning`, the passages and highlights closest in meaning (409 when that can't run here)."""
+    if by == "meaning":
+        from app.meaning_web import api_search
+        return api_search(db, db.get(Workspace, project.workspace_id), q, project_id=project.id, tag_id=tag_id,
+                          limit=limit)
     return services.search(db, q, project_id=project.id, tag_id=tag_id, limit=limit)
 
 

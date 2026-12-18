@@ -111,6 +111,19 @@
       <input type="hidden" name="on" value="{{ '' if ws.ai_tag_suggestions else '1' }}">
       <button class="secondary">{{ 'Turn off' if ws.ai_tag_suggestions else 'Turn on' }}</button>
     </form>
+    {% if meaning_status %}{% set ms = meaning_status %}
+    <form method="post" action="/w/{{ ws.slug }}/meaning-search" class="stack small" id="meaning-search">
+      <h3>Search by meaning</h3>
+      <p>{% if ms.state == 'ready' %}Ready: {% if ms.total %}all {{ ms.total }} interview{{ 's' if ms.total != 1 }} can be searched by meaning{% else %}new interviews can be searched by meaning once they are added{% endif %}.
+        {% elif ms.state == 'preparing' %}Preparing: {{ ms.indexed }} of {{ ms.total }} interview{{ 's' if ms.total != 1 }} ready. The rest are prepared in the background.
+        {% else %}{{ ms.message }}{% endif %}</p>
+      <label class="check"><input type="radio" name="source" value="built_in"{% if ws.meaning_search == 'built_in' %} checked{% endif %}> Built-in model on this server. Interview text stays on this server.</label>
+      <label class="check"><input type="radio" name="source" value="own_key"{% if ws.meaning_search == 'own_key' %} checked{% endif %}> This workspace's own AI server (OpenAI or Azure OpenAI above). Every interview is sent to it to be prepared, and each search sends the words searched.</label>
+      <label class="small">Embeddings model <input name="model" value="{{ ws.meaning_model or '' }}" placeholder="text-embedding-3-small" maxlength="200"></label>
+      <label class="check"><input type="radio" name="source" value="off"{% if ws.meaning_search == 'off' %} checked{% endif %}> Off. Deletes what was prepared; search by words still works.</label>
+      <button class="secondary">Save</button>
+    </form>
+    {% endif %}
   </details>
   {% endif %}
 </aside>

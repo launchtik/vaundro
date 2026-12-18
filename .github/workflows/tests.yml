@@ -3,6 +3,7 @@
 # these tests first and publishes nothing if they fail, and in Railway "Wait for CI" keeps a red commit
 # from being deployed: main to staging and the demo, live to app.vaundro.com and the worker
 # (docs/releases.md). Railway's "Wait for CI" needs a push trigger on each branch it deploys.
+# Search by meaning runs with its real model too (tests/test_meaning_real.py).
 name: tests
 
 on:
@@ -22,7 +23,7 @@ jobs:
     timeout-minutes: 40
     services:
       postgres:
-        image: postgres:16
+        image: pgvector/pgvector:pg16
         env:
           POSTGRES_USER: app
           POSTGRES_PASSWORD: app
@@ -35,6 +36,8 @@ jobs:
       TRANSCRIBE_MODEL_DIR: ${{ github.workspace }}/.models
       TRANSCRIBE_THREADS: "4"
       VAUNDRO_REQUIRE_QC: "1"
+      MEANING_MODEL_DIR: ${{ github.workspace }}/.meaning-model
+      VAUNDRO_MEANING_REAL: "1"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -42,7 +45,7 @@ jobs:
           python-version: "3.12"
           cache: pip
       - name: Install
-        run: pip install ".[dev,transcribe]"
+        run: pip install ".[dev,transcribe,meaning]"
       - name: Speech models (cached; pinned by SHA-256 in app/transcription/models.py)
         uses: actions/cache@v4
         with:
@@ -52,5 +55,12 @@ jobs:
         run: |
           vaundro transcribe download --model whisper-turbo
           vaundro transcribe download --model parakeet-v3
+      - name: Search model (cached)
+        uses: actions/cache@v4
+        with:
+          path: .meaning-model
+          key: meaning-model-${{ hashFiles('pyproject.toml') }}
+      - name: Download the search model if not cached
+        run: vaundro meaning download
       - name: Tests and transcription quality gate
         run: pytest -q -rs

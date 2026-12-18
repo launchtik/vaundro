@@ -33,6 +33,7 @@ is protected, is explained on the website: [security](https://vaundro.com/securi
   others through LiteLLM
 - [Local AI](local-ai.md): Ollama, vLLM, LM Studio, llama.cpp; choosing a model
 - [Transcription](transcription.md): turning recordings into transcripts on your own server
+- [Search by meaning](search-by-meaning.md): finding what people said in other words, the built-in model or a workspace's own key
 - [Search by meaning: model benchmark](semantic-search.md): small self-hosted embedding models against word search
 - [The team's AI](team-ai.md): AI history, the team's AI instructions and question templates
 

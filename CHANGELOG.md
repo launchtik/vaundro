@@ -6,10 +6,15 @@ What changed in each Vaundro release, newest first. Upgrading is described in
 ## Not yet released
 
 On `main` since 0.1.0. Self-hosted servers get these with the next release; the hosted service
-gets them as they go out. New migrations (0015 to 0047) run on start.
+gets them as they go out. New migrations (0015 to 0049) run on start.
 
 ### Research
 
+- Search by meaning: choose **Meaning** on the search page to find what people said in other words
+  ("too expensive" finds "the price put me off"). It runs on a small built-in model on your own server,
+  or on a workspace's own OpenAI-compatible embeddings key, and needs pgvector in Postgres:
+  `docker-compose.yml` now uses the `pgvector/pgvector:pg16` image, a drop-in replacement for
+  `postgres:16` ([docs/search-by-meaning.md](docs/search-by-meaning.md)).
 - Keyboard shortcuts: `/` search, `j` and `k` through highlights, interviews and results, `o` to open,
   `h` for a new highlight, `t` to tag one, `n` and `p` for the next and previous interview, `g` then a key to
   go to the inbox, projects or highlights. `?` lists them; they can be turned off

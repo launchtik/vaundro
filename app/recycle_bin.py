@@ -56,7 +56,8 @@ KINDS = {  # kind -> (table, what people call it)
 TABLE_KIND = {table: kind for kind, (table, _) in KINDS.items()}
 # Never copied: a recording waiting to be transcribed is deleted with its project, as before (it can be large,
 # and a restored job would try to run again), files waiting in an import preview, and the bin itself.
-SKIP_TABLES = frozenset({"transcription_jobs", "transcription_audio", "bin_items", "import_staged_files"})
+SKIP_TABLES = frozenset({"transcription_jobs", "transcription_audio", "bin_items", "import_staged_files",
+                         "meaning_items", "meaning_vectors"})  # made again from what is restored
 
 
 class BinError(ValueError):

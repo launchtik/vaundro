@@ -1,5 +1,7 @@
 # Search by meaning: model benchmark
 
+The feature built from this is described in [search-by-meaning.md](search-by-meaning.md).
+
 Master plan step 64. Before building search by meaning, small embedding models that can run on
 Vaundro's own server were measured against the word search Vaundro has today. Nothing here is built
 into the app yet; this page is the evidence for choosing a model.
@@ -77,11 +79,13 @@ Railway's Postgres image (railwayapp-templates/postgres-ssl, the Postgres 18 bui
 `CREATE EXTENSION vector` works there; confirm on the production database with
 `SELECT * FROM pg_available_extensions WHERE name = 'vector'` before building. A 384-number vector
 stored as `halfvec` takes 768 bytes, so a one-hour interview (about 120 answers) adds about 0.1 MB
-before the search index. An HNSW index keeps searches fast as workspaces grow.
+before the search index. An HNSW index keeps searches fast as workspaces grow. (As built, vectors are
+stored as `vector` so a workspace's own model can have any size, and each search reads one workspace's
+vectors in full, which takes milliseconds for thousands of interviews.)
 
-Self-hosted installs use the official `postgres` image in `docker-compose.yml`, which has no pgvector.
-The `pgvector/pgvector` image of the same Postgres version is a drop-in replacement. Without pgvector,
-search by meaning would stay off and word search works as now.
+Self-hosted installs used the official `postgres` image in `docker-compose.yml`, which has no pgvector;
+it now uses the `pgvector/pgvector` image of the same Postgres version, a drop-in replacement. Without
+pgvector, search by meaning stays off and word search works as before.
 
 ## A customer's own embeddings key
 
@@ -93,7 +97,8 @@ Vaundro's AI is bring-your-own-key, and the same can apply here as an option:
   already have. Anthropic has no embeddings API, so a workspace that uses an Anthropic key for AI
   keeps the built-in model for search.
 - Each stored vector records the model that made it. Changing the model re-embeds the workspace in
-  the background, and search uses the old vectors until that finishes.
+  the background. (As built, search covers only the vectors from the current model while that runs, because
+  vectors from two models can't be compared; see [search-by-meaning.md](search-by-meaning.md).)
 - With the option on, interview text is sent to that provider when it is added, the same way AI
   questions already send it. The settings page and the data page would say so.
 

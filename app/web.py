@@ -20,7 +20,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, defer
 
 from app.importers.common import clean_text
-from app import textmatch
+from app import meaning, textmatch
 from app import imports as import_batches
 from app import (access_log, audit, auth, billing, citations, onboarding, recording, recycle_bin, search_view, services,
                  spread, terms, usage)
@@ -427,7 +427,8 @@ def workspace(slug: str, request: Request, user: User = WebUser, db: Session = S
             by_project.setdefault(t.project_id, []).append(t)
     return _render(request, "workspace.html", ws=ws, projects=projects, t_counts=t_counts, h_counts=h_counts,
                    shared_tags=shared, project_tags=by_project, tag_counts=spread.by_tag(db, ws.id, hidden=hidden),
-                   ai=ai_settings.read(db, ws.id))
+                   ai=ai_settings.read(db, ws.id),
+                   meaning_status=meaning.status(db, ws) if request.state.role == "owner" else None)
 
 
 @router.get("/w/{slug}/highlights", response_class=HTMLResponse)

@@ -138,6 +138,7 @@ mark { background: var(--hl2); color: inherit; padding: 0 1px; }
 .stats { list-style: none; padding: 0; display: flex; gap: 1.2rem; flex-wrap: wrap; }
 .results li.fail { color: var(--danger); }
 .search-form .row input { flex: 1; } .search-form select { max-width: 16rem; }
+.search-by { display: flex; flex-wrap: wrap; border: 0; padding: 0; margin: 0; min-width: 0; gap: 1rem; align-items: center; } .search-by legend { float: left; margin-right: .5rem; padding: 0; }
 .search-form .row .vd-select-btn { flex: 0 1 auto; max-width: 45%; }
 /* AI */
 .warn { color: var(--warn); }
