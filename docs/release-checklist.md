@@ -3,8 +3,9 @@
 Everything needed to make the first public release, in order. Steps marked
 **Maintainer** are for the maintainer alone: anything that makes something
 public, changes an account or setting, or posts in the maintainer's name. Steps marked **Claude**
-can be prepared by Claude Code on a branch; every merge to `main` redeploys the live
-app, the demo and the site (vaundro.com), so each merge waits for the maintainer's yes.
+can be prepared by Claude Code on a branch. Since 18 December 2026 a merge to `main`
+redeploys the demo, the staging copy and the site (vaundro.com); the hosted app follows the
+`release` branch ([releases.md](releases.md)).
 
 Written 14 December 2026, after transcription (#22) was merged; decisions updated the same day.
 

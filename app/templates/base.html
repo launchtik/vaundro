@@ -104,7 +104,10 @@
   <form class="search" action="/w/{{ ws.slug }}/search"><input name="q" placeholder="Search all projects" value="{{ q or '' }}" aria-label="Search all projects"></form>
   {% endif %}
 </header>
-{% if demo or (plan_state and plan_state.message) %}<div role="region" aria-label="Notices">{% endif %}
+{% if demo or staging or (plan_state and plan_state.message) %}<div role="region" aria-label="Notices">{% endif %}
+{% if staging %}
+<p class="plan-bar locked" role="note">Staging copy. Test data only: payments go to Polar's sandbox and email reaches only the addresses this copy allows.</p>
+{% endif %}
 {% if demo %}
 <p class="demo-bar" role="note">This is the {{ app_name }} demo. The interviews are made up, and your copy is deleted {{ demo_ttl_hours }} hour{{ '' if demo_ttl_hours == 1 else 's' }} after you opened it. 
 {# release:if not repo_public (off)
@@ -118,7 +121,7 @@ release:end #}
 {% if plan_state and plan_state.message %}
 <p class="plan-bar{% if not plan_state.writable %} locked{% endif %}" role="note">{{ plan_state.message }}{% if is_owner and ws %} <a href="/w/{{ ws.slug }}/billing">Open billing</a>{% endif %}</p>
 {% endif %}
-{% if demo or (plan_state and plan_state.message) %}</div>{% endif %}
+{% if demo or staging or (plan_state and plan_state.message) %}</div>{% endif %}
 <main id="main" tabindex="-1">
 {% if msg %}<p class="flash" role="status" data-msg>{{ msg }}</p>{% endif %}
 {% block content %}{% endblock %}

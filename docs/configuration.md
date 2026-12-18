@@ -89,6 +89,7 @@ payments. Without it, nothing is ever emailed. Any SMTP service works; see [emai
 | `MAIL_BACKEND` | `smtp` | `resend` sends through Resend's HTTPS API instead of SMTP, for hosts that block SMTP (Railway's Trial and Hobby plans); needs `MAIL_FROM`. `memory` keeps messages in the process instead of sending them (tests) |
 | `RESEND_API_KEY` | `SMTP_PASSWORD` | Resend API key for `MAIL_BACKEND=resend`. Unset = the key already in `SMTP_PASSWORD` |
 | `EMAIL_CHECK_SIGNUPS` | on when email is set up | `false` lets accounts from open sign-up in without confirming their address. Accounts from invite links and `/setup` are never asked |
+| `MAIL_ONLY_TO` | none | Only these recipients get email: addresses and whole domains, comma-separated (`me@example.com, @example.com`). Messages to anyone else are logged as held and not sent. For a staging copy; with `STAGING=true`, unset means nobody gets email |
 
 ## Terms at sign-up
 
@@ -196,6 +197,7 @@ Only for the paid hosted service. Self-hosted servers leave all of these unset. 
 | `POLAR_LAUNCH_DISCOUNT_TEAM_YEARLY` | none | Polar discount id of Team's yearly launch offer (first year) |
 | `POLAR_LAUNCH_DISCOUNT_BUSINESS_YEARLY` | none | Polar discount id of Business's yearly launch offer (first year) |
 | `LAUNCH_OFFER_LIMIT` | none | How many founding customers get the launch offer, monthly and yearly together (none = only Polar's own limit) |
+| `STAGING` | `false` | A private staging copy for checks before a release ([releases.md](releases.md#staging)): a banner on every page, never indexed, email only to `MAIL_ONLY_TO`, and the server refuses to start with `POLAR_SERVER=production` |
 
 ## Build options (Docker image)
 

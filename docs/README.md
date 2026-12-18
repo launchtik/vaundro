@@ -37,6 +37,7 @@ is protected, is explained on the website: [security](https://vaundro.com/securi
 
 - [Hosted mode](hosted.md): plans and billing for the paid hosted service (off when
   self-hosting)
+- [Releases and staging](releases.md): `main` goes to staging, the demo and the site; `release` to the hosted app
 - [Railway template](railway-template.md)
 - [Feature inventory](feature-inventory.md): what exists, with evidence, for the website and
   docs to agree with

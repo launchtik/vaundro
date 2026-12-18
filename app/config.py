@@ -1,6 +1,6 @@
 from functools import lru_cache
 
-from pydantic import SecretStr, field_validator
+from pydantic import SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -113,6 +113,14 @@ class Settings(BaseSettings):
     # New accounts from open sign-up (ALLOW_SIGNUP) confirm their address before they can use the app.
     # Unset = on whenever email is set up. Accounts from invites and /setup are not asked.
     email_check_signups: bool | None = None
+    # Only these recipients get email: a comma-separated list of addresses ("me@example.com") and
+    # whole domains ("@example.com"). Everyone else's message is logged as held and not sent. Unset = no
+    # limit, except on a staging copy (STAGING=true), where unset means nobody gets email.
+    mail_only_to: str = ""
+
+    # A private staging copy (docs/releases.md#staging): a banner on every page, never indexed, email only to
+    # MAIL_ONLY_TO, and it refuses to start with POLAR_SERVER=production so it can never take real money.
+    staging: bool = False
 
     # Terms at sign-up (docs/hosted.md): when TERMS_URL and TERMS_VERSION are set, sign-up has a
     # box the person ticks to agree to the terms, and the version they agreed to is recorded.
@@ -217,6 +225,14 @@ class Settings(BaseSettings):
     def _blank_is_unset(cls, v):
         # docker-compose passes unset variables as empty strings.
         return None if isinstance(v, str) and not v.strip() else v
+
+
+    @model_validator(mode="after")
+    def _staging_never_charges(self):
+        if self.staging and self.polar_server == "production":
+            raise ValueError("STAGING=true with POLAR_SERVER=production: a staging copy only talks to Polar's "
+                             "sandbox. Set POLAR_SERVER=sandbox.")
+        return self
 
 
 @lru_cache

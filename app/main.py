@@ -141,7 +141,7 @@ async def same_origin_writes(request: Request, call_next):
         to = back.path if back.netloc == request.url.netloc and back.path.startswith("/") else "/"
         return RedirectResponse(to + "?" + flash.query(demo_mode.BLOCKED_MESSAGE), status_code=303)
     response = await call_next(request)
-    if demo:
+    if demo or get_settings().staging:
         response.headers.setdefault("X-Robots-Tag", "noindex")
     response.headers.setdefault("X-Frame-Options", "DENY")
     response.headers.setdefault("X-Content-Type-Options", "nosniff")
