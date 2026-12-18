@@ -150,8 +150,55 @@ Open the CSV in a spreadsheet app and save it as "CSV UTF-8".
 Type the column names from your file into the mapping fields on the preview page
 ([imports.md](imports.md#from-dovetail)).
 
+## Plans (hosted service)
+
+**A workspace can be read but nothing can be changed.**
+Its trial or plan ended, or it has more editors than its plan allows. Nothing was deleted. An
+owner picks a plan on Billing, or chooses who stays an editor (Billing, Choose who stays
+active). [hosted-guide.md](hosted-guide.md#when-a-plan-ends-or-gets-smaller) lists each case.
+
+**A control has a "Team plan" note and doesn't work.**
+That feature is on Team and Business only ([hosted-guide.md](hosted-guide.md#plans-and-limits)).
+
+**A recording waits with a note about transcription hours.**
+It is longer than the transcription hours left this month. It waits and is transcribed by itself
+once there is time (a new month, or a bigger plan), or an editor removes it.
+
+**The file is refused as too big on app.vaundro.com.**
+The hosted limit is 100 MB a file. Upload just the audio (`.m4a` or `.mp3`).
+
+**"too many requests: this account's plan allows … API and MCP requests a minute"**
+Wait the number of seconds it gives. The limit is per token's account, set by the highest plan
+among its workspaces.
+
+## Backups and alerts
+
+**`/healthz/backup` says `stale`.**
+No copy has succeeded for over a day. `docker compose logs api | grep -i backup` shows why.
+Common causes: a `BACKUP_*` setting is missing or wrong (the log says which), the bucket token
+can't write, or `pg_dump` is older than the database server ("server version mismatch"; the
+image installs the PostgreSQL 18 tools, so rebuild it after updating).
+
+**"BACKUP_AGE_RECIPIENT must be an age public key"**
+The key is a post-quantum one (it starts with `age1pq1`), which newer `age-keygen` makes by
+default. Make a classic key with `age-keygen -pq=false -o backup.key` and set the `age1...` line
+it prints ([backups.md](backups.md#nightly-encrypted-copy-to-r2-or-s3)).
+
+**No alert emails arrive.**
+`vaundro alerts test` sends one. If it fails, email isn't set up ([email.md](email.md)); if it
+says sent but nothing arrives, look in spam and in your mail service's log.
+
+## MCP
+
+**Claude can't connect, or finds nothing.**
+See the table in [mcp.md](mcp.md#when-it-doesnt-work).
+
 ## Still stuck?
 
-Write to hello@vaundro.com with what you did, what you expected and what you saw, plus the
-last lines of `docker compose logs api` with anything private removed. Security problems go
-to the same address, as [SECURITY.md](../SECURITY.md) describes.
+On the hosted service, open a request at https://app.vaundro.com/support. The help page,
+`/help` on any Vaundro server, explains the AI and transcription errors.
+
+When you run your own server, write to hello@vaundro.com with what you did, what you expected
+and what you saw, plus the last lines of `docker compose logs api` with anything private
+removed, or [open an issue on GitHub](https://github.com/launchtik/vaundro/issues). Security
+problems go to security@vaundro.com, as [SECURITY.md](../SECURITY.md) describes.
