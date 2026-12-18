@@ -13,6 +13,7 @@ if not TEST_URL:
 os.environ["DATABASE_URL"] = TEST_URL
 os.environ.setdefault("WEBHOOKS_BACKGROUND", "false")  # tests send webhook messages by hand
 os.environ.setdefault("TAG_SUGGESTIONS_BACKGROUND", "false")  # tests run queued tag suggestions by hand
+os.environ.setdefault("AUTOMATIONS_BACKGROUND", "false")  # tests run queued automation work by hand
 os.environ.setdefault("MEANING_BACKGROUND", "false")  # tests make search-by-meaning vectors by hand
 
 from alembic import command  # noqa: E402

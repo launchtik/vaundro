@@ -1,4 +1,5 @@
-"""Email about inbox lines (mentions, replies, being made a decision note's owner), and each person's email settings.
+"""Email about inbox lines (mentions, replies, being made a decision note's owner, and the lines workspace automations
+add: an urgent tag, a published report, a review task), and each person's email settings.
 
 When app/comments.py adds a line to someone's inbox, ``on_notification`` emails them too, if:
 - this server sends email (app/mail.py: off without SMTP or Resend, without BASE_URL, and in the demo),
@@ -33,15 +34,22 @@ from app.config import get_settings
 from app.models import (Comment, Decision, DigestOptout, Notification, NotificationPrefs, Project, User, Workspace,
                         WorkspaceEmailSettings)
 
-KINDS = ("mention", "reply", "assigned", "digest")
-COLUMN = {"mention": "email_mention", "reply": "email_reply", "assigned": "email_assigned", "digest": "email_digest"}
+KINDS = ("mention", "reply", "assigned", "automation", "digest")
+COLUMN = {"mention": "email_mention", "reply": "email_reply", "assigned": "email_assigned",
+          "automation": "email_automation", "digest": "email_digest"}
+# Inbox kinds from automations (app/automations.py) share one email setting.
+PREF = {"urgent": "automation", "published": "automation", "review": "automation"}
 # "Stop emails about mentions", "Stop emails about replies", ...
 STOP_WORDS = {"mention": "emails when someone mentions you", "reply": "emails when someone replies to you",
               "assigned": "emails when you're made the owner of a decision note",
+              "automation": "emails from workspace automations (urgent tags, published reports, review tasks)",
               "digest": "weekly digests from every workspace", "all": "all notification emails"}
 WHY = {"mention": "someone mentioned you in a comment",
        "reply": "someone replied in a discussion you wrote in",
-       "assigned": "someone made you the owner of a decision note"}
+       "assigned": "someone made you the owner of a decision note",
+       "urgent": "a workspace owner set up an automation for a tag marked urgent",
+       "published": "a workspace owner set up an automation for published reports",
+       "review": "a workspace owner set up an automation that asks you to review interviews"}
 QUIET = timedelta(minutes=15)   # at most one email per discussion per person in this time
 QUOTE_MAX = 500
 
@@ -62,7 +70,7 @@ def prefs(db: Session, user_id: uuid.UUID) -> NotificationPrefs:
     p = db.get(NotificationPrefs, user_id)
     if p is None:
         p = NotificationPrefs(user_id=user_id, email_mention=True, email_reply=True, email_assigned=True,
-                              email_digest=True, email_key=secrets.token_hex(32))
+                              email_automation=True, email_digest=True, email_key=secrets.token_hex(32))
         db.add(p)
         db.flush()
     return p
@@ -70,7 +78,7 @@ def prefs(db: Session, user_id: uuid.UUID) -> NotificationPrefs:
 
 def wants(db: Session, user_id: uuid.UUID, kind: str) -> bool:
     p = db.get(NotificationPrefs, user_id)
-    return True if p is None else bool(getattr(p, COLUMN[kind]))
+    return True if p is None else bool(getattr(p, COLUMN[PREF.get(kind, kind)]))
 
 
 def wants_digest(db: Session, user_id: uuid.UUID, workspace_id: uuid.UUID) -> bool:
@@ -220,6 +228,8 @@ def on_notification(db: Session, n: Notification) -> bool:
     from app import workspace_rules
     if workspace_rules.closed_to(ws, user):
         return False  # closed to them until they turn on two-factor sign-in; the inbox line waits for them
+    if n.kind in PREF:
+        return _automation_email(db, n, user, project, ws)
     actor = db.get(User, n.actor_id) if n.actor_id else None
     who = actor.display_name if actor else "Someone"
     quotes = quotes_allowed(db, ws.id)
@@ -248,6 +258,48 @@ def on_notification(db: Session, n: Notification) -> bool:
 {what}, in {where}.
 {words}
 Open it in {app_name}:
+{mail.link(f"/inbox/{n.id}")}
+{end}""".replace("Hi ,", "Hi,")
+    n.emailed_at = now()
+    mail.queue(db, user.email, subject, body, headers)
+    return True
+
+
+def _automation_email(db: Session, n: Notification, user: User, project: Project, ws: Workspace) -> bool:
+    """Email for an inbox line an automation made (app/automations.py). At most one email of a kind per person and
+    project in QUIET, so a big import tagged urgent sends one email, not fifty (the inbox still gets every line).
+    Names the project, the tag or the report; quotes only when the owners allowed them."""
+    if db.scalar(select(Notification.id).where(Notification.user_id == user.id, Notification.kind == n.kind,
+                                               Notification.project_id == project.id, Notification.id != n.id,
+                                               Notification.emailed_at > now() - QUIET).limit(1)) is not None:
+        return False
+    from app.models import Highlight, Report, Tag
+    where = f"{project.name} ({ws.name})"
+    words = ""
+    if n.kind == "urgent":
+        tag = db.get(Tag, n.tag_id)
+        subject = f"A highlight was tagged {tag.name} in {project.name}"
+        what = f"A highlight was tagged {tag.name}"
+        h = db.get(Highlight, n.highlight_id)
+        if quotes_allowed(db, ws.id) and h is not None and h.text:
+            words = f"\n“{_short(h.text, QUOTE_MAX)}”\n"
+    elif n.kind == "published":
+        r = db.get(Report, n.report_id)
+        actor = db.get(User, n.actor_id) if n.actor_id else None
+        subject = f"Report published in {project.name}: {_short(r.title, 80)}"
+        what = f"{actor.display_name if actor else 'Someone'} marked the report “{_short(r.title, 80)}” published"
+    else:
+        tag = db.get(Tag, n.tag_id)
+        count = len(n.transcript_ids or [])
+        subject = f"{tag.name} now comes up in {count} interviews in {project.name}"
+        what = (f"The tag {tag.name} now comes up in {count} interviews. Time to review them together and see "
+                "whether it's a theme")
+    end, headers = footer(db, user.id, "automation", WHY[n.kind])
+    body = f"""Hi {user.name or ''},
+
+{what}, in {where}.
+{words}
+Open it in {get_settings().app_name}:
 {mail.link(f"/inbox/{n.id}")}
 {end}""".replace("Hi ,", "Hi,")
     n.emailed_at = now()

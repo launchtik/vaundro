@@ -69,6 +69,8 @@ LABELS = {
     "tag_rule.turned_off": "Tagging rule turned off",
     "tag_rule.deleted": "Tagging rule deleted",
     "tag_rule.applied": "Tagging rule applied to existing highlights",
+    "automations.changed": "Automations changed",
+    "automations.turned_off": "Automation turned off",
     "report.published": "Report marked published",
     "report.unpublished": "Report no longer marked published",
     "account.deleted": "Account deleted",

@@ -17,6 +17,7 @@ is protected, is explained on the website: [security](https://vaundro.com/securi
 - [Backups and restoring](backups.md)
 - [Webhooks](webhooks.md): signed calls to your own address when interviews, tags and reports change
 - [Tagging rules](tag-rules.md): tag new highlights by their words, with no AI
+- [Automations](automations.md): summaries on upload, urgent tag notices, review tasks and report notices, switched on by owners
 - [Redacting sensitive details](redaction.md): take names, emails, phone numbers and account details out of an interview, with a preview first
 - [Suggested tags](tag-suggestions.md): the AI proposes your existing tags for an interview; a person accepts each
 - [Collections](collections.md): shared sets of highlights from any project

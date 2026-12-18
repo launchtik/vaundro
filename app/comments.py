@@ -5,8 +5,9 @@ comment (one level of replies: a reply to a reply joins the same thread). Viewer
 is how a product manager or a developer takes part without changing it. Typing @ and a person's name or email address
 mentions them; only workspace members who can see the project can be mentioned.
 
-The inbox (/inbox) lists, for each person: mentions of them, replies to threads they wrote in, and decision notes they
-were made the owner of. It only ever shows lines for projects the person can still see, so leaving a workspace, or a
+The inbox (/inbox) lists, for each person: mentions of them, replies to threads they wrote in, decision notes they
+were made the owner of, and the lines workspace automations add (app/automations.py: an urgent tag, a published
+report, a review task). It only ever shows lines for projects the person can still see, so leaving a workspace, or a
 project becoming private, takes those lines out of view. Each new line is emailed too, when the person wants that
 (app/notify_email.py); the weekly digest is app/digest.py.
 
@@ -30,7 +31,7 @@ from sqlalchemy.orm import Session
 
 from app import auth, notify_email
 from app.models import (Comment, CommentMention, Decision, Highlight, Notification, Project, ProjectMember, Report,
-                        Transcript, User, Workspace, WorkspaceMember)
+                        Tag, Transcript, User, Workspace, WorkspaceMember)
 
 FEATURE = "comments"
 BODY_MAX = 5_000
@@ -199,9 +200,12 @@ def render(body: str, mentioned: list[User]) -> Markup:
 # --- writing ---------------------------------------------------------------------------------------
 
 def _notify(db: Session, user_id: uuid.UUID, project_id: uuid.UUID, kind: str, actor: User | None, *,
-            comment_id: uuid.UUID | None = None, decision_id: uuid.UUID | None = None) -> None:
+            comment_id: uuid.UUID | None = None, decision_id: uuid.UUID | None = None,
+            actor_id: uuid.UUID | None = None, **points) -> None:
+    """Add a line to someone's inbox. ``points`` are the automation kinds' highlight_id, report_id, tag_id and
+    transcript_ids (app/automations.py)."""
     n = Notification(user_id=user_id, project_id=project_id, kind=kind, comment_id=comment_id,
-                     decision_id=decision_id, actor_id=actor.id if actor else None)
+                     decision_id=decision_id, actor_id=actor.id if actor else actor_id, **points)
     db.add(n)
     db.flush()
     notify_email.on_notification(db, n)  # an email too, if they want one and email is set up
@@ -401,6 +405,7 @@ class NoteView:
     where: str       # the project's name
     preview: str     # the comment's words, shortened ("" for an owner change)
     url: str
+    links: list[tuple[str, str]] = field(default_factory=list)  # a review task's interviews: (title, url)
 
     @property
     def unread(self) -> bool:
@@ -420,7 +425,9 @@ def inbox(db: Session, user: User, *, unread_only: bool = False, page: int = 1) 
     for n in rows:
         a = actors.get(n.actor_id)
         who = a.display_name if a else FORMER
-        if n.comment_id:
+        if n.kind in AUTOMATION_KINDS:
+            out.append(_automation_view(db, n, who, projects[n.project_id].name))
+        elif n.comment_id:
             c = db.get(Comment, n.comment_id)
             t = target_of(db, c)
             verb = "mentioned you on" if n.kind == "mention" else "replied on"
@@ -433,12 +440,41 @@ def inbox(db: Session, user: User, *, unread_only: bool = False, page: int = 1) 
     return out, total
 
 
+AUTOMATION_KINDS = ("urgent", "published", "review")  # inbox lines added by app/automations.py
+
+
+def _automation_url(n: Notification) -> str:
+    if n.kind == "urgent":
+        return f"/p/{n.project_id}/h/{n.highlight_id}"
+    if n.kind == "published":
+        return f"/p/{n.project_id}/r/{n.report_id}"
+    return f"/p/{n.project_id}/highlights?tag={n.tag_id}"
+
+
+def _automation_view(db: Session, n: Notification, who: str, where: str) -> NoteView:
+    url = _automation_url(n)
+    if n.kind == "urgent":
+        tag, h = db.get(Tag, n.tag_id), db.get(Highlight, n.highlight_id)
+        return NoteView(n, who, f"A highlight was tagged {tag.name}", where, _short(h.text, 200), url)
+    if n.kind == "published":
+        r = db.get(Report, n.report_id)
+        return NoteView(n, who, f"{who} marked the report “{_short(r.title, 60)}” published", where, "", url)
+    tag = db.get(Tag, n.tag_id)
+    ids = list(n.transcript_ids or [])
+    titles = dict(db.execute(select(Transcript.id, Transcript.title).where(Transcript.id.in_(ids))).all()) if ids else {}
+    links = [(titles[i], f"/p/{n.project_id}/t/{i}") for i in ids if i in titles]  # interviews since deleted drop out
+    return NoteView(n, who, f"Review task: {tag.name} now comes up in {len(ids)} interviews", where,
+                    "Read them together and decide whether it's a theme.", url, links)
+
+
 def open_note(db: Session, user: User, note_id: uuid.UUID) -> str | None:
     """Mark one of ``user``'s notifications read and return where it points (None if it isn't theirs to see)."""
     n = db.scalar(select(Notification).where(_visible(user), Notification.id == note_id))
     if n is None:
         return None
     n.read_at = n.read_at or now()
+    if n.kind in AUTOMATION_KINDS:
+        return _automation_url(n)
     if n.comment_id:
         c = db.get(Comment, n.comment_id)
         return f"{target_of(db, c).url}#c-{c.id}"
