@@ -33,7 +33,8 @@ it. Each visit is written to the server's activity log (`vaundro audit`) as "Ope
   300 workspaces are listed.
 - **Server:** database size, transcription workers and recordings in progress, last week's finished
   and failed transcriptions, the nightly copy, the last [restore drill](backups.md#restore-drill),
-  alert and email set-up, and the Railway audit copy.
+  alert, [error report](error-reports.md) and email set-up, and the Railway audit copy. With error reports on,
+  a button sends a test error report.
 
 ## What it never shows
 

@@ -9,7 +9,7 @@ from fastapi import APIRouter, Form, Request
 from fastapi.responses import HTMLResponse
 from sqlalchemy.orm import Session
 
-from app import audit, billing, onboarding, ops
+from app import audit, billing, error_reports, onboarding, ops
 from app.api.deps import SessionDep
 from app.config import get_settings
 from app.models import User
@@ -32,7 +32,8 @@ def ops_page(request: Request, user: User = WebUser, db: Session = SessionDep):
         counts=ops.status_counts(rows), funnel=onboarding.funnel(db), steps=onboarding.STEPS,
         infra=ops.infrastructure(db, now=now), trial_days=get_settings().hosted_trial_days,
         money=ops.money, size=ops.size, ago=ops.ago, renewal_days=ops.RENEWAL_DAYS,
-        drill_due_days=ops.DRILL_DUE_DAYS)
+        drill_due_days=ops.DRILL_DUE_DAYS, errors_on=error_reports.enabled(),
+        errors_env=error_reports.environment())
     audit.record(db, "operator.dashboard_opened", request=request, actor=user)
     db.commit()
     return _render(request, "ops.html", **page)
@@ -47,3 +48,16 @@ def record_drill(request: Request, copy_key: Annotated[str, Form()] = "",
     audit.record(db, "operator.restore_drill_recorded", request=request, actor=user, target=d.copy_key)
     db.commit()
     return _redirect("/ops#infrastructure", "Restore drill recorded for today.")
+
+
+@router.post("/ops/test-error-report", include_in_schema=False)
+def test_error_report(request: Request, user: User = WebUser, db: Session = SessionDep):
+    """Send one test report to Sentry, to check SENTRY_DSN after setting it (docs/error-reports.md)."""
+    if ops.access(user) != "open":
+        return render_not_found(request)
+    if not error_reports.send_test("app"):
+        return _redirect("/ops#infrastructure", "Error reports are off: set SENTRY_DSN first.")
+    audit.record(db, "operator.test_error_report", request=request, actor=user)
+    db.commit()
+    return _redirect("/ops#infrastructure", "Sent a test error report. In Sentry it shows under Issues as "
+                     "\"RuntimeError: Vaundro test error report\".")

@@ -176,6 +176,7 @@ To be completed before the hosted plan opens (**OPEN**):
 |---|---|---|---|
 | Railway Corporation ([LEGAL NAME and contact, verify]) | Hosting, database, backups | United States (US East region) | All Customer Content and account data |
 | Resend ([LEGAL NAME and contact, verify]) | Account and billing emails | [United States, verify] | Users' email addresses, workspace names in billing notices |
+| Functional Software, Inc. d/b/a Sentry ([LEGAL NAME and contact, verify]) | Error reports from the app and transcription worker | EU (Germany) data storage; US company [verify] | Error type, code location, route pattern, version; personal data and Customer Content removed or never sent |
 | Customer-chosen AI provider, e.g. Anthropic PBC (listed for transparency; see §6) | AI analysis on the Customer's key | United States | Text the Customer's users choose to analyze |
 
 Polar (merchant of record) processes billing data, not Customer Content, and is therefore not

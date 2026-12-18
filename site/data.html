@@ -359,6 +359,14 @@
           <li><strong>Backups:</strong> a copy of the database every night, encrypted on the
             server before it leaves, stored with Cloudflare R2 (a storage service) and deleted
             after 30 days. They will be running before the service opens.</li>
+          <li><strong>Error reports:</strong> when the app or the transcription worker fails, a
+            report goes to Sentry, an error-tracking service, with its data stored in the EU
+            (Germany). A report holds the kind of error, where in Vaundro's code it happened,
+            the page's route pattern (such as <code>/p/{id}/notes</code>), the version and the
+            time. Before it leaves the server, Vaundro removes email addresses, IP addresses,
+            quoted text, long numbers and keys from the error message, and sends no interview
+            text, transcripts, notes, names, cookies, sign-in headers, form contents or page
+            addresses with their query.</li>
         </ul>
         <p>A full privacy policy for the hosted service will be published before it opens.</p>
       </section>
@@ -421,6 +429,9 @@
           <li><strong>Email</strong> (only when the admin sets it up): password reset links and
             the open sign-up address check go to the mail service the admin chooses. They carry the recipient's address, a link and at most a
             workspace's name, never interview text.</li>
+          <li><strong>Error reports</strong> (only when the admin sets <code>SENTRY_DSN</code>):
+            errors go to the Sentry project the admin chooses, cleaned as described under
+            Hosted Vaundro. Off by default.</li>
         </ul>
         <p>Questions about any of this: <strong>hello@vaundro.com</strong>.</p>
       </section>

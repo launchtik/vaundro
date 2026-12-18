@@ -135,6 +135,10 @@
   <tr><th scope="row">Alert emails</th><td>
     {%- if infra.alerts_on %}On{% else %}<span class="warn">Off</span> (set <code>ALERT_EMAIL</code>, docs/alerts.md){% endif %}
     {%- if infra.open_alerts %}. {{ infra.open_alerts|length }} open{% endif %}</td></tr>
+  <tr><th scope="row">Error reports</th><td>
+    {%- if errors_on %}Sent to Sentry, environment {{ errors_env }}
+    <form method="post" action="/ops/test-error-report" class="ops-drill"><button>Send a test error report</button></form>
+    {%- else %}<span class="warn">Off</span> (set <code>SENTRY_DSN</code>, docs/error-reports.md){% endif %}</td></tr>
   <tr><th scope="row">Email</th><td>{% if infra.mail_on %}Can send ({{ infra.mail_backend }}){% else %}<span class="warn">Not set up</span>{% endif %}. Failed sends are in the app's logs.</td></tr>
   <tr><th scope="row">Railway audit copy</th><td>
     {%- if not infra.railway.enabled %}Off

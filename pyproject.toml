@@ -24,6 +24,7 @@ dependencies = [
   "fastmcp>=4.2",
   "segno>=1.6",
   "fpdf2>=2.8.1",  # research reports as PDF (app/report_pdf.py); pulls in fonttools
+  "sentry-sdk>=3.1,<4",  # error reports, only imported when SENTRY_DSN is set (app/error_reports.py)
 ]
 
 [project.scripts]
