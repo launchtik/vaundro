@@ -128,3 +128,16 @@ Written 14 December 2026, after transcription (#22) was merged; decisions update
   servers change their image tag ([updating.md](updating.md#on-railway)).
 - Recheck the Fireflies and Grain formats against the first real exports people send
   ([recorder-formats.md](recorder-formats.md)).
+
+## Paid plans on the website (step 52)
+
+Leave `paid_plans = false` until Donghwa decides to open paid plans. The website publishes
+from `main`. This switch does not enable billing or sign-up in the app.
+
+1. Confirm hosted sign-up and the trial work, Starter and Team checkout is ready, and
+   hosted MCP and nightly backups are enabled.
+2. On a branch set `paid_plans = true` in `release.toml`. Run `python scripts/release.py apply`
+   followed by `python scripts/release.py check`.
+3. Review the homepage and both comparisons. Check the monthly hours (10, 40, 150),
+   the Starter and Team links to https://app.vaundro.com/signup and the Business link to
+   hello@vaundro.com. Merge the configuration and generated pages together.

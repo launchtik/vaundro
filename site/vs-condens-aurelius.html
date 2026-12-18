@@ -77,7 +77,12 @@
       </a>
       <nav>
         <a href="index.html#pricing">Pricing</a>
+        <!-- release:if not paid_plans -->
         <a href="index.html#waitlist">Waitlist</a>
+        <!-- release:end -->
+        <!-- release:if paid_plans (off)
+        <a href="https://app.vaundro.com/signup">Start free trial</a>
+        release:end -->
         <a href="https://demo.vaundro.com/">Demo</a>
         <!-- release:if repo_public | repo_url=https://github.com/launchtik/vaundro
         <a href="{{repo_url}}">GitHub</a>
@@ -114,7 +119,12 @@
           </thead>
           <tbody>
             <tr><th scope="row">Price</th>
+              <!-- release:if not paid_plans -->
               <td data-label="Vaundro" class="hot">Free to self-host. Hosted plans planned at $29, $89 and $199 a month or $290, $890 and $1,990 a year, never per seat, with a 14-day free trial. Launch price for founding customers: $19, $59 and $149 a month for the first 12 months, or $190, $590 and $1,490 for the first year on a yearly plan. Opening 7 January 2027.</td>
+              <!-- release:end -->
+              <!-- release:if paid_plans (off)
+              <td data-label="Vaundro" class="hot">Free to self-host. Hosted plans cost $29, $89 and $199 a month or $290, $890 and $1,990 a year, never per seat, with a 14-day free trial. Launch price for founding customers: $19, $59 and $149 a month for the first 12 months, or $190, $590 and $1,490 for the first year on a yearly plan.</td>
+              release:end -->
               <td data-label="Condens">Lite: €15 a month (or €165 a year) for 1 contributor, €15 a month per extra one. Business: €500 a month, paid yearly, for 5 contributors, €85 a month per extra one. Enterprise: contact sales.</td>
               <td data-label="Aurelius">Professional: $49 a month, billed yearly. Premium: $199 a month, billed yearly. Enterprise: contact sales.</td></tr>
             <tr><th scope="row">People</th>
@@ -122,7 +132,12 @@
               <td data-label="Condens">Priced per contributor. No viewers on Lite; unlimited viewers on Business and Enterprise.</td>
               <td data-label="Aurelius">Unlimited users on every plan.</td></tr>
             <tr><th scope="row">Transcription</th>
+              <!-- release:if not paid_plans -->
               <td data-label="Vaundro" class="hot">Optional, with speakers, made by open speech models on the server that runs Vaundro, so recordings don't go to a transcription company. The recording is deleted once its transcript is made. The default model covers 99 languages, but accuracy is measured on English only so far.</td>
+              <!-- release:end -->
+              <!-- release:if paid_plans (off)
+              <td data-label="Vaundro" class="hot">Hosted plans include 10 hours a month on Starter, 40 on Team and 150 on Business. Self-hosters can turn on transcription on their server. Vaundro deletes the recording after transcription.</td>
+              release:end -->
               <td data-label="Condens">Unlimited on every plan, with speaker detection. Its help centre lists 83 languages and regional variants, and multi-language sessions.</td>
               <td data-label="Aurelius">Included on every plan, in over 180 languages, with no limits stated.</td></tr>
             <tr><th scope="row">AI</th>
@@ -171,7 +186,12 @@
       <p class="note">For five researchers over a year: Aurelius Professional is $588, AI and
         transcription included, with no limit on users. Condens Lite is €900 at monthly prices,
         with no viewers; Condens Business is €6,000 with unlimited viewers. Hosted Vaundro
+        <!-- release:if not paid_plans -->
         Team is planned at $890 paid yearly, or $590 for a founding customer's first year at the
+        <!-- release:end -->
+        <!-- release:if paid_plans (off)
+        Team costs $890 paid yearly, or $590 for a founding customer's first year at the
+        release:end -->
         yearly launch price, plus what your AI provider charges. Self-hosted Vaundro costs
         your server, plus your AI provider if you use one.</p>
     </section>
@@ -200,10 +220,15 @@
         <p class="label">Condens and Aurelius</p>
         <h2 class="big">Where they are ahead</h2>
         <ul>
+          <!-- release:if not paid_plans -->
           <li><strong>Transcription with no setup.</strong> Both transcribe on every plan, in
             many languages: Aurelius says over 180. Vaundro's transcription is something you
             switch on, it needs a few GB of memory on your server, and its accuracy is
             measured on English only so far.</li>
+          <!-- release:end -->
+          <!-- release:if paid_plans (off)
+          <li><strong>Transcription languages.</strong> Aurelius lists over 180 languages. Vaundro has measured accuracy only in English so far.</li>
+          release:end -->
           <li><strong>Price for a team, with AI included.</strong> Aurelius Professional costs
             less a year than hosted Vaundro Team and includes AI. Vaundro's AI is billed
             separately by your provider.</li>
@@ -211,8 +236,13 @@
             Vaundro doesn't yet.</li>
           <li><strong>Enterprise needs.</strong> Single sign-on on higher plans, a US or EU
             data region and a SOC 2 Type 2 report at Condens.</li>
+          <!-- release:if not paid_plans -->
           <li><strong>Maturity.</strong> Vaundro is a new project at version 0.1, and hosted
             Vaundro opens on 7 January 2027.</li>
+          <!-- release:end -->
+          <!-- release:if paid_plans (off)
+          <li><strong>Maturity.</strong> Vaundro is a new project at version 0.1.</li>
+          release:end -->
         </ul>
       </div>
     </section>
@@ -239,14 +269,21 @@
         <div class="side">
           <h3>Condens or Aurelius is a better fit if</h3>
           <ul>
+            <!-- release:if not paid_plans -->
             <li>you want transcription in many languages with no server to set up,</li>
+            <!-- release:end -->
             <li>you need video clips, highlight reels or single sign-on today,</li>
             <li>you want one price that includes AI.</li>
           </ul>
         </div>
       </div>
       <div class="cta vs-cta">
+        <!-- release:if not paid_plans -->
         <a class="btn primary" href="index.html#waitlist">Join the hosted waitlist</a>
+        <!-- release:end -->
+        <!-- release:if paid_plans (off)
+        <a class="btn primary" href="https://app.vaundro.com/signup">Start free trial</a>
+        release:end -->
         <a class="btn" href="https://demo.vaundro.com/">Try the demo</a>
         <!-- release:if repo_public | repo_url=https://github.com/launchtik/vaundro
         <a class="btn" href="{{repo_url}}#quick-start-docker">Self-host for free</a>

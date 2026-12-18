@@ -154,3 +154,45 @@ def test_hand_edit_of_a_filled_in_block_is_caught(tmp_path):
     r = run(repo, "apply")
     assert r.returncode == 1 and "changed by hand" in r.stdout
     assert page.read_text() == edited
+
+
+def test_paid_plans_switch(tmp_path):
+    from app.billing import PLANS, TRIAL
+
+    repo = copy(tmp_path)
+    before = snapshot(repo)
+    original = tomllib.loads((repo / "release.toml").read_text())["paid_plans"]
+
+    def visible(name):
+        return re.sub(r"<!--.*?-->", "", (repo / "site" / name).read_text(), flags=re.S)
+
+    for enabled in (False, True, original):
+        set_values(repo, paid_plans=enabled)
+        assert run(repo, "apply").returncode == 0
+        result = run(repo, "check")
+        assert result.returncode == 0, result.stdout
+        index = visible("index.html")
+        pricing = index.split('id="pricing"', 1)[1].split("</section>", 1)[0]
+        signup = 'href="https://app.vaundro.com/signup">Start free trial</a>'
+        contact = 'href="mailto:hello@vaundro.com">Contact us</a>'
+        for page in (index, visible("dovetail-alternative.html"), visible("vs-condens-aurelius.html")):
+            assert (signup in page) == enabled
+            assert ('#waitlist">Join' in page) != enabled
+        assert ('id="waitlist-form"' in index) != enabled
+        assert ("set before launch" in pricing) != enabled
+        assert (contact in pricing) == enabled
+        if enabled:
+            cards = re.split(r'<div class="plan(?: featured)?">', pricing)
+            _, _, starter, team, business = cards
+            assert signup in starter and signup in team and contact in business
+            assert re.search(r'<div class="plan featured">\s*<h3>Team</h3>', pricing)
+            assert "Recommended" in team
+            row = pricing.split("Recording transcription</th>")[1].split("</tr>")[0]
+            assert re.findall(r">(\d+) hours a month</td>", row) == [
+                str(PLANS[key].transcription_hours) for key in ("starter", "team", "business")
+            ]
+            assert f"trial includes {TRIAL.transcription_hours} hours" in index
+            assert "Planned" in pricing.split("Single sign-on</th>")[1].split("</tr>")[0]
+        else:
+            assert pricing.count('href="#waitlist">Join the waitlist') == 3
+    assert snapshot(repo) == before
