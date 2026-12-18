@@ -271,7 +271,7 @@ once we see one. API-key importer is next.
 - No secrets in code; config via env / `.env`.
 - Working rules for agents (also in AGENTS.md, which Codex reads): branch from the latest `main`, one master-plan
   step per PR, rebase on `main` and rerun the whole suite before opening it; commit as
-  `351092765+launchtik@users.noreply.github.com`, never a personal address; English only (no Korean text);
+  `351092765+launchtik@users.noreply.github.com`, never a personal address; English only (no Korean text, except the Korean legal drafts in `docs/legal/`);
   never push to `live` (releasing is `scripts/release_app.py`, only when the maintainer asks); a new migration
   takes the next free number after rebasing, so `alembic heads` shows one head. Briefs for the remaining steps:
   `docs/agent-briefs/`.

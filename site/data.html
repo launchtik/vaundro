@@ -365,7 +365,9 @@
             workspace owner allows them.</li>
           <li><strong>Backups:</strong> a copy of the database every night, encrypted on the
             server before it leaves, stored with Cloudflare R2 (a storage service) and deleted
-            after 30 days. They will be running before the service opens.</li>
+            after 30 days. A backup taken while a recording waits for transcription can hold that
+            recording until the backup is deleted; backups are used only to recover the service.
+            They will be running before the service opens.</li>
           <li><strong>Error reports:</strong> when the app or the transcription worker fails, a
             report goes to Sentry, an error-tracking service, with its data stored in the EU
             (Germany). A report holds the kind of error, where in Vaundro's code it happened,
