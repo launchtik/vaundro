@@ -14,14 +14,14 @@ official ``postgres`` image doesn't. Without it this migration creates the exten
 meaning stays off, and word search works as before. ``vaundro meaning setup`` adds the rest later, once pgvector
 is installed (it runs ``VECTOR_SQL`` below).
 
-Revision ID: 0048
-Revises: 0047
+Revision ID: 0049
+Revises: 0048
 Create Date: 2026-12-18
 """
 from alembic import op
 
-revision = "0048"
-down_revision = "0047"
+revision = "0049"
+down_revision = "0048"
 branch_labels = None
 depends_on = None
 

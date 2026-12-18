@@ -16,7 +16,7 @@ Where the vectors come from, per workspace (``workspaces.meaning_search``):
 - ``off``: no vectors; the ones made before are deleted.
 
 Where they are kept: ``meaning_items`` (one interview or one highlight, and the model that made its vectors) and
-``meaning_vectors`` (one per passage, with offsets into ``transcripts.body``, or one per highlight), migration 0048.
+``meaning_vectors`` (one per passage, with offsets into ``transcripts.body``, or one per highlight), migration 0049.
 They need Postgres's pgvector extension; without it the tables don't exist and search by meaning says so. Triggers
 delete an item when its interview's or highlight's words change (an edit, a redaction), and a background thread
 (``index_due``) makes new vectors for anything without them, newest first. Search uses only vectors made by the
@@ -234,7 +234,7 @@ _tables_seen = False
 
 
 def tables_ready(db: Session) -> bool:
-    """Whether the vector tables exist (they do once Postgres has pgvector; see migration 0048)."""
+    """Whether the vector tables exist (they do once Postgres has pgvector; see migration 0049)."""
     global _tables_seen
     if _tables_seen:
         return True
@@ -247,12 +247,12 @@ def pgvector_available(db: Session) -> bool:
 
 
 def _migration():
-    """Migration 0048, whose SQL makes the vector tables (read from the file, as migrations aren't a package)."""
+    """Migration 0049, whose SQL makes the vector tables (read from the file, as migrations aren't a package)."""
     from pathlib import Path
     for base in (Path(__file__).resolve().parents[1], Path.cwd()):
-        f = base / "migrations" / "versions" / "0048_search_by_meaning.py"
+        f = base / "migrations" / "versions" / "0049_search_by_meaning.py"
         if f.exists():
-            spec = importlib.util.spec_from_file_location("vaundro_migration_0048", f)
+            spec = importlib.util.spec_from_file_location("vaundro_migration_0049", f)
             mod = importlib.util.module_from_spec(spec)
             spec.loader.exec_module(mod)
             return mod

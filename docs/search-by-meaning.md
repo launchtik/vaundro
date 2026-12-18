@@ -57,7 +57,7 @@ Search by meaning needs two things on the server:
 1. **pgvector in Postgres.** `docker-compose.yml` uses the `pgvector/pgvector:pg16` image, a drop-in
    replacement for the official `postgres:16` image with the same data. If you already run
    `postgres:16`, change the image name and start it again; nothing else changes. Railway's Postgres
-   image includes pgvector. Database migration 0048 turns on the extension where it is available. If
+   image includes pgvector. Database migration 0049 turns on the extension where it is available. If
    Postgres had no pgvector then, install it and run `vaundro meaning setup`.
 2. **The built-in model**, in the `meaning` extra. The Docker image includes it and downloads the model
    (67 MB) when it is built; build with `--build-arg MEANING=false` to leave it out. Without Docker:
