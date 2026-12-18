@@ -90,7 +90,7 @@
       {% if suggestions %}<form method="post" action="/p/{{ project.id }}/t/{{ t.id }}/tag-suggestions/reject-all" class="inline" data-confirm="Reject every suggestion for this interview?" data-confirm-text="They won't be suggested again. Tags already accepted stay." data-confirm-action="Reject all"><button class="link">Reject all</button></form>{% endif %}
     </p>
     {% endif %}
-    {% if sugg_run and sugg_run.finished_at %}<p class="muted small">Last asked {{ sugg_run.finished_at.strftime('%Y-%m-%d %H:%M') }}{% if sugg_run.model %} · {{ sugg_run.model }}{% endif %}{% if sugg_run.trigger == 'new_interview' %} · automatic, for a new interview{% endif %}</p>{% endif %}
+    {% if sugg_run and sugg_run.finished_at %}<p class="muted small">Last asked {{ sugg_run.finished_at.strftime('%Y-%m-%d %H:%M') }}{% if sugg_run.model %} · {{ sugg_run.model }}{% endif %}{% if sugg_run.trigger == 'new_interview' %} · automatic, for a new interview{% elif sugg_run.trigger == 'automation' %} · automatic, after transcription{% endif %}</p>{% endif %}
   </details>
   {% endif %}
   <h2>Highlights <small class="muted">{{ items|length }}</small></h2>

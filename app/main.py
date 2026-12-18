@@ -15,7 +15,7 @@ from app import (alerts, auth, backups, billing, bin_web, comments_web, decision
                  usage_web, web, web_auth,
                  web_two_factor, web_workspace_rules)
 from app import imports_web
-from app import account_web, redaction_web, cross_web, digest, email_web, evidence_web, tag_rules_web, collections_web, ai_team_web, webhooks, webhooks_web
+from app import account_web, automations, automations_web, redaction_web, cross_web, digest, email_web, evidence_web, tag_rules_web, collections_web, ai_team_web, webhooks, webhooks_web
 from app import scheduled_exports, scheduled_exports_web
 from app.ai import tag_suggest
 from app import meaning, meaning_web, tag_suggest_web
@@ -45,6 +45,7 @@ async def lifespan(app: FastAPI):
     digest.start_background()              # only when email is set up
     webhooks.start_background()            # sends webhook messages (not in demo mode)
     tag_suggest.start_background()         # AI tag suggestions queued for new interviews (not in demo mode)
+    automations.start_background()         # AI work queued by automations (not in demo mode)
     meaning.start_background()             # vectors for search by meaning (not in demo mode)
     if not get_settings().demo_mode:
         scheduled_exports.start_background()  # app/scheduled_exports.py
@@ -60,6 +61,7 @@ async def lifespan(app: FastAPI):
     digest.stop_background()
     webhooks.stop_background()
     tag_suggest.stop_background()
+    automations.stop_background()
     meaning.stop_background()
     scheduled_exports.stop_background()
     demo_mode.stop_background()
@@ -92,6 +94,7 @@ app.include_router(account_web.router)
 app.include_router(reports_web.router)
 app.include_router(webhooks_web.router)
 app.include_router(tag_rules_web.router)
+app.include_router(automations_web.router)
 app.include_router(redaction_web.router)
 app.include_router(share_web.router)  # /s/{token}: shared reports
 app.include_router(collections_web.router)

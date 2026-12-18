@@ -88,6 +88,10 @@ NOT_EXPORTED = {
     "meaning_items": "search by meaning: made again from the interviews and highlights",
     "meaning_vectors": "search by meaning: made again from the interviews and highlights",
     "tag_suggestion_runs": "the server's own record of AI requests it made",
+    "automation_settings": "automation set up on this server (it spends the AI key and notifies people); owners "
+                           "switch automations on again on the new one",
+    "automation_runs": "the server's own record of AI requests it made",
+    "automation_theme_reviews": "the server's own record of review tasks it made",
 }
 
 README = """Vaundro workspace export

@@ -303,6 +303,7 @@ def test_payload(ws: Workspace) -> dict:
 
 # Events found in the session: collected before each flush (new transcripts, tags added to highlights) and queued
 # just before commit, once everything has its id. Rules (app/tag_rules.py) run first, so their tags are included.
+# The predefined automations (app/automations.py) are handed the same events just before webhooks queue theirs.
 
 def _pending(session: Session) -> list:
     return session.info.setdefault("webhook_pending", [])
@@ -340,6 +341,8 @@ def _before_commit(session: Session) -> None:
     session.info.pop("rule_tags", None)
     if not pending:
         return
+    from app import automations
+    automations.on_commit(session, pending)  # predefined automations hear the same events (app/automations.py)
     projects: dict = {}
     workspaces: dict = {}
     seen: set = set()

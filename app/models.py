@@ -657,9 +657,15 @@ class Notification(Base):
     id: Mapped[uuid.UUID] = _pk()
     user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
     project_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("projects.id", ondelete="CASCADE"))
-    kind: Mapped[str] = mapped_column(Text)  # mention | reply | assigned
+    kind: Mapped[str] = mapped_column(Text)  # mention | reply | assigned | urgent | published | review
     comment_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("comments.id", ondelete="CASCADE"))
     decision_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("decisions.id", ondelete="CASCADE"))
+    # Automations (migration 0050, app/automations.py): kind urgent -> highlight_id, published -> report_id,
+    # review -> tag_id with the interviews to review in transcript_ids.
+    highlight_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("highlights.id", ondelete="CASCADE"))
+    report_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("reports.id", ondelete="CASCADE"))
+    tag_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("tags.id", ondelete="CASCADE"))
+    transcript_ids: Mapped[list[uuid.UUID] | None] = mapped_column(ARRAY(UUID(as_uuid=True)))
     actor_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     read_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
@@ -773,6 +779,7 @@ class NotificationPrefs(Base):
     email_reply: Mapped[bool] = mapped_column(Boolean, server_default="true", default=True)
     email_assigned: Mapped[bool] = mapped_column(Boolean, server_default="true", default=True)
     email_digest: Mapped[bool] = mapped_column(Boolean, server_default="true", default=True)
+    email_automation: Mapped[bool] = mapped_column(Boolean, server_default="true", default=True)  # 0050
     email_key: Mapped[str] = mapped_column(Text)  # signs this person's "stop these emails" links
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
 
@@ -1001,7 +1008,8 @@ class TagSuggestionRun(Base):
     project_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("projects.id", ondelete="CASCADE"))
     transcript_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("transcripts.id", ondelete="CASCADE"))
     status: Mapped[str] = mapped_column(Text, server_default="queued", default="queued")  # queued|running|done|failed
-    trigger: Mapped[str] = mapped_column(Text, server_default="person", default="person")  # person|new_interview
+    # person | new_interview | automation (after transcription, app/automations.py)
+    trigger: Mapped[str] = mapped_column(Text, server_default="person", default="person")
     asked_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
     provider: Mapped[str | None] = mapped_column(Text)
     model: Mapped[str | None] = mapped_column(Text)
@@ -1067,4 +1075,51 @@ class ImportStagedFile(Base):
     participant: Mapped[str | None] = mapped_column(Text)
     interview_date: Mapped[date | None] = mapped_column(Date)
     pasted: Mapped[bool] = mapped_column(Boolean, server_default="false", default=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+# --- predefined automations (migration 0050, app/automations.py) -------------------------------------------------
+
+class AutomationSettings(Base):
+    """A workspace owners' automation switches. No row: every automation is off."""
+    __tablename__ = "automation_settings"
+    workspace_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("workspaces.id", ondelete="CASCADE"), primary_key=True)
+    summary_on_upload: Mapped[bool] = mapped_column(Boolean, server_default="false", default=False)
+    suggest_after_transcription: Mapped[bool] = mapped_column(Boolean, server_default="false", default=False)
+    urgent_on: Mapped[bool] = mapped_column(Boolean, server_default="false", default=False)
+    urgent_tag_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("tags.id", ondelete="SET NULL"))
+    urgent_notify: Mapped[str] = mapped_column(Text, server_default="owners", default="owners")  # owners|everyone|person
+    urgent_person: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    review_on: Mapped[bool] = mapped_column(Boolean, server_default="false", default=False)
+    review_threshold: Mapped[int] = mapped_column(Integer, server_default="5", default=5)
+    review_person: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    published_on: Mapped[bool] = mapped_column(Boolean, server_default="false", default=False)
+    published_notify: Mapped[str] = mapped_column(Text, server_default="everyone", default="everyone")
+    published_person: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
+    updated_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+
+
+class AutomationRun(Base):
+    """AI work an automation queued (a summary of a new interview), run by a background thread."""
+    __tablename__ = "automation_runs"
+    id: Mapped[uuid.UUID] = _pk()
+    workspace_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("workspaces.id", ondelete="CASCADE"))
+    project_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("projects.id", ondelete="CASCADE"))
+    transcript_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("transcripts.id", ondelete="CASCADE"))
+    kind: Mapped[str] = mapped_column(Text)  # summary
+    status: Mapped[str] = mapped_column(Text, server_default="queued", default="queued")  # queued|running|done|failed|skipped
+    result_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("ai_results.id", ondelete="SET NULL"))
+    error: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class AutomationThemeReview(Base):
+    """A (project, tag) that already produced a "review these interviews" task."""
+    __tablename__ = "automation_theme_reviews"
+    project_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("projects.id", ondelete="CASCADE"), primary_key=True)
+    tag_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("tags.id", ondelete="CASCADE"), primary_key=True)
+    interviews: Mapped[int] = mapped_column(Integer)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

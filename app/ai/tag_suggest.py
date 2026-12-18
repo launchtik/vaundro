@@ -20,6 +20,9 @@ When it runs:
   each new interview, however it arrives (paste, upload, API, transcription), queues a run in the same change
   (``queue_new``, called from the session hook in app/webhooks.py), and a background thread in the app runs the
   queue (``start_background``). Imports of a whole workspace and the demo never queue one.
+- Owners on Team or Business can turn on the automation "Suggested tags after transcription" (app/automations.py):
+  a recording transcribed on the server queues a run (trigger "automation") on the same queue, only when the
+  workspace has its own AI key.
 
 This is separate from tagging rules (app/tag_rules.py, step 70a), which need no AI and tag at once.
 Plans: every plan. AI is bring-your-own-key only (app/ai/providers.py).
@@ -330,7 +333,11 @@ def _run_queued(db: Session, run_id: uuid.UUID) -> None:
     project = db.get(Project, run.project_id)
     ws = db.get(Workspace, project.workspace_id)
     try:
-        if not ws.ai_tag_suggestions:
+        if run.trigger == "automation":  # queued by "suggested tags after transcription" (app/automations.py)
+            from app import automations
+            if why := automations.suggest_still_on(db, ws):
+                raise AIError(why, 409)
+        elif not ws.ai_tag_suggestions:
             raise AIError("Not run: suggestions for new interviews were turned off before this interview's turn.", 409)
         if billing.enabled() and not billing.state(db, ws).writable:
             raise AIError("Not run: the workspace is read-only on its current plan.", 409)

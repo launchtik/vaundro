@@ -159,6 +159,8 @@ async def report_publish(project_id: uuid.UUID, report_id: uuid.UUID, request: R
                  workspace_id=p.workspace_id, target=audit.preview(r.title), project=p.name)
     if on:
         webhooks.emit(db, ws, p, "report.published", lambda q: webhooks.report_data(r, p))
+        from app import automations
+        automations.report_published(db, ws, p, r, user.id)  # "notice when a report is published", if on
     db.commit()
     return _redirect(_here(p, r, ""), "Marked published. People in the workspace see it as final." if on
                      else "No longer marked published.")

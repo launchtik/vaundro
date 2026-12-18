@@ -4,7 +4,7 @@
 {% block crumbs %}<span>Inbox</span>{% endblock %}
 {% block content %}
 <h1>Inbox{% if unread %} <small class="muted">{{ unread }} new</small>{% endif %}</h1>
-<p class="lead">When someone mentions you, replies in a discussion you're in, or makes you the owner of a decision note, it shows up here.
+<p class="lead">When someone mentions you, replies in a discussion you're in, or makes you the owner of a decision note, it shows up here, and so does what your workspace's automations tell you about.
   <a href="/account/email">Choose which of these also come by email</a>.</p>
 <div class="inbox-bar">
   <div class="chips filters">
@@ -23,6 +23,11 @@
       {% if it.preview %}<span class="inbox-preview">{{ it.preview }}</span>{% endif %}
       <span class="inbox-meta"><span>{{ it.where }}</span> · <time datetime="{{ it.n.created_at.isoformat() }}">{{ it.n.created_at.strftime('%-d %b %Y, %H:%M') }}</time></span>
     </a>
+    {% if it.links %}
+    <ul class="inbox-links small">
+      {% for title, url in it.links %}<li><a href="{{ url }}">{{ title }}</a></li>{% endfor %}
+    </ul>
+    {% endif %}
   </li>
   {% endfor %}
 </ol>

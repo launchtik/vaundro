@@ -6,7 +6,7 @@ What changed in each Vaundro release, newest first. Upgrading is described in
 ## Not yet released
 
 On `main` since 0.1.0. Self-hosted servers get these with the next release; the hosted service
-gets them as they go out. New migrations (0015 to 0049) run on start.
+gets them as they go out. New migrations (0015 to 0050) run on start.
 
 ### Research
 
@@ -79,6 +79,12 @@ gets them as they go out. New migrations (0015 to 0049) run on start.
 - Suggested tags: the AI reads an interview and proposes which of your existing tags fit which
   passages; an editor accepts or rejects each one, and nothing is tagged before that. Owners can
   turn it on for every new interview ([docs/tag-suggestions.md](docs/tag-suggestions.md)).
+- Automations (Team and Business): owners switch on ready-made automations on one page. An AI
+  summary for every new interview, suggested tags after a recording is transcribed (both only on
+  the workspace's own AI key), a notice when a highlight gets the tag you mark urgent, a review task
+  with links when a tag comes up in five interviews of a project, and a notice when a report is
+  published. Notices go to the inbox and by email, and only to people who can see the project
+  ([docs/automations.md](docs/automations.md)).
 
 ### Accounts and security
 

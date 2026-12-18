@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% from "_plan_note.html" import plan_note %}
+{% block title %}Automations · {{ ws.name }}{% endblock %}
+{% block crumbs %}<span>/</span><a href="/w/{{ ws.slug }}/settings">Settings</a><span>/</span><span>Automations</span>{% endblock %}
+
+{% macro on(key) -%}{% if form %}{{ ' checked' if form.get(key) == 'on' }}{% else %}{{ ' checked' if s[key] }}{% endif %}{%- endmacro %}
+{% macro value(key) -%}{% if form %}{{ form.get(key, '') }}{% else %}{{ s[key] if s[key] is not none else '' }}{% endif %}{%- endmacro %}
+{% macro state(key) -%}
+{% if s[key] %}<span class="small">On</span>{% else %}<span class="small muted">Off</span>{% endif %}
+{%- endmacro %}
+{% macro people(name, chosen, blank) -%}
+<select name="{{ name }}">
+  <option value="">{{ blank }}</option>
+  {% for u, role in members %}
+  <option value="{{ u.id }}"{% if chosen == u.id|string %} selected{% endif %}>{{ u.display_name }}{% if u.name %} ({{ u.email }}){% endif %} · {{ role }}</option>
+  {% endfor %}
+</select>
+{%- endmacro %}
+{% macro audience(name, chosen) -%}
+<select name="{{ name }}">
+  {% for key, label in audiences.items() %}<option value="{{ key }}"{% if chosen == key %} selected{% endif %}>{{ label }}</option>{% endfor %}
+</select>
+{%- endmacro %}
+
+{% block content %}
+<h1>Automations {{ plan_note(plan_state, "automations") }}</h1>
+<p class="muted">Ready-made automations: switch one on and Vaundro does the work when it happens. Notices go to people's
+  <a href="/inbox">inbox</a> and, if they want, by email. Only people who can see the project ever hear about it, so
+  private projects stay private. For your own tools, use <a href="/w/{{ ws.slug }}/webhooks">webhooks</a>.</p>
+{% if problem %}<p class="warn small">{{ problem }} Automations you turned on are kept but do nothing. You can still
+  turn them off.</p>{% endif %}
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+
+<form method="post" action="/w/{{ ws.slug }}/automations" class="stack">
+
+<section class="panel stack" id="summary_on_upload">
+  <h2>Summary on upload {{ state('summary_on_upload') }}</h2>
+  <p class="small">Every new interview, however it arrives (paste, upload, import or transcription), gets an AI summary
+    with its key points and exact quotes. It shows on the interview's page.</p>
+  {% if not has_ai %}<p class="warn small">Needs this workspace's own AI key. Until one is added in
+    <a href="/w/{{ ws.slug }}/ai-settings">AI settings</a>, this does nothing: the server's key is never used for it.</p>{% endif %}
+  {% if allowed or s.summary_on_upload %}<label class="check"><input type="checkbox" name="summary_on_upload"{{ on('summary_on_upload') }}> Summarize new interviews</label>{% endif %}
+</section>
+
+<section class="panel stack" id="suggest_after_transcription">
+  <h2>Suggested tags after transcription {{ state('suggest_after_transcription') }}</h2>
+  <p class="small">When a recording finishes transcribing on this server, the AI suggests which of your tags fit its
+    passages. Nothing is tagged until someone with edit rights accepts a suggestion.</p>
+  {% if not has_ai %}<p class="warn small">Needs this workspace's own AI key. Until one is added in
+    <a href="/w/{{ ws.slug }}/ai-settings">AI settings</a>, this does nothing.</p>{% endif %}
+  {% if ai_tag_suggestions %}<p class="small muted">"Suggest tags for new interviews" is already on for this workspace,
+    which covers transcribed recordings too, so this adds nothing more until that is turned off.</p>{% endif %}
+  {% if allowed or s.suggest_after_transcription %}<label class="check"><input type="checkbox" name="suggest_after_transcription"{{ on('suggest_after_transcription') }}> Suggest tags for transcribed recordings</label>{% endif %}
+</section>
+
+<section class="panel stack" id="urgent_on">
+  <h2>Notify on an urgent tag {{ state('urgent_on') }}</h2>
+  <p class="small">When a highlight gets this tag (from a person, an import or a tagging rule), the people you choose
+    get a notice with a link to it. The person who tagged it isn't told about their own tag.</p>
+  {% if allowed or s.urgent_on %}<label class="check"><input type="checkbox" name="urgent_on"{{ on('urgent_on') }}> Notify on the urgent tag</label>{% endif %}
+  <label>Urgent tag
+    <select name="urgent_tag_id">
+      <option value="">Choose a tag</option>
+      {% set chosen_tag = value('urgent_tag_id') %}
+      {% for t in tags %}<option value="{{ t.id }}"{% if chosen_tag == t.id|string %} selected{% endif %}>{{ t.name }}</option>{% endfor %}
+    </select></label>
+  <label>Who is notified {{ audience('urgent_notify', value('urgent_notify')) }}</label>
+  <label>The person <span class="muted small">When "One person" is chosen.</span> {{ people('urgent_person', value('urgent_person'), 'Nobody chosen') }}</label>
+</section>
+
+<section class="panel stack" id="review_on">
+  <h2>Review task when interviews share a theme {{ state('review_on') }}</h2>
+  <p class="small">When a tag comes up in this many interviews of a project, the person you choose gets a task in
+    their inbox with links to those interviews, so they can read them together and decide whether it's a theme. Once
+    per tag and project.</p>
+  {% if allowed or s.review_on %}<label class="check"><input type="checkbox" name="review_on"{{ on('review_on') }}> Make review tasks</label>{% endif %}
+  <label>Interviews <input type="number" name="review_threshold" min="{{ threshold_min }}" max="{{ threshold_max }}" value="{{ value('review_threshold') }}" required></label>
+  <label>Who gets the task {{ people('review_person', value('review_person'), 'Workspace owners') }}</label>
+</section>
+
+<section class="panel stack" id="published_on">
+  <h2>Notice when a report is published {{ state('published_on') }}</h2>
+  <p class="small">When someone marks a report published, the people you choose get a notice with a link to it.</p>
+  {% if allowed or s.published_on %}<label class="check"><input type="checkbox" name="published_on"{{ on('published_on') }}> Send the notice</label>{% endif %}
+  <label>Who is notified {{ audience('published_notify', value('published_notify')) }}</label>
+  <label>The person <span class="muted small">When "One person" is chosen.</span> {{ people('published_person', value('published_person'), 'Nobody chosen') }}</label>
+</section>
+
+<div><button>Save automations</button></div>
+</form>
+
+<section class="panel" id="digest">
+  <h2>Friday digest</h2>
+  <p class="small">A weekly email of what's new in the workspace. It has its own settings, shared with the research
+    digest: pick Friday there.</p>
+  {% if digest.digest_enabled %}
+  <p class="small">On: every {{ digest.digest_every_days }} days on {{ digest_day }}.</p>
+  {% else %}
+  <p class="small muted">Off.</p>
+  {% endif %}
+  {% if not digest_allowed %}<p class="small muted">The digest isn't on this workspace's plan.</p>{% endif %}
+  <p><a href="/w/{{ ws.slug }}/settings#email">Digest settings</a></p>
+</section>
+
+{% if s.summary_on_upload or s.suggest_after_transcription or s.urgent_on or s.review_on or s.published_on %}
+<section class="panel">
+  <h2>Turn one off</h2>
+  <p class="small muted">Always possible, whatever the plan.</p>
+  <div class="actions">
+  {% for key in ('summary_on_upload', 'suggest_after_transcription', 'urgent_on', 'review_on', 'published_on') if s[key] %}
+  {% if not loop.first %} · {% endif %}<form method="post" action="/w/{{ ws.slug }}/automations/{{ key }}/off" class="inline"><button class="link">Turn off {{ {'summary_on_upload': 'summary on upload', 'suggest_after_transcription': 'suggested tags after transcription', 'urgent_on': 'the urgent tag notice', 'review_on': 'review tasks', 'published_on': 'the published report notice'}[key] }}</button></form>
+  {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+{% if runs %}
+<h2 id="runs">Recent summaries</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Recent automatic summaries">
+<table class="list log-stack">
+  <thead><tr><th>Interview</th><th>When</th><th>Result</th></tr></thead>
+  <tbody>
+  {% for run, t in runs %}
+  <tr>
+    <td data-label="Interview"><a href="/p/{{ t.project_id }}/t/{{ t.id }}#summary">{{ t.title }}</a></td>
+    <td data-label="When" class="small"><time datetime="{{ run.created_at.isoformat() }}">{{ run.created_at.strftime('%-d %b %Y, %H:%M') }}</time></td>
+    <td data-label="Result" class="small">{% if run.status == 'done' %}Summarized{% elif run.status in ('queued', 'running') %}Waiting{% else %}<span class="warn">{{ run.error or run.status }}</span>{% endif %}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endif %}
+{% endblock %}

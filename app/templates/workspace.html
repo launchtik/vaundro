@@ -56,6 +56,7 @@
   <p class="muted small">No tags yet. Shared tags work in every project; tags made inside a project stay there.</p>
   {% endif %}
   <p class="small"><a href="/w/{{ ws.slug }}/tag-rules">Tagging rules</a> <span class="muted">put tags on new highlights by their words.</span></p>
+  {% if is_owner and not demo %}<p class="small"><a href="/w/{{ ws.slug }}/automations">Automations</a> <span class="muted">summaries, urgent tags, review tasks and notices, switched on in one place.</span></p>{% endif %}
   <p class="small"><a href="/w/{{ ws.slug }}/redaction">Redaction rules</a> <span class="muted">set what the Redact page of each interview looks for.</span></p>
   {% if can_edit %}
   <form method="post" action="/w/{{ ws.slug }}/tags" class="inline small">
