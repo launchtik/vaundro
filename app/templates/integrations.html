@@ -98,6 +98,19 @@
 {% endif %}
 </section>
 
+<section id="drive">
+<h2>Google Drive</h2>
+{% if drive_on %}
+<p class="muted small">People who can edit a project can import transcript files (.docx, .txt, .vtt and Google
+  Docs) from their own Google Drive: <strong>Import from Google Drive</strong> under Upload transcripts on the
+  project page. Nothing from Google is kept but the files they choose.</p>
+{% else %}
+<p class="muted small">Importing from Google Drive is off on this server. It needs a Google OAuth client
+  (<code>GOOGLE_CLIENT_ID</code> and <code>GOOGLE_CLIENT_SECRET</code>), see the
+  <a href="https://github.com/launchtik/vaundro/blob/main/docs/integrations.md#google-drive-import">setup notes</a>.</p>
+{% endif %}
+</section>
+
 <section id="reports">
 <h2>Scheduled reports</h2>
 <p class="muted small">Email a report every week or every month. The email holds the report's title and links to

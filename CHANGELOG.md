@@ -95,6 +95,9 @@ gets them as they go out. New migrations (0015 to 0055) run on start.
 - Notion export (Team and Business): owners connect a Notion internal integration (token stored
   encrypted, never shown again) and use "Export to Notion" on a report to make a Notion page with
   its findings and quotes.
+- Google Drive import (Team and Business): editors import .docx, .txt, .vtt files and Google Docs
+  from their Drive into a project, like an upload. Off until the server has a Google OAuth client
+  (`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`).
 
 ### Accounts and security
 

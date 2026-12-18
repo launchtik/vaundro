@@ -81,6 +81,10 @@ class Settings(BaseSettings):
     # Public URL, e.g. https://research.example.com. Used for invite links and
     # to check the Origin of form posts. Unset = taken from the request.
     base_url: str | None = None
+    # Google Drive import (app/integrations/drive.py): an OAuth client from Google Cloud with the Drive read-only
+    # scope. Off unless both are set. Its redirect URI must be <BASE_URL>/integrations/google/callback.
+    google_client_id: str | None = None
+    google_client_secret: SecretStr | None = None
 
     # Copy the hosting platform's audit log (who opened the server or database) into
     # this database, kept at least a year. Only for instances hosted on Railway, whose

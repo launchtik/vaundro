@@ -59,3 +59,26 @@ report's summary, findings, quotes and sources, in the same order as the Markdow
 The token is stored encrypted with `SECRET_KEY` and never shown again; only its last four characters are. Each
 export makes a new page. Links in the page lead back to Vaundro and open only for people who can see the project.
 Only workspace owners can export, and only api.notion.com is called. Team and Business on the hosted service.
+
+## Google Drive import
+
+People who can edit a project can import transcript files from their own Google Drive: Word (.docx), text (.txt),
+.vtt files and Google Docs (fetched as .docx). On the project page, open **Upload transcripts** and choose
+**Import from Google Drive**, sign in with Google, tick up to 20 files and press **Import**. The files are added
+like an upload, with the same duplicate check and preview.
+
+Vaundro keeps nothing from Google but the files chosen. The short-lived access token Google gives (under an hour)
+sits in an encrypted, HTTP-only cookie tied to the person; nothing about the Google account is stored. Team and
+Business on the hosted service.
+
+### Setting it up on your server
+
+It is off until the server has a Google OAuth client:
+
+1. In Google Cloud, make a project, turn on the **Google Drive API**, and set up the OAuth consent screen.
+2. Make an OAuth client of type **Web application** with the redirect URI
+   `<BASE_URL>/integrations/google/callback` (for example `https://research.example.com/integrations/google/callback`).
+3. Set `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and `BASE_URL` on the server ([configuration](configuration.md)).
+
+Vaundro asks for the `drive.readonly` scope. Google treats it as a restricted scope: until Google verifies the app,
+only test users you add on the consent screen can sign in, and they see an "unverified app" warning.

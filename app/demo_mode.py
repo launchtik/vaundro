@@ -64,7 +64,7 @@ BLOCKED: list[tuple[str, re.Pattern]] = [(m, re.compile(p)) for m, p in [
     ("POST", r"/w/[^/]+/members/.*"), ("POST", r"/w/[^/]+/invites/.*"),
     ("POST", r"/w/[^/]+/ai-settings"), ("POST", r"/w/[^/]+/ask"), ("POST", r"/w/[^/]+/evidence"), ("POST", r"/w/[^/]+/settings/.*"), ("POST", r"/w/[^/]+/delete"), ("POST", r"/w/[^/]+/import"), ("POST", r"/w/[^/]+/exports(/.*)?"), ("POST", r"/w/[^/]+/sample-project"),
     ("POST", r"/w/[^/]+/webhooks(/.*)?"), ("POST", r"/w/[^/]+/integrations(/.*)?"),
-    ("POST", r"/p/[^/]+/r/[^/]+/notion"), ("POST", r"/w/[^/]+/tag-suggestions"), ("POST", r"/w/[^/]+/meaning-search"),
+    ("POST", r"/p/[^/]+/r/[^/]+/notion"), ("*", r"/p/[^/]+/drive"), ("*", r"/integrations/google/.*"), ("POST", r"/w/[^/]+/tag-suggestions"), ("POST", r"/w/[^/]+/meaning-search"),
     ("POST", r"/p/[^/]+/r/[^/]+/share"), ("*", r"/s/.*"),
     ("POST", r"/p/[^/]+/transcripts/(paste|upload)"), ("POST", r"/p/[^/]+/import"), ("POST", r"/p/[^/]+/recordings"),
     ("POST", r"/p/[^/]+/imports/.*"),
