@@ -26,7 +26,7 @@ def _owner_ws(request: Request, db: Session, slug: str) -> Workspace:
 
 def _endpoint(db: Session, ws: Workspace, endpoint_id: str) -> WebhookEndpoint:
     ep = db.get(WebhookEndpoint, _uuid(endpoint_id))
-    if ep is None or ep.workspace_id != ws.id:
+    if ep is None or ep.workspace_id != ws.id or ep.kind != "webhook":
         raise HTTPException(404, "webhook not found")
     return ep
 

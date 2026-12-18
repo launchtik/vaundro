@@ -6,7 +6,7 @@ What changed in each Vaundro release, newest first. Upgrading is described in
 ## Not yet released
 
 On `main` since 0.1.0. Self-hosted servers get these with the next release; the hosted service
-gets them as they go out. New migrations (0015 to 0054) run on start.
+gets them as they go out. New migrations (0015 to 0055) run on start.
 
 ### Research
 
@@ -85,6 +85,10 @@ gets them as they go out. New migrations (0015 to 0054) run on start.
   with links when a tag comes up in five interviews of a project, and a notice when a report is
   published. Notices go to the inbox and by email, and only to people who can see the project
   ([docs/automations.md](docs/automations.md)).
+- Slack (Team and Business): owners paste a Slack incoming-webhook address and pick the events
+  to post (new interviews, tagged highlights, published reports, the urgent and review
+  automations). Messages carry titles and a link back, never interview text; quotes and private
+  projects only when ticked ([docs/integrations.md](docs/integrations.md)).
 
 ### Accounts and security
 

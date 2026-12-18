@@ -178,7 +178,8 @@ def verify(secret: str, headers: dict, body: bytes, tolerance: int = 300) -> boo
 # --- managing addresses -------------------------------------------------------------------------------------------
 
 def endpoints(db: Session, workspace_id: uuid.UUID) -> list[WebhookEndpoint]:
-    return list(db.scalars(select(WebhookEndpoint).where(WebhookEndpoint.workspace_id == workspace_id)
+    return list(db.scalars(select(WebhookEndpoint).where(WebhookEndpoint.workspace_id == workspace_id,
+                                                         WebhookEndpoint.kind == "webhook")
                            .order_by(WebhookEndpoint.created_at)))
 
 
@@ -278,9 +279,9 @@ def _live_endpoints(db: Session, ws: Workspace, event: str) -> list[WebhookEndpo
     eps = [e for e in db.scalars(select(WebhookEndpoint).where(WebhookEndpoint.workspace_id == ws.id,
                                                                WebhookEndpoint.enabled.is_(True)))
            if event in e.events]
-    if eps and not billing.allows(db, ws, FEATURE):
-        return []
-    return eps
+    # Slack connections (app/integrations/slack.py) are the "integrations" plan feature, webhooks their own.
+    allowed = {k: billing.allows(db, ws, FEATURE if k == "webhook" else "integrations") for k in {e.kind for e in eps}}
+    return [e for e in eps if allowed[e.kind]]
 
 
 def emit(db: Session, ws: Workspace, project: Project | None, event: str, make_data) -> int:
@@ -408,6 +409,13 @@ def post(url: str, secret: str, msg_id: str, payload: dict) -> tuple[int | None,
     """Send one signed POST. (status, None) when it got an answer; (status or None, problem) otherwise."""
     body = json.dumps(payload, separators=(",", ":"), ensure_ascii=False).encode()
     ts = int(time.time())
+    return request(url, body, (("webhook-id", msg_id), ("webhook-timestamp", str(ts)),
+                               ("webhook-signature", sign(secret, msg_id, ts, body)),
+                               ("X-Vaundro-Event", payload.get("type", ""))))
+
+
+def request(url: str, body: bytes, headers=()) -> tuple[int | None, str | None]:
+    """POST ``body`` (JSON) to a checked, pinned address; no redirects. Same answer shape as ``post``."""
     parts = urlsplit(url)
     https = parts.scheme == "https"
     port = parts.port or (443 if https else 80)
@@ -434,9 +442,7 @@ def post(url: str, secret: str, msg_id: str, payload: dict) -> tuple[int | None,
     try:
         conn.putrequest("POST", path, skip_host=True, skip_accept_encoding=True)
         for k, v in (("Host", host_header), ("Content-Type", "application/json"), ("User-Agent", USER_AGENT),
-                     ("Content-Length", str(len(body))), ("webhook-id", msg_id), ("webhook-timestamp", str(ts)),
-                     ("webhook-signature", sign(secret, msg_id, ts, body)),
-                     ("X-Vaundro-Event", payload.get("type", ""))):
+                     ("Content-Length", str(len(body))), *headers):
             conn.putheader(k, v)
         conn.endheaders(body)
         resp = conn.getresponse()
@@ -470,8 +476,12 @@ def send_one(db: Session, d: WebhookDelivery, ep: WebhookEndpoint) -> bool:
     from app.ai.keys import KeyStoreError
     d.attempts += 1
     try:
-        secret = decrypt(ep.secret_enc)
-        status, problem = _sender()(ep.url, secret, d.payload.get("id") or str(d.id), d.payload)
+        if ep.kind == "slack":
+            from app.integrations import slack
+            status, problem = slack.send(ep, d.payload)
+        else:
+            secret = decrypt(ep.secret_enc)
+            status, problem = _sender()(ep.url, secret, d.payload.get("id") or str(d.id), d.payload)
     except KeyStoreError:
         status, problem = None, "The signing secret can't be read (SECRET_KEY changed?). Replace the secret."
     d.last_status, d.last_error, d.claimed_at = status, problem, None

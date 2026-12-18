@@ -887,8 +887,36 @@ class WebhookEndpoint(Base):
     enabled: Mapped[bool] = mapped_column(Boolean, server_default="true", default=True)
     disabled_reason: Mapped[str | None] = mapped_column(Text)
     failed_in_a_row: Mapped[int] = mapped_column(Integer, server_default="0", default=0)
+    kind: Mapped[str] = mapped_column(Text, server_default="webhook", default="webhook")  # webhook | slack (0055)
     created_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
+
+
+class IntegrationSetting(Base):
+    """A workspace's settings for one outside service (app/integrations/, migration 0055). Secret encrypted."""
+    __tablename__ = "integration_settings"
+    workspace_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("workspaces.id", ondelete="CASCADE"), primary_key=True)
+    service: Mapped[str] = mapped_column(Text, primary_key=True)
+    secret_enc: Mapped[str] = mapped_column(Text)
+    key_hint: Mapped[str | None] = mapped_column(Text)
+    settings: Mapped[dict] = mapped_column(JSONB, server_default="{}", default=dict)
+    set_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
+
+
+class ReportSchedule(Base):
+    """A report emailed as a link weekly or monthly (app/integrations/report_schedule.py, migration 0055)."""
+    __tablename__ = "report_schedules"
+    report_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("reports.id", ondelete="CASCADE"), primary_key=True)
+    workspace_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("workspaces.id", ondelete="CASCADE"))
+    every: Mapped[str] = mapped_column(Text)  # week | month
+    audience: Mapped[str] = mapped_column(Text, server_default="everyone", default="everyone")  # everyone | owners
+    next_run_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    last_run_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    last_error: Mapped[str | None] = mapped_column(Text)
+    stopped_by: Mapped[list[uuid.UUID]] = mapped_column(ARRAY(UUID(as_uuid=True)), server_default="{}", default=list)
+    set_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
 
 
