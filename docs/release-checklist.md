@@ -33,17 +33,16 @@ Written 14 December 2026, after transcription (#22) was merged; decisions update
      its text and file name: `services.transcript_from_upload` and the Dovetail importer
      read the file in memory and store only what they parse (Starlette spools uploads over
      1 MB to a temporary file that is removed when the request ends). Any future feature
-     that keeps original files must change this sentence. The privacy policy draft (`docs/legal/`, English only since 18 Dec 2026) and the DPA now list recordings and that rule, with one **OPEN** item for the
-     lawyer: whether a database backup can hold a recording that was waiting. Before hosted
+     that keeps original files must change this sentence. The published privacy policy and DPA (`docs/legal/`) list recordings and that rule, and
+     say that a database backup can hold a recording that was waiting until the backup is deleted. Before hosted
      opens, the Railway app needs a worker service and `TRANSCRIBE=worker`
      ([transcription.md](transcription.md#railway)).
    - **Dovetail comparison page** (`site/dovetail-alternative.html`): transcription row,
      strengths lists and "Which one fits" updated; English-only accuracy stated.
    - **Waitlist consent wording** in `site/index.html`: stays as it is for launch, since
      the waitlist takes no payments.
-5. **Maintainer**: get the lawyer's review of the waitlist consent wording and the
-   `docs/legal/` drafts (including the privacy officer's name) **before paid plans open
-   on 7 January**.
+5. Done 18 Dec 2026: the lawyer approved the `docs/legal/` texts; they are published on
+   vaundro.com and take effect on 7 January 2027.
 6. **Maintainer**, decide: the demo blocks uploads, so it can't show transcription.
    Either leave it so, or add a transcript that was made from a recording to
    `examples/demo-workspace/` so visitors see speakers and checked lines.

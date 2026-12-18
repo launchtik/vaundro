@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy Policy · Vaundro</title>
+  <meta name="description" content="How the hosted Vaundro service handles personal information.">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="style.css?v=474c1a36">
+  <!-- release:if analytics | app_counter_url=https://app.vaundro.com/e | counter_url=https://demo.vaundro.com/e
+  <meta name="vaundro-counter" content="{{counter_url}}">
+  <meta name="vaundro-counter" content="{{app_counter_url}}">
+  <script src="/count.js" defer></script>
+  release:then -->
+  <meta name="vaundro-counter" content="https://demo.vaundro.com/e">
+  <meta name="vaundro-counter" content="https://app.vaundro.com/e">
+  <script src="/count.js" defer></script>
+  <!-- release:end -->
+</head>
+<body>
+  <header class="top">
+    <div class="wrap row">
+      <a class="logo" href="index.html">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>
+        Vaundro
+      </a>
+    </div>
+  </header>
+
+  <main class="wrap legal">
+    <h1>Privacy Policy</h1>
+<p>This English text is the governing version. A Korean translation is available for Korean users
+(<a href="ko/privacy-policy.html">개인정보 처리방침</a>). If the two differ, the English version
+prevails, except where Korean law requires otherwise.</p>
+<p>Effective date: 7 January 2027
+Last updated: 18 December 2026</p>
+<p>Vaundro is run by Donghwa Shin, a sole proprietor in the Republic of Korea trading as Vaundro
+("we", "us"). Vaundro is not a company or corporation. We run the hosted Vaundro service at
+https://app.vaundro.com and the Vaundro website at https://vaundro.com. This policy explains what
+personal information we process, why, for how long, who helps us, where it goes, and what rights
+you have, as required by the Personal Information Protection Act of Korea (PIPA) Art. 30 and its
+Enforcement Decree Art. 31. PIPA applies to the people whose information we process whatever their
+nationality; other laws (for example the GDPR, §13) may apply alongside it.</p>
+<h2>1. Two roles: what this policy covers</h2>
+<table>
+<thead>
+<tr>
+<th>Data</th>
+<th>Our role</th>
+<th>Who to contact</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Your account, billing contact, support emails, waitlist emails, security logs</td>
+<td><strong>Controller</strong> (개인정보처리자). This policy applies.</td>
+<td>Us</td>
+</tr>
+<tr>
+<td>Interview transcripts, recordings uploaded for transcription, notes, highlights and other content that customers upload, including the personal information of interview participants ("Customer Content")</td>
+<td><strong>Processor</strong> (수탁자) acting on the customer's documented instructions under our Data Processing Agreement</td>
+<td>The customer (the team that ran the interview). We pass requests on to them.</td>
+</tr>
+</tbody>
+</table>
+<p>If you took part in an interview that a Vaundro customer stored in Vaundro, that customer
+decides how your information is used and is responsible for having a lawful basis, and any
+notice or consent needed, for it, including for its transfer abroad. Please contact them; if you
+contact us, we will forward your request to the customer and help them answer it.</p>
+<p><strong>Self-hosted Vaundro.</strong> The open-source software can be run by anyone on their own servers.
+Content in a self-hosted copy never reaches us, and the software sends us no telemetry. Whoever
+runs a self-hosted copy is responsible for its data. If someone who self-hosts contacts us for
+support, or buys something from us, the account, support and billing information they give us is
+covered by this policy.</p>
+<h2>2. What we collect and why</h2>
+<table>
+<thead>
+<tr>
+<th>Category</th>
+<th>Items</th>
+<th>Purpose</th>
+<th>Legal basis</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Account</td>
+<td>Email address, name (optional), password (stored only as an Argon2id one-way hash)</td>
+<td>Creating and securing your account, signing you in, contacting you about the service</td>
+<td>Necessary to perform our contract with you (PIPA Art. 15(1)(4))</td>
+</tr>
+<tr>
+<td>Workspace membership</td>
+<td>Which workspaces you belong to and your role (owner, editor, viewer); invite links</td>
+<td>Access control</td>
+<td>Contract</td>
+</tr>
+<tr>
+<td>Sessions and API tokens</td>
+<td>Session and token identifiers (stored only as SHA-256 hashes), browser user agent, created/last-seen/expiry times</td>
+<td>Keeping you signed in; letting you revoke sessions and tokens</td>
+<td>Contract</td>
+</tr>
+<tr>
+<td>Security and audit log</td>
+<td>Time, account email, action (e.g. sign-in, failed sign-in, role change, export, deletion), target, IP address</td>
+<td>Detecting and investigating misuse, meeting the record-keeping duty under the PIPC security measures standard</td>
+<td>Legal obligation (PIPA Art. 29) and contract</td>
+</tr>
+<tr>
+<td>Transcript access log</td>
+<td>Time, account email, which transcript was opened, how (web, API, MCP server, export), IP address</td>
+<td>Showing workspace owners who viewed Customer Content; the access-record duty under the PIPC security measures standard</td>
+<td>Legal obligation (PIPA Art. 29) and contract</td>
+</tr>
+<tr>
+<td>Workspace progress</td>
+<td>For each workspace, and only these fields: the time it first got a project, its first interview, its first interview of its own (not the sample project's), its first highlight, its first answered AI question, when it first opened the sample project, and when a payment for its plan first went through. Times only: no names, no file names, no interview text, quotations, participant names, API keys or recordings</td>
+<td>Setting up and supporting new workspaces, seeing where new teams get stuck, and improving the product, counted across all workspaces</td>
+<td>Contract</td>
+</tr>
+<tr>
+<td>AI settings</td>
+<td>The customer's AI provider API key (encrypted at rest; only the last four characters are shown) and model choice</td>
+<td>Running AI analysis the customer requests on its own provider account (§7)</td>
+<td>Contract</td>
+</tr>
+<tr>
+<td>Billing</td>
+<td>Name, email, plan, payment status, and for each payment the amount, currency, date and invoice number</td>
+<td>Giving access to the plan the customer bought, support and our accounts. Checkout itself is run by <strong>Polar</strong> under its own privacy policy (§4): we don't receive card numbers or billing addresses</td>
+<td>Contract; legal obligation for tax records</td>
+</tr>
+<tr>
+<td>Support</td>
+<td>Emails you send us and our replies</td>
+<td>Answering your questions</td>
+<td>Contract / your request</td>
+</tr>
+<tr>
+<td>Waitlist</td>
+<td>Email address; optional team size and current tool</td>
+<td>Sending one launch notice for hosted Vaundro. This is not consent to ongoing marketing email, which we would ask for separately</td>
+<td>Consent (PIPA Art. 15(1)(1)); 정보통신망법 Art. 50 for any promotional email</td>
+</tr>
+</tbody>
+</table>
+<p>We do not collect resident registration numbers or other unique identifiers, and we do not
+knowingly collect information from children under 14. Hosted Vaundro is offered to businesses
+and professionals.</p>
+<p>No interview text, quotations, participant names, API keys or recording content are sent to our
+analytics or error-monitoring tools.</p>
+<h2>3. How long we keep it, and how we destroy it</h2>
+<table>
+<thead>
+<tr>
+<th>Data</th>
+<th>Kept until</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Account and membership</td>
+<td>The account is deleted. Workspace owners can remove members at any time.</td>
+</tr>
+<tr>
+<td>Sessions</td>
+<td>Sign-out, 2 hours without activity, or 30 days after sign-in, whichever comes first</td>
+</tr>
+<tr>
+<td>API tokens</td>
+<td>Revoked by the user, or the account is deleted</td>
+</tr>
+<tr>
+<td>Security and audit log, transcript access log</td>
+<td>At least 1 year from the event (the database refuses deletion before then), then deleted. If the number of people whose information we hold reaches a level at which the law requires 2 years, we keep them 2 years.</td>
+</tr>
+<tr>
+<td>AI key</td>
+<td>Removed by the workspace owner, or the workspace is deleted</td>
+</tr>
+<tr>
+<td>Workspace progress</td>
+<td>The workspace is deleted (it goes with the workspace)</td>
+</tr>
+<tr>
+<td>Customer Content</td>
+<td>Deleted by the customer, or within 30 days after the workspace or subscription ends, as set out in the DPA</td>
+</tr>
+<tr>
+<td>Uploaded transcript files and import CSVs</td>
+<td>Not kept. The file is read while it is uploaded (a file over 1 MB passes through a temporary file that is removed when the upload ends), its text, file name and highlights become Customer Content, and the file itself is discarded</td>
+</tr>
+<tr>
+<td>Recordings uploaded for transcription (part of Customer Content)</td>
+<td>Kept temporarily for transcription: until the transcript is made, or the transcription fails or is cancelled, then deleted from the database. Restricted recovery backups may contain a recording until the backup deletion cycle below completes. Backup copies are not used for ordinary processing</td>
+</tr>
+<tr>
+<td>Backups</td>
+<td>Encrypted nightly copies of the database, deleted by the storage's deletion rule after 30 days</td>
+</tr>
+<tr>
+<td>Billing records we keep</td>
+<td>5 years for tax purposes (Framework Act on National Taxes Art. 85-3). Polar keeps its own records under its policy</td>
+</tr>
+<tr>
+<td>Support emails</td>
+<td>3 years after the last message</td>
+</tr>
+<tr>
+<td>Waitlist</td>
+<td>Unsubscribe, or 30 days after the launch email</td>
+</tr>
+</tbody>
+</table>
+<p>When the retention period ends or the purpose is achieved, we delete electronic data so that it
+cannot be recovered in ordinary use, and shred any paper records. Deleted data can remain in
+backups until they are deleted as above; if we ever restore a backup, we delete again anything
+that had been deleted since it was taken. Where another law requires us to keep data longer, we
+store it separately and use it only for that purpose.</p>
+<p>You can delete your own account in the app (Account page, with your password). Workspaces where
+you are the only member are deleted with it; if you are the only owner of a workspace that other
+people use, make someone else owner or delete the workspace first. A workspace owner can download a
+full export of the workspace and delete the workspace and everything in it (workspace Settings
+page). Deletion takes effect immediately in the live database; copies in backups are deleted as
+set out above. You can also ask us to delete data at privacy@vaundro.com; we act within 10 days.</p>
+<h2>4. Independent recipients</h2>
+<p>We do not sell personal information and do not provide it to third parties, except where you
+direct us to (for example the customer's own AI provider, §7), where the law requires it, or
+in an emergency affecting someone's life or safety (PIPA Art. 17–18).</p>
+<p><strong>Polar</strong> (Polar Software, Inc., United States) is our merchant of record. Polar processes checkout,
+billing, taxes, fraud prevention and related transaction information under its own privacy policy
+(https://polar.sh/legal/privacy), as an independent controller, not as our processor. Vaundro receives the
+subscription information needed to provide and administer the purchased services (§2, Billing).
+Polar does not receive Customer Content.</p>
+<h2>5. Processors we use (처리위탁)</h2>
+<table>
+<thead>
+<tr>
+<th>Processor</th>
+<th>Task</th>
+<th>Data</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Railway Corporation</td>
+<td>Servers and database for the hosted application</td>
+<td>All data in §2 and Customer Content</td>
+</tr>
+<tr>
+<td>Cloudflare, Inc.</td>
+<td>R2 object storage for encrypted database backups</td>
+<td>Encrypted copies of all data in §2 and Customer Content</td>
+</tr>
+<tr>
+<td>Kit Inc.</td>
+<td>Waitlist storage and launch emails</td>
+<td>Waitlist data</td>
+</tr>
+<tr>
+<td>Plus Five Five, Inc. (Resend)</td>
+<td>Account and billing emails: password reset links, sign-up address checks, invitations a workspace owner chooses to email, trial and failed-payment notices</td>
+<td>Email address, message content</td>
+</tr>
+<tr>
+<td>Functional Software, Inc. d/b/a Sentry</td>
+<td>Error reports from the app and the transcription worker</td>
+<td>Error type, place in Vaundro's code, route pattern, app version and time. Email addresses, IP addresses, quoted text, long numbers and keys are removed before sending; no Customer Content, cookies, sign-in headers or form contents are sent</td>
+</tr>
+</tbody>
+</table>
+<p>We bind our processors by contract to use data only for our purposes and to protect it, and we
+check how they handle it. We keep this list up to date and will update it before adding or
+changing a processor.</p>
+<h2>6. Transfer abroad (국외 이전)</h2>
+<p>Our servers and some providers are outside Korea. For people who have a contract with us (account
+holders and customers), we transfer personal information abroad because outsourcing its
+processing and storage there is necessary to perform that contract (PIPA Art. 28-8(1)(3)), and we
+disclose the following. For waitlist members, the transfer is covered by the consent given on the
+form. For interview participants, the customer that uploaded the interview establishes the basis
+(§1); we follow its documented instructions.</p>
+<table>
+<thead>
+<tr>
+<th>Recipient (contact)</th>
+<th>Country</th>
+<th>Data</th>
+<th>When and how</th>
+<th>Purpose and retention</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Railway Corporation (privacy@railway.com)</td>
+<td>United States (the service is deployed in Railway's US East region)</td>
+<td>All data in §2, Customer Content</td>
+<td>Continuously while you use the service, over encrypted connections</td>
+<td>Hosting; retention as in §3</td>
+</tr>
+<tr>
+<td>Cloudflare, Inc. (privacyquestions@cloudflare.com)</td>
+<td>A Cloudflare storage region chosen by Cloudflare; Cloudflare stores data mainly in the United States and the European Economic Area</td>
+<td>Encrypted database backups</td>
+<td>Nightly, encrypted before they leave the server</td>
+<td>Backups; deleted after 30 days</td>
+</tr>
+<tr>
+<td>Kit Inc. (legal@kit.com)</td>
+<td>United States (and other countries, per Kit's privacy policy)</td>
+<td>Waitlist data</td>
+<td>On sign-up or when an email is sent</td>
+<td>Sending email; as in §3</td>
+</tr>
+<tr>
+<td>Plus Five Five, Inc. (Resend; support@resend.com)</td>
+<td>United States</td>
+<td>Account email address, message content</td>
+<td>When an account or billing email is sent, over encrypted connections</td>
+<td>Sending account and billing emails; kept under Resend's retention terms</td>
+</tr>
+<tr>
+<td>Functional Software, Inc. d/b/a Sentry (compliance@sentry.io)</td>
+<td>Error reports stored in Germany (Frankfurt); Sentry account and project settings in the United States</td>
+<td>Error details as in §5, with personal information removed before sending</td>
+<td>When the app or worker hits an error, over HTTPS</td>
+<td>Finding and fixing errors; kept under Sentry's retention terms</td>
+</tr>
+<tr>
+<td>Polar Software, Inc., independent controller (privacy@polar.sh)</td>
+<td>United States, and other countries under Polar's privacy policy</td>
+<td>Checkout and billing data</td>
+<td>At checkout, over HTTPS</td>
+<td>Payment and tax; under Polar's policy (§4)</td>
+</tr>
+<tr>
+<td>Customer's chosen AI provider, if the customer turns AI on (e.g. Anthropic PBC, privacy@anthropic.com)</td>
+<td>Depends on the provider and its configuration</td>
+<td>Selected transcript text and prompts (§7)</td>
+<td>Only when a workspace member runs an AI action, over HTTPS</td>
+<td>AI analysis under the provider agreement (§7)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>How to refuse and what happens:</strong> you can refuse the transfer by not signing up or by deleting
+your account. Because the service runs on these servers, it cannot be provided without the
+transfer. For the AI provider, a workspace can simply not configure an AI key; all other features
+still work.</p>
+<h2>7. AI features on the customer's own key</h2>
+<p>AI analysis (themes, summaries, answers) is opt-in: it stays off until a workspace owner adds an
+API key for an AI provider of the customer's choosing. When a customer enables a third-party AI
+integration using its own API credentials, selected content may be transmitted to the selected
+provider to fulfil the customer's request: Vaundro's server sends the selected transcript text,
+highlights and the question or instructions for that action, using the customer's key. No member
+names, email addresses or account details are sent. Processing by that provider is governed by
+the applicable provider agreement, and the provider bills the customer directly. Vaundro acts only
+to facilitate the authorized integration. The stored key is encrypted at rest and only its last
+four characters are shown.</p>
+<p>With a self-hosted or local model on the customer's own network, nothing goes to an outside
+provider. With an external provider, the selected content does leave our servers for that
+provider. We do not use Customer Content to train any model.</p>
+<p>We name the customer's chosen provider here and in the DPA so that customers and participants are
+informed of where the content goes.</p>
+<h2>8. Your rights and how to use them</h2>
+<p>You can ask us to let you see your personal information, correct or delete it, stop processing
+it, or withdraw consent (PIPA Art. 35–37), and you can refuse or ask for an explanation of
+automated decisions (Art. 37-2; we make none). Email privacy@vaundro.com or use the account settings
+page. We answer within 10 days. A legal representative or someone you authorize can make a
+request for you with proof of authority. We may refuse or limit a request where the law allows,
+and will tell you why.</p>
+<p>Interview participants: see §1 — please contact the customer.</p>
+<h2>9. Cookies</h2>
+<p>Hosted Vaundro sets one strictly necessary cookie, <code>vaundro_session</code>, to keep you signed in
+(HTTP-only, Secure on HTTPS, SameSite=Lax). The session ends after 2 hours without activity and 30
+days after sign-in at the latest. We use no advertising or
+analytics cookies and no third-party trackers. You can block cookies in your browser, but then
+you cannot sign in.</p>
+<h2>10. Security measures</h2>
+<ul>
+<li>Managerial: one person (the proprietor) holds administrative access; access is reviewed when it
+  changes; this policy and the internal breach plan are kept up to date.</li>
+<li>Technical: passwords stored with Argon2id; session and API tokens stored only as hashes; AI
+  keys encrypted at rest; HTTPS for all traffic; sign-in lockout after repeated failures;
+  automatic sign-out after 2 hours without activity; role-based access per workspace; an
+  append-only audit log of sign-ins and administrative actions, and an append-only log of who
+  opened each transcript, both kept at least 1 year; encrypted backups; prompt security updates;
+  strong second-factor authentication for server access.</li>
+<li>Physical: servers are in our hosting provider's data centers, which control physical access.</li>
+</ul>
+<p>HTTPS is in place on the hosted deployment (Railway, since 12 Dec 2026).</p>
+<p>Administrator access to the server and database through our hosting provider's dashboard (database
+views, shells, SSH), and deployment and setting changes, are recorded in Railway's workspace audit
+log. Railway keeps those entries only 48 hours to 30 days, so the service copies them every 6 hours
+into its own database, where they are kept at least 1 year and cannot be changed or deleted before
+then.</p>
+<p>Direct connections to the database with its password are possible only for the administrator and
+are not recorded in that log.</p>
+<h2>11. Privacy officer (개인정보 보호책임자)</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Privacy officer</td>
+<td>Donghwa Shin, proprietor of Vaundro (Republic of Korea)</td>
+</tr>
+<tr>
+<td>Email</td>
+<td>privacy@vaundro.com</td>
+</tr>
+<tr>
+<td>Business telephone</td>
+<td>+82 10-8686-1969</td>
+</tr>
+</tbody>
+</table>
+<p>You can contact the privacy officer about any privacy question, complaint or request.</p>
+<h2>12. Help from outside</h2>
+<p>If you need help beyond us, you can contact:</p>
+<ul>
+<li>Personal Information Dispute Mediation Committee: www.kopico.go.kr, 1833-6972</li>
+<li>Personal Information Infringement Report Center (KISA): privacy.kisa.or.kr, 118</li>
+<li>Supreme Prosecutors' Office cyber crime: www.spo.go.kr, 1301</li>
+<li>Korean National Police Agency cyber bureau: ecrm.police.go.kr, 182</li>
+</ul>
+<h2>13. Users in the EU and UK</h2>
+<p>Hosted Vaundro is not currently directed at people in the European Union or the United Kingdom.
+If the EU or UK GDPR applies to your information anyway, you have the rights it gives you,
+including access, correction, deletion, restriction, objection and data portability, and the
+right to complain to your data protection supervisory authority. Contact the privacy officer
+(§11) to use them. Transfers from the EU or UK to Korea rely on the adequacy decisions for Korea;
+onward transfers to the United States rely on each provider's own safeguards (for example the
+EU-US Data Privacy Framework or standard contractual clauses).</p>
+<h2>14. Changes to this policy</h2>
+<p>We will post any change here with its effective date, and announce material changes by email or
+in the app at least 7 days before they take effect (30 days for changes that reduce your rights).
+Previous versions: https://github.com/launchtik/vaundro/commits/main/docs/legal/privacy-policy.en.md</p>
+<p class="legal-alt">Korean translation: <a href="ko/privacy-policy.html" lang="ko">개인정보 처리방침</a></p>
+  </main>
+
+  <footer class="wrap">
+    <p><a href="index.html">Back to Vaundro</a></p>
+  </footer>
+</body>
+</html>

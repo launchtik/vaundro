@@ -51,7 +51,7 @@ Before publishing:
 2. Done 14 Dec 2026: plan names, prices and limits are decided (HTML comment above the plans,
    and `PLANS` in `app/billing/__init__.py`; change both together).
 3. Done 15 Dec 2026: the waitlist privacy notice `privacy.html` is final (no draft banner,
-   no business details). A lawyer review of it and the consent box is still suggested; see
+   no business details). The lawyer approved the legal texts on 18 Dec 2026; see
    `docs/legal/`.
 4. Everything that changes on release day (GitHub and install links, the Railway button,
    "before its first public release" wording, the analytics script) sits in marked blocks
