@@ -190,7 +190,7 @@ def run_model(name: str) -> dict:
         "name": name, "model": model_id, "dims": int(dv.shape[1]),
         "load_s": round(load_s, 2),
         "words_per_s": round(words / index_s),
-        "query_ms_median": round(statistics.median(lat) * 1000, 1),
+        "query_ms_median": round(statistics.median(lat) * 1000, 2),
         "peak_rss_mb": round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024),
         "rss_before_model_mb": round(rss0 / 1024),
         "ranked": [[int(i) for i in r] for r in ranked],
@@ -232,9 +232,11 @@ def main() -> None:
         ranked = r.pop("ranked")
         r["quality"] = score(ranked, answers, queries)
         results["methods"][name] = r
-        if "fts-or" in fts:
-            results["methods"][name + " + fts"] = {"quality": score(
+        if fts:  # hybrids: with any-word search, and with all-words search (only boosts exact matches)
+            results["methods"][name + " + any-word"] = {"quality": score(
                 [rrf(v, f) for v, f in zip(ranked, fts["fts-or"])], answers, queries)}
+            results["methods"][name + " + all-words"] = {"quality": score(
+                [rrf(v, f) for v, f in zip(ranked, fts["fts-and"])], answers, queries)}
 
     Path(args.out).write_text(json.dumps(results, indent=1))
     print(f"\n{'method':28} {'recall@5':>8} {'recall@10':>9} {'MRR@10':>7} {'nDCG@10':>8} "
@@ -247,7 +249,8 @@ def main() -> None:
         print(f"{name:28} {q['all']['r5']:8.2f} {q['all']['r10']:9.2f} {q['all']['mrr']:7.2f} {q['all']['ndcg']:8.2f} "
               f"{q.get('paraphrase', {}).get('r10', 0):8.2f} {q.get('concept', {}).get('r10', 0):8.2f} "
               f"{q.get('keyword', {}).get('r10', 0):8.2f} {r.get('words_per_s', ''):>8} "
-              f"{r.get('query_ms_median', ''):>8} {r.get('peak_rss_mb', ''):>8}")
+              f"{r.get('query_ms_median', ''):>8} {r.get('load_s', ''):>7} {r.get('peak_rss_mb', ''):>8} "
+              f"{r['peak_rss_mb'] - r['rss_before_model_mb'] if 'peak_rss_mb' in r else '':>8}")
 
 
 if __name__ == "__main__":
