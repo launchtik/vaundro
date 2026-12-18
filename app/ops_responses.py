@@ -47,7 +47,19 @@ def problems(db: Session, settings: Settings) -> list[tuple[str, str, str]]:
     out += transcription_failures(db, settings)
     out += email_problems(db, settings)
     out += cost_spikes(db, settings)
+    out += late_support(db, settings)
     return out
+
+
+def late_support(db: Session, settings: Settings) -> list[tuple[str, str, str]]:
+    """Support requests past their reply deadline (app/support.py): how many, never whose or what about."""
+    from app import support
+    late = support.overdue(db)
+    if not late:
+        return []
+    return [("support_late", f"{len(late)} support request(s) past their reply time",
+             f"{len(late)} support request(s) haven't had an answer by their deadline. "
+             "Answer them at /ops/support.")]
 
 
 def transcription_failures(db: Session, settings: Settings) -> list[tuple[str, str, str]]:

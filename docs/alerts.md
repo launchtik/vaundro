@@ -79,6 +79,8 @@ Some problems are handled before anyone is emailed:
   average is an alert, but only above `ALERT_SPIKE_MIN_HOURS` hours or `ALERT_SPIKE_MIN_EMAILS` emails,
   so a quiet server isn't alarmed by its first busy day. Plans cap each workspace's hours, so a spike
   is server load, not a bill.
+- **Late support requests.** A [support request](support.md) past its reply deadline is an alert: "N support
+  request(s) past their reply time", with no names or subjects.
 
 ### Email bounces
 

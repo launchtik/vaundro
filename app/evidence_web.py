@@ -72,7 +72,7 @@ async def evidence_post(slug: str, request: Request, user: User = WebUser, db: S
     except AIError as e:
         d = db.get(Decision, decision_id) if decision_id else None
         here = f"/p/{d.project_id}/d/{d.id}#weigh" if d and back == "decision" else f"/w/{ws.slug}/evidence"
-        return _redirect(here, e.message)
+        return _redirect(here, e.message, help=e.help)
     return _redirect(f"/w/{ws.slug}/evidence/{c.id}")
 
 

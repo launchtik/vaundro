@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Help{% endblock %}
+{% block crumbs %}<span>Help</span>{% endblock %}
+{% block content %}
+<h1>Help</h1>
+<p class="lead">What the errors mean, and what to try. Each one links here from where it happens.</p>
+{% for g, label, topics in groups %}
+<h2 id="{{ g }}">{{ label }}</h2>
+<ul class="help-toc">
+  {%- for t in topics %}
+  <li><a href="#{{ t.key }}">{{ t.title }}</a></li>
+  {%- endfor %}
+</ul>
+{% for t in topics %}
+<section class="help-topic" id="{{ t.key }}" aria-labelledby="{{ t.key }}-h">
+  <h3 id="{{ t.key }}-h">{{ t.title }}</h3>
+  <p>{{ t.means }}</p>
+  <ol>
+    {%- for f in t.fixes %}
+    <li>{{ f }}</li>
+    {%- endfor %}
+  </ol>
+  {% if t.owner_only %}<p class="small muted">Only a workspace owner can change AI settings.</p>{% endif %}
+</section>
+{% endfor %}
+{% endfor %}
+<h2 id="still-stuck">Still stuck</h2>
+{% if demo %}
+<p>Support requests aren't available in the demo. On your own copy of {{ app_name }}, they're under Support requests in the sidebar.</p>
+{% elif user %}
+<p><a href="/support/new">Open a support request</a>. We answer in the app and email you when we do. See your earlier ones under <a href="/support">Support requests</a>.</p>
+{% else %}
+<p><a href="/login?next=/support/new">Sign in</a> to open a support request.</p>
+{% endif %}
+{% endblock %}

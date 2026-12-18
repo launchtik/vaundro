@@ -9,7 +9,7 @@ from fastapi import APIRouter, Form, Request
 from fastapi.responses import HTMLResponse
 from sqlalchemy.orm import Session
 
-from app import audit, billing, error_reports, onboarding, ops
+from app import audit, billing, error_reports, onboarding, ops, support
 from app.api.deps import SessionDep
 from app.config import get_settings
 from app.models import User
@@ -32,8 +32,9 @@ def ops_page(request: Request, user: User = WebUser, db: Session = SessionDep):
         counts=ops.status_counts(rows), funnel=onboarding.funnel(db), steps=onboarding.STEPS,
         infra=ops.infrastructure(db, now=now), trial_days=get_settings().hosted_trial_days,
         money=ops.money, size=ops.size, ago=ops.ago, renewal_days=ops.RENEWAL_DAYS,
-        drill_due_days=ops.DRILL_DUE_DAYS, errors_on=error_reports.enabled(), resend_hook=get_settings().resend_webhook_secret is not None,
-        errors_env=error_reports.environment())
+        drill_due_days=ops.DRILL_DUE_DAYS, errors_on=error_reports.enabled(),
+        resend_hook=get_settings().resend_webhook_secret is not None, errors_env=error_reports.environment(),
+        support=support.counts(db), tickets=support.open_by_workspace(db))
     audit.record(db, "operator.dashboard_opened", request=request, actor=user)
     db.commit()
     return _render(request, "ops.html", **page)

@@ -6,7 +6,7 @@ are mapped read-only here.
 import uuid
 from datetime import date, datetime
 
-from sqlalchemy import BigInteger, Boolean, Computed, Date, DateTime, Float, ForeignKey, Integer, String, Text, func
+from sqlalchemy import BigInteger, Boolean, Computed, FetchedValue, Date, DateTime, Float, ForeignKey, Integer, String, Text, func
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB, TSVECTOR, UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -719,3 +719,43 @@ class DigestSend(Base):
     user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
     period_key: Mapped[str] = mapped_column(Text, primary_key=True)
     sent_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class SupportTicket(Base):
+    """A support request (migration 0040, app/support.py). Only what the customer and the operator write."""
+    __tablename__ = "support_tickets"
+    __mapper_args__ = {"eager_defaults": True}  # the number is known right after flush
+    id: Mapped[uuid.UUID] = _pk()
+    number: Mapped[int] = mapped_column(BigInteger, server_default=FetchedValue())  # bigserial: #12 on screen
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    workspace_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("workspaces.id", ondelete="SET NULL"))
+    category: Mapped[str] = mapped_column(Text)
+    subject: Mapped[str] = mapped_column(Text)
+    status: Mapped[str] = mapped_column(Text, server_default="open", default="open")
+    priority: Mapped[bool] = mapped_column(Boolean, server_default="false", default=False)
+    reply_due_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    reminded_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    last_customer_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    last_operator_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    resolved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class SupportMessage(Base):
+    __tablename__ = "support_messages"
+    id: Mapped[uuid.UUID] = _pk()
+    ticket_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("support_tickets.id", ondelete="CASCADE"))
+    author: Mapped[str] = mapped_column(Text)  # customer | operator
+    author_email: Mapped[str | None] = mapped_column(Text)  # the operator who wrote it
+    body: Mapped[str] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class SupportTemplate(Base):
+    __tablename__ = "support_templates"
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    name: Mapped[str] = mapped_column(Text)
+    body: Mapped[str] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

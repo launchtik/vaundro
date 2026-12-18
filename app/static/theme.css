@@ -692,3 +692,31 @@ button.guide-open[hidden] { display: none; }
 .walk-x { position: absolute; top: .3rem; right: .45rem; font-size: 1.3rem; line-height: 1; color: var(--muted); padding: .2rem .35rem; }
 .walk-x:hover { color: var(--accent); }
 .walk-x[hidden] { display: none; }
+
+/* In-app help (app/help.py): the fixes sit under the notice they explain, as its second half. */
+.flash.has-help { margin-bottom: 0; }
+.help-fix { border-left: 3px solid var(--accent); background: var(--card); padding: .55rem .8rem .5rem; margin: 0 0 1.2rem; font-size: .92rem; box-shadow: 0 1px 0 var(--line); }
+.help-fix-means { margin: 0 0 .35rem; font-family: var(--font-body); }
+.help-fix-steps { margin: 0 0 .35rem; padding-left: 1.3rem; }
+.help-fix-steps li { padding: .1rem 0; }
+.help-fix-more { margin: 0; font-family: var(--font-ui); color: var(--muted); }
+.job .help-fix { flex-basis: 100%; margin: .4rem 0 0; }
+/* The help page: one numbered sheet per problem, its anchor in the margin. */
+.help-toc { columns: 2 16rem; column-gap: 2rem; padding-left: 0; list-style: none; font-family: var(--font-ui); font-size: .85rem; }
+.help-toc li { break-inside: avoid; padding: .12rem 0; }
+.help-topic { border-top: 1px solid var(--line); padding: .9rem 0 .4rem; scroll-margin-top: 4rem; }
+.help-topic:target { border-top: 2px solid var(--accent); background: var(--accent-soft); padding-left: .8rem; padding-right: .8rem; }
+.help-topic h3 { font-family: var(--font-body); font-size: 1.2rem; font-weight: 600; margin: 0 0 .3rem; }
+.help-topic .key { font-family: var(--font-mono); font-size: .72rem; color: var(--muted); }
+/* Support requests: a plain thread, the customer's words on the left rule, ours on the accent rule. */
+.ticket-msg { border-left: 2px solid var(--line); padding: .3rem 0 .3rem .9rem; margin: 0 0 1rem; }
+.ticket-msg.from-operator { border-left-color: var(--accent); }
+.ticket-msg header { font-family: var(--font-ui); font-size: .8rem; color: var(--muted); margin-bottom: .25rem; }
+.ticket-msg .ticket-body { white-space: pre-wrap; font-family: var(--font-body); margin: 0; }
+.ticket-state { font-family: var(--font-mono); font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; border: 1px solid currentColor; padding: .05rem .35rem; border-radius: var(--radius); white-space: nowrap; }
+.ticket-state.s-open { color: var(--accent); }
+.ticket-state.s-waiting { color: var(--warn, #9a5b00); }
+.ticket-state.s-resolved { color: var(--muted); }
+.ticket-late { color: var(--danger, #b3261e); font-weight: 600; }
+.try-first { border: 1px dashed var(--accent); padding: .7rem .9rem; margin: 0 0 1.2rem; }
+.try-first h2 { margin-top: 0; }

@@ -25,6 +25,7 @@ from app import (access_log, audit, auth, billing, citations, onboarding, record
                  spread, terms, usage)
 from app.ai import analysis
 from app.ai import settings as ai_settings
+from app import help as help_topics
 from app.ai.providers import AIError
 from app.api.deps import SessionDep
 from app import demo_mode, flash
@@ -74,12 +75,15 @@ templates.env.globals["play_link"] = recording.play_link
 # "Team plan" / "Business plan": the cheapest hosted plan with a feature, for _plan_note.html.
 templates.env.globals["plan_names"] = lambda feature: f"{billing.cheapest_plan_with(feature).name} plan"
 templates.env.globals["host_label"] = recording.host_label
+templates.env.globals["recording_help"] = help_topics.for_transcription  # a failed recording's fixes
 
 
-def _redirect(url: str, msg: str | None = None) -> RedirectResponse:
+def _redirect(url: str, msg: str | None = None, help: str | None = None) -> RedirectResponse:
+    """`help` names a topic in app/help.py; the next page shows its fixes under the notice."""
     if msg:
         url, _, frag = url.partition("#")
-        url += ("&" if "?" in url else "?") + flash.query(msg) + (f"#{frag}" if frag else "")
+        extra = f"&help={help}" if help_topics.topic(help) else ""
+        url += ("&" if "?" in url else "?") + flash.query(msg) + extra + (f"#{frag}" if frag else "")
     return RedirectResponse(url, status_code=303)
 
 
@@ -124,6 +128,8 @@ def _back(request: Request, fallback: str) -> str:
 def _render(request: Request, name: str, /, status_code: int = 200, **ctx) -> HTMLResponse:
     # `name` is positional-only so a page can still have a `name` in its context (the setup form).
     ctx.setdefault("msg", flash.read(request))  # only notices this server signed; see app/flash.py
+    # The fixes for an error, under its notice (app/help.py). Only with a signed notice, never on its own.
+    ctx.setdefault("help_topic", help_topics.topic(request.query_params.get("help")) if ctx["msg"] else None)
     user = getattr(request.state, "user", None)
     role = getattr(request.state, "role", None)
     ctx.setdefault("user", user)
@@ -136,6 +142,7 @@ def _render(request: Request, name: str, /, status_code: int = 200, **ctx) -> HT
     ctx.setdefault("operator", ops.is_operator(user, s))
     ctx.setdefault("nav_projects", getattr(request.state, "nav_projects", None) or [])
     ctx.setdefault("inbox_unread", getattr(request.state, "inbox_unread", 0))
+    ctx.setdefault("support_waiting", getattr(request.state, "support_waiting", 0))
     return templates.TemplateResponse(request, name, ctx, status_code=status_code)
 
 
@@ -187,6 +194,8 @@ def web_user(request: Request, db: Session = SessionDep) -> User:
         raise TermsNotAccepted()
     from app import comments
     request.state.inbox_unread = comments.unread_count(db, user)
+    from app import support
+    request.state.support_waiting = support.waiting_count(db, user)
     db.info["actor_id"] = user.id  # who saved a report or decision version (app/versions.py)
     return user
 
@@ -1269,7 +1278,7 @@ def save_ai_settings(request: Request, slug: str, model: str = Form(""), api_key
     try:
         saved = ai_settings.save(db, ws.id, provider, model, api_key, base_url, api_version)
     except AIError as e:
-        return _redirect(f"/w/{slug}", e.message)
+        return _redirect(f"/w/{slug}", e.message, help=e.help)
     audit.record(db, "ai_key.saved" if api_key.strip() else "ai_settings.saved", request=request, actor=user,
                  workspace_id=ws.id, **ai_settings.audit_details(saved))
     db.commit()
@@ -1333,7 +1342,7 @@ def ai_themes(request: Request, project_id: uuid.UUID, user: User = WebUser, db:
     try:
         analysis.themes(db, p)
     except AIError as e:
-        return _redirect(f"/p/{p.id}/ai", e.message)
+        return _redirect(f"/p/{p.id}/ai", e.message, help=e.help)
     return _redirect(f"/p/{p.id}/ai#themes")
 
 
@@ -1356,7 +1365,7 @@ def ai_ask(request: Request, project_id: uuid.UUID, question: str = Form(""), vi
         near = demo_mode.suggest(question, p.name)
         return _redirect(f"/p/{p.id}/ai" + (f"?try={','.join(map(str, near))}" if near else "") + "#answers", e.message)
     except AIError as e:
-        return _redirect(f"/p/{p.id}/ai", e.message)
+        return _redirect(f"/p/{p.id}/ai", e.message, help=e.help)
     return _redirect(f"/p/{p.id}/ai?r={r.id}#answer-{r.id}")  # the new answer itself, not the top of the section
 
 
@@ -1369,7 +1378,7 @@ def ai_theme_tag(request: Request, project_id: uuid.UUID, result_id: uuid.UUID, 
     try:
         tag, n = ai_settings.save_theme_as_tag(db, p, result, index)
     except AIError as e:
-        return _redirect(f"/p/{p.id}/ai", e.message)
+        return _redirect(f"/p/{p.id}/ai", e.message, help=e.help)
     return _redirect(f"/p/{p.id}/ai#themes", f"Tag “{tag.name}” added to {n} highlight{'s' if n != 1 else ''}.")
 
 
@@ -1380,7 +1389,7 @@ def ai_summary(request: Request, project_id: uuid.UUID, transcript_id: uuid.UUID
     try:
         analysis.summarize(db, t)
     except AIError as e:
-        return _redirect(f"/p/{p.id}/t/{t.id}", e.message)
+        return _redirect(f"/p/{p.id}/t/{t.id}", e.message, help=e.help)
     return _redirect(f"/p/{p.id}/t/{t.id}#summary")
 
 

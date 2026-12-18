@@ -81,8 +81,13 @@
   <h2 class="side-h">This server</h2>
   <ul class="side-list">
     <li><a href="/ops"{% if path == '/ops' %} aria-current="page"{% endif %}>Operator dashboard</a></li>
+    <li><a href="/ops/support"{% if path.startswith('/ops/support') %} aria-current="page"{% endif %}>Support queue</a></li>
   </ul>
   {% endif %}
+  <ul class="side-list side-help">
+    <li><a href="/help"{% if path == '/help' %} aria-current="page"{% endif %}>Help</a></li>
+    <li><a href="/support"{% if path.startswith('/support') %} aria-current="page"{% endif %}>Support requests{% if support_waiting %} <span class="side-count"><span class="visually-hidden">, </span>{{ support_waiting }}<span class="visually-hidden"> with a reply for you</span></span>{% endif %}</a></li>
+  </ul>
   <div class="side-foot">
     {%- set shown_name = user.name or user.email %}
     <a href="/account" class="user-name" aria-label="{{ shown_name }}, your account{% if user.name %} ({{ user.email }}){% endif %}" title="{{ shown_name }}"{% if path == '/account' %} aria-current="page"{% endif %}>{{ shown_name }}</a>
@@ -124,7 +129,8 @@ release:end #}
 {% endif %}
 {% if demo or staging or (plan_state and plan_state.message) %}</div>{% endif %}
 <main id="main" tabindex="-1">
-{% if msg %}<p class="flash" role="status" data-msg>{{ msg }}</p>{% endif %}
+{% if msg %}<p class="flash{% if help_topic %} has-help{% endif %}" role="status" data-msg>{{ msg }}</p>{% endif %}
+{% if help_topic %}{% include "_help_fix.html" %}{% endif %}
 {% block content %}{% endblock %}
 </main>
 <script src="{{ asset('place.js') }}"></script>

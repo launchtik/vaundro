@@ -22,7 +22,7 @@ from dataclasses import dataclass, field
 
 from app.ai import endpoints
 from app.ai.keys import redact
-from app.ai.providers import AIError
+from app.ai.providers import NO_CREDIT, AIError, no_credit
 
 log = logging.getLogger("vaundro.ai")
 
@@ -80,10 +80,10 @@ class OpenAICompatProvider:
                 return client.post(url, json=body, headers=headers)
         except httpx2.TimeoutException:
             raise AIError(f"The AI server at {host} took too long to answer. A local model may need a faster "
-                          "machine, a smaller model, or a longer AI_TIMEOUT_SECONDS.", 504)
+                          "machine, a smaller model, or a longer AI_TIMEOUT_SECONDS.", 504, help="ai-provider-down")
         except (httpx2.TransportError, httpx2.InvalidURL):
             raise AIError(f"Could not reach the AI server at {host}. Check the base URL and that the server is "
-                          "running and reachable from Vaundro's server.", 502)
+                          "running and reachable from Vaundro's server.", 502, help="ai-provider-down")
 
     def _url(self) -> str:
         return self.base_url + "/chat/completions"
@@ -106,25 +106,41 @@ class OpenAICompatProvider:
         msg = str(msg or "")[:300]
         return redact(msg, self.api_key)
 
+    @staticmethod
+    def _error_code(resp) -> str:
+        """OpenAI puts the reason in error.code / error.type ("insufficient_quota")."""
+        try:
+            err = resp.json().get("error")
+            return " ".join(str(err.get(k) or "") for k in ("code", "type")) if isinstance(err, dict) else ""
+        except (ValueError, AttributeError):
+            return ""
+
     def _raise_for(self, resp) -> None:
         host = endpoints.host_of(self.base_url)
         detail = self._error_text(resp)
         code = resp.status_code
         if 300 <= code < 400:
             raise AIError(f"The AI server at {host} answered with a redirect, which Vaundro doesn't follow. "
-                          "Use the final URL as the base URL.", 502)
+                          "Use the final URL as the base URL.", 502, help="ai-provider-down")
+        if code == 402 or (code in (400, 403, 429) and no_credit(detail + " " + self._error_code(resp))):
+            raise AIError(NO_CREDIT + (f" The server said: {detail}" if detail else ""), 402, help="ai-no-credit")
         if code == 401:
-            raise AIError("The AI server rejected the API key. Check it in the workspace's AI settings.", 400)
+            raise AIError("The AI server rejected the API key. Check it in the workspace's AI settings.", 400,
+                          help="ai-bad-key")
         if code == 403:
-            raise AIError(f"This API key cannot use {self.model}." + (f" The server said: {detail}" if detail else ""), 400)
+            raise AIError(f"This API key cannot use {self.model}." + (f" The server said: {detail}" if detail else ""), 400,
+                          help="ai-no-access")
         if code == 404:
-            raise AIError(self._not_found(host) + (f" The server said: {detail}" if detail else ""), 400)
+            raise AIError(self._not_found(host) + (f" The server said: {detail}" if detail else ""), 400,
+                          help="ai-model-not-found")
         if code == 429:
-            raise AIError("The AI server is rate limiting this key. Try again in a minute.", 429)
+            raise AIError("The AI server is rate limiting this key. Try again in a minute.", 429, help="ai-rate-limit")
         if code in (400, 422):
-            raise AIError("The AI server rejected the request." + (f" It said: {detail}" if detail else ""), 502)
+            raise AIError("The AI server rejected the request." + (f" It said: {detail}" if detail else ""), 502,
+                          help="ai-bad-request")
         log.warning("openai-compatible error %s from %s", code, host)
-        raise AIError(f"The AI server at {host} returned an error ({code}). Try again later.", 502)
+        raise AIError(f"The AI server at {host} returned an error ({code}). Try again later.", 502,
+                      help="ai-provider-down")
 
     def generate_json(self, *, system: str, prompt: str, schema: dict, max_tokens: int = 16000) -> dict:
         self._check_ready()
@@ -154,7 +170,8 @@ class OpenAICompatProvider:
 
     def _check_ready(self) -> None:
         if not self.model:
-            raise AIError("Choose a model for the AI server in the workspace's AI settings (or AI_MODEL).", 400)
+            raise AIError("Choose a model for the AI server in the workspace's AI settings (or AI_MODEL).", 400,
+                          help="ai-model-not-found")
 
     # --- response --------------------------------------------------------------
 
@@ -165,27 +182,28 @@ class OpenAICompatProvider:
             message = choice.get("message") or {}
         except (ValueError, KeyError, IndexError, TypeError, AttributeError):
             raise AIError("The AI server's reply was not a chat completion. Check that the base URL points at an "
-                          "OpenAI-compatible API (it usually ends in /v1).", 502)
+                          "OpenAI-compatible API (it usually ends in /v1).", 502, help="ai-provider-down")
         finish = choice.get("finish_reason")
         if message.get("refusal") or finish == "content_filter":
-            raise AIError("The model declined this request.", 422)
+            raise AIError("The model declined this request.", 422, help="ai-declined")
         if finish == "length":
             raise AIError("The answer was too long and got cut off. Try a narrower request, or a model with a "
-                          "larger context window.", 502)
+                          "larger context window.", 502, help="ai-too-long")
         content = message.get("content")
         if isinstance(content, list):  # some servers return content parts
             content = "".join(p.get("text", "") for p in content if isinstance(p, dict))
         if not content or not str(content).strip():
-            raise AIError("The AI server returned no answer.", 502)
+            raise AIError("The AI server returned no answer.", 502, help="ai-bad-answer")
         result = extract_json(str(content))
         if result is None:
             raise AIError(f"The model {self.model!r} didn't answer in JSON. Smaller local models sometimes do this: "
-                          "try again, or use a larger model.", 502)
+                          "try again, or use a larger model.", 502, help="ai-bad-answer")
         problems = check_schema(result, schema)
         if problems:
             log.info("AI answer from %s did not match the schema: %s", self.model, "; ".join(problems[:5]))
             raise AIError(f"The model {self.model!r} answered in the wrong format ({problems[0]}), so nothing was "
-                          "saved. Smaller local models sometimes do this: try again, or use a larger model.", 502)
+                          "saved. Smaller local models sometimes do this: try again, or use a larger model.", 502,
+                          help="ai-bad-answer")
         return result
 
 
@@ -223,7 +241,7 @@ class AzureOpenAIProvider(OpenAICompatProvider):
         if not self.model:
             raise AIError("Enter the Azure deployment name in the workspace's AI settings (or AI_MODEL).", 400)
         if not self.api_key:
-            raise AIError("Azure OpenAI needs an API key. Add it in the workspace's AI settings (or AI_API_KEY).", 400)
+            raise AIError("Azure OpenAI needs an API key. Add it in the workspace's AI settings (or AI_API_KEY).", 400, help="ai-not-set-up")
 
 
 _THINK = re.compile(r"<think>.*?</think>", re.S | re.I)

@@ -1,0 +1,11 @@
+{#- The fixes for an error, right under it: a topic from app/help.py. Used under a notice and next to a failed
+    recording. `help_topic` is the topic; `fix_short` shows only the first fix. -#}
+<div class="help-fix" aria-label="How to fix this">
+  <p class="help-fix-means">{{ help_topic.means }}</p>
+  <ol class="help-fix-steps">
+    {%- for f in (help_topic.fixes[:1] if fix_short else help_topic.fixes) %}
+    <li>{{ f }}</li>
+    {%- endfor %}
+  </ol>
+  <p class="help-fix-more small">{% if help_topic.owner_only and not is_owner %}Only a workspace owner can change AI settings. {% endif %}<a href="/help#{{ help_topic.key }}">More on this</a> · <a href="/support/new?topic={{ help_topic.group }}&amp;about={{ help_topic.key }}">Still stuck? Ask us</a></p>
+</div>
