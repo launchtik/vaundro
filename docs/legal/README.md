@@ -3,26 +3,43 @@
 > **DRAFT — not legal advice, needs lawyer review.** None of these documents is published or in
 > force, except the waitlist privacy notice (`site/privacy.html`), finalized 15 Dec 2026. Fill in every `[PLACEHOLDER]` and resolve every **OPEN** item first.
 
-Drafted 11 Dec 2026 from the PIPA checklist made the same day.
+Drafted 11 Dec 2026 from the PIPA checklist made the same day. Updated 18 Dec 2026 from the
+maintainer's legal and tax review of that date (kept with the project's files, outside this
+repository). Points it answered are marked "answered by 18 Dec review, pending lawyer sign-off";
+everything stays a draft until a lawyer signs off. The review's Korean business-registration and
+tax items (commencement date, business code, VAT and zero-rating, 통신판매업 report) are covered
+in that review file and are deliberately left out of this repository.
+
+**Decisions on 18 Dec 2026 (maintainer):** the privacy officer is named as "Donghwa Shin,
+proprietor of Vaundro (Republic of Korea)", with a privacy email and a business telephone (number
+still to come); Korean versions of the terms and the privacy policy are kept, with the English
+versions first and more prominent wherever both are listed or linked; and the promise to serve
+yearly customers for their full term is replaced by the wind-down clause (notice, export,
+prorated refund of an undelivered prepaid period, subject to law).
 
 | File | What it is | Needed by |
 |---|---|---|
 | `../../site/privacy.html` | Short waitlist privacy notice (English only; Korean text in `waitlist-korean-text.md`). Finalized 15 Dec 2026 at the maintainer's request: no draft banner, no business details, effective 15 Dec 2026 | Live with the waitlist |
 | `../../site/index.html` | Required consent box under the waitlist form | Waitlist goes live |
-| `privacy-policy.en.md` | Full privacy policy (개인정보 처리방침) for the hosted service, English only (the Korean draft was removed 18 Dec 2026 at the maintainer's request) | Hosted plan takes money (by 15 Feb) |
-| `terms-of-service.md` | Terms of service for hosted workspaces | Hosted plan |
-| `data-processing-agreement.md` | DPA: Vaundro as processor of Customer Content, sub-processor list | Hosted plan |
+| `privacy-policy.en.md` | Full privacy policy (개인정보 처리방침) for the hosted service. English master version | Hosted plan takes money |
+| `terms-of-service.md` | Terms of service for hosted workspaces. English master version | Hosted plan |
+| `data-processing-agreement.md` | Standard DPA for every hosted customer: Vaundro as processor of Customer Content, sub-processor list | Hosted plan |
+| `privacy-policy.ko.md` | Korean version of the privacy policy, for Korean users. Secondary: list and link it after the English one | Hosted plan |
+| `terms-of-service.ko.md` | Korean version of the terms (Korean standard-terms law expects one). Secondary: list and link it after the English one | Hosted plan |
 
 ## Publishing the terms
 
 Once the terms and privacy policy are final and published, set `TERMS_URL`, `TERMS_VERSION` and
-`PRIVACY_URL` on the server. Sign-up then asks people to tick a box agreeing to the terms, and keeps
+`PRIVACY_URL` on the server (the English versions). Publish the Korean versions too, linked after
+the English ones and less prominently. Sign-up then asks people to tick a box agreeing to the terms, and keeps
 the version each account agreed to. Change `TERMS_VERSION` whenever the terms change.
 
 ## Placeholders to fill in
 
-Business name, business registration number, business address, owner's full name, contact /
-privacy / security / support emails, phone (optional), effective dates (the waitlist
+Business registration number, business address, privacy email (privacy@vaundro.com once its
+forwarding is set up; hello@vaundro.com until then), security / support / contact emails,
+business telephone (`[BUSINESS PHONE]`, a separate business number rather than a personal one),
+effective dates (the waitlist
 service is Kit, Inc., filled in 13 Dec 2026 from kit.com/privacy), hosting provider and region, Polar's legal entity and
 URLs, retention numbers in brackets.
 
@@ -30,18 +47,40 @@ URLs, retention numbers in brackets.
 
 1. Whether a customer-chosen AI provider on the customer's own key (e.g. Anthropic) is the
    customer's own recipient or our sub-processor, and how to word it. Drafts name it in both the
-   policy and the DPA annex.
+   policy and the DPA annex. Answered in part by 18 Dec review, pending lawyer sign-off: it
+   depends on who engages the provider; the review's facilitation wording is now in all three
+   documents, and nothing promises that no data leaves the server when external AI is on.
 2. Whether interview participants count toward the 10,000 / 50,000-person thresholds, and whether
    health-related interviews make the system "sensitive" (2-year logs). Terms currently forbid
-   sensitive data unless agreed.
+   sensitive data unless agreed. Answered by 18 Dec review, pending lawyer sign-off: count
+   identifiable people, participants included, against each rule's own criteria; the thresholds
+   are not general limits. Identifiable health information is sensitive; the terms now forbid
+   clinical patient records, regulated health datasets and national IDs unless agreed.
 3. Whether PIPA's transfer-abroad rules reach non-Korean customers' data stored abroad.
-4. GDPR: EU representative (Art. 27), EU section of the policy.
-5. 통신판매업 report when Polar is merchant of record; refund wording vs 전자상거래법.
-6. Polar: controller or processor; where it belongs in the policy.
+   Answered by 18 Dec review, pending lawyer sign-off: yes, PIPA has no nationality test. The
+   policy now uses the contract basis only for people who contract with us, leaves interview
+   participants' basis to the customer, adds Cloudflare R2, and marks every unverified country
+   and retention period `[verify]`.
+4. GDPR: EU representative (Art. 27), EU section of the policy. Answered in part by 18 Dec
+   review, pending lawyer sign-off (see the policy, §13).
+5. 통신판매업 report when Polar is merchant of record; refund wording vs 전자상거래법. Refund
+   wording answered by 18 Dec review, pending lawyer sign-off (statutory withdrawal rights kept);
+   the report question is in the review file.
+6. Polar: controller or processor; where it belongs in the policy. Answered by 18 Dec review,
+   pending lawyer sign-off: independent controller, listed under independent recipients (§4).
 7. How processor and controller breach notices split after the 11 Sept 2026 amendment.
+   Answered by 18 Dec review, pending lawyer sign-off: we notify the customer without undue
+   delay and meet our own duties; neither side waits for the other's approval (DPA §9).
 8. Liability cap enforceability (약관규제법) and data protection carve-out; court choice.
-9. Whether a Korean version of the terms or the privacy policy is needed. The site and the policy
-   are English only for now (maintainer's request, 18 Dec 2026).
+   Answered in part by 18 Dec review, pending lawyer sign-off: the cap now excludes fraud,
+   deliberate misconduct, gross negligence and non-waivable liability, and the court clause
+   keeps mandatory consumer rights. Still open: a separate, higher cap for privacy and security
+   claims.
+9. Whether a Korean version of the terms or the privacy policy is needed. Answered by 18 Dec
+   review, pending lawyer sign-off: keep a Korean version of the terms, and of the privacy policy
+   for Korean users. Added as `terms-of-service.ko.md` and `privacy-policy.ko.md`; English stays
+   first and more prominent (maintainer, 18 Dec 2026), and the rest of the site stays English.
+   **OPEN:** which language prevails if the versions differ, and a check of the translations.
 10. Verify helpline numbers and URLs (KISA 118, kopico, police, prosecutors) and sub-processor
     contact details. KISA (privacy.kisa.or.kr, 118) and kopico (www.kopico.go.kr) checked
     15 Dec 2026 against pipc.go.kr and easylaw.go.kr.
@@ -51,10 +90,21 @@ URLs, retention numbers in brackets.
     and whether a trade name alone is enough before registration. On 15 Dec 2026 the maintainer
     asked to remove business details from the waitlist notice entirely; it now names "Vaundro"
     and hello@vaundro.com only, with no named privacy officer, department or phone number.
+    Answered by 18 Dec review, pending lawyer sign-off: name the proprietor with a privacy email
+    and a business telephone. On 18 Dec 2026 the maintainer agreed: the drafts and the waitlist
+    notice now name "Donghwa Shin, proprietor of Vaundro"; the waitlist notice gives no phone yet.
 12. Korean on the waitlist page. The site is English only since 13 Dec 2026 (the maintainer's request);
     the Korean consent sentence and notice summary are kept in `waitlist-korean-text.md`. Do
     Korean visitors need the consent and the privacy notice in Korean (or a Korean version
-    of the page)?
+    of the page)? Answered in part by 18 Dec review: a Korean accessible version for Korean
+    users; the stored text is updated, the site stays English for now.
+13. Waitlist consent and marketing. The 18 Dec review asks for the launch notice to be kept
+    separate from consent to ongoing marketing email (정보통신망법 Art. 50). The notice and
+    consent text now say the consent covers launch news only. If ongoing marketing emails are
+    ever wanted, the form needs a second, optional checkbox; none was added.
+14. Promotional pricing. Introductory prices are described as limited-time and withdrawable for
+    new subscriptions; the internal cap on founding customers is not advertised. Confirm checkout
+    shows the introductory amount, its period and the renewal price.
 
 ## Product gaps the drafts depend on
 
@@ -66,8 +116,9 @@ The documents describe these as "to be completed"; build them or change the text
   the app copies them every 6 hours into `railway_audit_events` (append-only, ≥1 year;
   `app/railway_audit.py`, needs `RAILWAY_AUDIT_TOKEN`). Still open: the copies share the main
   database's backups, and direct Postgres connections with the password are not in Railway's log.
-- Encrypted backups with a set roll-off period. Railway's Trial and Hobby plans make no backups (the service is on Hobby today);
-  scheduled backups come on by default on Pro, and Railway's docs don't say they are encrypted.
+- Backups: nightly copies are encrypted on the server and stored in Cloudflare R2, deleted after
+  30 days (`docs/backups.md`). Still open: keeping recordings that wait for transcription out of
+  long-term backups, as the 18 Dec review prefers; the drafts disclose that backups can hold them.
 
 Done on 12 Dec 2026: the hosted service runs on Railway in the United States (US East region)
 over HTTPS, so the drafts name Railway and the United States as host and country.
