@@ -3,7 +3,7 @@
 {% block crumbs %}<span>Your account</span>{% endblock %}
 {% block content %}
 <h1>Account</h1>
-<p class="muted small"><a href="#workspaces">Workspaces and plans</a> · <a href="#tokens">API tokens</a> · <a href="#password">Password</a> ·
+<p class="muted small"><a href="#workspaces">Workspaces, plans and billing</a> · <a href="#tokens">API tokens</a> · <a href="#password">Password</a> ·
   <a href="#two-factor">Two-factor sign-in</a> · <a href="#sessions">Sessions</a> · <a href="/account/email">Email settings</a> · <a href="#delete">Delete account</a></p>
 <div class="cols">
 <section class="main-col">
@@ -13,6 +13,38 @@
     <button>Save</button>
   </form>
   <p class="muted small">Email: {{ user.email }} · <a href="/account/email">Email settings</a></p>
+
+  <h2 id="workspaces">Workspaces, plans and billing</h2>
+  {% if ws_rows %}
+  <ul class="plain small ws-center">
+    {% for row in ws_rows %}{% set w = row.ws %}{% set closed = w.require_two_factor and not two_factor_on %}
+    <li><a href="/w/{{ w.slug }}"><strong>{{ w.name }}</strong></a> <span class="badge">{{ row.role }}</span>
+      {%- if closed %} <span class="muted">needs two-factor sign-in to open</span>{% endif %}
+      {%- if not closed %}
+      <dl>
+        {%- if row.hosted %}
+        <dt>Plan</dt>
+        <dd>{{ row.plan }}
+          {%- if row.pays %}{% if row.can_change %} · <a href="/w/{{ w.slug }}/billing/plan">Change plan</a>{% endif %}
+          {%- if row.ending %} · <a href="/w/{{ w.slug }}/billing">Undo the cancel</a>{% else %} · <a href="/w/{{ w.slug }}/billing/cancel">Cancel</a>{% endif %}
+          {%- elif row.role == 'owner' %} · <a href="/w/{{ w.slug }}/billing">Billing</a>{% if row.other_pays %} <span class="muted">(someone else pays for it)</span>{% endif %}{% endif %}</dd>
+        {%- if row.pays %}
+        <dt>Payments</dt>
+        <dd><a href="/w/{{ w.slug }}/billing#payment-method">Card and billing address</a> · <a href="/w/{{ w.slug }}/billing#payments">Payments and invoices</a></dd>
+        {%- endif %}
+        {%- endif %}
+        <dt>Usage</dt><dd><a href="/w/{{ w.slug }}/usage">Hours and limits</a></dd>
+        <dt>People</dt><dd><a href="/w/{{ w.slug }}/members">Members{% if row.role == 'owner' %} and invitations{% endif %}</a></dd>
+        {%- if row.role in ('owner', 'editor') %}
+        <dt>Data</dt>
+        <dd>{% if row.role == 'owner' %}<a href="/w/{{ w.slug }}/settings#export">Export</a> · {% endif %}<a href="/w/{{ w.slug }}/bin">Recover deleted items</a>{% if row.in_bin %} <span class="muted">({{ row.in_bin }})</span>{% endif %}
+          {%- if row.role == 'owner' %} · <a href="/w/{{ w.slug }}/settings#delete">Delete the workspace</a>{% endif %}</dd>
+        {%- endif %}
+      </dl>
+      {%- endif %}</li>
+    {% endfor %}
+  </ul>
+  {% else %}<p class="muted small">None yet.</p>{% endif %}
 
   <h2 id="tokens">API tokens</h2>
   <p class="muted small">For the JSON API and the MCP server. Send as <code>Authorization: Bearer &lt;token&gt;</code>.
@@ -111,19 +143,6 @@
     {% endfor %}
   </ul>
   {% if n_sessions > 1 %}<form method="post" action="/account/sessions/end" class="inline small"><button class="secondary">Log out everywhere else</button></form>{% endif %}
-  <h2 id="workspaces">Workspaces and plans</h2>
-  {% if ws_rows %}
-  <ul class="plain small ws-plans">
-    {% for row in ws_rows %}{% set w = row.ws %}
-    <li><a href="/w/{{ w.slug }}">{{ w.name }}</a> <span class="badge">{{ row.role }}</span>{% if w.require_two_factor and not two_factor_on %} <span class="muted">needs two-factor sign-in to open</span>{% endif %}
-      {%- if row.plan %}<br><span class="muted">{{ row.plan }}</span>{% endif %}
-      {%- if not (w.require_two_factor and not two_factor_on) %}<br>
-      {%- if row.role == 'owner' %}{% if row.plan %}<a href="/w/{{ w.slug }}/billing">Billing</a> · {% endif %}<a href="/w/{{ w.slug }}/usage">Usage</a> · <a href="/w/{{ w.slug }}/members">Members</a> · <a href="/w/{{ w.slug }}/settings#export">Export</a> · <a href="/w/{{ w.slug }}/bin">Recycle bin</a> · <a href="/w/{{ w.slug }}/settings#delete">Delete</a>
-      {%- else %}<a href="/w/{{ w.slug }}/usage">Usage</a> · <a href="/w/{{ w.slug }}/members">Members</a>{% if row.role == 'editor' %} · <a href="/w/{{ w.slug }}/bin">Recycle bin</a>{% endif %}{% endif %}
-      {%- endif %}</li>
-    {% endfor %}
-  </ul>
-  {% else %}<p class="muted small">None yet.</p>{% endif %}
   {% if demo %}
   <h2 id="delete">Delete account</h2>
   <p class="small">Demo accounts delete themselves, with everything in them, {{ demo_ttl_hours }} hour{{ '' if demo_ttl_hours == 1 else 's' }} after they were made.</p>

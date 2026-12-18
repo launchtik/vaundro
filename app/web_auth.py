@@ -496,7 +496,7 @@ def _account(request: Request, db: Session, user: User, **extra):
     sessions.sort(key=lambda s: not s["current"])  # this device first
     return _render(request, "account.html", tokens=tokens, n_sessions=len(sessions), sessions=sessions,
                    memberships=auth.all_workspaces_for(db, user), base=auth.base_url(request),
-                   ws_rows=account_web.workspace_rows(db, auth.all_workspaces_for(db, user)),
+                   ws_rows=account_web.workspace_rows(db, auth.all_workspaces_for(db, user), user.id),
                    plan=deletion.account_plan(db, user), two_factor_on=two_factor.is_on(user),
                    recovery_left=two_factor.recovery_left(db, user) if two_factor.is_on(user) else 0,
                    two_factor_possible=two_factor.can_set_up(),

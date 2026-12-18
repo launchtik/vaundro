@@ -12,10 +12,12 @@ from sqlalchemy import select
 
 from app import account_web, invite_mail, mail
 from app.billing import polar
+from app.config import get_settings
 from app.db import SessionLocal
 from app.models import AuditEvent, BillingOrder, BillingSubscription, TranscriptionUsage, User, Workspace
 from tests.conftest import MAIN_EMAIL
-from tests.test_billing import hosted, main_user_id, new_ws, put_on_plan, send_webhook, sub_event  # noqa: F401
+from tests.test_billing import (DISCOUNTS, PRODUCTS, hosted, launch, main_user_id, new_ws,  # noqa: F401
+                                put_on_plan, send_webhook, sub_event, yearly)
 from tests.test_email import mail_on  # noqa: F401
 
 _n = itertools.count()
@@ -334,10 +336,13 @@ def test_no_email_checkbox_when_mail_is_off(client):
 def test_account_page_lists_workspaces_with_plans(client, polar_fake):
     ws, sid = _on_plan(client, plan="starter")
     page = client.get("/account").text
-    assert 'id="workspaces"' in page and "Workspaces and plans" in page
+    assert 'id="workspaces"' in page and "Workspaces, plans and billing" in page
     assert "Starter, renews" in page
-    for href in ("billing", "usage", "members", "settings#export", "settings#delete"):
-        assert f'href="/w/{ws["slug"]}/{href}"' in page
+    # the account center: every item of master plan step 36 is one link away
+    for href in ("billing/plan", "billing#payment-method", "billing#payments", "billing/cancel", "usage", "members",
+                 "settings#export", "bin", "settings#delete"):
+        assert f'href="/w/{ws["slug"]}/{href}"' in page, href
+    assert 'href="#two-factor"' in page and "Members and invitations" in page and "Recover deleted items" in page
     bare = new_ws(client)
     assert "Read-only: no plan covers it" in client.get("/account").text
     assert bare["slug"] in client.get("/account").text
@@ -360,3 +365,219 @@ def test_plan_label_for_each_status():
     assert account_web.plan_label(billing.PlanState("past_due", True, plan, sub)) == "Team, payment failed"
     assert account_web.plan_label(billing.PlanState("over_members", False, plan, sub)) == "Read-only: too many editors"
     assert account_web.plan_label(billing.PlanState("lapsed", False, None, sub)) == "Read-only: no plan covers it"
+
+
+def test_account_page_owner_who_doesnt_pay_and_editor(client, polar_fake, new_client):
+    ws, sid = _on_plan(client)
+    co = new_client()
+    client.post(f"/w/{ws['slug']}/members/invite", data={"email": co.email, "role": "owner"})
+    page = co.get("/account").text
+    assert f'href="/w/{ws["slug"]}/billing"' in page and "someone else pays for it" in page
+    assert f'/w/{ws["slug"]}/billing/plan' not in page and f'/w/{ws["slug"]}/billing/cancel' not in page
+    assert "Card and billing address" not in page
+    ed = new_client()
+    client.post(f"/w/{ws['slug']}/members/invite", data={"email": ed.email, "role": "editor"})
+    page = ed.get("/account").text
+    assert f'href="/w/{ws["slug"]}/bin"' in page and f'/w/{ws["slug"]}/settings#delete' not in page
+    assert f'/w/{ws["slug"]}/billing' not in page
+
+
+def test_account_page_cancelled_plan_offers_undo_not_change(client, polar_fake):
+    ws = new_ws(client)
+    put_on_plan(client, ws["id"], cancel=True)
+    page = client.get("/account").text
+    assert f'/w/{ws["slug"]}/billing/plan' not in page and "Undo the cancel" in page
+
+
+# --- change plan -----------------------------------------------------------------------------------
+
+def _change_echo(ws_id, sid):
+    """Polar's answer to PATCH /v1/subscriptions/{id} with product_id: the subscription on the new product."""
+    by_product = {v: k for k, v in PRODUCTS.items()}
+
+    def answer(payload):
+        key = by_product[payload["product_id"]]
+        ev = sub_event(ws_id, sid=sid, plan=key, user_id=main_user_id(),
+                       modified=datetime.now(timezone.utc) + timedelta(seconds=1))["data"]
+        return ev
+    return answer
+
+
+def test_change_plan_page_and_upgrade(client, polar_fake):
+    answers, calls = polar_fake
+    ws, sid = _on_plan(client, plan="starter")
+    answers[("PATCH", f"/v1/subscriptions/{sid}")] = _change_echo(ws["id"], sid)
+    billing_page = client.get(f"/w/{ws['slug']}/billing").text
+    assert f'href="/w/{ws["slug"]}/billing/plan"' in billing_page and "Payment method" in billing_page
+    page = client.get(f"/w/{ws['slug']}/billing/plan")
+    assert page.status_code == 200
+    assert "Team, monthly" in page.text and "$89 a month" in page.text and "Business, monthly" in page.text
+    assert "Starter, monthly" not in page.text.split("<h1>")[1].split("</h1>")[1].split("plan-choices")[1]
+    team = page.text.split('id="team-month"')[1].split("</form>")[0]
+    assert "Adds:" in team and "Private projects" in team
+
+    r = client.post(f"/w/{ws['slug']}/billing/plan", data={"plan": "team", "interval": "month"},
+                    follow_redirects=False)
+    assert calls[-1] == ("PATCH", f"/v1/subscriptions/{sid}", {"product_id": "prod-team"})
+    assert _sub(sid).plan == "team"
+    assert "The plan is now Team, monthly" in client.get(r.headers["location"]).text
+    (e,) = _events(ws["id"], "billing.plan_changed")
+    assert e.details["before"] == "Starter" and e.target == "Team"
+    # Polar's webhook for the same change afterwards changes nothing more
+    send_webhook(client, sub_event(ws["id"], sid=sid, plan="team", user_id=main_user_id(),
+                                   modified=datetime.now(timezone.utc) + timedelta(seconds=1)))
+    assert _sub(sid).plan == "team"
+
+
+def test_change_plan_shows_what_a_smaller_plan_stops(client, polar_fake, new_client):
+    answers, calls = polar_fake
+    ws, sid = _on_plan(client, plan="team")
+    for _ in range(3):
+        c = new_client()
+        client.post(f"/w/{ws['slug']}/members/invite", data={"email": c.email, "role": "editor"})
+    page = client.get(f"/w/{ws['slug']}/billing/plan").text
+    starter = page.split('id="starter-month"')[1].split("</form>")[0]
+    assert "has 4 editors and Starter includes 3" in starter and "Nobody is removed" in starter
+    assert "Private projects" in starter and "stop taking new changes" in starter
+    business = page.split('id="business-month"')[1].split("</form>")[0]
+    assert "warn-list" not in business
+
+    answers[("PATCH", f"/v1/subscriptions/{sid}")] = _change_echo(ws["id"], sid)
+    client.post(f"/w/{ws['slug']}/billing/plan", data={"plan": "starter", "interval": "month"})
+    assert _sub(sid).plan == "starter"
+    assert "Choose who stays active" in client.get(f"/w/{ws['slug']}/billing").text
+
+
+def test_change_plan_polar_error_and_unknown_choice(client, polar_fake):
+    answers, calls = polar_fake
+    ws, sid = _on_plan(client, plan="starter")
+    answers[("PATCH", f"/v1/subscriptions/{sid}")] = polar.PolarError("declined", 402)
+    r = client.post(f"/w/{ws['slug']}/billing/plan", data={"plan": "team", "interval": "month"},
+                    follow_redirects=False)
+    assert r.headers["location"].startswith(f"/w/{ws['slug']}/billing/plan")
+    assert "the plan is as it was" in client.get(r.headers["location"]).text
+    assert _sub(sid).plan == "starter" and not _events(ws["id"], "billing.plan_changed")
+    n = len(calls)
+    for bad in ({"plan": "starter", "interval": "month"}, {"plan": "gold", "interval": "month"},
+                {"plan": "team", "interval": "year"}):  # the plan it has; no such plan; yearly not set up
+        r = client.post(f"/w/{ws['slug']}/billing/plan", data=bad, follow_redirects=False)
+        assert "Pick one of the plans" in client.get(r.headers["location"]).text
+    assert len(calls) == n
+
+
+def test_change_plan_answer_without_subscription_waits_for_webhook(client, polar_fake):
+    answers, _ = polar_fake
+    ws, sid = _on_plan(client, plan="starter")
+    answers[("PATCH", f"/v1/subscriptions/{sid}")] = {}
+    r = client.post(f"/w/{ws['slug']}/billing/plan", data={"plan": "team", "interval": "month"},
+                    follow_redirects=False)
+    assert "once Polar confirms" in client.get(r.headers["location"]).text
+    assert _sub(sid).plan == "starter"
+    # the webhook still sees a change, so notices and limits follow it
+    send_webhook(client, sub_event(ws["id"], sid=sid, plan="team", user_id=main_user_id(),
+                                   modified=datetime.now(timezone.utc) + timedelta(seconds=2)))
+    assert _sub(sid).plan == "team"
+    assert _events(ws["id"], "billing.changed")
+
+
+def test_who_can_change_the_plan(client, polar_fake, new_client):
+    answers, calls = polar_fake
+    ws, sid = _on_plan(client, plan="starter")
+    co = new_client()
+    client.post(f"/w/{ws['slug']}/members/invite", data={"email": co.email, "role": "owner"})
+    n = len(calls)
+    r = co.get(f"/w/{ws['slug']}/billing/plan", follow_redirects=False)
+    assert "Only the person who pays" in co.get(r.headers["location"]).text
+    co.post(f"/w/{ws['slug']}/billing/plan", data={"plan": "team", "interval": "month"})
+    assert len(calls) == n and _sub(sid).plan == "starter"
+    assert f'href="/w/{ws["slug"]}/billing/plan"' not in co.get(f"/w/{ws['slug']}/billing").text
+    ed = new_client()
+    client.post(f"/w/{ws['slug']}/members/invite", data={"email": ed.email, "role": "editor"})
+    assert ed.get(f"/w/{ws['slug']}/billing/plan").status_code == 403
+    bare = new_ws(client)
+    r = client.get(f"/w/{bare['slug']}/billing/plan", follow_redirects=False)
+    assert "no plan to change" in client.get(r.headers["location"]).text
+
+
+def test_cancelled_or_failed_payment_plan_cant_change(client, polar_fake):
+    ws = new_ws(client)
+    put_on_plan(client, ws["id"], plan="starter", cancel=True)
+    r = client.get(f"/w/{ws['slug']}/billing/plan", follow_redirects=False)
+    assert "Keep the plan first" in client.get(r.headers["location"]).text
+    assert f'href="/w/{ws["slug"]}/billing/plan"' not in client.get(f"/w/{ws['slug']}/billing").text
+    ws2 = new_ws(client)
+    put_on_plan(client, ws2["id"], plan="starter", status="past_due")
+    r = client.get(f"/w/{ws2['slug']}/billing/plan", follow_redirects=False)
+    assert "last payment failed" in client.get(r.headers["location"]).text
+
+
+def test_yearly_options_and_founding_price(client, polar_fake, launch, yearly):
+    answers, calls = polar_fake
+    ws = new_ws(client)
+    sid = f"sub_{uuid.uuid4().hex[:12]}"
+    ev = sub_event(ws["id"], sid=sid, plan="starter", user_id=main_user_id())
+    ev["data"]["discount_id"] = DISCOUNTS["starter"]
+    send_webhook(client, ev)
+    assert _sub(sid).founding
+    page = client.get(f"/w/{ws['slug']}/billing/plan").text
+    assert "Starter, yearly" in page and "Team, yearly" in page
+    team = page.split('id="team-month"')[1].split("</form>")[0]
+    assert "$59 a month at the founding price" in team and "$89 a month from" in team
+    assert "keep the launch price" in page
+    # no yearly launch discounts set: the yearly price is the list price
+    assert "$890 a year" in page.split('id="team-year"')[1].split("</form>")[0]
+
+    def answer(payload):
+        if "product_id" in payload:
+            data = _change_echo(ws["id"], sid)(payload)
+            data["discount_id"] = DISCOUNTS["starter"]  # Polar keeps the old plan's discount
+            return data
+        return {}
+    answers[("PATCH", f"/v1/subscriptions/{sid}")] = answer
+    client.post(f"/w/{ws['slug']}/billing/plan", data={"plan": "team", "interval": "month"})
+    patches = [p for m, path, p in calls if m == "PATCH"]
+    assert patches == [{"product_id": "prod-team"}, {"discount_id": DISCOUNTS["team"]}]
+
+
+def test_change_plan_off_when_not_hosted(client):
+    ws = new_ws(client)
+    assert client.get(f"/w/{ws['slug']}/billing/plan").status_code == 404
+    assert client.post(f"/w/{ws['slug']}/billing/plan", data={"plan": "team"}).status_code == 404
+
+
+# --- Business is "Contact us" (CONTACT_PLANS, on by default) ----------------------------------------
+
+def test_business_is_contact_us_by_default(client, polar_fake, monkeypatch):
+    from app.config import Settings
+    assert Settings.model_fields["contact_plans"].default == "business"
+    monkeypatch.setattr(get_settings(), "contact_plans", "business")
+    answers, calls = polar_fake
+    ws = new_ws(client)
+    page = client.get(f"/w/{ws['slug']}/billing").text
+    assert 'href="mailto:hello@vaundro.com?subject=Vaundro%20Business"' in page and "Contact us" in page
+    assert 'value="business"' not in page and 'value="team"' in page
+    n = len(calls)
+    r = client.post(f"/w/{ws['slug']}/billing/checkout", data={"plan": "business"}, follow_redirects=False)
+    assert "set up with us directly" in client.get(r.headers["location"]).text
+    assert len(calls) == n
+    # a team plan can't move to Business in the app, but can move down
+    sid_ws, sid = _on_plan(client, plan="team")
+    page = client.get(f"/w/{sid_ws['slug']}/billing/plan").text
+    assert 'id="business-month"' not in page and 'id="starter-month"' in page
+    r = client.post(f"/w/{sid_ws['slug']}/billing/plan", data={"plan": "business", "interval": "month"},
+                    follow_redirects=False)
+    assert "Pick one of the plans" in client.get(r.headers["location"]).text and _sub(sid).plan == "team"
+
+
+def test_existing_business_plan_keeps_working(client, polar_fake, monkeypatch):
+    monkeypatch.setattr(get_settings(), "contact_plans", "business")
+    answers, calls = polar_fake
+    ws, sid = _on_plan(client, plan="business")
+    assert _sub(sid).plan == "business"
+    billing_page = client.get(f"/w/{ws['slug']}/billing").text
+    assert "Business" in billing_page and f'href="/w/{ws["slug"]}/billing/plan"' in billing_page
+    page = client.get(f"/w/{ws['slug']}/billing/plan").text
+    assert 'id="team-month"' in page and 'id="business-' not in page
+    answers[("PATCH", f"/v1/subscriptions/{sid}")] = _change_echo(ws["id"], sid)
+    client.post(f"/w/{ws['slug']}/billing/plan", data={"plan": "team", "interval": "month"})
+    assert _sub(sid).plan == "team"

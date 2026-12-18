@@ -10,7 +10,7 @@ the customer-session response field.
 - Customer portal (change plan, card, cancel, invoices): ``POST /v1/customer-sessions/``,
   then send the customer to ``customer_portal_url``.
 - Cancel and undo cancel inside Vaundro (account center, step 36): ``PATCH /v1/subscriptions/{id}`` with
-  ``cancel_at_period_end``; payments from ``order.*`` webhooks, and each order's invoice from
+  ``cancel_at_period_end``; a plan change with ``product_id`` (``change_plan``); payments from ``order.*`` webhooks, and each order's invoice from
   ``GET``/``POST /v1/orders/{id}/invoice``. Read in Polar's API reference (polar.sh/docs/api-reference) on 18 Dec 2026; unverified
   against a real account until the sandbox test (master plan step 16).
 - Webhooks: every ``subscription.*`` event carries the whole subscription, so the handler
@@ -161,6 +161,26 @@ def set_cancel(db: Session, sub: BillingSubscription, cancel: bool, reason: str 
         return apply_subscription(db, out)
     sub.cancel_at_period_end = bool(cancel)  # Polar said yes; its webhook brings the rest
     return "updated"
+
+
+def change_plan(db: Session, sub: BillingSubscription, plan_key: str, interval: str) -> dict | None:
+    """Move ``sub`` to another plan or billing interval through Polar's API (``PATCH /v1/subscriptions/{id}``
+    with ``product_id``). Polar settles the price difference by the organization's proration setting, the same as
+    a change in its portal; a charge that fails leaves the subscription as it was and Polar answers an error.
+
+    Polar's answer is applied at once, through the webhook code, so notices, paused editors, shared links and
+    API limits follow straight away. If the answer isn't the subscription, nothing is changed here: the
+    webhook brings it (changing ``sub.plan`` here first would hide the change from that webhook). Returns
+    Polar's answer when it was the subscription, else None. The caller commits, then runs
+    ``match_launch_discount`` on the answer."""
+    product = billing.product_for(plan_key, interval)
+    if product is None:
+        raise PolarError(f"no Polar product is set for the {plan_key} plan ({interval})")
+    out = _call("PATCH", f"/v1/subscriptions/{sub.polar_subscription_id}", {"product_id": product})
+    if isinstance(out, dict) and out.get("id") == sub.polar_subscription_id:
+        apply_subscription(db, out)
+        return out
+    return None
 
 
 class InvoiceNotReady(Exception):

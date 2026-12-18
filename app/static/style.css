@@ -492,3 +492,18 @@ button.link.copy-quote { font: inherit; min-width: 7.5em; text-align: left; }
 .suggested li { display: flex; flex-wrap: wrap; align-items: baseline; gap: .4rem; padding: .15rem 0; }
 .suggested .decide { margin-left: auto; display: inline-flex; gap: .3rem; }
 .suggestion-group h2 { font-size: 1rem; margin: .4rem 0; }
+/* Change plan (billing_plan.html): one row per plan, divided by rules; what a smaller plan stops, in the warning
+   colour with a rule on its left so it can't be mistaken for what the plan adds. */
+.plan-choices { max-width: 46rem; margin: 1rem 0; border-top: var(--border); }
+.plan-choices > li { padding: .9rem 0 .6rem; border-bottom: var(--border); }
+.plan-choice h2 { margin: 0 0 .2rem; font-size: 1.05rem; }
+.plan-choice p { margin: .2rem 0; }
+.warn-list { color: var(--warn); margin: .4rem 0; padding: 0 0 0 .8rem; list-style: none; border-left: 2px solid var(--warn); }
+.warn-list li { padding: .1rem 0; }
+/* The account center's list of workspaces: the plan line, then what an owner can do, grouped. */
+.ws-center > li { padding: .7rem 0; border-bottom: var(--border); }
+.ws-center > li:first-child { border-top: var(--border); }
+.ws-center dl { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: .15rem .8rem; margin: .35rem 0 0; }
+.ws-center dt { color: var(--muted); }
+.ws-center dd { margin: 0; }
+@media (max-width: 560px) { .ws-center dl { grid-template-columns: 1fr; } .ws-center dd { margin-bottom: .3rem; } }

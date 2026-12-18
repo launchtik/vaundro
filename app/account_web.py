@@ -109,6 +109,23 @@ def plan_label(st: billing.PlanState) -> str | None:
         else "Read-only: too many editors"
 
 
-def workspace_rows(db: Session, memberships) -> list[dict]:
-    """The account page's workspace table: each workspace, the reader's role and its plan."""
-    return [dict(ws=w, role=r, plan=plan_label(billing.state(db, w))) for w, r in memberships]
+def workspace_rows(db: Session, memberships, user_id=None) -> list[dict]:
+    """The account center's list: each workspace, the reader's role, its plan, and what the reader can do there.
+
+    ``pays``: the reader pays for the plan, so they change it, its card and its invoices, and cancel it.
+    ``can_change``: the plan can be changed now (not cancelled, no failed payment; see ``plan_change.problem``).
+    ``in_bin``: how many items are in the recycle bin, for owners only (it may hold private projects' items), None
+    when the bin is off."""
+    from app.billing import plan_change
+    rows = []
+    for w, r in memberships:
+        st = billing.state(db, w)
+        sub = st.subscription
+        pays = bool(st.hosted and sub is not None and user_id is not None and sub.user_id == user_id
+                    and billing.subscription_pays(sub))
+        rows.append(dict(ws=w, role=r, plan=plan_label(st), hosted=st.hosted, pays=pays,
+                         other_pays=bool(st.hosted and not pays and billing.subscription_pays(sub)),
+                         can_change=pays and plan_change.problem(sub, user_id) is None,
+                         ending=pays and sub.cancel_at_period_end,
+                         in_bin=recycle_bin.count(db, w.id) if r == "owner" and recycle_bin.enabled() else None))
+    return rows
