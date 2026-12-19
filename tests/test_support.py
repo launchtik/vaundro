@@ -255,6 +255,11 @@ def test_operator_answers_and_customer_sees_it(client, operator, mail_on):  # no
     n = open_request(client, subject="Login loop")
     q = operator.get("/ops/support").text
     assert "Login loop" in q
+    operator.get("/ops/support/templates")
+    with SessionLocal() as db:  # every operator page that shows customers' details is in the audit log
+        from app.models import AuditEvent
+        seen = set(db.scalars(select(AuditEvent.action).where(AuditEvent.action.like("operator.support_%"))))
+    assert {"operator.support_queue_opened", "operator.support_templates_opened"} <= seen
     assert "Login loop" in operator.get(f"/ops/support/{n}").text
 
     r = operator.post(f"/ops/support/{n}/reply", data={"body": "Clear cookies and try again.", "then": "waiting"},
