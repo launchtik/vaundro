@@ -1,4 +1,4 @@
-/* The sidebar (base.html). Wide screens: the « button folds it to a thin strip and » opens it again; the
+/* The sidebar (base.html). Wide screens: the fold button folds it to a thin strip and opens it again (its icon flips in CSS); the
    choice is kept per browser. Below 1101px it is hidden and the Menu button slides it in over the page:
    the rest of the page can't be reached until it closes (Escape, ✕, a click beside it, or following a link),
    and focus goes back to Menu. */
@@ -19,7 +19,6 @@
     fold.setAttribute("aria-expanded", String(!f));
     fold.title = f ? "Open the sidebar" : "Fold the sidebar";
     fold.querySelector(".visually-hidden").textContent = fold.title;
-    fold.querySelector("[aria-hidden]").textContent = f ? "»" : "«";
     try { localStorage.setItem("vaundro:side", f ? "folded" : "open"); } catch (e) { /* storage blocked */ }
   }
   setFolded(root.classList.contains("side-folded"));

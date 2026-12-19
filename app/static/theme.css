@@ -202,6 +202,7 @@ details[open] > summary::before { transform: rotate(45deg); vertical-align: .22r
   body.has-side header.top > .brand { display: none; }
   /* folded: the logo, the open button and the workspace's name, written up the strip */
   .side-folded .side { overflow: hidden; }
+  .side-folded .side-fold .i { transform: scaleX(-1); }
   .side-folded .side > :not(.side-top):not(.side-strip-name) { display: none; }
   .side-folded .side-top { flex-direction: column; padding: 1rem 0 .8rem; gap: .9rem; }
   .side-folded .side .brand { font-size: 0; gap: 0; }
