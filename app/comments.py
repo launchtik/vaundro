@@ -443,9 +443,11 @@ def inbox(db: Session, user: User, *, unread_only: bool = False, page: int = 1) 
         elif n.comment_id:
             c = db.get(Comment, n.comment_id)
             t = target_of(db, c)
-            verb = "mentioned you on" if n.kind == "mention" else "replied on"
-            out.append(NoteView(n, who, f"{who} {verb} {t.label}", projects[n.project_id].name,
-                                _short(c.body, 200), f"{t.url}#c-{c.id}"))
+            if n.kind == "client":  # a client's comment from a portal (app/portals.py)
+                who, text = c.author_name or "A client", f"{c.author_name or 'A client'} commented on {t.label}"
+            else:
+                text = f"{who} {'mentioned you on' if n.kind == 'mention' else 'replied on'} {t.label}"
+            out.append(NoteView(n, who, text, projects[n.project_id].name, _short(c.body, 200), f"{t.url}#c-{c.id}"))
         else:
             d = db.get(Decision, n.decision_id)
             out.append(NoteView(n, who, f"{who} made you the owner of the decision note “{_short(d.title, 60)}”",

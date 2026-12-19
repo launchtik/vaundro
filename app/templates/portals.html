@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% from "_plan_note.html" import plan_note %}
+{% block title %}Client portals · {{ ws.name }}{% endblock %}
+{% block crumbs %}<span>/</span><a href="/w/{{ ws.slug }}/settings">Settings</a><span>/</span><span>Client portals</span>{% endblock %}
+{% block content %}
+<h1>Client portals {{ plan_note(plan_state, "client_portals") }}</h1>
+<p class="lead">A portal is a place for one client. Their people sign in with an emailed link and read only the reports you publish to them, and they can comment. They never see interviews, projects or anything else in the workspace.</p>
+{% if problem %}<p class="panel small">{{ problem }} Portals you already have can still be closed, and reports and people taken out.</p>
+{% else %}
+<form method="post" action="/w/{{ ws.slug }}/portals" class="stack panel">
+  <h2>New portal</h2>
+  <label>Client's name <input name="name" maxlength="120" required></label>
+  <p><button>Make portal</button></p>
+</form>
+{% endif %}
+<section class="report-sec">
+  <h2>Portals <small class="muted">{{ portals|length }}</small></h2>
+  {% if portals %}
+  <table class="list small">
+    <thead><tr><th>Client</th><th>State</th><th>Made</th></tr></thead>
+    <tbody>{% for p in portals %}
+      <tr><td><a href="/w/{{ ws.slug }}/portals/{{ p.id }}">{{ p.name }}</a></td>
+        <td class="state {{ 'off' if p.revoked_at else 'live' }}">{{ 'Closed' if p.revoked_at else 'Open' }}</td>
+        <td>{{ p.created_at.strftime('%-d %b %Y') }}</td></tr>
+    {% endfor %}</tbody>
+  </table>
+  {% else %}<p class="muted small">No portals yet.</p>{% endif %}
+</section>
+{% endblock %}

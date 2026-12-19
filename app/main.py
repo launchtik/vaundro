@@ -12,7 +12,7 @@ from sqlalchemy.exc import DataError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app import (alerts, auth, backups, billing, bin_web, comments_web, decisions_web, demo_mode, flash, history_web,
-                 mcp_server, ops_responses, ops_web, railway_audit, recycle_bin, report_settings_web, reports_web, search_web, share_web, support_web,
+                 mcp_server, ops_responses, ops_web, railway_audit, recycle_bin, report_settings_web, reports_web, search_web, share_web, portals_web, support_web,
                  usage_web, web, web_auth,
                  web_two_factor, web_workspace_rules)
 from app import imports_web, org_web
@@ -109,6 +109,7 @@ app.include_router(tag_rules_web.router)
 app.include_router(automations_web.router)
 app.include_router(redaction_web.router)
 app.include_router(share_web.router)  # /s/{token}: shared reports
+app.include_router(portals_web.router)  # step 78: /w/{slug}/portals and /portal
 app.include_router(report_settings_web.router)
 app.include_router(collections_web.router)
 app.include_router(tag_suggest_web.router)

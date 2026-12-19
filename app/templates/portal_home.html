@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block fulltitle %}{{ v.portal.name }} · {{ app_name }}{% endblock %}
+{% block head %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+{% block content %}
+<h1>{{ v.portal.name }}</h1>
+<p class="muted">Research shared with you by {{ v.ws.name }}. Signed in as {{ v.person.email }}.</p>
+{% if items %}
+<ul class="portal-items">{% for row in items %}
+  <li><a href="/portal/r/{{ row.item.id }}">{{ row.report.title }}</a> <span class="muted small">published {{ row.item.published_at.strftime('%-d %b %Y') }}</span></li>
+{% endfor %}</ul>
+{% else %}<p>Nothing is published to you yet.</p>{% endif %}
+<form method="post" action="/portal/logout"><p><button class="secondary">Sign out</button></p></form>
+{% endblock %}

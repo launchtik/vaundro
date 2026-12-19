@@ -371,6 +371,11 @@ def put(db: Session, kind: str, obj, *, actor: User | None = None) -> BinItem | 
     if kind == "project":  # stopped first, so a restored project never brings a public link back
         from app import report_shares
         report_shares.project_deleted(db, obj.id)
+    from app import portals  # the same for client portals (step 78)
+    if kind == "project":
+        portals.project_deleted(db, obj.id)
+    elif kind == "report":
+        portals.report_deleted(db, obj)
     snap = capture(db, KINDS[kind][0], obj.id)
     db.delete(obj)
     db.flush()

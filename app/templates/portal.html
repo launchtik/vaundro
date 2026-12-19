@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% from "_plan_note.html" import plan_note %}
+{% block title %}{{ portal.name }} · Client portals{% endblock %}
+{% block crumbs %}<span>/</span><a href="/w/{{ ws.slug }}/portals">Client portals</a><span>/</span><span>{{ portal.name|truncate(50) }}</span>{% endblock %}
+{%- set base = '/w/' ~ ws.slug ~ '/portals/' ~ portal.id %}
+{%- set open = not portal.revoked_at %}
+{% block content %}
+<h1>{{ portal.name }}{% if not open %} <span class="badge">Closed</span>{% endif %}</h1>
+{% if new_link %}
+<div class="share-once" role="status">
+  <p><strong>Sign-in link for {{ new_for }}.</strong> {% if mail_on %}We emailed it to them. {% endif %}It works once, for 7 days. Copy it now if you want to send it yourself: it isn't shown again.</p>
+  <code id="new-link">{{ new_link }}</code>
+  <button type="button" class="secondary copy-quote" data-copy="{{ new_link }}">Copy link</button>
+</div>
+{% endif %}
+{% if problem and open %}<p class="panel small">{{ problem }} You can still take reports and people out, or close the portal.</p>{% endif %}
+
+<section class="report-sec">
+  <h2>Published reports <small class="muted">{{ items|selectattr('item.revoked_at', 'none')|list|length }}</small></h2>
+  {% if open and not problem %}
+  <form method="post" action="{{ base }}/items" class="inline small">
+    <label>Report <select name="report_id">{% for r, pname in reports %}<option value="{{ r.id }}">{{ pname }}: {{ r.title|truncate(60) }}</option>{% endfor %}</select></label>
+    <button>Publish to {{ portal.name }}</button>
+  </form>
+  {% endif %}
+  {% if items %}
+  <table class="list small">
+    <thead><tr><th>Report</th><th>State</th><th>Published</th><th></th></tr></thead>
+    <tbody>{% for row in items %}{% set it = row.item %}
+      <tr><td><a href="/p/{{ row.report.project_id }}/r/{{ row.report.id }}">{{ row.report.title }}</a></td>
+        <td class="state {{ 'off' if it.revoked_at else 'live' }}">{{ 'Taken out' if it.revoked_at else 'Published' }}</td>
+        <td>{{ it.published_at.strftime('%-d %b %Y') }}</td>
+        <td>{% if not it.revoked_at %}<form method="post" action="{{ base }}/items/{{ it.id }}/remove" class="inline" data-confirm="Take this report out of the portal?" data-confirm-text="The client's people can't open it any more." data-confirm-action="Take out"><button class="link danger">Take out</button></form>{% endif %}</td></tr>
+    {% endfor %}</tbody>
+  </table>
+  {% else %}<p class="muted small">Nothing published yet.</p>{% endif %}
+  <p class="small muted">Clients read a report as a shared link shows it: participants as “Participant 1”, interviews as “Interview S1”. Their comments appear in the report's discussion and in your inbox.</p>
+</section>
+
+<section class="report-sec">
+  <h2>People <small class="muted">{{ people|selectattr('revoked_at', 'none')|list|length }}</small></h2>
+  {% if open and not problem %}
+  <form method="post" action="{{ base }}/people" class="inline small">
+    <label>Email <input name="email" type="email" required maxlength="254"></label>
+    <label>Name <input name="name" maxlength="120"></label>
+    <button>Invite</button>
+  </form>
+  {% endif %}
+  {% if people %}
+  <table class="list small">
+    <thead><tr><th>Person</th><th>State</th><th>Last opened</th><th></th></tr></thead>
+    <tbody>{% for pp in people %}
+      <tr><td>{{ pp.name or pp.email }}{% if pp.name %} <span class="muted">{{ pp.email }}</span>{% endif %}</td>
+        <td class="state {{ 'off' if pp.revoked_at else 'live' }}">{{ 'Removed' if pp.revoked_at else 'Invited' }}</td>
+        <td>{{ pp.last_seen_at.strftime('%-d %b %Y') if pp.last_seen_at else '' }}</td>
+        <td>{% if not pp.revoked_at and open %}
+          {% if not problem %}<form method="post" action="{{ base }}/people/{{ pp.id }}/link" class="inline"><button class="link">New sign-in link</button></form>{% endif %}
+          <form method="post" action="{{ base }}/people/{{ pp.id }}/remove" class="inline" data-confirm="Remove {{ pp.email }}?" data-confirm-text="They are signed out at once and can't sign in again." data-confirm-action="Remove"><button class="link danger">Remove</button></form>{% endif %}</td></tr>
+    {% endfor %}</tbody>
+  </table>
+  {% else %}<p class="muted small">Nobody invited yet.</p>{% endif %}
+</section>
+
+<section class="report-sec" id="views">
+  <h2>Every view <small class="muted">{{ views|length }}{% if views|length == 100 %}+{% endif %}</small></h2>
+  {% if views %}
+  <table class="list small">
+    <thead><tr><th>When (UTC)</th><th>Who</th><th>Report</th></tr></thead>
+    <tbody>{% for v, email, title in views %}
+      <tr><td>{{ v.viewed_at.strftime('%-d %b %Y, %H:%M') }}</td><td>{{ email }}</td><td>{{ title }}</td></tr>
+    {% endfor %}</tbody>
+  </table>
+  {% else %}<p class="muted small">Nobody has opened a report here yet.</p>{% endif %}
+</section>
+
+{% if open %}
+<form method="post" action="{{ base }}/close" data-confirm="Close this portal?" data-confirm-text="Everyone in it is signed out at once and can't sign in again. A closed portal can't be opened again." data-confirm-action="Close portal">
+  <p><button class="secondary danger">Close portal</button></p>
+</form>
+{% endif %}
+{% endblock %}

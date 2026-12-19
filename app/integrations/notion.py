@@ -158,6 +158,9 @@ def _call(method: str, path: str, token: str, body: dict) -> dict:
 
 def export(db: Session, ws: Workspace, p: Project, r: Report, user: User, base_url: str, request=None) -> str:
     """Make the Notion page; returns its address. The caller commits (the audit record)."""
+    from app import report_review
+    if why := report_review.blocked(db, ws, r):  # a Notion page is a copy outside Vaundro, like a share
+        raise NotionError(why)
     row = setting(db, ws)
     if row is None:
         raise NotionError("Connect Notion on the Integrations page first.")

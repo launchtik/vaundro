@@ -109,3 +109,17 @@ def test_the_plan_gate(client, hosted, sent):  # noqa: F811
     rid = _make(client, proj["id"], "Gated")
     r = client.post(f"/p/{proj['id']}/r/{rid}/notion", follow_redirects=False)
     assert r.status_code == 303 and sent["calls"] == []
+
+
+def test_export_waits_for_approval(client, study, built, sent, new_client):  # noqa: F811
+    from tests.test_private_projects import join
+    from tests.test_report_branding_approval import _approval
+    ws, pid, rid = study["ws"], study["pid"], built["rid"]
+    _connect(client, ws["slug"])
+    rv = new_client()
+    _approval(client, ws, join(ws["id"], rv.email, "viewer"))
+    r = client.post(f"/p/{pid}/r/{rid}/notion", follow_redirects=False)
+    assert "needs%20a%20reviewer" in r.headers["location"] and not sent["calls"]
+    rv.post(f"/p/{pid}/r/{rid}/approve")
+    client.post(f"/p/{pid}/r/{rid}/notion")
+    assert len(sent["calls"]) == 1

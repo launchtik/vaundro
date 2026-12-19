@@ -62,6 +62,13 @@ Product name: Vaundro (picked by the maintainer on 11 Dec 2026). The name appear
   approval when the report's content hash changes), `app/report_settings_web.py` owner settings and
   `/p/{id}/r/{rid}/approve|withdraw`. Plan features `report_branding`, `report_approval` (Business); migration 0058
   tables `report_settings`, `report_reviewers`, columns `reports.approved_*`.
+- `app/portals.py` + `app/portals_web.py` client portals (master plan step 78, migration 0059 `portals`, `portal_people`,
+  `portal_sessions`, `portal_items`, `portal_views`, `comments.portal_id`, inbox kind `client`): owners at
+  `/w/{slug}/portals`; clients at `/portal` with their own cookie `vaundro_portal` (path /portal) from an emailed
+  one-time link. Portal people are not users, so no workspace route, API or MCP knows them. Reports shown with
+  `share_web.report_context` (names hidden); held while `report_review.blocked`; `recycle_bin.put` takes a deleted
+  report out first. Client comments are ordinary report comments (`author_name`, `portal_id`). Plan feature
+  `client_portals` (Business). docs/client-portals.md.
 - `app/decisions.py` decision notes (question, outcome, rationale, status, evidence for/against as highlight
   snapshots like report quotes, links to reports/findings, history in `decision_events`; migration 0028),
   `app/decisions_web.py` routes under `/p/{id}/decisions` and `/p/{id}/d/{did}`. Owners, the Implemented status and

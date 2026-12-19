@@ -162,9 +162,9 @@ def _aliases(rv: reports.ReportView) -> dict:
     return people
 
 
-def _show(request: Request, db: Session, opened: report_shares.Opened):
+def report_context(db: Session, ws, r: Report, show_names: bool) -> dict:
+    """What shared_report.html needs to show ``r`` to someone outside the workspace (also client portals)."""
     from app import spread
-    share, r = opened.share, opened.report
     p = db.get(Project, r.project_id)
     rv = reports.view(db, p, r)
     aliases = _aliases(rv)
@@ -172,7 +172,7 @@ def _show(request: Request, db: Session, opened: report_shares.Opened):
     def who(src) -> str | None:
         if src is None:
             return None
-        if share.show_names:
+        if show_names:
             return src.participant
         key = spread.participant_key(src.transcript_id, src.participant) if src.transcript_id \
             else ("gone", src.participant)
@@ -181,15 +181,20 @@ def _show(request: Request, db: Session, opened: report_shares.Opened):
     def where(src) -> str:
         if src is None:
             return "Not linked to an interview"
-        title = src.title if share.show_names else f"Interview {src.label}"
+        title = src.title if show_names else f"Interview {src.label}"
         day = f"{src.interview_date.day} {src.interview_date:%b %Y}" if src.interview_date else ""
         return ", ".join(x for x in (who(src), title, day) if x)
 
+    return {"rv": rv, "r": r, "where": where, "who": who, "brand": report_branding.for_workspace(db, ws),
+            "participants": rv.participants if show_names else []}
+
+
+def _show(request: Request, db: Session, opened: report_shares.Opened):
+    share = opened.share
     report_shares.record_view(db, share, auth.client_ip(request), request.headers.get("user-agent", ""))
     db.commit()
-    return _public(request, "shared_report.html", rv=rv, r=r, where=where, who=who, share=share,
-                   brand=report_branding.for_workspace(db, opened.ws),
-                   participants=[] if not share.show_names else rv.participants)
+    return _public(request, "shared_report.html", share=share,
+                   **report_context(db, opened.ws, opened.report, share.show_names))
 
 
 @router.get("/s/{token}", response_class=HTMLResponse)
