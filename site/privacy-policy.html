@@ -36,7 +36,7 @@
 (<a href="ko/privacy-policy.html">개인정보 처리방침</a>). If the two differ, the English version
 prevails, except where Korean law requires otherwise.</p>
 <p>Effective date: 7 January 2027
-Last updated: 18 December 2026</p>
+Last updated: 19 December 2026</p>
 <p>Vaundro is run by Donghwa Shin, a sole proprietor in the Republic of Korea trading as Vaundro
 ("we", "us"). Vaundro is not a company or corporation. We run the hosted Vaundro service at
 https://app.vaundro.com and the Vaundro website at https://vaundro.com. This policy explains what
@@ -373,11 +373,21 @@ request for you with proof of authority. We may refuse or limit a request where 
 and will tell you why.</p>
 <p>Interview participants: see §1 — please contact the customer.</p>
 <h2>9. Cookies</h2>
-<p>Hosted Vaundro sets one strictly necessary cookie, <code>vaundro_session</code>, to keep you signed in
-(HTTP-only, Secure on HTTPS, SameSite=Lax). The session ends after 2 hours without activity and 30
-days after sign-in at the latest. We use no advertising or
-analytics cookies and no third-party trackers. You can block cookies in your browser, but then
-you cannot sign in.</p>
+<p>Hosted Vaundro sets only strictly necessary cookies, each HTTP-only and Secure on HTTPS:</p>
+<ul>
+<li><code>vaundro_session</code> keeps you signed in. The session ends after 2 hours without activity and 30
+  days after sign-in at the latest.</li>
+<li><code>vaundro_2fa</code> holds the two-factor step of a sign-in, for 10 minutes.</li>
+<li><code>vaundro_once</code> carries a just-made API token or invite link to the next page, for 2 minutes.</li>
+<li><code>vaundro_share_…</code> remembers that you entered the password of a shared report link, for 12 hours
+  and only for that link.</li>
+<li><code>vaundro_portal</code> keeps someone a customer invited to a client portal signed in to that portal, for
+  12 hours.</li>
+<li><code>vaundro_gdrive</code> and <code>vaundro_gdrive_state</code> are set only when you import from Google Drive: the
+  sign-in check for 10 minutes and the encrypted Google access for 50 minutes.</li>
+</ul>
+<p>We use no advertising or analytics cookies and no third-party trackers. You can block cookies in
+your browser, but then you cannot sign in.</p>
 <h2>10. Security measures</h2>
 <ul>
 <li>Managerial: one person (the proprietor) holds administrative access; access is reviewed when it

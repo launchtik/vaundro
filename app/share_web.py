@@ -225,6 +225,6 @@ def shared_password(token: str, request: Request, password: str = Form(""), db: 
     resp = _redirect(f"/s/{token}")
     resp.set_cookie(report_shares.cookie_name(share), report_shares.cookie_value(share),
                     max_age=report_shares.COOKIE_HOURS * 3600, path=f"/s/{token}", httponly=True, samesite="lax",
-                    secure=request.url.scheme == "https")
+                    secure=auth._cookie_secure(request))
     resp.headers.update(PUBLIC_HEADERS)
     return resp

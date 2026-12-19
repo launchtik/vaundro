@@ -5,7 +5,7 @@ This English text is the governing version. A Korean translation is available fo
 prevails, except where Korean law requires otherwise.
 
 Effective date: 7 January 2027
-Last updated: 18 December 2026
+Last updated: 19 December 2026
 
 Vaundro is run by Donghwa Shin, a sole proprietor in the Republic of Korea trading as Vaundro
 ("we", "us"). Vaundro is not a company or corporation. We run the hosted Vaundro service at
@@ -168,11 +168,21 @@ Interview participants: see §1 — please contact the customer.
 
 ## 9. Cookies
 
-Hosted Vaundro sets one strictly necessary cookie, `vaundro_session`, to keep you signed in
-(HTTP-only, Secure on HTTPS, SameSite=Lax). The session ends after 2 hours without activity and 30
-days after sign-in at the latest. We use no advertising or
-analytics cookies and no third-party trackers. You can block cookies in your browser, but then
-you cannot sign in.
+Hosted Vaundro sets only strictly necessary cookies, each HTTP-only and Secure on HTTPS:
+
+- `vaundro_session` keeps you signed in. The session ends after 2 hours without activity and 30
+  days after sign-in at the latest.
+- `vaundro_2fa` holds the two-factor step of a sign-in, for 10 minutes.
+- `vaundro_once` carries a just-made API token or invite link to the next page, for 2 minutes.
+- `vaundro_share_…` remembers that you entered the password of a shared report link, for 12 hours
+  and only for that link.
+- `vaundro_portal` keeps someone a customer invited to a client portal signed in to that portal, for
+  12 hours.
+- `vaundro_gdrive` and `vaundro_gdrive_state` are set only when you import from Google Drive: the
+  sign-in check for 10 minutes and the encrypted Google access for 50 minutes.
+
+We use no advertising or analytics cookies and no third-party trackers. You can block cookies in
+your browser, but then you cannot sign in.
 
 ## 10. Security measures
 
