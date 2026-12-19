@@ -133,6 +133,7 @@ async def report_edit(project_id: uuid.UUID, report_id: uuid.UUID, request: Requ
     p, ws = _project(request, db, project_id, "editor")
     r = _report(db, p, report_id)
     form = await request.form()
+    db.refresh(r, with_for_update=True)  # a second save waits here, then merges against this one's result
     try:
         conflicts = reports.save(db, r, str(form.get("title", "")),
                                  {s: str(form[s]) for s in reports.SECTIONS if s in form}, user.id,
@@ -210,7 +211,7 @@ async def finding_change(project_id: uuid.UUID, report_id: uuid.UUID, finding_id
     frag, msg = f"f-{finding_id}", None
     try:
         if action == "edit":
-            if db.get(ReportFinding, finding_id) is None:
+            if db.get(ReportFinding, finding_id, with_for_update=True, populate_existing=True) is None:
                 return _redirect(_here(p, r, "findings"), "Someone removed that finding while you were editing it, "
                                  "so your changes to it weren't saved.")
             conflicts = reports.edit_finding(db, r, finding_id, str(form.get("title", "")), str(form.get("body", "")),

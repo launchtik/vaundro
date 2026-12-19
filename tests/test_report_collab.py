@@ -100,6 +100,36 @@ def test_same_section_conflict_keeps_theirs_and_shows_both(client, study, new_cl
         assert db.get(Report, rid).summary == "Owner summary. Editor summary."
 
 
+def test_two_saves_at_once_never_overwrite_each_other(app, client, study, new_client):
+    import threading
+    pid, rid = study["pid"], study["rid"]
+    ed = new_client()
+    join(study["ws"]["id"], ed.email, "editor")
+    base = _bases(client.get(f"/p/{pid}/r/{rid}").text)
+    start, codes = threading.Barrier(2), []
+
+    def save(who, text):
+        start.wait()
+        codes.append(who.post(f"/p/{pid}/r/{rid}/edit", data={"title": "Onboarding readout", "summary": text, **base},
+                              follow_redirects=False).status_code)
+    runs = [threading.Thread(target=save, args=a) for a in ((client, "Owner's."), (ed, "Editor's."))]
+    [t.start() for t in runs]
+    [t.join() for t in runs]
+    assert sorted(codes) == [303, 409]  # the second one saw the first and got the conflict page
+
+
+def test_several_conflicts_are_one_form(client, study):
+    pid, rid = study["pid"], study["rid"]
+    base = _bases(client.get(f"/p/{pid}/r/{rid}").text)
+    client.post(f"/p/{pid}/r/{rid}/edit", data={"title": "Theirs", "summary": "S1", "objectives": "O1", **base})
+    r = client.post(f"/p/{pid}/r/{rid}/edit", data={"title": "Mine", "summary": "S2", "objectives": "O2", **base})
+    assert r.status_code == 409
+    i = r.text.index('id="conflict"')
+    box = r.text[i:r.text.index("</section>", i)]
+    assert box.count("<form") == 1 and "Save these versions" in box
+    assert all(v in box for v in ('value="Mine"', ">S2</textarea>", ">O2</textarea>"))
+
+
 def test_finding_conflict_and_a_finding_removed_meanwhile(client, study):
     pid, rid, fid = study["pid"], study["rid"], study["fid"]
     page = client.get(f"/p/{pid}/r/{rid}").text
