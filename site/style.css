@@ -357,12 +357,7 @@ footer { border-top: 1px solid var(--line-soft); padding: 2.2rem 0 3rem; font-si
 /* Launch prices: the old price is struck through as the plans land. */
 .js-stage .plan .price s { text-decoration: none; background: linear-gradient(var(--strike), var(--strike)) 0 58% / var(--st, 0%) 3px no-repeat; }
 .js-stage .facts-list path { stroke-dasharray: 1; stroke-dashoffset: var(--d, 0); }
-/* Closing: the name, fitted to the width, rising out of the floor one letter at a time. */
 .closing-inner { position: relative; z-index: 1; }
-.wordmark { position: absolute; left: 0; right: 0; bottom: 0; margin: 0; padding: 0 var(--gutter); text-align: center; line-height: .74;
-  overflow: hidden; pointer-events: none; }
-.wordmark span { display: inline-block; white-space: nowrap; font: 600 100px/.8 var(--serif); letter-spacing: -.04em; color: var(--accent-deep); opacity: .4; transform: translateY(.14em); }
-.wordmark i { display: inline-block; font-style: normal; will-change: transform; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }

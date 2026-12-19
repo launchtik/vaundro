@@ -7,7 +7,7 @@
      and a route inks itself down beside them with a rider at the step being read
    - .panels: each row lands from its side, then its ticks draw and its chips pop in
    - .plans: the plan cards start as a pile and spread out; launch prices get struck through
-   - .closing: the photo moves at its own depth and the name rises out of the floor
+   - .closing: the room photo moves at its own depth
    - [data-reveal]: blocks rise in once when they come into view
    - .top: clear over the hero photo, solid after it
    - .plan-pick: on phones, one plan's column of the comparison table at a time */
@@ -272,34 +272,14 @@
     });
   }
 
-  /* ---------- Closing: depth and the rising name ---------- */
+  /* ---------- Closing: the room photo moves at its own depth ---------- */
   var closing = document.querySelector(".closing");
-  var mark = closing && closing.querySelector(".wordmark span");
-  if (mark) {
-    // Fit the name to the width: measure at a probe size, then scale (no guessed vw values).
-    var fit = function () {
-      mark.style.fontSize = "100px";
-      var box = mark.parentElement, cs = getComputedStyle(box);
-      var avail = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-      if (mark.offsetWidth) mark.style.fontSize = (100 * avail / mark.offsetWidth) + "px";
-    };
-    if (stage) mark.innerHTML = mark.textContent.split("").map(function (ch) { return "<i>" + ch + "</i>"; }).join("");
-    fit();
-    if (document.fonts) document.fonts.ready.then(fit);
-    window.addEventListener("resize", fit);
-  }
-  if (stage && closing) {
-    var room = closing.querySelector(".closing-photo img");
-    var lettersEls = all(".wordmark i", closing);
+  var room = closing && closing.querySelector(".closing-photo img");
+  if (stage && room) {
     every(function () {
       var r = closing.getBoundingClientRect(), vh = window.innerHeight;
       if (r.bottom < 0 || r.top > vh) return;
-      if (room) room.style.transform = "translate3d(0," + ((r.top + r.height / 2 - vh / 2) * -0.2).toFixed(1) + "px,0) scale(1.18)";
-      var t = clamp((vh - r.top) / (r.height * 0.9));
-      each(lettersEls, function (l, i) {
-        var q = out(range(t, 0.35 + i * 0.05, 0.75 + i * 0.05));
-        l.style.transform = "translate3d(0," + (1 - q) * 100 + "%,0)";
-      });
+      room.style.transform = "translate3d(0," + ((r.top + r.height / 2 - vh / 2) * -0.2).toFixed(1) + "px,0) scale(1.18)";
     });
   }
 
