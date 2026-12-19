@@ -52,7 +52,15 @@ def billing_page(slug: str, request: Request, user: User = WebUser, db: Session 
     # A Business plan this owner already pays for, with room for this workspace too.
     room = [] if billing.subscription_pays(sub) and st.status != "over_workspaces" else [
         s for s in billing.subscriptions_with_room(db, user.id) if s.id != ws.billing_subscription_id]
+    # Each plan card lists only what it adds to the plan before it ("Everything in Team", then the new ones).
+    adds, before, prev = {}, {}, None
+    for p in billing.PLANS.values():
+        have = billing.built_features(p)
+        adds[p.key] = [f for f in have if prev is None or f.key not in prev[1]]
+        before[p.key] = prev[0].name if prev else None
+        prev = (p, {f.key for f in have})
     return _render(request, "billing.html", ws=ws, st=st, sub=sub, plans=list(billing.PLANS.values()), plans_by_key=billing.PLANS,
+                   plan_adds=adds, plan_before=before,
                    free_viewers=billing.FREE_VIEWERS, built_features=billing.built_features,
                    hours=usage.allowance(db, ws, st),
                    linked=linked, covered=covered, room=room, would_drop=would_drop, ready=billing.configured(),

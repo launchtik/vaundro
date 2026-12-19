@@ -2,197 +2,277 @@
 {% block title %}Settings · {{ ws.name }}{% endblock %}
 {% block crumbs %}<span>/</span><span>Settings</span>{% endblock %}
 {% block content %}
-<h1>Workspace settings</h1>
-<p class="muted small">{% if plan_state and plan_state.hosted %}<a href="/w/{{ ws.slug }}/billing">Billing</a> · {% endif %}<a href="/w/{{ ws.slug }}/usage">Usage and limits</a> ·
-  <a href="/w/{{ ws.slug }}/members">Members</a> · <a href="/w/{{ ws.slug }}/bin">Recycle bin</a> · <a href="/w/{{ ws.slug }}/audit">Activity log</a> ·
-  <a href="/w/{{ ws.slug }}/access">Transcript access log</a> · <a href="/w/{{ ws.slug }}/ai-settings">AI settings</a> ·
-  <a href="/w/{{ ws.slug }}/automations">Automations</a> · <a href="/w/{{ ws.slug }}/webhooks">Webhooks</a> · <a href="/w/{{ ws.slug }}/integrations">Integrations</a> · <a href="/w/{{ ws.slug }}/portals">Client portals</a> · <a href="/w/{{ ws.slug }}/tag-rules">Tagging rules</a> · <a href="/w/{{ ws.slug }}/redaction">Redaction rules</a> · <a href="/w/{{ ws.slug }}/security-alerts">Security alerts</a></p>
-
 {% from "_drop.html" import drop %}
 {% from "_plan_note.html" import plan_note %}
-<h2 id="sign-in-rules">Sign-in rules {{ plan_note(plan_state, "workspace_rules") }}</h2>
-{% if not rules_allowed and rules_problem %}<p class="muted small">{{ rules_problem }} Rules already on stay on, and you can turn them off.</p>{% endif %}
+{#- One card per setting: a heading with its state, one line on what it does, the control, and the long
+    explanation folded under "How it works". The index on the left jumps between them. -#}
+<div class="set-page">
+<header class="set-head">
+  <h1>Workspace settings</h1>
+  <p class="muted">Sign-in rules, sharing, export and email for {{ ws.name }}.</p>
+</header>
 
-<h3>Two-factor sign-in</h3>
-{% if ws.require_two_factor %}
-<p><span class="badge">required</span> Members need two-factor sign-in on to open this workspace, in the browser, the
-  API and MCP alike.</p>
-{% if rules_without_tf %}
-<p class="warn small">{{ rules_without_tf|length }} member{{ 's' if rules_without_tf|length != 1 }} can't open it until
-  they turn it on under Account:
-  {% for u, r in rules_without_tf %}{{ u.email }}{% if not loop.last %}, {% endif %}{% endfor %}.</p>
-{% endif %}
-<form method="post" action="/w/{{ ws.slug }}/settings/two-factor" class="inline small">
-  <input type="hidden" name="require" value="off"><button class="secondary">Stop requiring it</button></form>
-{% else %}
-<p class="small">Off. Members can open this workspace with only their password.</p>
-{% if demo %}<p class="small muted">Not available in the demo.</p>
-{% elif not rules_tf_possible %}<p class="small muted">Two-factor sign-in needs <code>SECRET_KEY</code> set on this server.</p>
-{% elif not rules_you_have_tf %}<p class="small">To require it, first <a href="/account#two-factor">turn on two-factor sign-in for your own account</a>.</p>
-{% elif rules_allowed %}
-{% if rules_without_tf %}<p class="small">If you require it, {{ rules_without_tf|length }} member{{ 's' if rules_without_tf|length != 1 }}
-  can't open the workspace until they turn it on:
-  {% for u, r in rules_without_tf %}{{ u.email }}{% if not loop.last %}, {% endif %}{% endfor %}.
-  They stay members, and nothing is deleted.</p>{% endif %}
-<form method="post" action="/w/{{ ws.slug }}/settings/two-factor" class="inline small">
-  <input type="hidden" name="require" value="on"><button>Require two-factor sign-in</button></form>
-{% endif %}
-{% endif %}
+<nav class="set-index" aria-label="On this page">
+  <p class="set-index-h">On this page</p>
+  <ul>
+    <li><a href="#sign-in-rules">Sign-in rules</a></li>
+    <li><a href="#report-sharing">Report sharing</a></li>
+    <li><a href="#report-branding">Report branding</a></li>
+    <li><a href="#report-approval">Approval</a></li>
+    <li><a href="#export">Export</a></li>
+    <li><a href="#import">Import</a></li>
+    <li><a href="#email">Email</a></li>
+    <li><a href="#delete" class="danger">Delete workspace</a></li>
+  </ul>
+  <p class="set-index-h">More settings</p>
+  <ul class="set-more">
+    {% if plan_state and plan_state.hosted %}<li><a href="/w/{{ ws.slug }}/billing">Billing</a></li>{% endif %}
+    <li><a href="/w/{{ ws.slug }}/members">Members</a></li>
+    <li><a href="/w/{{ ws.slug }}/ai-settings">AI settings</a></li>
+    <li><a href="/w/{{ ws.slug }}/automations">Automations</a></li>
+    <li><a href="/w/{{ ws.slug }}/integrations">Integrations</a></li>
+    <li><a href="/w/{{ ws.slug }}/tools">All tools</a></li>
+  </ul>
+</nav>
 
-<h3>Who can join</h3>
-<form method="post" action="/w/{{ ws.slug }}/settings/email-domains" class="stack small">
-  <label>Email domains that may join, one per line. Leave empty to let anyone you invite join.
-    <textarea name="domains" rows="3" placeholder="example.com" autocomplete="off"{% if demo %} disabled{% endif %}>{{ rules_domains }}</textarea></label>
-  <p class="muted">Invites and new members must have an address at one of these domains. A domain matches exactly, so
-    example.com doesn't cover mail.example.com. People already in the workspace stay.</p>
-  {% if not demo %}<button class="secondary">Save domains</button>{% endif %}
-</form>
-{% if rules_outside %}
-<p class="warn small">Already members with an address outside these domains:
-  {% for u, r in rules_outside %}{{ u.email }}{% if not loop.last %}, {% endif %}{% endfor %}.
-  Remove them on the <a href="/w/{{ ws.slug }}/members">Members</a> page if they shouldn't be here.</p>
-{% endif %}
+<div class="set-main">
 
-<h2 id="report-sharing">Sharing reports outside the workspace {{ plan_note(plan_state, "report_sharing") }}</h2>
-<p>When this is on, editors can make a link to a report for someone without an account: a client, a board, an
-  agency. Each link can have a password and an end date, can be revoked at any time, and every view is logged on
-  the report's Share page. Links show the report only, never the interviews behind it, and private projects stay
-  private to everyone who isn't sent a link.</p>
-{% if sharing_on %}
-<p><strong>On.</strong> {{ sharing_links|length }} working link{{ 's' if sharing_links|length != 1 }}.</p>
-{% if sharing_links %}
-<table class="list small share-links">
-  <thead><tr><th>Report</th><th>For</th><th>Ends</th><th>Views</th><th></th></tr></thead>
-  <tbody>{% for s, title, pid, pname in sharing_links %}
-    <tr><td><a href="/p/{{ pid }}/r/{{ s.report_id }}/share">{{ title }}</a> <span class="muted">· {{ pname }}</span></td>
-      <td>{{ s.label or 'No label' }}</td>
-      <td>{{ s.expires_at.strftime('%-d %b %Y') if s.expires_at else 'When revoked' }}</td><td>{{ s.views }}</td>
-      <td><form method="post" action="/w/{{ ws.slug }}/settings/report-sharing/{{ s.id }}/revoke" class="inline" data-confirm="Revoke this link?" data-confirm-text="It stops working at once." data-confirm-action="Revoke link"><button class="link danger">Revoke</button></form></td></tr>
-  {% endfor %}</tbody>
-</table>
-{% endif %}
-<form method="post" action="/w/{{ ws.slug }}/settings/report-sharing" data-confirm="Turn off sharing?" data-confirm-text="Every working link stops at once. Turning sharing back on doesn't bring them back." data-confirm-action="Turn off sharing">
-  <input type="hidden" name="on" value=""><button class="secondary">Turn off sharing</button></form>
-{% elif sharing_plan_ok %}
-<p><strong>Off.</strong> Nobody outside the workspace can read a report.</p>
-<form method="post" action="/w/{{ ws.slug }}/settings/report-sharing"><input type="hidden" name="on" value="on">
-  {% if not demo %}<button class="secondary">Turn on sharing</button>{% endif %}</form>
-{% else %}
-<p class="muted">Off. Your plan doesn't include sharing reports outside the workspace.</p>
-{% endif %}
+<section class="card pad set-card" id="sign-in-rules" aria-labelledby="h-sign-in">
+  <div class="set-card-head"><h2 id="h-sign-in">Sign-in rules</h2> {{ plan_note(plan_state, "workspace_rules") }}</div>
+  {% if not rules_allowed and rules_problem %}<p class="muted small">{{ rules_problem }} Rules already on stay on, and you can turn them off.</p>{% endif %}
 
-<h2 id="report-branding">Report branding {{ plan_note(plan_state, "report_branding") }}</h2>
-<p>Your logo, colour and footer line on report PDFs, at the top of Markdown downloads, and on shared report pages.
-  Pages inside {{ app_name }} keep their usual look.</p>
-{% if brand_ok %}
-<form method="post" action="/w/{{ ws.slug }}/settings/report-branding" enctype="multipart/form-data" class="stack small">
-  {% if brand and brand.logo_src %}<p class="brand-logo"><img src="{{ brand.logo_src }}" alt="Current logo" height="48"></p>
-  <label class="check"><input type="checkbox" name="remove_logo" value="on"> Remove the logo</label>{% endif %}
-  <label>Logo <span class="muted">(PNG or SVG, up to 200 KB)</span>
-    <input type="file" name="logo" accept="image/png,image/svg+xml,.png,.svg"></label>
-  <label>Colour <span class="muted">(six hex digits, dark enough to read on white)</span>
-    <input type="text" name="color" value="{{ brand.color if brand and brand.color else '' }}" placeholder="#1a43d4" pattern="#?[0-9A-Fa-f]{6}" maxlength="7"></label>
-  <label>Footer line <span class="muted">(up to 200 characters)</span>
-    <input type="text" name="footer" value="{{ brand.footer if brand else '' }}" maxlength="200" placeholder="Prepared for Acme by Northwind Research"></label>
-  <p><button class="secondary">Save branding</button></p>
-</form>
-{% else %}
-<p class="muted">Your plan doesn't include branded reports.</p>
-{% endif %}
-
-<h2 id="report-approval">Approval before publishing {{ plan_note(plan_state, "report_approval") }}</h2>
-<p>When this is on, a report needs one reviewer's approval before an editor can mark it published or make a share
-  link, and its share links open only while it is approved. Any change to an approved report sends it back to review.
-  Each approval is in the report's version history and the activity log.</p>
-{% if approval_ok or approval_on %}
-<form method="post" action="/w/{{ ws.slug }}/settings/report-approval" class="stack small">
-  <fieldset><legend>Reviewers</legend>
-    {% for m in review_members %}<label class="check"><input type="checkbox" name="reviewer" value="{{ m.id }}"{% if m.id in reviewer_ids %} checked{% endif %}> {{ m.display_name }} <span class="muted">{{ m.email }}</span></label>
-    {% endfor %}</fieldset>
-  <label class="check"><input type="checkbox" name="on" value="on"{% if approval_on %} checked{% endif %}{% if not approval_ok %} disabled{% endif %}> Reports need approval before they're published or shared</label>
-  <p><button class="secondary">Save approval settings</button></p>
-</form>
-{% else %}
-<p class="muted">Off. Your plan doesn't include approval before publishing.</p>
-{% endif %}
-
-<h2 id="export">Export</h2>
-<p>Download everything in this workspace as one zip file: every transcript (as text and as JSON with timings),
-  highlights and tags (as CSV and JSON), reports, decision notes, comments, saved searches, saved AI results,
-  members and roles. Another Vaundro server, hosted or your own, can load it back in. Saved AI keys, passwords,
-  two-factor secrets and API tokens are never exported. The export is recorded in the activity log.</p>
-<p><a class="button" href="/w/{{ ws.slug }}/export" download>Download export</a></p>
-<p class="small"><a href="/w/{{ ws.slug }}/exports">Scheduled exports</a>: a copy made every week or month and kept here. {{ plan_note(plan_state, "scheduled_exports") }}</p>
-<p class="small"><a href="/w/{{ ws.slug }}/retention">Retention rules</a>: archive or delete interviews older than a set time. {{ plan_note(plan_state, "retention") }}</p>
-
-<h2 id="import">Import</h2>
-{% if demo %}
-<p>Importing a workspace isn't available in the demo.</p>
-{% elif can_import %}
-<p>Bring a workspace export from this or another Vaundro server into this workspace. It only goes into an empty
-  workspace, so nothing here is overwritten. The file is checked first, and if anything in it is wrong nothing is
-  imported. Private projects stay private.</p>
-<form method="post" action="/w/{{ ws.slug }}/import" enctype="multipart/form-data" class="stack small">
-  {{ drop('file', '.zip,application/zip', 'Workspace export (.zip)', max_bytes=import_max_mb * 1000000) }}
-  <label class="check"><input type="checkbox" name="add_members" value="1"> Add the export's members who already
-    have an account here, with their roles</label>
-  <p class="muted small">Without this, you're the only member and can invite people later. People who don't have
-    an account here yet are listed after the check.</p>
-  <p><button name="action" value="check">Check the file</button></p>
-</form>
-{% else %}
-<p>This workspace already has research in it, and an import never mixes with or overwrites what's there. To load an
-  export, create a new workspace on the <a href="/">workspaces page</a> and import it from that workspace's settings.</p>
-{% endif %}
-
-<h2 id="email">Email</h2>
-{% from "_plan_note.html" import plan_note %}
-{% if not mail_on %}<p class="warn">This server doesn't send email yet. These settings take effect once it does.</p>{% endif %}
-<form method="post" action="/w/{{ ws.slug }}/email-settings" class="stack">
-  <label class="check"><input type="checkbox" name="digest_enabled"{% if email.digest_enabled %} checked{% endif %}>
-    Send a research digest {{ plan_note(plan_state, "digest") }}</label>
-  <p class="muted small">New interviews, how many highlights each project got, the tags with the most new evidence,
-    tags that came back after a quiet month, and decision notes still waiting on a decision. Each person only sees
-    projects they can open, and nothing is sent when nothing is new.</p>
-  <div class="inline">
-    <label class="small">To <select name="digest_audience">{% for key, label in audiences.items() %}<option value="{{ key }}"{% if email.digest_audience == key %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
-    <label class="small">How often <select name="digest_every_days">{% for n, label in every.items() %}<option value="{{ n }}"{% if email.digest_every_days == n %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
-    <label class="small">On <select name="digest_weekday">{% for day in weekdays %}<option value="{{ loop.index0 }}"{% if email.digest_weekday == loop.index0 %} selected{% endif %}>{{ day }}</option>{% endfor %}</select></label>
+  <div class="set-row">
+    <div class="set-row-text">
+      <h3>Two-factor sign-in {% if ws.require_two_factor %}<span class="state on">Required</span>{% else %}<span class="state">Off</span>{% endif %}</h3>
+      {% if ws.require_two_factor %}
+      <p class="small muted">Members need two-factor sign-in on to open this workspace, in the browser, the API and MCP alike.</p>
+      {% else %}
+      <p class="small muted">Members can open this workspace with only their password.</p>
+      {% endif %}
+    </div>
+    <div class="set-row-act">
+      {% if ws.require_two_factor %}
+      <form method="post" action="/w/{{ ws.slug }}/settings/two-factor" class="inline small">
+        <input type="hidden" name="require" value="off"><button class="secondary">Stop requiring it</button></form>
+      {% elif demo %}<p class="small muted">Not available in the demo.</p>
+      {% elif not rules_tf_possible %}<p class="small muted">Two-factor sign-in needs <code>SECRET_KEY</code> set on this server.</p>
+      {% elif not rules_you_have_tf %}<p class="small">To require it, first <a href="/account#two-factor">turn on two-factor sign-in for your own account</a>.</p>
+      {% elif rules_allowed %}
+      <form method="post" action="/w/{{ ws.slug }}/settings/two-factor" class="inline small">
+        <input type="hidden" name="require" value="on"><button>Require two-factor sign-in</button></form>
+      {% endif %}
+    </div>
   </div>
-  <label class="check"><input type="checkbox" name="email_quotes"{% if email.email_quotes %} checked{% endif %}>
-    Let emails include comment text and highlight quotes</label>
-  <p class="muted small">Off by default: emails then name the project, the person and the tag, and link back here,
-    without any words from interviews or comments. Turn it on only if everyone's mailbox is a fine place for them.</p>
-  <div><button>Save email settings</button></div>
-</form>
-{% if next_digest %}<p class="muted small">Next digest: {{ next_digest.strftime('%A %-d %B') }}, from {{ '%02d' % send_hour }}:00 UTC.
-  People can stop it for themselves from the email or their <a href="/account/email">email settings</a>.</p>{% endif %}
-{% if mail_on and (not plan_state or plan_state.allows("digest")) %}
-<form method="post" action="/w/{{ ws.slug }}/digest/preview" class="inline">
-  <button class="small">Email me a preview</button>
-  <span class="muted small">What the digest would say if it went out now.</span>
-</form>
-{% endif %}
+  {% if rules_without_tf %}
+  {% if ws.require_two_factor %}
+  <p class="warn small">{{ rules_without_tf|length }} member{{ 's' if rules_without_tf|length != 1 }} can't open it until
+    they turn it on under Account:
+    {% for u, r in rules_without_tf %}{{ u.email }}{% if not loop.last %}, {% endif %}{% endfor %}.</p>
+  {% elif rules_allowed and rules_you_have_tf and rules_tf_possible and not demo %}
+  <p class="small">If you require it, {{ rules_without_tf|length }} member{{ 's' if rules_without_tf|length != 1 }}
+    can't open the workspace until they turn it on:
+    {% for u, r in rules_without_tf %}{{ u.email }}{% if not loop.last %}, {% endif %}{% endfor %}.
+    They stay members, and nothing is deleted.</p>
+  {% endif %}
+  {% endif %}
+
+  <div class="set-row set-row-stack">
+    <div class="set-row-text">
+      <h3>Who can join {% if rules_domains %}<span class="state on">Limited</span>{% else %}<span class="state">Anyone invited</span>{% endif %}</h3>
+    </div>
+    <form method="post" action="/w/{{ ws.slug }}/settings/email-domains" class="stack small">
+      <label>Email domains that may join, one per line. Leave empty to let anyone you invite join.
+        <textarea name="domains" rows="2" placeholder="example.com" autocomplete="off"{% if demo %} disabled{% endif %}>{{ rules_domains }}</textarea></label>
+      <details class="why"><summary>How it works</summary>
+        <p class="muted">Invites and new members must have an address at one of these domains. A domain matches exactly, so
+          example.com doesn't cover mail.example.com. People already in the workspace stay.</p></details>
+      {% if not demo %}<div><button class="secondary">Save domains</button></div>{% endif %}
+    </form>
+  </div>
+  {% if rules_outside %}
+  <p class="warn small">Already members with an address outside these domains:
+    {% for u, r in rules_outside %}{{ u.email }}{% if not loop.last %}, {% endif %}{% endfor %}.
+    Remove them on the <a href="/w/{{ ws.slug }}/members">Members</a> page if they shouldn't be here.</p>
+  {% endif %}
+</section>
+
+<section class="card pad set-card" id="report-sharing" aria-labelledby="h-sharing">
+  <div class="set-card-head"><h2 id="h-sharing">Sharing reports outside the workspace</h2>
+    {% if sharing_on %}<span class="state on">On</span>{% else %}<span class="state">Off</span>{% endif %} {{ plan_note(plan_state, "report_sharing") }}</div>
+  <p class="small muted">Editors can send a report to someone without an account, with an optional password and end date.</p>
+  <details class="why"><summary>How it works</summary>
+    <p class="small">When this is on, editors can make a link to a report for someone without an account: a client, a board, an
+      agency. Each link can have a password and an end date, can be revoked at any time, and every view is logged on
+      the report's Share page. Links show the report only, never the interviews behind it, and private projects stay
+      private to everyone who isn't sent a link.</p></details>
+  {% if sharing_on %}
+  <p><strong>On.</strong> {{ sharing_links|length }} working link{{ 's' if sharing_links|length != 1 }}.</p>
+  {% if sharing_links %}
+  <table class="list small share-links">
+    <thead><tr><th>Report</th><th>For</th><th>Ends</th><th>Views</th><th></th></tr></thead>
+    <tbody>{% for s, title, pid, pname in sharing_links %}
+      <tr><td><a href="/p/{{ pid }}/r/{{ s.report_id }}/share">{{ title }}</a> <span class="muted">· {{ pname }}</span></td>
+        <td>{{ s.label or 'No label' }}</td>
+        <td>{{ s.expires_at.strftime('%-d %b %Y') if s.expires_at else 'When revoked' }}</td><td>{{ s.views }}</td>
+        <td><form method="post" action="/w/{{ ws.slug }}/settings/report-sharing/{{ s.id }}/revoke" class="inline" data-confirm="Revoke this link?" data-confirm-text="It stops working at once." data-confirm-action="Revoke link"><button class="link danger">Revoke</button></form></td></tr>
+    {% endfor %}</tbody>
+  </table>
+  {% endif %}
+  <form method="post" action="/w/{{ ws.slug }}/settings/report-sharing" data-confirm="Turn off sharing?" data-confirm-text="Every working link stops at once. Turning sharing back on doesn't bring them back." data-confirm-action="Turn off sharing">
+    <input type="hidden" name="on" value=""><button class="secondary">Turn off sharing</button></form>
+  {% elif sharing_plan_ok %}
+  <p class="small"><strong>Off.</strong> Nobody outside the workspace can read a report.</p>
+  <form method="post" action="/w/{{ ws.slug }}/settings/report-sharing"><input type="hidden" name="on" value="on">
+    {% if not demo %}<button class="secondary">Turn on sharing</button>{% endif %}</form>
+  {% else %}
+  <p class="muted small">Off. Your plan doesn't include sharing reports outside the workspace.</p>
+  {% endif %}
+</section>
+
+<section class="card pad set-card" id="report-branding" aria-labelledby="h-branding">
+  <div class="set-card-head"><h2 id="h-branding">Report branding</h2>
+    {% if brand and (brand.logo_src or brand.color or brand.footer) %}<span class="state on">Set</span>{% endif %} {{ plan_note(plan_state, "report_branding") }}</div>
+  <p class="small muted">Your logo, colour and footer line on report PDFs, at the top of Markdown downloads, and on shared report pages.
+    Pages inside {{ app_name }} keep their usual look.</p>
+  {% if brand_ok %}
+  <form method="post" action="/w/{{ ws.slug }}/settings/report-branding" enctype="multipart/form-data" class="stack small set-fields">
+    {% if brand and brand.logo_src %}<p class="brand-logo"><img src="{{ brand.logo_src }}" alt="Current logo" height="48"></p>
+    <label class="check"><input type="checkbox" name="remove_logo" value="on"> Remove the logo</label>{% endif %}
+    <label>Logo <span class="muted">(PNG or SVG, up to 200 KB)</span>
+      <input type="file" name="logo" accept="image/png,image/svg+xml,.png,.svg"></label>
+    <label>Colour <span class="muted">(six hex digits, dark enough to read on white)</span>
+      <input type="text" name="color" value="{{ brand.color if brand and brand.color else '' }}" placeholder="#1a43d4" pattern="#?[0-9A-Fa-f]{6}" maxlength="7"></label>
+    <label>Footer line <span class="muted">(up to 200 characters)</span>
+      <input type="text" name="footer" value="{{ brand.footer if brand else '' }}" maxlength="200" placeholder="Prepared for Acme by Northwind Research"></label>
+    <div><button class="secondary">Save branding</button></div>
+  </form>
+  {% else %}
+  <p class="muted small">Your plan doesn't include branded reports.</p>
+  {% endif %}
+</section>
+
+<section class="card pad set-card" id="report-approval" aria-labelledby="h-approval">
+  <div class="set-card-head"><h2 id="h-approval">Approval before publishing</h2>
+    {% if approval_on %}<span class="state on">On</span>{% else %}<span class="state">Off</span>{% endif %} {{ plan_note(plan_state, "report_approval") }}</div>
+  <p class="small muted">A reviewer approves a report before it's published or shared.</p>
+  <details class="why"><summary>How it works</summary>
+    <p class="small">When this is on, a report needs one reviewer's approval before an editor can mark it published or make a share
+      link, and its share links open only while it is approved. Any change to an approved report sends it back to review.
+      Each approval is in the report's version history and the activity log.</p></details>
+  {% if approval_ok or approval_on %}
+  <form method="post" action="/w/{{ ws.slug }}/settings/report-approval" class="stack small">
+    <fieldset><legend>Reviewers</legend>
+      {% for m in review_members %}<label class="check"><input type="checkbox" name="reviewer" value="{{ m.id }}"{% if m.id in reviewer_ids %} checked{% endif %}> {{ m.display_name }} <span class="muted">{{ m.email }}</span></label>
+      {% endfor %}</fieldset>
+    <label class="check"><input type="checkbox" name="on" value="on"{% if approval_on %} checked{% endif %}{% if not approval_ok %} disabled{% endif %}> Reports need approval before they're published or shared</label>
+    <div><button class="secondary">Save approval settings</button></div>
+  </form>
+  {% else %}
+  <p class="muted small">Off. Your plan doesn't include approval before publishing.</p>
+  {% endif %}
+</section>
+
+<section class="card pad set-card" id="export" aria-labelledby="h-export">
+  <div class="set-card-head"><h2 id="h-export">Export</h2></div>
+  <div class="set-row">
+    <div class="set-row-text"><p class="small muted">Everything in this workspace as one zip file, ready to load into another Vaundro server.</p></div>
+    <div class="set-row-act"><a class="button" href="/w/{{ ws.slug }}/export" download>Download export</a></div>
+  </div>
+  <details class="why"><summary>What's in it</summary>
+    <p class="small">Download everything in this workspace as one zip file: every transcript (as text and as JSON with timings),
+      highlights and tags (as CSV and JSON), reports, decision notes, comments, saved searches, saved AI results,
+      members and roles. Another Vaundro server, hosted or your own, can load it back in. Saved AI keys, passwords,
+      two-factor secrets and API tokens are never exported. The export is recorded in the activity log.</p></details>
+  <ul class="set-links small">
+    <li><a href="/w/{{ ws.slug }}/exports">Scheduled exports</a>: a copy made every week or month and kept here. {{ plan_note(plan_state, "scheduled_exports") }}</li>
+    <li><a href="/w/{{ ws.slug }}/retention">Retention rules</a>: archive or delete interviews older than a set time. {{ plan_note(plan_state, "retention") }}</li>
+  </ul>
+</section>
+
+<section class="card pad set-card" id="import" aria-labelledby="h-import">
+  <div class="set-card-head"><h2 id="h-import">Import</h2></div>
+  {% if demo %}
+  <p class="small">Importing a workspace isn't available in the demo.</p>
+  {% elif can_import %}
+  <p class="small muted">Load a workspace export into this empty workspace. The file is checked first.</p>
+  <details class="why set-fold"><summary>Import a workspace export</summary>
+  <p class="small">Bring a workspace export from this or another Vaundro server into this workspace. It only goes into an empty
+      workspace, so nothing here is overwritten. The file is checked first, and if anything in it is wrong nothing is
+      imported. Private projects stay private.</p>
+  <form method="post" action="/w/{{ ws.slug }}/import" enctype="multipart/form-data" class="stack small">
+    {{ drop('file', '.zip,application/zip', 'Workspace export (.zip)', max_bytes=import_max_mb * 1000000) }}
+    <label class="check"><input type="checkbox" name="add_members" value="1"> Add the export's members who already
+      have an account here, with their roles</label>
+    <p class="muted small">Without this, you're the only member and can invite people later. People who don't have
+      an account here yet are listed after the check.</p>
+    <div><button name="action" value="check">Check the file</button></div>
+  </form>
+  </details>
+  {% else %}
+  <p class="small muted">This workspace already has research in it, and an import never mixes with or overwrites what's there. To load an
+    export, create a new workspace on the <a href="/">workspaces page</a> and import it from that workspace's settings.</p>
+  {% endif %}
+</section>
+
+<section class="card pad set-card" id="email" aria-labelledby="h-email">
+  <div class="set-card-head"><h2 id="h-email">Email</h2>
+    {% if email.digest_enabled %}<span class="state on">Digest on</span>{% else %}<span class="state">Digest off</span>{% endif %}</div>
+  {% if not mail_on %}<p class="warn small">This server doesn't send email yet. These settings take effect once it does.</p>{% endif %}
+  <form method="post" action="/w/{{ ws.slug }}/email-settings" class="stack small">
+    <label class="check"><input type="checkbox" name="digest_enabled"{% if email.digest_enabled %} checked{% endif %}>
+      Send a research digest {{ plan_note(plan_state, "digest") }}</label>
+    <div class="inline set-indent">
+      <label class="small">To <select name="digest_audience">{% for key, label in audiences.items() %}<option value="{{ key }}"{% if email.digest_audience == key %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+      <label class="small">How often <select name="digest_every_days">{% for n, label in every.items() %}<option value="{{ n }}"{% if email.digest_every_days == n %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+      <label class="small">On <select name="digest_weekday">{% for day in weekdays %}<option value="{{ loop.index0 }}"{% if email.digest_weekday == loop.index0 %} selected{% endif %}>{{ day }}</option>{% endfor %}</select></label>
+    </div>
+    <details class="why set-indent"><summary>What the digest says</summary>
+      <p class="muted small">New interviews, how many highlights each project got, the tags with the most new evidence,
+        tags that came back after a quiet month, and decision notes still waiting on a decision. Each person only sees
+        projects they can open, and nothing is sent when nothing is new.</p></details>
+    <label class="check"><input type="checkbox" name="email_quotes"{% if email.email_quotes %} checked{% endif %}>
+      Let emails include comment text and highlight quotes</label>
+    <p class="muted small set-indent">Off by default: emails then name the project, the person and the tag, and link back here,
+      without any words from interviews or comments. Turn it on only if everyone's mailbox is a fine place for them.</p>
+    <div><button>Save email settings</button></div>
+  </form>
+  {% if next_digest %}<p class="muted small">Next digest: {{ next_digest.strftime('%A %-d %B') }}, from {{ '%02d' % send_hour }}:00 UTC.
+    People can stop it for themselves from the email or their <a href="/account/email">email settings</a>.</p>{% endif %}
+  {% if mail_on and (not plan_state or plan_state.allows("digest")) %}
+  <form method="post" action="/w/{{ ws.slug }}/digest/preview" class="inline">
+    <button class="small secondary">Email me a preview</button>
+    <span class="muted small">What the digest would say if it went out now.</span>
+  </form>
+  {% endif %}
+</section>
 
 {% if demo %}
-<h2>Delete this workspace</h2>
-<p>The demo workspace deletes itself {{ demo_ttl_hours }} hour{{ '' if demo_ttl_hours == 1 else 's' }} after it was made.</p>
+<section class="card pad set-card set-danger">
+  <h2>Delete this workspace</h2>
+  <p class="small">The demo workspace deletes itself {{ demo_ttl_hours }} hour{{ '' if demo_ttl_hours == 1 else 's' }} after it was made.</p>
+</section>
 {% else %}
-<h2 id="delete">Delete this workspace</h2>
-<p>This deletes <strong>{{ ws.name }}</strong> and everything in it straight away:
-  {{ counts.projects }} project{{ 's' if counts.projects != 1 }}, {{ counts.transcripts }} transcript{{ 's' if counts.transcripts != 1 }},
-  {{ counts.highlights }} highlight{{ 's' if counts.highlights != 1 }}, {{ counts.tags }} tag{{ 's' if counts.tags != 1 }},
-  reports and their earlier versions, decision notes, comments, saved AI results and questions, the saved AI key,
-  recordings waiting to be transcribed, members, invite links and everything in the recycle bin. It cannot be undone,
-  so download an export first if you may need any of it. The activity log and transcript access log keep their entries
-  for at least a year. {{ backup_note() }}</p>
-{% if plan_state and plan_state.subscription and plan_state.status in ('active', 'past_due') %}
-<p class="warn">Deleting the workspace doesn't cancel its {{ plan_state.plan.name }} plan, so while the plan keeps
-  renewing and covers no other workspace, cancel it first under <a href="/w/{{ ws.slug }}/billing">Billing</a>.</p>
+<section class="card pad set-card set-danger" id="delete" aria-labelledby="h-delete">
+  <div class="set-card-head"><h2 id="h-delete">Delete this workspace</h2></div>
+  <p class="small">Deletes <strong>{{ ws.name }}</strong> and everything in it straight away. It cannot be undone.</p>
+  <details class="why"><summary>What goes with it</summary>
+    <p class="small">This deletes <strong>{{ ws.name }}</strong> and everything in it straight away:
+      {{ counts.projects }} project{{ 's' if counts.projects != 1 }}, {{ counts.transcripts }} transcript{{ 's' if counts.transcripts != 1 }},
+      {{ counts.highlights }} highlight{{ 's' if counts.highlights != 1 }}, {{ counts.tags }} tag{{ 's' if counts.tags != 1 }},
+      reports and their earlier versions, decision notes, comments, saved AI results and questions, the saved AI key,
+      recordings waiting to be transcribed, members, invite links and everything in the recycle bin. It cannot be undone,
+      so download an export first if you may need any of it. The activity log and transcript access log keep their entries
+      for at least a year. {{ backup_note() }}</p></details>
+  {% if plan_state and plan_state.subscription and plan_state.status in ('active', 'past_due') %}
+  <p class="warn small">Deleting the workspace doesn't cancel its {{ plan_state.plan.name }} plan, so while the plan keeps
+    renewing and covers no other workspace, cancel it first under <a href="/w/{{ ws.slug }}/billing">Billing</a>.</p>
+  {% endif %}
+  <form method="post" action="/w/{{ ws.slug }}/delete" class="set-delete small" data-confirm="Delete {{ ws.name }} and everything in it?" data-confirm-text="This cannot be undone." data-confirm-action="Delete workspace">
+    <label>Type <code>{{ ws.slug }}</code> to confirm <input name="confirm" required autocomplete="off" aria-label="Workspace short name"></label>
+    <button class="danger">Delete workspace</button>
+  </form>
+</section>
 {% endif %}
-<form method="post" action="/w/{{ ws.slug }}/delete" class="stack small" data-confirm="Delete {{ ws.name }} and everything in it?" data-confirm-text="This cannot be undone." data-confirm-action="Delete workspace">
-  <label>Type <code>{{ ws.slug }}</code> to confirm <input name="confirm" required autocomplete="off" aria-label="Workspace short name"></label>
-  <button class="danger">Delete workspace</button>
-</form>
-{% endif %}
+</div>
+</div>
 {% endblock %}
