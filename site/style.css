@@ -80,8 +80,14 @@ code { font: inherit; font-size: .92em; background: var(--card); border: 1px sol
 .hero { position: relative; }
 .hero-pin { position: relative; height: 100svh; min-height: 560px; overflow: hidden; display: grid; place-items: center; }
 .hero-photo, .hero-shade { position: absolute; inset: 0; }
-.hero-photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; }
-@media (max-width: 760px) { .hero-photo img { object-position: 86% 100%; } }
+.hero-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; }
+/* The pen and its stroke are separate layers so the pen can draw the line; phones get one upright photo with both. */
+@media (max-width: 760px) { .hero-stroke, .hero-pen { display: none; } }
+.hero-pen { transform-origin: 83% 91%; max-width: none; }
+@media (min-width: 761px) and (prefers-reduced-motion: no-preference) {
+  .js .hero-stroke { clip-path: inset(0 100% 0 0); }
+  .js .hero-pen { opacity: 0; }
+}
 .hero-photo { transform-origin: 84% 92%; will-change: transform; }
 .hero-shade { background:
     radial-gradient(ellipse 62% 48% at 50% 46%, rgba(12, 12, 15, .55), rgba(12, 12, 15, 0) 72%),
@@ -346,13 +352,27 @@ footer { border-top: 1px solid var(--line-soft); padding: 2.2rem 0 3rem; font-si
 .foot-links a { color: var(--muted); text-decoration: none; }
 .foot-links a:hover { color: var(--ink); text-decoration: underline; }
 
+/* ---------- The explainer film ---------- */
+.film h2 { font-size: clamp(2.2rem, 4.6vw, 3.6rem); text-align: center; }
+.film-frame { position: relative; margin: clamp(28px, 4vw, 48px) auto 0; max-width: 1180px; transform-origin: 50% 100%; }
+.film-frame video { display: block; width: 100%; height: auto; border-radius: 14px; border: 1px solid var(--line); background: #0f1116;
+  box-shadow: 0 40px 120px -40px rgba(70, 92, 220, .35), 0 20px 60px rgba(0, 0, 0, .5); }
+.film-frame figcaption { margin-top: 1rem; text-align: center; color: var(--muted); font-size: 13.5px; }
+.film-toggle { position: absolute; right: 14px; top: 14px; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%;
+  border: 1px solid #3a3a44; background: rgba(12, 12, 15, .72); color: #fff; cursor: pointer; }
+.film-toggle:hover { border-color: #6a6a78; }
+.film-toggle:focus-visible { outline: 2px solid var(--accent, #7d8cff); outline-offset: 2px; }
+.film-toggle svg { width: 18px; height: 18px; fill: currentColor; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+.film-toggle .i-pause, .film-toggle.playing .i-play { display: none; }
+.film-toggle.playing .i-pause { display: block; fill: none; }
+
 /* ---------- Reduce motion: nothing moves by itself ---------- */
 /* ---------- Scroll stages (home.js adds .js-stage; none of this applies without it) ---------- */
 /* Hero film: the photo pins, the camera moves in on the pen and the headline's words drift apart. */
-.js-stage .hero { height: 160svh; }
+.js-stage .hero { height: 200svh; }
 .js-stage .hero-pin { position: sticky; top: 0; }
 /* The next section rides up over the end of the film, so the hand-over never shows an empty screen. */
-.js-stage main > section.what { position: relative; z-index: 1; margin-top: -60svh; }
+.js-stage main > .hero + section { position: relative; z-index: 1; margin-top: -45svh; }
 .hero h1 .w { display: inline-block; will-change: transform; }
 /* Launch prices: the old price is struck through as the plans land. */
 .js-stage .plan .price s { text-decoration: none; background: linear-gradient(var(--strike), var(--strike)) 0 58% / var(--st, 0%) 3px no-repeat; }

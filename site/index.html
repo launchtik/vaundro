@@ -143,7 +143,7 @@
     ]
   }
   </script>
-  <link rel="stylesheet" href="style.css?v=96b6670a">
+  <link rel="stylesheet" href="style.css?v=824dabc1">
   <script>document.documentElement.classList.add("js")</script>
   <!-- release:if analytics | app_counter_url=https://app.vaundro.com/e | counter_url=https://demo.vaundro.com/e
   <meta name="vaundro-counter" content="{{counter_url}}">
@@ -186,9 +186,11 @@
       <div class="hero-pin">
         <div class="hero-photo">
           <picture>
-            <source media="(max-width: 760px)" srcset="img/hero-highlighter-1200.webp">
-            <img src="img/hero-highlighter.webp" alt="" width="2000" height="1125" fetchpriority="high" decoding="async">
+            <source media="(max-width: 760px)" srcset="img/hero-phone.webp" width="941" height="1672">
+            <img src="img/hero-desk.webp" alt="" width="1672" height="941" fetchpriority="high" decoding="async">
           </picture>
+          <img class="hero-stroke" src="img/hero-stroke.webp" alt="" width="1672" height="941" decoding="async">
+          <img class="hero-pen" src="img/hero-pen.webp" alt="" width="1672" height="941" decoding="async">
         </div>
         <div class="hero-shade" aria-hidden="true"></div>
         <div class="hero-dark" aria-hidden="true"></div>
@@ -210,6 +212,25 @@
           <p class="cta-more"><a href="https://app.vaundro.com/signup">Start free trial</a></p>
           release:end -->
         </div>
+      </div>
+    </section>
+
+    <!-- 1b. The explainer film (18 s, no sound). home.js plays it while it is on screen and tilts it up as it
+         arrives; with "reduce motion" on it waits for the play button. Without JavaScript it has controls. -->
+    <section id="film" class="film" aria-labelledby="film-title">
+      <div class="wrap">
+        <h2 id="film-title">From interview to answer</h2>
+        <figure class="film-frame">
+          <video muted loop playsinline controls preload="none" poster="img/vaundro-explainer-poster.webp" width="1600" height="900" aria-describedby="film-steps">
+            <source src="img/vaundro-explainer.webm" type="video/webm">
+            <source src="img/vaundro-explainer.mp4" type="video/mp4">
+          </video>
+          <button class="film-toggle" type="button" aria-label="Play the film" hidden>
+            <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5L8 5.5Z"/></svg>
+            <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13M16 5.5v13"/></svg>
+          </button>
+          <figcaption id="film-steps">Bring interviews in, mark what customers said, see what keeps coming up, and get answers in their exact words.</figcaption>
+        </figure>
       </div>
     </section>
 
@@ -802,8 +823,8 @@
     </div>
   </footer>
 
-  <script src="smooth-scroll.js?v=96b6670a" defer></script>
-  <script src="home.js?v=96b6670a" defer></script>
+  <script src="smooth-scroll.js?v=824dabc1" defer></script>
+  <script src="home.js?v=824dabc1" defer></script>
   <script>
     // Monthly / yearly switch on the price cards. Without JavaScript the cards show monthly prices.
     (function () {

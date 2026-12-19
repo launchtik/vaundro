@@ -1,12 +1,14 @@
 /* Home page scroll stages. One requestAnimationFrame loop; each stage reads its own progress and
    writes styles straight onto its elements. Without JavaScript, or with "reduce motion" on,
    <html> never gets .js-stage: every section lies flat and nothing moves by itself.
-   - #hero: a pinned film. The camera moves in on the pen, the headline's words drift apart
+   - #hero: a pinned film. The pen draws its stroke, the camera moves in on it and the headline's
+     words drift apart
    - [data-deck]: "What Vaundro does". Three index cards dealt from a face-down pile and flipped
    - [data-story]: the demo screens wipe in per step, the step cards are dealt in from the right,
      and a route inks itself down beside them with a rider at the step being read
    - .panels: each row lands from its side, then its ticks draw and its chips pop in
    - .plans: the plan cards start as a pile and spread out; launch prices get struck through
+   - .film-frame: the explainer film tilts up as it arrives and plays only while it is on screen
    - .closing: the room photo moves at its own depth
    - [data-reveal]: blocks rise in once when they come into view
    - .top: clear over the hero photo, solid after it
@@ -56,10 +58,11 @@
   var wideDeck = window.matchMedia("(min-width: 861px)");
 
   /* ---------- Hero film ----------
+     0.00–0.34  the pen draws the stroke along the paper; 0.34–0.44 it lifts. Nothing else moves yet
      0.00–1.00  the camera moves in on the pen's tip
-     0.04–0.30  the line under the headline and the buttons fall away
-     0.08–0.96  each word lifts and fades at its own speed, outer words first
-     0.25–0.80  the room goes dark, ready for the cards */
+     0.38–0.56  the line under the headline and the buttons fall away
+     0.42–0.96  each word lifts and fades at its own speed, outer words first
+     0.60–0.95  the room goes dark, ready for the film */
   var hero = document.getElementById("hero");
   if (stage && hero) {
     var photo = hero.querySelector(".hero-photo");
@@ -81,24 +84,44 @@
       h1.replaceChild(frag, n);
     });
     var mid = (words.length - 1) / 2;
+
+    // The pen draws the stroke. Both are full-size layers of the same 1672x941 photo, cropped like
+    // the desk (cover, anchored bottom-centre); the tip runs along the stroke's centre line, from
+    // (567, 925) to (1395, 857) in photo pixels.
+    var pen = hero.querySelector(".hero-pen"), stroke = hero.querySelector(".hero-stroke");
+    var drawn = [0, 0];
+    function draw(t, lift) {
+      drawn = [t, lift];
+      if (!pen || pen.offsetWidth === 0) return;                       // phones: one still photo
+      var W = photo.offsetWidth, H = photo.offsetHeight, k = Math.max(W / 1672, H / 941);
+      var ox = (1672 * k - W) / 2, x = lerp(567, 1395, t), y = lerp(925, 857, t);
+      // The pen's box is the whole photo, not the screen, so the photo's crop doesn't cut it as it moves.
+      pen.style.cssText += ";inset:auto;left:" + -ox + "px;top:" + (H - 941 * k) + "px;width:" + 1672 * k + "px;height:" + 941 * k + "px";
+      stroke.style.clipPath = "inset(0 " + Math.max(0, W - ((x + 6) * k - ox)) + "px 0 0)";
+      pen.style.opacity = "1";
+      pen.style.transform = "translate3d(" + (x - 1395) * k + "px," + ((y - 857) * k - lift * 26 * k) + "px,0) rotate(" + lift * -3 + "deg)";
+    }
+    window.addEventListener("resize", function () { draw(drawn[0], drawn[1]); });
+
     drive(hero, function (p) {
+      draw(smooth(range(p, 0, 0.34)), out(range(p, 0.34, 0.44)));
       var cam = smooth(p);
       photo.style.transform = "translate3d(0," + (-cam * 3) + "vh,0) scale(" + lerp(1, 1.32, cam) + ")";
-      var fall = out(range(p, 0.04, 0.3));
+      var fall = out(range(p, 0.38, 0.56));
       each(rest, function (el, i) {
         el.style.opacity = String(1 - fall);
         el.style.transform = "translate3d(0," + fall * (24 + i * 14) + "px,0)";
       });
       each(words, function (w, i) {
         var d = Math.abs(i - mid) / (mid || 1);                        // 0 in the middle, 1 at the ends
-        var t = smooth(range(p, 0.08 + (1 - d) * 0.22, 0.62 + (1 - d) * 0.34));
+        var t = smooth(range(p, 0.42 + (1 - d) * 0.12, 0.74 + (1 - d) * 0.22));
         var side = i < mid ? -1 : 1;
         w.style.transform = "translate3d(" + side * d * t * 6 + "vw," + (-t * (14 + d * 10)) + "vh,0) rotate(" + side * t * d * 4 + "deg)";
         w.style.opacity = String(1 - t);
         w.style.filter = t > 0.01 ? "blur(" + t * 10 + "px)" : "";
       });
       copy.style.visibility = p > 0.97 ? "hidden" : "";                // no invisible buttons to click
-      dark.style.opacity = String(out(range(p, 0.25, 0.8)) * 0.92);
+      dark.style.opacity = String(out(range(p, 0.6, 0.95)) * 0.92);
     });
   }
 
@@ -269,6 +292,41 @@
       });
       var st = out(range(vh * 0.95 - r.top, vh * 0.55, vh * 0.85)) * 100;
       each(strikes, function (s) { s.style.setProperty("--st", st.toFixed(1) + "%"); });
+    });
+  }
+
+  /* ---------- The explainer film ----------
+     Plays while it is on screen (never with "reduce motion": then the button starts it) and pauses
+     off screen. On arrival it tilts up from the table and grows to full size. */
+  var film = document.querySelector(".film-frame");
+  if (film) {
+    var video = film.querySelector("video"), toggle = film.querySelector(".film-toggle");
+    var wanted = !still;                                               // the visitor's choice wins once they press
+    video.removeAttribute("controls");
+    toggle.hidden = false;
+    var show = function () {
+      var on = !video.paused;
+      toggle.classList.toggle("playing", on);
+      toggle.setAttribute("aria-label", on ? "Pause the film" : "Play the film");
+    };
+    video.addEventListener("play", show);
+    video.addEventListener("pause", show);
+    toggle.addEventListener("click", function () {
+      wanted = video.paused;
+      if (wanted) video.play(); else video.pause();
+    });
+    var seen = false;
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(function (es) {
+        seen = es[0].isIntersecting;
+        if (seen && wanted) { var pr = video.play(); if (pr && pr.catch) pr.catch(function () {}); }
+        else if (!seen) video.pause();
+      }, { threshold: 0.35 }).observe(video);
+    }
+    if (stage) every(function () {
+      var t = out(arrive(film, 0.75, 0));
+      film.style.transform = "perspective(1400px) rotateX(" + (1 - t) * 24 + "deg) scale(" + lerp(0.84, 1, t) + ")";
+      film.style.opacity = String(lerp(0.25, 1, t));
     });
   }
 
