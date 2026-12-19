@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<!-- Source of site/img/vaundro-explainer.gif. render(ms) draws one frame; scripts/explainer/render.py
+     steps through it and encodes the GIF. Open this file in a browser to watch it play. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Vaundro explainer</title>
+<style>
+@font-face { font-family: Literata; src: url(../../site/fonts/literata-latin-400-normal.woff2); font-weight: 400; }
+@font-face { font-family: Literata; src: url(../../site/fonts/literata-latin-600-normal.woff2); font-weight: 600; }
+@font-face { font-family: Plex; src: url(../../site/fonts/ibm-plex-mono-latin-400-normal.woff2); font-weight: 400; }
+@font-face { font-family: Plex; src: url(../../site/fonts/ibm-plex-mono-latin-500-normal.woff2); font-weight: 500; }
+:root {
+  --bg: #fbfbf9; --fg: #1a1b22; --muted: #5d606b; --line: #dcdde3; --card: #fff; --soft: #eff1f7;
+  --accent: #1a43d4; --accent-soft: #e8edfd; --hl: #c9d5fc; --tag: rgba(226, 178, 3, .24);
+  --serif: Literata, Georgia, serif; --mono: Plex, ui-monospace, monospace;
+}
+* { box-sizing: border-box; margin: 0; }
+html, body { background: var(--bg); }
+#s {
+  position: relative; width: 960px; height: 540px; overflow: hidden; color: var(--fg);
+  font: 400 14px/1.5 var(--mono);
+  background: var(--bg) radial-gradient(rgba(26, 67, 212, .09) 1px, transparent 1.2px) 0 0 / 24px 24px;
+}
+.abs { position: absolute; will-change: transform, opacity; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+  box-shadow: 0 1px 2px rgba(20, 22, 40, .05), 0 12px 32px -12px rgba(20, 22, 40, .16); }
+.kicker { font: 500 12px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.kicker b { color: var(--accent); font-weight: 500; margin-right: .6em; }
+.head { font: 600 34px/1.15 var(--serif); letter-spacing: -.01em; margin-top: 14px; }
+.cap { left: 56px; top: 206px; width: 300px; }
+.file { left: 0; top: 0; width: 236px; height: 46px; padding: 0 14px; display: flex; align-items: center; gap: 10px; font-size: 13px; }
+.ext { font: 500 11px/1 var(--mono); color: var(--accent); background: var(--accent-soft); padding: 4px 6px; border-radius: 4px; }
+.chip { display: inline-block; font: 500 13px/1 var(--mono); padding: 6px 9px; border-radius: 5px; background: var(--tag); }
+.muted { color: var(--muted); }
+.who { font: 500 12px/1 var(--mono); color: var(--muted); letter-spacing: .04em; margin-bottom: 8px; }
+.q { font: 400 19px/1.55 var(--serif); }
+.mark { background: linear-gradient(var(--hl), var(--hl)) no-repeat 0 0 / 0% 100%; border-radius: 2px; }
+.row { left: 400px; width: 504px; height: 76px; padding: 0 20px; display: flex; align-items: center; justify-content: space-between; }
+.dots { display: flex; gap: 7px; }
+.dots i { width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid var(--line); }
+.dots i.on { border-color: var(--accent); }
+.count { font-size: 12px; color: var(--muted); text-align: right; width: 150px; }
+.cite { color: var(--accent); font: 500 12px/1 var(--mono); vertical-align: 3px; }
+.found { font-size: 12px; color: var(--accent); margin-top: 8px; }
+</style>
+</head>
+<body>
+<div id="s">
+  <!-- captions -->
+  <div class="abs cap" id="c1"><p class="kicker"><b>01</b>Bring them in</p><p class="head">Every interview, in one place</p></div>
+  <div class="abs cap" id="c2"><p class="kicker"><b>02</b>Highlight</p><p class="head">Mark what customers said</p></div>
+  <div class="abs cap" id="c3"><p class="kicker"><b>03</b>Find patterns</p><p class="head">See what keeps coming up</p></div>
+  <div class="abs cap" id="c4"><p class="kicker"><b>04</b>Ask</p><p class="head">Answers in their exact words</p></div>
+
+  <!-- 1: files into a project -->
+  <div class="abs card file" id="f0"><span class="ext">VTT</span>mina-okafor</div>
+  <div class="abs card file" id="f1"><span class="ext">SRT</span>daniel-reyes</div>
+  <div class="abs card file" id="f2"><span class="ext">DOCX</span>sofia-lindqvist</div>
+  <div class="abs card file" id="f3"><span class="ext">TXT</span>kenji-watanabe</div>
+  <div class="abs card file" id="f4"><span class="ext">CSV</span>grace-mbeki</div>
+  <div class="abs card" id="proj" style="left:680px;top:212px;width:228px;padding:20px 22px">
+    <p class="kicker">Project</p>
+    <p style="font:600 20px/1.25 var(--serif);margin:10px 0 14px">Why customers cancel</p>
+    <p class="muted" style="font-size:13px"><span id="n" style="color:var(--fg);font-weight:500">0</span> <span id="nw">interviews</span></p>
+  </div>
+
+  <!-- 2: a transcript with a highlight -->
+  <div class="abs card" id="tr" style="left:400px;top:190px;width:504px;padding:24px 28px 26px">
+    <p class="who">MINA OKAFOR · 01:38</p>
+    <p class="q">I honestly didn't know you could skip until after I'd cancelled. <span class="mark" id="mk">I would have skipped every other week and stayed.</span></p>
+    <div id="tg" style="margin-top:18px;display:flex;gap:8px;align-items:center">
+      <span class="chip" id="tg1">Skipping and pausing</span><span class="chip" id="tg2" style="background:rgba(26,67,212,.12)">Retention</span>
+    </div>
+  </div>
+
+  <!-- 3: tags across interviews -->
+  <div class="abs card row" id="r0" style="top:156px"><span class="chip">Skipping and pausing</span><span class="dots"><i></i><i></i><i></i><i></i><i></i></span><span class="count">7 highlights<br>4 of 5 interviews</span></div>
+  <div class="abs card row" id="r1" style="top:248px"><span class="chip">Price</span><span class="dots"><i></i><i></i><i></i><i></i><i></i></span><span class="count">5 highlights<br>3 of 5 interviews</span></div>
+  <div class="abs card row" id="r2" style="top:340px"><span class="chip">Delivery day</span><span class="dots"><i></i><i></i><i></i><i></i><i></i></span><span class="count">4 highlights<br>1 of 5 interviews</span></div>
+
+  <!-- 4: ask -->
+  <div class="abs card" id="ask" style="left:400px;top:116px;width:504px;height:52px;padding:0 18px;display:flex;align-items:center;gap:10px">
+    <span style="color:var(--accent)">→</span><span id="typed"></span><span id="caret" style="width:2px;height:18px;background:var(--accent)"></span>
+  </div>
+  <div class="abs card" id="ans" style="left:400px;top:184px;width:504px;padding:22px 26px">
+    <p style="font:400 18px/1.5 var(--serif)">Most left because skipping or pausing was hard to find<span class="cite"> [1]</span>, not over price<span class="cite"> [2]</span>.</p>
+    <div id="a1" style="margin-top:18px;padding-left:14px;border-left:2px solid var(--hl)">
+      <p class="q" style="font-size:16px">“I would have skipped every other week and stayed.”</p>
+      <p class="found">[1] ✓ found · Mina Okafor, 01:38</p>
+    </div>
+    <div id="a2" style="margin-top:14px;padding-left:14px;border-left:2px solid var(--hl)">
+      <p class="q" style="font-size:16px">“The price wasn't why we stopped.”</p>
+      <p class="found">[2] ✓ found · Sofia Lindqvist, 04:12</p>
+    </div>
+  </div>
+
+  <!-- 5: end card -->
+  <div class="abs" id="end" style="left:0;top:0;width:960px;height:540px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center">
+    <p style="display:flex;align-items:center;gap:14px;font:600 52px/1 var(--serif);letter-spacing:-.015em">
+      <svg viewBox="0 0 24 24" width="44" height="44"><path fill="#1a43d4" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>Vaundro</p>
+    <p style="font:400 22px/1.4 var(--serif);margin-top:20px">Every customer interview, in one place you own.</p>
+    <p class="muted" style="font-size:13px;margin-top:16px;letter-spacing:.04em">Open source · vaundro.com</p>
+  </div>
+</div>
+<script>
+// Calm motion: soft ease-out for arrivals, ease-in-out for moves, small 14px rises.
+var $ = function (id) { return document.getElementById(id); };
+var clamp = function (x) { return x < 0 ? 0 : x > 1 ? 1 : x; };
+var out = function (x) { return 1 - Math.pow(1 - x, 4); };
+var inout = function (x) { return x < .5 ? 8 * x * x * x * x : 1 - Math.pow(-2 * x + 2, 4) / 2; };
+var p = function (t, a, d) { return clamp((t - a) / d); };
+// visible from a to b, fading in/out over 600 ms with a 14 px rise
+function life(t, a, b) {
+  var i = out(p(t, a, 700)), o = inout(p(t, b, 500));
+  return { o: i * (1 - o), y: (1 - i) * 14 - o * 10 };
+}
+function set(el, o, x, y, s) {
+  el.style.opacity = o;
+  el.style.transform = "translate(" + (x || 0) + "px," + (y || 0) + "px) scale(" + (s == null ? 1 : s) + ")";
+}
+var LEN = 18400;
+var Q = "Why did people cancel?";
+
+function render(t) {
+  // captions
+  [[1, 150, 3900], [2, 4300, 8200], [3, 8600, 12000], [4, 12400, 16300]].forEach(function (c) {
+    var l = life(t, c[1], c[2]); set($("c" + c[0]), l.o, 0, l.y);
+  });
+
+  // 1. five files arrive in a column, then glide into the project card one by one
+  var landed = 0;
+  for (var i = 0; i < 5; i++) {
+    var el = $("f" + i), a = 300 + i * 140, m = 1900 + i * 260;
+    var inn = out(p(t, a, 800)), mv = inout(p(t, m, 800));
+    var x0 = 400, y0 = 122 + i * 64, x1 = 716, y1 = 274;
+    var x = x0 + (x1 - x0) * mv - (1 - inn) * 40, y = y0 + (y1 - y0) * mv;
+    set(el, inn * (1 - p(t, m + 350, 300)), x, y, 1 - .35 * mv);
+    if (t >= m + 650) landed++;
+  }
+  $("n").textContent = landed;
+  $("nw").textContent = landed === 1 ? "interview" : "interviews";
+  var pc = life(t, 500, 3900);
+  set($("proj"), pc.o, 0, pc.y, 1 + .03 * Math.sin(Math.PI * p(t, 1900 + 4 * 260 + 650, 400)));
+
+  // 2. transcript, highlight sweep, tags pop on
+  var tr = life(t, 4300, 8200); set($("tr"), tr.o, 0, tr.y);
+  $("mk").style.backgroundSize = (inout(p(t, 5300, 1100)) * 100) + "% 100%";
+  [["tg1", 6600], ["tg2", 6900]].forEach(function (g) {
+    var k = out(p(t, g[1], 500)); set($(g[0]), k, 0, (1 - k) * 6, .9 + .1 * k);
+  });
+
+  // 3. tag rows, interview dots fill in (how many interviews, not just how many quotes)
+  var on = [[0, 1, 2, 4], [0, 1, 2], [0]];
+  for (var r = 0; r < 3; r++) {
+    var rl = life(t, 8600 + r * 160, 12000); set($("r" + r), rl.o, 0, rl.y);
+    var dots = $("r" + r).querySelectorAll("i");
+    on[r].forEach(function (d, j) {
+      var k = out(p(t, 9400 + r * 160 + j * 170, 350));
+      dots[d].className = k > 0 ? "on" : "";
+      dots[d].style.background = "rgba(26,67,212," + k + ")";
+      dots[d].style.transform = "scale(" + (0.6 + .4 * k) + ")";
+    });
+  }
+
+  // 4. type a question, answer appears, each quote is checked against the transcript
+  var ak = life(t, 12400, 16300); set($("ask"), ak.o, 0, ak.y);
+  $("typed").textContent = Q.slice(0, Math.round(Q.length * p(t, 12900, 1100)));
+  $("caret").style.opacity = t < 14200 && Math.floor(t / 420) % 2 ? 0 : 1;
+  var an = life(t, 14300, 16300); set($("ans"), an.o, 0, an.y);
+  var q1 = out(p(t, 14900, 600)), q2 = out(p(t, 15350, 600));
+  set($("a1"), q1, 0, (1 - q1) * 10); set($("a2"), q2, 0, (1 - q2) * 10);
+
+  // 5. end card, then fade to the empty ground so the loop is seamless
+  var e = life(t, 16700, 18000); set($("end"), e.o, 0, e.y);
+}
+
+document.fonts.ready.then(function () {
+  window.ready = true;
+  if (!/[?&]still/.test(location.search)) {
+    var t0 = performance.now();
+    (function tick(now) { render((now - t0) % LEN); requestAnimationFrame(tick); })(t0);
+  }
+});
+render(0);
+</script>
+</body>
+</html>
