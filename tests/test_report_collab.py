@@ -313,6 +313,47 @@ def test_who_may_share(app, client, study, new_client):
     assert ed.get(f"/p/{pid}/r/{rid}/share").status_code == 404
 
 
+def test_expired_links_free_their_place_and_odd_digits_are_refused(client, study):
+    pid, rid = study["pid"], study["rid"]
+    _turn_on(client, study["ws"])
+    assert client.post(f"/p/{pid}/r/{rid}/share", data={"expires": "²"}).status_code == 200  # no expiry, no crash
+    for i in range(report_shares.MAX_LIVE_PER_REPORT - 1):
+        _share(client, pid, rid, label=f"L{i}")
+    assert "up to 20 working links" in client.post(f"/p/{pid}/r/{rid}/share", data={}).text
+    with SessionLocal() as db:
+        s = db.scalar(select(ReportShare).where(ReportShare.report_id == rid, ReportShare.label == "L0"))
+        s.expires_at = datetime.now(timezone.utc) - timedelta(minutes=1)
+        db.commit()
+    assert _share(client, pid, rid, label="After one ran out")
+
+
+def test_parallel_wrong_passwords_all_count(app, client, study):
+    import threading
+    _turn_on(client, study["ws"])
+    path = _share(client, study["pid"], study["rid"], password="long enough secret")
+    start = threading.Barrier(4)
+
+    def guess():
+        start.wait()
+        _anon(app).post(path, data={"password": "guess"})
+    runs = [threading.Thread(target=guess) for _ in range(4)]
+    [t.start() for t in runs]
+    [t.join() for t in runs]
+    with SessionLocal() as db:
+        assert db.scalar(select(ReportShare.failed_tries).where(ReportShare.report_id == study["rid"])) == 4
+
+
+def test_a_nul_character_is_a_400_not_a_crash(client, study):
+    pid, rid = study["pid"], study["rid"]
+    r = client.post(f"/p/{pid}/r/{rid}/edit", data={"title": "Bad\x00title", "summary": "", "objectives": ""},
+                    headers={"accept": "text/html"})
+    assert r.status_code == 400 and "NUL" in r.text
+    r = client.post(f"/p/{pid}/edit", data={"name": "a\x00b"})
+    assert r.status_code == 400 and "NUL" in r.json()["detail"]  # not a browser: FastAPI's JSON
+    with SessionLocal() as db:
+        assert db.get(Report, rid).title == "Onboarding readout"
+
+
 def test_demo_blocks_sharing():
     from app import demo_mode
     assert any(re.fullmatch(p, "/s/abc") for m, p in demo_mode.BLOCKED if m == "*")

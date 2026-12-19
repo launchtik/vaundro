@@ -34,7 +34,7 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 
 from argon2.exceptions import InvalidHashError, VerificationError
-from sqlalchemy import func, select, update
+from sqlalchemy import func, or_, select, update
 from sqlalchemy.orm import Session
 
 from app import audit, auth, billing, mail
@@ -109,7 +109,8 @@ def create(db: Session, ws: Workspace, report: Report, user: User, *, label: str
     if days is not None and days not in EXPIRY_DAYS:
         raise ShareError("Pick one of the expiry choices.")
     live = db.scalar(select(func.count()).select_from(ReportShare).where(
-        ReportShare.report_id == report.id, ReportShare.revoked_at.is_(None))) or 0
+        ReportShare.report_id == report.id, ReportShare.revoked_at.is_(None),
+        or_(ReportShare.expires_at.is_(None), ReportShare.expires_at > now()))) or 0
     if live >= MAX_LIVE_PER_REPORT:
         raise ShareError(f"A report can have up to {MAX_LIVE_PER_REPORT} working links. Revoke one first.")
     raw = secrets.token_urlsafe(24)
@@ -257,6 +258,7 @@ def check_password(db: Session, share: ReportShare, password: str) -> bool:
     """True if ``password`` opens the link. Wrong tries count toward the lock. The caller commits."""
     if share.password_hash is None:
         return True
+    db.refresh(share, with_for_update=True)  # parallel guesses queue here, so each one counts toward the lock
     if locked(share):
         return False
     try:

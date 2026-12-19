@@ -67,7 +67,7 @@ def share_create(project_id: uuid.UUID, report_id: uuid.UUID, request: Request, 
                  user: User = WebUser, db: Session = SessionDep):
     p, ws = _project(request, db, project_id, "editor")
     r = _report(db, p, report_id)
-    days = int(expires) if expires.isdigit() else None
+    days = int(expires) if expires.isascii() and expires.isdigit() else None  # "²" is a digit int() refuses
     try:
         share, raw = report_shares.create(db, ws, r, user, label=label, password=password, days=days,
                                           show_names=names == "on", st=getattr(request.state, "plan_state", None))

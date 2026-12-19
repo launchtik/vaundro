@@ -8,6 +8,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, PlainTextResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import text
+from sqlalchemy.exc import DataError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app import (alerts, auth, backups, billing, bin_web, comments_web, decisions_web, demo_mode, flash, history_web,
@@ -158,6 +159,17 @@ async def not_found_page(request: Request, exc: StarletteHTTPException):
     if browser_page and exc.status_code in (400, 403, 405, 409, 413, 422):
         return web.render_error(request, exc.status_code, exc.detail)
     return await http_exception_handler(request, exc)
+
+
+@app.exception_handler(DataError)
+async def nul_in_text(request: Request, exc: DataError):
+    """Postgres text can't hold a NUL character: a form or API field with one is the sender's mistake (400), not a
+    crash. The session is closed with the request, so nothing of that write is saved."""
+    if "NUL" not in str(exc.orig):
+        raise exc
+    for name in ("user", "plan_state", "nav_projects"):  # rolled back with the session: the page shows without them
+        setattr(request.state, name, None)
+    return await not_found_page(request, StarletteHTTPException(400, "Text can't contain NUL characters (\\0)."))
 
 
 @app.exception_handler(RequestValidationError)
