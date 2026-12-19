@@ -70,6 +70,28 @@ class ProjectMember(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
+class ProjectRole(Base):
+    """A member's role on one project, in place of their workspace role there (migration 0060, step 74).
+    auth.project_role applies it: one that lowers always, one that raises only while the plan has the feature."""
+    __tablename__ = "project_roles"
+    project_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("projects.id", ondelete="CASCADE"), primary_key=True)
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    role: Mapped[str] = mapped_column(Text)  # viewer | editor
+    set_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class CustomRole(Base):
+    """A workspace's named role (migration 0060, step 74): read everything, change what ``permissions`` lists
+    (keys of auth.PERMISSIONS). Given to viewers through workspace_members.custom_role_id."""
+    __tablename__ = "custom_roles"
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    workspace_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("workspaces.id", ondelete="CASCADE"))
+    name: Mapped[str] = mapped_column(Text)
+    permissions: Mapped[list[str]] = mapped_column(ARRAY(Text), default=list)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
 class EmailLink(Base):
     """A one-time link sent by email (migration 0018): a password reset or the sign-up address check.
     Only the token's hash is kept; ``email`` is the address it went to, so a link stops working if the
@@ -294,6 +316,9 @@ class WorkspaceMember(Base):
     role: Mapped[str] = mapped_column(Text)  # owner | editor | viewer
     # Hosted plans (migration 0023): the owner or editor role this viewer gets back when the plan has room.
     paused_role: Mapped[str | None] = mapped_column(Text)
+    # Step 74 (migration 0060): a viewer's custom role (Business); a trigger clears it when the role isn't viewer.
+    custom_role_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), server_default=FetchedValue(),
+                                                             server_onupdate=FetchedValue())
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
     user: Mapped[User] = relationship(lazy="joined")

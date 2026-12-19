@@ -10,10 +10,10 @@ from sqlalchemy.orm import Session
 
 from app import (access_log, account_web, audit, auth, billing, deletion, demo_mode, email_links, export, invite_mail,
                  log_tools, mail, org, terms, two_factor, usage, workspace_import, workspace_rules)
-from app import service_accounts
+from app import roles_web, service_accounts
 from app.api.deps import SessionDep
 from app.config import get_settings
-from app.models import ApiToken, User, Workspace, WorkspaceInvite, WorkspaceMember
+from app.models import ApiToken, CustomRole, User, Workspace, WorkspaceInvite, WorkspaceMember
 from app.web import WebUser, _redirect, _render, _ws
 
 router = APIRouter(include_in_schema=False)
@@ -694,8 +694,13 @@ def _members_page(request: Request, db: Session, ws: Workspace, **extra):
     invites = db.scalars(select(WorkspaceInvite).where(
         WorkspaceInvite.workspace_id == ws.id, WorkspaceInvite.accepted_at.is_(None),
         WorkspaceInvite.expires_at > auth.now()).order_by(WorkspaceInvite.created_at.desc())).all()
+    st = getattr(request.state, "plan_state", None)
+    if request.state.role == "owner":
+        extra.setdefault("not_applied", roles_web.not_applied(db, ws, st))
     return _render(request, "members.html", ws=ws, members=members, invites=invites, roles=auth.ROLES,
-                   owners=auth.owner_count(db, ws.id), mail_on=mail.enabled(), **extra)
+                   owners=auth.owner_count(db, ws.id), mail_on=mail.enabled(),
+                   custom_roles=roles_web.custom_roles(db, ws.id), permissions=auth.PERMISSIONS,
+                   custom_allowed=billing.allows(db, ws, "custom_roles", st), **extra)
 
 
 @router.get("/w/{slug}/members", response_class=HTMLResponse)
@@ -763,20 +768,28 @@ def change_role(slug: str, user_id: uuid.UUID, request: Request, role: str = For
     ws = _ws(request, db, slug, "owner")
     auth.lock_workspace(db, ws.id)  # two owners demoting each other at once must not leave none
     m = db.get(WorkspaceMember, (ws.id, user_id))
+    custom = None
+    if role.startswith("custom:"):  # a custom role (step 74, app/roles_web.py): a viewer who has it
+        billing.require(db, ws, "custom_roles", getattr(request.state, "plan_state", None))
+        custom = db.get(CustomRole, rid) if (rid := _uuid_or_none(role[7:])) else None
+        if custom is None or custom.workspace_id != ws.id:
+            raise HTTPException(404, "role not found")
+        role = "viewer"
     if m is None or role not in auth.ROLES:
         raise HTTPException(404, "member not found")
     if m.user.is_service:
         return _redirect(f"/w/{slug}/service-accounts", "Change a service account's role on this page.")
     if problem := org.role_change_problem(db, ws, m, role, self_=user_id == user.id):
         return _redirect(f"/w/{slug}/members", problem)
-    old = m.role
-    m.role = role
-    if old != role:
+    old, old_custom = m.role, m.custom_role_id
+    m.role, m.custom_role_id = role, custom.id if custom else None
+    if (old, old_custom) != (m.role, m.custom_role_id):
         m.paused_role = None  # an owner set the role by hand, so there is nothing to give back later
+        extra = {"custom_role": custom.name} if custom else {}
         audit.record(db, "member.role_changed", request=request, actor=user, workspace_id=ws.id,
-                     target=m.user.email, old_role=old, new_role=role)
+                     target=m.user.email, old_role=old, new_role=role, **extra)
     db.commit()
-    return _redirect(f"/w/{slug}/members", f"{m.user.email} is now {role}.")
+    return _redirect(f"/w/{slug}/members", f"{m.user.email} is now {custom.name if custom else role}.")
 
 
 @router.post("/w/{slug}/members/{user_id}/remove")

@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import hashlib
 import os
+import re
 import secrets
 import threading
 import time
@@ -31,7 +32,7 @@ from sqlalchemy import delete, func, select, update
 from sqlalchemy.orm import Session
 
 from app.config import get_settings
-from app.models import ApiToken, LoginChallenge, Project, ProjectMember, User, UserSession, Workspace, WorkspaceInvite, WorkspaceMember
+from app.models import ApiToken, CustomRole, LoginChallenge, Project, ProjectMember, ProjectRole, User, UserSession, Workspace, WorkspaceInvite, WorkspaceMember
 
 SESSION_COOKIE = "vaundro_session"
 TOKEN_PREFIX = "vd_"
@@ -529,8 +530,10 @@ def adopt_orphan_workspaces(db: Session, user: User) -> int:
     return len(orphans)
 
 
-def project_workspace_role(db: Session, user: User, project_id: uuid.UUID, need: str) -> tuple[Project, str]:
-    """The project and the user's workspace role, if they may see it (404 if not, as if it didn't exist)."""
+def project_workspace_role(db: Session, user: User, project_id: uuid.UUID, need: str,
+                           area: str | None = None) -> tuple[Project, str]:
+    """The project and the user's role on it (project_role), if they may see it (404 if not, as if it didn't
+    exist). ``area`` is what the request changes (area_for), for custom roles."""
     p = db.get(Project, project_id)
     if p is None:
         raise HTTPException(404, "project not found")
@@ -540,9 +543,75 @@ def project_workspace_role(db: Session, user: User, project_id: uuid.UUID, need:
                 and can_see_project(db, user, p, member_role(db, user, p.workspace_id)):
             raise TwoFactorRequired(closed)
         raise HTTPException(404, "project not found")
+    role = project_role(db, user, p, role, area)
     if not has_role(role, need):
-        raise HTTPException(403, f"this needs the {need} role in the workspace (you are {role})")
+        raise HTTPException(403, f"this needs the {need} role on this project (you are {role})")
     return p, role
+
+
+# --- project roles and custom roles (master plan step 74, migration 0060) ------------------------------------
+# An owner can give a member another role (viewer or editor) on one project, and on Business make named roles
+# from PERMISSIONS. A custom role is held by a viewer: everywhere it isn't asked about they are a viewer, and on a
+# project request whose area (area_for) the role lists they are an editor. Plans: "project_permissions" (Team+)
+# and "custom_roles" (Business). Without the feature a project role that lowers someone still applies and one
+# that raises them doesn't, and custom roles give nothing, so a smaller plan never opens anything up.
+
+PERMISSIONS = {
+    "interviews": "Add, edit and delete interviews (uploads, imports, recordings, corrections, redaction)",
+    "highlights": "Make, edit, tag and delete highlights, project tags and suggested tags",
+    "reports": "Write, publish and share reports",
+    "decisions": "Write and change decision notes",
+    "ai": "Run AI analysis (themes, summaries, questions)",
+}
+# First path part after /p/{id}/ or /api/v1/projects/{id}/ -> permission. Anything not here needs a real editor
+# (project name, privacy, people, sharing settings).
+_AREAS = {"transcripts": "interviews", "import": "interviews", "imports": "interviews",
+          "recordings": "interviews", "drive": "interviews",
+          "t": "highlights", "h": "highlights", "highlights": "highlights", "tags": "highlights",
+          "tag-suggestions": "highlights", "suggestions": "highlights",
+          "r": "reports", "reports": "reports", "report-templates": "reports",
+          "d": "decisions", "decisions": "decisions", "ai": "ai"}
+_PROJECT_PATH = re.compile(r"^(?:/api/v1/projects|/p)/[^/]+(?:/(.*))?$")
+
+
+def area_for(path: str, method: str = "GET") -> str | None:
+    """Which PERMISSIONS key a project request is about, or None (only full editors)."""
+    m = _PROJECT_PATH.match(path)
+    if m is None:
+        return None
+    parts = (m.group(1) or "").rstrip("/").split("/")
+    if parts[0] == "":  # the project itself: its page shows the upload form; renaming or deleting it is a setting
+        return "interviews" if method in SAFE_METHODS else None
+    if parts[-1] == "collect":  # adding to a collection, which is the workspace's
+        return None
+    if parts[0] in ("t", "transcripts") and len(parts) > 2:  # one interview: /t/{id}/<what>
+        return {"ai": "ai", "highlights": "highlights", "tag-suggestions": "highlights"}.get(parts[2], "interviews")
+    return _AREAS.get(parts[0])
+
+
+def _plan_allows(db: Session, workspace_id: uuid.UUID, feature: str) -> bool:
+    from app import billing  # imported here to avoid an import cycle
+    return billing.allows(db, db.get(Workspace, workspace_id), feature)
+
+
+def custom_role_of(db: Session, user: User, workspace_id: uuid.UUID) -> CustomRole | None:
+    return db.scalar(select(CustomRole).join(WorkspaceMember, WorkspaceMember.custom_role_id == CustomRole.id)
+                     .where(WorkspaceMember.workspace_id == workspace_id, WorkspaceMember.user_id == user.id,
+                            WorkspaceMember.role == "viewer"))
+
+
+def project_role(db: Session, user: User, p: Project, role: str | None, area: str | None = None) -> str | None:
+    """The user's role on ``p`` given their workspace ``role`` (see the comment above PERMISSIONS)."""
+    if role is None or role == "owner":
+        return role
+    pr = db.get(ProjectRole, (p.id, user.id))
+    if pr is not None and (ROLE_RANK[pr.role] <= ROLE_RANK[role]
+                           or _plan_allows(db, p.workspace_id, "project_permissions")):
+        return pr.role
+    if role == "viewer" and area is not None and (cr := custom_role_of(db, user, p.workspace_id)) is not None \
+            and area in cr.permissions and _plan_allows(db, p.workspace_id, "custom_roles"):
+        return "editor"
+    return role
 
 
 # --- private projects ---------------------------------------------------------------------------
@@ -563,10 +632,11 @@ def can_see_project(db: Session, user: User, p: Project, role: str | None) -> bo
 
 
 def forget_project_access(db: Session, workspace_id: uuid.UUID, user_id: uuid.UUID) -> None:
-    """Take someone off every private project in a workspace they are leaving, so rejoining later
-    doesn't quietly give them those projects back."""
-    db.execute(delete(ProjectMember).where(ProjectMember.user_id == user_id, ProjectMember.project_id.in_(
-        select(Project.id).where(Project.workspace_id == workspace_id))))
+    """Take someone off every private project, and every role on one project, in a workspace they are leaving,
+    so rejoining later doesn't quietly give them those back."""
+    in_ws = select(Project.id).where(Project.workspace_id == workspace_id)
+    db.execute(delete(ProjectMember).where(ProjectMember.user_id == user_id, ProjectMember.project_id.in_(in_ws)))
+    db.execute(delete(ProjectRole).where(ProjectRole.user_id == user_id, ProjectRole.project_id.in_(in_ws)))
 
 
 def hidden_project_ids(db: Session, user: User, workspace_ids) -> list[uuid.UUID]:

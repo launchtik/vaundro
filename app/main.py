@@ -15,7 +15,7 @@ from app import (alerts, auth, backups, billing, bin_web, comments_web, decision
                  mcp_server, ops_responses, ops_web, railway_audit, recycle_bin, report_settings_web, reports_web, search_web, share_web, portals_web, support_web,
                  usage_web, web, web_auth,
                  web_two_factor, web_workspace_rules)
-from app import imports_web, org_web
+from app import imports_web, org_web, roles_web
 from app.integrations import report_schedule, web as integrations_web
 from app import org_tokens_web, service_accounts_web  # step 80
 from app import account_web, automations, automations_web, redaction_web, cross_web, digest, email_web, evidence_web, tag_rules_web, collections_web, ai_team_web, webhooks, webhooks_web
@@ -110,6 +110,7 @@ app.include_router(automations_web.router)
 app.include_router(redaction_web.router)
 app.include_router(share_web.router)  # /s/{token}: shared reports
 app.include_router(portals_web.router)  # step 78: /w/{slug}/portals and /portal
+app.include_router(roles_web.router)  # step 74: project roles and custom roles
 app.include_router(report_settings_web.router)
 app.include_router(collections_web.router)
 app.include_router(tag_suggest_web.router)

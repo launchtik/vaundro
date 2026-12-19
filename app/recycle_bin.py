@@ -416,8 +416,8 @@ def can_see(db: Session, user: User, role: str | None, b: BinItem) -> bool:
     if b.project_id is None:
         return True
     p = db.get(Project, b.project_id)
-    if p is not None:
-        return auth.can_see_project(db, user, p, role)
+    if p is not None:  # an owner may have made them a viewer on this project (auth.project_role)
+        return auth.can_see_project(db, user, p, role) and auth.has_role(auth.project_role(db, user, p, role), "editor")
     return not b.private_project or role == "owner" or user.id in (b.project_people or [])
 
 

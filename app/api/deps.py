@@ -55,7 +55,8 @@ def get_workspace_owner_action(workspace_id: uuid.UUID, request: Request, user: 
 
 
 def get_project(project_id: uuid.UUID, request: Request, user: User = UserDep, db: Session = SessionDep) -> Project:
-    project, request.state.role = auth.project_workspace_role(db, user, project_id, _need(request))
+    project, request.state.role = auth.project_workspace_role(db, user, project_id, _need(request),
+                                                              auth.area_for(request.url.path, request.method))
     if _need(request) == "editor":
         billing.check_writable(db, db.get(Workspace, project.workspace_id))
     return project

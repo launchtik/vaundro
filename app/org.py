@@ -153,8 +153,8 @@ def change_role(db: Session, request: Request, actor: User, sub: BillingSubscrip
     if problem := role_change_problem(db, ws, m, role, self_=user_id == actor.id):
         return f"{ws.name}: {problem}"
     old = m.role
-    if old != role:
-        m.role, m.paused_role = role, None
+    if old != role or m.custom_role_id is not None:
+        m.role, m.paused_role, m.custom_role_id = role, None, None  # a role set here replaces a custom role (step 74)
         audit.record(db, "member.role_changed", request=request, actor=actor, workspace_id=ws.id,
                      target=m.user.email, old_role=old, new_role=role, via="organization admin")
     return f"{m.user.email} is now {role} in {ws.name}."

@@ -6,7 +6,7 @@ What changed in each Vaundro release, newest first. Upgrading is described in
 ## Not yet released
 
 On `main` since 0.1.0. Self-hosted servers get these with the next release; the hosted service
-gets them as they go out. New migrations (0015 to 0059) run on start.
+gets them as they go out. New migrations (0015 to 0060) run on start.
 
 ### Research
 
@@ -110,6 +110,11 @@ gets them as they go out. New migrations (0015 to 0059) run on start.
   (`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`).
 
 ### Accounts and security
+
+- Roles on one project and custom roles: an owner can make someone a viewer or an editor on one
+  project, and on Business make named roles such as "Researcher" that change only interviews and
+  highlights, say. A smaller plan keeps the roles that narrow access and stops the ones that widen it
+  ([docs/roles.md](docs/roles.md)).
 
 - Retention rules (Business): owners set how long interviews are kept; older ones are archived
   (read-only, hidden from lists and search) or deleted after a week's notice by email, through the

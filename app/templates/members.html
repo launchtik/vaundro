@@ -21,10 +21,12 @@
     <td data-label="Role" class="nowrap">
       {% if is_owner and not demo %}
       <form method="post" action="/w/{{ ws.slug }}/members/{{ m.user_id }}/role" class="inline small">
-        <select name="role" aria-label="Role for {{ m.user.email }}">{% for r in roles %}<option {% if r == m.role %}selected{% endif %}>{{ r }}</option>{% endfor %}</select>
+        <select name="role" aria-label="Role for {{ m.user.email }}">{% for r in roles %}<option {% if r == m.role and not (m.custom_role_id and custom_allowed) %}selected{% endif %}>{{ r }}</option>{% endfor %}
+          {%- if custom_allowed %}{% for cr in custom_roles %}<option value="custom:{{ cr.id }}" {% if m.custom_role_id == cr.id %}selected{% endif %}>{{ cr.name }}</option>{% endfor %}{% endif %}</select>
         <button class="secondary">Change</button>
       </form>
       {% else %}{{ m.role }}{% endif %}
+      {%- for cr in custom_roles if cr.id == m.custom_role_id %}<br><span class="muted small">{{ cr.name }}{% if not custom_allowed %} (not applied on this plan){% endif %}</span>{% endfor %}
     </td>
     <td>
       {% if demo %}
@@ -38,6 +40,31 @@
   {% endfor %}
   </tbody>
 </table>
+{% for line in not_applied or [] %}<p class="muted small">{{ line }}</p>{% endfor %}
+{% if is_owner and not demo and (custom_roles or custom_allowed) %}
+<h2 id="roles">Custom roles</h2>
+<p class="muted small">People with a custom role can read everything they can see, like a viewer, and change only what the role lists, in every project. An owner can also give someone another role on one project, under the project's “Roles on this project”.</p>
+{% for cr in custom_roles %}
+<details class="settings">
+  <summary>{{ cr.name }} <span class="muted small">{% for k in cr.permissions %}{{ k }}{% if not loop.last %}, {% endif %}{% endfor %}</span></summary>
+  {% if custom_allowed %}
+  <form method="post" action="/w/{{ ws.slug }}/roles/{{ cr.id }}" class="stack small">
+    <input name="name" value="{{ cr.name }}" maxlength="60" aria-label="Role name">
+    {% for k, label in permissions.items() %}<label><input type="checkbox" name="permissions" value="{{ k }}" {% if k in cr.permissions %}checked{% endif %}> {{ label }}</label>{% endfor %}
+    <button class="secondary">Save</button>
+  </form>
+  {% endif %}
+  <form method="post" action="/w/{{ ws.slug }}/roles/{{ cr.id }}/delete" data-confirm="Delete the role {{ cr.name }}?" data-confirm-text="People who have it become viewers." data-confirm-action="Delete role"><button class="danger small">Delete</button></form>
+</details>
+{% endfor %}
+{% if custom_allowed %}
+<form method="post" action="/w/{{ ws.slug }}/roles" class="stack small">
+  <input name="name" placeholder="Role name, for example Researcher" maxlength="60" aria-label="New role name" required>
+  {% for k, label in permissions.items() %}<label><input type="checkbox" name="permissions" value="{{ k }}"> {{ label }}</label>{% endfor %}
+  <button class="secondary">Make role</button>
+</form>
+{% endif %}
+{% endif %}
 {% if service_accounts or (is_owner and not demo) %}
 <h2 id="service-accounts">Service accounts</h2>
 {% if service_accounts %}

@@ -112,8 +112,12 @@ than they could see before.
   Choose who stays active). Everyone else becomes a viewer for now and gets their role back by
   themselves when the plan has room again. Nobody is removed.
 - **From Team to Starter**: private projects stay private and their people keep access. Making
-  a project private, or adding people to one, needs Team again.
-- **From Business to Team**: the plan covers one workspace (the one the payer picks with
+  a project private, or adding people to one, needs Team again. A project role that makes
+  someone a viewer on one project keeps working; one that makes a viewer an editor waits for
+  Team again.
+- **From Business to Team**: custom roles stop working and their people are viewers until the
+  workspace is on Business again. The roles themselves are kept.
+- **From Business to Team** (more workspaces): the plan covers one workspace (the one the payer picks with
   Cover this workspace, otherwise the oldest). The others are read-only, with everything kept.
 - **Fewer hours**: existing transcripts stay; new recordings wait for next month's hours or a
   bigger plan.
@@ -132,6 +136,10 @@ A workspace can email 20 invites a day; past that, copy the link and send it you
 
 A workspace needs at least one owner. Owners can change roles and remove people; anyone can
 leave.
+
+On Team and Business an owner can also give someone another role on one project (open the project,
+**Roles on this project**), and on Business make named roles such as "Researcher" that can change
+only some things (Members, **Custom roles**). See [roles](roles.md).
 
 ## Two-factor sign-in and sign-in rules
 
