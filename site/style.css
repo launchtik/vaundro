@@ -18,8 +18,8 @@
   --line: #2a2a31;
   --line-soft: #1f1f25;
   --ink: #ececef;
-  --muted: #a3a3ad;
-  --faint: #7c7c87;
+  --muted: #bdbdc6;
+  --faint: #9d9da8;
   --accent: #8aa2ff;          /* cobalt, lifted for a dark ground (the app's dark cobalt) */
   --accent-deep: #1a43d4;     /* the brand cobalt: the highlighter's ink */
   --accent-ink: #0b0d1a;
@@ -98,7 +98,7 @@ code { font: inherit; font-size: .92em; background: var(--card); border: 1px sol
 .hero-sub { margin: 1.6rem auto 0; max-width: 40rem; font-size: clamp(15px, 1.3vw, 18px); color: #d6d6dc; }
 .hero .cta { display: flex; flex-wrap: wrap; justify-content: center; gap: .75rem; margin-top: 1.8rem; }
 .cta-more { margin-top: 1.1rem; font-size: 13.5px; }
-.cta-more a { color: #b7b7c0; }
+.cta-more a { color: #c8c8d0; }
 .cta-more a:hover { color: #fff; }
 
 /* ---------- Sections ---------- */
