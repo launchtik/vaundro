@@ -180,11 +180,11 @@ def test_private_projects_stay_out(client, new_client):
 def test_owner_setting(client, new_client):
     ws, proj, g, t, tag, h = _setup(client, "Meaning setting")
     _index(ws["id"])
-    page = client.get(f"/w/{ws['slug']}").text
+    page = client.get(f"/w/{ws['slug']}/ai-settings").text
     assert 'id="meaning-search"' in page and "Ready: all 2 interviews" in page
     ed = new_client()
     join(ws["id"], ed.email, "editor")
-    assert 'id="meaning-search"' not in ed.get(f"/w/{ws['slug']}").text
+    assert 'id="meaning-search"' not in ed.get(f"/w/{ws['slug']}/ai-settings").text
     assert ed.post(f"/w/{ws['slug']}/meaning-search", data={"source": "off"}).status_code == 403
     assert ed.put(f"/api/v1/workspaces/{ws['id']}/meaning-search", json={"source": "off"}).status_code == 403
 
@@ -336,7 +336,7 @@ def test_own_key(client, monkeypatch):
         srv.reply = None
         page = html.unescape(client.get(f"/p/{proj['id']}/search", params={"q": "price", "by": "meaning"}).text)
         assert "Couldn't make vectors" in page and "1 of 2" not in page and "price put me off" in page
-        assert "OWNKEYTAIL" not in client.get(f"/w/{ws['slug']}").text
+        assert "OWNKEYTAIL" not in client.get(f"/w/{ws['slug']}/ai-settings").text
 
         # Anthropic has no embeddings API: the owner is told.
         client.put(f"/api/v1/workspaces/{ws['id']}/ai-settings",
