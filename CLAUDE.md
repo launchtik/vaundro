@@ -69,6 +69,13 @@ Product name: Vaundro (picked by the maintainer on 11 Dec 2026). The name appear
   `share_web.report_context` (names hidden); held while `report_review.blocked`; `recycle_bin.put` takes a deleted
   report out first. Client comments are ordinary report comments (`author_name`, `portal_id`). Plan feature
   `client_portals` (Business). docs/client-portals.md.
+- `app/roles_web.py` roles (master plan step 74, migration 0060 `project_roles`, `custom_roles`,
+  `workspace_members.custom_role_id`): owners' `/p/{id}/roles` (viewer or editor on one project) and
+  `/w/{slug}/roles` (Business custom roles from `auth.PERMISSIONS`, given to viewers on Members as `custom:<id>`).
+  `auth.project_role` applies them inside `auth.project_workspace_role`, with the request's permission from
+  `auth.area_for(path, method)`; a path not mapped there needs a full editor. Plan features `project_permissions`
+  (Team+) and `custom_roles` (Business): without them a lowering project role still applies, a raising one and
+  custom roles don't. A trigger clears `custom_role_id` when the role isn't viewer. docs/roles.md.
 - `app/decisions.py` decision notes (question, outcome, rationale, status, evidence for/against as highlight
   snapshots like report quotes, links to reports/findings, history in `decision_events`; migration 0028),
   `app/decisions_web.py` routes under `/p/{id}/decisions` and `/p/{id}/d/{did}`. Owners, the Implemented status and
@@ -329,7 +336,8 @@ once we see one. API-key importer is next.
 ## Access rules (every new route must follow them)
 
 - Web routes take `user: User = WebUser` and load objects with `_ws(request, db, slug, need)` or
-  `_project(request, db, id, need)`. API routes use `WorkspaceDep`/`ProjectDep` (GET needs viewer,
+  `_project(request, db, id, need)` (which applies project roles and custom roles, step 74: a new project route's
+  first path part must be in `auth._AREAS` for custom roles to reach it). API routes use `WorkspaceDep`/`ProjectDep` (GET needs viewer,
   writes need editor) or `require_role(request, "owner")`. MCP tools filter by `_allowed(db)`.
 - Not a member → 404 (do not reveal that it exists); member with too low a role → 403.
 - Only owners: members, invites, the workspace AI key. A read token can never write.

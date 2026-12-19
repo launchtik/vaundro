@@ -39,8 +39,8 @@ from app import access_log, audit, comments, decisions, report_templates, report
 from app.ai import cross, evidence
 from app.recording import play_link
 from app.models import (AIInstructions, AIQuestionTemplate, AIResult, Collection, CollectionItem, Comment,
-                        CommentMention, CrossAnswer, Decision, EvidenceCheck, Highlight, HighlightTag, Project,
-                        ProjectMember, Report, SavedSearch, Tag, Transcript, User, Workspace, WorkspaceAISettings,
+                        CommentMention, CrossAnswer, CustomRole, Decision, EvidenceCheck, Highlight, HighlightTag,
+                        Project, ProjectMember, ProjectRole, Report, SavedSearch, Tag, Transcript, User, Workspace, WorkspaceAISettings,
                         WorkspaceMember)
 
 FORMAT_VERSION = 2
@@ -237,6 +237,13 @@ def build_export(db: Session, ws: Workspace, who: User) -> tuple[bytes, list[Tra
                                .where(ProjectMember.project_id.in_(list(project_names)))
                                .order_by(ProjectMember.created_at)) if project_names else ():
         project_people.setdefault(pid, []).append(uid)
+    project_roles: dict[uuid.UUID, list[tuple[uuid.UUID, str]]] = {}  # step 74
+    for pid, uid, prole in db.execute(select(ProjectRole.project_id, ProjectRole.user_id, ProjectRole.role)
+                                      .where(ProjectRole.project_id.in_(list(project_names)))
+                                      .order_by(ProjectRole.created_at)) if project_names else ():
+        project_roles.setdefault(pid, []).append((uid, prole))
+    custom_roles = {c.id: c for c in db.scalars(select(CustomRole).where(CustomRole.workspace_id == ws.id)
+                                                .order_by(CustomRole.created_at))}
     searches = db.scalars(select(SavedSearch).where(SavedSearch.workspace_id == ws.id)
                           .order_by(SavedSearch.created_at)).all()
     asked = dict(db.execute(select(CrossAnswer.id, CrossAnswer.asked_by).where(CrossAnswer.workspace_id == ws.id)).all())
@@ -252,7 +259,8 @@ def build_export(db: Session, ws: Workspace, who: User) -> tuple[bytes, list[Tra
     templates = db.scalars(select(AIQuestionTemplate).where(AIQuestionTemplate.workspace_id == ws.id)
                            .order_by(AIQuestionTemplate.created_at)).all()
     users = _emails(db, list(asked.values()) + [s.user_id for s in searches] + [c.created_by for c in colls]
-                    + [u for us in project_people.values() for u in us])
+                    + [u for us in project_people.values() for u in us]
+                    + [u for rs in project_roles.values() for u, _ in rs])
 
     buf = io.BytesIO()
     sums: dict[str, str] = {}
@@ -291,6 +299,7 @@ def build_export(db: Session, ws: Workspace, who: User) -> tuple[bytes, list[Tra
             put(f"{pdir}/project.json", _dump({
                 "id": p.id, "name": p.name, "description": p.description, "private": p.private, "created_at": p.created_at,
                 "members": [_email(users, u) for u in project_people.get(p.id, []) if _email(users, u)],
+                "roles": [{"email": _email(users, u), "role": r} for u, r in project_roles.get(p.id, []) if _email(users, u)],
                 "transcripts": [{"id": t.id, "title": t.title, "participant": t.participant,
                                  "interview_date": t.interview_date, "source": t.source, "source_ref": t.source_ref,
                                  "recording_url": t.recording_url, "archived_at": t.archived_at, "created_at": t.created_at, "file": t_files[t.id], "body": t.body,
@@ -330,7 +339,9 @@ def build_export(db: Session, ws: Workspace, who: User) -> tuple[bytes, list[Tra
             "format_version": FORMAT_VERSION, "exported_at": when, "exported_by": who.email,
             "workspace": {"id": ws.id, "name": ws.name, "slug": ws.slug, "created_at": ws.created_at},
             "members": [{"email": u.email, "name": u.name, "role": m.role, "paused_role": m.paused_role,
+                         "custom_role": custom_roles[m.custom_role_id].name if m.custom_role_id in custom_roles else None,
                          "joined_at": m.created_at} for m, u in members],
+            "custom_roles": [{"name": c.name, "permissions": c.permissions} for c in custom_roles.values()],
             "tags": [{"id": t.id, "name": t.name, "project_id": t.project_id, "color": t.color,
                       "description": t.description, "created_at": t.created_at,
                       "highlight_count": counts.get(t.id, 0)} for t in tags],

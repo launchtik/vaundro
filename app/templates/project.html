@@ -245,6 +245,27 @@
     </div>
   </details>
   {% endif %}
+  {% if is_owner and access.roles %}
+  <details class="settings" id="roles"{% if access.roles.set %} open{% endif %}>
+    <summary class="muted">Roles on this project</summary>
+    <div class="stack small">
+      <p class="muted">Give someone another role here than in the workspace.{% if project.private %} On a private project they also need to be among the people who can see it.{% endif %}</p>
+      {% if access.roles.set %}<ul class="plain">
+        {% for m, pr in access.roles.set %}<li>{{ m.user.email }} <span class="badge">{{ pr.role }}</span> <span class="muted">({{ m.role }} in the workspace)</span>
+          <form method="post" action="/p/{{ project.id }}/roles/{{ m.user_id }}/remove" class="inline"><button class="secondary small">Use workspace role</button></form></li>{% endfor %}
+      </ul>{% endif %}
+      {% for line in access.roles.not_applied %}<p class="muted">{{ line }}</p>{% endfor %}
+      {% if access.roles.people %}
+      <form method="post" action="/p/{{ project.id }}/roles" class="row">
+        <select name="user_id" aria-label="Person">{% for m in access.roles.people %}<option value="{{ m.user_id }}">{{ m.user.email }} ({{ m.role }})</option>{% endfor %}</select>
+        <select name="role" aria-label="Role on this project"><option>viewer</option>{% if access.roles.allowed %}<option>editor</option>{% endif %}</select>
+        <button class="secondary">Set</button>
+      </form>
+      {% if not access.roles.allowed %}<p class="muted">Making someone an editor on one project {{ plan_note(plan_state, "project_permissions") }}</p>{% endif %}
+      {% endif %}
+    </div>
+  </details>
+  {% endif %}
 </aside>
 </div>
 {% endblock %}

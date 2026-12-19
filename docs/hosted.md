@@ -51,7 +51,7 @@ if `HOSTED=true` is set.
   | Plan | Transcription | API and MCP requests | Support reply | Features beyond every plan's |
   |---|---|---|---|---|
   | Starter | 10 hours a month | 60 a minute | 3 Korean business days | none |
-  | Team | 40 hours a month | 120 a minute | 2 days | log filters and CSV export, private projects |
+  | Team | 40 hours a month | 120 a minute | 2 days | log filters and CSV export, private projects, roles on one project |
   | Business | 150 hours a month, shared by its workspaces | 300 a minute | 1 day | Team's, plus organization admin, single sign-on and SCIM, retention rules, audit streaming and alerts, custom roles |
   | Trial | 2 hours | 120 a minute | 2 days | Team's |
 

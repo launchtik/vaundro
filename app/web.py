@@ -217,7 +217,8 @@ def _ws(request: Request, db: Session, slug: str, need: str = "viewer") -> Works
 
 
 def _project(request: Request, db: Session, project_id: uuid.UUID, need: str = "viewer") -> tuple[Project, Workspace]:
-    p, request.state.role = auth.project_workspace_role(db, request.state.user, project_id, need)
+    p, request.state.role = auth.project_workspace_role(db, request.state.user, project_id, need,
+                                                        auth.area_for(request.url.path, request.method))
     ws = db.get(Workspace, p.workspace_id)
     _plan(request, db, ws, need)
     _nav(request, db, ws)
@@ -740,6 +741,12 @@ def _access(request: Request, db: Session, p: Project, ws: Workspace) -> dict:
             if m.role == "owner":
                 continue  # owners see every project, so they are never listed
             (out["people"] if m.user_id in listed else out["addable"]).append(m)
+    if request.state.role == "owner":  # roles on this project (step 74, app/roles_web.py)
+        from app import roles_web
+        st = getattr(request.state, "plan_state", None)
+        out["roles"] = roles_web.project_roles(db, p, ws) | {
+            "allowed": billing.allows(db, ws, "project_permissions", st),
+            "not_applied": roles_web.not_applied(db, ws, st, ("project_permissions",))}
     return out
 
 

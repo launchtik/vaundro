@@ -98,7 +98,8 @@ FEATURES: dict[str, Feature] = {f.key: f for f in (
     Feature("retention", "Retention rules", True, built=True),
     Feature("audit_streaming", "Audit log streaming", False, built=True),
     Feature("service_accounts", "Service accounts", True, built=True),
-    Feature("custom_roles", "Custom roles", True),
+    Feature("custom_roles", "Custom roles", True, built=True),
+    Feature("project_permissions", "Different roles on one project", True, built=True),
     Feature("security_alerts", "Security alerts to owners (unusual views and exports, new tokens and devices)", True,
             built=True),
     Feature("ai_governance", "Organization AI policies (approved providers and servers, shared instructions)", True, built=True),
@@ -108,7 +109,7 @@ TEAM_FEATURES = frozenset({"log_tools", "private_projects", "decision_tracking",
                            "version_history", "digest", "workspace_rules", "webhooks", "tagging_rules",
                            "report_templates", "report_sharing", "collections", "ai_history", "ai_instructions",
                            "question_templates", "scheduled_exports", "redaction_terms", "automations",
-                           "integrations"})
+                           "integrations", "project_permissions"})
 BUSINESS_FEATURES = TEAM_FEATURES | {"org_admin", "org_templates", "sso", "retention", "audit_streaming", "service_accounts",
                                      "custom_roles", "redaction_rules", "security_alerts", "ai_governance",
                                      "report_branding", "report_approval", "client_portals"}

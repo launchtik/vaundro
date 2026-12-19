@@ -31,8 +31,8 @@ from sqlalchemy.orm import Session
 
 from app import audit, auth, billing, workspace_rules
 from app.models import (AIInstructions, AIQuestionTemplate, AIResult, Collection, CollectionItem, Comment,
-                        CommentMention, CrossAnswer, Decision, DecisionEvent, DecisionEvidence, DecisionLink,
-                        EvidenceCheck, Highlight, HighlightTag, Project, ProjectMember, Report, ReportFinding,
+                        CommentMention, CrossAnswer, CustomRole, Decision, DecisionEvent, DecisionEvidence, DecisionLink,
+                        EvidenceCheck, Highlight, HighlightTag, Project, ProjectMember, ProjectRole, Report, ReportFinding,
                         ReportQuote, ReportTemplate, SavedSearch, Tag, Transcript, User, Workspace,
                         WorkspaceAISettings, WorkspaceMember)
 
@@ -280,6 +280,7 @@ class _Plan:
     ai_instructions: str | None = None
     templates: list[dict] = field(default_factory=list)    # report templates
     question_templates: list[dict] = field(default_factory=list)
+    custom_roles: list[dict] = field(default_factory=list)  # step 74
     ai_settings: dict | None = None
     notes: list[str] = field(default_factory=list)
 
@@ -300,7 +301,16 @@ def _plan(ws: dict) -> _Plan:
         paused = m.get("paused_role")
         if paused is not None and paused not in ("owner", "editor"):
             raise _bad(mc.where, "paused_role should be owner or editor")
-        plan.members.append({"email": email, "role": paused or role})
+        custom = mc.text(m, "custom_role", 60) if role == "viewer" and paused is None else None
+        plan.members.append({"email": email, "role": paused or role, "custom_role": custom})
+    for i, r in enumerate(c.list(ws, "custom_roles")):  # step 74; exports before it have none
+        rc = c.at(f"custom role {i + 1}")
+        rc.obj(r)
+        name = " ".join(rc.text(r, "name", 60, required=True, empty_ok=False).split())
+        if name.lower() in ROLES or any(x["name"].lower() == name.lower() for x in plan.custom_roles):
+            raise _bad(rc.where, f"the role name {name!r} is taken")
+        plan.custom_roles.append({"name": name, "permissions": [k for k in auth.PERMISSIONS
+                                                                if k in rc.list(r, "permissions")]})
 
     project_ids: set[str] = set()
     for i, p in enumerate(c.list(ws, "projects")):
@@ -314,7 +324,10 @@ def _plan(ws: dict) -> _Plan:
                               "description": pc.text(d, "description", 100_000), "private": pc.bool(d, "private"),
                               "created_at": pc.when(d, "created_at"),
                               "people": [e.strip().lower() for e in pc.list(d, "members")
-                                         if isinstance(e, str) and "@" in e]})
+                                         if isinstance(e, str) and "@" in e],
+                              "roles": [(r["email"].strip().lower(), r["role"]) for r in pc.list(d, "roles")
+                                        if isinstance(r, dict) and isinstance(r.get("email"), str)
+                                        and r.get("role") in ("viewer", "editor")]})
 
     tag_ids: dict[str, dict] = {}
     seen_names: set[tuple] = set()
@@ -787,6 +800,19 @@ def _write(db: Session, ws: Workspace, plan: _Plan, importer: User, add_members:
         for email in dict.fromkeys(p["people"]):
             if p["private"] and email in people:
                 db.add(ProjectMember(project_id=_u(ids, p["id"]), user_id=people[email], added_by=importer.id))
+        for email, role in dict(p["roles"]).items():  # roles on one project (step 74)
+            if email in people and auth.member_role(db, db.get(User, people[email]), ws.id) != "owner":
+                db.add(ProjectRole(project_id=_u(ids, p["id"]), user_id=people[email], role=role, set_by=importer.id))
+    roles = {c.name.lower(): c for c in db.scalars(select(CustomRole).where(CustomRole.workspace_id == ws.id))}
+    for r in plan.custom_roles:
+        if r["name"].lower() not in roles:  # one the owner already made here stays as they made it
+            roles[r["name"].lower()] = cr = CustomRole(workspace_id=ws.id, name=r["name"], permissions=r["permissions"])
+            db.add(cr)
+    db.flush()
+    for m in plan.members:
+        wm = db.get(WorkspaceMember, (ws.id, people[m["email"]])) if m["custom_role"] and m["email"] in people else None
+        if wm is not None and wm.role == "viewer" and wm.paused_role is None and m["custom_role"].lower() in roles:
+            wm.custom_role_id = roles[m["custom_role"].lower()].id
     for t in plan.tags:
         db.add(Tag(id=_u(ids, t["id"]), workspace_id=ws.id, project_id=_u(ids, t["project_id"]), name=t["name"],
                    color=t["color"], description=t["description"], **_ts(t, "created_at")))
