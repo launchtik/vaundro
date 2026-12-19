@@ -142,3 +142,17 @@ Radius 12px for cards and the sidebar, 8px for buttons and fields, 5px for chips
 - Do use full borders or a tint to mark state; don't put a coloured stripe down one side of a rounded box.
 - Don't add eyebrow labels in capitals above headings.
 - Do respect `prefers-reduced-motion` for every transition.
+
+## Marketing site (site/)
+
+The public site at vaundro.com shares the app's dark cobalt, IBM Plex Mono and Literata, with more room
+and motion (Persuade mode). Details and file names: docs/website.md.
+
+- Photography carries the mood: dark desk scenes lit by one warm lamp, the blue highlighter as the brand mark.
+  Images are made for the site; never bend a layout to fit an old picture.
+- Headlines are big Literata (the hero about 92px). Copy is short: one line under a headline, not a paragraph.
+- Motion follows the scroll and never takes it over: no snapping, no stops, no scroll-jacking.
+  Pinned stages (hero, card deck, demo screens) move only with scroll progress.
+- Subpages: the title is underlined with the highlighter stroke; long pages put their contents on a rail
+  that inks down as you read. Legal pages use one plain reading column.
+- No quotes styled as testimonials, no made-up names before the product has been explained.

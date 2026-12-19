@@ -12,13 +12,14 @@ bar and the end of the demo's "Start here" sheet send people: self-host or the h
 `404.html` (styled by `pages.css` on top of `style.css`;
 every claim on them comes from `docs/feature-inventory.md` and the code, so update them
 together), and `.well-known/security.txt` (renew its `Expires` date within a year),
-no build step and no external scripts, fonts or trackers (`objects.js`, `home.js`, `connectors.js` and the fonts are local files).
+no build step and no external scripts, fonts or trackers (`home.js`, `pages.js`, `smooth-scroll.js` and the fonts are local files).
 From release day, Cloudflare Web Analytics and `count.js` count visits without cookies
 (`analytics` in `release.toml`, [docs/analytics.md](analytics.md)).
 
-The home page runs in this order: hero, how it works (four steps on the demo's Larder
-interviews, each with a real screen of the app), AI analysis, privacy, imports and Dovetail
-migration, MCP and API, pricing, questions, and get started (`#waitlist`, the old anchor, kept so old links still land). Every claim on it should match
+The home page runs in this order: hero (the highlighter photo and the headline), the explainer
+film ("From interview to answer"), What Vaundro does (three cards), See it in the demo (real
+screens of the demo's Larder interviews), privacy, imports and assistants, pricing, questions,
+and the closing photo (`#waitlist`, the old anchor, kept so old links still land). Every claim on it should match
 `docs/feature-inventory.md`; change both together.
 
 Meant to be served at https://vaundro.com from Cloudflare Pages (the domain's DNS is on
@@ -58,57 +59,45 @@ Before publishing:
 Preview locally with `python -m http.server -d site 8080` and open
 http://localhost:8080.
 
-## Look and moving objects
+## Look
 
-The page uses the app's "Blueprint" look (cobalt grid, IBM Plex Mono, Literata).
-Fonts are self-hosted in `fonts/` (see `fonts/README.md`). `objects.js` draws the
-moving parts: the self-highlighting sample interview in the first screen (`#stage`),
-the quote cards visitors can throw (`#quotes`, on no page at the moment), and the faint drafting tools and grid
-points behind the page (`#backdrop`, strength set by `--backdrop` in `style.css`).
-Quotes come from `examples/sample-interviews/`. All of it is decorative, hidden from
-screen readers, and drawn still when the visitor has "reduce motion" turned on.
+Dark first, in the app's cobalt with IBM Plex Mono and Literata (DESIGN.md). Fonts are
+self-hosted in `fonts/` (see `fonts/README.md`). Photos are made for the site and kept in
+`img/`: the hero is three layers of one 1672x941 picture (`hero-desk.webp`, `hero-stroke.webp`,
+`hero-pen.webp`, transparent where empty) plus `hero-phone.webp`, one upright picture with the
+pen and stroke already in it; `closing-room.webp` is the closing photo; `stroke-mark.webp` (the
+stroke cut out) underlines the subpages' titles.
 
-## Screenshots and the home page's moving parts
+## Screenshots and film
 
-`img/` holds real screenshots of the app, taken from a demo instance by
+`img/app-*-dark.webp` are real screenshots of the app, taken from a demo instance by
 `scripts/site_screenshots.py` (see its docstring): project, transcript, search and an AI
-answer, each in light and dark, at 1x and 2x, plus a phone-width version for screens under
-600px. Retake them whenever the app's pages change, and check each `alt` text still
-describes what's shown.
+answer, at 1x and 2x, plus a phone-width version for screens under 600px. Retake them whenever
+the app's pages change, and check each `alt` text still describes what's shown.
+`img/vaundro-explainer.mp4`/`.webm` (with `vaundro-explainer-poster.webp`) is the 18-second
+explainer, made from a GIF with ffmpeg (H.264 and VP9, 1600px, 20 fps); keep it under 1 MB.
 
-`home.js` (home page only):
-- Each section fills the screen below the top bar, one straight after the other (`--gap`
-  in style.css is 0 for now). Going down, the page stops at every section; going up is
-  plain, free scrolling. With a mouse or trackpad the page follows the wheel, but each scroll down goes at most to the
-  next section and stops there; the rest of that swipe (trackpad momentum, more notches
-  without a pause) is ignored, so it lands once and stays still. A new swipe goes on to
-  the next. A scroll down that stops part way close to a section (within a fifth of the screen) eases there; further away it stays put, and the next scroll down still stops at the next section. Page Down,
-  Space and the down arrow go one section; a section taller than the screen scrolls
-  freely inside. Touch screens use the browser's proximity snapping (only near a section's place), only going down, and a flick down is held at the next section. On a wide screen the
-  How it works screenshots stay still: each holds for most of its step, then they cross-fade
-  quickly a little past halfway to the next. Where the browser
-  supports scroll-driven animations, content fades in and out with the scroll position.
-- After the hero, short round-ended gray lines slide in on the middle of the left edge, one
-  per section, with the section names beside them; the one in view is longer, thicker and
-  darker. Each is a link to its section. Below 1480px wide the names would cover the text,
-  so they show only while the pointer is over the lines; phones get thin lines only.
-- On a wide screen each "How it works" step gets its own screen and the app screen beside it
-  changes with it; on a phone the steps are cards to swipe.
-- The AI answer's quotes are checked off one by one, the privacy diagram's packets move, and
-  the MCP conversation plays once. Any screen opens full size when clicked (with the normal cursor, no zoom sign);
-  on phones the link opens the image itself instead, so pinch zoom works (`home.js` skips the dialog below 641px).
+## Scroll stages
 
-`connectors.js` (home page only): small hand-drawn touches in the page's blue. A dotted
-thread runs between the How it works steps (down the steps column on a wide screen, sideways
-from card to card on a phone, none in between). Above each later section's label sits a small
-drawing with a dotted thread that ends on the label's square: a magnifier over a transcript
-(AI), a padlock (Privacy), a truck carrying files (Imports), a terminal (MCP and API), a price
-tag (Pricing), a speech bubble (Questions) and a paper plane (Get started). They sit in their
-sections but outside the content that fades in, so they're already showing before you scroll
-to them. They shrink to fit the space above the label, and are left out where they wouldn't fit. Decoration only: hidden from screen readers, no clicks, no animation.
+`home.js` (home page only) runs one requestAnimationFrame loop; each stage reads its own
+scroll progress and sets styles directly. Its header comment lists the stages:
+- Hero: pinned for one screen of scrolling. The pen draws the stroke along the paper and
+  lifts, then the headline's words scatter and the room goes dark. Phones show the upright
+  photo still.
+- The explainer film tilts up as it arrives, plays only while on screen and has a pause button.
+- What Vaundro does: three index cards dealt from a face-down pile and flipped (wide screens).
+- See it in the demo: the screens wipe in per step, the step cards are dealt in, and a rail
+  inks itself down beside them.
+- Privacy panels land from their sides, plans spread out of a pile, the closing photo moves
+  at its own depth.
+Scrolling itself is never taken over: no snapping or stops.
 
-Without JavaScript everything shows at once and the page scrolls normally. With "reduce
-motion" on, nothing moves or snaps, and the side lines still show where you are.
+`pages.js` (every other page with contents): on Security, Data, About and Roadmap the
+contents sit on a rail that inks down as you read, with a dot at the section in view.
+
+Without JavaScript, or with "reduce motion" on, `<html>` never gets `.js-stage`: every
+section lies flat, the hero shows the finished stroke, the film waits for its play button,
+and nothing moves by itself.
 
 ## Cache busting
 
