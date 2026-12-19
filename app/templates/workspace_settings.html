@@ -4,6 +4,7 @@
 {% block content %}
 {% from "_drop.html" import drop %}
 {% from "_plan_note.html" import plan_note %}
+{% from "_switch.html" import switch_form %}
 {#- One card per setting: a heading with its state, one line on what it does, the control, and the long
     explanation folded under "How it works". The index on the left jumps between them. -#}
 <div class="set-page">
@@ -41,26 +42,24 @@
   <div class="set-card-head"><h2 id="h-sign-in">Sign-in rules</h2> {{ plan_note(plan_state, "workspace_rules") }}</div>
   {% if not rules_allowed and rules_problem %}<p class="muted small">{{ rules_problem }} Rules already on stay on, and you can turn them off.</p>{% endif %}
 
+  {% set tf_can = rules_allowed and rules_you_have_tf and rules_tf_possible and not demo %}
   <div class="set-row">
     <div class="set-row-text">
-      <h3>Two-factor sign-in {% if ws.require_two_factor %}<span class="state on">Required</span>{% else %}<span class="state">Off</span>{% endif %}</h3>
+      <h3>Two-factor sign-in</h3>
       {% if ws.require_two_factor %}
       <p class="small muted">Members need two-factor sign-in on to open this workspace, in the browser, the API and MCP alike.</p>
       {% else %}
       <p class="small muted">Members can open this workspace with only their password.</p>
+      {% if demo %}<p class="small muted">Not available in the demo.</p>
+      {% elif not rules_tf_possible %}<p class="small muted">Two-factor sign-in needs <code>SECRET_KEY</code> set on this server.</p>
+      {% elif not rules_you_have_tf %}<p class="small">To require it, first <a href="/account#two-factor">turn on two-factor sign-in for your own account</a>.</p>
+      {% endif %}
       {% endif %}
     </div>
     <div class="set-row-act">
-      {% if ws.require_two_factor %}
-      <form method="post" action="/w/{{ ws.slug }}/settings/two-factor" class="inline small">
-        <input type="hidden" name="require" value="off"><button class="secondary">Stop requiring it</button></form>
-      {% elif demo %}<p class="small muted">Not available in the demo.</p>
-      {% elif not rules_tf_possible %}<p class="small muted">Two-factor sign-in needs <code>SECRET_KEY</code> set on this server.</p>
-      {% elif not rules_you_have_tf %}<p class="small">To require it, first <a href="/account#two-factor">turn on two-factor sign-in for your own account</a>.</p>
-      {% elif rules_allowed %}
-      <form method="post" action="/w/{{ ws.slug }}/settings/two-factor" class="inline small">
-        <input type="hidden" name="require" value="on"><button>Require two-factor sign-in</button></form>
-      {% endif %}
+      {{ switch_form("/w/" ~ ws.slug ~ "/settings/two-factor", ws.require_two_factor, "Require two-factor sign-in", "require",
+         "off" if ws.require_two_factor else "on", "Stop requiring it" if ws.require_two_factor else "Require two-factor sign-in",
+         disabled=not (ws.require_two_factor or tf_can), on_text="Required", off_text="Off") }}
     </div>
   </div>
   {% if rules_without_tf %}
@@ -68,7 +67,7 @@
   <p class="warn small">{{ rules_without_tf|length }} member{{ 's' if rules_without_tf|length != 1 }} can't open it until
     they turn it on under Account:
     {% for u, r in rules_without_tf %}{{ u.email }}{% if not loop.last %}, {% endif %}{% endfor %}.</p>
-  {% elif rules_allowed and rules_you_have_tf and rules_tf_possible and not demo %}
+  {% elif tf_can %}
   <p class="small">If you require it, {{ rules_without_tf|length }} member{{ 's' if rules_without_tf|length != 1 }}
     can't open the workspace until they turn it on:
     {% for u, r in rules_without_tf %}{{ u.email }}{% if not loop.last %}, {% endif %}{% endfor %}.
@@ -97,8 +96,10 @@
 </section>
 
 <section class="card pad set-card" id="report-sharing" aria-labelledby="h-sharing">
-  <div class="set-card-head"><h2 id="h-sharing">Sharing reports outside the workspace</h2>
-    {% if sharing_on %}<span class="state on">On</span>{% else %}<span class="state">Off</span>{% endif %} {{ plan_note(plan_state, "report_sharing") }}</div>
+  <div class="set-card-head"><h2 id="h-sharing">Sharing reports outside the workspace</h2> {{ plan_note(plan_state, "report_sharing") }}
+    <div class="set-card-switch">{% if sharing_on %}{{ switch_form("/w/" ~ ws.slug ~ "/settings/report-sharing", true, "Share reports outside the workspace", "on", "", "Turn off sharing",
+      confirm="Turn off sharing?", confirm_text="Every working link stops at once. Turning sharing back on doesn't bring them back.", confirm_action="Turn off sharing") }}
+    {%- else %}{{ switch_form("/w/" ~ ws.slug ~ "/settings/report-sharing", false, "Share reports outside the workspace", "on", "on", "Turn on sharing", disabled=demo or not sharing_plan_ok) }}{% endif %}</div></div>
   <p class="small muted">Editors can send a report to someone without an account, with an optional password and end date.</p>
   <details class="why"><summary>How it works</summary>
     <p class="small">When this is on, editors can make a link to a report for someone without an account: a client, a board, an
@@ -118,12 +119,8 @@
     {% endfor %}</tbody>
   </table>
   {% endif %}
-  <form method="post" action="/w/{{ ws.slug }}/settings/report-sharing" data-confirm="Turn off sharing?" data-confirm-text="Every working link stops at once. Turning sharing back on doesn't bring them back." data-confirm-action="Turn off sharing">
-    <input type="hidden" name="on" value=""><button class="secondary">Turn off sharing</button></form>
   {% elif sharing_plan_ok %}
   <p class="small"><strong>Off.</strong> Nobody outside the workspace can read a report.</p>
-  <form method="post" action="/w/{{ ws.slug }}/settings/report-sharing"><input type="hidden" name="on" value="on">
-    {% if not demo %}<button class="secondary">Turn on sharing</button>{% endif %}</form>
   {% else %}
   <p class="muted small">Off. Your plan doesn't include sharing reports outside the workspace.</p>
   {% endif %}
@@ -152,8 +149,7 @@
 </section>
 
 <section class="card pad set-card" id="report-approval" aria-labelledby="h-approval">
-  <div class="set-card-head"><h2 id="h-approval">Approval before publishing</h2>
-    {% if approval_on %}<span class="state on">On</span>{% else %}<span class="state">Off</span>{% endif %} {{ plan_note(plan_state, "report_approval") }}</div>
+  <div class="set-card-head"><h2 id="h-approval">Approval before publishing</h2> {{ plan_note(plan_state, "report_approval") }}</div>
   <p class="small muted">A reviewer approves a report before it's published or shared.</p>
   <details class="why"><summary>How it works</summary>
     <p class="small">When this is on, a report needs one reviewer's approval before an editor can mark it published or make a share
@@ -164,7 +160,7 @@
     <fieldset><legend>Reviewers</legend>
       {% for m in review_members %}<label class="check"><input type="checkbox" name="reviewer" value="{{ m.id }}"{% if m.id in reviewer_ids %} checked{% endif %}> {{ m.display_name }} <span class="muted">{{ m.email }}</span></label>
       {% endfor %}</fieldset>
-    <label class="check"><input type="checkbox" name="on" value="on"{% if approval_on %} checked{% endif %}{% if not approval_ok %} disabled{% endif %}> Reports need approval before they're published or shared</label>
+    <label class="check"><input type="checkbox" class="switch" role="switch" name="on" value="on"{% if approval_on %} checked{% endif %}{% if not approval_ok %} disabled{% endif %}> Reports need approval before they're published or shared</label>
     <div><button class="secondary">Save approval settings</button></div>
   </form>
   {% else %}
@@ -215,24 +211,23 @@
 </section>
 
 <section class="card pad set-card" id="email" aria-labelledby="h-email">
-  <div class="set-card-head"><h2 id="h-email">Email</h2>
-    {% if email.digest_enabled %}<span class="state on">Digest on</span>{% else %}<span class="state">Digest off</span>{% endif %}</div>
+  <div class="set-card-head"><h2 id="h-email">Email</h2></div>
   {% if not mail_on %}<p class="warn small">This server doesn't send email yet. These settings take effect once it does.</p>{% endif %}
   <form method="post" action="/w/{{ ws.slug }}/email-settings" class="stack small">
-    <label class="check"><input type="checkbox" name="digest_enabled"{% if email.digest_enabled %} checked{% endif %}>
+    <label class="check"><input type="checkbox" class="switch" role="switch" name="digest_enabled"{% if email.digest_enabled %} checked{% endif %}>
       Send a research digest {{ plan_note(plan_state, "digest") }}</label>
-    <div class="inline set-indent">
+    <div class="inline set-indent-sw">
       <label class="small">To <select name="digest_audience">{% for key, label in audiences.items() %}<option value="{{ key }}"{% if email.digest_audience == key %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
       <label class="small">How often <select name="digest_every_days">{% for n, label in every.items() %}<option value="{{ n }}"{% if email.digest_every_days == n %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
       <label class="small">On <select name="digest_weekday">{% for day in weekdays %}<option value="{{ loop.index0 }}"{% if email.digest_weekday == loop.index0 %} selected{% endif %}>{{ day }}</option>{% endfor %}</select></label>
     </div>
-    <details class="why set-indent"><summary>What the digest says</summary>
+    <details class="why set-indent-sw"><summary>What the digest says</summary>
       <p class="muted small">New interviews, how many highlights each project got, the tags with the most new evidence,
         tags that came back after a quiet month, and decision notes still waiting on a decision. Each person only sees
         projects they can open, and nothing is sent when nothing is new.</p></details>
-    <label class="check"><input type="checkbox" name="email_quotes"{% if email.email_quotes %} checked{% endif %}>
+    <label class="check"><input type="checkbox" class="switch" role="switch" name="email_quotes"{% if email.email_quotes %} checked{% endif %}>
       Let emails include comment text and highlight quotes</label>
-    <p class="muted small set-indent">Off by default: emails then name the project, the person and the tag, and link back here,
+    <p class="muted small set-indent-sw">Off by default: emails then name the project, the person and the tag, and link back here,
       without any words from interviews or comments. Turn it on only if everyone's mailbox is a fine place for them.</p>
     <div><button>Save email settings</button></div>
   </form>

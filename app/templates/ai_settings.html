@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_switch.html" import switch_form %}
 {% block title %}AI settings · {{ ws.name }}{% endblock %}
 {% block crumbs %}<span>/</span><a href="/w/{{ ws.slug }}/tools">All tools</a>{% endblock %}
 {% block content %}
@@ -10,8 +11,8 @@
 </section>
 {% elif is_owner %}
 {% set prov = ai.provider if ai.source == 'workspace' else 'anthropic' %}
-<section class="card pad" id="ai">
-  <h2>Provider and key</h2>
+<section class="card pad set-card" id="ai">
+  <div class="set-card-head"><h2>Provider and key</h2><span class="state{% if ai.source != 'none' %} on{% endif %}">{{ {'workspace': 'Own settings', 'server': "Server's settings"}.get(ai.source, 'Not set') }}</span></div>
   <p>
     {% if ai.source == 'workspace' %}
       {% if ai.provider == 'anthropic' %}Using this workspace's Anthropic key ({{ ai.key_hint }}).
@@ -45,19 +46,17 @@
   {% endif %}
   <p class="small"><a href="/w/{{ ws.slug }}/team-ai">AI instructions and question templates</a> <span class="muted">for the whole team.</span></p>
 </section>
-<section class="card pad">
-  <form method="post" action="/w/{{ ws.slug }}/tag-suggestions" class="stack small" id="tag-suggestions">
-    <h2>Suggested tags on new interviews</h2>
-    <p>{% if ws.ai_tag_suggestions %}On. Each new interview goes to this workspace's AI provider once, and the AI suggests which existing tags fit. Nothing is tagged until an editor accepts a suggestion.
-      {% else %}Off. Editors can still ask for suggestions on any interview. When on, each new interview goes to this workspace's AI provider once, without anyone clicking a button, which uses your AI key.{% endif %}</p>
-    <input type="hidden" name="on" value="{{ '' if ws.ai_tag_suggestions else '1' }}">
-    <button class="secondary">{{ 'Turn off' if ws.ai_tag_suggestions else 'Turn on' }}</button>
-  </form>
+<section class="card pad set-card" id="tag-suggestions">
+  <div class="set-card-head"><h2>Suggested tags on new interviews</h2>
+    <div class="set-card-switch">{{ switch_form("/w/" ~ ws.slug ~ "/tag-suggestions", ws.ai_tag_suggestions, "Suggested tags on new interviews",
+      "on", "" if ws.ai_tag_suggestions else "1", "Turn off" if ws.ai_tag_suggestions else "Turn on") }}</div></div>
+  <p class="small">{% if ws.ai_tag_suggestions %}On. Each new interview goes to this workspace's AI provider once, and the AI suggests which existing tags fit. Nothing is tagged until an editor accepts a suggestion.
+    {% else %}Off. Editors can still ask for suggestions on any interview. When on, each new interview goes to this workspace's AI provider once, without anyone clicking a button, which uses your AI key.{% endif %}</p>
 </section>
 {% if meaning_status %}{% set ms = meaning_status %}
-<section class="card pad">
+<section class="card pad set-card">
   <form method="post" action="/w/{{ ws.slug }}/meaning-search" class="stack small" id="meaning-search">
-    <h2>Search by meaning</h2>
+    <div class="set-card-head"><h2>Search by meaning</h2>{% if ms.state in ('ready', 'preparing') %}<span class="state on">{{ {'built_in': 'Built-in', 'own_key': 'Own AI server'}.get(ws.meaning_search, 'Off') }}</span>{% endif %}</div>
     <p>{% if ms.state == 'ready' %}Ready: {% if ms.total %}all {{ ms.total }} interview{{ 's' if ms.total != 1 }} can be searched by meaning{% else %}new interviews can be searched by meaning once they are added{% endif %}.
       {% elif ms.state == 'preparing' %}Preparing: {{ ms.indexed }} of {{ ms.total }} interview{{ 's' if ms.total != 1 }} ready. The rest are prepared in the background.
       {% else %}{{ ms.message }}{% endif %}</p>

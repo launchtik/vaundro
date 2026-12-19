@@ -2,42 +2,48 @@
 {% block title %}Change plan · {{ ws.name }}{% endblock %}
 {% block crumbs %}<span>/</span><a href="/w/{{ ws.slug }}/billing">Billing</a><span>/</span><span>Change plan</span>{% endblock %}
 {% block content %}
+<div class="bill">
 <h1>Change plan</h1>
 <p class="lead">{{ ws.name }} is on {{ current.name }}, paid {{ 'yearly' if sub.billing_interval == 'year' else 'monthly' }}{% if polar_price %}, at {{ polar_price }}{% endif %}.
   A change takes effect as soon as Polar confirms it.</p>
-<p class="muted small">Polar settles the difference for the rest of this billing period: a bigger plan costs the
+<details class="why"><summary>How the difference is paid</summary>
+<p class="small">Polar settles the difference for the rest of this billing period: a bigger plan costs the
   difference, and a smaller one leaves a credit on your Polar balance for later payments, not a refund to the card.
   {% if founding %}As a founding customer you keep the launch price on the plan you move to. The payment for the
-  change itself may still use your current plan's discount; the new launch price applies from the next one.{% endif %}</p>
+  change itself may still use your current plan's discount; the new launch price applies from the next one.{% endif %}</p></details>
 
 {% if not options %}
 <p>There's no other plan to move to on this server yet.</p>
 {% else %}
-<ul class="plain plan-choices">
+<div class="plan-cards">
   {% for o in options %}
-  <li class="plan-choice" id="{{ o.key }}">
+  <article class="card plan-card{% if o.up %} featured{% endif %}" id="{{ o.key }}">
     <h2>{{ o.label }}</h2>
-    <p><strong>{{ o.price }}</strong>{% if o.later %} <span class="muted">· {{ o.later }}</span>{% endif %}</p>
-    <p class="small muted">{{ 'Up to ' ~ o.plan.max_workspaces ~ ' workspaces' if o.plan.max_workspaces > 1 else 'One workspace' }} ·
-      {{ o.plan.max_members ~ ' editors' if o.plan.max_members else 'Any number of editors' }}, viewers free ·
-      {{ o.plan.transcription_hours }} transcription hours a month</p>
+    <p class="price-line"><strong>{{ o.price }}</strong>{% if o.later %} <span class="muted small">· {{ o.later }}</span>{% endif %}</p>
+    <ul class="plan-limits">
+      <li>{{ 'Up to ' ~ o.plan.max_workspaces ~ ' workspaces' if o.plan.max_workspaces > 1 else 'One workspace' }}</li>
+      <li>{{ o.plan.max_members ~ ' editors' if o.plan.max_members else 'Any number of editors' }}, viewers free</li>
+      <li>{{ o.plan.transcription_hours }} transcription hours a month</li>
+    </ul>
     {% if o.gains %}<p class="small">Adds: {{ o.gains|join('; ') }}.</p>{% endif %}
     {% if o.warnings %}
-    <ul class="small warn-list">{% for w in o.warnings %}<li>{{ w }}</li>{% endfor %}</ul>
+    <details class="plan-warn"><summary>{{ o.warnings|length }} thing{{ 's' if o.warnings|length != 1 }} change{{ '' if o.warnings|length != 1 else 's' }} with this plan</summary>
+    <ul class="small warn-list">{% for w in o.warnings %}<li>{{ w }}</li>{% endfor %}</ul></details>
     {% elif not o.up %}
     <p class="small muted">Nothing in {{ ws.name }} needs to change for this plan.</p>
     {% endif %}
-    <form method="post" action="/w/{{ ws.slug }}/billing/plan" class="inline"
+    <div class="plan-act"><form method="post" action="/w/{{ ws.slug }}/billing/plan"
       data-confirm="Move to {{ o.label }}?"
       data-confirm-text="{{ o.price }}{% if o.later %}, {{ o.later }}{% endif %}. Polar settles the difference for the rest of this period.{% if o.warnings %} {{ o.warnings|length }} thing{{ 's' if o.warnings|length != 1 }} on this page change{{ '' if o.warnings|length != 1 else 's' }} with it.{% endif %}"
       data-confirm-action="Move to {{ o.plan.name }}">
       <input type="hidden" name="plan" value="{{ o.plan.key }}"><input type="hidden" name="interval" value="{{ o.interval }}">
       <button{% if not o.up %} class="secondary"{% endif %}>Move to {{ o.label }}</button>
-    </form>
-  </li>
+    </form></div>
+  </article>
   {% endfor %}
-</ul>
+</div>
 {% endif %}
 <p class="muted small">Prices are in US dollars and include any sales tax Polar adds. Nothing in the workspace is
   deleted by a plan change. <a href="/w/{{ ws.slug }}/billing">Back to Billing</a></p>
+</div>
 {% endblock %}

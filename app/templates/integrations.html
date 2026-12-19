@@ -1,16 +1,20 @@
 {% extends "base.html" %}
 {% from "_plan_note.html" import plan_note %}
+{% from "_switch.html" import switch_form %}
 {% block title %}Integrations · {{ ws.name }}{% endblock %}
 {% block crumbs %}<span>/</span><a href="/w/{{ ws.slug }}/settings">Settings</a><span>/</span><span>Integrations</span>{% endblock %}
 {% block content %}
+<div class="set-narrow">
 <h1>Integrations {{ plan_note(plan_state, "integrations") }}</h1>
 <p class="muted">Connect Vaundro to the tools your team already uses. For your own tools, use
   <a href="/w/{{ ws.slug }}/webhooks">webhooks</a>.</p>
 {% if problem %}<p class="warn small">{{ problem }} What you already connected is kept, but nothing is sent. You can
   still turn connections off or remove them.</p>{% endif %}
+<nav class="set-chips" aria-label="Integrations"><a href="#slack">Slack</a><a href="#notion">Notion</a><a href="#drive">Google Drive</a><a href="#reports">Scheduled reports</a></nav>
+<div class="set-main">
 
-<section id="slack">
-<h2>Slack</h2>
+<section class="card pad set-card" id="slack">
+<div class="set-card-head"><h2>Slack</h2>{% if slack_conns %}<span class="state on">{{ slack_conns|length }} channel{{ 's' if slack_conns|length != 1 }}</span>{% endif %}</div>
 <p class="muted small">A short message in a Slack channel when something happens, with a link back to Vaundro.
   Messages carry titles and names, not interview text.</p>
 {% if slack_conns %}
@@ -23,13 +27,13 @@
     <td data-label="Channel">{{ c.description or "Slack channel" }}<br><span class="small muted">{{ c.url }}</span></td>
     <td data-label="Events" class="small">{% for e in c.events %}<code>{{ e }}</code>{% if not loop.last %} {% endif %}{% endfor %}
       {% if c.include_quotes %}<br>With highlight quotes{% endif %}{% if c.include_private %}<br>With private projects{% endif %}</td>
-    <td data-label="State" class="small">{% if c.enabled %}On{% else %}<span class="warn">Off</span>{% endif %}
+    <td data-label="State" class="small">{{ switch_form("/w/" ~ ws.slug ~ "/integrations/slack/" ~ c.id ~ ("/off" if c.enabled else "/on"), c.enabled,
+        "Post to " ~ (c.description or "this Slack channel"), "state", "off" if c.enabled else "on", "Turn off" if c.enabled else "Turn on",
+        disabled=not c.enabled and not allowed) }}
       {% if c.disabled_reason %}<br>{{ c.disabled_reason }}{% endif %}
       {% if d %}<br>Last message: {{ d.status }}{% if d.last_error %} ({{ d.last_error }}){% endif %}{% endif %}</td>
     <td class="small">
       {% if allowed and c.enabled %}<form method="post" action="/w/{{ ws.slug }}/integrations/slack/{{ c.id }}/test" class="inline"><button>Send a test</button></form>{% endif %}
-      {% if c.enabled %}<form method="post" action="/w/{{ ws.slug }}/integrations/slack/{{ c.id }}/off" class="inline"><button>Turn off</button></form>
-      {% elif allowed %}<form method="post" action="/w/{{ ws.slug }}/integrations/slack/{{ c.id }}/on" class="inline"><button>Turn on</button></form>{% endif %}
       <form method="post" action="/w/{{ ws.slug }}/integrations/slack/{{ c.id }}/delete" class="inline"><button class="danger">Remove</button></form>
     </td>
   </tr>
@@ -44,6 +48,7 @@
 <p class="small muted">Slack needs <code>SECRET_KEY</code> set on this server, so the channel's address can be stored encrypted.</p>
 {% else %}
 {% if slack_error %}<p class="error" role="alert">{{ slack_error }}</p>{% endif %}
+<details class="why set-fold"{% if slack_error or not slack_conns %} open{% endif %}><summary>Add a Slack channel</summary>
 <form method="post" action="/w/{{ ws.slug }}/integrations/slack" class="stack">
   <label>Slack incoming-webhook address <span class="muted small">In Slack, add the Incoming Webhooks app to a
     channel and copy its address. It is stored encrypted and not shown again.</span>
@@ -59,24 +64,23 @@
   </fieldset>
   <p class="muted small">The two automation events post only while that automation is on at
     <a href="/w/{{ ws.slug }}/automations">Automations</a>.</p>
-  <label class="check"><input type="checkbox" name="include_quotes"{% if slack_form and slack_form.get('include_quotes') %} checked{% endif %}>
+  <label class="check"><input type="checkbox" class="switch" role="switch" name="include_quotes"{% if slack_form and slack_form.get('include_quotes') %} checked{% endif %}>
     Include highlight quotes</label>
   <p class="muted small">Off by default. With it on, a tagged highlight's words appear in the channel too.</p>
-  <label class="check"><input type="checkbox" name="include_private"{% if slack_form and slack_form.get('include_private') %} checked{% endif %}>
+  <label class="check"><input type="checkbox" class="switch" role="switch" name="include_private"{% if slack_form and slack_form.get('include_private') %} checked{% endif %}>
     Also post events from private projects</label>
   <div><button>Add Slack channel</button></div>
 </form>
+</details>
 {% endif %}
 {% elif allowed %}
 <p class="muted small">A workspace can post to up to {{ slack_max }} Slack channels.</p>
 {% endif %}
 </section>
 
-<section id="notion">
-<h2>Notion</h2>
-<p class="muted small">Export a report to Notion as a page with its findings and quotes. In Notion, make an
-  internal integration (Settings → Connections → Develop or manage integrations), copy its token, and share the
-  parent page with that integration. Exports go under that page.</p>
+<section class="card pad set-card" id="notion">
+<div class="set-card-head"><h2>Notion</h2><span class="state{% if notion %} on{% endif %}">{{ 'Connected' if notion else 'Not connected' }}</span></div>
+<p class="muted small">Export a report to Notion as a page with its findings and quotes.</p>
 {% if notion %}
 <p class="small">Connected. Token ending {{ notion.key_hint }}, exports go under page <code>{{ notion.settings.parent_page_id }}</code>.
   Use <strong>Export to Notion</strong> on a report's page.</p>
@@ -87,6 +91,9 @@
 <p class="small muted">Notion needs <code>SECRET_KEY</code> set on this server, so the token can be stored encrypted.</p>
 {% else %}
 {% if notion_error %}<p class="error" role="alert">{{ notion_error }}</p>{% endif %}
+<details class="why set-fold"{% if notion_error %} open{% endif %}><summary>{{ 'Replace the token' if notion else 'Connect Notion' }}</summary>
+<p class="small">In Notion, make an internal integration (Settings → Connections → Develop or manage integrations), copy
+  its token, and share the parent page with that integration. Exports go under that page.</p>
 <form method="post" action="/w/{{ ws.slug }}/integrations/notion" class="stack">
   <label>Notion integration token <span class="muted small">Stored encrypted and not shown again.</span>
     <input name="token" type="password" required maxlength="200" autocomplete="off"></label>
@@ -94,12 +101,13 @@
     <input name="parent" required maxlength="300" value="{{ notion.settings.parent_page_id if notion else '' }}"></label>
   <div><button>{{ 'Replace token' if notion else 'Connect Notion' }}</button></div>
 </form>
+</details>
 {% endif %}
 {% endif %}
 </section>
 
-<section id="drive">
-<h2>Google Drive</h2>
+<section class="card pad set-card" id="drive">
+<div class="set-card-head"><h2>Google Drive</h2><span class="state{% if drive_on %} on{% endif %}">{{ 'On' if drive_on else 'Off on this server' }}</span></div>
 {% if drive_on %}
 <p class="muted small">People who can edit a project can import transcript files (.docx, .txt, .vtt and Google
   Docs) from their own Google Drive: <strong>Import from Google Drive</strong> under Upload transcripts on the
@@ -111,11 +119,12 @@
 {% endif %}
 </section>
 
-<section id="reports">
-<h2>Scheduled reports</h2>
-<p class="muted small">Email a report every week or every month. The email holds the report's title and links to
-  it, its PDF and its Markdown, never its text. Only people who can see the report's project get it, and each
-  email has a link to stop it.</p>
+<section class="card pad set-card" id="reports">
+<div class="set-card-head"><h2>Scheduled reports</h2>{% if report_schedules %}<span class="state on">{{ report_schedules|length }} scheduled</span>{% endif %}</div>
+<p class="muted small">Email a report every week or every month.</p>
+<details class="why"><summary>What the email holds</summary>
+  <p class="small">The report's title and links to it, its PDF and its Markdown, never its text. Only people who can see
+    the report's project get it, and each email has a link to stop it.</p></details>
 {% if not mail_on %}<p class="warn small">Email isn't set up on this server, so scheduled reports aren't sent.</p>{% endif %}
 {% if report_schedules %}
 <div class="table-scroll" tabindex="0" role="region" aria-label="Scheduled reports">
@@ -137,6 +146,7 @@
 {% endif %}
 {% if allowed %}
 {% if all_reports %}
+<details class="why set-fold"{% if not report_schedules %} open{% endif %}><summary>Schedule a report</summary>
 <form method="post" action="/w/{{ ws.slug }}/integrations/reports" class="stack">
   <label>Report <select name="report_id" required>
     {% for r, p in all_reports %}<option value="{{ r.id }}">{{ p.name }}: {{ r.title }}</option>{% endfor %}
@@ -145,9 +155,12 @@
   <label>Send to <select name="audience">{% for k, v in audiences.items() %}<option value="{{ k }}">{{ v|capitalize }}</option>{% endfor %}</select></label>
   <div><button>Schedule report</button></div>
 </form>
+</details>
 {% else %}
 <p class="muted small">No reports yet. Make one in a project first.</p>
 {% endif %}
 {% endif %}
 </section>
+</div>
+</div>
 {% endblock %}

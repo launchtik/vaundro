@@ -5,19 +5,36 @@
 {% block title %}Account{% endblock %}
 {% block crumbs %}<span>Your account</span>{% endblock %}
 {% block content %}
-<h1>Account</h1>
-<p class="muted small"><a href="#workspaces">Workspaces, plans and billing</a> · <a href="#tokens">API tokens</a> · <a href="#password">Password</a> ·
-  <a href="#two-factor">Two-factor sign-in</a> · <a href="#sessions">Sessions</a> · <a href="/account/email">Email settings</a> · <a href="#delete">Delete account</a></p>
-<div class="cols">
-<section class="main-col">
-  <h2 id="profile">Profile</h2>
+<div class="set-page">
+<header class="set-head"><h1>Account</h1>
+  <p class="muted">{{ user.email }}</p></header>
+<nav class="set-index" aria-label="Account sections">
+  <p class="set-index-h">On this page</p>
+  <ul class="plain">
+    <li><a href="#profile">Profile</a></li>
+    <li><a href="#workspaces">Workspaces, plans and billing</a></li>
+    <li><a href="#tokens">API tokens</a></li>
+    {% if not demo %}{% if sign_in_links or sign_in_more %}<li><a href="#sign-in">Sign-in methods</a></li>{% endif %}
+    <li><a href="#password">Password</a></li>
+    <li><a href="#two-factor">Two-factor sign-in</a></li>{% endif %}
+    <li><a href="#sessions">Sessions</a></li>
+    <li><a href="#delete">Delete account</a></li>
+  </ul>
+  <p class="set-index-h set-more">More</p>
+  <ul class="plain"><li><a href="/account/email">Email settings</a></li></ul>
+</nav>
+<div class="set-main">
+<section class="card pad set-card" id="profile">
+  <div class="set-card-head"><h2>Profile</h2></div>
   <form method="post" action="/account/profile" class="inline">
     <input name="name" value="{{ user.name or '' }}" placeholder="Your name" aria-label="Your name">
     <button>Save</button>
   </form>
   <p class="muted small">Email: {{ user.email }} · <a href="/account/email">Email settings</a></p>
+</section>
 
-  <h2 id="workspaces">Workspaces, plans and billing</h2>
+<section class="card pad set-card" id="workspaces">
+  <div class="set-card-head"><h2>Workspaces, plans and billing</h2></div>
   {% if manages_org %}<p class="small"><a href="/org">Organization</a>: people and roles across the workspaces your Business plan covers.</p>{% endif %}
   {% if ws_rows %}
   <ul class="plain small ws-center">
@@ -49,10 +66,13 @@
     {% endfor %}
   </ul>
   {% else %}<p class="muted small">None yet.</p>{% endif %}
+</section>
 
-  <h2 id="tokens">API tokens</h2>
-  <p class="muted small">For the JSON API and the MCP server. Send as <code>Authorization: Bearer &lt;token&gt;</code>.
-    A token can see every workspace you are in. Read tokens can only read.</p>
+<section class="card pad set-card" id="tokens">
+  <div class="set-card-head"><h2>API tokens</h2></div>
+  <p class="muted small">For the JSON API and the MCP server. Read tokens can only read.</p>
+  <details class="why"><summary>How to use one</summary>
+    <p class="small">Send it as <code>Authorization: Bearer &lt;token&gt;</code>. A token can see every workspace you are in.</p></details>
   {% if new_token %}
   <div class="flash secret" role="status">
     <p>New token “{{ new_token_name }}”. Copy it now: it is shown only once.</p>
@@ -82,10 +102,10 @@
       Over HTTP: run <code>vaundro-mcp --http</code> and send the token as a Bearer header. See the README.</p>
   </details>
 </section>
-<aside class="side-col">
   {% if not demo %}
   {% if sign_in_links or sign_in_more %}
-  <h2 id="sign-in">Sign-in methods</h2>
+<section class="card pad set-card" id="sign-in">
+  <div class="set-card-head"><h2>Sign-in methods</h2></div>
   <ul class="plain small sign-ins">
     {% for l in sign_in_links %}
     <li><strong>{{ l.label }}</strong>{% if l.email %} {{ l.email }}{% endif %}<br>
@@ -107,8 +127,10 @@
     </form>
   </details>
   {% endfor %}
+</section>
   {% endif %}
-  <h2 id="password">Password</h2>
+<section class="card pad set-card" id="password">
+  <div class="set-card-head"><h2>Password</h2></div>
   {% if pw_error %}<p class="error" role="alert">{{ pw_error }}</p>{% endif %}
   {% if has_password %}
   <form method="post" action="/account/password" class="stack small">
@@ -128,22 +150,25 @@
   <form method="post" action="/account/password/link" class="inline small"><button class="secondary">Email me a link to set one</button></form>
   {% endif %}
   {% endif %}
+</section>
   {% endif %}
   {% if not demo %}
-  <h2 id="two-factor">Two-factor sign-in</h2>
+<section class="card pad set-card" id="two-factor">
+  <div class="set-card-head"><h2>Two-factor sign-in</h2>
+    <span class="state{% if two_factor_on %} on{% endif %}">{{ 'On' if two_factor_on else 'Off' }}</span></div>
   {% if tf_error %}<p class="error" role="alert">{{ tf_error }}</p>{% endif %}
   {% if two_factor_on %}
-  <p class="small"><span class="badge">on</span> since {{ user.totp_enabled_at.strftime('%Y-%m-%d') }}.
+  <p class="small">On since {{ user.totp_enabled_at.strftime('%Y-%m-%d') }}.
     Logging in needs your password and a code from your authenticator app.
     {{ recovery_left }} recovery code{{ 's' if recovery_left != 1 }} left.</p>
-  <details class="small"><summary>Make new recovery codes</summary>
+  <details class="why set-fold"><summary>Make new recovery codes</summary>
     <form method="post" action="/account/2fa/recovery-codes" class="stack">
       <p class="muted">Your old codes stop working.</p>
       <label>Code from your app <input name="code" required autocomplete="one-time-code" maxlength="40"></label>
       <button class="secondary">Make new codes</button>
     </form>
   </details>
-  <details class="small"><summary>Turn off</summary>
+  <details class="why set-fold"><summary>Turn off</summary>
     {% if tf_owned %}
     <p>You own {% for w in tf_owned %}<a href="/w/{{ w.slug }}/settings#sign-in-rules">{{ w.name }}</a>{% if not loop.last %}, {% endif %}{% endfor %},
       which requires two-factor sign-in, so you can't turn yours off. Turn the rule off there first, or hand the workspace
@@ -172,23 +197,35 @@
   {% else %}
   <p class="small muted">Two-factor sign-in needs <code>SECRET_KEY</code> set on this server. Ask whoever runs it.</p>
   {% endif %}
+</section>
   {% endif %}
-  <h2 id="sessions">Sessions</h2>
+<section class="card pad set-card" id="sessions">
+  <div class="set-card-head"><h2>Sessions</h2><span class="state">{{ n_sessions }} device{{ 's' if n_sessions != 1 }}</span></div>
   <p class="muted small">Logged in on {{ n_sessions }} device{{ 's' if n_sessions != 1 }}.
     If you don't recognise one, log it out and change your password.</p>
-  <ul class="plain small sessions">
-    {% for s in sessions %}
+  {% macro session_li(s) %}
     <li><strong>{{ s.device }}</strong>{% if s.current %} <span class="badge">this device</span>{% endif %}<br>
       <span class="muted">Logged in {{ s.created_at.strftime('%Y-%m-%d') }} · last active {{ s.last_seen_at.strftime('%Y-%m-%d %H:%M') }} UTC</span>
       {% if not s.current %}<form method="post" action="/account/sessions/{{ s.handle }}/end" class="inline"><button class="secondary small">Log out</button></form>{% endif %}</li>
-    {% endfor %}
+    {% endmacro %}
+  <ul class="plain small sessions">
+    {% for s in sessions[:3] %}{{ session_li(s) }}{% endfor %}
   </ul>
+  {% if sessions|length > 3 %}
+  <details class="why"><summary>{{ sessions|length - 3 }} more device{{ 's' if sessions|length - 3 != 1 }}</summary>
+  <ul class="plain small sessions">
+    {% for s in sessions[3:] %}{{ session_li(s) }}{% endfor %}
+  </ul>
+  </details>
+  {% endif %}
   {% if n_sessions > 1 %}<form method="post" action="/account/sessions/end" class="inline small"><button class="secondary">Log out everywhere else</button></form>{% endif %}
+</section>
+<section class="card pad set-card set-danger" id="delete">
   {% if demo %}
-  <h2 id="delete">Delete account</h2>
+  <div class="set-card-head"><h2>Delete account</h2></div>
   <p class="small">Demo accounts delete themselves, with everything in them, {{ demo_ttl_hours }} hour{{ '' if demo_ttl_hours == 1 else 's' }} after they were made.</p>
   {% else %}
-  <h2 id="delete">Delete account</h2>
+  <div class="set-card-head"><h2>Delete account</h2></div>
   {% if del_error %}<p class="error" role="alert">{{ del_error }}</p>{% endif %}
   {% if plan.blocking %}
   <p class="small">You are the only owner of {% for w in plan.blocking %}<a href="/w/{{ w.slug }}/members">{{ w.name }}</a>{% if not loop.last %}, {% endif %}{% endfor %},
@@ -200,14 +237,17 @@
     Download an export first if you may need them.{% endif %}
     {% if plan.leaving %}You will leave {% for w, r in plan.leaving %}{{ w.name }}{% if not loop.last %}, {% endif %}{% endfor %}; what you added there stays, without your name.{% endif %}
     Your email address stays only in the activity logs, which are kept for at least a year. {{ backup_note() }}</p>
-  <form method="post" action="/account/delete" class="stack small" data-confirm="Delete your account?" data-confirm-text="This cannot be undone." data-confirm-action="Delete my account">
+  <details class="why set-fold"{% if del_error %} open{% endif %}><summary>Delete my account</summary>
+  <form method="post" action="/account/delete" class="stack small set-delete" data-confirm="Delete your account?" data-confirm-text="This cannot be undone." data-confirm-action="Delete my account">
     {{ pw_field() }}
     {% if two_factor_on %}<label>Code from your app or a recovery code <input name="code" required autocomplete="one-time-code" maxlength="40"></label>{% endif %}
     <label>Type <code>delete my account</code> <input name="confirm" required autocomplete="off"></label>
     <button class="danger">Delete my account</button>
   </form>
+  </details>
   {% endif %}
   {% endif %}
-</aside>
+</section>
+</div>
 </div>
 {% endblock %}

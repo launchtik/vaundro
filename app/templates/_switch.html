@@ -1,0 +1,18 @@
+{#- An on/off setting that saves when flipped (switch.js). The form posts `name=value` (the state it switches to);
+    without JavaScript the button does the same. Use:
+    {% from "_switch.html" import switch_form %}
+    {{ switch_form("/w/x/settings/report-sharing", on, "Report sharing", "on", "" if on else "on", "Turn on sharing", ...) }} -#}
+{% macro switch_form(action, on, label, name, value, button, confirm=None, confirm_text=None, confirm_action=None, disabled=False, on_text="On", off_text="Off") -%}
+<form method="post" action="{{ action }}" class="switch-form"{% if confirm %} data-confirm="{{ confirm }}"{% if confirm_text %} data-confirm-text="{{ confirm_text }}"{% endif %}{% if confirm_action %} data-confirm-action="{{ confirm_action }}"{% endif %}{% endif %}>
+  <input type="hidden" name="{{ name }}" value="{{ value }}">
+  <label class="switch-label"><input type="checkbox" class="switch" role="switch" aria-label="{{ label }}"{% if on %} checked{% endif %}{% if disabled %} disabled{% endif %}>
+    <span class="switch-state" aria-hidden="true"><span class="on">{{ on_text }}</span><span class="off">{{ off_text }}</span></span></label>
+  {% if not disabled %}<button class="secondary switch-fallback">{{ button }}</button>{% endif %}
+</form>
+{%- endmacro %}
+
+{#- A switch inside a bigger form (saved with the form's button): label text stays in the page for screen readers. -#}
+{% macro switch(name, on, label, disabled=False, on_text="On", off_text="Off", value=None) -%}
+<label class="switch-label"><input type="checkbox" class="switch" role="switch" name="{{ name }}"{% if value %} value="{{ value }}"{% endif %}{% if on %} checked{% endif %}{% if disabled %} disabled{% endif %}>
+  <span class="visually-hidden">{{ label }}</span><span class="switch-state" aria-hidden="true"><span class="on">{{ on_text }}</span><span class="off">{{ off_text }}</span></span></label>
+{%- endmacro %}

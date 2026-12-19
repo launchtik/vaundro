@@ -96,7 +96,7 @@ button.secondary:hover { border-color: var(--accent); color: var(--accent); filt
 button.danger { box-shadow: none; }
 button.link { box-shadow: none; transform: none; }
 .actions { display: flex; flex-wrap: wrap; gap: .6rem; }
-input:not([type=checkbox]):not([type=color]):not([type=file]), textarea, select { background: var(--card); border-color: var(--line); border-radius: var(--radius); }
+input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=file]), textarea, select { background: var(--card); border-color: var(--line); border-radius: var(--radius); }
 input:focus, textarea:focus, select:focus { border-color: var(--accent); }
 input[type=checkbox], input[type=radio] { accent-color: var(--accent); }
 input[type=color] { width: 2.2rem; height: 2rem; padding: 0; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
@@ -1213,3 +1213,59 @@ details.why > p { margin: .45rem 0 0; }
 .set-delete label { display: block; }
 .set-delete label input { display: block; margin-top: .3rem; }
 details.set-fold > form { margin-top: .7rem; }
+
+/* ---------- Switches: an on/off setting. A checkbox with role="switch"; the knob slides (and turns round
+   mid-slide if pressed again), the switch dips to .96 when pressed, and a saved one pulses once. ---------- */
+input.switch { -webkit-appearance: none; appearance: none; position: relative; flex: none; width: 2.6rem; height: 1.5rem; margin: 0;
+  border-radius: 999px; background: color-mix(in srgb, var(--fg) 22%, var(--card)); cursor: pointer; vertical-align: middle;
+  transition: background-color .22s var(--out), transform .16s var(--out); }
+input.switch::before { content: ""; position: absolute; top: 3px; left: 3px; width: calc(1.5rem - 6px); height: calc(1.5rem - 6px); border-radius: 50%;
+  background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .28); transition: transform .3s var(--spring); }
+input.switch:checked { background: var(--accent); }
+input.switch:checked::before { transform: translateX(1.1rem); }
+input.switch:active:not(:disabled) { transform: scale(.96); }
+input.switch:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+input.switch:disabled { opacity: .45; cursor: not-allowed; }
+input.switch.saved { animation: pulse .6s ease-out 1; }
+:root:not([data-mode=light]) input.switch:checked::before { background: var(--accent-ink); }
+.switch-form { margin: 0; }
+.switch-label { display: inline-flex; align-items: center; gap: .55rem; min-height: 2.25rem; cursor: pointer; font-size: .85rem; font-weight: 500; }
+.switch-label .switch-state { min-width: 4.5rem; color: var(--muted); }
+label.check:has(> input.switch) { gap: .6rem; min-height: 2.25rem; }
+.js .switch-fallback { display: none; }
+@media (prefers-reduced-motion: reduce) { input.switch, input.switch::before { transition: none; } input.switch.saved { animation: none; } }
+.set-card-switch { margin-left: auto; }
+.set-indent-sw { margin-left: 3.2rem; }
+.switch-state .on, .switch-label:has(input:checked) .switch-state .off { display: none; }
+.switch-label:has(input:checked) .switch-state .on { display: inline; color: var(--fg); }
+/* Options that matter only while their switch is on stay folded until it is. */
+.auto-card:has(.set-card-head input.switch:not(:checked)) .auto-opts { display: none; }
+.auto-opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: .7rem 1rem; margin-top: .9rem; padding-top: .9rem; border-top: 1px solid var(--line); }
+.auto-opts label { display: flex; flex-direction: column; gap: .3rem; font-size: .85rem; }
+.save-bar { position: sticky; bottom: 0; z-index: 5; display: flex; align-items: center; gap: .8rem; padding: .75rem 0; background: linear-gradient(transparent, var(--bg) 35%); }
+.set-narrow { max-width: 48rem; }
+/* Jump chips at the top of a card page (Integrations) */
+.set-chips { display: flex; flex-wrap: wrap; gap: .4rem; margin: .2rem 0 1.1rem; }
+.set-chips a { padding: .3rem .75rem; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--fg); font-size: .82rem; text-decoration: none; }
+.set-chips a:hover { border-color: var(--accent); color: var(--accent); }
+.plan-card h2 { margin: 0; font-family: var(--font-body); font-size: 1.3rem; }
+.plan-card .price-line { margin: .6rem 0 0; }
+.plan-card .price-line strong { font: 600 1.6rem/1.15 var(--font-body); letter-spacing: -.01em; }
+.plan-card .warn-list { margin: .8rem 0 0; }
+.set-card td .switch-form { margin-bottom: .2rem; }
+/* In a card head the switch sits flush right and its On/Off word grows to the left, so flipping never moves it. */
+.set-card-switch .switch-label { flex-direction: row-reverse; }
+.set-card-switch .switch-label .switch-state { min-width: 0; text-align: right; }
+.plan-card .price-line strong { font-size: 1.2rem; line-height: 1.3; }
+.plan-warn { margin: .9rem 0 0; font-size: .85rem; }
+.plan-warn > summary { cursor: pointer; color: var(--warn); font-weight: 600; }
+.plan-warn .warn-list { margin-top: .5rem; }
+.check > input[type=radio] { flex: none; }
+#meaning-search .check { align-items: flex-start; }
+#meaning-search .check > input { margin-top: .2rem; }
+/* Every switch that saves on its own reads "Off ◯" with the switch on the right edge. */
+.switch-form .switch-label { flex-direction: row-reverse; }
+.switch-form .switch-label .switch-state { min-width: 0; text-align: right; }
+.set-card-head:has(> .set-card-switch) { flex-wrap: nowrap; align-items: flex-start; }
+.set-card-head:has(> .set-card-switch) > h2 { flex: 1 1 auto; min-width: 0; }
+.set-card-switch { flex: none; }
