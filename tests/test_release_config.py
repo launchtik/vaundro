@@ -177,8 +177,8 @@ def test_paid_plans_switch(tmp_path):
         contact = 'href="mailto:hello@vaundro.com">Contact us</a>'
         for page in (index, visible("dovetail-alternative.html"), visible("vs-condens-aurelius.html")):
             assert (signup in page) == enabled
-            assert ('#waitlist">Join' in page) != enabled
-        assert ('id="waitlist-form"' in index) != enabled
+            assert '#waitlist">Join' not in page
+        assert 'id="waitlist-form"' not in index
         assert "set before launch" not in pricing
         assert (contact in pricing) == enabled
         if enabled:
@@ -194,5 +194,5 @@ def test_paid_plans_switch(tmp_path):
             assert f"trial includes {TRIAL.transcription_hours} hours" in index
             assert "Planned" in pricing.split("Single sign-on</th>")[1].split("</tr>")[0]
         else:
-            assert pricing.count('href="#waitlist">Join the waitlist') == 3
+            assert pricing.count('href="https://demo.vaundro.com/">Try the demo') == 3
     assert snapshot(repo) == before

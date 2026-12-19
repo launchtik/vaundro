@@ -416,7 +416,7 @@ Don't want to run a server? A hosted Vaundro is planned to open on 7 January
 a month for their first 12 months, or $190, $590 and $1,490 for the first year
 on a yearly plan. One flat price per plan,
 never per seat, with viewers free on every plan, still using your own AI key.
-Join the waitlist at [vaundro.com](https://vaundro.com#waitlist); the page's
+See the plans at [vaundro.com](https://vaundro.com#pricing); the page's
 source lives in [`site/`](site/).
 
 The plan and billing code for that service is in this repository and switched

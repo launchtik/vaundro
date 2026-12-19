@@ -72,13 +72,6 @@ def test_site_landmarks_have_their_own_names():
     assert not dupes, f"each aria-labelledby id should name one element: {dupes}"
 
 
-def test_waitlist_text_answers_have_a_length_limit():
-    html = (SITE / "index.html").read_text()
-    inputs = re.findall(r"<input\b[^>]*>", html)
-    free_text = [i for i in inputs if 'type="text"' in i]
-    assert free_text and all("maxlength=" in i for i in free_text), free_text
-
-
 def test_every_font_file_is_used():
     css = (SITE / "style.css").read_text()
     unused = [f.name for f in (SITE / "fonts").glob("*.woff2") if f"fonts/{f.name}" not in css]
