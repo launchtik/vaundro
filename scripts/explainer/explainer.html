@@ -11,8 +11,8 @@
 @font-face { font-family: Plex; src: url(../../site/fonts/ibm-plex-mono-latin-400-normal.woff2); font-weight: 400; }
 @font-face { font-family: Plex; src: url(../../site/fonts/ibm-plex-mono-latin-500-normal.woff2); font-weight: 500; }
 :root {
-  --bg: #fbfbf9; --fg: #1a1b22; --muted: #5d606b; --line: #dcdde3; --card: #fff; --soft: #eff1f7;
-  --accent: #1a43d4; --accent-soft: #e8edfd; --hl: #c9d5fc; --tag: rgba(226, 178, 3, .24);
+  --bg: #0f1116; --fg: #e6e7ec; --muted: #9a9daa; --line: #2b2e39; --card: #161921; --soft: #1d2130;
+  --accent: #86a0ff; --accent-soft: #1c2650; --hl: #2e4290; --tag: rgba(226, 178, 3, .24);
   --serif: Literata, Georgia, serif; --mono: Plex, ui-monospace, monospace;
 }
 * { box-sizing: border-box; margin: 0; }
@@ -20,11 +20,11 @@ html, body { background: var(--bg); }
 #s {
   position: relative; width: 960px; height: 540px; overflow: hidden; color: var(--fg);
   font: 400 14px/1.5 var(--mono);
-  background: var(--bg) radial-gradient(rgba(26, 67, 212, .09) 1px, transparent 1.2px) 0 0 / 24px 24px;
+  background: var(--bg) radial-gradient(rgba(134, 160, 255, .09) 1px, transparent 1.2px) 0 0 / 24px 24px;
 }
 .abs { position: absolute; will-change: transform, opacity; }
 .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px;
-  box-shadow: 0 1px 2px rgba(20, 22, 40, .05), 0 12px 32px -12px rgba(20, 22, 40, .16); }
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 14px 36px -12px rgba(0, 0, 0, .55); }
 .kicker { font: 500 12px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 .kicker b { color: var(--accent); font-weight: 500; margin-right: .6em; }
 .head { font: 600 34px/1.15 var(--serif); letter-spacing: -.01em; margin-top: 14px; }
@@ -70,7 +70,7 @@ html, body { background: var(--bg); }
     <p class="who">MINA OKAFOR · 01:38</p>
     <p class="q">I honestly didn't know you could skip until after I'd cancelled. <span class="mark" id="mk">I would have skipped every other week and stayed.</span></p>
     <div id="tg" style="margin-top:18px;display:flex;gap:8px;align-items:center">
-      <span class="chip" id="tg1">Skipping and pausing</span><span class="chip" id="tg2" style="background:rgba(26,67,212,.12)">Retention</span>
+      <span class="chip" id="tg1">Skipping and pausing</span><span class="chip" id="tg2" style="background:rgba(134,160,255,.16)">Retention</span>
     </div>
   </div>
 
@@ -98,7 +98,7 @@ html, body { background: var(--bg); }
   <!-- 5: end card -->
   <div class="abs" id="end" style="left:0;top:0;width:960px;height:540px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center">
     <p style="display:flex;align-items:center;gap:14px;font:600 52px/1 var(--serif);letter-spacing:-.015em">
-      <svg viewBox="0 0 24 24" width="44" height="44"><path fill="#1a43d4" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>Vaundro</p>
+      <svg viewBox="0 0 24 24" width="44" height="44"><path fill="#86a0ff" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>Vaundro</p>
     <p style="font:400 22px/1.4 var(--serif);margin-top:20px">Every customer interview, in one place you own.</p>
     <p class="muted" style="font-size:13px;margin-top:16px;letter-spacing:.04em">Open source · vaundro.com</p>
   </div>
@@ -158,7 +158,7 @@ function render(t) {
     on[r].forEach(function (d, j) {
       var k = out(p(t, 9400 + r * 160 + j * 170, 350));
       dots[d].className = k > 0 ? "on" : "";
-      dots[d].style.background = "rgba(26,67,212," + k + ")";
+      dots[d].style.background = "rgba(134,160,255," + k + ")";
       dots[d].style.transform = "scale(" + (0.6 + .4 * k) + ")";
     });
   }
