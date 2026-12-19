@@ -32,12 +32,13 @@ def via_for(request: Request) -> str:
 
 def record_view(db: Session, t: Transcript, workspace_id: uuid.UUID, user: User | None, via: str,
                 ip: str | None = None) -> TranscriptView:
-    if get_settings().demo_mode:  # the public demo stores no IP addresses
-        ip = None
     v = TranscriptView(workspace_id=workspace_id, project_id=t.project_id, transcript_id=t.id,
                        transcript_title=t.title, actor_id=user.id if user else None,
                        actor_email=user.email if user else None, via=via, ip=ip or None)
-    db.add(v)
+    # the public demo keeps no log: its rows can't be deleted for a year, so a visitor's titles would outlive their
+    # copy (and a script could fill the disk)
+    if not get_settings().demo_mode:
+        db.add(v)
     return v
 
 

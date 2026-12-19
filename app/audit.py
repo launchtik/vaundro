@@ -142,11 +142,11 @@ def record(db: Session, action: str, *, request: Request | None = None, actor: U
             ip = request.client.host
         if request.url.path.startswith("/api/"):
             details.setdefault("via", "API token" if request.headers.get("authorization") else "API")
-    if get_settings().demo_mode:  # the public demo stores no IP addresses
-        ip = None
     ev = AuditEvent(action=action, workspace_id=workspace_id, actor_id=actor.id if actor else None,
                     actor_email=actor.email if actor else actor_email, target=target, ip=ip or None,
                     details={k: v for k, v in details.items() if v is not None})
+    if get_settings().demo_mode:  # as access_log: rows nobody can delete for a year, of throwaway demo copies
+        return ev
     db.add(ev)
     from app import audit_stream  # imported here: it imports this module
     audit_stream.queue(db, ev)

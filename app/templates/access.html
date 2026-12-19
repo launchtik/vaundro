@@ -29,6 +29,6 @@
 </div>
 {% if older %}<p><a href="/w/{{ ws.slug }}/access?before={{ older }}{% if transcript %}&amp;transcript={{ transcript }}{% endif %}{% if f and f.query %}&amp;{{ f.query }}{% endif %}">Older entries</a></p>{% endif %}
 {% else %}
-<p>{{ 'No entries match these filters.' if f and f.active else 'Nothing recorded yet.' }}</p>
+<p>{{ 'The demo keeps no log: on your own workspace, every entry shows here.' if demo else 'No entries match these filters.' if f and f.active else 'Nothing recorded yet.' }}</p>
 {% endif %}
 {% endblock %}

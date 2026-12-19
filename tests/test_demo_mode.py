@@ -190,7 +190,7 @@ def test_ai_uses_prepared_answers_never_a_key(demo, monkeypatch):
         assert {r.provider for r in db.scalars(select(AIResult).where(AIResult.project_id == pid))} == {"demo"}
 
 
-def test_cleanup_deletes_copies_and_keeps_no_ips(demo):
+def test_cleanup_deletes_copies_and_keeps_no_logs(demo):
     c = demo()
     url = start(c)
     pid = url.rsplit("/", 1)[1]
@@ -199,14 +199,13 @@ def test_cleanup_deletes_copies_and_keeps_no_ips(demo):
     assert c.get(f"{url}/t/{t.id}").status_code == 200
     with SessionLocal() as db:
         ws_id = db.get(Project, pid).workspace_id
-        views = db.scalars(select(TranscriptView).where(TranscriptView.workspace_id == ws_id)).all()
-        assert views and all(v.ip is None for v in views)
+        # nothing in the access or activity logs, whose rows can't be deleted for a year
+        assert not db.scalars(select(TranscriptView).where(TranscriptView.workspace_id == ws_id)).all()
         assert demo_mode.cleanup(db, timedelta(hours=1)) == 0  # too young
         assert demo_mode.cleanup(db, timedelta(0)) >= 1
         assert db.get(Workspace, ws_id) is None
         assert not db.scalars(select(User).where(User.email.like("%@demo.invalid"))).all()
-        events = db.scalars(select(AuditEvent).where(AuditEvent.workspace_id == ws_id)).all()
-        assert events and all(e.ip is None for e in events)
+        assert not db.scalars(select(AuditEvent).where(AuditEvent.workspace_id == ws_id)).all()
         assert db.scalars(select(User).where(User.email == MAIN_EMAIL)).first() is not None  # real accounts stay
     assert c.get(url, follow_redirects=False).status_code == 303  # the session went with the account
 
@@ -266,6 +265,17 @@ def test_start_limiter_groups_ipv6_and_caps_everyone(monkeypatch):
     assert lim.allow("::ffff:192.0.2.1") and not lim.allow("192.0.2.1")  # mapped IPv4 is the same address
     assert not lim.allow("192.0.2.200")  # three starts this minute from everyone
     assert not lim.allow("not-an-address")
+
+
+def test_one_ipv6_allocation_cannot_fill_the_demo(monkeypatch):
+    s = get_settings()
+    monkeypatch.setattr(s, "demo_starts_per_hour", 2)
+    monkeypatch.setattr(s, "demo_starts_per_minute", 1000)
+    lim = demo_mode.StartLimiter()
+    # one /56 is 256 /64s: rotating through them stops at 4 x the per-/64 allowance for the whole /48
+    allowed = sum(lim.allow(f"2001:db8:7:{i:x}00::1") for i in range(256))
+    assert allowed == 8
+    assert lim.allow("2001:db8:8::1")  # another /48 is someone else
 
 
 def test_demo_entry_title_and_start_here_guide(demo):
