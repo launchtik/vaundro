@@ -29,9 +29,9 @@
 /* The rail: a grey line, its blue ink (--read, 0–1, from pages.js) and the dot at your section */
 .toc::before, .toc::after { content: ""; position: absolute; left: 4px; top: 2rem; width: 2px; }
 .toc::before { bottom: 6px; background: var(--line); }
-.toc::after { height: calc((100% - 2rem - 6px) * var(--read, 0)); background: var(--accent); box-shadow: 0 0 12px rgba(138, 162, 255, .5); }
+.toc::after { height: calc((100% - 2rem - 6px) * var(--read, 0)); background: var(--accent); }
 .toc .rider { position: absolute; left: 0; width: 10px; height: 10px; margin-top: -5px; border-radius: 50%; background: var(--accent);
-  box-shadow: 0 0 0 4px rgba(138, 162, 255, .2); transition: top .35s var(--out); }
+  box-shadow: 0 0 0 4px var(--ground); transition: top .35s var(--out); }
 
 .prose { max-width: 44rem; }
 .prose section { margin-bottom: 52px; scroll-margin-top: calc(var(--topH) + 24px); }

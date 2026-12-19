@@ -356,7 +356,7 @@ footer { border-top: 1px solid var(--line-soft); padding: 2.2rem 0 3rem; font-si
 .film h2 { font-size: clamp(2.2rem, 4.6vw, 3.6rem); text-align: center; }
 .film-frame { position: relative; margin: clamp(28px, 4vw, 48px) auto 0; max-width: 1180px; transform-origin: 50% 100%; }
 .film-frame video { display: block; width: 100%; height: auto; border-radius: 14px; border: 1px solid var(--line); background: #0f1116;
-  box-shadow: 0 40px 120px -40px rgba(70, 92, 220, .35), 0 20px 60px rgba(0, 0, 0, .5); }
+  box-shadow: 0 40px 100px -30px rgba(0, 0, 0, .85); }
 .film-frame figcaption { margin-top: 1rem; text-align: center; color: var(--muted); font-size: 13.5px; }
 .film-toggle { position: absolute; right: 14px; top: 14px; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%;
   border: 1px solid #3a3a44; background: rgba(12, 12, 15, .72); color: #fff; cursor: pointer; }
