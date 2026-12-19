@@ -51,7 +51,7 @@ covered by this policy.
 | AI settings | The customer's AI provider API key (encrypted at rest; only the last four characters are shown) and model choice | Running AI analysis the customer requests on its own provider account (§7) | Contract |
 | Billing | Name, email, plan, payment status, and for each payment the amount, currency, date and invoice number | Giving access to the plan the customer bought, support and our accounts. Checkout itself is run by **Polar** under its own privacy policy (§4): we don't receive card numbers or billing addresses | Contract; legal obligation for tax records |
 | Support | Emails you send us and our replies | Answering your questions | Contract / your request |
-| Waitlist | Email address; optional team size and current tool | Sending one launch notice for hosted Vaundro. This is not consent to ongoing marketing email, which we would ask for separately | Consent (PIPA Art. 15(1)(1)); 정보통신망법 Art. 50 for any promotional email |
+| Waitlist (closed 19 December 2026) | Email address; optional team size and current tool | Collected to send one launch notice for hosted Vaundro. The waitlist is closed and no launch notice will be sent. This was not consent to ongoing marketing email | Consent (PIPA Art. 15(1)(1)); 정보통신망법 Art. 50 for any promotional email |
 
 We do not collect resident registration numbers or other unique identifiers, and we do not
 knowingly collect information from children under 14. Hosted Vaundro is offered to businesses
@@ -76,7 +76,7 @@ analytics or error-monitoring tools.
 | Backups | Encrypted nightly copies of the database, deleted by the storage's deletion rule after 30 days |
 | Billing records we keep | 5 years for tax purposes (Framework Act on National Taxes Art. 85-3). Polar keeps its own records under its policy |
 | Support emails | 3 years after the last message |
-| Waitlist | Unsubscribe, or 30 days after the launch email |
+| Waitlist | Unsubscribe or a deletion request, or 6 February 2027, whichever comes first |
 
 When the retention period ends or the purpose is achieved, we delete electronic data so that it
 cannot be recovered in ordinary use, and shred any paper records. Deleted data can remain in
@@ -109,7 +109,7 @@ Polar does not receive Customer Content.
 |---|---|---|
 | Railway Corporation | Servers and database for the hosted application | All data in §2 and Customer Content |
 | Cloudflare, Inc. | R2 object storage for encrypted database backups | Encrypted copies of all data in §2 and Customer Content |
-| Kit Inc. | Waitlist storage and launch emails | Waitlist data |
+| Kit Inc. | Waitlist storage until it is deleted | Waitlist data |
 | Plus Five Five, Inc. (Resend) | Account and billing emails: password reset links, sign-up address checks, invitations a workspace owner chooses to email, trial and failed-payment notices | Email address, message content |
 | Functional Software, Inc. d/b/a Sentry | Error reports from the app and the transcription worker | Error type, place in Vaundro's code, route pattern, app version and time. Email addresses, IP addresses, quoted text, long numbers and keys are removed before sending; no Customer Content, cookies, sign-in headers or form contents are sent |
 
@@ -130,7 +130,7 @@ form. For interview participants, the customer that uploaded the interview estab
 |---|---|---|---|---|
 | Railway Corporation (privacy@railway.com) | United States (the service is deployed in Railway's US East region) | All data in §2, Customer Content | Continuously while you use the service, over encrypted connections | Hosting; retention as in §3 |
 | Cloudflare, Inc. (privacyquestions@cloudflare.com) | A Cloudflare storage region chosen by Cloudflare; Cloudflare stores data mainly in the United States and the European Economic Area | Encrypted database backups | Nightly, encrypted before they leave the server | Backups; deleted after 30 days |
-| Kit Inc. (legal@kit.com) | United States (and other countries, per Kit's privacy policy) | Waitlist data | On sign-up or when an email is sent | Sending email; as in §3 |
+| Kit Inc. (legal@kit.com) | United States (and other countries, per Kit's privacy policy) | Waitlist data | On sign-up | Storing the list; as in §3 |
 | Plus Five Five, Inc. (Resend; support@resend.com) | United States | Account email address, message content | When an account or billing email is sent, over encrypted connections | Sending account and billing emails; kept under Resend's retention terms |
 | Functional Software, Inc. d/b/a Sentry (compliance@sentry.io) | Error reports stored in Germany (Frankfurt); Sentry account and project settings in the United States | Error details as in §5, with personal information removed before sending | When the app or worker hits an error, over HTTPS | Finding and fixing errors; kept under Sentry's retention terms |
 | Polar Software, Inc., independent controller (privacy@polar.sh) | United States, and other countries under Polar's privacy policy | Checkout and billing data | At checkout, over HTTPS | Payment and tax; under Polar's policy (§4) |

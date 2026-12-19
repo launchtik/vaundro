@@ -222,7 +222,7 @@
       <nav>
         <a href="#pricing">Pricing</a>
         <!-- release:if not paid_plans -->
-        <a href="#waitlist">Waitlist</a>
+        <a href="#waitlist">Get started</a>
         <!-- release:end -->
         <!-- release:if paid_plans (off)
         <a href="https://app.vaundro.com/signup">Start free trial</a>
@@ -248,7 +248,7 @@
     <a href="#pricing" aria-label="Pricing"><span class="n">06 </span><span class="t">Pricing</span></a>
     <a href="#faq" aria-label="FAQ"><span class="n">07 </span><span class="t">FAQ</span></a>
     <!-- release:if not paid_plans -->
-    <a href="#waitlist" aria-label="Waitlist"><span class="n">08 </span><span class="t">Waitlist</span></a>
+    <a href="#waitlist" aria-label="Get started"><span class="n">08 </span><span class="t">Get started</span></a>
     <!-- release:end -->
     <!-- release:if paid_plans (off)
     <a href="#waitlist" aria-label="Get started"><span class="n">08 </span><span class="t">Get started</span></a>
@@ -275,7 +275,7 @@
           <!-- release:end -->
         </div>
         <!-- release:if not paid_plans -->
-        <p class="cta-more"><a href="#waitlist">Or join the hosted waitlist</a></p>
+        <p class="cta-more"><a href="#pricing">Hosted plans open on 7 January 2027</a></p>
         <p class="cta-note">No signup required. You get your own private copy of a sample
           workspace.</p>
         <!-- release:end -->
@@ -619,7 +619,7 @@
             <li>Standard DPA and email support</li>
           </ul>
           <!-- release:if not paid_plans -->
-          <a class="btn" href="#waitlist">Join the waitlist</a>
+          <a class="btn" href="https://demo.vaundro.com/">Try the demo</a>
           <!-- release:end -->
           <!-- release:if paid_plans (off)
           <a class="btn" href="https://app.vaundro.com/signup">Start free trial</a>
@@ -644,7 +644,7 @@
             <li>Version history, automations, Slack and Notion</li>
           </ul>
           <!-- release:if not paid_plans -->
-          <a class="btn primary" href="#waitlist">Join the waitlist</a>
+          <a class="btn primary" href="https://demo.vaundro.com/">Try the demo</a>
           <!-- release:end -->
           <!-- release:if paid_plans (off)
           <a class="btn primary" href="https://app.vaundro.com/signup">Start free trial</a>
@@ -667,7 +667,7 @@
             <li>Priority support</li>
           </ul>
           <!-- release:if not paid_plans -->
-          <a class="btn" href="#waitlist">Join the waitlist</a>
+          <a class="btn" href="https://demo.vaundro.com/">Try the demo</a>
           <!-- release:end -->
           <!-- release:if paid_plans (off)
           <a class="btn" href="mailto:hello@vaundro.com">Contact us</a>
@@ -881,16 +881,15 @@
       </div>
     </section>
 
-    <!-- 9. Final call to action and waitlist -->
+    <!-- 9. Final call to action (id "waitlist" kept so old links still land) -->
     <section id="waitlist" class="waitlist wrap">
       <div class="waitlist-grid">
         <div>
           <p class="label">Get started</p>
           <!-- release:if not paid_plans -->
-          <h2 class="big">Try it today, or wait for hosted</h2>
-          <p class="sub">The demo is the whole app on made-up interviews, with no signup.
-            Hosted Vaundro opens on 7 January 2027; join the waitlist and we'll email you when
-            it does.</p>
+          <h2 class="big">Try it today. Hosted opens 7 January</h2>
+          <p class="sub">The demo is the whole app on made-up interviews, with no signup. Self-host
+            it for free now, or start a hosted plan when they open on 7 January 2027.</p>
           <!-- release:end -->
           <!-- release:if paid_plans (off)
           <h2 class="big">Try Vaundro</h2>
@@ -903,48 +902,8 @@
           <a class="btn" href="https://github.com/launchtik/vaundro">View on GitHub</a>
           <!-- release:end -->
         </div>
-      <!--
-        Kit form "Vaundro waitlist" (new Kit account, 13 Dec 2026). To switch
-        services, put the new URL in both action and data-endpoint:
-          Kit:        https://app.kit.com/forms/FORM_ID/subscriptions
-          Buttondown: https://buttondown.com/api/emails/embed-subscribe/USERNAME
-          Formspree:  https://formspree.io/f/FORM_ID
-        The script below works out the service from the URL and renames the
-        fields to what that service expects (see docs/website.md). An unknown
-        URL shows a "not open yet" notice and sends nothing.
-      -->
       <!-- release:if not paid_plans -->
-      <form id="waitlist-form" method="post"
-            action="https://app.kit.com/forms/10326813/subscriptions"
-            data-endpoint="https://app.kit.com/forms/10326813/subscriptions">
-        <label for="email">Work email</label>
-        <input id="email" name="email_address" type="email" required autocomplete="email" placeholder="you@company.com">
-
-        <label for="team_size">Team size <span class="opt">(optional)</span></label>
-        <span class="select">
-          <select id="team_size" name="fields[team_size]">
-            <option value="">Choose one</option>
-            <option>Just me</option>
-            <option>2–5</option>
-            <option>6–20</option>
-            <option>More than 20</option>
-          </select>
-        </span>
-
-        <label for="current_tool">What do you use for interviews today? <span class="opt">(optional)</span></label>
-        <input id="current_tool" name="fields[current_tool]" type="text" maxlength="200" placeholder="Dovetail, Notion, spreadsheets…">
-
-        <label class="consent">
-          <input id="consent" name="fields[waitlist_consent]" type="checkbox" value="yes" required>
-          <span>I agree that Vaundro may use my email address (and the optional answers above)
-            only to send me news about the hosted Vaundro launch. Every email has an unsubscribe
-            link, and the list is deleted 30 days after the launch email. You can refuse, but then we can't add you
-            to the waitlist. See the <a href="privacy.html">waitlist privacy notice</a>.</span>
-        </label>
-
-        <button class="btn primary" type="submit">Join the waitlist</button>
-        <p id="form-message" class="form-message" role="status" aria-live="polite"></p>
-      </form>
+      <div><a class="btn" href="#pricing">See the plans</a></div>
       <!-- release:end -->
       <!-- release:if paid_plans (off)
       <div><a class="btn primary" href="https://app.vaundro.com/signup">Start free trial</a></div>
@@ -1012,133 +971,6 @@
       window.addEventListener("resize", function () { place(bar.querySelector('[aria-pressed="true"]')); });
     })();
   </script>
-  <!-- release:if not paid_plans -->
-  <script>
-    (function () {
-      var form = document.getElementById("waitlist-form");
-      var message = document.getElementById("form-message");
-
-      // Check the fields here and say what's missing in the form's own message line,
-      // instead of the browser's bubble. Without JavaScript the browser still checks.
-      form.noValidate = true;
-      var SAY = {
-        email: function (f) {
-          return f.validity.valueMissing ? "Please enter your work email."
-            : "Please check your email address. It should look like you@company.com.";
-        },
-        consent: function () { return "Please tick the box to agree, so we can add you to the waitlist."; }
-      };
-      var complaint = null; // the field the message is about
-      function mark(field, bad) {
-        if (bad) {
-          field.setAttribute("aria-invalid", "true");
-          field.setAttribute("aria-describedby", "form-message");
-        } else {
-          field.removeAttribute("aria-invalid");
-          field.removeAttribute("aria-describedby");
-        }
-      }
-      function firstProblem() {
-        var first = null;
-        Array.prototype.forEach.call(form.elements, function (field) {
-          if (!field.willValidate) { return; }
-          var bad = !field.validity.valid;
-          mark(field, bad);
-          if (bad && !first) { first = field; }
-        });
-        return first;
-      }
-      function recheck(event) {
-        var field = event.target;
-        if (!field.hasAttribute("aria-invalid") || !field.validity.valid) { return; }
-        mark(field, false);
-        if (field === complaint) { message.textContent = ""; message.classList.remove("is-error"); complaint = null; }
-      }
-      form.addEventListener("input", recheck);
-      form.addEventListener("change", recheck);
-
-      // Field names each service expects, keyed by the inputs' ids (email,
-      // team_size, current_tool, consent). The HTML already uses Kit's names so
-      // the form also works without JavaScript. Kit needs custom fields named team_size,
-      // current_tool and waitlist_consent made in Kit first (unknown ones are
-      // dropped); Buttondown stores metadata__* as subscriber metadata.
-      var SERVICES = {
-        kit: { submit: "native", rename: { email: "email_address",
-          team_size: "fields[team_size]", current_tool: "fields[current_tool]",
-          consent: "fields[waitlist_consent]" } },
-        buttondown: { submit: "native", hidden: { embed: "1" }, rename: { email: "email",
-          team_size: "metadata__team_size", current_tool: "metadata__current_tool",
-          consent: "metadata__waitlist_consent" } },
-        formspree: { submit: "fetch", rename: { email: "email", team_size: "team_size",
-          current_tool: "current_tool", consent: "consent" } }
-      };
-
-      function serviceFor(endpoint) {
-        var host;
-        try { host = new URL(endpoint).hostname; } catch (e) { return null; }
-        if (/(^|\.)(kit|convertkit)\.com$/.test(host)) { return "kit"; }
-        if (/(^|\.)buttondown\.(com|email)$/.test(host)) { return "buttondown"; }
-        if (/(^|\.)formspree\.io$/.test(host)) { return "formspree"; }
-        return null;
-      }
-
-      form.addEventListener("submit", function (event) {
-        var bad = firstProblem();
-        if (bad) {
-          event.preventDefault();
-          message.textContent = SAY[bad.id] ? SAY[bad.id](bad) : "Please fill in the marked field.";
-          message.classList.add("is-error");
-          complaint = bad;
-          bad.focus();
-          return;
-        }
-        complaint = null;
-        message.classList.remove("is-error");
-        var endpoint = form.getAttribute("data-endpoint") || "";
-        var name = serviceFor(endpoint);
-        if (endpoint.indexOf("REPLACE_WITH_FORM_ENDPOINT") !== -1 || !name) {
-          event.preventDefault();
-          message.textContent = "The waitlist isn't open yet. Please check back soon.";
-          return;
-        }
-        var service = SERVICES[name];
-        if (service.submit === "native") {
-          // Kit and Buttondown want a normal form post (Buttondown may show a
-          // check page), so rename the fields and let the browser send it.
-          form.setAttribute("action", endpoint);
-          Object.keys(service.rename).forEach(function (from) {
-            var field = document.getElementById(from);
-            if (field) { field.name = service.rename[from]; }
-          });
-          Object.keys(service.hidden || {}).forEach(function (key) {
-            if (form.elements[key]) { return; }
-            var input = document.createElement("input");
-            input.type = "hidden"; input.name = key; input.value = service.hidden[key];
-            form.appendChild(input);
-          });
-          message.textContent = "Sending…";
-          return;
-        }
-        event.preventDefault();
-        Object.keys(service.rename).forEach(function (from) {
-          var field = document.getElementById(from);
-          if (field) { field.name = service.rename[from]; }
-        });
-        message.textContent = "Sending…";
-        fetch(endpoint, { method: "POST", body: new FormData(form), headers: { "Accept": "application/json" } })
-          .then(function (res) {
-            if (!res.ok) { throw new Error("bad status"); }
-            form.reset();
-            message.textContent = "Thanks! You're on the list.";
-          })
-          .catch(function () {
-            message.textContent = "Something went wrong. Please try again.";
-            message.classList.add("is-error");
-          });
-      });
-    })();
-  </script>
-  <!-- release:end -->
 
 
 

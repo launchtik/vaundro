@@ -232,13 +232,13 @@ Checked by running `services.search` on the sample interviews (Postgres 16, 14 D
 | Hosted plans with payments | Planned, 7 January 2027. Plan and billing code is built and off (`HOSTED=false`); not tested against a real Polar account | `app/billing/`, `docs/hosted.md` |
 | Hosting region | Railway, United States (US East) | Pricing FAQ, comparison pages |
 | Nightly backups on the hosted service | Running since 18 Dec 2026 (encrypted copy to R2); restore drill done the same day | `/healthz/backup`, `docs/backups.md` |
-| Waitlist | Available | Kit form on vaundro.com |
+| Waitlist | Closed 19 Dec 2026, removed from the site; no launch email; Kit list to be deleted by 6 Feb 2027 | `site/privacy.html` |
 | Public demo | Available | demo.vaundro.com, `DEMO_MODE=true`, prepared AI answers, no uploads |
 
 ## Pricing
 
-The homepage and both comparison pages show the waitlist until Donghwa enables
-`paid_plans` in `release.toml`. The enabled pages show monthly transcription hours,
+Before Donghwa enables
+`paid_plans` in `release.toml`, the plan buttons open the demo. The enabled pages show monthly transcription hours,
 Starter and Team trial links and a Business contact link (`tests/test_release_config.py`).
 
 Limits live in `PLANS` in `app/billing/__init__.py` and in `site/index.html`.

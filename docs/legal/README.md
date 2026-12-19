@@ -111,6 +111,10 @@ Kept as the record of what was asked; each is now settled in the published texts
     separate from consent to ongoing marketing email (정보통신망법 Art. 50). The notice and
     consent text now say the consent covers launch news only. If ongoing marketing emails are
     ever wanted, the form needs a second, optional checkbox; none was added.
+    19 Dec 2026 (not seen by the lawyer): the waitlist closed and the form was removed; no launch
+    notice is sent. `site/privacy.html` and the privacy policy (English and Korean) now say so and
+    give 6 Feb 2027 as the latest deletion date (the old promise was 30 days after the launch
+    email, and hosted plans open 7 Jan 2027). The maintainer deletes the Kit list.
 14. Promotional pricing. Introductory prices are described as limited-time and withdrawable for
     new subscriptions; the internal cap on founding customers is not advertised. Confirm checkout
     shows the introductory amount, its period and the renewal price.

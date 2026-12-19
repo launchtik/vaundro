@@ -3,12 +3,12 @@
 Notes for the static site in `site/`. They live here, outside `site/`, because Cloudflare Pages
 publishes every file in that folder. File names below are relative to `site/`.
 
-The static website, with the hosted Vaundro waitlist: `index.html` and `style.css`,
+The static website: `index.html` and `style.css`,
 plus `dovetail-alternative.html` and `vs-condens-aurelius.html` (honest comparisons with
 Dovetail, Condens and Aurelius; recheck their facts against each company's own pages before
 each launch post, and update the date on each), and the trust pages `security.html`,
 `data.html`, `about.html` and `roadmap.html`, the "Get Vaundro" page `get.html` (where the demo
-bar and the end of the demo's "Start here" sheet send people: self-host or the hosted waitlist), the waitlist privacy notice `privacy.html` and
+bar and the end of the demo's "Start here" sheet send people: self-host or the hosted plans), the waitlist privacy notice `privacy.html` (the waitlist closed on 19 Dec 2026; the notice stays until the Kit list is deleted, by 6 Feb 2027) and
 `404.html` (styled by `pages.css` on top of `style.css`;
 every claim on them comes from `docs/feature-inventory.md` and the code, so update them
 together), and `.well-known/security.txt` (renew its `Expires` date within a year),
@@ -18,7 +18,7 @@ From release day, Cloudflare Web Analytics and `count.js` count visits without c
 
 The home page runs in this order: hero, how it works (four steps on the demo's Larder
 interviews, each with a real screen of the app), AI analysis, privacy, imports and Dovetail
-migration, MCP and API, pricing, questions, and the waitlist. Every claim on it should match
+migration, MCP and API, pricing, questions, and get started (`#waitlist`, the old anchor, kept so old links still land). Every claim on it should match
 `docs/feature-inventory.md`; change both together.
 
 Meant to be served at https://vaundro.com from Cloudflare Pages (the domain's DNS is on
@@ -26,7 +26,7 @@ Cloudflare). The hosted app itself runs on Railway at https://app.vaundro.com. B
 the hosted plans open on 7 January 2027.
 
 The `paid_plans` switch in `release.toml` controls the homepage and both comparison pages.
-While false, visitors see the waitlist. When true, Starter and Team link to
+While false, the plan buttons open the demo and the page says hosted plans open on 7 January 2027 (there is no waitlist since 19 Dec 2026). When true, Starter and Team link to
 https://app.vaundro.com/signup and Business links to hello@vaundro.com. Keep the monthly
 hours in the cards and tables aligned with `PLANS` in `app/billing/__init__.py`. Business
 shares its hours across workspaces. The trial has its own allowance in `TRIAL`.
@@ -41,21 +41,8 @@ Pages project's Custom domains.
 
 Before publishing:
 
-1. Done 13 Dec 2026: the form posts to Kit (`https://app.kit.com/forms/10326813/subscriptions`,
-   in both `action` and `data-endpoint` on the form in `index.html`). To switch services, put
-   the new URL in both places.
-   The script recognises three services from the URL and sends each the field names it
-   expects; any other URL keeps the "The waitlist isn't open yet" notice and sends nothing.
-
-   | Service | URL to paste | How it sends | Set up in the service |
-   |---|---|---|---|
-   | Kit | `https://app.kit.com/forms/FORM_ID/subscriptions` | Normal form post with the names in the HTML (`email_address`, `fields[...]`) | Make a form; turn on double opt-in (incentive email); add custom fields `team_size`, `current_tool`, `waitlist_consent`; check where Kit sends people after they sign up |
-   | Buttondown | `https://buttondown.com/api/emails/embed-subscribe/USERNAME` | Normal form post with `embed=1`; extra answers as `metadata__...` | Double opt-in is on by default; keep it on |
-   | Formspree | `https://formspree.io/f/FORM_ID` | `fetch` with `Accept: application/json`, names unchanged | Collects sign-ups only; the launch email and unsubscribe link need another tool |
-
-   Kit and Buttondown open their own confirmation page after sending (Buttondown may
-   ask for a check first, so it can't be sent with `fetch`). Without JavaScript the
-   form posts the names written in the HTML, which are Kit's.
+1. Done 13 Dec 2026, undone 19 Dec 2026: the waitlist form (Kit) was removed at the maintainer's
+   request. Nothing on the site collects email addresses now.
 2. Done 14 Dec 2026: plan names, prices and limits are decided (HTML comment above the plans,
    and `PLANS` in `app/billing/__init__.py`; change both together).
 3. Done 15 Dec 2026: the waitlist privacy notice `privacy.html` is final (no draft banner,

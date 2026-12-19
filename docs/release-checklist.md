@@ -39,8 +39,8 @@ Written 14 December 2026, after transcription (#22) was merged; decisions update
      ([transcription.md](transcription.md#railway)).
    - **Dovetail comparison page** (`site/dovetail-alternative.html`): transcription row,
      strengths lists and "Which one fits" updated; English-only accuracy stated.
-   - **Waitlist consent wording** in `site/index.html`: stays as it is for launch, since
-     the waitlist takes no payments.
+   - **Waitlist**: removed from the site on 19 Dec 2026; no launch email is sent. Delete the Kit
+     list by 6 Feb 2027, as `site/privacy.html` and the privacy policy promise.
 5. Done 18 Dec 2026: the lawyer approved the `docs/legal/` texts; they are published on
    vaundro.com and take effect on 7 January 2027.
 6. **Maintainer**, decide: the demo blocks uploads, so it can't show transcription.
