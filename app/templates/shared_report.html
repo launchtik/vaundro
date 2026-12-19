@@ -8,7 +8,8 @@
 </li>
 {%- endmacro %}
 {% block content %}
-<p class="shared-banner">Shared with you{% if share.expires_at %} until {{ share.expires_at.strftime('%-d %b %Y') }}{% endif %}. Read only.</p>
+{% if portal %}<p class="shared-banner"><a href="/portal">{{ portal.portal.name }}</a> · Published by {{ portal.ws.name }}.</p>
+{% else %}<p class="shared-banner">Shared with you{% if share.expires_at %} until {{ share.expires_at.strftime('%-d %b %Y') }}{% endif %}. Read only.</p>{% endif %}
 <article class="report{{ ' branded' if brand }}"{% if brand and brand.color %} style="--brand: {{ brand.color }}"{% endif %}>
 {% if brand and brand.logo_src %}<p class="brand-logo"><img src="{{ brand.logo_src }}" alt="" height="48"></p>{% endif %}
 <header class="report-head">
@@ -63,5 +64,19 @@
 {% endif %}
 {% if brand and brand.footer %}<footer class="brand-foot small">{{ brand.footer }}</footer>{% endif %}
 </article>
+{% if portal %}
+<section class="report-sec" id="comments">
+  <h2>Comments <small class="muted">{{ portal_comments|length }}</small></h2>
+  <p class="small muted">Only {{ portal.ws.name }} and the people in {{ portal.portal.name }} see these.</p>
+  {% for c in portal_comments %}
+  <div class="comment" id="c-{{ c.id }}"><p class="small"><strong>{{ c.author_name }}</strong> <span class="muted">{{ c.created_at.strftime('%-d %b %Y, %H:%M') }} UTC</span></p><p class="pre">{{ c.body }}</p></div>
+  {% endfor %}
+  <form method="post" action="/portal/r/{{ item.id }}/comments" class="stack">
+    {% if comment_error %}<p class="warn-note" role="alert">{{ comment_error }}</p>{% endif %}
+    <label>Your comment <textarea name="body" rows="4" maxlength="5000" required>{{ comment_body or '' }}</textarea></label>
+    <p><button>Send comment</button></p>
+  </form>
+</section>
+{% endif %}
 <p class="small muted">Made with {{ app_name }}.</p>
 {% endblock %}

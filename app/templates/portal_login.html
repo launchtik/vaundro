@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block fulltitle %}Client portal · {{ app_name }}{% endblock %}
+{% block head %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+{% block content %}
+<div class="shared-gate">
+  <h1>Client portal</h1>
+  {% if confirm %}
+  <p>Sign in as {{ email }}.</p>
+  <form method="post" action="/portal/signin/{{ confirm }}"><p><button>Sign in</button></p></form>
+  {% else %}
+  {% if error %}<p class="warn-note" role="alert">{{ error }}</p>{% endif %}
+  {% if sent %}<p role="status">{{ sent }}</p>{% endif %}
+  {% if mail_on %}
+  <p>Enter the address you were invited with, and we'll email you a link to sign in. There is no password.</p>
+  <form method="post" action="/portal/login" class="stack">
+    <label>Email <input name="email" type="email" required autocomplete="email" value="{{ email or '' }}"></label>
+    <p><button>Email me a link</button></p>
+  </form>
+  {% else %}
+  <p>Sign in with the link the team that invited you sent. If it has expired, ask them for a new one.</p>
+  {% endif %}
+  {% endif %}
+</div>
+{% endblock %}

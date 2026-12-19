@@ -49,7 +49,8 @@ WHY = {"mention": "someone mentioned you in a comment",
        "assigned": "someone made you the owner of a decision note",
        "urgent": "a workspace owner set up an automation for a tag marked urgent",
        "published": "a workspace owner set up an automation for published reports",
-       "review": "a workspace owner set up an automation that asks you to review interviews"}
+       "review": "a workspace owner set up an automation that asks you to review interviews",
+       "client": "a client commented in a portal you made, published to or own"}
 QUIET = timedelta(minutes=15)   # at most one email per discussion per person in this time
 QUOTE_MAX = 500
 
@@ -241,7 +242,8 @@ def on_notification(db: Session, n: Notification) -> bool:
     if not mail.enabled():
         return False
     user = db.get(User, n.user_id)
-    if user is None or user.email_confirmed_at is None or not wants(db, user.id, n.kind):
+    pref = "reply" if n.kind == "client" else n.kind  # client comments (app/portals.py) go with replies
+    if user is None or user.email_confirmed_at is None or not wants(db, user.id, pref):
         return False
     project = db.get(Project, n.project_id)
     ws = db.get(Workspace, project.workspace_id)
@@ -264,6 +266,9 @@ def on_notification(db: Session, n: Notification) -> bool:
         thing = _thing(comments.target_of(db, c), quotes)
         if n.kind == "mention":
             subject, what = f"{who} mentioned you in {project.name}", f"{who} mentioned you in a comment on {thing}"
+        elif n.kind == "client":
+            who = c.author_name or "A client"
+            subject, what = f"{who} commented in {project.name}", f"{who} commented in a client portal on {thing}"
         else:
             subject, what = f"{who} replied in {project.name}", f"{who} replied in a discussion on {thing}"
         if quotes and c.body:
@@ -272,7 +277,7 @@ def on_notification(db: Session, n: Notification) -> bool:
         d = db.get(Decision, n.decision_id)
         subject = f"{who} made you the owner of a decision note in {project.name}"
         what = f"{who} made you the owner of the decision note “{_short(d.title, 80)}”"
-    end, headers = footer(db, user.id, n.kind, WHY[n.kind])
+    end, headers = footer(db, user.id, pref, WHY[n.kind])
     body = f"""Hi {user.name or ''},
 
 {what}, in {where}.

@@ -19,6 +19,7 @@ PUBLIC = {
     ("GET", "/reset/{token}"), ("GET", "/invite/{token}"), ("GET", "/confirm-email/{token}"),
     ("GET", "/healthz"), ("GET", "/healthz/backup"), ("GET", "/healthz/meaning"), ("GET", "/healthz/railway-audit"),
     ("GET", "/openapi.json"), ("GET", "/docs"), ("GET", "/docs/oauth2-redirect"), ("GET", "/redoc"),
+    ("GET", "/portal/login"),  # client portals sign-in (step 78)
     ("GET", "/help"),  # error explanations, readable when you can't sign in (docs/support.md)
 }
 
@@ -80,7 +81,7 @@ def test_every_route_needs_sign_in(app, client):
             elif 200 <= resp.status_code < 300:
                 opened.add((method, path))
             elif resp.status_code in (302, 303, 307):
-                assert resp.headers["location"].startswith(("/login", "/setup")), (method, path, resp.headers)
+                assert resp.headers["location"].startswith(("/login", "/setup", "/portal/login")), (method, path, resp.headers)
     assert seen > 100  # the walk found the app's routes, not only the docs pages
     assert not broken
     assert opened <= PUBLIC, sorted(opened - PUBLIC)
