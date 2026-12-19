@@ -134,7 +134,7 @@ Radius 12px for cards and the sidebar, 8px for buttons and fields, 5px for chips
 - Icons: SVG symbols in `app/static/icons.svg`, used through the `icon()` macro in `_icons.html`. No unicode glyphs.
 - Drawings: outline spot drawings for empty pages in `app/static/art/` (WebP, transparent), placed with the `art()` macro
   in `_art.html` inside `.empty`, decorative (`alt=""`); the words beside them carry the meaning. The sign-in pages
-  use `art/sign-in.webp`, a faint blueprint, in dark mode only.
+  use `app/static/art/sign-in.webp`, a faint blueprint, in dark mode only.
 - Counts of evidence always show highlights · interviews · participants together (`app/spread.py`).
 
 ## Do's and Don'ts
