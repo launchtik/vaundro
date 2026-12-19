@@ -112,10 +112,10 @@ motion" on, nothing moves or snaps, and the side lines still show where you are.
 
 ## Cache busting
 
-The pages load `style.css`, `pages.css`, `objects.js`, `smooth-scroll.js` and (home page) `home.js` and `connectors.js`, each with a `?v=` version. After changing any of those files, update the version in every HTML page so browsers that saved the old file fetch the new one:
+The pages load `style.css`, `pages.css`, `smooth-scroll.js` and (home page) `home.js`, each with a `?v=` version. After changing any of those files, update the version in every HTML page so browsers that saved the old file fetch the new one:
 
 ```sh
-v=$(cat style.css pages.css objects.js smooth-scroll.js home.js connectors.js | sha256sum | cut -c1-8)
+v=$(cat style.css pages.css smooth-scroll.js home.js | sha256sum | cut -c1-8)
 sed -i -E "s/\?v=[0-9a-f]+/?v=$v/g" *.html
 ```
 
