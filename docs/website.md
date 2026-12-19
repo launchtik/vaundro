@@ -112,11 +112,11 @@ motion" on, nothing moves or snaps, and the side lines still show where you are.
 
 ## Cache busting
 
-The pages load `style.css`, `pages.css`, `smooth-scroll.js` and (home page) `home.js`, each with a `?v=` version. After changing any of those files, update the version in every HTML page so browsers that saved the old file fetch the new one:
+The pages load `style.css`, `pages.css`, `smooth-scroll.js`, and `home.js` (home page) or `pages.js` (other pages), each with a `?v=` version. After changing any of those files, update the version in every HTML page so browsers that saved the old file fetch the new one:
 
 ```sh
-v=$(cat style.css pages.css smooth-scroll.js home.js | sha256sum | cut -c1-8)
-sed -i -E "s/\?v=[0-9a-f]+/?v=$v/g" *.html
+v=$(cat style.css pages.css smooth-scroll.js home.js pages.js | sha256sum | cut -c1-8)
+sed -i -E "s/\?v=[0-9a-f]+/?v=$v/g" *.html ko/*.html
 ```
 
 `_headers` tells browsers to check with Cloudflare before reusing a saved copy.

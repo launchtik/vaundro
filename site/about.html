@@ -20,8 +20,8 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Vaundro: every customer interview, in one place you own. The open-source research repository.">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="stylesheet" href="style.css?v=824dabc1">
-  <link rel="stylesheet" href="pages.css?v=824dabc1">
+  <link rel="stylesheet" href="style.css?v=2fe58d67">
+  <link rel="stylesheet" href="pages.css?v=2fe58d67">
   <!-- release:if analytics | app_counter_url=https://app.vaundro.com/e | counter_url=https://demo.vaundro.com/e
   <meta name="vaundro-counter" content="{{counter_url}}">
   <meta name="vaundro-counter" content="{{app_counter_url}}">
@@ -32,29 +32,31 @@
   <script src="/count.js" defer></script>
   <!-- release:end -->
 </head>
-<body>
-  <header class="top">
+<body class="subpage">
+  <header class="top page">
     <div class="wrap row">
       <a class="logo" href="index.html" aria-label="Vaundro home">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>
         Vaundro
       </a>
-      <nav>
+      <nav aria-label="Main">
         <a href="index.html#pricing">Pricing</a>
-        <a href="index.html#waitlist">Get started</a>
-        <a href="https://demo.vaundro.com/">Demo</a>
+        <a href="security.html">Security</a>
         <!-- release:if repo_public | repo_url=https://github.com/launchtik/vaundro
         <a href="{{repo_url}}">GitHub</a>
         release:then -->
         <a href="https://github.com/launchtik/vaundro">GitHub</a>
         <!-- release:end -->
+        <!-- release:if paid_plans (off)
+        <a href="https://app.vaundro.com/signup">Start free trial</a>
+        release:end -->
+        <a class="btn primary" href="https://demo.vaundro.com/">Try the live demo</a>
       </nav>
     </div>
   </header>
 
   <main class="wrap ref">
     <div class="ref-head">
-      <p class="label">About</p>
       <h1>About Vaundro.</h1>
       <p class="lead">An open-source place for customer interviews, at version 0.1. Here's what that means if you're deciding whether to trust it with your
         research.</p>
@@ -180,10 +182,33 @@
     </article>
   </main>
 
-  <footer class="wrap">
-    <p><a href="index.html">Back to Vaundro</a> · <a href="security.html">Security</a> ·
-      <a href="data.html">Data handling</a> · <a href="roadmap.html">Roadmap</a> ·
-      <a href="privacy.html">Waitlist privacy notice</a></p>
+  <footer>
+    <div class="wrap">
+      <nav class="foot-links" aria-label="More about Vaundro">
+        <a href="https://demo.vaundro.com/">Demo</a>
+        <a href="dovetail-alternative.html">Vaundro vs Dovetail</a>
+        <a href="vs-condens-aurelius.html">Vaundro vs Condens and Aurelius</a>
+        <a href="terms.html">Terms</a>
+        <a href="privacy-policy.html">Privacy Policy</a>
+        <a href="dpa.html">DPA</a>
+        <a href="privacy.html">Waitlist privacy notice</a>
+        <a href="mailto:hello@vaundro.com">Contact</a>
+        <!-- release:if repo_public | repo_url=https://github.com/launchtik/vaundro
+        <a href="{{repo_url}}">GitHub</a>
+        <a href="{{repo_url}}/tree/main/docs#readme">Documentation</a>
+        release:then -->
+        <a href="https://github.com/launchtik/vaundro">GitHub</a>
+        <a href="https://github.com/launchtik/vaundro/tree/main/docs#readme">Documentation</a>
+        <!-- release:end -->
+        <a href="security.html">Security</a>
+        <a href="data.html">Data handling</a>
+        <a href="about.html">About</a>
+        <a href="roadmap.html">Roadmap</a>
+      </nav>
+      <p>Vaundro is open source under the AGPL-3.0 license.</p>
+    </div>
   </footer>
+  <script src="smooth-scroll.js?v=2fe58d67" defer></script>
+  <script src="pages.js?v=2fe58d67" defer></script>
 </body>
 </html>
