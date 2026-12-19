@@ -1,6 +1,7 @@
 """Billing pages for workspace owners, and Polar's webhook. Every route here is 404 unless HOSTED=true."""
 import threading
 import uuid
+from urllib.parse import urlencode
 
 from typing import Annotated
 
@@ -261,7 +262,7 @@ def billing_checkout(slug: str, request: Request, plan: str = Form(""), interval
         return _redirect(f"/w/{slug}/billing", "This workspace already has a plan. Change it with Change plan on this page.")
     base = auth.base_url(request)
     try:
-        url = polar.create_checkout(plan, ws, user, success_url=f"{base}/w/{ws.slug}/billing?paid=1",
+        url = polar.create_checkout(plan, ws, user, success_url=f"{base}/w/{ws.slug}/billing/welcome?checkout_id={{CHECKOUT_ID}}",
                                     return_url=f"{base}/w/{ws.slug}/billing", interval=interval,
                                     launch_offer=billing.launch_offer_open(db, plan, interval))
     except polar.PolarError:
@@ -270,6 +271,40 @@ def billing_checkout(slug: str, request: Request, plan: str = Form(""), interval
                  target=billing.PLANS[plan].name, interval=interval)
     db.commit()
     return _redirect(url)
+
+
+WELCOME_REFRESH_SECONDS = 3
+WELCOME_TRIES = 20  # about a minute of "confirming" before the page stops reloading and says so
+
+
+@router.get("/w/{slug}/billing/welcome", response_class=HTMLResponse)
+def billing_welcome(slug: str, request: Request, checkout_id: str = "", n: int = 0,
+                    user: User = WebUser, db: Session = SessionDep):
+    """Where Polar sends the owner after paying. Polar's webhook can come a few seconds after them, so until the
+    plan shows here the page says it is confirming and reloads itself, and it says so plainly if the checkout failed."""
+    ws = _billing_ws(request, db, slug)
+    st = request.state.plan_state
+    sub = st.subscription
+    if st.status in ("active", "ending", "over_members", "past_due"):
+        state = "done"
+    else:
+        status = None
+        if checkout_id:
+            try:
+                status = polar.checkout_status(checkout_id, ws)
+            except polar.PolarError:
+                pass  # can't ask Polar now: keep waiting for the webhook
+        if status in ("failed", "expired"):
+            state = "failed"
+        elif status == "open":
+            state = "unpaid"
+        else:
+            state = "slow" if n >= WELCOME_TRIES else "pending"
+    return _render(request, "billing_welcome.html", ws=ws, st=st, sub=sub, state=state,
+                   pays_here=sub is not None and sub.user_id == user.id, polar_price=polar_price(sub), launch_months=billing.LAUNCH_MONTHS,
+                   refresh=f"/w/{ws.slug}/billing/welcome?{urlencode({'checkout_id': checkout_id, 'n': n + 1})}"
+                   if state == "pending" else None, refresh_seconds=WELCOME_REFRESH_SECONDS,
+                   sales_email=get_settings().sales_email)
 
 
 @router.post("/w/{slug}/billing/portal")

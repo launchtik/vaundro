@@ -186,9 +186,65 @@ def test_checkout_sends_owner_to_polar(client, hosted):
     assert payload["products"] == ["prod-team"]
     assert payload["metadata"]["vaundro_workspace_id"] == ws["id"]
     assert payload["external_customer_id"] == main_user_id() and payload["customer_email"] == MAIN_EMAIL
-    assert payload["success_url"].endswith(f"/w/{ws['slug']}/billing?paid=1")
+    assert payload["success_url"].endswith(f"/w/{ws['slug']}/billing/welcome?checkout_id={{CHECKOUT_ID}}")
     assert client.post(f"/w/{ws['slug']}/billing/checkout", data={"plan": "gold"},
                        follow_redirects=False).headers["location"].split("&ms=")[0].endswith("Pick%20one%20of%20the%20plans.")
+
+
+def _checkout_reply(monkeypatch, hosted_send, ws_id, status):
+    def fake(method, url, token, payload):
+        if method == "GET" and "/v1/checkouts/" in url:
+            return {"id": url.rsplit("/", 1)[1], "status": status, "metadata": {"vaundro_workspace_id": ws_id}}
+        return hosted_send(method, url, token, payload)
+    monkeypatch.setattr(polar, "send", fake)
+
+
+def test_welcome_page_waits_for_the_webhook_then_confirms(client, hosted, monkeypatch):
+    ws = new_ws(client)
+    _checkout_reply(monkeypatch, polar.send, ws["id"], "succeeded")
+    page = client.get(f"/w/{ws['slug']}/billing/welcome?checkout_id=chk_1")
+    assert page.status_code == 200 and "Confirming your payment" in page.text
+    assert 'http-equiv="refresh"' in page.text and "checkout_id=chk_1&amp;n=1" in page.text
+    # after about a minute it stops reloading and says so
+    page = client.get(f"/w/{ws['slug']}/billing/welcome?checkout_id=chk_1&n=20")
+    assert "Still waiting for Polar" in page.text and 'http-equiv="refresh"' not in page.text
+    put_on_plan(client, ws["id"], plan="team")
+    page = client.get(f"/w/{ws['slug']}/billing/welcome?checkout_id=chk_1&n=3")
+    assert "You're on Team" in page.text and "$89 a month" in page.text and "Next payment" in page.text
+    assert 'http-equiv="refresh"' not in page.text
+    assert f'href="/w/{ws["slug"]}/members"' in page.text and "Polar emails" in page.text
+
+
+def test_welcome_page_failed_or_unfinished_checkout(client, hosted, monkeypatch):
+    ws = new_ws(client)
+    send = polar.send
+    _checkout_reply(monkeypatch, send, ws["id"], "failed")
+    assert "didn't go through" in client.get(f"/w/{ws['slug']}/billing/welcome?checkout_id=chk_1").text
+    _checkout_reply(monkeypatch, send, ws["id"], "open")
+    assert "isn't finished" in client.get(f"/w/{ws['slug']}/billing/welcome?checkout_id=chk_1").text
+    # a checkout of another workspace tells nothing about this one: keep waiting
+    _checkout_reply(monkeypatch, send, str(uuid.uuid4()), "failed")
+    assert "Confirming" in client.get(f"/w/{ws['slug']}/billing/welcome?checkout_id=chk_1").text
+
+
+def test_welcome_page_polar_down_keeps_waiting(client, hosted, monkeypatch):
+    ws = new_ws(client)
+    assert "Confirming" in client.get(f"/w/{ws['slug']}/billing/welcome?checkout_id=bad/../id").text
+    assert len(hosted) == 0  # an odd id is never sent to Polar
+
+    def down(*a):
+        raise polar.PolarError("unreachable")
+    monkeypatch.setattr(polar, "send", down)
+    assert "Confirming" in client.get(f"/w/{ws['slug']}/billing/welcome?checkout_id=chk_1").text
+
+
+def test_welcome_page_owners_only(client, hosted, new_client):
+    ws = new_ws(client)
+    put_on_plan(client, ws["id"])
+    other = new_client()
+    client.post(f"/w/{ws['slug']}/members/invite", data={"email": other.email, "role": "editor"})
+    assert other.get(f"/w/{ws['slug']}/billing/welcome").status_code == 403
+    assert new_client().get(f"/w/{ws['slug']}/billing/welcome").status_code == 404
 
 
 def test_checkout_refused_when_polar_not_configured(client, hosted, monkeypatch):

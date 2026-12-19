@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Payment received' if state == 'done' else 'Checking the payment' }} · {{ ws.name }}{% endblock %}
+{% block head %}{% if refresh %}<meta http-equiv="refresh" content="{{ refresh_seconds }};url={{ refresh }}">{% endif %}{% endblock %}
+{% block crumbs %}<span>/</span><a href="/w/{{ ws.slug }}/billing">Billing</a><span>/</span><span>Payment</span>{% endblock %}
+{% block content %}
+{% if state == 'done' %}
+<h1>You're on {{ st.plan.name }}</h1>
+<p class="lead" role="status">The payment went through and {{ ws.name }} is ready to use.{% if pays_here %} Polar emails
+  you a receipt.{% endif %}</p>
+
+<table class="list stack-sm">
+  <tbody>
+  <tr><th scope="row">Plan</th><td>{{ st.plan.name }}{% include '_plan_price.html' %}</td></tr>
+  {% if sub and sub.current_period_end %}
+  <tr><th scope="row">{{ 'Ends' if st.status == 'ending' else 'Next payment' }}</th>
+    <td>{{ sub.current_period_end.strftime('%-d %B %Y') }}</td></tr>
+  {% endif %}
+  {% if st.plan.max_members %}
+  <tr><th scope="row">Editors</th><td>{{ st.members }} of {{ st.plan.max_members }}</td></tr>
+  {% endif %}
+  </tbody>
+</table>
+
+<h2>Next</h2>
+<div class="inline stack-sm">
+  <a class="button" href="/w/{{ ws.slug }}">Go to {{ ws.name }}</a>
+  <a class="button secondary" href="/w/{{ ws.slug }}/members">Invite your team</a>
+  <a class="button secondary" href="/w/{{ ws.slug }}/billing">Billing</a>
+</div>
+{% if st.status == 'over_members' %}
+<p class="warn small">The workspace has more editors than {{ st.plan.name }} includes, so it stays read-only until
+  you <a href="/w/{{ ws.slug }}/billing/editors">choose who keeps editing</a>.</p>
+{% endif %}
+
+{% elif state == 'failed' %}
+<h1>The payment didn't go through</h1>
+<p class="lead" role="status">Polar says this checkout failed or ran out of time, so nothing was charged and
+  {{ ws.name }} has no plan yet.</p>
+<div class="inline stack-sm">
+  <a class="button" href="/w/{{ ws.slug }}/billing">Try again</a>
+</div>
+
+{% elif state == 'unpaid' %}
+<h1>The checkout isn't finished</h1>
+<p class="lead" role="status">Polar hasn't taken a payment for this checkout, so nothing was charged.</p>
+<div class="inline stack-sm">
+  <a class="button" href="/w/{{ ws.slug }}/billing">Back to billing</a>
+</div>
+
+{% elif state == 'slow' %}
+<h1>Still waiting for Polar</h1>
+<p class="lead" role="status">Polar hasn't confirmed the payment yet. That usually takes a few seconds, so something is
+  slower than normal. You won't be charged twice: don't pay again.</p>
+<p>Check again in a few minutes. If the plan still isn't there, write to
+  <a href="mailto:{{ sales_email }}">{{ sales_email }}</a> and we'll sort it out.</p>
+<div class="inline stack-sm">
+  <a class="button" href="/w/{{ ws.slug }}/billing/welcome?checkout_id={{ request.query_params.get('checkout_id', '')|urlencode }}">Check again</a>
+  <a class="button secondary" href="/w/{{ ws.slug }}/billing">Billing</a>
+</div>
+
+{% else %}
+<h1>Confirming your payment</h1>
+<p class="lead" role="status">Polar is passing your payment on to us. This page updates by itself in a
+  few seconds.</p>
+<p class="muted small">Nothing to do here. If it doesn't change, <a href="{{ refresh }}">reload</a>.</p>
+{% endif %}
+{% endblock %}
