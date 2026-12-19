@@ -65,7 +65,7 @@ analytics or error-monitoring tools.
 | Security and audit log, transcript access log | At least 1 year from the event (the database refuses deletion before then), then deleted. If the number of people whose information we hold reaches a level at which the law requires 2 years, we keep them 2 years. |
 | AI key | Removed by the workspace owner, or the workspace is deleted |
 | Workspace progress | The workspace is deleted (it goes with the workspace) |
-| Customer Content | Deleted by the customer, or within 30 days after the workspace or subscription ends, as set out in the DPA |
+| Customer Content | Deleted by the customer, or within 30 days after the workspace or subscription ends, as set out in the DPA. On the Business plan, workspace owners can also set a retention rule that archives or deletes interviews older than a number of months they choose; it is off unless an owner turns it on, owners get an email 7 days before any interview is deleted, and deleted interviews go to the recycle bin first |
 | Uploaded transcript files and import CSVs | Not kept. The file is read while it is uploaded (a file over 1 MB passes through a temporary file that is removed when the upload ends), its text, file name and highlights become Customer Content, and the file itself is discarded |
 | Recordings uploaded for transcription (part of Customer Content) | Kept temporarily for transcription: until the transcript is made, or the transcription fails or is cancelled, then deleted from the database. Restricted recovery backups may contain a recording until the backup deletion cycle below completes. Backup copies are not used for ordinary processing |
 | Backups | Encrypted nightly copies of the database, deleted by the storage's deletion rule after 30 days |
