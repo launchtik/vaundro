@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{%- from "_art.html" import art %}
 {% from "_plan_note.html" import plan_note %}
 {% from "_tag.html" import chip %}
 {% from "_ai.html" import quote_block with context %}
@@ -130,7 +131,7 @@
     {% endif %}
   </article>
   {% else %}
-  <p class="lead">No highlights yet.</p>
+  <div class="empty">{{ art('no-highlights') }}<p class="lead">No highlights yet.</p></div>
   {% endfor %}
   </div>
   {{ discussion(talk, 'Comments on this interview') }}

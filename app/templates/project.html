@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{%- from "_art.html" import art %}
 {% from "_tag.html" import chip, tag_row %}
 {% from "_empty.html" import empty, tour %}
 {% from "_drop.html" import drop %}
@@ -72,7 +73,7 @@
   {{ pg.more(pager, 'transcripts', 'More transcripts') }}
   {% if unlinked %}<p class="muted"><a href="/p/{{ project.id }}/highlights">{{ unlinked }} imported highlight{{ 's' if unlinked != 1 }}</a> {{ 'are' if unlinked != 1 else 'is' }} not linked to a transcript.</p>{% endif %}
   {% else %}
-  <p class="lead">No interviews here yet.</p>
+  <div class="empty">{{ art('no-interviews') }}<p class="lead">No interviews here yet.</p></div>
   {% endif %}
 
   {% if can_edit and demo %}

@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{%- from "_art.html" import art %}
 {% from "_tag.html" import chip %}
 {% block title %}Search{% endblock %}
 {% block crumbs %}<span>/</span><span>Search</span>{% endblock %}
@@ -176,9 +177,9 @@
 {% elif results.by == 'meaning' and page.q and not (ms and ms.usable) %}
   <p class="lead"><a href="{{ page.url(path, by=None) }}">Search these words instead</a>.</p>
 {% elif results.by == 'meaning' and not results.groups %}
-  <p class="lead">Nothing came close enough in meaning{% if f.active %} with these filters{% endif %}. Try saying it another way, or <a href="{{ page.url(path, by=None) }}">search by words</a>.</p>
+  <div class="empty">{{ art('no-results') }}<p class="lead">Nothing came close enough in meaning{% if f.active %} with these filters{% endif %}. Try saying it another way, or <a href="{{ page.url(path, by=None) }}">search by words</a>.</p></div>
 {% elif not results.groups %}
-  <p class="lead">Nothing matched{% if f.active %} with these filters{% endif %}. Try fewer or different words{% if f.active %}, or remove a filter{% endif %}.</p>
+  <div class="empty">{{ art('no-results') }}<p class="lead">Nothing matched{% if f.active %} with these filters{% endif %}. Try fewer or different words{% if f.active %}, or remove a filter{% endif %}.</p></div>
 {% else %}
   <ol class="groups">
   {% for g in results.groups %}

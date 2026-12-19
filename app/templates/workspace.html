@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{%- from "_art.html" import art %}
 {% from "_tag.html" import chip %}
 {% from "_empty.html" import empty %}
 {% from "_icons.html" import icon %}
@@ -41,7 +42,7 @@
     {% endfor %}
   </ul>
   {% else %}
-  <p class="lead">No projects yet.</p>
+  <div class="empty">{{ art('empty-drawer') }}<p class="lead">No projects yet.</p></div>
   {% endif %}
   {% if can_edit %}
   <details id="new-project" class="new-card" {% if not projects %}open{% endif %}>
