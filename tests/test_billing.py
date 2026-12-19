@@ -141,7 +141,7 @@ def test_web_create_workspace_goes_to_billing(client, hosted):
     assert r.status_code == 303 and r.headers["location"].endswith("/billing")
     page = client.get(r.headers["location"])
     assert page.status_code == 200
-    for name in ("Choose Starter", "Choose Team", "Choose Business", "$29 a month", "$89 a month", "$199 a month"):
+    for name in ("Choose Starter", "Choose Team", "Choose Business", "$29 <small>a month", "$89 <small>a month", "$199 <small>a month"):
         assert name in page.text
     # yearly plans and the launch offer only show when their Polar products/discounts are set
     assert "a year" not in page.text and "Founding" not in page.text and "yearly" not in page.text
@@ -563,7 +563,7 @@ def test_default_trial_is_14_days(monkeypatch):
 def test_yearly_checkout(client, yearly):
     ws = new_ws(client)
     page = client.get(f"/w/{ws['slug']}/billing").text
-    for text in ("Choose Team monthly", "Choose Team yearly", "or $290 a year", "or $890 a year", "or $1,990 a year",
+    for text in ("Choose Team monthly", "Choose Team yearly", "$290 <small>a year", "$890 <small>a year", "$1,990 <small>a year",
                  "costs the same as ten months"):
         assert text in page
     r = client.post(f"/w/{ws['slug']}/billing/checkout", data={"plan": "business", "interval": "year"},
@@ -685,7 +685,7 @@ def test_launch_offer_closes_at_the_limit(client, launch, monkeypatch):
     send_webhook(client, ev)
     other = new_ws(client)
     page = client.get(f"/w/{other['slug']}/billing").text
-    assert "Founding customers" not in page and "$29 a month" in page
+    assert "Founding customers" not in page and "$29 <small>a month" in page
     client.post(f"/w/{other['slug']}/billing/checkout", data={"plan": "starter"}, follow_redirects=False)
     assert "discount_id" not in launch[-1][3]
 
