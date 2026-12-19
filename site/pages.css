@@ -164,8 +164,8 @@
   table.compare:is(.stack, .stack-row) tr { display: block; padding: 14px 14px 16px; border-bottom: 1px solid var(--line); }
   table.compare:is(.stack, .stack-row) tbody tr:last-child { border-bottom: 0; }
   table.compare:is(.stack, .stack-row) tbody th { display: block; position: static; width: auto; padding: 0 0 10px; border: 0; background: none; color: var(--ink); font-weight: 500; line-height: 1.45; }
-  table.compare:is(.stack, .stack-row) td { display: block; padding: 6px 10px 7px; border: 0; border-left: 2px solid var(--line); line-height: 1.55; }
-  table.compare:is(.stack, .stack-row) td.hot { border-left-color: var(--accent); }
+  table.compare:is(.stack, .stack-row) td { display: block; padding: 7px 10px 8px; border: 0; border-radius: 6px; background: rgba(255, 255, 255, .025); line-height: 1.55; }
+  table.compare:is(.stack, .stack-row) td.hot { background: rgba(138, 162, 255, .09); }
   table.compare:is(.stack, .stack-row) td::before { content: attr(data-label); display: block; font-size: .72rem; font-weight: 500; letter-spacing: .02em; color: var(--ink); }
   table.compare:is(.stack, .stack-row) td.hot::before { color: var(--accent); }
   table.compare.stack td + td { margin-top: 8px; }
