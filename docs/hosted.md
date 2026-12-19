@@ -16,6 +16,12 @@ if `HOSTED=true` is set.
   agreeing to the terms, and keeps the version they agreed to. Change
   `TERMS_VERSION` when the terms change, and everyone agrees again on their
   next visit ([configuration.md](configuration.md#terms-at-sign-up)).
+- Sign-in with Google, Apple and GitHub shows once each provider's settings are set
+  ([configuration.md](configuration.md#sign-in-with-google-apple-and-github)). Callback URLs for the hosted app:
+  `https://app.vaundro.com/auth/google/callback`, `https://app.vaundro.com/auth/apple/callback`,
+  `https://app.vaundro.com/auth/github/callback`; for the staging copy the same paths on its Railway address.
+  Use one Google client and one Apple Services ID for both (add both callback URLs), and a separate GitHub OAuth
+  app for each, since a GitHub OAuth app takes one callback URL.
 - Nightly encrypted copies of the database go to Cloudflare R2 once the
   `BACKUP_*` settings are set ([backups.md](backups.md#nightly-encrypted-copy-to-r2-or-s3)).
   Keep the age private key off Railway. Watch `/healthz/backup` for `stale`. Do a

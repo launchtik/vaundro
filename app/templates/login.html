@@ -19,12 +19,19 @@
 {% else %}
 <h1>Log in</h1>
 {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+{% if not with_email %}
+{% include "_sign_in_buttons.html" %}
+<p class="or" aria-hidden="true"><span>or</span></p>
+<a class="button secondary email-way" href="/login?{{ {'with': 'email', 'next': next or ''}|urlencode }}">Sign in with email</a>
+{% else %}
 <form method="post" action="/login" class="stack">
   <input type="hidden" name="next" value="{{ next }}">
   <label>Email <input type="email" name="email" value="{{ email or '' }}" required autofocus autocomplete="username"></label>
   <label>Password <input type="password" name="password" required autocomplete="current-password"></label>
   <button>Log in</button>
 </form>
+{% if providers %}<p class="small"><a href="/login{% if next %}?{{ {'next': next}|urlencode }}{% endif %}">&larr; Other ways to log in</a></p>{% endif %}
+{% endif %}
 <p class="muted small">{% if allow_signup %}New here? <a href="/signup">Create an account</a>.{% else %}New here? Ask a workspace owner for an invite link.{% endif %}
   {% if mail_on %}<a href="/forgot">Forgot your password?</a>{% else %}Forgot your password? Ask whoever runs this server to reset it (<code>vaundro reset-password</code>).{% endif %}</p>
 {% endif %}

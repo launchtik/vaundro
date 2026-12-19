@@ -29,6 +29,12 @@ Product name: Vaundro (picked by the maintainer on 11 Dec 2026). The name appear
   step stored so a code works once), hashed single-use recovery codes, the log-in challenge (cookie `vaundro_2fa`,
   path /login, 10 min, 5 tries); pages in `app/web_two_factor.py`, the `/login/code` step in `web_auth.py`,
   `vaundro reset-2fa` in the CLI
+- `app/social_login.py` (providers) + `app/social_login_web.py` (pages) sign-in with Google, Apple, GitHub (migration 0061
+  `user_identities`, found by provider id, never by email). Off per provider until its `*_SIGNIN_*` settings are set.
+  Links to an existing account only on a provider-verified address of an account whose own email check is done; new
+  accounts only with `ALLOW_SIGNUP` or an invite, via `/signup/continue` (terms box); `users.password_hash` NULL means
+  provider-only, and `auth.wrong_password` then wants a provider sign-in from the last 10 minutes (`/auth/{p}/confirm`).
+  `/auth/apple/callback` is a cross-site POST, let through `same_origin_writes`. Tests replace `social_login._sender`.
 - `app/workspace_rules.py` owners' sign-in rules (`workspaces.require_two_factor`, `workspaces.email_domains`,
   migration 0036; pages in `app/web_workspace_rules.py`, plan feature `workspace_rules`). Access goes through
   `auth.role_in`/`workspace_ids_for`/`workspaces_for`, which treat a required-2FA workspace as closed to a member

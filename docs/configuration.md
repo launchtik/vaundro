@@ -70,6 +70,64 @@ See [Webhooks](webhooks.md).
 | `MEANING_THREADS` | `2` | CPU threads for the built-in search model |
 | `MEANING_BACKGROUND` | `true` | Prepare interviews for search by meaning in the background. Leave it on; the tests turn it off |
 
+## Sign-in with Google, Apple and GitHub
+
+Off by default: a server with none of these set shows the email and password form as before. Each button shows
+only when all of its provider's settings are set, and `SECRET_KEY` too. Never in the demo. The log-in page then
+shows Continue with Google, Apple and GitHub (in that order), and "Sign in with email" opens the usual form.
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `GOOGLE_SIGNIN_CLIENT_ID` | none | Client ID of a Google Cloud OAuth client (type "Web application"). Keep it separate from Drive's `GOOGLE_CLIENT_ID`: sign-in asks only for `openid email profile` |
+| `GOOGLE_SIGNIN_CLIENT_SECRET` | none | That client's secret |
+| `APPLE_SIGNIN_CLIENT_ID` | none | The Services ID (for example `com.example.vaundro.signin`) |
+| `APPLE_SIGNIN_TEAM_ID` | none | Your Apple Developer Team ID (10 characters) |
+| `APPLE_SIGNIN_KEY_ID` | none | The Key ID of a "Sign in with Apple" key |
+| `APPLE_SIGNIN_PRIVATE_KEY` | none | The text of that key's `.p8` file. In one line, write each line break as `\n` |
+| `GITHUB_SIGNIN_CLIENT_ID` | none | Client ID of a GitHub OAuth app |
+| `GITHUB_SIGNIN_CLIENT_SECRET` | none | That app's client secret |
+
+Callback URLs, with `BASE_URL` in front (for example `https://research.example.com/auth/google/callback`):
+
+| Provider | Callback URL |
+| --- | --- |
+| Google | `<BASE_URL>/auth/google/callback` |
+| Apple | `<BASE_URL>/auth/apple/callback` (Apple needs https and a real domain, not localhost) |
+| GitHub | `<BASE_URL>/auth/github/callback` |
+
+Setting each one up:
+
+- **Google**: Google Cloud console → APIs & Services → OAuth consent screen (External, app name, support email,
+  your domain under Authorized domains, scopes `openid`, `email`, `profile` only; these need no Google review) →
+  Credentials → Create credentials → OAuth client ID → Web application → add the callback URL under
+  Authorized redirect URIs. Publish the consent screen ("In production") so people outside your test users can sign in.
+- **Apple** (needs a paid Apple Developer Program membership): Certificates, Identifiers & Profiles →
+  Identifiers → an App ID with "Sign in with Apple" ticked → Identifiers → Services IDs → a new Services ID (this
+  is `APPLE_SIGNIN_CLIENT_ID`) with "Sign in with Apple" ticked → Configure: the App ID as primary, your domain
+  under Domains and Subdomains, the callback URL under Return URLs → Keys → a new key with "Sign in with Apple"
+  for that App ID → download the `.p8` (once only) and note its Key ID. Your Team ID is at the top right of the
+  developer site. If people may use Apple's "Hide My Email", register your sending domain under
+  Services → Sign in with Apple for Email Communication, or email to their relay address won't arrive.
+- **GitHub**: Settings → Developer settings → OAuth Apps → New OAuth App (not a GitHub App): homepage `BASE_URL`,
+  Authorization callback URL as above → Generate a new client secret. For an organization, make it under the
+  organization's settings instead.
+
+How accounts are matched:
+
+- A provider account is remembered by the provider's own id, so a later change of address there doesn't matter.
+- The first time, it is linked to an existing account with the same email address only when the provider says the
+  address is verified (for GitHub: the verified primary address), and only if that account has finished its own
+  email check. Otherwise nothing is linked and the person is told why. The owner of the account gets an email.
+- A new address makes a new account only where sign-up is open (`ALLOW_SIGNUP=true`) or the person came from an
+  invite link (an invite for one address needs that address). They see a short page with their name and, when
+  `TERMS_URL` and `TERMS_VERSION` are set, the terms box. Such an account has no password until they set one.
+- Two-factor sign-in still asks for its code after a provider sign-in.
+- On the account page, under Sign-in methods, people link another provider (their password first) and unlink one.
+  The last way in can't be unlinked. An account without a password confirms changes by signing in with its
+  provider again (good for ten minutes) instead of typing a password, and can set a password from an emailed link.
+- Every link, unlink and sign-in is in the audit log (`account.sign_in_linked`, `account.sign_in_unlinked`,
+  `login.success` with `via`).
+
 ## Google Drive import
 
 See [Integrations](integrations.md#google-drive-import). Off unless both are set (and `SECRET_KEY`).

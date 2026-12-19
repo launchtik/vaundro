@@ -354,6 +354,18 @@ class LoginChallenge(Base):
     attempts: Mapped[int] = mapped_column(Integer, server_default="0")
 
 
+class UserIdentity(Base):
+    """A Google, Apple or GitHub account linked to a Vaundro account (app/social_login.py, migration 0061)."""
+    __tablename__ = "user_identities"
+    id: Mapped[uuid.UUID] = _pk()
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    provider: Mapped[str] = mapped_column(Text)
+    subject: Mapped[str] = mapped_column(Text)  # the provider's own stable id for the person
+    email: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    last_used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
 class ApiToken(Base):
     __tablename__ = "api_tokens"
     id: Mapped[uuid.UUID] = _pk()

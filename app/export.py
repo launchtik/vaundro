@@ -49,6 +49,7 @@ FORMAT_VERSION = 2
 NOT_EXPORTED = {
     "users": "only each member's email, name and role",
     "user_sessions": "secret", "user_recovery_codes": "secret", "login_challenges": "secret",
+    "user_identities": "sign-in links to Google, Apple and GitHub accounts belong to the server",
     "api_tokens": "secret", "workspace_invites": "secret (invite links)", "email_links": "secret",
     "workspace_ai_settings": "provider, model and server only; never the key",
     "audit_events": "the server's own record; stays where it happened",
