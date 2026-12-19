@@ -614,12 +614,8 @@
           <p class="fit">For a founder or a small research team.</p>
           <ul>
             <li>Hosting, updates and nightly backups done for you</li>
-            <!-- release:if not paid_plans -->
-            <li>Recording transcription, with a monthly hour limit</li>
-            <!-- release:end -->
-            <!-- release:if paid_plans (off)
             <li>10 hours of recording transcription a month</li>
-            release:end -->
+            <li>Reports with PDF download, saved searches, recycle bin</li>
             <li>Standard DPA and email support</li>
           </ul>
           <!-- release:if not paid_plans -->
@@ -643,13 +639,9 @@
           <p class="fit">For a product team that shares its research.</p>
           <ul>
             <li>Everything in Starter</li>
-            <!-- release:if not paid_plans -->
-            <li>No limit on editors</li>
-            <!-- release:end -->
-            <!-- release:if paid_plans (off)
             <li>40 hours of transcription a month</li>
-            <li>Private projects and comments</li>
-            release:end -->
+            <li>Private projects, comments and @mentions</li>
+            <li>Version history, automations, Slack and Notion</li>
           </ul>
           <!-- release:if not paid_plans -->
           <a class="btn primary" href="#waitlist">Join the waitlist</a>
@@ -670,9 +662,8 @@
           <ul>
             <li>Everything in Team</li>
             <li>Custom DPA terms, by mutual agreement</li>
-            <!-- release:if paid_plans (off)
             <li>150 hours of transcription a month across workspaces</li>
-            release:end -->
+            <li>Organization admin, client portals, branded reports</li>
             <li>Priority support</li>
           </ul>
           <!-- release:if not paid_plans -->
@@ -715,12 +706,7 @@
             <tr><th scope="row">Launch offer <em>(monthly plan, first 12 months)</em></th><td>Free</td><td>$19 a month</td><td class="hot">$59 a month</td><td>$149 a month</td></tr>
             <tr><th scope="row">Yearly</th><td>Free</td><td>$290</td><td class="hot">$890</td><td>$1,990</td></tr>
             <tr><th scope="row">Launch offer <em>(yearly plan, first year)</em></th><td>Free</td><td>$190</td><td class="hot">$590</td><td>$1,490</td></tr>
-            <!-- release:if not paid_plans -->
-            <tr><th scope="row">Free trial</th><td>Not needed</td><td>14 days</td><td class="hot">14 days</td><td>14 days</td></tr>
-            <!-- release:end -->
-            <!-- release:if paid_plans (off)
             <tr><th scope="row">Free trial</th><td>Not needed</td><td>14 days</td><td class="hot">14 days</td><td>Contact us</td></tr>
-            release:end -->
             <tr class="group"><th scope="rowgroup" colspan="5">People and workspaces</th></tr>
             <tr><th scope="row">Editors</th><td>Unlimited</td><td>3</td><td class="hot">Unlimited</td><td>Unlimited</td></tr>
             <tr><th scope="row">Viewers (read-only)</th><td>Unlimited</td><td>Unlimited, free</td><td class="hot">Unlimited, free</td><td>Unlimited, free</td></tr>
@@ -728,12 +714,7 @@
             <tr class="group"><th scope="rowgroup" colspan="5">Getting interviews in</th></tr>
             <tr><th scope="row">Transcript upload and paste <em>(VTT, SRT, DOCX, TXT, MD, JSON, CSV)</em></th><td><span class="yes"><span class="sr">Included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td><td class="hot"><span class="yes"><span class="sr">Included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td></tr>
             <tr><th scope="row">Dovetail highlights importer <em>(not yet tested on a real export)</em></th><td><span class="yes"><span class="sr">Included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td><td class="hot"><span class="yes"><span class="sr">Included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td></tr>
-            <!-- release:if not paid_plans -->
-            <tr><th scope="row">Recording transcription</th><td>You switch it on</td><td>Monthly hour limit, set before launch</td><td class="hot">Monthly hour limit, set before launch</td><td>Monthly hour limit, set before launch</td></tr>
-            <!-- release:end -->
-            <!-- release:if paid_plans (off)
             <tr><th scope="row">Recording transcription</th><td>You switch it on</td><td>10 hours a month</td><td class="hot">40 hours a month</td><td>150 hours a month</td></tr>
-            release:end -->
             <tr class="group"><th scope="rowgroup" colspan="5">AI and assistants</th></tr>
             <tr><th scope="row">AI on your own key <em>(billed by your provider)</em></th><td><span class="yes"><span class="sr">Included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td><td class="hot"><span class="yes"><span class="sr">Included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td></tr>
             <tr><th scope="row">AI on a model on your own machine</th><td><span class="yes"><span class="sr">Included</span></span></td><td>Not on hosted</td><td class="hot">Not on hosted</td><td>Not on hosted</td></tr>
@@ -743,6 +724,33 @@
             <!-- release:if paid_plans (off)
             <tr><th scope="row">MCP server, read-only</th><td><span class="yes"><span class="sr">Included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td><td class="hot"><span class="yes"><span class="sr">Included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td></tr>
             release:end -->
+            <tr class="group"><th scope="rowgroup" colspan="5">Research and reports</th></tr>
+            <tr><th scope="row">Search grouped by interview, and saved searches</th><td><span class="yes"><span class="sr">Included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td><td class="hot"><span class="yes"><span class="sr">Included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td></tr>
+            <tr><th scope="row">Decision notes with evidence for and against</th><td><span class="yes"><span class="sr">Included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td><td class="hot"><span class="yes"><span class="sr">Included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td></tr>
+            <tr><th scope="row">Research reports, with PDF and Markdown download</th><td><span class="yes"><span class="sr">Included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td><td class="hot"><span class="yes"><span class="sr">Included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td></tr>
+            <tr><th scope="row">Redacting sensitive details <em>(own terms on Team and Business)</em></th><td><span class="yes"><span class="sr">Included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td><td class="hot"><span class="yes"><span class="sr">Included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td></tr>
+            <tr><th scope="row">Recycle bin <em>(30 days)</em></th><td><span class="yes"><span class="sr">Included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td><td class="hot"><span class="yes"><span class="sr">Included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td></tr>
+            <tr><th scope="row">Private projects</th><td><span class="yes"><span class="sr">Included</span></span></td><td><span class="no"><span class="sr">Not included</span></span></td><td class="hot"><span class="yes"><span class="sr">Included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td></tr>
+            <tr><th scope="row">Comments, @mentions and an inbox</th><td><span class="yes"><span class="sr">Included</span></span></td><td><span class="no"><span class="sr">Not included</span></span></td><td class="hot"><span class="yes"><span class="sr">Included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td></tr>
+            <tr><th scope="row">Decision owners and new evidence since a decision</th><td><span class="yes"><span class="sr">Included</span></span></td><td><span class="no"><span class="sr">Not included</span></span></td><td class="hot"><span class="yes"><span class="sr">Included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td></tr>
+            <tr><th scope="row">Version history for reports, notes, interviews and tags</th><td><span class="yes"><span class="sr">Included</span></span></td><td><span class="no"><span class="sr">Not included</span></span></td><td class="hot"><span class="yes"><span class="sr">Included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td></tr>
+            <tr><th scope="row">Sharing reports by link <em>(password, end date, view log)</em></th><td><span class="yes"><span class="sr">Included</span></span></td><td><span class="no"><span class="sr">Not included</span></span></td><td class="hot"><span class="yes"><span class="sr">Included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td></tr>
+            <tr><th scope="row">Roles on one project</th><td><span class="yes"><span class="sr">Included</span></span></td><td><span class="no"><span class="sr">Not included</span></span></td><td class="hot"><span class="yes"><span class="sr">Included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td></tr>
+            <tr class="group"><th scope="rowgroup" colspan="5">Automation and integrations</th></tr>
+            <tr><th scope="row">Automations <em>(summaries, alerts, review tasks)</em></th><td><span class="yes"><span class="sr">Included</span></span></td><td><span class="no"><span class="sr">Not included</span></span></td><td class="hot"><span class="yes"><span class="sr">Included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td></tr>
+            <tr><th scope="row">Tagging rules</th><td><span class="yes"><span class="sr">Included</span></span></td><td><span class="no"><span class="sr">Not included</span></span></td><td class="hot"><span class="yes"><span class="sr">Included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td></tr>
+            <tr><th scope="row">Webhooks</th><td><span class="yes"><span class="sr">Included</span></span></td><td><span class="no"><span class="sr">Not included</span></span></td><td class="hot"><span class="yes"><span class="sr">Included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td></tr>
+            <tr><th scope="row">Slack, scheduled report emails, Notion export</th><td><span class="yes"><span class="sr">Included</span></span></td><td><span class="no"><span class="sr">Not included</span></span></td><td class="hot"><span class="yes"><span class="sr">Included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td></tr>
+            <tr><th scope="row">Scheduled workspace exports</th><td><span class="yes"><span class="sr">Included</span></span></td><td><span class="no"><span class="sr">Not included</span></span></td><td class="hot"><span class="yes"><span class="sr">Included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td></tr>
+            <tr class="group"><th scope="rowgroup" colspan="5">For several teams or clients</th></tr>
+            <tr><th scope="row">Organization admin and usage across workspaces</th><td><span class="yes"><span class="sr">Included</span></span></td><td><span class="no"><span class="sr">Not included</span></span></td><td class="hot"><span class="no"><span class="sr">Not included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td></tr>
+            <tr><th scope="row">Organization templates</th><td><span class="yes"><span class="sr">Included</span></span></td><td><span class="no"><span class="sr">Not included</span></span></td><td class="hot"><span class="no"><span class="sr">Not included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td></tr>
+            <tr><th scope="row">Branded reports and approval before publishing</th><td><span class="yes"><span class="sr">Included</span></span></td><td><span class="no"><span class="sr">Not included</span></span></td><td class="hot"><span class="no"><span class="sr">Not included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td></tr>
+            <tr><th scope="row">Client portals</th><td><span class="yes"><span class="sr">Included</span></span></td><td><span class="no"><span class="sr">Not included</span></span></td><td class="hot"><span class="no"><span class="sr">Not included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td></tr>
+            <tr><th scope="row">Retention rules</th><td><span class="yes"><span class="sr">Included</span></span></td><td><span class="no"><span class="sr">Not included</span></span></td><td class="hot"><span class="no"><span class="sr">Not included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td></tr>
+            <tr><th scope="row">Security alerts and organization AI policies</th><td><span class="yes"><span class="sr">Included</span></span></td><td><span class="no"><span class="sr">Not included</span></span></td><td class="hot"><span class="no"><span class="sr">Not included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td></tr>
+            <tr><th scope="row">Service accounts and audit log streaming</th><td><span class="yes"><span class="sr">Included</span></span></td><td><span class="no"><span class="sr">Not included</span></span></td><td class="hot"><span class="no"><span class="sr">Not included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td></tr>
+            <tr><th scope="row">Custom roles</th><td><span class="yes"><span class="sr">Included</span></span></td><td><span class="no"><span class="sr">Not included</span></span></td><td class="hot"><span class="no"><span class="sr">Not included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td></tr>
             <tr class="group"><th scope="rowgroup" colspan="5">Running it</th></tr>
             <!-- release:if not paid_plans -->
             <tr><th scope="row">Hosting, updates, nightly backups</th><td>You run it</td><td><span class="tag-soon">With hosted launch</span></td><td class="hot"><span class="tag-soon">With hosted launch</span></td><td><span class="tag-soon">With hosted launch</span></td></tr>
@@ -762,14 +770,13 @@
       <p class="note">The launch offer is for founding customers: on a monthly plan you pay it for
         your first 12 months, and on a yearly plan for your first year, then the regular price. It
         is available for a limited time and may end for new subscriptions. A yearly plan costs the same as ten months.
+        Business workspaces share the monthly transcription allowance.
         <!-- release:if not paid_plans -->
-        Hosted plans aren't open yet; they're planned to open on 7 January 2027,
-        with nightly backups, the MCP server and transcription from the first day. The monthly
-        transcription hour limit for each plan is set before they open. Until then, prices,
-        limits and features may still change.</p>
+        Hosted plans open on 7 January 2027, with nightly backups, the MCP server and
+        transcription from the first day.</p>
         <!-- release:end -->
         <!-- release:if paid_plans (off)
-        Business workspaces share the monthly transcription allowance.</p>
+        </p>
         release:end -->
       </details>
     </section>
@@ -835,8 +842,8 @@
         <details>
           <!-- release:if not paid_plans -->
           <summary>When can I use hosted Vaundro?</summary>
-          <p>Hosted plans are planned to open on 7 January 2027. Join the waitlist and we'll email
-            you once when they open. Until then, the demo shows the same app.</p>
+          <p>Hosted plans open on 7 January 2027: Starter and Team with a free trial, and Business
+            by <a href="mailto:hello@vaundro.com">getting in touch</a>. Until then, the demo shows the same app.</p>
           <!-- release:end -->
           <!-- release:if paid_plans (off)
           <summary>How do I start a hosted plan?</summary>
@@ -855,7 +862,8 @@
         <details>
           <summary>How does the free trial work?</summary>
           <!-- release:if not paid_plans -->
-          <p>A new hosted workspace can be used free for 14 days, with Team limits and no card.
+          <p>A new hosted workspace can be used free for 14 days, with Team features and no card.
+            The trial includes 2 hours of recording transcription.
           <!-- release:end -->
           <!-- release:if paid_plans (off)
           <p>Try Team free for 14 days without a card. The trial includes 2 hours of recording transcription.
