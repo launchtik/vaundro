@@ -1,4 +1,4 @@
-/* Vaundro theme, "Floating panels": white cards on a warm grey ground, IBM Plex Mono for the frame, Literata for
+/* Vaundro theme, "Floating panels": dark by default (Graphite), white cards on a warm grey ground in light mode, IBM Plex Mono for the frame, Literata for
    headings and for what people said, tags as highlighter colours, cobalt only for actions, links and where you are. */
 @font-face { font-family: "IBM Plex Mono"; src: url("fonts/ibm-plex-mono-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
 @font-face { font-family: "IBM Plex Mono"; src: url("fonts/ibm-plex-mono-latin-500-normal.woff2") format("woff2"); font-weight: 500; font-display: swap; }
@@ -7,24 +7,32 @@
 @font-face { font-family: "Literata"; src: url("fonts/literata-latin-600-normal.woff2") format("woff2"); font-weight: 600; font-display: swap; }
 @font-face { font-family: "Literata"; src: url("fonts/literata-latin-400-italic.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
 :root {
-  --bg: #f3f3f0; --fg: #16161a; --muted: #5c5c64; --line: #e3e3de; --card: #ffffff; --field: #ffffff; --soft: #f0f0ec;
-  --accent: #1a43d4; --accent-ink: #ffffff; --accent-soft: #e8edfd; --rail: #f7f7f5;
-  --hl: #d9e1fd; --hl2: #c2cffb; --hl3: #a7bbf8; --hl-mark: #1a43d4;
+  --bg: #111113; --fg: #ececef; --muted: #9c9ca6; --line: #2d2d34; --card: #1b1b1f; --field: #141417; --soft: #24242a;
+  --accent: #8aa2ff; --accent-ink: #0b0d14; --accent-soft: #232a4a; --rail: #17171a;
+  --hl: #2a3466; --hl2: #33408a; --hl3: #4050a8; --hl-mark: #8aa2ff; --danger: #ff8a7a; --warn: #f2b45a;
   --font-ui: "IBM Plex Mono", ui-monospace, monospace; --font-body: "Literata", Georgia, serif; --font-head: var(--font-ui); --font-mono: "IBM Plex Mono", ui-monospace, monospace;
   --tag: #e2b203; --radius: 8px; --radius-lg: 12px; --border: 1px solid var(--line);
-  --shadow: 0 1px 2px rgba(20, 20, 30, .05), 0 1px 3px rgba(20, 20, 30, .04);
-  --shadow-pop: 0 12px 32px rgba(20, 20, 30, .14), 0 2px 6px rgba(20, 20, 30, .06);
+  --shadow: 0 1px 2px rgba(0, 0, 0, .45), 0 2px 8px rgba(0, 0, 0, .25);
+  --shadow-pop: 0 16px 40px rgba(0, 0, 0, .6), 0 2px 6px rgba(0, 0, 0, .4); color-scheme: dark;
 }
-@media (prefers-color-scheme: dark) { :root:not([data-mode=light]) {
-  --bg: #0f1116; --fg: #e6e7ec; --muted: #9093a0; --line: #2b2e39; --card: #181b24; --field: #0f1116; --soft: #1d2130;
-  --accent: #86a0ff; --accent-ink: #0b0d14; --accent-soft: #1c2650; --rail: #131a33;
-  --hl: #24346f; --hl2: #2e4290; --hl3: #3b53b0; --hl-mark: #86a0ff; --danger: #ff8a7a; --warn: #f2b45a; color-scheme: dark; } }
-:root[data-mode=dark] {
-  --bg: #0f1116; --fg: #e6e7ec; --muted: #9093a0; --line: #2b2e39; --card: #181b24; --field: #0f1116; --soft: #1d2130;
-  --accent: #86a0ff; --accent-ink: #0b0d14; --accent-soft: #1c2650; --rail: #131a33;
-  --hl: #24346f; --hl2: #2e4290; --hl3: #3b53b0; --hl-mark: #86a0ff; --danger: #ff8a7a; --warn: #f2b45a; color-scheme: dark; }
+/* Light mode: the sidebar's Dark/Light switch (side.js); side-head.js sets data-mode before the page is drawn.
+   Paper always gets the light colours. */
+:root[data-mode=light] {
+  --bg: #f3f3f0; --fg: #16161a; --muted: #5c5c64; --line: #e3e3de; --card: #ffffff; --field: #ffffff; --soft: #f0f0ec;
+  --accent: #1a43d4; --accent-ink: #ffffff; --accent-soft: #e8edfd; --rail: #f7f7f5;
+  --hl: #d9e1fd; --hl2: #c2cffb; --hl3: #a7bbf8; --hl-mark: #1a43d4; --danger: #b42318; --warn: #9a5b00;
+  --shadow: 0 1px 2px rgba(20, 20, 30, .05), 0 1px 3px rgba(20, 20, 30, .04);
+  --shadow-pop: 0 12px 32px rgba(20, 20, 30, .14), 0 2px 6px rgba(20, 20, 30, .06); color-scheme: light;
+}
+@media print { :root {
+  --bg: #f3f3f0; --fg: #16161a; --muted: #5c5c64; --line: #e3e3de; --card: #ffffff; --field: #ffffff; --soft: #f0f0ec;
+  --accent: #1a43d4; --accent-ink: #ffffff; --accent-soft: #e8edfd; --rail: #f7f7f5;
+  --hl: #d9e1fd; --hl2: #c2cffb; --hl3: #a7bbf8; --hl-mark: #1a43d4; --danger: #b42318; --warn: #9a5b00;
+  --shadow: 0 1px 2px rgba(20, 20, 30, .05), 0 1px 3px rgba(20, 20, 30, .04);
+  --shadow-pop: 0 12px 32px rgba(20, 20, 30, .14), 0 2px 6px rgba(20, 20, 30, .06); color-scheme: light; } }
 body { font-size: 14.5px; }
 .top { background: var(--bg); }
+::placeholder { color: var(--muted); opacity: 1; }  /* the browser default grey is 3.7:1 on the dark field */
 .brand { font-weight: 700; font-size: 1.05rem; color: var(--accent); }
 h1 { font-family: var(--font-body); font-weight: 600; font-size: 2.2rem; letter-spacing: -.01em; line-height: 1.15; }
 h2 { font-family: var(--font-body); font-weight: 600; font-size: 1.15rem; letter-spacing: -.005em; color: var(--fg); }
@@ -184,6 +192,11 @@ details[open] > summary::before { transform: rotate(45deg); vertical-align: .22r
 .side-foot { margin-top: auto; padding: .7rem 0 .4rem; border-top: 1px solid var(--line); }
 .side-help a { font-size: .85rem; }
 .side-kbd { margin-left: auto; min-width: 1.2em; padding: 0 .3rem; font-size: .75rem; color: var(--muted); }
+.side-mode { display: flex; gap: 2px; margin: .45rem .6rem .1rem; padding: 2px; background: var(--soft); border-radius: 8px; }
+:root:not(.js) .side-mode { display: none; }
+.side-mode button { flex: 1; gap: .4rem; padding: .3rem .5rem; font-size: .8rem; font-weight: 500; background: transparent; color: var(--muted); border: 0; border-radius: 6px; }
+.side-mode button:hover { color: var(--fg); filter: none; }
+.side-mode button[aria-pressed=true] { background: var(--card); color: var(--fg); box-shadow: var(--shadow); }
 .side-me { display: flex; align-items: center; gap: .6rem; margin: .4rem .6rem 0; padding: .5rem .6rem; border-radius: 7px; }
 .side-me-av { border-radius: 50%; background: var(--accent-soft); color: var(--accent); }
 .side-me .user-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--fg); }

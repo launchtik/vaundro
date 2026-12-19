@@ -84,12 +84,14 @@ def _contrast(a, b):
 
 
 def test_dark_mode_error_and_chip_text_reads(client):
-    """Dark mode sets its own --danger and --warn (the light ones were 2.6:1 on the dark card), and a chosen
-    chip writes in white or black by its colour instead of always white (2.47:1 on the dark accent)."""
+    """Dark is the default and light mode (the sidebar switch, and paper) sets its own --danger and --warn: each
+    mode's must read at 4.5:1 on its own grounds (the light ones were 2.6:1 on the dark card). A chosen chip writes
+    in white or black by its colour instead of always white (2.47:1 on the dark accent)."""
     css = client.get("/static/theme.css").text
-    darks = re.findall(r"--bg: #0f1116;.*?color-scheme: dark;", css, re.S)
-    assert len(darks) == 2
-    for block in darks:
+    darks = re.findall(r"--bg: #111113;.*?color-scheme: dark;", css, re.S)
+    lights = re.findall(r"--bg: #f3f3f0;.*?color-scheme: light;", css, re.S)
+    assert len(darks) == 1 and len(lights) == 2  # :root[data-mode=light] and @media print
+    for block in darks + lights:
         danger = re.search(r"--danger: (#[0-9a-f]{6})", block).group(1)
         warn = re.search(r"--warn: (#[0-9a-f]{6})", block).group(1)
         for bg in re.findall(r"--(?:bg|card|soft|accent-soft|rail): (#[0-9a-f]{6})", block):

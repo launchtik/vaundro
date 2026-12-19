@@ -13,6 +13,22 @@
   var narrow = window.matchMedia("(max-width: 1100px)");
   var others = function () { return document.querySelectorAll("body > :not(#side):not(script):not(.side-shade)"); };
 
+  // ---- colour mode: dark unless this browser chose light (side-head.js applies the choice on load) ----
+  var modes = side.querySelectorAll("[data-mode-set]");
+  function showMode() {
+    var m = root.getAttribute("data-mode") === "light" ? "light" : "dark";
+    modes.forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-mode-set") === m)); });
+  }
+  modes.forEach(function (b) {
+    b.addEventListener("click", function () {
+      var m = b.getAttribute("data-mode-set");
+      if (m === "light") root.setAttribute("data-mode", "light"); else root.removeAttribute("data-mode");
+      try { localStorage.setItem("vaundro:mode", m); } catch (e) { /* storage blocked: this page only */ }
+      showMode();
+    });
+  });
+  showMode();
+
   // ---- folding (wide screens) ----
   function setFolded(f) {
     root.classList.toggle("side-folded", f);

@@ -89,6 +89,10 @@
       <li><a href="/help#shortcuts" data-kb-open aria-haspopup="dialog">{{ icon('key') }}Keyboard shortcuts <kbd class="side-kbd" aria-hidden="true">?</kbd></a></li>
       <li><a href="/support"{% if path.startswith('/support') %} aria-current="page"{% endif %}>{{ icon('chat') }}Support requests{% if support_waiting %} <span class="side-count"><span class="visually-hidden">, </span>{{ support_waiting }}<span class="visually-hidden"> with a reply for you</span></span>{% endif %}</a></li>
     </ul>
+    <div class="side-mode" role="group" aria-label="Colour mode">
+      <button type="button" data-mode-set="dark" aria-pressed="true">{{ icon('moon') }}Dark</button>
+      <button type="button" data-mode-set="light" aria-pressed="false">{{ icon('sun') }}Light</button>
+    </div>
     <div class="side-me">
       {%- set shown_name = user.name or user.email %}
       <span class="side-me-av" aria-hidden="true">{{ shown_name[:1]|upper }}</span>

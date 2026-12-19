@@ -1,19 +1,20 @@
 ---
 name: Vaundro
-description: Open-source customer interview repository. Floating panels on a warm grey ground.
+description: Open-source customer interview repository. Floating panels, dark (Graphite) by default.
 colors:
-  ground: "#f3f3f0"
-  ink: "#16161a"
-  muted: "#5c5c64"
-  line: "#e3e3de"
-  card: "#ffffff"
-  soft: "#f0f0ec"
-  cobalt: "#1a43d4"
-  cobalt-soft: "#e8edfd"
+  ground: "#111113"
+  ink: "#ececef"
+  muted: "#9c9ca6"
+  line: "#2d2d34"
+  card: "#1b1b1f"
+  soft: "#24242a"
+  cobalt: "#8aa2ff"
+  cobalt-soft: "#232a4a"
   tag-yellow: "#e2b203"
-  ground-dark: "#0f1116"
-  card-dark: "#181b24"
-  cobalt-dark: "#86a0ff"
+  ground-light: "#f3f3f0"
+  ink-light: "#16161a"
+  card-light: "#ffffff"
+  cobalt-light: "#1a43d4"
 typography:
   display:
     fontFamily: "Literata, Georgia, serif"
@@ -52,7 +53,7 @@ components:
     width: "264px"
   button-primary:
     backgroundColor: "{colors.cobalt}"
-    textColor: "{colors.card}"
+    textColor: "{colors.ground}"
     rounded: "{rounded.md}"
   button-secondary:
     backgroundColor: "{colors.card}"
@@ -71,16 +72,20 @@ this direction: `.impeccable/surfaces/app-templates-workspace-html.md` (chosen 1
 
 ## Overview
 
-"Floating panels": white cards with soft shadows on a warm grey ground, a floating sidebar, and the research
-itself (quotes, tags, counts) on the cards. Operate mode: calm, scannable, professional. Avoid the generic SaaS
+"Floating panels": cards with soft shadows on a plain ground, a floating sidebar, and the research itself
+(quotes, tags, counts) on the cards. Dark mode ("Graphite", neutral grey-black, chosen 19 Dec 2026) is the default;
+light mode (white cards on warm grey) is one click away in the sidebar footer and is what paper always gets. Operate mode: calm, scannable, professional. Avoid the generic SaaS
 template look, anything playful, and density for its own sake.
 
 ## Colors
 
-- Cobalt `#1a43d4` is the only accent: links, primary buttons, the current sidebar item, highlights in transcripts.
+- Cobalt is the only accent: `#8aa2ff` in dark, `#1a43d4` in light. Links, primary buttons, the current sidebar
+  item, highlights in transcripts.
 - Tags default to yellow (`--tag`) when the tag has no colour; a tag's own colour (`--c`) replaces it. Chips are
   filled at 24% over the card, never outlined.
-- Dark mode swaps the tokens in the same file (`prefers-color-scheme` and `[data-theme=dark]`).
+- The default `:root` tokens are dark. `:root[data-mode=light]` and `@media print` swap in the light ones. The
+  choice is kept per browser (`localStorage` `vaundro:mode`); `side-head.js` applies it in `<head>` so a page
+  never flashes the other mode. Each mode sets its own `--danger` and `--warn` (tests check 4.5:1 on its grounds).
 
 ## Typography
 
