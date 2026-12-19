@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{%- from "_art.html" import art %}
 {% from "_collect.html" import collect_box %}
 {% from "_tag.html" import chip %}
 {% from "_tag_filters.html" import tag_filters %}
@@ -46,7 +47,7 @@
     </div>
   </article>
 {% else %}
-  <p class="muted">No highlights here yet.</p>
+  <div class="empty">{{ art('no-highlights') }}<p class="muted">No highlights here yet.</p></div>
 {% endfor %}
 </div>
 {{ pg.more(pager, 'highlights', 'More highlights') }}

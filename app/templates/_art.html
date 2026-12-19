@@ -1,0 +1,7 @@
+{#- Drawings for empty pages (app/static/art/). Decorative: the words beside them say what's going on. -#}
+{%- set _sizes = {'empty-drawer': (175, 144), 'no-interviews': (158, 144), 'no-highlights': (165, 144),
+                  'no-results': (142, 144), 'not-found': (146, 144)} -%}
+{%- macro art(name) -%}
+{%- set w, h = _sizes[name] -%}
+<img class="art" src="{{ asset('art/' ~ name ~ '.webp') }}" alt="" width="{{ w }}" height="{{ h }}" loading="lazy" decoding="async">
+{%- endmacro %}
