@@ -46,8 +46,11 @@ log.
 Portals, their people and the view log stay on the server (`app/export.py` `NOT_EXPORTED`). Clients' comments
 are exported with the report's other comments.
 
+## Terms
+
+The terms of service cover portal users in section 2, "Client portal users", and the privacy policy in §1.
+
 ## Not built yet
 
 - Showing participant names to a client (shared links can; portals always hide them).
 - Replying to a client from the workspace in a way the client sees.
-- Whether portal accounts need their own terms of use is a legal question for the maintainer.

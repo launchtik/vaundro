@@ -27,6 +27,11 @@ decides how your information is used and is responsible for having a lawful basi
 notice or consent needed, for it, including for its transfer abroad. Please contact them; if you
 contact us, we will forward your request to the customer and help them answer it.
 
+If a customer invited you to one of its client portals, the email address and name it gave us,
+your comments and the record of each time you opened a report are processed for that customer as
+Customer Content and kept as §3 sets out for Customer Content (the sign-in cookie is in §9).
+Please contact that customer; if you contact us, we will forward your request.
+
 **Self-hosted Vaundro.** The open-source software can be run by anyone on their own servers.
 Content in a self-hosted copy never reaches us, and the software sends us no telemetry. Whoever
 runs a self-hosted copy is responsible for its data. If someone who self-hosts contacts us for
