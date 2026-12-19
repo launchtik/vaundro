@@ -80,9 +80,9 @@
         release:then -->
         <a href="https://github.com/launchtik/vaundro">GitHub</a>
         <!-- release:end -->
-        <!-- release:if paid_plans (off)
+        <!-- release:if paid_plans -->
         <a href="https://app.vaundro.com/signup">Start free trial</a>
-        release:end -->
+        <!-- release:end -->
         <a class="btn primary" href="https://demo.vaundro.com/">Try the live demo</a>
       </nav>
     </div>
@@ -110,12 +110,12 @@
           </thead>
           <tbody>
             <tr><th scope="row">Price</th>
-              <!-- release:if not paid_plans -->
+              <!-- release:if not paid_plans (off)
               <td data-label="Vaundro" class="hot">Free to self-host. Hosted plans planned at $29, $89 and $199 a month or $290, $890 and $1,990 a year, never per seat, with free viewers and a 14-day free trial. Launch price for founding customers: $19, $59 and $149 a month for the first 12 months, or $190, $590 and $1,490 for the first year on a yearly plan.</td>
-              <!-- release:end -->
-              <!-- release:if paid_plans (off)
-              <td data-label="Vaundro" class="hot">Free to self-host. Hosted plans cost $29, $89 and $199 a month or $290, $890 and $1,990 a year, never per seat, with free viewers and a 14-day free trial. Launch price for founding customers: $19, $59 and $149 a month for the first 12 months, or $190, $590 and $1,490 for the first year on a yearly plan.</td>
               release:end -->
+              <!-- release:if paid_plans -->
+              <td data-label="Vaundro" class="hot">Free to self-host. Hosted plans cost $29, $89 and $199 a month or $290, $890 and $1,990 a year, never per seat, with free viewers and a 14-day free trial. Launch price for founding customers: $19, $59 and $149 a month for the first 12 months, or $190, $590 and $1,490 for the first year on a yearly plan.</td>
+              <!-- release:end -->
               <td data-label="Dovetail">Bronze: $4,800 a year for 5 users, plus credits (the plan is marked "coming soon"). Silver and Gold: talk to sales. No free plan listed.</td></tr>
             <tr><th scope="row">AI costs</th>
               <td data-label="Vaundro" class="hot">You use your own key (Anthropic, Azure OpenAI or any OpenAI-compatible service) and that provider bills you, or a local model at no cost per use. No credits from us.</td>
@@ -127,12 +127,12 @@
               <td data-label="Vaundro" class="hot">Open source, AGPL-3.0.</td>
               <td data-label="Dovetail">Closed source.</td></tr>
             <tr><th scope="row">Recording and transcription</th>
-              <!-- release:if not paid_plans -->
+              <!-- release:if not paid_plans (off)
               <td data-label="Vaundro" class="hot">Optional, on your own server: upload audio or video and get a transcript with speakers, made by open speech models on the CPU. Off by default. The recording is deleted once its transcript is made. Accuracy is measured on English only so far.</td>
-              <!-- release:end -->
-              <!-- release:if paid_plans (off)
-              <td data-label="Vaundro" class="hot">Hosted plans include 10 hours a month on Starter, 40 on Team and 150 on Business. Self-hosters can turn on transcription on their server. Vaundro deletes the recording after transcription.</td>
               release:end -->
+              <!-- release:if paid_plans -->
+              <td data-label="Vaundro" class="hot">Hosted plans include 10 hours a month on Starter, 40 on Team and 150 on Business. Self-hosters can turn on transcription on their server. Vaundro deletes the recording after transcription.</td>
+              <!-- release:end -->
               <td data-label="Dovetail">Transcription on every plan.</td></tr>
             <tr><th scope="row">Integrations</th>
               <td data-label="Vaundro" class="hot">No direct integrations yet. You upload transcript files from Zoom, Meet, Teams, Otter, Fireflies, Grain, Granola and Tactiq, or paste transcripts from Fathom and tl;dv. Plus a Dovetail importer, a JSON API and a read-only MCP server.</td>
@@ -156,12 +156,12 @@
         </table>
       </div>
       <p class="note">For a team of five over a year: Dovetail Bronze is $4,800 before credits.
-        <!-- release:if not paid_plans -->
+        <!-- release:if not paid_plans (off)
         Hosted Vaundro Team is planned at $890 paid yearly, or $590 for a founding customer's
-        <!-- release:end -->
-        <!-- release:if paid_plans (off)
-        Hosted Vaundro Team costs $890 paid yearly, or $590 for a founding customer's
         release:end -->
+        <!-- release:if paid_plans -->
+        Hosted Vaundro Team costs $890 paid yearly, or $590 for a founding customer's
+        <!-- release:end -->
         first year at the yearly launch price, plus what your AI provider charges.
         Self-hosted Vaundro costs your server, plus your AI provider if you use one.</p>
     </section>
@@ -189,25 +189,25 @@
       <div class="side">
         <h2 class="big">Where Dovetail is ahead</h2>
         <ul>
-          <!-- release:if not paid_plans -->
+          <!-- release:if not paid_plans (off)
           <li><strong>Transcription with no setup.</strong> Dovetail transcribes on every plan.
             Vaundro's transcription is something you switch on, it needs a few GB of memory on
             your server, and its accuracy is measured on English only so far.</li>
-          <!-- release:end -->
-          <!-- release:if paid_plans (off)
-          <li><strong>Transcription languages.</strong> Dovetail offers transcription in multiple languages. Vaundro has measured accuracy only in English so far.</li>
           release:end -->
+          <!-- release:if paid_plans -->
+          <li><strong>Transcription languages.</strong> Dovetail offers transcription in multiple languages. Vaundro has measured accuracy only in English so far.</li>
+          <!-- release:end -->
           <li><strong>Breadth.</strong> More integrations and more AI features, such as agents
             and digital twins.</li>
           <li><strong>Enterprise needs.</strong> Single sign-on, SCIM, a choice of data region,
             and dedicated support on its higher plans.</li>
-          <!-- release:if not paid_plans -->
+          <!-- release:if not paid_plans (off)
           <li><strong>Maturity.</strong> Vaundro is a new project at version 0.1, and hosted
             Vaundro opens on 7 January 2027.</li>
-          <!-- release:end -->
-          <!-- release:if paid_plans (off)
-          <li><strong>Maturity.</strong> Vaundro is a new project at version 0.1.</li>
           release:end -->
+          <!-- release:if paid_plans -->
+          <li><strong>Maturity.</strong> Vaundro is a new project at version 0.1.</li>
+          <!-- release:end -->
           <li><strong>Assistants that write.</strong> Vaundro's MCP server lets assistants read
             and search your interviews, but not change them.</li>
         </ul>
@@ -244,21 +244,21 @@
         <div class="side">
           <h3>Dovetail is a better fit if</h3>
           <ul>
-            <!-- release:if not paid_plans -->
+            <!-- release:if not paid_plans (off)
             <li>you want transcription with no server to set up,</li>
-            <!-- release:end -->
+            release:end -->
             <li>you need single sign-on or a data region choice today,</li>
             <li>you rely on its AI agents and integrations.</li>
           </ul>
         </div>
       </div>
       <div class="cta vs-cta">
-        <!-- release:if not paid_plans -->
+        <!-- release:if not paid_plans (off)
         <a class="btn primary" href="index.html#pricing">Hosted plans open 7 January</a>
-        <!-- release:end -->
-        <!-- release:if paid_plans (off)
-        <a class="btn primary" href="https://app.vaundro.com/signup">Start free trial</a>
         release:end -->
+        <!-- release:if paid_plans -->
+        <a class="btn primary" href="https://app.vaundro.com/signup">Start free trial</a>
+        <!-- release:end -->
         <a class="btn" href="https://demo.vaundro.com/">Try the demo</a>
         <!-- release:if repo_public | repo_url=https://github.com/launchtik/vaundro
         <a class="btn" href="{{repo_url}}#quick-start-docker">Self-host for free</a>

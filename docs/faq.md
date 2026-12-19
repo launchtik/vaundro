@@ -20,8 +20,8 @@ requests), billing, and a few features only on Team and Business
 ([hosted-guide.md](hosted-guide.md#plans-and-limits)). Self-hosted has no plans: everything is
 on, and you run the backups, updates and security yourself.
 
-**When do the hosted plans open?**
-7 January 2027. The [roadmap](https://vaundro.com/roadmap) has the current state.
+**When did the hosted plans open?**
+20 December 2026. The [roadmap](https://vaundro.com/roadmap) has the current state.
 
 **Can I try it without installing anything?**
 Yes, at https://demo.vaundro.com: a sample workspace with made-up interviews and prepared AI

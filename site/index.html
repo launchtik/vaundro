@@ -93,7 +93,7 @@
             "name": "Starter (hosted)",
             "price": "29",
             "priceCurrency": "USD",
-            "description": "1 workspace, 3 editors, free viewers. Hosted plans open on 7 January 2027.",
+            "description": "1 workspace, 3 editors, free viewers.",
             "priceSpecification": {
               "@type": "UnitPriceSpecification",
               "price": "29",
@@ -106,7 +106,7 @@
             "name": "Team (hosted)",
             "price": "89",
             "priceCurrency": "USD",
-            "description": "1 workspace, unlimited editors. Hosted plans open on 7 January 2027.",
+            "description": "1 workspace, unlimited editors.",
             "priceSpecification": {
               "@type": "UnitPriceSpecification",
               "price": "89",
@@ -119,7 +119,7 @@
             "name": "Business (hosted)",
             "price": "199",
             "priceCurrency": "USD",
-            "description": "Up to 5 workspaces, unlimited editors. Hosted plans open on 7 January 2027.",
+            "description": "Up to 5 workspaces, unlimited editors.",
             "priceSpecification": {
               "@type": "UnitPriceSpecification",
               "price": "199",
@@ -172,9 +172,9 @@
         release:then -->
         <a href="https://github.com/launchtik/vaundro">GitHub</a>
         <!-- release:end -->
-        <!-- release:if paid_plans (off)
+        <!-- release:if paid_plans -->
         <a href="https://app.vaundro.com/signup">Start free trial</a>
-        release:end -->
+        <!-- release:end -->
         <a class="btn primary" href="https://demo.vaundro.com/">Try the live demo</a>
       </nav>
     </div>
@@ -205,12 +205,12 @@
             <a class="btn" href="https://github.com/launchtik/vaundro#quick-start-docker">Self-host for free</a>
             <!-- release:end -->
           </div>
-          <!-- release:if not paid_plans -->
+          <!-- release:if not paid_plans (off)
           <p class="cta-more"><a href="#pricing">Hosted plans open on 7 January 2027</a></p>
-          <!-- release:end -->
-          <!-- release:if paid_plans (off)
-          <p class="cta-more"><a href="https://app.vaundro.com/signup">Start free trial</a></p>
           release:end -->
+          <!-- release:if paid_plans -->
+          <p class="cta-more"><a href="https://app.vaundro.com/signup">Start free trial</a></p>
+          <!-- release:end -->
         </div>
       </div>
     </section>
@@ -357,13 +357,13 @@
 
     <section id="pricing" class="pricing wrap" aria-labelledby="pricing-title">
       <h2 class="big" id="pricing-title" data-reveal>No per-seat pricing</h2>
-      <!-- release:if not paid_plans -->
+      <!-- release:if not paid_plans (off)
       <p class="sub">Self-hosting is free. Hosted plans are one flat price a month or a year, open on
         7 January 2027 with a 14-day free trial, and people who only read the research are always free.</p>
-      <!-- release:end -->
-      <!-- release:if paid_plans (off)
-      <p class="sub">Self-hosting is free. Hosted plans cost a flat monthly or yearly price. Viewers are always free. Try Team for 14 days without a card.</p>
       release:end -->
+      <!-- release:if paid_plans -->
+      <p class="sub">Self-hosting is free. Hosted plans cost a flat monthly or yearly price. Viewers are always free. Try Team for 14 days without a card.</p>
+      <!-- release:end -->
 
       <ul class="plan-notes plan-notes-2">
         <li><strong>AI is billed by your provider.</strong> No plan includes AI usage and we add
@@ -420,18 +420,18 @@
             <li>Reports with PDF download, saved searches, recycle bin</li>
             <li>Standard DPA and email support</li>
           </ul>
-          <!-- release:if not paid_plans -->
+          <!-- release:if not paid_plans (off)
           <a class="btn" href="https://demo.vaundro.com/">Try the demo</a>
-          <!-- release:end -->
-          <!-- release:if paid_plans (off)
-          <a class="btn" href="https://app.vaundro.com/signup">Start free trial</a>
           release:end -->
+          <!-- release:if paid_plans -->
+          <a class="btn" href="https://app.vaundro.com/signup">Start free trial</a>
+          <!-- release:end -->
         </div>
         <div class="plan featured">
           <h3>Team</h3>
-          <!-- release:if paid_plans (off)
+          <!-- release:if paid_plans -->
           <p class="label">Recommended</p>
-          release:end -->
+          <!-- release:end -->
           <p class="price swap"><span class="mo"><s>$89</s><span class="sr"> a month, now $59 at the launch offer</span></span><span class="yr" aria-hidden="true"><s>$890</s><span class="sr"> a year, now $590 for the first year at the launch offer</span> <small>a year</small></span></p>
           <div class="swap">
             <p class="ticket mo"><span class="tk"><span>Launch offer</span><strong>$59</strong> <small>a month</small></span><span class="off"><b>34%</b><i>off</i></span></p>
@@ -445,12 +445,12 @@
             <li>Private projects, comments and @mentions</li>
             <li>Version history, automations, Slack and Notion</li>
           </ul>
-          <!-- release:if not paid_plans -->
+          <!-- release:if not paid_plans (off)
           <a class="btn primary" href="https://demo.vaundro.com/">Try the demo</a>
-          <!-- release:end -->
-          <!-- release:if paid_plans (off)
-          <a class="btn primary" href="https://app.vaundro.com/signup">Start free trial</a>
           release:end -->
+          <!-- release:if paid_plans -->
+          <a class="btn primary" href="https://app.vaundro.com/signup">Start free trial</a>
+          <!-- release:end -->
         </div>
         <div class="plan">
           <h3>Business</h3>
@@ -468,12 +468,12 @@
             <li>Organization admin, client portals, branded reports</li>
             <li>Priority support</li>
           </ul>
-          <!-- release:if not paid_plans -->
+          <!-- release:if not paid_plans (off)
           <a class="btn" href="https://demo.vaundro.com/">Try the demo</a>
-          <!-- release:end -->
-          <!-- release:if paid_plans and not business_checkout (off)
-          <a class="btn" href="mailto:hello@vaundro.com">Contact us</a>
           release:end -->
+          <!-- release:if paid_plans and not business_checkout -->
+          <a class="btn" href="mailto:hello@vaundro.com">Contact us</a>
+          <!-- release:end -->
           <!-- release:if paid_plans and business_checkout (off)
           <a class="btn" href="https://app.vaundro.com/signup">Start free trial</a>
           release:end -->
@@ -484,9 +484,9 @@
       <details class="compare-more">
       <summary><h3 class="table-title" id="compare-title">Compare every feature</h3></summary>
       <p class="legend"><span class="yes"></span> Included ·
-        <!-- release:if not paid_plans -->
+        <!-- release:if not paid_plans (off)
         <span class="tag-soon">With hosted launch</span> ready when hosted plans open ·
-        <!-- release:end -->
+        release:end -->
         <span class="tag-plan">Planned</span> not built yet</p>
       <!-- On phones, plan-pick (made by the script at the end) shows one plan's column at a time. -->
       <div class="plan-pick" role="group" aria-label="Plan to show in the table" hidden>
@@ -523,12 +523,12 @@
             <tr class="group"><th scope="rowgroup" colspan="5">AI and assistants</th></tr>
             <tr><th scope="row">AI on your own key <em>(billed by your provider)</em></th><td><span class="yes"><span class="sr">Included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td><td class="hot"><span class="yes"><span class="sr">Included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td></tr>
             <tr><th scope="row">AI on a model on your own machine</th><td><span class="yes"><span class="sr">Included</span></span></td><td>Not on hosted</td><td class="hot">Not on hosted</td><td>Not on hosted</td></tr>
-            <!-- release:if not paid_plans -->
+            <!-- release:if not paid_plans (off)
             <tr><th scope="row">MCP server, read-only</th><td><span class="yes"><span class="sr">Included</span></span></td><td><span class="tag-soon">With hosted launch</span></td><td class="hot"><span class="tag-soon">With hosted launch</span></td><td><span class="tag-soon">With hosted launch</span></td></tr>
-            <!-- release:end -->
-            <!-- release:if paid_plans (off)
-            <tr><th scope="row">MCP server, read-only</th><td><span class="yes"><span class="sr">Included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td><td class="hot"><span class="yes"><span class="sr">Included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td></tr>
             release:end -->
+            <!-- release:if paid_plans -->
+            <tr><th scope="row">MCP server, read-only</th><td><span class="yes"><span class="sr">Included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td><td class="hot"><span class="yes"><span class="sr">Included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td></tr>
+            <!-- release:end -->
             <tr class="group"><th scope="rowgroup" colspan="5">Research and reports</th></tr>
             <tr><th scope="row">Search grouped by interview, and saved searches</th><td><span class="yes"><span class="sr">Included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td><td class="hot"><span class="yes"><span class="sr">Included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td></tr>
             <tr><th scope="row">Decision notes with evidence for and against</th><td><span class="yes"><span class="sr">Included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td><td class="hot"><span class="yes"><span class="sr">Included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td></tr>
@@ -557,12 +557,12 @@
             <tr><th scope="row">Service accounts and audit log streaming</th><td><span class="yes"><span class="sr">Included</span></span></td><td><span class="no"><span class="sr">Not included</span></span></td><td class="hot"><span class="no"><span class="sr">Not included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td></tr>
             <tr><th scope="row">Custom roles</th><td><span class="yes"><span class="sr">Included</span></span></td><td><span class="no"><span class="sr">Not included</span></span></td><td class="hot"><span class="no"><span class="sr">Not included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td></tr>
             <tr class="group"><th scope="rowgroup" colspan="5">Running it</th></tr>
-            <!-- release:if not paid_plans -->
+            <!-- release:if not paid_plans (off)
             <tr><th scope="row">Hosting, updates, nightly backups</th><td>You run it</td><td><span class="tag-soon">With hosted launch</span></td><td class="hot"><span class="tag-soon">With hosted launch</span></td><td><span class="tag-soon">With hosted launch</span></td></tr>
-            <!-- release:end -->
-            <!-- release:if paid_plans (off)
-            <tr><th scope="row">Hosting, updates, nightly backups</th><td>You run it</td><td><span class="yes"><span class="sr">Included</span></span></td><td class="hot"><span class="yes"><span class="sr">Included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td></tr>
             release:end -->
+            <!-- release:if paid_plans -->
+            <tr><th scope="row">Hosting, updates, nightly backups</th><td>You run it</td><td><span class="yes"><span class="sr">Included</span></span></td><td class="hot"><span class="yes"><span class="sr">Included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td></tr>
+            <!-- release:end -->
             <tr><th scope="row">Roles, audit log, access log</th><td><span class="yes"><span class="sr">Included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td><td class="hot"><span class="yes"><span class="sr">Included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td></tr>
             <tr><th scope="row">Export and deletion, any time</th><td><span class="yes"><span class="sr">Included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td><td class="hot"><span class="yes"><span class="sr">Included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td></tr>
             <tr><th scope="row">Import a workspace export <em>(into an empty workspace)</em></th><td><span class="yes"><span class="sr">Included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td><td class="hot"><span class="yes"><span class="sr">Included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td></tr>
@@ -576,13 +576,13 @@
         your first 12 months, and on a yearly plan for your first year, then the regular price. It
         is available for a limited time and may end for new subscriptions. A yearly plan costs the same as ten months.
         Business workspaces share the monthly transcription allowance.
-        <!-- release:if not paid_plans -->
+        <!-- release:if not paid_plans (off)
         Hosted plans open on 7 January 2027, with nightly backups, the MCP server and
         transcription from the first day.</p>
-        <!-- release:end -->
-        <!-- release:if paid_plans (off)
-        </p>
         release:end -->
+        <!-- release:if paid_plans -->
+        </p>
+        <!-- release:end -->
       </details>
     </section>
 
@@ -649,15 +649,15 @@
             anything, and they're free and unlimited on every plan.</p>
         </details>
         <details>
-          <!-- release:if not paid_plans -->
+          <!-- release:if not paid_plans (off)
           <summary>When can I use hosted Vaundro?</summary>
           <p>Hosted plans open on 7 January 2027: Starter and Team with a free trial, and Business
             by <a href="mailto:hello@vaundro.com">getting in touch</a>. Until then, the demo shows the same app.</p>
-          <!-- release:end -->
-          <!-- release:if paid_plans (off)
+          release:end -->
+          <!-- release:if paid_plans -->
           <summary>How do I start a hosted plan?</summary>
           <p><a href="https://app.vaundro.com/signup">Create an account</a> to try Vaundro, then choose Starter or Team under Billing. For Business, <a href="mailto:hello@vaundro.com">contact us</a>.</p>
-          release:end -->
+          <!-- release:end -->
         </details>
         <details>
           <summary>What is the launch offer?</summary>
@@ -670,13 +670,13 @@
         </details>
         <details>
           <summary>How does the free trial work?</summary>
-          <!-- release:if not paid_plans -->
+          <!-- release:if not paid_plans (off)
           <p>A new hosted workspace can be used free for 14 days, with Team features and no card.
             The trial includes 2 hours of recording transcription.
-          <!-- release:end -->
-          <!-- release:if paid_plans (off)
-          <p>Try Team free for 14 days without a card. The trial includes 2 hours of recording transcription.
           release:end -->
+          <!-- release:if paid_plans -->
+          <p>Try Team free for 14 days without a card. The trial includes 2 hours of recording transcription.
+          <!-- release:end -->
             Pick a plan any time during the trial. If you don't, the workspace becomes read-only
             when the trial ends: you can still read, search and export it, and nothing is deleted.</p>
         </details>
@@ -703,12 +703,12 @@
         </thead>
         <tbody>
           <tr>
-            <!-- release:if not paid_plans -->
+            <!-- release:if not paid_plans (off)
             <td data-label="Price">Free to self-host. Hosted from $29 a month, opening 7 January 2027</td>
-            <!-- release:end -->
-            <!-- release:if paid_plans (off)
-            <td data-label="Price">Free to self-host. Hosted from $29 a month</td>
             release:end -->
+            <!-- release:if paid_plans -->
+            <td data-label="Price">Free to self-host. Hosted from $29 a month</td>
+            <!-- release:end -->
             <!-- release:if repo_public | repo_url=https://github.com/launchtik/vaundro
             <td data-label="License">AGPL-3.0, source on <a href="{{repo_url}}">GitHub</a></td>
             release:then -->
@@ -732,14 +732,14 @@
         </picture>
       </div>
       <div class="closing-inner" data-reveal>
-        <!-- release:if not paid_plans -->
+        <!-- release:if not paid_plans (off)
         <h2 id="closing-title">Try it today. Hosted opens 7&nbsp;January</h2>
         <p class="sub">The demo is the whole app on made-up interviews. No signup.</p>
-        <!-- release:end -->
-        <!-- release:if paid_plans (off)
+        release:end -->
+        <!-- release:if paid_plans -->
         <h2 id="closing-title">Try Vaundro</h2>
         <p class="sub">Explore sample interviews in the demo, or start a free trial with your own research.</p>
-        release:end -->
+        <!-- release:end -->
         <div class="cta">
           <a class="btn primary" href="https://demo.vaundro.com/">Try the live demo <span class="arrow" aria-hidden="true">→</span></a>
           <!-- release:if repo_public | repo_url=https://github.com/launchtik/vaundro
@@ -747,9 +747,9 @@
           release:then -->
           <a class="btn" href="https://github.com/launchtik/vaundro">View on GitHub</a>
           <!-- release:end -->
-          <!-- release:if paid_plans (off)
+          <!-- release:if paid_plans -->
           <a class="btn primary" href="https://app.vaundro.com/signup">Start free trial</a>
-          release:end -->
+          <!-- release:end -->
         </div>
       </div>
     </section>

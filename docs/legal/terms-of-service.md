@@ -1,6 +1,6 @@
 # Vaundro Terms of Service
 
-Effective date: 7 January 2027
+Effective date: 20 December 2026
 
 These terms are an agreement between Donghwa Shin, a sole proprietor in the Republic of Korea
 trading as Vaundro ("we", "us"), and the business, organization or person that creates or pays for
