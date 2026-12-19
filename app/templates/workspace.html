@@ -10,7 +10,7 @@
 <div class="home">
 <section class="main-col">
   <div class="page-head"><h1>{{ ws.name }}</h1>{% if not projects %}<span class="guide-slot" data-guide-slot></span>{% endif %}
-    {%- if can_edit and projects %}<a class="button" href="#new-project">{{ icon('plus') }}New project</a>{% endif %}</div>
+    {%- if can_edit and projects %}<a class="button" href="#new-project" data-magnetic>{{ icon('plus') }}New project</a>{% endif %}</div>
   <p class="muted small home-sum">{{ projects|length }} project{{ 's' if projects|length != 1 }} · {{ t_counts.values()|sum }} interview{{ 's' if t_counts.values()|sum != 1 }} · You are {{ role }} here.</p>
   {% if not projects %}
   {% call empty(2, 'Next: start a project.') %}A project is one study, like “Onboarding interviews, Q1”. Name it under New project below.
@@ -23,7 +23,7 @@
   <ul class="project-cards">
     {% for p in projects %}
     {%- set nt, sp, tops = t_counts.get(p.id, 0), spreads[p.id], top.get(p.id, []) %}
-    <li class="card project-card">
+    <li class="card project-card" style="--vt: p-{{ p.id }}">
       {%- if tops %}<span class="tag-strip" aria-hidden="true">{% for t in tops %}<i{% if t.color %} style="--c: {{ t.color }}"{% endif %}></i>{% endfor %}</span>{% endif %}
       <div class="pc-main">
         <h3><a href="/p/{{ p.id }}" class="card-link">{{ p.name }}</a>{% if p.private %} <span class="badge">Private</span>{% endif %}</h3>

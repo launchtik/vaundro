@@ -105,6 +105,25 @@ IBM Plex Mono for the interface and numbers; Literata for headings, leads and qu
 Two shadows only: `--shadow` for resting cards and the sidebar, `--shadow-pop` for menus, sheets and the phone
 sidebar. No hard offset shadows.
 
+## Motion
+
+Movement says what changed and keeps people in place; it never makes them wait. Rules in `theme.css` ("Motion"),
+behaviour in `motion.js`, `accordion.js` and `side-head.js`.
+
+- Feedback starts in the same frame and nothing runs past ~350 ms. Only transform, opacity, clip-path and filter move.
+- Buttons shrink to .96 on press and spring back. Segmented switches slide one pill. Boxes (`<details>`) grow open in
+  place. Notices wipe in and pulse once. "Copied" blurs in. The fold arrow and the mode icons turn, never swap.
+- Pages slide 14px: from the right going on, from the left going back (Back, a breadcrumb, Previous interview). A page
+  that reloads itself after a save or delete doesn't slide; only the cards that changed move (`--vt` names them).
+- Deletes say Undo (a signed link to the bin entry); the card comes back where it was.
+- Dialogs and the phone sidebar dim the page with `--dim`.
+- Desktop only, and only on the page's main button (`data-magnetic`, at most 6px) and dashboard cards (a soft light under
+  the pointer).
+- What people use all day stays still: sidebar links, chips, table rows, typing.
+- A transition, not a keyframe, for anything a person can change mid-way, so it turns round from where it is. Page
+  slides let clicks through (`::view-transition { pointer-events: none }`).
+- Reduced motion stops all of it.
+
 ## Shapes
 
 Radius 12px for cards and the sidebar, 8px for buttons and fields, 5px for chips.

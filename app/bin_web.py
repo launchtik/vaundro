@@ -14,7 +14,7 @@ from sqlalchemy.orm import Session
 from app import auth, recycle_bin
 from app.api.deps import SessionDep
 from app.models import User
-from app.web import WebUser, _redirect, _render, _ws
+from app.web import WebUser, _back, _redirect, _render, _ws
 
 router = APIRouter(include_in_schema=False)
 
@@ -63,7 +63,7 @@ def bin_restore(slug: str, entry_id: uuid.UUID, request: Request, user: User = W
     target = {"project": f"/p/{b.item_id}", "transcript": f"/p/{b.project_id}/t/{b.item_id}",
               "report": f"/p/{b.project_id}/r/{b.item_id}", "decision": f"/p/{b.project_id}/d/{b.item_id}"}.get(kind)
     msg = f"Restored the {noun} “{title}”."
-    return _redirect(target or f"/w/{slug}/bin", msg)
+    return _redirect(_back(request, target or f"/w/{slug}/bin"), msg)  # Undo sends ?next= its own page
 
 
 @router.post("/w/{slug}/bin/{entry_id}/delete")

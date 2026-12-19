@@ -1,6 +1,8 @@
 /* Boxes that share a name (<details name="...">) open one at a time, and slide: the open box closes while
    the picked one opens, both at once. Without this script the browser still keeps one open (current
-   browsers do that for <details name>), just without the slide. With reduced motion asked for, no slide. */
+   browsers do that for <details name>), just without the slide. Every other box grows open and shuts in
+   place too, so the eye keeps its place; a click mid-slide turns it round from where it is. Menus that open
+   over the page (their content is taken out of the flow) just open. With reduced motion asked for, no slide. */
 (function () {
   "use strict";
   var MS = 260, EASE = "cubic-bezier(.2, .7, .2, 1)";
@@ -62,5 +64,20 @@
     // If more than one starts open, keep the first.
     var open = groups[g].filter(function (d) { return d.open; });
     open.slice(1).forEach(function (d) { d.open = false; });
+  });
+
+  // Every other box: grow in place. Clicks on links or buttons inside a summary keep doing their own thing.
+  function overlays(d) {
+    var c = d.querySelector(":scope > :not(summary)");
+    return c && /^(absolute|fixed)$/.test(getComputedStyle(c).position);
+  }
+  document.addEventListener("click", function (e) {
+    var s = e.target.closest && e.target.closest("summary");
+    var d = s && s.parentElement;
+    if (!d || d.tagName !== "DETAILS" || d.dataset.group || e.defaultPrevented) return;
+    if (e.target.closest("a, button, input, select, textarea, label") && e.target !== s) return;
+    if (overlays(d)) return;  // a menu over the page: the browser opens and shuts it
+    e.preventDefault();
+    setOpen(d, !d.open || d._closing);
   });
 })();

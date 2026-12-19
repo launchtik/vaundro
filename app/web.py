@@ -81,11 +81,14 @@ templates.env.globals["shortcut_groups"] = shortcuts.GROUPS  # the keyboard shor
 templates.env.globals["recording_help"] = help_topics.for_transcription  # a failed recording's fixes
 
 
-def _redirect(url: str, msg: str | None = None, help: str | None = None) -> RedirectResponse:
-    """`help` names a topic in app/help.py; the next page shows its fixes under the notice."""
+def _redirect(url: str, msg: str | None = None, help: str | None = None, undo: tuple | None = None) -> RedirectResponse:
+    """`help` names a topic in app/help.py; the next page shows its fixes under the notice. `undo` is
+    (workspace slug, the BinItem a delete made): the notice gets an Undo button that restores it."""
     if msg:
         url, _, frag = url.partition("#")
         extra = f"&help={help}" if help_topics.topic(help) else ""
+        if undo and undo[1] is not None:
+            extra += "&" + flash.undo_query(undo[0], undo[1].id)
         url += ("&" if "?" in url else "?") + flash.query(msg) + extra + (f"#{frag}" if frag else "")
     return RedirectResponse(url, status_code=303)
 
@@ -133,6 +136,7 @@ def _render(request: Request, name: str, /, status_code: int = 200, **ctx) -> HT
     ctx.setdefault("msg", flash.read(request))  # only notices this server signed; see app/flash.py
     # The fixes for an error, under its notice (app/help.py). Only with a signed notice, never on its own.
     ctx.setdefault("help_topic", help_topics.topic(request.query_params.get("help")) if ctx["msg"] else None)
+    ctx.setdefault("undo", flash.undo(request) if ctx["msg"] else None)  # Undo after a delete, put back from the bin
     user = getattr(request.state, "user", None)
     role = getattr(request.state, "role", None)
     ctx.setdefault("user", user)
@@ -674,9 +678,10 @@ def delete_tag(slug: str, tag_id: uuid.UUID, request: Request, user: User = WebU
     tag = _tag(request, db, ws, tag_id)
     name = tag.name
     audit.record(db, "tag.deleted", request=request, actor=user, workspace_id=ws.id, target=name)
-    recycle_bin.put(db, "tag", tag, actor=user)
+    gone = recycle_bin.put(db, "tag", tag, actor=user)
     db.commit()
-    return _redirect(_back(request, f"/w/{slug}"), f"Deleted tag “{name}”. Its highlights are kept.{_bin_note()}")
+    return _redirect(_back(request, f"/w/{slug}"), f"Deleted tag “{name}”. Its highlights are kept.{_bin_note()}",
+                     undo=(slug, gone))
 
 
 def _uuid_or_none(value: str) -> uuid.UUID | None:
@@ -881,9 +886,9 @@ def delete_project(request: Request, project_id: uuid.UUID, confirm: str = Form(
         return _redirect(f"/p/{p.id}", "Type the project name exactly to delete it.")
     audit.record(db, "project.deleted", request=request, actor=user, workspace_id=ws.id, target=p.name,
                  project_id=str(p.id))
-    recycle_bin.put(db, "project", p, actor=user)
+    gone = recycle_bin.put(db, "project", p, actor=user)
     db.commit()
-    return _redirect(f"/w/{ws.slug}", f"Deleted project “{p.name}”.{_bin_note()}")
+    return _redirect(f"/w/{ws.slug}", f"Deleted project “{p.name}”.{_bin_note()}", undo=(ws.slug, gone))
 
 
 @router.post("/p/{project_id}/transcripts/paste")
@@ -1265,13 +1270,13 @@ async def edit_transcript(request: Request, project_id: uuid.UUID, transcript_id
 
 @router.post("/p/{project_id}/t/{transcript_id}/delete")
 def delete_transcript(request: Request, project_id: uuid.UUID, transcript_id: uuid.UUID, user: User = WebUser, db: Session = SessionDep):
-    p, _ = _project(request, db, project_id, "editor")
+    p, ws = _project(request, db, project_id, "editor")
     t = _transcript(db, p, transcript_id)
     audit.record(db, "transcript.deleted", request=request, actor=user, workspace_id=p.workspace_id, target=t.title,
                  project=p.name)
-    recycle_bin.put(db, "transcript", t, actor=user)
+    gone = recycle_bin.put(db, "transcript", t, actor=user)
     db.commit()
-    return _redirect(f"/p/{p.id}", f"Deleted “{t.title}” and its highlights.{_bin_note()}")
+    return _redirect(f"/p/{p.id}", f"Deleted “{t.title}” and its highlights.{_bin_note()}", undo=(ws.slug, gone))
 
 
 @router.post("/p/{project_id}/t/{transcript_id}/highlights")
@@ -1356,14 +1361,14 @@ def note_highlight(project_id: uuid.UUID, highlight_id: uuid.UUID, request: Requ
 
 @router.post("/p/{project_id}/h/{highlight_id}/delete")
 def delete_highlight(project_id: uuid.UUID, highlight_id: uuid.UUID, request: Request, user: User = WebUser, db: Session = SessionDep):
-    p, _ = _project(request, db, project_id, "editor")
+    p, ws = _project(request, db, project_id, "editor")
     h = _highlight(db, p, highlight_id)
     back = _back(request, f"/p/{p.id}/t/{h.transcript_id}" if h.transcript_id else f"/p/{p.id}/highlights")
     audit.record(db, "highlight.deleted", request=request, actor=user, workspace_id=p.workspace_id,
                  target=audit.preview(h.text), project=p.name)
-    recycle_bin.put(db, "highlight", h, actor=user)
+    gone = recycle_bin.put(db, "highlight", h, actor=user)
     db.commit()
-    return _redirect(back.split("#")[0], f"Highlight deleted.{_bin_note()}")
+    return _redirect(back.split("#")[0], f"Highlight deleted.{_bin_note()}", undo=(ws.slug, gone))
 
 
 # --- AI ---------------------------------------------------------------------------

@@ -140,14 +140,15 @@ async def decision_owner(project_id: uuid.UUID, decision_id: uuid.UUID, request:
 @router.post("/p/{project_id}/d/{decision_id}/delete")
 async def decision_delete(project_id: uuid.UUID, decision_id: uuid.UUID, request: Request, user: User = WebUser,
                           db: Session = SessionDep):
-    p, _ = _project(request, db, project_id, "editor")
+    p, ws = _project(request, db, project_id, "editor")
     d = _decision(db, p, decision_id)
     audit.record(db, "decision.deleted", request=request, actor=user, workspace_id=p.workspace_id,
                  target=audit.preview(d.title), project=p.name)
-    recycle_bin.put(db, "decision", d, actor=user)
+    gone = recycle_bin.put(db, "decision", d, actor=user)
     db.commit()
     return _redirect(f"/p/{p.id}/decisions",
-                     f"Decision note deleted. Its highlights and reports are still in the project.{_bin_note()}")
+                     f"Decision note deleted. Its highlights and reports are still in the project.{_bin_note()}",
+                     undo=(ws.slug, gone))
 
 
 # --- evidence ---------------------------------------------------------------------------------------

@@ -85,8 +85,12 @@ main { padding: 1.6rem 2rem 2.4rem; }
 
 /* Buttons and fields: rounded, mono, flat; a filled cobalt button is the page's one main action. */
 button, .button { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; font-family: var(--font-ui); font-weight: 600; border-radius: var(--radius); box-shadow: none; }
-@media (prefers-reduced-motion: no-preference) { button, .button { transition: background-color .12s, border-color .12s, color .12s; } }
-button:active, .button:active { transform: translateY(1px); }
+/* Press: a button shrinks a little and springs back (the Motion section at the end of this file). */
+@media (prefers-reduced-motion: no-preference) {
+  button, .button { transition: background-color .12s, border-color .12s, color .12s, transform .3s var(--spring), translate .35s var(--spring); }
+  button:active, .button:active { transition-duration: .12s, .12s, .12s, .08s, .35s; }
+}
+button:active, .button:active { transform: scale(.96); }
 button.secondary { background: var(--card); color: var(--fg); border: 1px solid var(--line); box-shadow: none; }
 button.secondary:hover { border-color: var(--accent); color: var(--accent); filter: none; }
 button.danger { box-shadow: none; }
@@ -231,7 +235,7 @@ details[open] > summary::before { transform: rotate(45deg); vertical-align: .22r
     .js .side { transition: transform .22s cubic-bezier(.2, .8, .2, 1), visibility 0s linear .22s; }
     .side-open .side { transition: transform .22s cubic-bezier(.2, .8, .2, 1), visibility 0s; }
   }
-  .side-open .side-shade { display: block; position: fixed; z-index: 29; inset: 0; background: rgba(15, 17, 22, .38); }
+  .side-open .side-shade { display: block; position: fixed; z-index: 29; inset: 0; background: var(--dim); }
   .side-open body { overflow: hidden; }
   .js .side-menu { display: inline-flex; align-items: center; gap: .45rem; flex: none; padding: .3rem .7rem; font: inherit; font-size: .85rem; font-weight: 600; background: var(--card); color: var(--fg); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: none; cursor: pointer; }
   .side-menu:hover { border-color: var(--accent); color: var(--accent); filter: none; }
@@ -934,3 +938,104 @@ table.rows-link tr.kb-on { outline-offset: -2px; }
 @media print { dialog.kb-sheet, .kb-note, .t-near { display: none; } }
 
 .nowrap { white-space: nowrap; }
+
+/* ---- Motion. Movement says what changed and keeps people in place; it never makes them wait. Feedback starts in
+   the same frame, nothing runs past ~350 ms, and only transform, opacity, clip-path and filter move. What people
+   use all day (sidebar links, chips, table rows, typing) stays still. Transitions, not keyframes, for anything a
+   person can change mid-way, so a second click turns it round from where it is. Reduced motion stops all of it
+   (the rule further up), and motion.js checks the same setting. ---- */
+:root { --spring: cubic-bezier(.34, 1.56, .64, 1); --out: cubic-bezier(.2, .8, .2, 1); --dim: rgba(4, 4, 6, .62); }
+:root[data-mode=light] { --dim: rgba(15, 17, 22, .36); }
+.link:active, button.link:active, .vd-cal button:active { transform: none; }
+
+/* Segmented switches: the pressed look is one pill that slides to the new choice. */
+.side-mode { position: relative; }
+.side-mode::before { content: ""; position: absolute; top: 2px; bottom: 2px; left: 2px; width: calc(50% - 3px); background: var(--card); border-radius: 6px; box-shadow: var(--shadow); }
+.side-mode:has([data-mode-set=light][aria-pressed=true])::before { transform: translateX(calc(100% + 2px)); }
+.side-mode button { position: relative; }
+.side-mode button[aria-pressed=true] { background: transparent; box-shadow: none; }
+.view-switch { position: relative; }
+.view-switch::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 50%; background: var(--fg); }
+.view-switch:has([data-view=highlights][aria-pressed=true])::before { transform: translateX(100%); }
+.view-switch:not(:has([aria-pressed=true]))::before { opacity: 0; }
+.view-switch button { position: relative; }
+.view-switch button[aria-pressed="true"] { background: transparent; }
+@media (prefers-reduced-motion: no-preference) {
+  .side-mode::before, .view-switch::before { transition: transform .28s var(--out), opacity .2s; }
+  .view-switch button { transition: color .2s; }
+}
+
+/* Numbers: digits keep their width, so a count that changes (motion.js counts it up) doesn't shuffle the line. */
+.stats b, .t-n b, .ws-stats dd, .count, .ts { font-variant-numeric: tabular-nums; }
+
+/* Icons turn rather than swap: the fold arrow, and the sun and moon in the colour switch. */
+@media (prefers-reduced-motion: no-preference) {
+  .side-fold .i { transition: transform .3s var(--out); }
+  .side-mode .i { transition: rotate .3s var(--out), opacity .3s; }
+  .side-mode button[aria-pressed=false] .i { rotate: -45deg; opacity: .6; }
+  details > summary::before { transition: transform .2s var(--out); }
+}
+
+/* Labels that open when needed: the fold button names itself on hover and on keyboard focus. */
+.side-fold { position: relative; }
+.side-fold::after { content: attr(title); position: absolute; left: calc(100% + .4rem); top: 50%; z-index: 30; padding: .2rem .5rem; white-space: nowrap; font-size: .75rem; font-weight: 500; color: var(--fg); background: var(--card); border: 1px solid var(--line); border-radius: 6px; box-shadow: var(--shadow); pointer-events: none; opacity: 0; transform: translate(-4px, -50%); clip-path: inset(0 100% 0 0); }
+.side-fold:hover::after, .side-fold:focus-visible::after { opacity: 1; transform: translate(0, -50%); clip-path: inset(0 0 0 0); }
+@media (prefers-reduced-motion: no-preference) { .side-fold::after { transition: opacity .16s, transform .22s var(--out), clip-path .22s var(--out); } }
+@media (hover: none) { .side-fold::after { display: none; } }
+
+/* Confirmations: a notice wipes in from the left and gives one small pulse, so "Saved" is felt, not just read. */
+@media (prefers-reduced-motion: no-preference) {
+  .flash[data-msg], .notice-pop { animation: wipe-in .32s var(--out) both, pulse .6s ease-out .2s 1; }
+  .copied { animation: blur-in .22s var(--out), pulse .6s ease-out 1; }
+}
+@keyframes wipe-in { from { clip-path: inset(0 100% 0 0 round var(--radius)); opacity: .4; } to { clip-path: inset(0 0 0 0 round var(--radius)); opacity: 1; } }
+@keyframes pulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 45%, transparent); } 100% { box-shadow: 0 0 0 8px transparent; } }
+@keyframes blur-in { from { filter: blur(3px); opacity: .2; } }
+.flash button.undo { margin-left: .5rem; padding: .1rem .6rem; font-size: .8rem; vertical-align: baseline; }
+
+/* Focus on what's open: the page behind a dialog or the slid-in sidebar goes properly dark, and fades there. */
+dialog.vd-confirm::backdrop, dialog.kb-sheet::backdrop { background: var(--dim); }
+@media (prefers-reduced-motion: no-preference) {
+  dialog[open]::backdrop, .side-open .side-shade { animation: dim-in .2s ease-out; }
+}
+@keyframes dim-in { from { opacity: 0; } }
+
+/* A light that follows the pointer over dashboard cards (desktop only; motion.js sets where). */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .project-card:hover, .tool:hover { background-image: radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--accent) 9%, transparent), transparent 70%); }
+}
+
+/* Small targets made bigger without moving anything: the × on a tag and on a saved search reach past their glyph. */
+.chip-form .x, .saved button.x { position: relative; }
+.chip-form .x::after, .saved button.x::after { content: ""; position: absolute; inset: -6px -5px; }
+
+/* Busy: a form that takes a while (AI, uploads) shows it at once, within the 400 ms people wait before doubting. */
+button[aria-busy=true], .button[aria-busy=true] { cursor: progress; }
+button[aria-busy=true]::after { content: ""; width: .8em; height: .8em; margin-left: .2rem; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; flex: none; }
+@media (prefers-reduced-motion: no-preference) { button[aria-busy=true]::after { animation: spin .7s linear infinite; } }
+@keyframes spin { to { transform: rotate(1turn); } }
+
+/* Moving between pages: the sidebar and top bar stay put; the page slides in a little from the right going on
+   and from the left going back (motion.js names the direction). A card that is on both pages moves to its new
+   place; one that's gone fades out; one brought back by Undo grows in where it was. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  :root { view-transition-name: none; }
+  main#main { view-transition-name: page; }
+  ::view-transition { pointer-events: none; }  /* clicks reach the new page at once: nobody waits on a slide */
+  :active-view-transition-type(same) :is(.hl-card, .project-card) { view-transition-name: var(--vt, none); }
+  ::view-transition-group(*) { animation-duration: .26s; animation-timing-function: var(--out); }
+  ::view-transition-old(page) { animation: page-out .12s ease-in both; }
+  ::view-transition-new(page) { animation: page-in .24s var(--out) both; }
+  :active-view-transition-type(back)::view-transition-new(page) { animation-name: page-in-back; }
+  :active-view-transition-type(same)::view-transition-old(page) { animation: none; opacity: 0; }
+  :active-view-transition-type(same)::view-transition-new(page) { animation: none; }
+  ::view-transition-old(*):only-child { animation: leave .22s ease-in both; }
+  ::view-transition-new(*):only-child { animation: arrive .3s var(--spring) both; }
+}
+@keyframes page-out { to { opacity: 0; } }
+@keyframes page-in { from { opacity: 0; transform: translateX(14px); } }
+@keyframes page-in-back { from { opacity: 0; transform: translateX(-14px); } }
+@keyframes leave { to { opacity: 0; transform: scale(.94); } }
+@keyframes arrive { from { opacity: 0; transform: scale(.94); } }
+

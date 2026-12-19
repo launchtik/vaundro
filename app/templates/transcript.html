@@ -98,7 +98,7 @@
   {% elif items %}<p class="hint">Click a highlight to find it in the transcript.</p>{% endif %}
   <div class="hl-list">
   {% for h in items %}
-  <article class="hl-card" id="h-{{ h.id }}" data-h="{{ h.id }}">
+  <article class="hl-card" id="h-{{ h.id }}" data-h="{{ h.id }}" style="--vt: h-{{ h.id }}">
     <blockquote title="Show in the transcript">{% if h.start_ms is not none %}<span class="ts">{{ h.start_ms|ms }}</span> {% endif %}{{ h.text }}</blockquote>
     {% if t.recording_url and h.start_ms is not none %}<p class="small">{{ play(t.recording_url, h.start_ms) }}</p>{% endif %}
     <div class="chips">

@@ -136,7 +136,9 @@ release:end #}
 {% endif %}
 {% if demo or staging or (plan_state and plan_state.message) %}</div>{% endif %}
 <main id="main" tabindex="-1">
-{% if msg %}<p class="flash{% if help_topic %} has-help{% endif %}" role="status" data-msg>{{ msg }}</p>{% endif %}
+{% if msg %}<p class="flash{% if help_topic %} has-help{% endif %}" role="status" data-msg>{{ msg }}
+{%- if undo and can_edit %} <button class="secondary undo" form="undo-form">Undo</button>{% endif %}</p>
+{%- if undo and can_edit %}<form id="undo-form" method="post" action="{{ undo }}?{{ {'next': request.url.path}|urlencode }}" hidden></form>{% endif %}{% endif %}
 {% if help_topic %}{% include "_help_fix.html" %}{% endif %}
 {% block content %}{% endblock %}
 </main>
@@ -148,6 +150,7 @@ release:end #}
 <script src="{{ asset('select.js') }}" defer></script>
 <script src="{{ asset('ui.js') }}" defer></script>
 <script src="{{ asset('copy-quote.js') }}" defer></script>
+<script src="{{ asset('motion.js') }}" defer></script>
 {% if user %}
 {% from "_shortcuts.html" import shortcut_list, shortcut_switch %}
 <dialog class="kb-sheet" id="kb-sheet" aria-labelledby="kb-sheet-h">

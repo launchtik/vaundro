@@ -15,7 +15,7 @@
     <span class="head-actions">
       {%- if n_suggestions %}<a class="button secondary" href="/p/{{ project.id }}/suggestions">Suggested tags <small>{{ n_suggestions }}</small></a>{% endif %}
       {%- if can_edit %}<a class="button secondary" href="#project-settings">{{ icon('gear') }}Project settings</a>{% endif %}
-      {%- if can_edit and not demo %}<a class="button" href="#add">{{ icon('plus') }}Add interviews</a>{% endif %}</span></div>
+      {%- if can_edit and not demo %}<a class="button" href="#add" data-magnetic>{{ icon('plus') }}Add interviews</a>{% endif %}</span></div>
   {% if project.description and project.description|length > 220 %}
   <details class="lead-more"><summary><span class="lead">{{ project.description|truncate(200, killwords=False, end='…') }}</span> <span class="small">Show all</span></summary><p class="lead">{{ project.description }}</p></details>
   {% elif project.description %}<p class="lead">{{ project.description }}</p>{% endif %}

@@ -371,3 +371,22 @@ def test_restored_highlight_follows_its_words_after_the_interview_changed(client
     assert new_body[moved["start_offset"]:moved["end_offset"]] == "Pricing was fine for us"
     # its words are no longer there: the quote stays, the place goes
     assert gone["start_offset"] is None and gone["text"] == "Setup took three weeks"
+
+
+def test_undo_after_a_delete_puts_it_back_on_the_same_page(client, study):
+    """The notice after a delete has an Undo button (a signed link to the bin entry); it restores the highlight and
+    comes back to the page it was pressed on, so the card reappears where it was."""
+    pid, tid = study["pid"], study["tid"]
+    page = f"/p/{pid}/t/{tid}"
+    r = client.post(f"/p/{pid}/h/{study['h2']}/delete", follow_redirects=False)
+    assert "&undo=" in r.headers["location"]
+    html = client.get(r.headers["location"]).text
+    action = re.search(r'<form id="undo-form" method="post" action="([^"]+)"', html).group(1).replace("&amp;", "&")
+    assert 'form="undo-form">Undo</button>' in html and action.startswith(f"/w/{study['ws']['slug']}/bin/")
+    back = client.post(action, follow_redirects=False)
+    assert back.headers["location"].split("?")[0] == page
+    assert f'id="h-{study["h2"]}"' in client.get(page).text
+    # an undo link someone else made (wrong signature) shows no button
+    forged = r.headers["location"].replace("&us=", "&us=0")
+    assert "undo-form" not in client.get(forged).text
+
