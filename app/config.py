@@ -85,6 +85,17 @@ class Settings(BaseSettings):
     # scope. Off unless both are set. Its redirect URI must be <BASE_URL>/integrations/google/callback.
     google_client_id: str | None = None
     google_client_secret: SecretStr | None = None
+    # Sign-in with Google, Apple and GitHub (app/social_login.py, docs/configuration.md#sign-in-with-google-apple-and-github).
+    # Each button shows only when its provider's values are all set (and SECRET_KEY). Callback URLs:
+    # <BASE_URL>/auth/google/callback, /auth/apple/callback, /auth/github/callback.
+    google_signin_client_id: str | None = None
+    google_signin_client_secret: SecretStr | None = None
+    apple_signin_client_id: str | None = None   # the Services ID, e.g. com.example.signin
+    apple_signin_team_id: str | None = None
+    apple_signin_key_id: str | None = None
+    apple_signin_private_key: SecretStr | None = None  # the .p8 file's text (PEM); \n may stand for line breaks
+    github_signin_client_id: str | None = None
+    github_signin_client_secret: SecretStr | None = None
 
     # Copy the hosting platform's audit log (who opened the server or database) into
     # this database, kept at least a year. Only for instances hosted on Railway, whose
@@ -276,6 +287,9 @@ class Settings(BaseSettings):
         return v
 
     @field_validator("secret_key", "ai_api_key", "ai_model", "ai_base_url", "ai_api_version", "ai_allow_private_urls", "setup_token", "base_url", "cookie_secure",
+                     "google_signin_client_id", "google_signin_client_secret", "apple_signin_client_id",
+                     "apple_signin_team_id", "apple_signin_key_id", "apple_signin_private_key",
+                     "github_signin_client_id", "github_signin_client_secret",
                      "railway_audit_token", "railway_audit_workspace_id", "railway_audit_project_id",
                      "railway_project_id", "backup_s3_endpoint", "backup_s3_bucket", "backup_s3_access_key_id",
                      "backup_s3_secret_access_key", "backup_age_recipient", "alert_email", "alert_watch_url", "sentry_dsn", "sentry_environment", "sentry_release", "resend_api_key", "resend_webhook_secret", "polar_access_token", "polar_webhook_secret", "polar_product_starter",

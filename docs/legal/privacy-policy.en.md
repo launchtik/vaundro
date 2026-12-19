@@ -53,6 +53,8 @@ covered by this policy.
 | Support | Emails you send us and our replies | Answering your questions | Contract / your request |
 | Waitlist (closed 19 December 2026) | Email address; optional team size and current tool | Collected to send one launch notice for hosted Vaundro. The waitlist is closed and no launch notice will be sent. This was not consent to ongoing marketing email | Consent (PIPA Art. 15(1)(1)); 정보통신망법 Art. 50 for any promotional email |
 
+If you sign in with Google, Apple or GitHub, we receive from that provider your account ID there, your email address and whether it is verified, and your name if you share it; we use them only to sign you in, and you can unlink the provider on your account page.
+
 We do not collect resident registration numbers or other unique identifiers, and we do not
 knowingly collect information from children under 14. Hosted Vaundro is offered to businesses
 and professionals.

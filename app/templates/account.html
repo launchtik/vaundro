@@ -1,4 +1,7 @@
 {% extends "base.html" %}
+{% macro pw_field() %}{% if has_password %}<label>Password <input type="password" name="password" required autocomplete="current-password"></label>
+{%- elif confirmed %}<p class="muted">Confirmed with your sign-in account.</p>
+{%- else %}<p class="warn">Confirm it's you first, under <a href="#sign-in">Sign-in methods</a>.</p>{% endif %}{% endmacro %}
 {% block title %}Account{% endblock %}
 {% block crumbs %}<span>Your account</span>{% endblock %}
 {% block content %}
@@ -81,13 +84,50 @@
 </section>
 <aside class="side-col">
   {% if not demo %}
+  {% if sign_in_links or sign_in_more %}
+  <h2 id="sign-in">Sign-in methods</h2>
+  <ul class="plain small sign-ins">
+    {% for l in sign_in_links %}
+    <li><strong>{{ l.label }}</strong>{% if l.email %} {{ l.email }}{% endif %}<br>
+      <span class="muted">Linked {{ l.created_at.strftime('%Y-%m-%d') }}</span>
+      {% if l.can_unlink %}<form method="post" action="/account/sign-in/{{ l.id }}/unlink" class="inline"><button class="secondary small">Unlink</button></form>
+      {% else %}<span class="muted">· your only way in</span>{% endif %}</li>
+    {% endfor %}
+    {% if has_password %}<li><strong>Email and password</strong></li>{% endif %}
+  </ul>
+  {% if not has_password and not confirmed and confirm_with %}
+  <p class="small">To change your sign-in settings or delete your account, confirm it's you:</p>
+  <p>{% for c in confirm_with %}<form method="post" action="/auth/{{ c.id }}/confirm" class="inline"><button class="secondary small">Confirm with {{ c.label }}</button></form> {% endfor %}</p>
+  {% endif %}
+  {% for m in sign_in_more %}
+  <details class="small"><summary>Link {{ m.label }}</summary>
+    <form method="post" action="/auth/{{ m.id }}/link" class="stack">
+      {{ pw_field() }}
+      <button class="secondary">Continue with {{ m.label }}</button>
+    </form>
+  </details>
+  {% endfor %}
+  {% endif %}
   <h2 id="password">Password</h2>
   {% if pw_error %}<p class="error" role="alert">{{ pw_error }}</p>{% endif %}
+  {% if has_password %}
   <form method="post" action="/account/password" class="stack small">
     <label>Current password <input type="password" name="current" required autocomplete="current-password"></label>
     <label>New password <input type="password" name="new" required minlength="10" autocomplete="new-password"></label>
     <button>Change password</button>
   </form>
+  {% else %}
+  <p class="small">You log in with {{ sign_in_links|map(attribute='label')|join(' or ') }} and have no password.</p>
+  {% if confirmed %}
+  <form method="post" action="/account/password" class="stack small">
+    <input type="hidden" name="current" value="">
+    <label>New password <input type="password" name="new" required minlength="10" autocomplete="new-password"></label>
+    <button>Set password</button>
+  </form>
+  {% elif mail_on %}
+  <form method="post" action="/account/password/link" class="inline small"><button class="secondary">Email me a link to set one</button></form>
+  {% endif %}
+  {% endif %}
   {% endif %}
   {% if not demo %}
   <h2 id="two-factor">Two-factor sign-in</h2>
@@ -113,7 +153,7 @@
       {{ 'requires' if tf_required|length == 1 else 'require' }} two-factor sign-in. If you turn yours off, you can't open
       {{ 'it' if tf_required|length == 1 else 'them' }} until you turn it on again.</p>{% endif %}
     <form method="post" action="/account/2fa/disable" class="stack">
-      <label>Password <input type="password" name="password" required autocomplete="current-password"></label>
+      {{ pw_field() }}
       <label>Code from your app or a recovery code <input name="code" required autocomplete="one-time-code" maxlength="40"></label>
       <button class="secondary">Turn off two-factor sign-in</button>
     </form>
@@ -126,7 +166,7 @@
   <p class="small">Off. Turn it on so a stolen password alone can't open your account. You need an authenticator
     app on your phone. API tokens and the MCP server keep working as they are.</p>
   <form method="post" action="/account/2fa/setup" class="stack small">
-    <label>Password <input type="password" name="password" required autocomplete="current-password"></label>
+    {{ pw_field() }}
     <button>Set up</button>
   </form>
   {% else %}
@@ -161,7 +201,7 @@
     {% if plan.leaving %}You will leave {% for w, r in plan.leaving %}{{ w.name }}{% if not loop.last %}, {% endif %}{% endfor %}; what you added there stays, without your name.{% endif %}
     Your email address stays only in the activity logs, which are kept for at least a year. {{ backup_note() }}</p>
   <form method="post" action="/account/delete" class="stack small" data-confirm="Delete your account?" data-confirm-text="This cannot be undone." data-confirm-action="Delete my account">
-    <label>Password <input type="password" name="password" required autocomplete="current-password"></label>
+    {{ pw_field() }}
     {% if two_factor_on %}<label>Code from your app or a recovery code <input name="code" required autocomplete="one-time-code" maxlength="40"></label>{% endif %}
     <label>Type <code>delete my account</code> <input name="confirm" required autocomplete="off"></label>
     <button class="danger">Delete my account</button>

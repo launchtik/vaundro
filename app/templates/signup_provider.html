@@ -1,0 +1,14 @@
+{% extends "_auth_base.html" %}
+{% block title %}Create an account{% endblock %}
+{% block card %}
+<h1>Create an account</h1>
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+<p>You signed in with {{ provider }} as <strong>{{ email }}</strong>. There's no account with that address yet.</p>
+<form method="post" action="/signup/continue" class="stack">
+  <label>Your name <input name="name" value="{{ name or '' }}" autocomplete="name"></label>
+  {% if terms_on %}{% include "_terms_box.html" %}{% endif %}
+  <button>Create account</button>
+</form>
+<p class="muted small">You'll log in with {{ provider }}. You can add a password later on your account page.
+  Not you? <a href="/login">Back to log in</a>.</p>
+{% endblock %}

@@ -6,7 +6,7 @@ What changed in each Vaundro release, newest first. Upgrading is described in
 ## Not yet released
 
 On `main` since 0.1.0. Self-hosted servers get these with the next release; the hosted service
-gets them as they go out. New migrations (0015 to 0060) run on start.
+gets them as they go out. New migrations (0015 to 0061) run on start.
 
 ### Research
 
@@ -111,6 +111,10 @@ gets them as they go out. New migrations (0015 to 0060) run on start.
 
 ### Accounts and security
 
+- Sign in with Google, Apple or GitHub. Once a server sets up a provider, the log-in page leads with its button and
+  "Sign in with email" opens the usual form. Accounts link only on a verified matching address, two-factor sign-in
+  still asks for its code, and the account page lists linked providers with Unlink
+  ([docs/configuration.md](docs/configuration.md#sign-in-with-google-apple-and-github)). Off unless set up.
 - Roles on one project and custom roles: an owner can make someone a viewer or an editor on one
   project, and on Business make named roles such as "Researcher" that change only interviews and
   highlights, say. A smaller plan keeps the roles that narrow access and stops the ones that widen it

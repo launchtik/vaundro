@@ -13,7 +13,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app import (alerts, auth, backups, billing, bin_web, comments_web, decisions_web, demo_mode, flash, history_web,
                  mcp_server, ops_responses, ops_web, railway_audit, recycle_bin, report_settings_web, reports_web, search_web, share_web, portals_web, support_web,
-                 usage_web, web, web_auth,
+                 usage_web, web, web_auth, social_login_web,
                  web_two_factor, web_workspace_rules)
 from app import imports_web, org_web, roles_web
 from app.integrations import report_schedule, web as integrations_web
@@ -93,6 +93,7 @@ app.include_router(meaning_web.api_router, prefix="/api/v1")
 app.include_router(transcription_routes.api_router, prefix="/api/v1")
 app.include_router(redaction_web.api_router, prefix="/api/v1")
 app.include_router(web_auth.router)
+app.include_router(social_login_web.router)
 app.include_router(web_two_factor.router)
 app.include_router(web_workspace_rules.router)
 app.include_router(web.router)
@@ -205,6 +206,8 @@ async def same_origin_writes(request: Request, call_next):
     # /email/stop/ is the unsubscribe link that mail apps post to (RFC 8058); it can only turn email off.
     if not (request.url.path in (billing_web.WEBHOOK_PATH, usage_web.BEACON_PATH, ops_responses.RESEND_WEBHOOK_PATH)
             or (request.method == "POST" and request.url.path.startswith(email_web.STOP_PREFIX))
+            # Sign in with Apple posts its answer from appleid.apple.com; the state cookie protects it instead
+            or (request.method == "POST" and request.url.path == social_login_web.APPLE_CALLBACK)
             or auth.check_origin(request)):
         return PlainTextResponse("Cross-site request refused: the Origin of this request is not this site. "
                                  "If Vaundro runs behind a proxy, set BASE_URL.", status_code=403)

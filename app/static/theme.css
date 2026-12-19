@@ -1050,3 +1050,27 @@ button[aria-busy=true]::after { content: ""; width: .8em; height: .8em; margin-l
 .hl-grid > .empty, .hl-list > .empty { grid-column: 1 / -1; }
 @media (prefers-reduced-motion: no-preference) { .empty .art { animation: arrive .45s var(--out) both; } }
 :root:not([data-mode=light]) body:has(.auth-card) { background: var(--bg) url("art/sign-in.webp") right bottom / cover no-repeat fixed; }
+
+/* Sign-in with Google, Apple and GitHub (_sign_in_buttons.html). Each button keeps its provider's own colours and mark
+   (Google's and Apple's button rules), in the system sans they ask for; the email way sits under a quiet rule. */
+.providers { display: grid; gap: .6rem; margin: 1.4rem 0 0; }
+.provider { display: flex; align-items: center; justify-content: center; gap: .7rem; height: 44px; padding: 0 1rem;
+  border-radius: var(--radius); border: 1px solid; font: 500 15px/1 -apple-system, BlinkMacSystemFont, Roboto, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  letter-spacing: .005em; text-decoration: none; }
+.provider:hover { text-decoration: none; }
+.provider:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.provider-mark { width: 18px; height: 18px; flex: none; }
+.provider-apple .provider-mark { width: 16px; height: 19px; margin-top: -2px; }
+.provider-google { background: #131314; border-color: #8e918f; color: #e3e3e3; }
+.provider-apple { background: #ffffff; border-color: #ffffff; color: #000000; }
+.provider-github { background: var(--soft); border-color: var(--line); color: var(--fg); }
+:root[data-mode=light] .provider-google { background: #ffffff; border-color: #747775; color: #1f1f1f; }
+:root[data-mode=light] .provider-apple { background: #000000; border-color: #000000; color: #ffffff; }
+:root[data-mode=light] .provider-github { background: #ffffff; border-color: #d0d0cb; }
+.provider:hover { filter: brightness(.94); }
+:root:not([data-mode=light]) .provider:hover { filter: brightness(1.15); }
+.auth-card .or { display: flex; align-items: center; gap: .8rem; margin: 1.1rem 0; color: var(--muted); font-size: .78rem;
+  text-transform: uppercase; letter-spacing: .14em; }
+.auth-card .or::before, .auth-card .or::after { content: ""; flex: 1; border-top: 1px solid var(--line); }
+.auth-card .email-way { display: flex; width: 100%; height: 44px; }
+.sign-ins li { margin-bottom: .6rem; }

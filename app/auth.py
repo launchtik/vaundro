@@ -95,15 +95,17 @@ def verify_password(user: User | None, password: str) -> bool:
     return True
 
 
-def create_user(db: Session, email: str, password: str, name: str | None = None) -> User:
+def create_user(db: Session, email: str, password: str | None, name: str | None = None) -> User:
+    """password None: an account that signs in only with Google, Apple or GitHub (app/social_login.py)."""
     email = normalize_email(email)
     if not valid_email(email):
         raise ValueError("Enter a valid email address.")
-    if problem := password_problem(password):
+    if password is not None and (problem := password_problem(password)):
         raise ValueError(problem)
     if db.scalar(select(User.id).where(User.email == email)):
         raise ValueError("An account with this email already exists. Log in instead.")
-    user = User(email=email, name=(name or "").strip()[:200] or None, password_hash=hash_password(password))
+    user = User(email=email, name=(name or "").strip()[:200] or None,
+                password_hash=hash_password(password) if password is not None else None)
     try:
         with db.begin_nested():  # two sign-ups with one address at once: the unique index decides
             db.add(user)
@@ -160,7 +162,11 @@ throttle = LoginThrottle()
 
 def wrong_password(request: Request, user: User, password: str, message: str = "Your password is not right.") -> str | None:
     """For pages that ask a signed-in person for their password again: the error to show, or None if it's right.
-    Counts with the log-in page's throttle, so a taken-over session can't guess the password here instead."""
+    Counts with the log-in page's throttle, so a taken-over session can't guess the password here instead.
+    An account with no password confirms by signing in with its provider again instead (app/social_login_web.py)."""
+    if not user.password_hash:
+        from app import social_login_web
+        return None if social_login_web.recently_confirmed(request, user) else social_login_web.CONFIRM_FIRST
     keys = (f"e:{user.email}", f"ip:{client_ip(request)}")
     if throttle.blocked(*keys):
         return "Too many wrong passwords. Wait 15 minutes and try again."

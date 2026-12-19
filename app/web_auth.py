@@ -88,8 +88,15 @@ def login_page(request: Request, next: str = "", db: Session = SessionDep):
         return _redirect("/setup")
     if _signed_in(request, db):
         return _redirect(_safe_next(next))
-    return _render(request, "login.html", next=_safe_next(next, ""), user=None,
+    providers = _providers()
+    return _render(request, "login.html", next=_safe_next(next, ""), user=None, providers=providers,
+                   with_email=not providers or request.query_params.get("with") == "email",
                    allow_signup=get_settings().allow_signup, mail_on=mail.enabled())
+
+
+def _providers() -> list[dict]:
+    from app import social_login_web  # imports this module
+    return social_login_web.buttons()
 
 
 @router.post("/login", response_class=HTMLResponse)
@@ -98,7 +105,7 @@ def login(request: Request, email: str = Form(""), password: str = Form(""), nex
     email_n, ip = auth.normalize_email(email), auth.client_ip(request)
     keys = (f"e:{email_n}", f"ip:{ip}")
     ctx = dict(next=_safe_next(next, ""), email=email, user=None, allow_signup=get_settings().allow_signup,
-               mail_on=mail.enabled())
+               mail_on=mail.enabled(), providers=_providers(), with_email=True)
     user = db.scalar(select(User).where(User.email == email_n))
     if auth.throttle.blocked(*keys):
         audit.record(db, "login.blocked", ip=ip, actor=user, actor_email=email_n or None, target=email_n or None)
@@ -273,7 +280,8 @@ def forgot(request: Request, email: str = Form(""), db: Session = SessionDep):
     link_throttle.fail(f"e:{email_n}")
     link_ip_throttle.fail(f"ip:{ip}")
     user = db.scalar(select(User).where(User.email == email_n))
-    if user is not None and user.password_hash and not demo_mode.is_demo_user(user):
+    # an account that logs in only with Google, Apple or GitHub can set a password this way too
+    if user is not None and not user.is_service and not demo_mode.is_demo_user(user):
         _reset_mail(db, user)
         audit.record(db, "account.password_reset_requested", ip=ip, actor=user, target=user.email)
     db.commit()
@@ -387,7 +395,7 @@ def signup_page(request: Request, invite: str = "", db: Session = SessionDep):
     if not get_settings().allow_signup and inv is None:
         return _redirect("/login", "Sign-up is by invite. Ask a workspace owner for an invite link.")
     return _render(request, "signup.html", invite=invite if inv else "", email=inv.email if inv else "",
-                   locked_email=bool(inv and inv.email), user=None, **terms.links())
+                   locked_email=bool(inv and inv.email), user=None, providers=_providers(), **terms.links())
 
 
 @router.post("/signup", response_class=HTMLResponse)
@@ -424,7 +432,8 @@ def signup(request: Request, email: str = Form(""), name: str = Form(""), passwo
     except ValueError as e:
         db.rollback()
         return _render(request, "signup.html", status_code=400, error=str(e), invite=invite if inv else "",
-                       email=email, name=name, locked_email=bool(inv and inv.email), user=None, **terms.links())
+                       email=email, name=name, locked_email=bool(inv and inv.email), user=None,
+                       providers=_providers(), **terms.links())
     to = "/confirm-email" if user.email_confirmed_at is None else (
         f"/w/{db.get(Workspace, inv.workspace_id).slug}" if inv else "/")
     return _login_response(request, db, user, to)
@@ -510,7 +519,12 @@ def _account(request: Request, db: Session, user: User, **extra):
                    two_factor_possible=two_factor.can_set_up(),
                    tf_required=workspace_rules.requiring_two_factor(db, user),
                    tf_owned=workspace_rules.owned_requiring_two_factor(db, user) if two_factor.is_on(user) else [],
-                   **extra)
+                   **_sign_in_context(request, db, user), **extra)
+
+
+def _sign_in_context(request: Request, db: Session, user: User) -> dict:
+    from app import social_login_web  # imports this module
+    return social_login_web.account_context(request, db, user)
 
 
 @router.get("/account", response_class=HTMLResponse)
