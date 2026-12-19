@@ -327,3 +327,11 @@ def test_cookie_is_secure_when_base_url_is_https(app, client, monkeypatch):
     c = TestClient(app, headers={"origin": "https://research.example.com"})
     r = c.post("/login", data={"email": MAIN_EMAIL, "password": MAIN_PASSWORD}, follow_redirects=False)
     assert r.status_code == 303 and "secure" in r.headers["set-cookie"].lower()
+
+
+def test_throttle_forgets_addresses_whose_tries_ran_out():
+    from collections import deque
+    t = auth.LoginThrottle(limit=3, window=60)
+    t._fails.update({f"ip:{n}": deque() for n in range(50_001)})  # many addresses, all long done
+    t.fail("ip:new")
+    assert list(t._fails) == ["ip:new"]

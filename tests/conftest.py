@@ -95,7 +95,7 @@ def mcp_token(client):
 @pytest.fixture(autouse=True)
 def _fresh_signup_counters():
     """Every test signs up from the same address; the per-address limit on new accounts is tested on its own."""
-    from app import auth, web_auth
-    for t in (web_auth.signup_throttle, web_auth.setup_throttle, auth.throttle):
+    from app import auth, usage_web, web_auth
+    for t in (web_auth.signup_throttle, web_auth.setup_throttle, auth.throttle, usage_web.visitors, usage_web.usage_tries):
         t._fails.clear()
     yield
