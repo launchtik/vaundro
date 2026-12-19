@@ -21,7 +21,7 @@ def no_ai(monkeypatch):
 
 def test_settings_form_and_missing_key_message(client, no_ai):
     ws, proj = load_sample_set(client, "Web AI no key")
-    page = client.get(f"/w/{ws['slug']}").text
+    page = client.get(f"/w/{ws['slug']}/ai-settings").text
     assert "AI settings" in page and "Nothing is sent until you click an AI button" in page
     r = client.post(f"/p/{proj['id']}/ai/themes", follow_redirects=True)
     assert "AI is not set up" in r.text

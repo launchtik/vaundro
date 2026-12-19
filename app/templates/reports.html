@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% from "_plan_note.html" import plan_note %}
 {% block title %}Reports · {{ project.name }}{% endblock %}
-{% block crumbs %}<span>/</span><a href="/p/{{ project.id }}">{{ project.name }}</a><span>/</span><span>Reports</span>{% endblock %}
+{% block crumbs %}<span>/</span><span>Reports</span>{% endblock %}
 {% block content %}
 <h1>Reports <small class="muted">{{ items|length }}</small></h1>
 <p class="lead">Write up what you found, with the quotes behind each finding, and download it as a PDF.</p>

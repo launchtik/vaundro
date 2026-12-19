@@ -141,7 +141,7 @@ def set_new_interviews(request: Request, slug: str, on: str = Form(""), user: Us
         db.commit()
     msg = ("New interviews now get tag suggestions on this workspace's AI key." if want
            else "New interviews no longer get tag suggestions by themselves.")
-    return _redirect(f"/w/{ws.slug}#ai", msg)
+    return _redirect(f"/w/{ws.slug}/ai-settings", msg)
 
 
 # --- API ------------------------------------------------------------------------------------------------------------

@@ -25,7 +25,7 @@
       <li class="{{ 'done' if loop.index < n else 'now' if loop.index == n }}"{% if loop.index == n %} aria-current="step"{% endif %}>{{ text }}</li>
       {% endfor %}
       <li{% if n == 3 %} class="now" aria-current="step"{% endif %}>Ask the interviews a question from the <a href="/p/{{ project.id }}#ask">project page</a>. Each answer quotes the transcripts it comes from.
-        {%- if not walk.ai_ready %} It needs an AI key{% if is_owner %}, which you add in <a href="/w/{{ ws.slug }}#ai">AI settings</a>{% else %}, which a workspace owner adds{% endif %}.{% endif %}</li>
+        {%- if not walk.ai_ready %} It needs an AI key{% if is_owner %}, which you add in <a href="/w/{{ ws.slug }}/ai-settings">AI settings</a>{% else %}, which a workspace owner adds{% endif %}.{% endif %}</li>
     </ol>
     <button type="button" class="walk-x link" aria-label="Hide these steps" hidden>×</button>
   </aside>

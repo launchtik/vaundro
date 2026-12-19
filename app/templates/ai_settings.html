@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}AI settings · {{ ws.name }}{% endblock %}
+{% block crumbs %}<span>/</span><a href="/w/{{ ws.slug }}/tools">All tools</a>{% endblock %}
+{% block content %}
+<div class="page-head"><h1>AI settings</h1></div>
+<div class="narrow cards-stack">
+  {% if is_owner and demo %}
+<section class="card pad" id="ai">
+  <p>In the demo, AI shows results prepared in advance and never calls a model. On your own copy, it runs on your own Anthropic, OpenAI or Azure key, or on a model server you choose, such as Ollama.</p>
+</section>
+{% elif is_owner %}
+{% set prov = ai.provider if ai.source == 'workspace' else 'anthropic' %}
+<section class="card pad" id="ai">
+  <h2>Provider and key</h2>
+  <p>
+    {% if ai.source == 'workspace' %}
+      {% if ai.provider == 'anthropic' %}Using this workspace's Anthropic key ({{ ai.key_hint }}).
+      {% elif ai.provider == 'azure' %}Using Azure OpenAI at {{ ai.base_url }}{% if ai.has_key %} with this workspace's key ({{ ai.key_hint }}){% endif %}.
+      {% else %}Using the AI server at {{ ai.base_url }}{% if ai.has_key %} with this workspace's key ({{ ai.key_hint }}){% else %}, without a key{% endif %}.{% endif %}
+    {% elif ai.source == 'server' %}Using the server's AI settings. Choose your own below to use your own key or model server.
+    {% else %}AI themes, summaries and Q&amp;A run on your own Anthropic, OpenAI or Azure key, or on any OpenAI-compatible model server, such as Ollama on your own machine. Nothing is sent until you click an AI button.{% endif %}
+  </p>
+  <form method="post" action="/w/{{ ws.slug }}/ai-settings" class="stack small ai-settings" autocomplete="off">
+    <label>Provider
+      <select name="provider" aria-label="Provider" data-ai-provider>
+        <option value="anthropic" {% if prov == 'anthropic' %}selected{% endif %}>Anthropic (Claude)</option>
+        <option value="openai" {% if prov == 'openai' %}selected{% endif %}>OpenAI-compatible server (Ollama, vLLM, LM Studio, OpenAI …)</option>
+        <option value="azure" {% if prov == 'azure' %}selected{% endif %}>Azure OpenAI</option>
+      </select></label>
+    <label data-ai-for="openai azure"><span data-ai-for="openai">Server base URL</span><span data-ai-for="azure">Resource endpoint</span>
+      <input name="base_url" value="{{ ai.base_url or '' }}" placeholder="http://localhost:11434/v1 or https://NAME.openai.azure.com" aria-label="Server base URL"></label>
+    <label data-ai-for="azure">API version <span class="muted">(optional; empty uses Azure's v1 API)</span>
+      <input name="api_version" value="{{ ai.api_version or '' }}" placeholder="2024-10-21" aria-label="API version"></label>
+    <label>API key <span class="muted" data-ai-for="openai">(optional for a local server)</span>
+      <input type="password" name="api_key" placeholder="{{ 'Leave empty to keep the saved key' if ai.has_key and ai.source == 'workspace' else 'Paste a key' }}" autocomplete="new-password" aria-label="API key"></label>
+    <label><span data-ai-for="anthropic openai">Model</span><span data-ai-for="azure">Deployment name</span>
+      <span class="muted" data-ai-for="anthropic openai">(empty uses the provider's default, where it has one)</span>
+      <input name="model" value="{{ ai.model if ai.source == 'workspace' else '' }}" data-ai-model aria-label="Model"></label>
+    <p class="muted" data-ai-for="openai azure">Changing the provider or the server removes the saved key, so a key is never sent to a new server.</p>
+    {% if not ai.can_save_keys %}<p class="warn">The server has no SECRET_KEY, so keys cannot be saved here yet. Set SECRET_KEY (or AI_API_KEY) and restart.</p>{% endif %}
+    <button>Save</button>
+  </form>
+  {% if ai.source == 'workspace' %}
+  <form method="post" action="/w/{{ ws.slug }}/ai-settings" class="inline small"><input type="hidden" name="remove" value="1"><button class="danger">Remove AI settings</button></form>
+  {% endif %}
+  <p class="small"><a href="/w/{{ ws.slug }}/team-ai">AI instructions and question templates</a> <span class="muted">for the whole team.</span></p>
+</section>
+<section class="card pad">
+  <form method="post" action="/w/{{ ws.slug }}/tag-suggestions" class="stack small" id="tag-suggestions">
+    <h2>Suggested tags on new interviews</h2>
+    <p>{% if ws.ai_tag_suggestions %}On. Each new interview goes to this workspace's AI provider once, and the AI suggests which existing tags fit. Nothing is tagged until an editor accepts a suggestion.
+      {% else %}Off. Editors can still ask for suggestions on any interview. When on, each new interview goes to this workspace's AI provider once, without anyone clicking a button, which uses your AI key.{% endif %}</p>
+    <input type="hidden" name="on" value="{{ '' if ws.ai_tag_suggestions else '1' }}">
+    <button class="secondary">{{ 'Turn off' if ws.ai_tag_suggestions else 'Turn on' }}</button>
+  </form>
+</section>
+{% if meaning_status %}{% set ms = meaning_status %}
+<section class="card pad">
+  <form method="post" action="/w/{{ ws.slug }}/meaning-search" class="stack small" id="meaning-search">
+    <h2>Search by meaning</h2>
+    <p>{% if ms.state == 'ready' %}Ready: {% if ms.total %}all {{ ms.total }} interview{{ 's' if ms.total != 1 }} can be searched by meaning{% else %}new interviews can be searched by meaning once they are added{% endif %}.
+      {% elif ms.state == 'preparing' %}Preparing: {{ ms.indexed }} of {{ ms.total }} interview{{ 's' if ms.total != 1 }} ready. The rest are prepared in the background.
+      {% else %}{{ ms.message }}{% endif %}</p>
+    <label class="check"><input type="radio" name="source" value="built_in"{% if ws.meaning_search == 'built_in' %} checked{% endif %}> Built-in model on this server. Interview text stays on this server.</label>
+    <label class="check"><input type="radio" name="source" value="own_key"{% if ws.meaning_search == 'own_key' %} checked{% endif %}> This workspace's own AI server (OpenAI or Azure OpenAI above). Every interview is sent to it to be prepared, and each search sends the words searched.</label>
+    <label class="small">Embeddings model <input name="model" value="{{ ws.meaning_model or '' }}" placeholder="text-embedding-3-small" maxlength="200"></label>
+    <label class="check"><input type="radio" name="source" value="off"{% if ws.meaning_search == 'off' %} checked{% endif %}> Off. Deletes what was prepared; search by words still works.</label>
+    <button class="secondary">Save</button>
+  </form>
+</section>
+{% endif %}
+{% endif %}
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ asset('ai-settings.js') }}" defer></script>{% endblock %}

@@ -111,7 +111,7 @@ def test_long_unbroken_text_wraps(client):
     long = "Supercalifragilisticexpialidocious" * 4
     _, p_url, t_url = _transcript(client, body=f"Ana: see https://example.com/{'a/b' * 80} and {long}.", name="W" + long[:100])
     page = client.get(p_url).text
-    assert '<table class="list stack-sm rows-link">' in page
+    assert '<table class="list stack-sm rows-link rows-cards">' in page
 
 
 def test_tagging_on_a_filtered_highlights_page_keeps_the_filter(client):

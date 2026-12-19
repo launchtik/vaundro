@@ -59,13 +59,13 @@ def set_meaning_search(request: Request, slug: str, source: str = Form(""), mode
     ws = _ws(request, db, slug, "owner")
     problem = _apply(request, db, ws, source, model, user)
     if problem:
-        return _redirect(f"/w/{ws.slug}#meaning-search", problem)
+        return _redirect(f"/w/{ws.slug}/ai-settings#meaning-search", problem)
     if ws.meaning_search == "off":
         msg = "Search by meaning is off for this workspace, and its stored vectors are deleted."
     else:
         msg = (f"Search by meaning now uses {SOURCE_WORDS[ws.meaning_search]}. Interviews are prepared in the "
                "background; search by words works meanwhile.")
-    return _redirect(f"/w/{ws.slug}#meaning-search", msg)
+    return _redirect(f"/w/{ws.slug}/ai-settings#meaning-search", msg)
 
 
 # --- API ------------------------------------------------------------------------------------------------------------

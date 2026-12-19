@@ -23,7 +23,7 @@ from sqlalchemy.orm import Session, defer
 from app.importers.common import clean_text
 from app import meaning, textmatch
 from app import imports as import_batches
-from app import (access_log, audit, auth, billing, citations, onboarding, recording, recycle_bin, search_view, services,
+from app import (access_log, audit, auth, billing, citations, comments, onboarding, recording, recycle_bin, search_view, services,
                  spread, terms, usage)
 from app.ai import analysis, team
 from app.ai import settings as ai_settings
@@ -34,7 +34,7 @@ from app import demo_mode, flash, shortcuts
 from app.config import get_settings
 from app.importers.dovetail_csv import FIELDS, CsvImportError, import_dovetail_csv
 from app.importers.dovetail_csv import read_csv as read_dovetail_csv
-from app.models import AIResult, Highlight, ImportBatch, Project, ProjectMember, Tag, Transcript, User, Workspace, WorkspaceMember
+from app.models import AIResult, Highlight, HighlightTag, ImportBatch, Project, ProjectMember, Tag, Transcript, User, Workspace, WorkspaceMember
 from app.billing import usage as plan_usage
 from app.transcription import correct
 from app.transcription import jobs as transcription_jobs
@@ -414,24 +414,57 @@ def create_workspace(request: Request, name: str = Form(...), user: User = WebUs
 
 @router.get("/w/{slug}", response_class=HTMLResponse)
 def workspace(slug: str, request: Request, user: User = WebUser, db: Session = SessionDep):
+    """Home: a card per project (its tags, counts and newest highlight, latest activity first), and beside them
+    the inbox, a question box and the workspace's most used tags."""
     ws = _ws(request, db, slug, "viewer")
     hidden = _hidden(request, db, ws)
     projects = db.scalars(select(Project).where(Project.workspace_id == ws.id, Project.id.notin_(hidden))
                           .order_by(Project.created_at.desc())).all()
-    t_counts = dict(db.execute(select(Transcript.project_id, func.count()).join(Project)
-                               .where(Project.workspace_id == ws.id).group_by(Transcript.project_id)).all())
-    h_counts = dict(db.execute(select(Highlight.project_id, func.count()).join(Project)
-                               .where(Project.workspace_id == ws.id).group_by(Highlight.project_id)).all())
+    pids = [p.id for p in projects]
+    t_rows = db.execute(select(Transcript.project_id, func.count(), func.max(Transcript.created_at))
+                        .where(Transcript.project_id.in_(pids)).group_by(Transcript.project_id)).all()
+    t_counts = {pid: n for pid, n, _ in t_rows}
+    # The newest highlight in each project, with who said it, for the quote on its card.
+    newest = {h.project_id: (h, who) for h, who in db.execute(
+        select(Highlight, Transcript.participant).outerjoin(Transcript, Transcript.id == Highlight.transcript_id)
+        .where(Highlight.project_id.in_(pids)).distinct(Highlight.project_id)
+        .order_by(Highlight.project_id, Highlight.created_at.desc()))}
+    latest = {p.id: max([p.created_at] + [w for pid, _, w in t_rows if pid == p.id and w]
+                        + ([newest[p.id][0].created_at] if p.id in newest else [])) for p in projects}
+    projects = sorted(projects, key=lambda p: latest[p.id], reverse=True)
+    tags = {t.id: t for t in _visible_tags(request, db, ws, select(Tag).where(Tag.workspace_id == ws.id))}
+    # Each project's three most used tags (only their colours and names show, not counts).
+    used: dict[uuid.UUID, list[tuple[int, Tag]]] = {}
+    for pid, tid, n in db.execute(select(Highlight.project_id, HighlightTag.tag_id, func.count())
+                                  .join(HighlightTag, HighlightTag.highlight_id == Highlight.id)
+                                  .where(Highlight.project_id.in_(pids))
+                                  .group_by(Highlight.project_id, HighlightTag.tag_id)):
+        if tid in tags:
+            used.setdefault(pid, []).append((n, tags[tid]))
+    top = {pid: [t for _, t in sorted(rows, key=lambda r: (-r[0], r[1].name.lower()))[:3]] for pid, rows in used.items()}
+    spreads = {p.id: spread.of_query(db, select(Highlight).where(Highlight.project_id == p.id)) for p in projects}
+    tag_spread = spread.by_tag(db, ws.id, hidden=hidden)
+    top_tags = sorted((t for t in tags.values() if tag_spread.get(t.id) and tag_spread[t.id].highlights),
+                      key=lambda t: (-tag_spread[t.id].highlights, t.name.lower()))[:8]
+    return _render(request, "workspace.html", ws=ws, projects=projects, t_counts=t_counts, spreads=spreads,
+                   newest=newest, latest=latest, top=top, top_tags=top_tags, tag_counts=tag_spread,
+                   inbox=comments.inbox(db, user)[0][:3])
+
+
+@router.get("/w/{slug}/tools", response_class=HTMLResponse)
+def workspace_tools(slug: str, request: Request, user: User = WebUser, db: Session = SessionDep):
+    """All tools: everything about the workspace beyond its projects, and the full list of its tags."""
+    ws = _ws(request, db, slug, "viewer")
+    hidden = _hidden(request, db, ws)
+    projects = db.scalars(select(Project).where(Project.workspace_id == ws.id, Project.id.notin_(hidden))
+                          .order_by(Project.created_at.desc())).all()
     tags = _visible_tags(request, db, ws, select(Tag).where(Tag.workspace_id == ws.id))
-    shared = [t for t in tags if t.project_id is None]
     by_project: dict[uuid.UUID, list[Tag]] = {}
     for t in tags:
         if t.project_id is not None:
             by_project.setdefault(t.project_id, []).append(t)
-    return _render(request, "workspace.html", ws=ws, projects=projects, t_counts=t_counts, h_counts=h_counts,
-                   shared_tags=shared, project_tags=by_project, tag_counts=spread.by_tag(db, ws.id, hidden=hidden),
-                   ai=ai_settings.read(db, ws.id),
-                   meaning_status=meaning.status(db, ws) if request.state.role == "owner" else None)
+    return _render(request, "tools.html", ws=ws, projects=projects, shared_tags=[t for t in tags if t.project_id is None],
+                   project_tags=by_project, tag_counts=spread.by_tag(db, ws.id, hidden=hidden))
 
 
 @router.get("/w/{slug}/highlights", response_class=HTMLResponse)
@@ -676,6 +709,12 @@ def _project_page(request: Request, db: Session, p: Project, ws: Workspace, stat
                                    Transcript.id.desc()), page)
     h_counts = dict(db.execute(select(Highlight.transcript_id, func.count()).where(Highlight.project_id == p.id)
                                .group_by(Highlight.transcript_id)).all())
+    # One quote per listed interview for its card: the first highlight in reading order.
+    t_quotes = dict(db.execute(select(Highlight.transcript_id, Highlight.text)
+                               .where(Highlight.transcript_id.in_([t.id for t in transcripts]))
+                               .distinct(Highlight.transcript_id)
+                               .order_by(Highlight.transcript_id, Highlight.start_offset.nulls_last(),
+                                         Highlight.created_at)).all()) if transcripts else {}
     tags = services.tags_for_project(db, p)
     demo = demo_mode.enabled()
     samples = demo_mode.sample_questions(p.name) if demo else []
@@ -690,7 +729,7 @@ def _project_page(request: Request, db: Session, p: Project, ws: Workspace, stat
                    n_suggestions=n_suggestions,
                    first_run=_first_run(request, db, p, ws, n_transcripts, h_counts),
                    n_transcripts=n_transcripts, n_archived=n_archived, show_archived=show_archived, pager=_pager(request, page, n_transcripts, len(transcripts)),
-                   h_counts=h_counts, sample_questions=samples, tour_first=tour_first, **extra,
+                   h_counts=h_counts, t_quotes=t_quotes, sample_questions=samples, tour_first=tour_first, **extra,
                    unlinked=h_counts.get(None, 0), tags=tags, tag_counts=spread.by_tag(db, ws.id, p.id),
                    fields=FIELDS, field_labels=FIELD_LABELS, jobs=transcription_jobs.jobs_for(db, p.id),
                    tx=transcription_jobs.info(), tx_worker=transcription_jobs.worker_running(db),
@@ -1360,10 +1399,11 @@ def _cite_links(answer: str, result_id=None, cites=(), project_id=None, places=N
 templates.env.filters["cite_links"] = _cite_links
 
 
-@router.get("/w/{slug}/ai-settings")
+@router.get("/w/{slug}/ai-settings", response_class=HTMLResponse)
 def ai_settings_page(slug: str, request: Request, user: User = WebUser, db: Session = SessionDep):
-    ws = _ws(request, db, slug, "viewer")
-    return _redirect(f"/w/{ws.slug}#ai")
+    """The workspace's AI provider and key, suggested tags on new interviews and search by meaning (owners)."""
+    ws = _ws(request, db, slug, "owner")
+    return _render(request, "ai_settings.html", ws=ws, ai=ai_settings.read(db, ws.id), meaning_status=meaning.status(db, ws))
 
 
 @router.post("/w/{slug}/ai-settings")
@@ -1375,16 +1415,16 @@ def save_ai_settings(request: Request, slug: str, model: str = Form(""), api_key
         ai_settings.clear(db, ws.id)
         audit.record(db, "ai_key.removed", request=request, actor=user, workspace_id=ws.id)
         db.commit()
-        return _redirect(f"/w/{slug}", "Removed this workspace's AI settings.")
+        return _redirect(f"/w/{slug}/ai-settings", "Removed this workspace's AI settings.")
     try:
         saved = ai_settings.save(db, ws.id, provider, model, api_key, base_url, api_version)
     except AIError as e:
-        return _redirect(f"/w/{slug}", e.message, help=e.help)
+        return _redirect(f"/w/{slug}/ai-settings", e.message, help=e.help)
     audit.record(db, "ai_key.saved" if api_key.strip() else "ai_settings.saved", request=request, actor=user,
                  workspace_id=ws.id, **ai_settings.audit_details(saved))
     db.commit()
     msg = "Saved AI settings." + (" The key is stored encrypted." if api_key.strip() else "")
-    return _redirect(f"/w/{slug}", msg + (" " + saved.notice if saved.notice else ""))
+    return _redirect(f"/w/{slug}/ai-settings", msg + (" " + saved.notice if saved.notice else ""))
 
 
 def _latest(db: Session, project_id: uuid.UUID, kind: str, transcript_id: uuid.UUID | None = None, limit: int = 1):

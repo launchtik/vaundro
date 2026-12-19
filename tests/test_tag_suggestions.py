@@ -207,7 +207,7 @@ def test_new_interviews_when_the_owner_turns_it_on(client, fake_ai):
     pid = proj["id"]
     with SessionLocal() as db:  # off by default: a new interview queues nothing
         assert db.scalar(select(TagSuggestionRun).where(TagSuggestionRun.project_id == uuid.UUID(pid))) is None
-    assert "Suggested tags on new interviews" in client.get(f"/w/{ws['slug']}").text
+    assert "Suggested tags on new interviews" in client.get(f"/w/{ws['slug']}/ai-settings").text
 
     r = client.post(f"/w/{ws['slug']}/tag-suggestions", data={"on": "1"}, follow_redirects=True)
     assert "New interviews now get tag suggestions" in r.text

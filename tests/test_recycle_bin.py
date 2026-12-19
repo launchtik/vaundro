@@ -183,9 +183,9 @@ def test_who_sees_the_bin(app, client, study):
     add_member(client, ws, editor.email, "editor")
     assert viewer.get(f"/api/v1/workspaces/{ws['id']}/bin").status_code == 403
     assert viewer.get(f"/w/{ws['slug']}/bin").status_code == 403
-    assert "Recycle bin" not in viewer.get(f"/w/{ws['slug']}").text
+    assert "Recycle bin" not in viewer.get(f"/w/{ws['slug']}/tools").text
     assert [e["item_id"] for e in _bin(editor, ws["id"])] == [study["h2"]]
-    assert "Recycle bin" in editor.get(f"/w/{ws['slug']}").text
+    assert "Recycle bin" in editor.get(f"/w/{ws['slug']}/tools").text
     # only owners empty it
     assert editor.post(f"/w/{ws['slug']}/bin/empty", follow_redirects=False).status_code == 403
     # items from a private project are only for the people on it
@@ -292,10 +292,10 @@ def test_read_only_plan_can_restore_and_delete_for_good(client, monkeypatch, stu
     assert client.delete(f"/api/v1/workspaces/{ws['id']}/bin/{e['id']}").status_code == 204
 
 
-def test_bin_link_in_the_sidebar_and_delete_wording(client, study):
+def test_bin_link_on_all_tools_and_delete_wording(client, study):
     ws, pid = study["ws"], study["pid"]
+    assert f'href="/w/{ws["slug"]}/bin"' in client.get(f"/w/{ws['slug']}/tools").text
     page = client.get(f"/p/{pid}/t/{study['tid']}").text
-    assert f'href="/w/{ws["slug"]}/bin"' in page
     assert "It stays in the recycle bin for 30 days." in page
 
 

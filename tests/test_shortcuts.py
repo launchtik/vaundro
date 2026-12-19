@@ -54,7 +54,7 @@ def test_sheet_for_signed_in_people_only_and_editor_keys_for_editors(client, new
     keys = _keys_in(sheet)
     assert {"/", "?", "g i", "g w", "g h", "g p", "j", "k", "o", "h", "t", "n", "p"} == set(keys)
     assert "data-kb-switch" in sheet and "shortcuts.js" in page
-    assert re.search(r'<a href="/help#shortcuts" data-kb-open[^>]*>Keyboard shortcuts', page)
+    assert re.search(r'<a href="/help#shortcuts" data-kb-open[^>]*>(<svg.*?</svg>)?Keyboard shortcuts', page)
 
     viewer = new_client()
     add_member(client, ws, viewer.email, "viewer")
@@ -81,7 +81,7 @@ def test_previous_and_next_interview_follow_the_project_list(client):
     old = client.post(url, json={"title": "Old call", "body": "one two three", "allow_duplicate": True, "interview_date": "2026-10-01"}).json()
     mid = client.post(url, json={"title": "Mid call", "body": "one two three", "allow_duplicate": True, "interview_date": "2026-11-01"}).json()
     new = client.post(url, json={"title": "New call", "body": "one two three", "allow_duplicate": True, "interview_date": "2026-12-01"}).json()
-    table = client.get(f"/p/{proj['id']}").text.split('<table class="list stack-sm rows-link">', 1)[1].split("</table>")[0]
+    table = client.get(f"/p/{proj['id']}").text.split('<table class="list stack-sm rows-link rows-cards">', 1)[1].split("</table>")[0]
     listed = re.findall(r'<a href="/p/[^/]+/t/([^"]+)">', table)
     assert listed == [new["id"], mid["id"], old["id"]]
 

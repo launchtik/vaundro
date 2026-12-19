@@ -557,4 +557,4 @@ def test_settings_form(client, settings, server):
     r = client.post(f"/w/{ws['slug']}/ai-settings", data={"provider": "openai", "base_url": "nonsense", "model": "m"},
                     follow_redirects=True)
     assert "must start with http" in r.text
-    assert urlsplit(server.url).netloc in client.get(f"/w/{ws['slug']}").text  # the bad save changed nothing
+    assert urlsplit(server.url).netloc in client.get(f"/w/{ws['slug']}/ai-settings").text  # the bad save changed nothing
