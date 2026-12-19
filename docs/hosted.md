@@ -188,7 +188,12 @@ answers with an error, the subscription stays as it was, and Billing says so.
 Plan changes are off while a payment has failed or a cancel is pending.
 Business is "Contact us" for now (`CONTACT_PLANS=business`): Billing shows a
 link to `SALES_EMAIL` instead of a checkout button, and Change plan doesn't
-offer it. Subscriptions already on Business keep working and can move down. The card
+offer it. Subscriptions already on Business keep working and can move down.
+To sell Business at checkout (step 81): check the two Business products and their launch
+discounts in Polar, set `CONTACT_PLANS` to empty on the Railway service, then set
+`business_checkout = true` in `release.toml` (with `paid_plans = true`) so the site's Business
+button says "Start free trial". Checkout, the launch offer, yearly billing and Change plan then
+treat Business like Starter and Team. The card
 and billing address are changed in Polar's portal (**Manage billing**). A cancel always waits
 for the end of the paid period; nothing in Vaundro ends a plan early.
 

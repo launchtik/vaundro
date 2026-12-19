@@ -471,8 +471,11 @@
           <!-- release:if not paid_plans -->
           <a class="btn" href="https://demo.vaundro.com/">Try the demo</a>
           <!-- release:end -->
-          <!-- release:if paid_plans (off)
+          <!-- release:if paid_plans and not business_checkout (off)
           <a class="btn" href="mailto:hello@vaundro.com">Contact us</a>
+          release:end -->
+          <!-- release:if paid_plans and business_checkout (off)
+          <a class="btn" href="https://app.vaundro.com/signup">Start free trial</a>
           release:end -->
         </div>
       </div>

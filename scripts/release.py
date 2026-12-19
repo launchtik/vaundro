@@ -16,7 +16,7 @@ Pages mark what changes on release day with blocks. In HTML and Markdown:
 
 In the app's Jinja templates (app/templates/) the same blocks use {# ... #} instead of
 <!-- ... -->, so nothing shows in the page source. A condition is a key of release.toml
-(on when true or a non-empty string) or `not KEY`.
+(on when true or a non-empty string) or `not KEY`, and several can be joined with ` and `.
 
 Inside a block, {{KEY}} is replaced by that value when the block is shown. A shown block
 with {{KEY}}s keeps its hidden text (the template) in its opening comment, with the values
@@ -60,6 +60,8 @@ def load_config(path: Path = CONFIG) -> dict:
 
 
 def truthy(cfg: dict, cond: str) -> bool:
+    if " and " in cond:
+        return all(truthy(cfg, c) for c in cond.split(" and "))
     neg = cond.startswith("not ")
     key = cond[4:].strip() if neg else cond.strip()
     if key not in cfg:
