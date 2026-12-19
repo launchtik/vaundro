@@ -3,10 +3,10 @@
    <html> never gets .js-stage: every section lies flat and nothing moves by itself.
    - #hero: a pinned film. The pen draws its stroke, the camera moves in on it and the headline's
      words drift apart
-   - [data-deck]: "What Vaundro does". Three index cards dealt from a face-down pile and flipped
-   - [data-story]: the demo screens wipe in per step, the step cards are dealt in from the right,
-     and a route inks itself down beside them with a rider at the step being read
-   - .panels: each row lands from its side, then its ticks draw and its chips pop in
+   - [data-story]: "What Vaundro does". Each step's cards wipe in and land as it is read, the step
+     cards are dealt in from the right, and a route inks itself down beside them with a rider
+   - [data-chapters]: the route carries on as one thread through the next three sections; in each,
+     a recording goes into your server, the import formats line up, and the assistant's answer writes itself
    - .plans: the plan cards start as a pile and spread out; launch prices get struck through
    - .film-frame: the explainer film tilts up as it arrives and plays only while it is on screen
    - .closing: the room photo moves at its own depth
@@ -55,7 +55,7 @@
   var stage = !still && window.CSS && CSS.supports("position", "sticky");
   if (stage) root.classList.add("js-stage");
   var wideStory = window.matchMedia("(min-width: 961px)");
-  var wideDeck = window.matchMedia("(min-width: 861px)");
+  var wideChapters = window.matchMedia("(min-width: 861px)");
 
   /* ---------- Hero film ----------
      0.00–0.34  the pen draws the stroke along the paper; 0.34–0.44 it lifts. Nothing else moves yet
@@ -125,50 +125,7 @@
     });
   }
 
-  /* ---------- What Vaundro does: the deck ----------
-     0.00–0.10  three cards lie face down in a pile in the middle
-     card i     dealt over [0.10 + 0.26i, 0.36 + 0.26i]: it rises off the pile, turns over and
-                settles in its place */
-  var deck = document.querySelector("[data-deck]");
-  if (stage && deck) {
-    var cardsBox = deck.querySelector(".what-cards");
-    var cards = all(".what-card", deck);
-    var home = [];
-    var TILT = [-7, 3, 9];
-    var measureDeck = function () {
-      each(cards, function (c) { c.style.transform = "none"; });
-      var b = cardsBox.getBoundingClientRect();
-      home = cards.map(function (c, i) {
-        var r = c.getBoundingClientRect();
-        return { dx: b.left + b.width / 2 - (r.left + r.width / 2) + (i - 1) * 10, dy: b.top + b.height / 2 - (r.top + r.height / 2) + (i - 1) * 8 };
-      });
-    };
-    measureDeck();
-    window.addEventListener("resize", measureDeck);
-    window.addEventListener("load", measureDeck);
-    var renderDeck = function (p) {
-      if (!wideDeck.matches) {                                         // phones: each card turns over as it arrives
-        each(cards, function (c) {
-          var t = out(arrive(c, 0.5, 40));
-          c.style.transform = "rotateY(" + (1 - t) * 180 + "deg) translate3d(0," + (1 - t) * 30 + "px,0)";
-          c.style.zIndex = "";
-        });
-        return;
-      }
-      each(cards, function (c, i) {
-        var t = smooth(range(p, 0.1 + i * 0.26, 0.36 + i * 0.26));
-        var lift = Math.sin(t * Math.PI);                              // highest half way through the deal
-        var h = home[i] || { dx: 0, dy: 0 };
-        c.style.transform = "translate3d(" + h.dx * (1 - t) + "px," + (h.dy * (1 - t) - lift * 40) + "px," + lift * 120 + "px)" +
-          " rotateZ(" + TILT[i] * (1 - t) + "deg) rotateY(" + (1 - t) * 180 + "deg)";
-        c.style.zIndex = String(t > 0 && t < 1 ? 20 : 10 - i);       // the card in hand is on top
-      });
-    };
-    drive(deck, function (p) { if (wideDeck.matches) renderDeck(p); });
-    every(function () { if (!wideDeck.matches) renderDeck(0); });
-  }
-
-  /* ---------- See it in the demo: screens, dealt step cards and the route ---------- */
+  /* ---------- What Vaundro does: card sets, dealt step cards and the route ---------- */
   var story = document.querySelector("[data-story]");
   if (stage && story) {
     var steps = all(".story-step", story);
@@ -211,11 +168,11 @@
       var c0 = steps[0].getBoundingClientRect(), c1 = steps[1].getBoundingClientRect();
       var f = clamp((midY - (c0.top + c0.height / 2)) / Math.max(1, c1.top - c0.top), 0, n - 1);
       for (var i = 1; i < screens.length; i++) {
-        var w = smooth(range(f, i - 0.55, i - 0.05));
+        var w = smooth(range(f, i - 0.8, i - 0.3));
         screens[i].style.clipPath = "inset(" + ((1 - w) * 100).toFixed(2) + "% 0 0 0 round 12px)";
       }
       for (var j = 0; j < screens.length - 1; j++) {
-        var gone = smooth(range(f, j + 0.45, j + 0.95));
+        var gone = smooth(range(f, j + 0.2, j + 0.7));
         screens[j].style.transform = "scale(" + lerp(1, 0.965, gone) + ")";
         screens[j].style.filter = gone > 0.01 ? "brightness(" + lerp(1, 0.55, gone) + ")" : "";
       }
@@ -230,36 +187,106 @@
       ink.style.transform = "scaleY(" + (y / railLen).toFixed(4) + ")";
       rider.style.top = y + "px";
       each(nodes, function (nd, k) { nd.classList.toggle("on", y >= nodeAt[k] - 1); });
-      var on = Math.max(0, Math.min(n - 1, Math.round(f)));
+      var on = Math.max(0, Math.min(n - 1, Math.floor(f + 0.6)));    // switches as the next set wipes in
       if (on !== current) {
         current = on;
         each(steps, function (s, x) { s.classList.toggle("on", x === on); });
+        each(screens, function (s, x) { s.classList.toggle("on", x === on); });
       }
     });
   }
 
-  /* ---------- Panels: each row lands from its side, then its details arrive ---------- */
-  var panels = all(".panels > .panel");
-  if (stage && panels.length) {
-    var ticks = panels.map(function (p) {
-      var paths = all(".facts-list path", p);
-      paths.forEach(function (path) { path.setAttribute("pathLength", "1"); });
-      return { paths: paths, chips: all(".chips li", p) };
-    });
+  /* ---------- Ownership, moving in, assistants: three sections on one thread ---------- */
+  var chapterBox = document.querySelector("[data-chapters]");
+  if (stage && chapterBox) {
+    var chapters = all(".chapter", chapterBox);
+
+    // own: the recording goes into the server and is gone; what stays fills in.
+    var ownArt = chapterBox.querySelector(".own-art"), rec = ownArt.querySelector(".rec"), rows = all(".rows li", ownArt);
     every(function () {
-      each(panels, function (p, i) {
-        var q = out(arrive(p, 0.55));
-        var side = i % 2 ? 1 : -1;
-        p.style.transform = "translate3d(" + side * (1 - q) * 34 + "vw," + (1 - q) * 12 + "vh,0) rotate(" + side * (1 - q) * 6 + "deg)";
-        p.style.opacity = String(Math.min(1, 0.1 + q * 1.2));
-        var after = arrive(p, 0.5, window.innerHeight * 0.35);         // once it has landed
-        each(ticks[i].paths, function (path, k) { path.style.setProperty("--d", String(1 - out(range(after, k * 0.18, k * 0.18 + 0.4)))); });
-        each(ticks[i].chips, function (c, k) {
-          var t = out(range(after, k * 0.05, k * 0.05 + 0.3));
-          c.style.opacity = String(t);
-          c.style.transform = "translate3d(0," + (1 - t) * 10 + "px,0) scale(" + lerp(0.8, 1, t) + ")";
-        });
+      var p = arrive(ownArt, 0.6), a = out(range(p, 0.15, 0.6));
+      rec.style.transform = "translate3d(" + (wideChapters.matches ? a * 140 : 0) + "px,0,0) scale(" + (1 - a * 0.5) + ")";
+      rec.style.opacity = String(1 - range(p, 0.45, 0.65));
+      each(rows, function (r, k) {
+        var t = out(range(p, 0.45 + k * 0.1, 0.7 + k * 0.1));
+        r.style.opacity = String(t);
+        r.style.transform = "translate3d(" + (1 - t) * 20 + "px,0,0)";
       });
+    });
+
+    // move: the formats drift in from scattered places and line up.
+    var moveArt = chapterBox.querySelector(".move-art"), chips = all(".flow-chips li", moveArt);
+    var scatter = chips.map(function (c, k) { return [Math.sin(k * 2.1) * 220 - 120, Math.cos(k * 1.7) * 160, Math.sin(k * 3.3) * 25]; });
+    every(function () {
+      var p = arrive(moveArt, 0.5), wide = wideChapters.matches;
+      each(chips, function (c, k) {
+        var t = out(range(p, 0.1 + k * 0.03, 0.55 + k * 0.03)), d = scatter[k], m = wide ? 1 - t : (1 - t) * 0.3;
+        c.style.transform = "translate3d(" + d[0] * m + "px," + d[1] * m + "px,0) rotate(" + d[2] * m + "deg)";
+        c.style.opacity = String(0.15 + t * 0.85);
+      });
+    });
+
+    // ask: the tool call shows, then the answer writes itself, then its sources.
+    var chat = chapterBox.querySelector(".chat"), answer = chat.querySelector(".msg.bot p:not(.who)");
+    var call = chat.querySelector(".tool-call"), refs = chat.querySelector(".refs"), reply = answer.textContent, shown = -1;
+    answer.textContent = "";                                           // screen readers get it whole, at once
+    var whole = document.createElement("span"), typed = document.createElement("span");
+    whole.className = "sr"; whole.textContent = reply; typed.setAttribute("aria-hidden", "true");
+    answer.appendChild(whole); answer.appendChild(typed);
+    every(function () {
+      var p = arrive(chat, 0.8);
+      call.style.opacity = String(range(p, 0.2, 0.3));
+      var n = Math.round(reply.length * range(p, 0.3, 0.8));
+      if (n !== shown) { shown = n; typed.textContent = reply.slice(0, n); }
+      refs.style.opacity = String(range(p, 0.8, 0.9));
+    });
+
+    // The thread: from the end of the route above, swinging between the three, drawn to the reading line.
+    var NS = "http://www.w3.org/2000/svg";
+    var svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("class", "thread-svg"); svg.setAttribute("aria-hidden", "true");
+    var base = document.createElementNS(NS, "path"), thread = document.createElementNS(NS, "path"), tip = document.createElementNS(NS, "circle");
+    base.setAttribute("class", "base"); thread.setAttribute("class", "ink"); tip.setAttribute("class", "tip"); tip.setAttribute("r", "4");
+    svg.appendChild(base); svg.appendChild(thread);
+    var knots = chapters.map(function () { var c = document.createElementNS(NS, "circle"); c.setAttribute("class", "knot"); c.setAttribute("r", "7"); svg.appendChild(c); return c; });
+    svg.appendChild(tip);
+    chapterBox.insertBefore(svg, chapterBox.firstChild);
+    var threadLen = 1, knotAt = [];
+    var measureThread = function () {
+      if (!wideChapters.matches) return;
+      var b = chapterBox.getBoundingClientRect();
+      svg.setAttribute("viewBox", "0 0 " + b.width + " " + b.height);
+      knotAt = chapters.map(function (c) {                             // the gap between words and picture, level with the heading
+        var t = c.querySelector(".ch-text").getBoundingClientRect(), a = c.querySelector(".ch-art").getBoundingClientRect();
+        return [(Math.min(t.right, a.right) + Math.max(t.left, a.left)) / 2 - b.left, t.top + 6 - b.top];
+      });
+      var routeEnd = document.querySelector("[data-story] .rail"), rr = routeEnd && routeEnd.getBoundingClientRect();
+      var s0 = rr && rr.height ? [rr.left + 1 - b.left, rr.bottom - b.top] : [knotAt[0][0], knotAt[0][1] - window.innerHeight * 0.5];
+      var h0 = knotAt[0][1] - s0[1];
+      var d = "M" + s0[0] + " " + s0[1] + " C" + s0[0] + " " + (s0[1] + h0 * 0.5) + " " + knotAt[0][0] + " " + (knotAt[0][1] - h0 * 0.5) + " " + knotAt[0][0] + " " + knotAt[0][1];
+      for (var i = 1; i < knotAt.length; i++) {
+        var p0 = knotAt[i - 1], p1 = knotAt[i], h = p1[1] - p0[1], swing = (i % 2 ? 1 : -1) * Math.min(260, b.width * 0.2);
+        d += " C" + (p0[0] + swing) + " " + (p0[1] + h * 0.45) + " " + (p1[0] - swing) + " " + (p1[1] - h * 0.45) + " " + p1[0] + " " + p1[1];
+      }
+      d += " L" + knotAt[knotAt.length - 1][0] + " " + (b.height - 40);
+      base.setAttribute("d", d); thread.setAttribute("d", d);
+      threadLen = thread.getTotalLength();
+      thread.style.strokeDasharray = threadLen + " " + threadLen;
+      each(knots, function (k, i) { k.setAttribute("cx", knotAt[i][0]); k.setAttribute("cy", knotAt[i][1]); });
+    };
+    measureThread();
+    window.addEventListener("resize", measureThread);
+    window.addEventListener("load", measureThread);
+    every(function () {
+      if (!wideChapters.matches || !knotAt.length) return;
+      var b = chapterBox.getBoundingClientRect(), vh = window.innerHeight;
+      if (b.bottom < -vh || b.top > vh * 2) return;
+      var target = vh * 0.55 - b.top, lo = 0, hi = threadLen;
+      for (var i = 0; i < 18; i++) { var mid = (lo + hi) / 2; if (thread.getPointAtLength(mid).y < target) lo = mid; else hi = mid; }
+      thread.style.strokeDashoffset = String(threadLen - lo);
+      var pt = thread.getPointAtLength(lo);
+      tip.setAttribute("cx", pt.x); tip.setAttribute("cy", pt.y);
+      each(knots, function (k, i) { k.classList.toggle("on", target >= knotAt[i][1]); });
     });
   }
 

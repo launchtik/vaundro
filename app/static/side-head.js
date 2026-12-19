@@ -1,5 +1,5 @@
 // Runs in <head>, before the page is drawn: a sidebar the viewer folded stays folded on the next page, and a
-// browser that chose light mode gets it (no flash of the open sidebar or of dark). side.js does the rest.
+// browser that chose dark mode gets it (no flash of the open sidebar or of light; base.html starts light). side.js does the rest.
 // It also names the direction of the page slide (theme.css, "Moving between pages"): "back" for the browser's
 // Back, a breadcrumb or Previous interview; "same" when the page reloads itself after a save or a delete, so
 // only the cards that changed move. Both the page being left and the page arriving need it.
@@ -8,8 +8,8 @@
   root.classList.add("js");
   try {
     if (localStorage.getItem("vaundro:side") === "folded") root.classList.add("side-folded");
-    if (localStorage.getItem("vaundro:mode") === "light") root.setAttribute("data-mode", "light");
-  } catch (e) { /* storage blocked: dark, sidebar open */ }
+    if (localStorage.getItem("vaundro:mode") === "dark") root.removeAttribute("data-mode");
+  } catch (e) { /* storage blocked: light, sidebar open */ }
 })();
 (function () {
   if (!("onpagereveal" in window)) return;

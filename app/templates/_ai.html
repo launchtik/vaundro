@@ -18,3 +18,9 @@
   {% endif %}
   {% endif %}
 {% endmacro %}
+{# The sources under an answer, one chip per quote: its number, who said it and when. id_prefix-n is the quote's id below. #}
+{% macro cite_chips(citations, id_prefix) %}
+  {% if citations %}<ul class="cite-chips" aria-label="Sources">
+    {% for c in citations %}<li><a class="src" href="#{{ id_prefix }}-{{ c.n }}"><b>{{ c.n }}</b> {{ c.participant or c.transcript_title or 'Highlight' }}{% if c.start_ms is not none %} · {{ c.start_ms|ms }}{% endif %}</a></li>{% endfor %}
+  </ul>{% endif %}
+{% endmacro %}

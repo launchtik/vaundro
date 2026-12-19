@@ -73,8 +73,8 @@ this direction: `.impeccable/surfaces/app-templates-workspace-html.md` (chosen 1
 ## Overview
 
 "Floating panels": cards with soft shadows on a plain ground, a floating sidebar, and the research itself
-(quotes, tags, counts) on the cards. Dark mode ("Graphite", neutral grey-black, chosen 19 Dec 2026) is the default;
-light mode (white cards on warm grey) is one click away in the sidebar footer and is what paper always gets. Operate mode: calm, scannable, professional. Avoid the generic SaaS
+(quotes, tags, counts) on the cards. Light mode (white cards on warm grey) is the default (since 19 Dec 2026) and is
+what paper always gets; dark mode ("Graphite", neutral grey-black) is one click away in the sidebar footer. Operate mode: calm, scannable, professional. Avoid the generic SaaS
 template look, anything playful, and density for its own sake.
 
 ## Colors
@@ -83,9 +83,10 @@ template look, anything playful, and density for its own sake.
   item, highlights in transcripts.
 - Tags default to yellow (`--tag`) when the tag has no colour; a tag's own colour (`--c`) replaces it. Chips are
   filled at 24% over the card, never outlined.
-- The default `:root` tokens are dark. `:root[data-mode=light]` and `@media print` swap in the light ones. The
-  choice is kept per browser (`localStorage` `vaundro:mode`); `side-head.js` applies it in `<head>` so a page
-  never flashes the other mode. Each mode sets its own `--danger` and `--warn` (tests check 4.5:1 on its grounds).
+- The default `:root` tokens are dark; `:root[data-mode=light]` and `@media print` swap in the light ones, and
+  `base.html` renders `<html data-mode="light">`, so light is what a page gets. A browser that chose dark keeps it
+  (`localStorage` `vaundro:mode`); `side-head.js` removes the attribute in `<head>` so a page never flashes the
+  other mode. Each mode sets its own `--danger` and `--warn` (tests check 4.5:1 on its grounds).
 
 ## Typography
 

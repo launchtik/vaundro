@@ -13,7 +13,7 @@
   var narrow = window.matchMedia("(max-width: 1100px)");
   var others = function () { return document.querySelectorAll("body > :not(#side):not(script):not(.side-shade)"); };
 
-  // ---- colour mode: dark unless this browser chose light (side-head.js applies the choice on load) ----
+  // ---- colour mode: light unless this browser chose dark (side-head.js applies the choice on load) ----
   var modes = side.querySelectorAll("[data-mode-set]");
   function showMode() {
     var m = root.getAttribute("data-mode") === "light" ? "light" : "dark";

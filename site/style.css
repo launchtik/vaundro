@@ -113,32 +113,7 @@ main > section:not(.hero) { padding-block: clamp(80px, 12vw, 150px) 0; }
   transition: opacity .9s var(--out), transform .9s var(--out); transition-delay: calc(var(--i, 0) * 80ms); }
 .js [data-reveal].is-in { opacity: 1; transform: none; }
 
-/* ---------- What Vaundro does: a deck of three index cards ----------
-   Without the stage they sit in a row. With it (home.js, wide screens) the section pins and the
-   cards are dealt from a face-down pile, each flipping over on its way to its place. */
-.what h2 { font-size: clamp(2.2rem, 4.6vw, 3.6rem); }
-.what-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: clamp(2rem, 4vw, 3rem); perspective: 1800px; }
-@media (max-width: 860px) { .what-cards { grid-template-columns: 1fr; } }
-.what-card { position: relative; transform-style: preserve-3d; }
-.what-card .face, .what-card .back { border: 1px solid var(--line-soft); border-radius: 16px; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
-.what-card .face { height: 100%; background: var(--raised); padding: clamp(1.5rem, 2.6vw, 2.2rem); box-shadow: 0 24px 60px rgba(0, 0, 0, .35); }
-.what-card .back { position: absolute; inset: 0; display: none; transform: rotateY(180deg); background:
-  repeating-linear-gradient(180deg, transparent 0 27px, rgba(138, 162, 255, .08) 27px 28px) 0 70px / 100% calc(100% - 70px) no-repeat, #141829;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, .5); }
-.what-card .tab { position: absolute; top: -14px; left: 22px; width: 34%; height: 26px; border-radius: 8px 8px 0 0; background: var(--accent-deep); }
-.what-card:nth-child(2) .tab { left: 33%; }
-.what-card:nth-child(3) .tab { left: auto; right: 22px; }
-.what-card svg { width: 30px; height: 30px; fill: none; stroke: var(--accent); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-.what-card h3 { margin-top: 1.4rem; font-size: clamp(1.3rem, 1.9vw, 1.6rem); line-height: 1.2; }
-.what-card p { margin-top: .7rem; color: var(--muted); }
-@media (min-width: 861px) {
-  .js-stage main > section.what { height: 320svh; padding-top: 0; }
-  .js-stage .what-pin { position: sticky; top: 0; height: 100svh; display: flex; flex-direction: column; justify-content: center; padding-top: var(--topH); }
-  .js-stage .what-card .back { display: block; }
-  .js-stage .what-card { will-change: transform; }
-}
-
-/* ---------- Story: a pinned screen beside four steps ---------- */
+/* ---------- What Vaundro does: a pinned set of cards beside four steps ---------- */
 .story-body { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); column-gap: clamp(2rem, 5vw, 4.5rem); }
 .story-step { grid-column: 2; min-height: 78svh; display: flex; flex-direction: column; justify-content: center; padding: 2rem 0; border-top: 1px solid var(--line-soft); }
 .story-step:first-of-type { border-top: 0; }
@@ -152,13 +127,6 @@ main > section:not(.hero) { padding-block: clamp(80px, 12vw, 150px) 0; }
 html:not(.js-stage) .story-body { grid-auto-flow: dense; }
 html:not(.js-stage) .story-screen { grid-row: auto; position: static; align-self: center; }
 .story-screen { background: var(--ground); }
-.screen-frame { display: block; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--raised);
-  box-shadow: 0 30px 80px -30px rgba(0, 0, 0, .8), 0 0 0 1px rgba(255, 255, 255, .02); }
-.screen-frame img { width: 100%; height: auto; }
-/* On a wide screen the four screens share one frame, so a wipe never shows one behind another. */
-@media (min-width: 961px) { .story-screen .screen-frame { aspect-ratio: 16 / 10; } .story-screen .screen-frame img { height: 100%; object-fit: cover; object-position: 50% 0; } }
-.screen-path { margin-bottom: .6rem; font-size: 12.5px; color: var(--faint); }
-.screen-path span { color: var(--muted); }
 .story-dots { display: none; }
 .js-stage .story-screen:not(:first-of-type) { clip-path: inset(100% 0 0 0); }
 
@@ -188,23 +156,102 @@ html:not(.js-stage) .story-screen { grid-row: auto; position: static; align-self
   .js-stage .story-step { opacity: 1; }
 }
 
-/* ---------- Panels: privacy, Dovetail, Claude ---------- */
-.panels { display: grid; grid-template-columns: 1fr; gap: 20px; }
-.panel:not(.wide) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(1.5rem, 4vw, 3.5rem); align-items: start; }
-.pcol > :first-child { margin-top: 0; }
-.panel { position: relative; border: 1px solid var(--line-soft); border-radius: 16px; background: var(--raised); padding: clamp(1.6rem, 3vw, 2.4rem); overflow: hidden; }
-.panel h2 { font-size: clamp(1.7rem, 2.6vw, 2.3rem); }
-.panel > p, .pcol > p { margin-top: .9rem; color: var(--muted); max-width: 34rem; }
-.panel.wide { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(1.5rem, 4vw, 3.5rem); align-items: center; }
-.panel.wide > div > p { margin-top: .9rem; color: var(--muted); }
-.facts-list { list-style: none; margin: 1.4rem 0 0; padding: 0; display: grid; gap: .55rem; font-size: 14.5px; }
-.facts-list li { display: flex; gap: .65rem; }
-.facts-list svg { flex: none; width: 18px; height: 18px; margin-top: .2rem; color: var(--accent); }
-.chips { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin: 1.4rem 0 0; padding: 0; }
-.chip, .chips li { border: 1px solid var(--line); border-radius: 6px; padding: .3rem .6rem; font-size: 13px; color: #cfcfd6; }
-.chips-docs li { border-style: dashed; color: var(--muted); }
-.legend-line { margin-top: .9rem; font-size: 12.5px; color: var(--faint); }
-@media (max-width: 860px) { .panel:not(.wide), .panel.wide { grid-template-columns: 1fr; } }
+/* The cards beside each step: the thing itself (interviews, a quote, a search, an answer), no app frame */
+.objs { position: relative; aspect-ratio: 16 / 11; display: flex; flex-direction: column; justify-content: center; gap: 16px; padding: 4% 6%; }
+.ob { border: 1px solid var(--line); border-radius: 14px; background: var(--card); padding: 18px 20px; box-shadow: 0 22px 50px -20px rgba(0, 0, 0, .8);
+  transition: transform .9s var(--out), opacity .9s var(--out); }
+.objs mark { background: rgba(26, 67, 212, .55); color: #fff; border-radius: 3px; padding: 0 .15em; }
+.objs sup { color: var(--accent); font: 500 .7em var(--mono); }
+.tag { display: inline-block; font-size: 12.5px; padding: .15rem .55rem; border-radius: 5px; background: var(--accent-soft); color: #c9d3ff; }
+.deck5 { display: block; }
+.deck5 .iv { position: absolute; width: 58%; left: calc(8% + var(--i) * 6%); top: calc(4% + var(--i) * 16.5%); transform: rotate(calc((var(--i) - 2) * -2deg)); }
+.iv .nm { font: 600 1.2rem var(--serif); }
+.iv .sub { color: var(--faint); font-size: 13px; margin-top: 2px; }
+.iv .hl { position: absolute; right: 18px; top: 20px; font-size: 12.5px; color: var(--accent); }
+.quote { padding: 26px 28px; transform: rotate(-1.2deg); max-width: 92%; }
+.quote .who, .hit .who { font-size: 12.5px; color: var(--faint); margin-bottom: 10px; }
+.quote blockquote { margin: 0 0 18px; font: 400 clamp(1.5rem, 2.4vw, 2.05rem)/1.3 var(--serif); }
+.inked { background: url(img/stroke-mark.webp) left 100% / 100% 34% no-repeat; padding: 0 .05em .12em; }
+.spread-card { align-self: flex-end; width: min(20rem, 70%); margin-top: -36px; transform: rotate(1.5deg); background: #15182a; border-color: #2c3a78; }
+.spread-card .tagname { font-size: 12.5px; color: #c9d3ff; }
+.spread-card dl { display: flex; gap: 22px; margin: 8px 0 0; }
+.spread-card dt { font: 600 1.9rem var(--serif); color: #fff; }
+.spread-card dd { margin: 0; font-size: 12.5px; color: var(--muted); }
+.pill { display: flex; align-items: center; gap: 12px; border-radius: 999px; padding: 14px 22px; font-size: 1.15rem; border-color: var(--accent-deep); width: min(22rem, 80%); }
+.pill svg { width: 18px; height: 18px; fill: none; stroke: var(--accent); stroke-width: 2; stroke-linecap: round; }
+.hit p:not(.who) { font: 400 1.12rem/1.5 var(--serif); }
+.hit:nth-of-type(3) { margin-left: 8%; }
+.ask { align-self: flex-end; max-width: 78%; border-radius: 18px 18px 4px 18px; background: var(--accent-deep); border-color: var(--accent-deep); color: #fff; font: 400 1.1rem/1.4 var(--serif); }
+.answer p { font: 400 1.1rem/1.6 var(--serif); color: #dcdce2; }
+.answer .cites { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; padding: 0; }
+.answer .cites li { font-size: 12.5px; border: 1px solid var(--line); border-radius: 6px; padding: .2rem .55rem; color: var(--muted); }
+/* Each set lands when its step is read (home.js marks the screen .on). */
+@media (min-width: 961px) {
+  .js-stage .story-screen .ob { opacity: 0; transform: translate3d(0, 40px, 0) rotate(4deg); }
+  .js-stage .story-screen.on .ob { opacity: 1; transform: none; transition-delay: calc(var(--i, 0) * 70ms); }
+  .js-stage .story-screen.on .deck5 .iv { transform: rotate(calc((var(--i) - 2) * -2deg)); }
+  .js-stage .story-screen.on .quote { transform: rotate(-1.2deg); }
+  .js-stage .story-screen.on .spread-card { transform: rotate(1.5deg); transition-delay: .25s; }
+  .js-stage .story-screen.on .answer { transition-delay: .2s; }
+}
+@media (max-width: 960px) {
+  .objs { aspect-ratio: auto; padding: 1.5rem 0 0; }
+  .deck5 { height: 24rem; }
+  .deck5 .iv { width: 82%; left: calc(var(--i) * 4%); top: calc(var(--i) * 4.4rem); }
+  .iv .hl { position: static; margin-top: 6px; }
+  .spread-card { margin-top: -20px; }
+}
+
+/* ---------- Ownership, moving in, assistants: a section each ---------- */
+.chapters { position: relative; }
+.chapters .chapter { min-height: 100svh; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: clamp(2rem, 6vw, 6rem); align-items: center; padding-block: 12svh; position: relative; z-index: 1; }
+.chapters .chapter.flip { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
+.chapter.flip .ch-text { order: 2; }
+.chapter h2 { font-size: clamp(2.3rem, 4.6vw, 4rem); line-height: 1.05; max-width: 12ch; }
+.ch-text > p { margin-top: 1.2rem; color: var(--muted); max-width: 30rem; font-size: 1.02rem; }
+.ch-text .legend-line { margin-top: .9rem; font-size: 12.5px; color: var(--faint); max-width: 28rem; }
+.ticks { list-style: none; margin: 1.6rem 0 0; padding: 0; display: grid; gap: .5rem; font-size: 14.5px; }
+.ticks li { padding-left: 1.6rem; position: relative; }
+.ticks li::before { content: ""; position: absolute; left: 0; top: .45em; width: 11px; height: 6px; border-left: 2px solid var(--accent); border-bottom: 2px solid var(--accent); transform: rotate(-45deg); }
+.ch-art { margin: 0; }
+/* own: a recording goes into your server and is deleted; what stays sits in Postgres */
+.own-art { position: relative; min-height: 22rem; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 2.5rem; }
+.rec { display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 12.5px; color: var(--muted); }
+.rec svg { width: 64px; height: 64px; padding: 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linejoin: round; }
+.srv { border: 1px solid var(--line); border-radius: 18px; background: var(--raised); padding: 18px; box-shadow: 0 30px 70px -30px rgba(0, 0, 0, .8); }
+.srv-name { font-size: 12.5px; color: var(--faint); margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+.srv-name::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #4ade80; }
+.srv-body { display: grid; grid-template-columns: auto 1fr; gap: 20px; align-items: center; }
+.db { display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 12.5px; color: var(--muted); }
+.db svg { width: 64px; height: 76px; fill: none; stroke: var(--accent); stroke-width: 1.8; }
+.rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.rows li { border: 1px solid var(--line-soft); border-radius: 8px; padding: 8px 12px; background: var(--card); font-size: 13px; }
+.rows li.gone { border-style: dashed; background: none; color: var(--faint); text-decoration: line-through; text-decoration-color: var(--strike); }
+/* move: the formats file into a preview */
+.move-art { display: grid; grid-template-columns: minmax(0, 1fr) 12rem; gap: 2rem; align-items: center; }
+.flow-chips ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.flow-chips ul + ul { margin-top: 8px; }
+.flow-chips li { border: 1px solid var(--line); border-radius: 7px; padding: .35rem .65rem; font-size: 13px; color: #cfcfd6; background: var(--ground); }
+.flow-chips .d li { border-style: dashed; color: var(--muted); }
+.preview-card { border: 1px solid var(--line); border-radius: 14px; background: var(--raised); padding: 18px; box-shadow: 0 30px 70px -30px rgba(0, 0, 0, .8); }
+.pv-title { font: 600 1.1rem var(--serif); margin-bottom: 12px; }
+.preview-card .bar { display: block; height: 8px; width: var(--w); border-radius: 4px; background: #22222a; margin: 10px 0; }
+.pv-btn { margin-top: 16px; text-align: center; border-radius: 8px; padding: .5rem; font-size: 13px; background: var(--accent); color: var(--accent-ink); font-weight: 500; }
+.chapters .chat { font-size: 15px; padding: 1.5rem 1.6rem; }
+/* The thread (home.js): the route from above carries on through all three, knotted at each heading. */
+.thread-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; overflow: visible; }
+.thread-svg .base { fill: none; stroke: var(--line-soft); stroke-width: 2; }
+.thread-svg .ink { fill: none; stroke: var(--accent-deep); stroke-width: 3; stroke-linecap: round; }
+.thread-svg .knot { fill: var(--ground); stroke: var(--line); stroke-width: 2; transition: fill .3s, stroke .3s; }
+.thread-svg .knot.on { fill: var(--accent-deep); stroke: var(--accent-deep); }
+.thread-svg .tip { fill: #fff; }
+@media (max-width: 860px) {
+  .chapters .chapter, .chapters .chapter.flip { grid-template-columns: 1fr; min-height: 0; padding-block: 5rem 0; }
+  .chapter.flip .ch-text { order: 0; }
+  .own-art, .move-art { grid-template-columns: 1fr; min-height: 0; }
+  .rec { flex-direction: row; }
+  .thread-svg { display: none; }
+}
 
 /* The example conversation with an assistant */
 .chat { margin: 0; border: 1px solid var(--line); border-radius: 12px; background: var(--ground); padding: 1.2rem 1.3rem; font-size: 14px; }
@@ -214,8 +261,6 @@ html:not(.js-stage) .story-screen { grid-row: auto; position: static; align-self
 .chat .refs { list-style: none; margin: .6rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
 .chat .refs li { font-size: 12.5px; color: var(--muted); border: 1px solid var(--line); border-radius: 5px; padding: .1rem .45rem; }
 .chat figcaption { margin-top: 1rem; font-size: 12px; color: var(--faint); }
-.js .chat .msg.bot { clip-path: inset(0 0 100% 0); transition: clip-path 1.1s var(--out) .5s; }
-.js .chat.is-in .msg.bot { clip-path: inset(0 0 0 0); }
 
 /* ---------- Pricing ---------- */
 .plan-notes { list-style: none; margin: 0 0 2rem; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 12px 28px; color: var(--muted); font-size: 14px; max-width: 64rem; }
@@ -376,11 +421,9 @@ footer { border-top: 1px solid var(--line-soft); padding: 2.2rem 0 3rem; font-si
 .hero h1 .w { display: inline-block; will-change: transform; }
 /* Launch prices: the old price is struck through as the plans land. */
 .js-stage .plan .price s { text-decoration: none; background: linear-gradient(var(--strike), var(--strike)) 0 58% / var(--st, 0%) 3px no-repeat; }
-.js-stage .facts-list path { stroke-dasharray: 1; stroke-dashoffset: var(--d, 0); }
 .closing-inner { position: relative; z-index: 1; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
   .js [data-reveal] { opacity: 1; transform: none; }
-  .js .chat .msg.bot { clip-path: none; }
 }
