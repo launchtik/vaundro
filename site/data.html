@@ -47,9 +47,9 @@
         release:then -->
         <a href="https://github.com/launchtik/vaundro">GitHub</a>
         <!-- release:end -->
-        <!-- release:if paid_plans (off)
+        <!-- release:if paid_plans -->
         <a href="https://app.vaundro.com/signup">Start free trial</a>
-        release:end -->
+        <!-- release:end -->
         <a class="btn primary" href="https://demo.vaundro.com/">Try the live demo</a>
       </nav>
     </div>
@@ -346,7 +346,7 @@
 
       <section id="hosted">
         <h2>Hosted Vaundro</h2>
-        <p>The hosted service is planned for 7 January 2027 and is not open yet. As planned:</p>
+        <p>The hosted service opened on 20 December 2026:</p>
         <ul>
           <li><strong>Where:</strong> the app, its database and the transcription worker run on
             Railway, in the United States (US East). Railway is the hosting company and provides
@@ -370,7 +370,7 @@
             server before it leaves, stored with Cloudflare R2 (a storage service) and deleted
             after 30 days. A backup taken while a recording waits for transcription can hold that
             recording until the backup is deleted; backups are used only to recover the service.
-            They will be running before the service opens.</li>
+            They run every night.</li>
           <li><strong>Error reports:</strong> when the app or the transcription worker fails, a
             report goes to Sentry, an error-tracking service, with its data stored in the EU
             (Germany). A report holds the kind of error, where in Vaundro's code it happened,
@@ -380,7 +380,7 @@
             text, transcripts, notes, names, cookies, sign-in headers, form contents or page
             addresses with their query.</li>
         </ul>
-        <p>The hosted service's full <a href="privacy-policy.html">Privacy Policy</a> and <a href="dpa.html">DPA</a> apply from 7 January 2027.</p>
+        <p>The hosted service's full <a href="privacy-policy.html">Privacy Policy</a> and <a href="dpa.html">DPA</a> apply from 20 December 2026.</p>
       </section>
 
       <section id="deleting">

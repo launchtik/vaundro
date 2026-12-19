@@ -1,6 +1,6 @@
 # Vaundro Data Processing Agreement (개인정보 처리위탁 계약)
 
-Effective date: 7 January 2027
+Effective date: 20 December 2026
 
 This DPA covers PIPA Art. 26 and its Enforcement Decree Art. 28 and, for customers to whom it
 applies, GDPR Art. 28. It is in English only.

@@ -4,7 +4,7 @@ This English text is the governing version. A Korean translation is available fo
 ([개인정보 처리방침](https://vaundro.com/ko/privacy-policy)). If the two differ, the English version
 prevails, except where Korean law requires otherwise.
 
-Effective date: 7 January 2027
+Effective date: 20 December 2026
 Last updated: 19 December 2026
 
 Vaundro is run by Donghwa Shin, a sole proprietor in the Republic of Korea trading as Vaundro

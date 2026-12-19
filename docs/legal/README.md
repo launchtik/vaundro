@@ -1,7 +1,7 @@
 # Legal texts
 
 The terms of service, privacy policy and DPA are final and published on vaundro.com, effective
-7 January 2027, when paid plans open. The maintainer's lawyer approved them on 18 Dec 2026, and the
+20 December 2026, when paid plans opened (moved from 7 January 2027 on 19 Dec 2026, maintainer). The maintainer's lawyer approved them on 18 Dec 2026, and the
 maintainer asked for every recommendation in the drafts to be followed. The Markdown files here are
 the source: after changing one, run `python3 scripts/build_legal_pages.py` (needs `pip install
 markdown`), commit the pages it writes, and change `TERMS_VERSION` if the terms changed.
@@ -32,7 +32,7 @@ requires otherwise; the terms also read any unclear term in the customer's favor
 
 ## Publishing the terms
 
-Set `TERMS_URL=https://vaundro.com/terms`, `TERMS_VERSION=2027-01-07` and
+Set `TERMS_URL=https://vaundro.com/terms`, `TERMS_VERSION=2026-12-20` and
 `PRIVACY_URL=https://vaundro.com/privacy-policy` on the hosted server (the English versions). Sign-up then asks people to tick a box agreeing to the terms, and keeps
 the version each account agreed to. Change `TERMS_VERSION` whenever the terms change.
 
