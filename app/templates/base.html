@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-mode="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -90,8 +90,8 @@
       <li><a href="/support"{% if path.startswith('/support') %} aria-current="page"{% endif %}>{{ icon('chat') }}Support requests{% if support_waiting %} <span class="side-count"><span class="visually-hidden">, </span>{{ support_waiting }}<span class="visually-hidden"> with a reply for you</span></span>{% endif %}</a></li>
     </ul>
     <div class="side-mode" role="group" aria-label="Colour mode">
-      <button type="button" data-mode-set="dark" aria-pressed="true">{{ icon('moon') }}Dark</button>
-      <button type="button" data-mode-set="light" aria-pressed="false">{{ icon('sun') }}Light</button>
+      <button type="button" data-mode-set="dark" aria-pressed="false">{{ icon('moon') }}Dark</button>
+      <button type="button" data-mode-set="light" aria-pressed="true">{{ icon('sun') }}Light</button>
     </div>
     <div class="side-me">
       {%- set shown_name = user.name or user.email %}

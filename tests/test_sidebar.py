@@ -67,16 +67,16 @@ def test_signed_out_pages_have_no_sidebar(app, client):
     assert 'id="side"' not in page and "has-side" not in page
 
 
-def test_dark_by_default_with_a_light_switch(client):
-    """Dark is the default look; the sidebar's Dark/Light switch keeps light per browser. side-head.js applies a
-    saved choice in <head>, before the page is drawn, so light pages don't flash dark."""
+def test_light_by_default_with_a_dark_switch(client):
+    """Light is the default look (base.html renders data-mode="light"); the sidebar's Dark/Light switch keeps dark
+    per browser. side-head.js applies a saved choice in <head>, before the page is drawn, so dark pages don't flash."""
     ws, proj = make_project(client)
     page = client.get(f"/p/{proj['id']}").text
     side = _side(page)
-    assert re.search(r'<button type="button" data-mode-set="dark" aria-pressed="true">', side)
-    assert re.search(r'<button type="button" data-mode-set="light" aria-pressed="false">', side)
+    assert re.search(r'<button type="button" data-mode-set="dark" aria-pressed="false">', side)
+    assert re.search(r'<button type="button" data-mode-set="light" aria-pressed="true">', side)
     head = page.split("</head>", 1)[0]
-    assert "side-head.js" in head and "data-mode" not in head.split("<html", 1)[1].split(">", 1)[0]
+    assert "side-head.js" in head and 'data-mode="light"' in head.split("<html", 1)[1].split(">", 1)[0]
     script = client.get("/static/side-head.js").text
-    assert 'localStorage.getItem("vaundro:mode") === "light"' in script and 'setAttribute("data-mode", "light")' in script
+    assert 'localStorage.getItem("vaundro:mode") === "dark"' in script and 'removeAttribute("data-mode")' in script
     assert 'localStorage.setItem("vaundro:mode", m)' in client.get("/static/side.js").text
