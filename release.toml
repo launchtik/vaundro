@@ -14,6 +14,8 @@ image_public = true        # README "Ready-made image" section (after the v0.1.0
 railway_template = "ogwF0q"  # the template code from Railway; non-empty shows "Deploy on Railway"
 
 paid_plans = false         # Website only. Donghwa switches this on with step 52.
+business_checkout = false  # Website only, with paid_plans: Business says "Start free trial" instead of "Contact us".
+                           # Turn on together with CONTACT_PLANS="" on the hosted app (step 81, docs/hosted.md).
 
 # Launch analytics (docs/analytics.md). Set true once both are switched on: Cloudflare Web
 # Analytics on the Pages project, and USAGE_COUNTS=true on the demo service. true adds the

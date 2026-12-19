@@ -570,6 +570,25 @@ def test_business_is_contact_us_by_default(client, polar_fake, monkeypatch):
     assert "Pick one of the plans" in client.get(r.headers["location"]).text and _sub(sid).plan == "team"
 
 
+def test_business_at_checkout_and_change_plan_when_contact_plans_empty(client, polar_fake, monkeypatch):
+    """Step 81: with CONTACT_PLANS empty, Business is bought and chosen like the other plans."""
+    monkeypatch.setattr(get_settings(), "contact_plans", "")
+    answers, calls = polar_fake
+    ws = new_ws(client)
+    page = client.get(f"/w/{ws['slug']}/billing").text
+    assert 'value="business"' in page and "mailto:hello@vaundro.com?subject=Vaundro%20Business" not in page
+    client.post(f"/w/{ws['slug']}/billing/checkout", data={"plan": "business"}, follow_redirects=False)
+    assert calls[-1][2]["products"] == [PRODUCTS["business"]]
+    sid_ws, sid = _on_plan(client, plan="team")
+    answers[("PATCH", f"/v1/subscriptions/{sid}")] = _change_echo(sid_ws["id"], sid)
+    assert 'id="business-month"' in client.get(f"/w/{sid_ws['slug']}/billing/plan").text
+    client.post(f"/w/{sid_ws['slug']}/billing/plan", data={"plan": "business", "interval": "month"})
+    assert calls[-1] == ("PATCH", f"/v1/subscriptions/{sid}", {"product_id": PRODUCTS["business"]})
+    assert _sub(sid).plan == "business"
+    client.post(f"/w/{sid_ws['slug']}/billing/plan", data={"plan": "team", "interval": "month"})
+    assert _sub(sid).plan == "team"  # back down, so later tests don't see this user with a Business plan
+
+
 def test_existing_business_plan_keeps_working(client, polar_fake, monkeypatch):
     monkeypatch.setattr(get_settings(), "contact_plans", "business")
     answers, calls = polar_fake

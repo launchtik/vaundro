@@ -29,7 +29,8 @@ the hosted plans open on 7 January 2027.
 
 The `paid_plans` switch in `release.toml` controls the homepage and both comparison pages.
 While false, the plan buttons open the demo and the page says hosted plans open on 7 January 2027 (there is no waitlist since 19 Dec 2026). When true, Starter and Team link to
-https://app.vaundro.com/signup and Business links to hello@vaundro.com. Keep the monthly
+https://app.vaundro.com/signup and Business links to hello@vaundro.com; with `business_checkout = true` too,
+Business also says "Start free trial" (turn it on only after `CONTACT_PLANS` is empty on the hosted app). Keep the monthly
 hours in the cards and tables aligned with `PLANS` in `app/billing/__init__.py`. Business
 shares its hours across workspaces. The trial has its own allowance in `TRIAL`.
 The switch only changes website copy and links. See the [release checklist](release-checklist.md)

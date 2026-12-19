@@ -129,6 +129,14 @@ Written 14 December 2026, after transcription (#22) was merged; decisions update
 - Recheck the Fireflies and Grain formats against the first real exports people send
   ([recorder-formats.md](recorder-formats.md)).
 
+## Business at checkout (step 81)
+
+Leave `business_checkout = false` until Donghwa says yes. Then: check the Business monthly and
+yearly products and launch discounts in Polar production, set `CONTACT_PLANS=` (empty) on the
+`vaundro` Railway service, and on a branch set `business_checkout = true`, run
+`python scripts/release.py apply` and `check`, and merge. The site switch only shows once
+`paid_plans` is also true.
+
 ## Paid plans on the website (step 52)
 
 Leave `paid_plans = false` until Donghwa decides to open paid plans. The website publishes

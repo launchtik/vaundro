@@ -196,3 +196,22 @@ def test_paid_plans_switch(tmp_path):
         else:
             assert pricing.count('href="https://demo.vaundro.com/">Try the demo') == 3
     assert snapshot(repo) == before
+
+
+def test_business_checkout_switch(tmp_path):
+    """Business's site button: demo before paid plans, then Contact us, then Start free trial (step 81)."""
+    repo = copy(tmp_path)
+    before = snapshot(repo)
+    original = tomllib.loads((repo / "release.toml").read_text())
+    signup = 'href="https://app.vaundro.com/signup">Start free trial</a>'
+    contact = 'href="mailto:hello@vaundro.com">Contact us</a>'
+    for paid, biz, want in ((False, True, "demo.vaundro.com"), (True, False, contact), (True, True, signup),
+                            (original["paid_plans"], original["business_checkout"], None)):
+        set_values(repo, paid_plans=paid, business_checkout=biz)
+        assert run(repo, "apply").returncode == 0
+        assert run(repo, "check").returncode == 0
+        if want:
+            index = re.sub(r"<!--.*?-->", "", (repo / "site" / "index.html").read_text(), flags=re.S)
+            business = index.split("<h3>Business</h3>", 1)[1].split("</div>\n      </div>", 1)[0]
+            assert want in business and (contact in business) == (want == contact)
+    assert snapshot(repo) == before
