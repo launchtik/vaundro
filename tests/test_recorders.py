@@ -316,3 +316,14 @@ def test_upload_uses_title_and_date_from_the_file(client):
     one = client.post(f"/api/v1/projects/{proj['id']}/transcripts/upload",
                       files={"file": ("ff.json", json.dumps(FIREFLIES).encode())}, data={"title": "Ana, Dec", "allow_duplicate": "true"}).json()
     assert one["title"] == "Ana, Dec"
+
+
+def test_unpunctuated_auto_captions_keep_their_words():
+    """A repeated first line in auto-captions ("and then we") is speech, not a speaker; "[laughs]" is a sound."""
+    srt = ("1\n00:00:01,000 --> 00:00:02,000\nand then we\ntried the export\n\n"
+           "2\n00:00:03,000 --> 00:00:04,000\nit was slow\nreally slow\n\n"
+           "3\n00:00:05,000 --> 00:00:06,000\nand then we\ngave up on it\n\n"
+           "4\n00:00:07,000 --> 00:00:08,000\n[laughs] yeah that was painful\n")
+    p = parse_file("captions.srt", srt.encode())
+    assert "and then we tried the export" in p.body and "[laughs] yeah that was painful" in p.body
+    assert {s["speaker"] for s in p.segments} == {None}

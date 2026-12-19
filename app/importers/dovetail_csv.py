@@ -184,9 +184,9 @@ def _time(value: str) -> int | None:
     if not v:
         return None
     if re.fullmatch(r"\d+(\.\d+)?\s*ms", v):
-        return safe_ms(int(float(v[:-2].strip())))
+        return safe_ms(float(v[:-2].strip()))  # safe_ms drops inf (a 400-digit number)
     if re.fullmatch(r"\d+(\.\d+)?\s*s?", v):
-        return safe_ms(int(float(v.rstrip("s").strip()) * 1000))
+        return safe_ms(float(v.rstrip("s").strip()) * 1000)
     return time_to_ms(v)
 
 
