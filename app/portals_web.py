@@ -236,7 +236,7 @@ def signin(token: str, request: Request, db: Session = SessionDep):
     db.commit()
     resp = _redirect("/portal")
     resp.set_cookie(portals.COOKIE, raw, max_age=portals.SESSION_HOURS * 3600, path="/portal", httponly=True,
-                    samesite="lax", secure=request.url.scheme == "https")
+                    samesite="lax", secure=auth._cookie_secure(request))
     return resp
 
 

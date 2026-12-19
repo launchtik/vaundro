@@ -176,6 +176,8 @@ Hosted Vaundro sets only strictly necessary cookies, each HTTP-only and Secure o
 - `vaundro_once` carries a just-made API token or invite link to the next page, for 2 minutes.
 - `vaundro_share_…` remembers that you entered the password of a shared report link, for 12 hours
   and only for that link.
+- `vaundro_portal` keeps someone a customer invited to a client portal signed in to that portal, for
+  12 hours.
 - `vaundro_gdrive` and `vaundro_gdrive_state` are set only when you import from Google Drive: the
   sign-in check for 10 minutes and the encrypted Google access for 50 minutes.
 
