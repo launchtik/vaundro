@@ -1,13 +1,21 @@
 """POST /e (vaundro.com's counts) and GET /usage (the counts, behind a password). See app/usage.py."""
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import HTMLResponse, Response
+from starlette.concurrency import run_in_threadpool
 
-from app import usage
+from app import auth, usage
 from app.config import get_settings
 from app.db import SessionLocal
+from app.demo_mode import _limit_key
 
 router = APIRouter()
 BEACON_PATH = "/e"
+
+# A visitor's page views in a day: anyone may post /e, so one address beyond this is a script, not a reader.
+PER_VISITOR_DAILY = 100
+visitors = auth.LoginThrottle(limit=PER_VISITOR_DAILY, window=24 * 3600)
+# Wrong /usage passwords: the log-in page's limit, on its own counter.
+usage_tries = auth.LoginThrottle()
 
 
 @router.post(BEACON_PATH, include_in_schema=False)
@@ -16,8 +24,11 @@ async def beacon(request: Request):
     if not usage.site_enabled():
         raise HTTPException(404)
     body = (await request.body())[:64].decode("ascii", "ignore").strip()
-    if body in usage.SITE_EVENTS:
-        usage.record(body, cap=usage.SITE_DAILY_CAP)
+    key = _limit_key(auth.client_ip(request))  # one count per IPv4 address or IPv6 /64
+    if body in usage.SITE_EVENTS and not visitors.blocked(key):
+        visitors.fail(key)
+        # in a worker thread: the database write would otherwise hold up every request on this event loop
+        await run_in_threadpool(usage.record, body, cap=usage.SITE_DAILY_CAP)
     return Response(status_code=204)
 
 
@@ -25,7 +36,12 @@ async def beacon(request: Request):
 def usage_page(request: Request):
     if not get_settings().usage_view_password:
         raise HTTPException(404)
+    ip = auth.client_ip(request)
+    if usage_tries.blocked(ip):
+        return Response("Too many wrong passwords. Wait 15 minutes and try again.", status_code=429)
     if not usage.password_ok(request.headers.get("authorization")):
+        if request.headers.get("authorization"):  # a browser's first request carries none: not a guess
+            usage_tries.fail(ip)
         return Response("Password needed.", status_code=401,
                         headers={"WWW-Authenticate": 'Basic realm="Vaundro launch counts"'})
     with SessionLocal() as db:

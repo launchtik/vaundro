@@ -301,9 +301,20 @@ def _participants(pdf: _Doc, rv: ReportView):
         for p in rv.participants:
             row = t.row()
             row.cell(p.name or "No name given")
-            row.cell("; ".join(p.interviews))
+            row.cell(_some(p.interviews))
             row.cell(str(p.quotes))
     pdf.set_draw_color(*LINE)
+
+
+def _some(names: list[str], most: int = 600) -> str:
+    """The interviews, cut to what fits a table row: fpdf2 refuses a row taller than a page."""
+    shown, size = [], 0
+    for n in names:
+        if shown and size + len(n) > most:
+            return "; ".join(shown) + f"; and {len(names) - len(shown)} more"
+        shown.append(n[:most])
+        size += len(n) + 2
+    return "; ".join(shown)
 
 
 def _head_style():

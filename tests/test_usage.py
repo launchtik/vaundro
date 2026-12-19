@@ -114,6 +114,25 @@ def test_site_daily_cap(counting, client, monkeypatch):
     assert counts()["demo_cta"] == (3, 0)
 
 
+def test_one_visitor_counts_only_so_often(counting, client, monkeypatch):
+    from app import usage_web
+    monkeypatch.setattr(usage_web.visitors, "limit", 3)
+    for _ in range(5):
+        client.post("/e", content="demo_cta")
+    assert counts()["demo_cta"] == (3, 0)  # a script at one address stops counting; others still count
+
+
+def test_usage_password_guesses_are_limited(counting, client, monkeypatch):
+    from app import usage_web
+    monkeypatch.setattr(get_settings(), "usage_view_password", "long view password")
+    monkeypatch.setattr(usage_web.usage_tries, "limit", 3)
+    bad = base64.b64encode(b"x:wrong").decode()
+    for _ in range(3):
+        assert client.get("/usage", headers={"authorization": f"Basic {bad}"}).status_code == 401
+    good = base64.b64encode(b"me:long view password").decode()
+    assert client.get("/usage", headers={"authorization": f"Basic {good}"}).status_code == 429
+
+
 def test_usage_page_needs_its_password(counting, client, monkeypatch):
     assert client.get("/usage").status_code == 404  # no password set: no page
     monkeypatch.setattr(get_settings(), "usage_view_password", "long view password")

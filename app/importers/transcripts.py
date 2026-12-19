@@ -165,7 +165,7 @@ def find_date(text: str) -> date | None:
 
 # Markdown, so "**Ana Lima** (00:01:02): text" and "- **Date:** 2 Dec" read like plain text.
 _MD_PREFIX = re.compile(r"^(?:#{1,6}\s+|>\s?|(?:[-*+]|\d{1,3}\.)\s+)+")
-_MD_LINK = re.compile(r"\[([^\]]*)\]\([^)]*\)")
+_MD_LINK = re.compile(r"\[([^\[\]]*)\]\([^()]*\)")
 _MD_EMPHASIS = re.compile(r"(\*\*|__)(.+?)\1|(?<![\w*])[*_](?![\s*_])([^*_\n]+?)(?<!\s)[*_](?![\w*])")
 _FRONT_MATTER = re.compile(r"^---\n(.*?)\n---\n", re.S)
 
@@ -181,7 +181,7 @@ def _clean_md(line: str) -> str:
 # then the next speaker's initials. We turn each turn into an Otter-style "Name  0:29" header.
 _TEAMS_SPOKEN_TIME = re.compile(
     r"^(?=.*(?:hours?|minutes?|seconds?))(?:\d+ hours? ?)?(?:\d+ minutes? ?)?(?:\d+ seconds?)?\s*(\d{1,2}:\d{2}(?::\d{2})?)$")
-_TEAMS_SPOKEN_HEADER = re.compile(r"\d+ (?:hours?|minutes?|seconds?)$")
+_TEAMS_SPOKEN_HEADER = re.compile(r"(?<!\d)\d+ (?:hours?|minutes?|seconds?)$")
 
 
 def _teams_copy_paste(lines: list[str]) -> list[str]:
@@ -215,9 +215,12 @@ def _meta_from(lines: list[str], heading: str | None = None) -> tuple[str | None
     if not title and heading:
         title = heading
     if not title and lines:
-        named = re.sub(r"\s*[-–—|]\s*transcript$", "", lines[0], flags=re.I).strip()  # Meet: "Weekly sync - Transcript"
+        named = re.sub(r"(?<!\s)\s*[-–—|]\s*transcript$", "", lines[0], flags=re.I).strip()  # "Weekly sync - Transcript"
         if named != lines[0]:
-            title = re.sub(r"\s*\([^)]*\d{4}[^)]*\)$", "", named).strip() or None  # drop "(2026-12-01 10:00 GMT)"
+            cut = named.rfind("(")  # drop "(2026-12-01 10:00 GMT)"; no regex: two open runs around \d{4} are quadratic
+            if named.endswith(")") and cut >= 0 and re.search(r"\d{4}", named[cut:]):
+                named = named[:cut]
+            title = named.strip() or None
     if not when:
         when = next((d for d in (find_date(ln) for ln in lines[:6]) if d), None)
     return (title[:300] if title else None), when

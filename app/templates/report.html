@@ -45,39 +45,36 @@
 <section class="panel conflict" id="conflict" role="alert">
   <h2>Someone else saved while you were editing</h2>
   <p>Everything else you changed is saved. {{ 'These parts were' if conflicts|length > 1 else 'This part was' }} changed by someone else after you opened the form, so your version wasn't saved over theirs. Put the two together below and save again.</p>
+  {#- one 409 comes from one form (the report's or one finding's), so all its conflicts go in one form: saving
+      one of several separately would drop the other versions from the page #}
+  {%- set fid = conflicts[0].finding_id %}
+  {%- set fields = conflicts|map(attribute='field')|list %}
+  {% if fid %}
+  {%- set fp = finding_fp.get(fid) %}
+  {%- set f = (rv.findings|selectattr('f.id', 'equalto', fid)|first) %}
+  <form method="post" action="{{ base }}/findings/{{ fid }}/edit" class="stack">
+    {% if fp %}{{ bases(fp) }}{% endif %}
+    {% if 'title' not in fields %}<input type="hidden" name="title" value="{{ f.f.title if f else '' }}">{% endif %}
+    {% if 'body' not in fields %}<input type="hidden" name="body" value="{{ f.f.body if f else '' }}">{% endif %}
+  {% else %}
+  <form method="post" action="{{ base }}/edit" class="stack">
+    {{ bases(base_fp) }}
+    {% if 'title' not in fields %}<input type="hidden" name="title" value="{{ r.title }}">{% endif %}
+  {% endif %}
   {% for c in conflicts %}
   <div class="conflict-item">
-    <h3>{{ c.label }}{% if c.finding_id %} <span class="muted small">in a finding</span>{% endif %}</h3>
+    <h3>{{ c.label }}{% if fid %} <span class="muted small">in a finding</span>{% endif %}</h3>
     <p class="small muted">Saved {% if c.by %}by {{ c.by }}{% endif %}{% if c.at %}, {{ since(c.at) }}{% endif %}:</p>
     <div class="conflict-theirs report-prose">{{ c.theirs or '(left empty)' }}</div>
-    {% if c.finding_id %}
-    {%- set fp = finding_fp.get(c.finding_id) %}
-    <form method="post" action="{{ base }}/findings/{{ c.finding_id }}/edit" class="stack">
-      {% if fp %}{{ bases(fp) }}{% endif %}
-      {% set f = (rv.findings|selectattr('f.id', 'equalto', c.finding_id)|first) %}
-      {% if c.field == 'title' %}
-      <label>Your version <input name="title" value="{{ c.mine }}" maxlength="300" required></label>
-      <input type="hidden" name="body" value="{{ f.f.body if f else '' }}">
-      {% else %}
-      <input type="hidden" name="title" value="{{ f.f.title if f else '' }}">
-      <label>Your version <textarea name="body" rows="4" maxlength="10000">{{ c.mine }}</textarea></label>
-      {% endif %}
-      <p><button>Save this version</button></p>
-    </form>
+    {% if c.field == 'title' %}
+    <label>Your version <input name="title" value="{{ c.mine }}" maxlength="300" required></label>
     {% else %}
-    <form method="post" action="{{ base }}/edit" class="stack">
-      {{ bases(base_fp) }}
-      {% if c.field == 'title' %}
-      <label>Your version <input name="title" value="{{ c.mine }}" maxlength="300" required></label>
-      {% else %}
-      <input type="hidden" name="title" value="{{ r.title }}">
-      <label>Your version <textarea name="{{ c.field }}" rows="5" maxlength="20000">{{ c.mine }}</textarea></label>
-      {% endif %}
-      <p><button>Save this version</button></p>
-    </form>
+    <label>Your version <textarea name="{{ c.field }}" rows="{{ 4 if fid else 5 }}" maxlength="{{ 10000 if fid else 20000 }}">{{ c.mine }}</textarea></label>
     {% endif %}
   </div>
   {% endfor %}
+  <p><button>Save {{ 'these versions' if conflicts|length > 1 else 'this version' }}</button></p>
+  </form>
 </section>
 {% endif %}
 <article class="report">

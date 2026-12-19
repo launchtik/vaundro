@@ -130,3 +130,9 @@ def test_dovetail_link_kept_only_when_the_row_has_one(client):
     notes = {h["text"]: h["note"] for h in client.get(f"/api/v1/projects/{pid}/highlights").json()}
     assert notes["With a link"] == "Linked\nDovetail: https://dovetail.com/data/abc"
     assert notes["Without a link"] == "Unlinked"
+
+
+def test_a_time_too_large_for_a_number_is_dropped():
+    from app.importers.dovetail_csv import _time
+    assert _time("9" * 400) is None and _time("9" * 400 + "ms") is None  # was OverflowError: a 500
+    assert (_time("62.5"), _time("1500ms"), _time("0:01:02")) == (62500, 1500, 62000)

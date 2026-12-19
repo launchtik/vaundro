@@ -100,6 +100,36 @@ def test_same_section_conflict_keeps_theirs_and_shows_both(client, study, new_cl
         assert db.get(Report, rid).summary == "Owner summary. Editor summary."
 
 
+def test_two_saves_at_once_never_overwrite_each_other(app, client, study, new_client):
+    import threading
+    pid, rid = study["pid"], study["rid"]
+    ed = new_client()
+    join(study["ws"]["id"], ed.email, "editor")
+    base = _bases(client.get(f"/p/{pid}/r/{rid}").text)
+    start, codes = threading.Barrier(2), []
+
+    def save(who, text):
+        start.wait()
+        codes.append(who.post(f"/p/{pid}/r/{rid}/edit", data={"title": "Onboarding readout", "summary": text, **base},
+                              follow_redirects=False).status_code)
+    runs = [threading.Thread(target=save, args=a) for a in ((client, "Owner's."), (ed, "Editor's."))]
+    [t.start() for t in runs]
+    [t.join() for t in runs]
+    assert sorted(codes) == [303, 409]  # the second one saw the first and got the conflict page
+
+
+def test_several_conflicts_are_one_form(client, study):
+    pid, rid = study["pid"], study["rid"]
+    base = _bases(client.get(f"/p/{pid}/r/{rid}").text)
+    client.post(f"/p/{pid}/r/{rid}/edit", data={"title": "Theirs", "summary": "S1", "objectives": "O1", **base})
+    r = client.post(f"/p/{pid}/r/{rid}/edit", data={"title": "Mine", "summary": "S2", "objectives": "O2", **base})
+    assert r.status_code == 409
+    i = r.text.index('id="conflict"')
+    box = r.text[i:r.text.index("</section>", i)]
+    assert box.count("<form") == 1 and "Save these versions" in box
+    assert all(v in box for v in ('value="Mine"', ">S2</textarea>", ">O2</textarea>"))
+
+
 def test_finding_conflict_and_a_finding_removed_meanwhile(client, study):
     pid, rid, fid = study["pid"], study["rid"], study["fid"]
     page = client.get(f"/p/{pid}/r/{rid}").text
@@ -311,6 +341,47 @@ def test_who_may_share(app, client, study, new_client):
     # a private project: an editor not on it can't reach the report, so can't share it
     client.post(f"/p/{pid}/private")
     assert ed.get(f"/p/{pid}/r/{rid}/share").status_code == 404
+
+
+def test_expired_links_free_their_place_and_odd_digits_are_refused(client, study):
+    pid, rid = study["pid"], study["rid"]
+    _turn_on(client, study["ws"])
+    assert client.post(f"/p/{pid}/r/{rid}/share", data={"expires": "²"}).status_code == 200  # no expiry, no crash
+    for i in range(report_shares.MAX_LIVE_PER_REPORT - 1):
+        _share(client, pid, rid, label=f"L{i}")
+    assert "up to 20 working links" in client.post(f"/p/{pid}/r/{rid}/share", data={}).text
+    with SessionLocal() as db:
+        s = db.scalar(select(ReportShare).where(ReportShare.report_id == rid, ReportShare.label == "L0"))
+        s.expires_at = datetime.now(timezone.utc) - timedelta(minutes=1)
+        db.commit()
+    assert _share(client, pid, rid, label="After one ran out")
+
+
+def test_parallel_wrong_passwords_all_count(app, client, study):
+    import threading
+    _turn_on(client, study["ws"])
+    path = _share(client, study["pid"], study["rid"], password="long enough secret")
+    start = threading.Barrier(4)
+
+    def guess():
+        start.wait()
+        _anon(app).post(path, data={"password": "guess"})
+    runs = [threading.Thread(target=guess) for _ in range(4)]
+    [t.start() for t in runs]
+    [t.join() for t in runs]
+    with SessionLocal() as db:
+        assert db.scalar(select(ReportShare.failed_tries).where(ReportShare.report_id == study["rid"])) == 4
+
+
+def test_a_nul_character_is_a_400_not_a_crash(client, study):
+    pid, rid = study["pid"], study["rid"]
+    r = client.post(f"/p/{pid}/r/{rid}/edit", data={"title": "Bad\x00title", "summary": "", "objectives": ""},
+                    headers={"accept": "text/html"})
+    assert r.status_code == 400 and "NUL" in r.text
+    r = client.post(f"/p/{pid}/edit", data={"name": "a\x00b"})
+    assert r.status_code == 400 and "NUL" in r.json()["detail"]  # not a browser: FastAPI's JSON
+    with SessionLocal() as db:
+        assert db.get(Report, rid).title == "Onboarding readout"
 
 
 def test_demo_blocks_sharing():

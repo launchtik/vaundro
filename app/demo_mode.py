@@ -357,6 +357,17 @@ def _limit_key(ip: str) -> str:
     return str(addr)
 
 
+def _wide_key(ip: str) -> str | None:
+    """The /48 around an IPv6 address, counted as well as its /64."""
+    try:
+        addr = ipaddress.ip_address(ip)
+    except ValueError:
+        return None
+    if addr.version == 6 and addr.ipv4_mapped is None:
+        return "wide:" + str(ipaddress.ip_network(f"{addr}/48", strict=False))
+    return None
+
+
 class StartLimiter:
     """At most DEMO_STARTS_PER_HOUR new demos per IP address (per /64 for IPv6), and at most
     DEMO_STARTS_PER_MINUTE from everyone together, so nobody can fill DEMO_MAX_ACTIVE in
@@ -376,12 +387,19 @@ class StartLimiter:
                 self._recent.popleft()
             if len(self._recent) >= s.demo_starts_per_minute:
                 return False
-            q = self._starts.setdefault(key, deque())
-            while q and t - q[0] > 3600:
-                q.popleft()
-            if len(q) >= s.demo_starts_per_hour:
-                return False
-            q.append(t)
+            checks = [(key, s.demo_starts_per_hour)]
+            if wide := _wide_key(ip):  # a home or server can hold a /56 or /48: 256 or more /64s to rotate through
+                checks.append((wide, 4 * s.demo_starts_per_hour))
+            queues = []
+            for k, limit in checks:
+                q = self._starts.setdefault(k, deque())
+                while q and t - q[0] > 3600:
+                    q.popleft()
+                if len(q) >= limit:
+                    return False
+                queues.append(q)
+            for q in queues:
+                q.append(t)
             self._recent.append(t)
             if len(self._starts) > 10_000:  # forget idle addresses
                 for k in [k for k, v in self._starts.items() if not v or t - v[-1] > 3600]:

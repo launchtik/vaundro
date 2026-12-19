@@ -11,9 +11,12 @@ from app.importers.common import cues_to_body, is_notice, looks_like_name, merge
 
 _TS = r"(?:\d+:)?\d{1,2}:\d{1,2}[.,]\d{1,3}"
 _CUE_TIME = re.compile(rf"^\s*({_TS})\s+-->\s+({_TS})")
-_VOICE = re.compile(r"^<v(?:\.[^ >]*)?\s+([^>]+)>(.*?)(?:</v>)?$")
-_TAGS = re.compile(r"</?[^>]+>")
+_VOICE = re.compile(r"^<v(?:\.[^ >]*)?\s+([^>\s][^>]*)>(.*?)(?:</v>)?$")
+_TAGS = re.compile(r"</?[^<>]+>")
 _SRT_BRACKET_SPEAKER = re.compile(r"^\[([^\]]{1,40})\]\s*(.+)$")
+# "[laughs] yeah": a sound in the caption, not a speaker called "laughs"
+_SOUNDS = {"laughs", "laughter", "laughing", "music", "applause", "inaudible", "crosstalk", "silence", "noise",
+           "coughs", "sighs", "background noise", "indistinct", "pause"}
 
 
 def _blocks(raw: str) -> list[tuple[int, int, list[str]]]:
@@ -55,7 +58,8 @@ def _parse_cues(raw: str) -> list[dict]:
     # Teams/Stream: "Jane Doe" alone on the first line of the cue. The layout counts as used once a
     # name-like first line opens two or more cues; then every name-like first line is a speaker.
     # looks_like_name rejects lines that end like sentences, so a repeated "Okay." stays speech.
-    firsts = Counter(b[2][0] for b in blocks if len(b[2]) >= 2 and looks_like_name(b[2][0]) and "<v" not in b[2][0])
+    # Capitalised: auto-captions have no punctuation, so a repeated "and then we" would otherwise pass as a name.
+    firsts = Counter(b[2][0] for b in blocks if len(b[2]) >= 2 and _capitalised_name(b[2][0]))
     name_lines = set(firsts) if any(n >= 2 for n in firsts.values()) else set()
     # A short call where each person opens only one cue: count the layout as used when every cue has a
     # capitalised name-like line above its text (wrapped captions start with lower-case words, so stay text).
@@ -73,7 +77,7 @@ def _parse_cues(raw: str) -> list[dict]:
             bm = _SRT_BRACKET_SPEAKER.match(text)
             if vm:
                 speaker, text = vm.group(1).strip(), vm.group(2)
-            elif bm:
+            elif bm and bm.group(1).strip().lower() not in _SOUNDS:
                 speaker, text = bm.group(1).strip(), bm.group(2)
             else:
                 speaker, text = split_speaker(_TAGS.sub("", text))
@@ -94,7 +98,8 @@ def parse_srt(raw: str, merge: bool = False) -> tuple[str, list[dict]]:
 
 
 def looks_like_srt(raw: str) -> bool:
-    return re.search(r"^\s*\d+\s*\n\s*\d{1,2}:\d{2}:\d{2},\d{3}\s+-->", raw, re.M) is not None
+    # [ \t], not \s: \s also matches newlines, which made a long run of blank lines take minutes to scan
+    return re.search(r"^[ \t]*\d+[ \t\r]*\n[ \t]*\d{1,2}:\d{2}:\d{2},\d{3}\s+-->", raw, re.M) is not None
 
 
 def looks_like_cues(raw: str, at_least: int = 2) -> bool:

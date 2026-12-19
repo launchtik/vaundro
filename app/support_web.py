@@ -161,6 +161,8 @@ def ops_queue(request: Request, user: User = WebUser, db: Session = SessionDep):
     show = request.query_params.get("show", "active")
     if show not in ("active", "all") + support.STATUSES:
         show = "active"
+    audit.record(db, "operator.support_queue_opened", request=request, actor=user)  # lists customers' emails
+    db.commit()
     return _render(request, "ops_support.html", rows=support.queue(db, None if show == "all" else show),
                    counts=support.counts(db), show=show, labels=support.OPERATOR_STATUS_LABELS,
                    categories=help_topics.CATEGORY_LABELS, now=support.now(), ago=ops.ago)
@@ -171,6 +173,8 @@ def ops_templates(request: Request, user: User = WebUser, db: Session = SessionD
     if (page := _operator(request, user)) is not None:
         return page
     edit = request.query_params.get("edit", "")
+    audit.record(db, "operator.support_templates_opened", request=request, actor=user)
+    db.commit()
     return _render(request, "ops_templates.html", templates=support.templates(db),
                    editing=int(edit) if edit.isdigit() else None)
 

@@ -86,3 +86,21 @@ def test_title_from_filename():
     assert t("zoom_recording_2026-12-01.vtt") == "Zoom Recording 2026-12-01"
     assert t("Call with Dana (Acme).txt") == "Call with Dana (Acme)"
     assert t(".vtt") == "Transcript"
+
+
+@pytest.mark.parametrize("name, text", [
+    ("a.txt", "x" + "\n" * 100_000 + "x"),  # SRT sniffing over blank lines
+    ("a.md", "x" + "[" * 100_000 + "x"),  # Markdown links
+    ("a.vtt", "WEBVTT\n\n00:00:01.000 --> 00:00:02.000\n<v" + " " * 100_000 + "x\n"),  # voice tag
+    ("a.vtt", "WEBVTT\n\n00:00:01.000 --> 00:00:02.000\n" + "<" * 100_000 + "\n"),  # other tags
+    ("a.md", "---\nA" + " " * 100_000 + "B\n---\nhello there\n"),  # " - Transcript" title ending
+    ("a.txt", "W " + "(1" * 50_000 + ") - Transcript\nhello\n"),  # "(date)" title ending
+    ("a.txt", "Meeting\n0:03\nAna " + "1" * 100_000 + "\nhello\n"),  # Teams "1 minute" header
+])
+def test_crafted_text_parses_in_linear_time(name, text):
+    """Each of these took minutes to hours at the 5 MB upload limit (quadratic regex backtracking), holding up
+    every request meanwhile. 100k characters took seconds before; now milliseconds."""
+    import time
+    t = time.perf_counter()
+    parse_file(name, text.encode())
+    assert time.perf_counter() - t < 1.0

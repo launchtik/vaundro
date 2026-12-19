@@ -203,6 +203,17 @@ def test_pdf_downloads_with_a_safe_filename(client, study, built):
     assert r.headers["cache-control"] == "no-store"
 
 
+def test_pdf_with_one_participant_in_many_interviews(client, study, built):
+    import dataclasses
+    with SessionLocal() as db:
+        p = db.get(Project, uuid.UUID(study["pid"]))
+        rv = reports.view(db, p, db.get(Report, uuid.UUID(built["rid"])))
+        many = [f"Interview number {i} with a longish title" for i in range(400)]
+        rv.participants[0] = dataclasses.replace(rv.participants[0], interviews=many)
+        assert report_pdf.render(rv, p.name, "https://app.example.com/").startswith(b"%PDF")  # was a 500
+    assert report_pdf._some(many).endswith("; and 386 more")
+
+
 def test_pdf_holds_the_report_text_and_links_to_sources(client, study, built):
     with SessionLocal() as db:
         p = db.get(Project, uuid.UUID(study["pid"]))

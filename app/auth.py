@@ -144,6 +144,9 @@ class LoginThrottle:
             for k in keys:
                 if k:
                     self._trim(k, t).append(t)
+            if len(self._fails) > 50_000:  # forget addresses whose tries all ran out, so the dict can't grow forever
+                for k in [k for k, q in self._fails.items() if not q or t - q[-1] > self.window]:
+                    del self._fails[k]
 
     def reset(self, *keys: str) -> None:
         with self._lock:
