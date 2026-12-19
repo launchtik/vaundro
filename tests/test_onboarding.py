@@ -65,7 +65,7 @@ def test_sheets_follow_the_project_from_upload_to_question(client):
     page = client.get(p_url).text
     assert 'id="guide-5"' in page and "All four steps done" in page and "You&#39;re set up." in page
     # No AI settings on this server: the owner is pointed at them.
-    assert f'href="{ws_url}#ai"' in page
+    assert f'href="{ws_url}/ai-settings"' in page
     with SessionLocal() as db:
         db.add(AIResult(project_id=pid, kind="answer", question="Why?", result={}, provider="fake", model="fake"))
         db.commit()
@@ -181,7 +181,7 @@ def test_first_interview_walks_through_highlight_then_question(client):
     page = client.get(t_url).text
     assert 'data-walk="3"' in page and "First highlight saved" in page
     assert '<li class="done">Select a sentence' in page and '<li class="done">Pick a tag' in page
-    assert f'href="/p/{pid}#ask"' in page and f'href="{ws_url}#ai"' in page
+    assert f'href="/p/{pid}#ask"' in page and f'href="{ws_url}/ai-settings"' in page
     assert 'id="ask"' in client.get(p_url).text  # the link's target on the project page
     with SessionLocal() as db:
         db.add(AIResult(project_id=pid, kind="answer", question="Why?", result={}, provider="fake", model="fake"))

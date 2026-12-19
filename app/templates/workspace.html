@@ -1,35 +1,50 @@
 {% extends "base.html" %}
-{% from "_tag.html" import chip, tag_row %}
+{% from "_tag.html" import chip %}
 {% from "_empty.html" import empty %}
+{% from "_icons.html" import icon %}
 {% block title %}{{ ws.name }}{% endblock %}
 {% block content %}
-<div class="cols">
+{#- Home: a wide card per project, latest activity first (its most used tags, counts and newest highlight), and a
+    column of cards beside them: the inbox, a question box and the workspace's most used tags. The workspace's
+    settings and tools are on All tools (/w/{slug}/tools), the AI settings on their own page. #}
+<div class="home">
 <section class="main-col">
-  {% if not projects %}<div class="page-head"><h1>{{ ws.name }}</h1><span class="guide-slot" data-guide-slot></span></div>
-  {% else %}<h1>{{ ws.name }}</h1>{% endif %}
-  <p class="muted small">You are {{ role }} here.</p>
+  <div class="page-head"><h1>{{ ws.name }}</h1>{% if not projects %}<span class="guide-slot" data-guide-slot></span>{% endif %}
+    {%- if can_edit and projects %}<a class="button" href="#new-project" data-magnetic>{{ icon('plus') }}New project</a>{% endif %}</div>
+  <p class="muted small home-sum">{{ projects|length }} project{{ 's' if projects|length != 1 }} · {{ t_counts.values()|sum }} interview{{ 's' if t_counts.values()|sum != 1 }} · You are {{ role }} here.</p>
   {% if not projects %}
   {% call empty(2, 'Next: start a project.') %}A project is one study, like “Onboarding interviews, Q1”. Name it under New project below.
     {%- if can_edit and not demo %}
     <form method="post" action="/w/{{ ws.slug }}/sample-project" class="sample-start">No interviews to hand yet? <button class="link">Open a sample project</button> with six made-up ones.</form>
     {%- endif %}{% endcall %}
   {% endif %}
-  <h2>Projects</h2>
+  <h2 class="visually-hidden">Projects</h2>
   {% if projects %}
-  <ul class="cards">
+  <ul class="project-cards">
     {% for p in projects %}
-    <li><a href="/p/{{ p.id }}" class="card-link"><strong>{{ p.name }}</strong></a>{% if p.private %} <span class="badge">Private</span>{% endif %}
-      {%- set nt, nh = t_counts.get(p.id, 0), h_counts.get(p.id, 0) %}
-      <span class="muted">{{ nt }} transcript{{ 's' if nt != 1 }} · {{ nh }} highlight{{ 's' if nh != 1 }}</span>
-      {% if p.description %}<p>{{ p.description|truncate(200, killwords=False, end='…') if p.description|length > 220 else p.description }}</p>{% endif %}</li>
+    {%- set nt, sp, tops = t_counts.get(p.id, 0), spreads[p.id], top.get(p.id, []) %}
+    <li class="card project-card" style="--vt: p-{{ p.id }}">
+      {%- if tops %}<span class="tag-strip" aria-hidden="true">{% for t in tops %}<i{% if t.color %} style="--c: {{ t.color }}"{% endif %}></i>{% endfor %}</span>{% endif %}
+      <div class="pc-main">
+        <h3><a href="/p/{{ p.id }}" class="card-link">{{ p.name }}</a>{% if p.private %} <span class="badge">Private</span>{% endif %}</h3>
+        {% if p.description %}<p class="pc-desc">{{ p.description|truncate(120, killwords=False, end='…') }}</p>{% endif %}
+        {% if tops %}<p class="chips">{% for t in tops %}{{ chip(t) }}{% endfor %}</p>{% endif %}
+        <p class="stats"><span><b>{{ nt }}</b> interview{{ 's' if nt != 1 }}</span><span><b>{{ sp.highlights }}</b> highlight{{ 's' if sp.highlights != 1 }}</span><span><b>{{ sp.participants }}</b> participant{{ 's' if sp.participants != 1 }}</span><span class="when">Updated {{ latest[p.id]|ago }}</span></p>
+      </div>
+      {%- if newest.get(p.id) %}{% set h, who = newest[p.id] %}
+      <blockquote class="pc-quote"><span class="swipe"{% if tops and tops[0].color %} style="--c: {{ tops[0].color }}"{% endif %}>{{ h.text|truncate(200, killwords=False, end='…') }}</span>
+        <small>{{ who or 'No participant name' }} · newest highlight</small></blockquote>
+      {%- else %}
+      <p class="pc-quote pc-none muted">No highlights yet. Open an interview and select what someone said.</p>
+      {%- endif %}
+    </li>
     {% endfor %}
   </ul>
-  {% if projects|length > 1 %}<p class="small"><a href="/w/{{ ws.slug }}/ask">Ask a question across projects</a> <span class="muted">and get one answer with quotes from each.</span></p>{% endif %}
   {% else %}
   <p class="lead">No projects yet.</p>
   {% endif %}
   {% if can_edit %}
-  <details id="new-project" {% if not projects %}open{% endif %}>
+  <details id="new-project" class="new-card" {% if not projects %}open{% endif %}>
     <summary>New project</summary>
     <form method="post" action="/w/{{ ws.slug }}/projects" class="stack">
       <input name="name" placeholder="Project name" required aria-label="Project name">
@@ -39,95 +54,32 @@
   </details>
   {% endif %}
 </section>
-<aside class="side-col">
-  <h2>Tags</h2>
-  {% if shared_tags or project_tags %}
-  <div class="ws-taglist">
-    <h3 class="tag-group">Shared with every project</h3>
-    {% if shared_tags %}
-    <ul class="tag-spread">{% for t in shared_tags %}{{ tag_row(t, tag_counts.get(t.id), '/w/' ~ ws.slug ~ '/highlights?tag=' ~ t.id) }}{% endfor %}</ul>
-    {% else %}<p class="muted small">None yet.</p>{% endif %}
-    {% for p in projects if project_tags.get(p.id) %}
-    <h3 class="tag-group">{{ p.name }}</h3>
-    <ul class="tag-spread">{% for t in project_tags[p.id] %}{{ tag_row(t, tag_counts.get(t.id), '/p/' ~ p.id ~ '/highlights?tag=' ~ t.id) }}{% endfor %}</ul>
-    {% endfor %}
-  </div>
-  {% else %}
-  <p class="muted small">No tags yet. Shared tags work in every project; tags made inside a project stay there.</p>
-  {% endif %}
-  <p class="small"><a href="/w/{{ ws.slug }}/tag-rules">Tagging rules</a> <span class="muted">put tags on new highlights by their words.</span></p>
-  {% if is_owner and not demo %}<p class="small"><a href="/w/{{ ws.slug }}/automations">Automations</a> <span class="muted">summaries, urgent tags, review tasks and notices, switched on in one place.</span></p>{% endif %}
-  <p class="small"><a href="/w/{{ ws.slug }}/redaction">Redaction rules</a> <span class="muted">set what the Redact page of each interview looks for.</span></p>
-  {% if can_edit %}
-  <form method="post" action="/w/{{ ws.slug }}/tags" class="inline small">
-    <input name="name" placeholder="New shared tag" required aria-label="New shared tag">
-    <button>Add</button>
-  </form>
-  {% endif %}
-  {% if is_owner and demo %}
-  <details class="settings" id="ai">
-    <summary>AI settings</summary>
-    <p class="small">In the demo, AI shows results prepared in advance and never calls a model. On your own copy, it runs on your own Anthropic, OpenAI or Azure key, or on a model server you choose, such as Ollama.</p>
-  </details>
-  {% elif is_owner %}
-  {% set prov = ai.provider if ai.source == 'workspace' else 'anthropic' %}
-  <details class="settings" id="ai" {% if ai.source == 'none' %}open{% endif %}>
-    <summary>AI settings</summary>
-    <p class="small">
-      {% if ai.source == 'workspace' %}
-        {% if ai.provider == 'anthropic' %}Using this workspace's Anthropic key ({{ ai.key_hint }}).
-        {% elif ai.provider == 'azure' %}Using Azure OpenAI at {{ ai.base_url }}{% if ai.has_key %} with this workspace's key ({{ ai.key_hint }}){% endif %}.
-        {% else %}Using the AI server at {{ ai.base_url }}{% if ai.has_key %} with this workspace's key ({{ ai.key_hint }}){% else %}, without a key{% endif %}.{% endif %}
-      {% elif ai.source == 'server' %}Using the server's AI settings. Choose your own below to use your own key or model server.
-      {% else %}AI themes, summaries and Q&amp;A run on your own Anthropic, OpenAI or Azure key, or on any OpenAI-compatible model server, such as Ollama on your own machine. Nothing is sent until you click an AI button.{% endif %}
-    </p>
-    <form method="post" action="/w/{{ ws.slug }}/ai-settings" class="stack small ai-settings" autocomplete="off">
-      <label>Provider
-        <select name="provider" aria-label="Provider" data-ai-provider>
-          <option value="anthropic" {% if prov == 'anthropic' %}selected{% endif %}>Anthropic (Claude)</option>
-          <option value="openai" {% if prov == 'openai' %}selected{% endif %}>OpenAI-compatible server (Ollama, vLLM, LM Studio, OpenAI …)</option>
-          <option value="azure" {% if prov == 'azure' %}selected{% endif %}>Azure OpenAI</option>
-        </select></label>
-      <label data-ai-for="openai azure"><span data-ai-for="openai">Server base URL</span><span data-ai-for="azure">Resource endpoint</span>
-        <input name="base_url" value="{{ ai.base_url or '' }}" placeholder="http://localhost:11434/v1 or https://NAME.openai.azure.com" aria-label="Server base URL"></label>
-      <label data-ai-for="azure">API version <span class="muted">(optional; empty uses Azure's v1 API)</span>
-        <input name="api_version" value="{{ ai.api_version or '' }}" placeholder="2024-10-21" aria-label="API version"></label>
-      <label>API key <span class="muted" data-ai-for="openai">(optional for a local server)</span>
-        <input type="password" name="api_key" placeholder="{{ 'Leave empty to keep the saved key' if ai.has_key and ai.source == 'workspace' else 'Paste a key' }}" autocomplete="new-password" aria-label="API key"></label>
-      <label><span data-ai-for="anthropic openai">Model</span><span data-ai-for="azure">Deployment name</span>
-        <span class="muted" data-ai-for="anthropic openai">(empty uses the provider's default, where it has one)</span>
-        <input name="model" value="{{ ai.model if ai.source == 'workspace' else '' }}" data-ai-model aria-label="Model"></label>
-      <p class="muted" data-ai-for="openai azure">Changing the provider or the server removes the saved key, so a key is never sent to a new server.</p>
-      {% if not ai.can_save_keys %}<p class="warn">The server has no SECRET_KEY, so keys cannot be saved here yet. Set SECRET_KEY (or AI_API_KEY) and restart.</p>{% endif %}
-      <button>Save</button>
+<aside class="home-rail">
+  <section class="card pad">
+    <h2>Inbox{% if inbox_unread %} <span class="side-count-sm">{{ inbox_unread }}<span class="visually-hidden"> new</span></span>{% endif %} <a class="h-more" href="/inbox">Open inbox</a></h2>
+    {% if inbox %}
+    <ul class="rail-list">
+      {% for it in inbox %}<li{% if it.unread %} class="unread"{% endif %}><a href="/inbox/{{ it.n.id }}">{{ it.text }}</a><small>{{ it.where }} · {{ it.n.created_at|ago }}</small></li>{% endfor %}
+    </ul>
+    {% else %}<p class="muted small">Nothing here yet. Mentions, replies and decisions you own show up here.</p>{% endif %}
+  </section>
+  {% if nav_projects %}
+  <section class="card pad">
+    <h2>Ask AI</h2>
+    {%- set ask = '/w/' ~ ws.slug ~ '/ask' if nav_projects|length > 1 else '/p/' ~ nav_projects[0][0] ~ '/ai' %}
+    <form method="get" action="{{ ask }}" class="ask-box">
+      <input name="q" maxlength="2000" placeholder="Ask a question…" aria-label="Ask your interviews a question">
+      <button class="secondary">Ask</button>
     </form>
-    {% if ai.source == 'workspace' %}
-    <form method="post" action="/w/{{ ws.slug }}/ai-settings" class="inline small"><input type="hidden" name="remove" value="1"><button class="danger">Remove AI settings</button></form>
-    {% endif %}
-    <p class="small"><a href="/w/{{ ws.slug }}/team-ai">AI instructions and question templates</a> <span class="muted">for the whole team.</span></p>
-    <form method="post" action="/w/{{ ws.slug }}/tag-suggestions" class="stack small" id="tag-suggestions">
-      <h3>Suggested tags on new interviews</h3>
-      <p>{% if ws.ai_tag_suggestions %}On. Each new interview goes to this workspace's AI provider once, and the AI suggests which existing tags fit. Nothing is tagged until an editor accepts a suggestion.
-        {% else %}Off. Editors can still ask for suggestions on any interview. When on, each new interview goes to this workspace's AI provider once, without anyone clicking a button, which uses your AI key.{% endif %}</p>
-      <input type="hidden" name="on" value="{{ '' if ws.ai_tag_suggestions else '1' }}">
-      <button class="secondary">{{ 'Turn off' if ws.ai_tag_suggestions else 'Turn on' }}</button>
-    </form>
-    {% if meaning_status %}{% set ms = meaning_status %}
-    <form method="post" action="/w/{{ ws.slug }}/meaning-search" class="stack small" id="meaning-search">
-      <h3>Search by meaning</h3>
-      <p>{% if ms.state == 'ready' %}Ready: {% if ms.total %}all {{ ms.total }} interview{{ 's' if ms.total != 1 }} can be searched by meaning{% else %}new interviews can be searched by meaning once they are added{% endif %}.
-        {% elif ms.state == 'preparing' %}Preparing: {{ ms.indexed }} of {{ ms.total }} interview{{ 's' if ms.total != 1 }} ready. The rest are prepared in the background.
-        {% else %}{{ ms.message }}{% endif %}</p>
-      <label class="check"><input type="radio" name="source" value="built_in"{% if ws.meaning_search == 'built_in' %} checked{% endif %}> Built-in model on this server. Interview text stays on this server.</label>
-      <label class="check"><input type="radio" name="source" value="own_key"{% if ws.meaning_search == 'own_key' %} checked{% endif %}> This workspace's own AI server (OpenAI or Azure OpenAI above). Every interview is sent to it to be prepared, and each search sends the words searched.</label>
-      <label class="small">Embeddings model <input name="model" value="{{ ws.meaning_model or '' }}" placeholder="text-embedding-3-small" maxlength="200"></label>
-      <label class="check"><input type="radio" name="source" value="off"{% if ws.meaning_search == 'off' %} checked{% endif %}> Off. Deletes what was prepared; search by words still works.</label>
-      <button class="secondary">Save</button>
-    </form>
-    {% endif %}
-  </details>
+    <p class="muted small">Every answer quotes the transcripts, so you can check it.</p>
+  </section>
   {% endif %}
+  <section class="card pad">
+    <h2>Most used tags <a class="h-more" href="/w/{{ ws.slug }}/tools#tags">All tags</a></h2>
+    {% if top_tags %}
+    <p class="chips">{% for t in top_tags %}{{ chip(t, tag_counts.get(t.id), ('/w/' ~ ws.slug ~ '/highlights?tag=' ~ t.id) if not t.project_id else ('/p/' ~ t.project_id ~ '/highlights?tag=' ~ t.id)) }}{% endfor %}</p>
+    {% else %}<p class="muted small">No tags on highlights yet.</p>{% endif %}
+  </section>
 </aside>
 </div>
 {% endblock %}
-{% block scripts %}<script src="{{ asset('ai-settings.js') }}" defer></script>{% endblock %}

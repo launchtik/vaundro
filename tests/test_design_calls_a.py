@@ -126,7 +126,7 @@ def test_swatch_colours_read_in_light_and_dark():
         hi, lo = sorted((lum(a), lum(b)), reverse=True)
         return (hi + 0.05) / (lo + 0.05)
 
-    themes = [("#1a1b22", "#ffffff"), ("#e6e7ec", "#161921")]  # theme.css --fg / --card, light and dark
+    themes = [("#16161a", "#ffffff"), ("#ececef", "#1b1b1f")]  # theme.css --fg / --card, light and dark
     for hex, _ in TAG_COLORS:
         for fg, card in themes:
             ink = [0.8 * t + 0.2 * f for t, f in zip(rgb(hex), rgb(fg))]

@@ -7,7 +7,7 @@
 <p class="muted">The AI picks from tags you already have and points at the words each one is about. A tag goes on a
   highlight only when someone here accepts it. A rejected suggestion is not made again.</p>
 {% if is_owner %}<p class="small">{% if auto %}New interviews get suggestions by themselves.{% else %}Suggestions are made when someone asks on an interview.{% endif %}
-  <a href="/w/{{ ws.slug }}#ai">Change this</a></p>
+  <a href="/w/{{ ws.slug }}/ai-settings">Change this</a></p>
 {% elif auto %}<p class="small muted">New interviews get suggestions by themselves.</p>{% endif %}
 
 {% for r in failed %}

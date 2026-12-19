@@ -32,7 +32,8 @@ def test_one_of_a_thing_reads_singular(client):
     s = body.index("the export")
     assert client.post(f"{t_url}/highlights", json={"start": s, "end": s + 10}).status_code == 201
     page = client.get(ws_url).text
-    assert "1 transcript · 1 highlight<" in page and "1 transcripts" not in page and "1 highlights" not in page
+    assert "<b>1</b> interview<" in page and "<b>1</b> highlight<" in page and "<b>1</b> participant<" in page
+    assert "1</b> interviews" not in page and "1</b> highlights" not in page
 
     imp = client.post(f"{p_url}/import", files={"file": ("h.csv", CSV_ONE)}, data={"dry_run": "1"}).text
     assert "<strong>1</strong> row</li>" in imp and "<strong>1</strong> highlight would be added" in imp

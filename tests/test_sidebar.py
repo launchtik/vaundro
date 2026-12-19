@@ -1,5 +1,5 @@
-"""The workspace's menu is a sidebar on the left: the workspace, its projects, Members, and for owners an Admin
-list. Other members don't see the Admin list. On phones it slides in from the left (side.js)."""
+"""The workspace's menu is a floating sidebar on the left: the workspace, its projects with the open one's sections,
+Members, Collections and All tools. Admin pages sit on All tools, for owners only. On phones it slides in (side.js)."""
 import re
 
 from tests.helpers import make_project
@@ -12,25 +12,25 @@ def _side(html: str) -> str:
     return m[1]
 
 
-def _admin_links(html: str) -> list[str]:
-    m = re.search(r'<ul class="side-list side-admin">(.*?)</ul>', _side(html), re.S)
-    return re.findall(r'<a href="([^"]+)"', m[1]) if m else []
+ADMIN = ("/audit", "/access", "/settings")
 
 
-def test_owner_sees_admin_list_and_others_do_not(client, new_client):
+def test_owner_sees_admin_tools_and_others_do_not(client, new_client):
     ws, proj = make_project(client)
     slug = ws["slug"]
     page = client.get(f"/p/{proj['id']}").text
-    assert _admin_links(page) == [f"/w/{slug}/audit", f"/w/{slug}/access", f"/w/{slug}/settings"]
+    side = _side(page)
+    assert f'href="/w/{slug}/tools"' in side and not any(f'"/w/{slug}{a}"' in side for a in ADMIN)
     assert "side.js" in page and "menu.js" not in page and "admin-menu" not in page
-    settings = client.get(f"/w/{slug}/settings").text
-    assert f'<a href="/w/{slug}/settings" aria-current="page">Settings</a>' in _side(settings)
+    tools = client.get(f"/w/{slug}/tools").text
+    assert all(f'href="/w/{slug}{a}"' in tools for a in ADMIN)
+    assert f'href="/w/{slug}/tools" aria-current="page"' in _side(tools)
 
     editor = new_client()
     add_member(client, ws, editor.email, "editor")
-    page = editor.get(f"/p/{proj['id']}").text
-    assert _admin_links(page) == [] and "side-admin" not in page
-    assert f'/w/{slug}/members"' in _side(page)
+    tools = editor.get(f"/w/{slug}/tools").text
+    assert not any(f'href="/w/{slug}{a}"' in tools for a in ADMIN)
+    assert f'/w/{slug}/members"' in _side(editor.get(f"/p/{proj['id']}").text)
 
 
 def test_sidebar_lists_projects_and_marks_the_current_one(client, new_client):
@@ -65,3 +65,18 @@ def test_signed_out_pages_have_no_sidebar(app, client):
     with TestClient(app) as anon:
         page = anon.get("/login").text
     assert 'id="side"' not in page and "has-side" not in page
+
+
+def test_dark_by_default_with_a_light_switch(client):
+    """Dark is the default look; the sidebar's Dark/Light switch keeps light per browser. side-head.js applies a
+    saved choice in <head>, before the page is drawn, so light pages don't flash dark."""
+    ws, proj = make_project(client)
+    page = client.get(f"/p/{proj['id']}").text
+    side = _side(page)
+    assert re.search(r'<button type="button" data-mode-set="dark" aria-pressed="true">', side)
+    assert re.search(r'<button type="button" data-mode-set="light" aria-pressed="false">', side)
+    head = page.split("</head>", 1)[0]
+    assert "side-head.js" in head and "data-mode" not in head.split("<html", 1)[1].split(">", 1)[0]
+    script = client.get("/static/side-head.js").text
+    assert 'localStorage.getItem("vaundro:mode") === "light"' in script and 'setAttribute("data-mode", "light")' in script
+    assert 'localStorage.setItem("vaundro:mode", m)' in client.get("/static/side.js").text

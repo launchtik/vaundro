@@ -15,86 +15,90 @@
 <a class="skip" href="#main">Skip to content</a>
 {%- set mark -%}<svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>{%- endset %}
 {% if user %}
-{#- The sidebar: the workspace, its projects, its people and admin pages, and the account. Wide screens: open
-    beside the page, folded to a thin strip with its button (side.js remembers that per browser). Below 1101px:
-    hidden, and the Menu button in the top bar slides it in over the page. -#}
+{#- The sidebar, a card that floats on the page's grey ground: the workspace, its pages, its projects (the open one
+    with its sections under it), the workspace's tools, help and the account. Wide screens: open beside the page,
+    folded to a thin strip with its button (side.js remembers that per browser). Below 1101px: hidden, and the
+    Menu button in the top bar slides it in over the page. Everything else about the workspace is on All tools. -#}
 {%- set path = request.url.path if request else '' -%}
+{%- from "_icons.html" import icon %}
 <nav class="side" id="side" aria-label="Main">
   <div class="side-top">
     <a class="brand" href="/?all=1">{{ mark }}{{ app_name }}</a>
-    <button type="button" class="side-fold" aria-controls="side" aria-expanded="true" title="Fold the sidebar"><span class="visually-hidden">Fold the sidebar</span><span aria-hidden="true">«</span></button>
-    <button type="button" class="side-close" title="Close the menu"><span class="visually-hidden">Close the menu</span><span aria-hidden="true">✕</span></button>
+    <button type="button" class="side-fold" aria-controls="side" aria-expanded="true" title="Fold the sidebar"><span class="visually-hidden">Fold the sidebar</span>{{ icon('fold') }}</button>
+    <button type="button" class="side-close" title="Close the menu"><span class="visually-hidden">Close the menu</span>{{ icon('close') }}</button>
   </div>
-  <ul class="side-list side-inbox">
-    <li><a href="/inbox"{% if path == '/inbox' %} aria-current="page"{% endif %}>Inbox{% if inbox_unread %} <span class="side-count"><span class="visually-hidden">, </span>{{ inbox_unread }}<span class="visually-hidden"> new</span></span>{% endif %}</a></li>
-  </ul>
   {% if ws %}
   <div class="side-ws">
-    <span class="side-label">Workspace</span>
+    <span class="side-ws-av" aria-hidden="true">{{ ws.name[:1]|upper }}</span>
     <a class="side-ws-name" href="/w/{{ ws.slug }}" title="{{ ws.name }}">{{ ws.name }}</a>
-    <a class="side-switch" href="/?all=1"{% if path == '/' %} aria-current="page"{% endif %}>All workspaces</a>
+    <a class="side-switch" href="/?all=1" title="All workspaces"{% if path == '/' %} aria-current="page"{% endif %}><span class="visually-hidden">All workspaces</span>{{ icon('updown') }}</a>
   </div>
-  <h2 class="side-h"><a href="/w/{{ ws.slug }}"{% if path == '/w/' ~ ws.slug %} aria-current="page"{% elif path in ['/w/' ~ ws.slug ~ '/highlights', '/w/' ~ ws.slug ~ '/search'] %} aria-current="true"{% endif %}>Projects</a> <span class="side-n">{{ nav_projects|length }}</span></h2>
+  {% endif %}
+  <ul class="side-list side-main">
+    {%- if ws %}
+    <li><a href="/w/{{ ws.slug }}"{% if path == '/w/' ~ ws.slug %} aria-current="page"{% endif %}>{{ icon('home') }}Home</a></li>
+    <li><a href="/w/{{ ws.slug }}/search"{% if path == '/w/' ~ ws.slug ~ '/search' %} aria-current="page"{% endif %}>{{ icon('search') }}Search</a></li>
+    {%- else %}
+    <li><a href="/?all=1"{% if path == '/' %} aria-current="page"{% endif %}>{{ icon('home') }}Workspaces</a></li>
+    {%- endif %}
+    <li><a href="/inbox"{% if path == '/inbox' %} aria-current="page"{% endif %}>{{ icon('inbox') }}Inbox{% if inbox_unread %} <span class="side-count"><span class="visually-hidden">, </span>{{ inbox_unread }}<span class="visually-hidden"> new</span></span>{% endif %}</a></li>
+    {%- if ws and nav_projects|length > 1 %}
+    <li><a href="/w/{{ ws.slug }}/ask"{% if path == '/w/' ~ ws.slug ~ '/ask' %} aria-current="page"{% endif %}>{{ icon('spark') }}Ask AI</a></li>
+    {%- elif ws and nav_projects %}
+    <li><a href="/p/{{ nav_projects[0][0] }}/ai"{% if path == '/p/' ~ nav_projects[0][0] ~ '/ai' %} aria-current="page"{% endif %}>{{ icon('spark') }}Ask AI</a></li>
+    {%- endif %}
+  </ul>
+  {% if ws %}
+  <h2 class="side-h">Projects</h2>
   <ul class="side-list side-projects">
     {%- for pid, pname, pprivate in nav_projects %}
     {%- set here = project and project.id == pid %}
-    <li><a href="/p/{{ pid }}" title="{{ pname }}{{ ' (private)' if pprivate }}"{% if here and path == '/p/' ~ pid %} aria-current="page"{% elif here %} aria-current="true"{% endif %}>{{ pname }}{% if pprivate %} <span class="side-private">private</span>{% endif %}</a></li>
+    <li{% if here %} class="open"{% endif %}><a href="/p/{{ pid }}" title="{{ pname }}{{ ' (private)' if pprivate }}"{% if here and path == '/p/' ~ pid %} aria-current="page"{% elif here %} aria-current="true"{% endif %}>{{ icon('down' if here else 'right') }}<span>{{ pname }}{% if pprivate %} <span class="side-private">private</span>{% endif %}</span></a>
+      {%- if here %}
+      <ul class="side-sub">
+        {%- for sub, label in [('', 'Interviews'), ('/highlights', 'Highlights'), ('/ai', 'AI analysis'), ('/reports', 'Reports'), ('/decisions', 'Decisions')] %}
+        {%- set href = '/p/' ~ pid ~ sub %}
+        <li><a href="{{ href }}"{% if path == href %} aria-current="page"{% elif sub and path.startswith(href) %} aria-current="true"{% endif %}>{{ label }}</a></li>
+        {%- endfor %}
+      </ul>
+      {%- endif %}</li>
     {%- endfor %}
     {%- if can_edit %}
     <li class="side-new"><a href="/w/{{ ws.slug }}#new-project">+ New project</a></li>
     {%- endif %}
   </ul>
-  {%- if nav_projects %}
-  <ul class="side-list side-cross">
-    {%- if nav_projects|length > 1 %}
-    <li><a href="/w/{{ ws.slug }}/ask"{% if path == '/w/' ~ ws.slug ~ '/ask' %} aria-current="page"{% endif %}>Ask across projects</a></li>
+  <h2 class="side-h">Workspace</h2>
+  <ul class="side-list side-tools">
+    <li><a href="/w/{{ ws.slug }}/members"{% if path == '/w/' ~ ws.slug ~ '/members' %} aria-current="page"{% endif %}>{{ icon('users') }}Members</a></li>
+    {%- if nav_projects %}
+    <li><a href="/w/{{ ws.slug }}/collections"{% if path == '/w/' ~ ws.slug ~ '/collections' %} aria-current="page"{% elif path.startswith('/w/' ~ ws.slug ~ '/collections/') %} aria-current="true"{% endif %}>{{ icon('stack') }}Collections</a></li>
     {%- endif %}
-    <li><a href="/w/{{ ws.slug }}/evidence"{% if path == '/w/' ~ ws.slug ~ '/evidence' %} aria-current="page"{% elif path.startswith('/w/' ~ ws.slug ~ '/evidence/') %} aria-current="true"{% endif %}>Weigh the evidence</a></li>
-    <li><a href="/w/{{ ws.slug }}/collections"{% if path == '/w/' ~ ws.slug ~ '/collections' %} aria-current="page"{% elif path.startswith('/w/' ~ ws.slug ~ '/collections/') %} aria-current="true"{% endif %}>Collections</a></li>
-    <li><a href="/w/{{ ws.slug }}/ai-history"{% if path == '/w/' ~ ws.slug ~ '/ai-history' %} aria-current="page"{% endif %}>AI history</a></li>
-  </ul>
-  {%- endif %}
-  {%- if role in ('editor', 'owner') %}
-  <ul class="side-list side-bin">
-    <li><a href="/w/{{ ws.slug }}/bin"{% if path == '/w/' ~ ws.slug ~ '/bin' %} aria-current="page"{% endif %}>Recycle bin</a></li>
-  </ul>
-  {%- endif %}
-  <h2 class="side-h">People</h2>
-  <ul class="side-list">
-    <li><a href="/w/{{ ws.slug }}/members"{% if path == '/w/' ~ ws.slug ~ '/members' %} aria-current="page"{% endif %}>Members</a></li>
-    <li><a href="/w/{{ ws.slug }}/usage"{% if path == '/w/' ~ ws.slug ~ '/usage' %} aria-current="page"{% endif %}>Usage and limits</a></li>
-  </ul>
-  {%- set al = [('/w/' ~ ws.slug ~ '/audit', 'Activity log'), ('/w/' ~ ws.slug ~ '/access', 'Transcript access'), ('/w/' ~ ws.slug ~ '/settings', 'Settings')] if is_owner else [] -%}
-  {%- if is_owner and plan_state and plan_state.hosted -%}{%- set al = al + [('/w/' ~ ws.slug ~ '/billing', 'Billing')] -%}{%- endif %}
-  {% if al %}
-  <h2 class="side-h">Admin</h2>
-  <ul class="side-list side-admin">
-    {%- for href, label in al %}
-    <li><a href="{{ href }}"{% if path == href %} aria-current="page"{% endif %}>{{ label }}</a></li>
-    {%- endfor %}
-  </ul>
-  {% endif %}
-  {% else %}
-  <ul class="side-list side-home">
-    <li><a href="/?all=1"{% if path == '/' %} aria-current="page"{% endif %}>Workspaces</a></li>
+    <li><a href="/w/{{ ws.slug }}/tools"{% if path == '/w/' ~ ws.slug ~ '/tools' %} aria-current="page"{% endif %}>{{ icon('grid') }}All tools</a></li>
   </ul>
   {% endif %}
   {% if operator %}
   <h2 class="side-h">This server</h2>
   <ul class="side-list">
-    <li><a href="/ops"{% if path == '/ops' %} aria-current="page"{% endif %}>Operator dashboard</a></li>
-    <li><a href="/ops/support"{% if path.startswith('/ops/support') %} aria-current="page"{% endif %}>Support queue</a></li>
+    <li><a href="/ops"{% if path == '/ops' %} aria-current="page"{% endif %}>{{ icon('gauge') }}Operator dashboard</a></li>
+    <li><a href="/ops/support"{% if path.startswith('/ops/support') %} aria-current="page"{% endif %}>{{ icon('list') }}Support queue</a></li>
   </ul>
   {% endif %}
-  <ul class="side-list side-help">
-    <li><a href="/help"{% if path == '/help' %} aria-current="page"{% endif %}>Help</a></li>
-    <li><a href="/help#shortcuts" data-kb-open aria-haspopup="dialog">Keyboard shortcuts <kbd class="side-kbd" aria-hidden="true">?</kbd></a></li>
-    <li><a href="/support"{% if path.startswith('/support') %} aria-current="page"{% endif %}>Support requests{% if support_waiting %} <span class="side-count"><span class="visually-hidden">, </span>{{ support_waiting }}<span class="visually-hidden"> with a reply for you</span></span>{% endif %}</a></li>
-  </ul>
   <div class="side-foot">
-    {%- set shown_name = user.name or user.email %}
-    <a href="/account" class="user-name" aria-label="{{ shown_name }}, your account{% if user.name %} ({{ user.email }}){% endif %}" title="{{ shown_name }}"{% if path == '/account' %} aria-current="page"{% endif %}>{{ shown_name }}</a>
-    <form method="post" action="/logout"><button class="link">Log out</button></form>
+    <ul class="side-list side-help">
+      <li><a href="/help"{% if path == '/help' %} aria-current="page"{% endif %}>{{ icon('help') }}Help</a></li>
+      <li><a href="/help#shortcuts" data-kb-open aria-haspopup="dialog">{{ icon('key') }}Keyboard shortcuts <kbd class="side-kbd" aria-hidden="true">?</kbd></a></li>
+      <li><a href="/support"{% if path.startswith('/support') %} aria-current="page"{% endif %}>{{ icon('chat') }}Support requests{% if support_waiting %} <span class="side-count"><span class="visually-hidden">, </span>{{ support_waiting }}<span class="visually-hidden"> with a reply for you</span></span>{% endif %}</a></li>
+    </ul>
+    <div class="side-mode" role="group" aria-label="Colour mode">
+      <button type="button" data-mode-set="dark" aria-pressed="true">{{ icon('moon') }}Dark</button>
+      <button type="button" data-mode-set="light" aria-pressed="false">{{ icon('sun') }}Light</button>
+    </div>
+    <div class="side-me">
+      {%- set shown_name = user.name or user.email %}
+      <span class="side-me-av" aria-hidden="true">{{ shown_name[:1]|upper }}</span>
+      <a href="/account" class="user-name" aria-label="{{ shown_name }}, your account{% if user.name %} ({{ user.email }}){% endif %}" title="{{ shown_name }}"{% if path == '/account' %} aria-current="page"{% endif %}>{{ shown_name }}</a>
+      <form method="post" action="/logout"><button class="link">Log out</button></form>
+    </div>
   </div>
   {% if ws %}<a class="side-strip-name" href="/w/{{ ws.slug }}" tabindex="-1" aria-hidden="true">{{ ws.name }}</a>{% endif %}
 </nav>
@@ -132,7 +136,9 @@ release:end #}
 {% endif %}
 {% if demo or staging or (plan_state and plan_state.message) %}</div>{% endif %}
 <main id="main" tabindex="-1">
-{% if msg %}<p class="flash{% if help_topic %} has-help{% endif %}" role="status" data-msg>{{ msg }}</p>{% endif %}
+{% if msg %}<p class="flash{% if help_topic %} has-help{% endif %}" role="status" data-msg>{{ msg }}
+{%- if undo and can_edit %} <button class="secondary undo" form="undo-form">Undo</button>{% endif %}</p>
+{%- if undo and can_edit %}<form id="undo-form" method="post" action="{{ undo }}?{{ {'next': request.url.path}|urlencode }}" hidden></form>{% endif %}{% endif %}
 {% if help_topic %}{% include "_help_fix.html" %}{% endif %}
 {% block content %}{% endblock %}
 </main>
@@ -144,6 +150,7 @@ release:end #}
 <script src="{{ asset('select.js') }}" defer></script>
 <script src="{{ asset('ui.js') }}" defer></script>
 <script src="{{ asset('copy-quote.js') }}" defer></script>
+<script src="{{ asset('motion.js') }}" defer></script>
 {% if user %}
 {% from "_shortcuts.html" import shortcut_list, shortcut_switch %}
 <dialog class="kb-sheet" id="kb-sheet" aria-labelledby="kb-sheet-h">

@@ -1,0 +1,2 @@
+{#- An interface icon from static/icons.svg, hidden from screen readers: the text beside it says what it is. #}
+{% macro icon(name) -%}<svg class="i" aria-hidden="true" focusable="false"><use href="{{ asset('icons.svg') }}#{{ name }}"/></svg>{%- endmacro %}

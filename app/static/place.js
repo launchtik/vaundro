@@ -107,7 +107,8 @@
     // stays where it is at the top of the page.
     var flash = document.querySelector("p.flash[data-msg]");
     if (flash && anchor) reveal(anchor);
-    if (flash && visible()) { flash.remove(); pop(anchor, flash.textContent.trim()); }
+    // A notice with an Undo button stays at the top, button and all.
+    if (flash && visible() && !flash.querySelector(".undo")) { flash.remove(); pop(anchor, flash.textContent.trim()); }
     place();
     ["wheel", "touchmove", "keydown"].forEach(function (t) { window.addEventListener(t, function () { moved = true; }, { once: true, passive: true }); });
     document.addEventListener("DOMContentLoaded", place);  // after the page's other scripts have laid it out

@@ -240,7 +240,8 @@ def test_usage_page_self_hosted(client, new_client):
     ws = new_ws(client)
     page = client.get(f"/w/{ws['slug']}/usage")
     assert page.status_code == 200 and "This server sets no plan limits" in page.text and "No monthly limit" in page.text
-    assert "What this workspace holds" in page.text and f'href="/w/{ws["slug"]}/usage"' in page.text  # sidebar
+    assert "What this workspace holds" in page.text
+    assert f'href="/w/{ws["slug"]}/usage"' in client.get(f"/w/{ws['slug']}/tools").text
     v = new_client()
     client.post(f"/w/{ws['slug']}/members/invite", data={"email": v.email, "role": "viewer"})
     vp = v.get(f"/w/{ws['slug']}/usage")

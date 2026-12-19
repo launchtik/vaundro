@@ -148,7 +148,7 @@ def test_workspace_lists_shared_tags_first_and_links_to_their_highlights(client)
         r = client.post(f"{t_url}/highlights", json={"start": body.index("Exports"), "end": len(body), "new_tags": ["Zeta shared"]})
         assert r.status_code == 201, r.text
 
-    home = client.get(ws_url).text
+    home = client.get(f"{ws_url}/tools").text
     assert "<h2>Tags</h2>" in home and "New shared tag" in home
     # shared tags come before project tags, even when a project tag sorts first by name
     assert home.index("Zeta shared") < home.index("Alpha local")
@@ -176,6 +176,6 @@ def test_cards_open_from_anywhere(client):
     home = client.get("/").text
     assert re.search(rf'<a href="{ws_url}" class="ws-name card-link">Card Team</a>', home)
     page = client.get(ws_url).text
-    assert re.search(rf'<a href="{p_url}" class="card-link"><strong>Card study</strong></a>', page)
+    assert re.search(rf'<h3><a href="{p_url}" class="card-link">Card study</a>', page)
     css = client.get("/static/style.css").text
     assert ".card-link::after" in css and "inset: 0" in css

@@ -19,8 +19,11 @@
     var was = btn.dataset.label || btn.textContent;
     btn.dataset.label = was;
     btn.textContent = words;
+    btn.classList.remove("copied");
+    void btn.offsetWidth;  // start the blur-in and pulse again on a second click (theme.css, "Confirmations")
+    btn.classList.add("copied");
     clearTimeout(btn._copyTimer);
-    btn._copyTimer = setTimeout(function () { btn.textContent = was; }, 1800);
+    btn._copyTimer = setTimeout(function () { btn.textContent = was; btn.classList.remove("copied"); }, 1800);
   }
   document.addEventListener("click", function (e) {
     var btn = e.target.closest("[data-copy]");

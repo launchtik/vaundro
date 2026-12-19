@@ -176,14 +176,15 @@ async def report_publish(project_id: uuid.UUID, report_id: uuid.UUID, request: R
 @router.post("/p/{project_id}/r/{report_id}/delete")
 async def report_delete(project_id: uuid.UUID, report_id: uuid.UUID, request: Request, user: User = WebUser,
                         db: Session = SessionDep):
-    p, _ = _project(request, db, project_id, "editor")
+    p, ws = _project(request, db, project_id, "editor")
     r = _report(db, p, report_id)
     report_shares.report_deleted(db, r)
     audit.record(db, "report.deleted", request=request, actor=user, workspace_id=p.workspace_id,
                  target=audit.preview(r.title), project=p.name)
-    recycle_bin.put(db, "report", r, actor=user)
+    gone = recycle_bin.put(db, "report", r, actor=user)
     db.commit()
-    return _redirect(f"/p/{p.id}/reports", f"Report deleted. Its highlights are still in the project.{_bin_note()}")
+    return _redirect(f"/p/{p.id}/reports", f"Report deleted. Its highlights are still in the project.{_bin_note()}",
+                     undo=(ws.slug, gone))
 
 
 # --- findings ---------------------------------------------------------------------------------------

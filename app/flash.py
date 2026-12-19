@@ -44,3 +44,19 @@ def read(request: Request) -> str | None:
     if not msg or not hmac.compare_digest(sig, sign(msg)):
         return None
     return msg
+
+
+def undo_query(slug: str, entry_id) -> str:
+    """With a delete's notice: the bin entry the next page offers to put back (an Undo button)."""
+    value = f"{slug}/{entry_id}"
+    return f"undo={quote(value)}&us={sign('undo:' + value)}"
+
+
+def undo(request: Request) -> str | None:
+    """The restore address for the notice's Undo button, or None. Signed, so a link can't offer another one."""
+    value = request.query_params.get("undo") or ""
+    if not value or not hmac.compare_digest(request.query_params.get("us") or "", sign("undo:" + value)):
+        return None
+    slug, _, entry = value.partition("/")
+    return f"/w/{quote(slug)}/bin/{quote(entry)}/restore"
+

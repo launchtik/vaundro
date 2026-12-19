@@ -10,7 +10,7 @@
 {% set prov_name = {'anthropic': 'Anthropic', 'openai': 'your AI server', 'azure': 'Azure OpenAI', 'fake': 'the offline test provider'}.get(ai.provider, ai.provider) %}
 <p class="muted small">{% if ai.source == 'workspace' %}Uses this workspace's AI settings{% elif ai.source == 'server' %}Uses the server's AI settings{% else %}AI is not set up yet{% endif %}
   · model {{ ai.model or '(none chosen)' }}. Each check is one call to {{ prov_name }}{% if ai.provider in ('anthropic', 'azure') %}, billed by them{% endif %}; checks are saved here.
-  {% if ai.source == 'none' %}{% if is_owner %}<a href="/w/{{ ws.slug }}#ai">Set it up in the workspace's AI settings.</a>{% else %}A workspace owner can set it up in the workspace's AI settings.{% endif %}{% endif %}</p>
+  {% if ai.source == 'none' %}{% if is_owner %}<a href="/w/{{ ws.slug }}/ai-settings">Set it up in the workspace's AI settings.</a>{% else %}A workspace owner can set it up in the workspace's AI settings.{% endif %}{% endif %}</p>
 {% endif %}
 
 <section id="check">

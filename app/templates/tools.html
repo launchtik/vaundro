@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% from "_tag.html" import tag_row %}
+{% from "_icons.html" import icon %}
+{% block title %}All tools · {{ ws.name }}{% endblock %}
+{% block content %}
+{#- Everything about the workspace beyond its projects, as cards in four groups. Owner-only tools show only to
+    owners; the routes check the role themselves. The workspace's tags are listed in full under the cards. #}
+{%- set w = '/w/' ~ ws.slug %}
+{%- set groups = [
+  ('People and plan', [
+    (w ~ '/members', 'users', 'Members', 'Who is in the workspace, invitations and roles', true),
+    (w ~ '/usage', 'gauge', 'Usage and limits', 'Transcription hours, members and API use', true),
+    (w ~ '/billing', 'card', 'Billing', 'Plan, card, payments and invoices', is_owner and plan_state and plan_state.hosted),
+    (w ~ '/service-accounts', 'key', 'Service accounts', 'Accounts with tokens for scripts and other tools', is_owner and not demo),
+  ]),
+  ('Research', [
+    (w ~ '/ask', 'spark', 'Ask across projects', 'One answer with quotes from each project', nav_projects|length > 1),
+    (w ~ '/evidence', 'scale', 'Weigh the evidence', 'Check a claim against your interviews', nav_projects|length > 0),
+    (w ~ '/collections', 'stack', 'Collections', 'Highlights gathered across projects', nav_projects|length > 0),
+    (w ~ '/ai-history', 'clock', 'AI history', 'Every AI answer and who asked it', true),
+  ]),
+  ('Tags and rules', [
+    ('#tags', 'tag', 'Tags', 'Every tag, shared ones first, with how widely each is used', true),
+    (w ~ '/tag-rules', 'bolt', 'Tagging rules', 'Put tags on new highlights by their words', true),
+    (w ~ '/redaction', 'shield', 'Redaction rules', 'What the Redact page of each interview looks for', true),
+  ]),
+  ('Records and safety', [
+    (w ~ '/bin', 'bin', 'Recycle bin', 'Deleted items, kept for a while before they go', role in ('editor', 'owner')),
+    (w ~ '/audit', 'list', 'Activity log', 'Sign-ins, changes and deletions', is_owner),
+    (w ~ '/access', 'eye', 'Transcript access', 'Who opened which interview', is_owner),
+    (w ~ '/security-alerts', 'shield', 'Security alerts', 'Warnings about unusual exports, views and sign-ins', is_owner),
+  ]),
+  ('Set-up', [
+    (w ~ '/ai-settings', 'spark', 'AI settings', 'Provider and key, suggested tags, search by meaning', is_owner),
+    (w ~ '/team-ai', 'chat', 'Team AI', 'Instructions and question templates for everyone', is_owner),
+    (w ~ '/automations', 'bolt', 'Automations', 'Summaries, urgent tags, review tasks and notices', is_owner and not demo),
+    (w ~ '/integrations', 'link', 'Integrations', 'Slack, Notion and Google Drive', is_owner),
+    (w ~ '/webhooks', 'link', 'Webhooks', 'Tell other systems when something happens', is_owner),
+    (w ~ '/portals', 'users', 'Client portals', 'Share reports with clients outside the workspace', is_owner),
+    (w ~ '/exports', 'download', 'Scheduled exports', 'A copy of the workspace every week or month', is_owner),
+    (w ~ '/retention', 'clock', 'Retention rules', 'Archive or delete old interviews', is_owner),
+    (w ~ '/settings', 'gear', 'Workspace settings', 'Name, sign-in rules, email, export and deletion', is_owner),
+  ]),
+] %}
+<div class="page-head"><h1>All tools</h1></div>
+<p class="lead">Everything for {{ ws.name }} beyond its projects.</p>
+{% for title, items in groups %}{% set shown = items|selectattr(4)|list %}{% if shown %}
+<h2 class="tool-group">{{ title }}</h2>
+<ul class="tools">
+  {%- for href, ic, label, what, _ in shown %}
+  <li class="tool card"><a class="card-link" href="{{ href }}"><span class="tool-ic">{{ icon(ic) }}</span><span class="tool-text"><strong>{{ label }}</strong><span>{{ what }}</span></span></a></li>
+  {%- endfor %}
+</ul>
+{% endif %}{% endfor %}
+
+<section class="card pad tags-all" id="tags">
+  <h2>Tags</h2>
+  {% if shared_tags or project_tags %}
+  <div class="ws-taglist">
+    <h3 class="tag-group">Shared with every project</h3>
+    {% if shared_tags %}
+    <ul class="tag-spread">{% for t in shared_tags %}{{ tag_row(t, tag_counts.get(t.id), w ~ '/highlights?tag=' ~ t.id) }}{% endfor %}</ul>
+    {% else %}<p class="muted small">None yet.</p>{% endif %}
+    {% for p in projects if project_tags.get(p.id) %}
+    <h3 class="tag-group">{{ p.name }}</h3>
+    <ul class="tag-spread">{% for t in project_tags[p.id] %}{{ tag_row(t, tag_counts.get(t.id), '/p/' ~ p.id ~ '/highlights?tag=' ~ t.id) }}{% endfor %}</ul>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="muted small">No tags yet. Shared tags work in every project; tags made inside a project stay there.</p>
+  {% endif %}
+  {% if can_edit %}
+  <form method="post" action="{{ w }}/tags?next={{ w }}/tools%23tags" class="inline small">
+    <input name="name" placeholder="New shared tag" required aria-label="New shared tag">
+    <button>Add</button>
+  </form>
+  {% endif %}
+</section>
+{% endblock %}
