@@ -311,13 +311,13 @@
     every(function () {
       var r = plans.getBoundingClientRect(), vh = window.innerHeight;
       if (r.bottom < 0 || r.top > vh) return;
-      var p = smooth(range(vh * 0.95 - r.top, 0, vh * 0.6));
+      var p = smooth(range(vh - r.top, 0, vh * 0.4));
       each(planCards, function (c, i) {
         var o = spot[i]; if (!o) return;
         c.style.transform = "translate3d(" + o.dx * (1 - p) + "px," + o.dy * (1 - p) + "px,0) rotate(" + PTILT[i % 4] * (1 - p) + "deg) scale(" + lerp(0.92, 1, p) + ")";
         c.style.zIndex = String(10 - i);
       });
-      var st = out(range(vh * 0.95 - r.top, vh * 0.55, vh * 0.85)) * 100;
+      var st = out(range(vh - r.top, vh * 0.35, vh * 0.6)) * 100;
       each(strikes, function (s) { s.style.setProperty("--st", st.toFixed(1) + "%"); });
     });
   }

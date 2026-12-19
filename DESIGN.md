@@ -4,7 +4,7 @@ description: Open-source customer interview repository. Floating panels, dark (G
 colors:
   ground: "#111113"
   ink: "#ececef"
-  muted: "#9c9ca6"
+  muted: "#bdbdc6"
   line: "#2d2d34"
   card: "#1b1b1f"
   soft: "#24242a"
