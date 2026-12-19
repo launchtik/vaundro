@@ -38,13 +38,16 @@ works too, but MCP never needs more.
 
 | Your setup | Use |
 |---|---|
-| Vaundro over HTTPS with `MCP_HTTP=true` (a server you run, or the hosted service once it opens) | [Over HTTP](#over-http) |
+| The hosted service at app.vaundro.com | [Over HTTP](#over-http), with `https://app.vaundro.com/mcp` |
+| Vaundro over HTTPS with `MCP_HTTP=true` on a server you run | [Over HTTP](#over-http) |
 | Vaundro in Docker on the same machine as Claude | [Docker, on one machine](#docker-on-one-machine) |
 | Vaundro installed without Docker on the same machine | [Without Docker](#without-docker) |
 
 ### Over HTTP
 
-On your server, set `MCP_HTTP=true` and restart. The web app then also answers MCP at `/mcp`
+On the hosted service this is already on: use `https://app.vaundro.com/mcp` in the examples below.
+
+On your own server, set `MCP_HTTP=true` and restart. The web app then also answers MCP at `/mcp`
 behind its own HTTPS, for example `https://research.example.com/mcp`. It is stateless and
 answers in plain JSON, so it works behind any proxy and with more than one web process.
 
@@ -139,5 +142,5 @@ Claude asks before it runs a tool the first time, unless you allow the server's 
 
 - Read only: the assistant can't add highlights, tags or reports.
 - Questions across projects and evidence checks are in the web app and the API, not in MCP.
-- On the hosted service the MCP server will be at `https://app.vaundro.com/mcp` from its launch.
+- On the hosted service the MCP server is at `https://app.vaundro.com/mcp`.
   Each API token can make as many MCP and API requests a minute as its plan allows.
