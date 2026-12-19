@@ -55,7 +55,7 @@ SITE = ROOT / "site"
 def test_site_pages_load_the_current_styles_and_scripts():
     """Each page's ?v= is the hash from docs/website.md, so browsers fetch changed files."""
     import hashlib
-    names = ["style.css", "pages.css", "objects.js", "smooth-scroll.js", "home.js", "connectors.js"]
+    names = ["style.css", "pages.css", "smooth-scroll.js", "home.js", "pages.js"]
     v = hashlib.sha256(b"".join((SITE / n).read_bytes() for n in names)).hexdigest()[:8]
     stale = [p.name for p in SITE.glob("*.html")
              if set(re.findall(r"\?v=([0-9a-f]+)", p.read_text())) - {v}]

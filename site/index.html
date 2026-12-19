@@ -143,62 +143,8 @@
     ]
   }
   </script>
-  <link rel="stylesheet" href="style.css?v=474c1a36">
+  <link rel="stylesheet" href="style.css?v=e6729b14">
   <script>document.documentElement.classList.add("js")</script>
-  <style>
-    /* Price cards: monthly/yearly switch and the launch-offer ticket. Kept here, not in
-       style.css, until the homepage update moves it (a style.css change bumps ?v= on every page). */
-    :root { --strike: #d32f2f; }
-    @media (prefers-color-scheme: dark) { :root:not([data-mode=light]):not([data-theme=light]) { --strike: #f87171; } }
-    :root[data-mode=dark], :root[data-theme=dark]:not([data-mode=light]) { --strike: #f87171; }
-
-    .period { display: none; position: relative; width: max-content; margin: 0 0 1.4rem; padding: 4px;
-      border: 1px solid var(--line); border-radius: 999px; background: var(--card); }
-    .js-period .period { display: inline-flex; }
-    .period button { position: relative; z-index: 1; border: 0; background: none; font: inherit; font-size: .86rem;
-      font-weight: 500; color: var(--muted); padding: .45rem 1.1rem; border-radius: 999px; cursor: pointer; transition: color .3s; }
-    .period button[aria-pressed="true"] { color: var(--accent-ink); }
-    .period .thumb { position: absolute; z-index: 0; top: 4px; bottom: 4px; left: 0; border-radius: 999px; background: var(--accent);
-      transition: transform .45s cubic-bezier(.65, 0, .25, 1.3), width .45s cubic-bezier(.65, 0, .25, 1.3); }
-
-    /* When the cards stack, the switch stays under the header while the cards scroll past.
-       --topH is the header's height, measured by home.js. */
-    @media (max-width: 960px) {
-      .plan-switch .period { position: sticky; top: calc(var(--topH, 64px) + 8px); z-index: 15; box-shadow: 0 6px 18px -8px rgba(0, 0, 0, .25); }
-    }
-
-    /* Monthly and yearly content share one grid cell, so switching doesn't move the card. */
-    .swap { display: grid; }
-    .swap > * { grid-area: 1 / 1; transition: opacity .35s, transform .45s cubic-bezier(.3, 0, .2, 1); }
-    .swap .yr { opacity: 0; transform: translateY(14px); pointer-events: none; }
-    .plans.yearly .swap .mo { opacity: 0; transform: translateY(-14px); pointer-events: none; }
-    .plans.yearly .swap .yr { opacity: 1; transform: none; pointer-events: auto; }
-    .plan .price.swap { margin-bottom: .55rem; }
-    .plan .price s { text-decoration: line-through 3px var(--strike); }
-    .plan .price small { font-family: var(--mono); font-size: .82rem; font-weight: 400; color: var(--muted); }
-
-    .ticket { display: flex; justify-self: start; width: min(100%, 15rem); margin: 0 0 1rem; color: var(--accent); --cut: 64px;
-      -webkit-mask: radial-gradient(circle 7px at calc(100% - var(--cut)) 0, #0000 98%, #000) top / 100% 51% no-repeat,
-                    radial-gradient(circle 7px at calc(100% - var(--cut)) 100%, #0000 98%, #000) bottom / 100% 51% no-repeat;
-              mask: radial-gradient(circle 7px at calc(100% - var(--cut)) 0, #0000 98%, #000) top / 100% 51% no-repeat,
-                    radial-gradient(circle 7px at calc(100% - var(--cut)) 100%, #0000 98%, #000) bottom / 100% 51% no-repeat;
-      transform-origin: 30% 100%; }
-    .ticket .tk { flex: 1; padding: .55rem .5rem .5rem .75rem; background: var(--accent-soft); border-radius: 4px 0 0 4px; }
-    .ticket .tk span { display: block; font-size: .7rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
-    .ticket .tk strong { font-family: var(--serif); font-size: 1.75rem; font-weight: 600; line-height: 1.15; }
-    .ticket .tk small { font-size: .78rem; white-space: nowrap; }
-    .ticket .off { width: var(--cut); display: grid; place-content: center; text-align: center; background: var(--accent);
-      color: var(--accent-ink); border-left: 2px dashed var(--accent-soft); border-radius: 0 4px 4px 0; line-height: 1; }
-    .ticket .off b { font-family: var(--serif); font-size: 1.3rem; font-weight: 600; }
-    .ticket .off i { font-style: normal; font-size: .7rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; margin-top: .2rem; }
-    @media (hover: hover) {
-      .plans .swap .ticket { transition: transform .3s cubic-bezier(.3, 0, .2, 1.4), opacity .35s; }
-      .plans:not(.yearly) .plan:hover .ticket.mo, .plans.yearly .plan:hover .ticket.yr { transform: rotate(-2.5deg) translateY(-2px); }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .swap > *, .period .thumb, .period button, .ticket { transition: none !important; }
-    }
-  </style>
   <!-- release:if analytics | app_counter_url=https://app.vaundro.com/e | counter_url=https://demo.vaundro.com/e
   <meta name="vaundro-counter" content="{{counter_url}}">
   <meta name="vaundro-counter" content="{{app_counter_url}}">
@@ -210,8 +156,7 @@
   <!-- release:end -->
 </head>
 <body>
-  <!-- Faint drafting tools and grid points behind the page, drawn by objects.js. -->
-  <div class="backdrop" id="backdrop" aria-hidden="true"></div>
+  <a class="skip" href="#main">Skip to content</a>
 
   <header class="top">
     <div class="wrap row">
@@ -219,301 +164,218 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>
         Vaundro
       </a>
-      <nav>
+      <nav aria-label="Main">
         <a href="#pricing">Pricing</a>
-        <!-- release:if not paid_plans -->
-        <a href="#waitlist">Get started</a>
-        <!-- release:end -->
-        <!-- release:if paid_plans (off)
-        <a href="https://app.vaundro.com/signup">Start free trial</a>
-        release:end -->
-        <a href="https://demo.vaundro.com/">Demo</a>
+        <a href="security.html">Security</a>
         <!-- release:if repo_public | repo_url=https://github.com/launchtik/vaundro
         <a href="{{repo_url}}">GitHub</a>
         release:then -->
         <a href="https://github.com/launchtik/vaundro">GitHub</a>
         <!-- release:end -->
+        <!-- release:if paid_plans (off)
+        <a href="https://app.vaundro.com/signup">Start free trial</a>
+        release:end -->
+        <a class="btn primary" href="https://demo.vaundro.com/">Try the live demo</a>
       </nav>
     </div>
   </header>
 
-  <!-- Where you are on the page: gray lines that slide in on the left after the hero, one per
-       section. home.js marks the section in view; hidden without JavaScript. -->
-  <nav class="rail" data-rail aria-label="Sections of this page">
-    <a href="#workflow" aria-label="How it works"><span class="n">01 </span><span class="t">How it works</span></a>
-    <a href="#ai" aria-label="AI answers"><span class="n">02 </span><span class="t">AI answers</span></a>
-    <a href="#privacy" aria-label="Privacy"><span class="n">03 </span><span class="t">Privacy</span></a>
-    <a href="#migrate" aria-label="Migration"><span class="n">04 </span><span class="t">Migration</span></a>
-    <a href="#developers" aria-label="Developers"><span class="n">05 </span><span class="t">Developers</span></a>
-    <a href="#pricing" aria-label="Pricing"><span class="n">06 </span><span class="t">Pricing</span></a>
-    <a href="#faq" aria-label="FAQ"><span class="n">07 </span><span class="t">FAQ</span></a>
-    <!-- release:if not paid_plans -->
-    <a href="#waitlist" aria-label="Get started"><span class="n">08 </span><span class="t">Get started</span></a>
-    <!-- release:end -->
-    <!-- release:if paid_plans (off)
-    <a href="#waitlist" aria-label="Get started"><span class="n">08 </span><span class="t">Get started</span></a>
-    release:end -->
-  </nav>
-
   <main id="top">
-    <!-- 1. Hero -->
-    <section class="hero wrap">
-      <div>
-        <p class="label">Open source · AGPL-3.0</p>
-        <h1 class="hero-title"><span>Every customer interview,</span><br><span>in one place you own</span></h1>
-        <p class="lead">Turn scattered interviews into research you can search. Highlight what
-          customers said, find the themes that keep coming up, and get AI answers backed by
-          their exact words.</p>
-        <p class="lead-small">Self-host it for free, bring your own AI key, and keep your
-          interviews on a server you choose.</p>
-        <div class="cta">
-          <a class="btn primary" href="https://demo.vaundro.com/">Try the live demo</a>
-          <!-- release:if repo_public | repo_url=https://github.com/launchtik/vaundro
-          <a class="btn" href="{{repo_url}}#quick-start-docker">Self-host for free</a>
-          release:then -->
-          <a class="btn" href="https://github.com/launchtik/vaundro#quick-start-docker">Self-host for free</a>
-          <!-- release:end -->
+    <!-- 1. Hero: the highlighter photo, the headline and the two ways in. -->
+    <section class="hero" id="hero" aria-labelledby="hero-title">
+      <div class="hero-pin">
+        <div class="hero-photo">
+          <picture>
+            <source media="(max-width: 760px)" srcset="img/hero-phone.webp" width="941" height="1672">
+            <img src="img/hero-desk.webp" alt="" width="1672" height="941" fetchpriority="high" decoding="async">
+          </picture>
+          <img class="hero-stroke" src="img/hero-stroke.webp" alt="" width="1672" height="941" decoding="async">
+          <img class="hero-pen" src="img/hero-pen.webp" alt="" width="1672" height="941" decoding="async">
         </div>
-        <!-- release:if not paid_plans -->
-        <p class="cta-more"><a href="#pricing">Hosted plans open on 7 January 2027</a></p>
-        <p class="cta-note">No signup required. You get your own private copy of a sample
-          workspace.</p>
-        <!-- release:end -->
-        <!-- release:if paid_plans (off)
-        <p class="cta-more"><a href="https://app.vaundro.com/signup">Start free trial</a></p>
-        <p class="cta-note">The demo needs no signup. You get a private copy of a sample workspace.</p>
-        release:end -->
-      </div>
-      <!-- Moving objects: drawn by objects.js. Decorative, so hidden from screen readers. -->
-      <div class="stage hero-stage" id="stage" data-pace="1" aria-hidden="true"></div>
-
-      <!-- Key facts, like a drawing's title block. Plain text on purpose, so search engines and
-           AI assistants can read and quote them. Every value is stated elsewhere on the site
-           (pricing, privacy, imports, the comparison pages); change them together. -->
-      <table class="facts">
-        <caption>Vaundro is an open-source user research repository: a self-hosted Dovetail alternative for customer interviews.</caption>
-        <thead>
-          <tr>
-            <th scope="col">Price</th>
-            <th scope="col">License</th>
-            <th scope="col">AI</th>
-            <th scope="col">Transcription</th>
-            <th scope="col">Imports</th>
-            <th scope="col">Your data</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <!-- release:if not paid_plans -->
-            <td data-label="Price">Free to self-host. Hosted from $29 a month, opening 7 January 2027</td>
-            <!-- release:end -->
-            <!-- release:if paid_plans (off)
-            <td data-label="Price">Free to self-host. Hosted from $29 a month</td>
-            release:end -->
+        <div class="hero-shade" aria-hidden="true"></div>
+        <div class="hero-dark" aria-hidden="true"></div>
+        <div class="hero-copy" id="main">
+          <h1 id="hero-title">Every customer interview,<br> in one place you own</h1>
+          <p class="hero-sub">Open-source research repository. Self-host it free, with your own AI key.</p>
+          <div class="cta">
+            <a class="btn primary" href="https://demo.vaundro.com/">Try the live demo <span class="arrow" aria-hidden="true">→</span></a>
             <!-- release:if repo_public | repo_url=https://github.com/launchtik/vaundro
-            <td data-label="License">AGPL-3.0, source on <a href="{{repo_url}}">GitHub</a></td>
+            <a class="btn" href="{{repo_url}}#quick-start-docker">Self-host for free</a>
             release:then -->
-            <td data-label="License">AGPL-3.0, source on <a href="https://github.com/launchtik/vaundro">GitHub</a></td>
+            <a class="btn" href="https://github.com/launchtik/vaundro#quick-start-docker">Self-host for free</a>
             <!-- release:end -->
-            <td data-label="AI">Your own key: Anthropic, OpenAI-compatible, Azure, or a local model</td>
-            <td data-label="Transcription">Optional, on your own server, speakers told apart. 99 languages, tested in English</td>
-            <td data-label="Imports">Dovetail CSV, and transcripts as .vtt .srt .docx .txt .md .json .csv</td>
-            <td data-label="Your data">Your own Postgres database. Hosted: Railway, US East</td>
-          </tr>
-        </tbody>
-      </table>
+          </div>
+          <!-- release:if not paid_plans -->
+          <p class="cta-more"><a href="#pricing">Hosted plans open on 7 January 2027</a></p>
+          <!-- release:end -->
+          <!-- release:if paid_plans (off)
+          <p class="cta-more"><a href="https://app.vaundro.com/signup">Start free trial</a></p>
+          release:end -->
+        </div>
+      </div>
     </section>
 
-    <!-- 2. Research workflow on the demo's Larder interviews, with real screens of the app.
-         Screenshots come from scripts/site_screenshots.py (demo workspace, no edits). On a wide
-         screen the screens stay in place and change as each step scrolls past (home.js). -->
-    <section id="workflow" class="workflow wrap" aria-labelledby="workflow-title">
-      <p class="label">How it works</p>
-      <h2 class="big" id="workflow-title">Five interviews. One product decision.</h2>
-      <p class="sub">Real screens from the demo: five exit interviews with people who cancelled
-        Larder, a made-up meal-kit service.</p>
-      <p class="walk-swipe" aria-hidden="true">Swipe for the next step →</p>
-      <div class="walk" data-walk>
-        <div class="walk-step" data-step="1">
-          <p class="walk-kicker"><span>01</span> Import</p>
-          <h3>Five interviews go in</h3>
-          <p>Five <code>.vtt</code> transcripts, with speakers and timestamps. In the demo they're already there.</p>
+    <!-- 1b. The explainer film (18 s, no sound). home.js plays it while it is on screen and tilts it up as it
+         arrives; with "reduce motion" on it waits for the play button. Without JavaScript it has controls. -->
+    <section id="film" class="film" aria-labelledby="film-title">
+      <div class="wrap">
+        <h2 id="film-title">From interview to answer</h2>
+        <figure class="film-frame">
+          <video muted loop playsinline controls preload="none" poster="img/vaundro-explainer-poster.webp" width="1600" height="900" aria-describedby="film-steps">
+            <source src="img/vaundro-explainer.webm" type="video/webm">
+            <source src="img/vaundro-explainer.mp4" type="video/mp4">
+          </video>
+          <button class="film-toggle" type="button" aria-label="Play the film" hidden>
+            <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5L8 5.5Z"/></svg>
+            <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13M16 5.5v13"/></svg>
+          </button>
+          <figcaption id="film-steps">Bring interviews in, mark what customers said, see what keeps coming up, and get answers in their exact words.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- 2. What Vaundro does, before any demo screen. On a wide screen home.js pins this and deals the
+         three cards from a face-down pile, flipping each one over; otherwise they sit in a row. -->
+    <section id="what" class="what" aria-labelledby="what-title" data-deck>
+      <div class="what-pin wrap">
+        <h2 id="what-title">What Vaundro does</h2>
+        <div class="what-cards">
+          <article class="what-card">
+            <div class="face">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5 12 4l8 3.5-8 3.5-8-3.5Z"/><path d="m4 12 8 3.5 8-3.5"/><path d="m4 16.5 8 3.5 8-3.5"/></svg>
+              <h3>Keeps every interview in one place</h3>
+              <p>Upload transcripts from Zoom, Teams, Otter and other recorders, or transcribe recordings on your own server.</p>
+            </div>
+            <div class="back" aria-hidden="true"><span class="tab"></span></div>
+          </article>
+          <article class="what-card">
+            <div class="face">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16"/><path d="m14.5 4.5 5 5L11 18H6v-5l8.5-8.5Z"/></svg>
+              <h3>Turns what people said into evidence</h3>
+              <p>Highlight a passage and tag it. Each tag counts highlights, interviews and people, so one loud voice never looks like many.</p>
+            </div>
+            <div class="back" aria-hidden="true"><span class="tab"></span></div>
+          </article>
+          <article class="what-card">
+            <div class="face">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/><path d="M8 10.5h5"/></svg>
+              <h3>Answers questions from your research</h3>
+              <p>Search every transcript at once, or ask an AI with your own key. Every quote in an answer is checked against the interview.</p>
+            </div>
+            <div class="back" aria-hidden="true"><span class="tab"></span></div>
+          </article>
         </div>
-        <div class="walk-screen" data-screen="1">
+      </div>
+    </section>
+
+    <!-- 3. See it in the demo: real screens from the demo (scripts/site_screenshots.py).
+         On a wide screen the screen stays in place and the next one wipes in as each step passes
+         (home.js); on a phone each step has its screen under it. -->
+    <section id="workflow" class="story wrap" aria-labelledby="workflow-title">
+      <div class="head" data-reveal>
+        <h2 id="workflow-title">See it in the demo</h2>
+        <p>The demo is the whole app with five made-up exit interviews from Larder, a meal-kit service. These are its real screens.</p>
+      </div>
+      <div class="story-body" data-story>
+        <div class="story-step" data-step="1">
+          <p class="k">Bring</p>
+          <h3>Every interview in one place</h3>
+          <p>Upload transcripts from Zoom, Teams, Otter and more, or transcribe recordings on your own server.</p>
+        </div>
+        <figure class="story-screen" data-screen="1">
           <p class="screen-path">demo.vaundro.com <span>/ Why customers cancel</span></p>
-          <a class="screen-frame" href="img/app-project@2x.webp" data-zoom>
+          <a class="screen-frame" href="img/app-project-dark@2x.webp">
             <picture>
-              <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="img/app-project-phone-dark.webp" width="780" height="1520">
-              <source media="(max-width: 600px)" srcset="img/app-project-phone.webp" width="780" height="1520">
-              <source media="(prefers-color-scheme: dark)" srcset="img/app-project-dark.webp 1280w, img/app-project-dark@2x.webp 2560w" sizes="(max-width: 960px) calc(100vw - 32px), 760px">
-              <img src="img/app-project.webp" srcset="img/app-project.webp 1280w, img/app-project@2x.webp 2560w" sizes="(max-width: 960px) calc(100vw - 32px), 760px" width="1280" height="800" loading="lazy" decoding="async"
+              <source media="(max-width: 600px)" srcset="img/app-project-phone-dark.webp" width="780" height="1520">
+              <img src="img/app-project-dark.webp" srcset="img/app-project-dark.webp 1280w, img/app-project-dark@2x.webp 2560w" sizes="(max-width: 960px) calc(100vw - 40px), 700px" width="1280" height="800" loading="lazy" decoding="async"
                 alt="Vaundro's project page for Why customers cancel: five interview transcripts with their dates and highlight counts, suggested questions to ask, and the project's tags such as Pausing, Price and Delivery window.">
             </picture>
           </a>
+        </figure>
+        <div class="story-step" data-step="2">
+          <p class="k">Highlight</p>
+          <h3>Mark what people said</h3>
+          <p>Select a passage and tag it. Every tag counts highlights, interviews and participants, so one loud voice never looks like many.</p>
         </div>
-        <div class="walk-step" data-step="2">
-          <p class="walk-kicker"><span>02</span> Highlight</p>
-          <h3>Mark what keeps coming up</h3>
-          <p>Select a passage and tag it. <em>Pausing</em> ends up on quotes from Mina, Kenji and Grace.</p>
-        </div>
-        <div class="walk-screen" data-screen="2">
+        <figure class="story-screen" data-screen="2">
           <p class="screen-path">demo.vaundro.com <span>/ Mina Okafor, nurse on shifts</span></p>
-          <a class="screen-frame" href="img/app-transcript@2x.webp" data-zoom>
+          <a class="screen-frame" href="img/app-transcript-dark@2x.webp">
             <picture>
-              <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="img/app-transcript-phone-dark.webp" width="780" height="1520">
-              <source media="(max-width: 600px)" srcset="img/app-transcript-phone.webp" width="780" height="1520">
-              <source media="(prefers-color-scheme: dark)" srcset="img/app-transcript-dark.webp 1280w, img/app-transcript-dark@2x.webp 2560w" sizes="(max-width: 960px) calc(100vw - 32px), 760px">
-              <img src="img/app-transcript.webp" srcset="img/app-transcript.webp 1280w, img/app-transcript@2x.webp 2560w" sizes="(max-width: 960px) calc(100vw - 32px), 760px" width="1280" height="800" loading="lazy" decoding="async"
+              <source media="(max-width: 600px)" srcset="img/app-transcript-phone-dark.webp" width="780" height="1520">
+              <img src="img/app-transcript-dark.webp" srcset="img/app-transcript-dark.webp 1280w, img/app-transcript-dark@2x.webp 2560w" sizes="(max-width: 960px) calc(100vw - 40px), 700px" width="1280" height="800" loading="lazy" decoding="async"
                 alt="Vaundro's transcript page for an interview with Mina Okafor: six highlights, each with its timestamp, tags such as Delivery window and Food quality, and a note. On a wide screen the transcript sits beside them, with the highlighted passages shaded.">
             </picture>
           </a>
+        </figure>
+        <div class="story-step" data-step="3">
+          <p class="k">Search</p>
+          <h3>Find any quote in seconds</h3>
+          <p>One search covers every transcript and highlight, grouped by interview.</p>
         </div>
-        <div class="walk-step" data-step="3">
-          <p class="walk-kicker"><span>03</span> Search</p>
-          <h3>Find it across all five</h3>
-          <p>One search covers every transcript and highlight in the project.</p>
-        </div>
-        <div class="walk-screen" data-screen="3">
+        <figure class="story-screen" data-screen="3">
           <p class="screen-path">demo.vaundro.com <span>/ Search: pause</span></p>
-          <a class="screen-frame" href="img/app-search@2x.webp" data-zoom>
+          <a class="screen-frame" href="img/app-search-dark@2x.webp">
             <picture>
-              <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="img/app-search-phone-dark.webp" width="780" height="1520">
-              <source media="(max-width: 600px)" srcset="img/app-search-phone.webp" width="780" height="1520">
-              <source media="(prefers-color-scheme: dark)" srcset="img/app-search-dark.webp 1280w, img/app-search-dark@2x.webp 2560w" sizes="(max-width: 960px) calc(100vw - 32px), 760px">
-              <img src="img/app-search.webp" srcset="img/app-search.webp 1280w, img/app-search@2x.webp 2560w" sizes="(max-width: 960px) calc(100vw - 32px), 760px" width="1280" height="740" loading="lazy" decoding="async"
+              <source media="(max-width: 600px)" srcset="img/app-search-phone-dark.webp" width="780" height="1520">
+              <img src="img/app-search-dark.webp" srcset="img/app-search-dark.webp 1280w, img/app-search-dark@2x.webp 2560w" sizes="(max-width: 960px) calc(100vw - 40px), 700px" width="1280" height="740" loading="lazy" decoding="async"
                 alt="Vaundro's search page with the search pause: three matches across two interviews, grouped under Kenji Watanabe and Grace Mbeki, each with its timestamp, whether it's in a transcript or a highlight, and a link to open it in the transcript. The words pause and paused are marked.">
             </picture>
           </a>
+        </figure>
+        <div class="story-step" data-step="4">
+          <p class="k">Ask</p>
+          <h3>Answers that quote the transcript</h3>
+          <p>Every quote in an answer is looked up in the interview, and any that can't be found are flagged. Your own AI key, no credits.</p>
+          <p class="walk-cta"><a class="btn primary" href="https://demo.vaundro.com/">Follow it in the demo <span class="arrow" aria-hidden="true">→</span></a></p>
         </div>
-        <div class="walk-step" data-step="4">
-          <p class="walk-kicker"><span>04</span> Ask</p>
-          <h3>Ask, and get the quotes</h3>
-          <p>“Would people have stayed if pausing was easier?” Maybe two of the five, with the three quotes behind it.</p>
-          <p class="walk-cta"><a class="btn primary" href="https://demo.vaundro.com/">Follow it in the demo</a>
-            <span>Your own private copy, deleted after 24 hours. Click any screen to see it full size.</span></p>
-        </div>
-        <div class="walk-screen" data-screen="4">
+        <figure class="story-screen" data-screen="4">
           <p class="screen-path">demo.vaundro.com <span>/ AI analysis</span></p>
-          <a class="screen-frame" href="img/app-answer@2x.webp" data-zoom>
+          <a class="screen-frame" href="img/app-answer-dark@2x.webp">
             <picture>
-              <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="img/app-answer-phone-dark.webp" width="780" height="1584">
-              <source media="(max-width: 600px)" srcset="img/app-answer-phone.webp" width="780" height="1584">
-              <source media="(prefers-color-scheme: dark)" srcset="img/app-answer-dark.webp 1072w, img/app-answer-dark@2x.webp 2144w" sizes="(max-width: 960px) calc(100vw - 32px), 760px">
-              <img src="img/app-answer.webp" srcset="img/app-answer.webp 1072w, img/app-answer@2x.webp 2144w" sizes="(max-width: 960px) calc(100vw - 32px), 760px" width="1072" height="630" loading="lazy" decoding="async"
+              <source media="(max-width: 600px)" srcset="img/app-answer-phone-dark.webp" width="780" height="1582">
+              <img src="img/app-answer-dark.webp" srcset="img/app-answer-dark.webp 1072w, img/app-answer-dark@2x.webp 2144w" sizes="(max-width: 960px) calc(100vw - 40px), 700px" width="1072" height="630" loading="lazy" decoding="async"
                 alt="An AI answer in Vaundro to the question: Would people have stayed if pausing was easier? The answer says maybe two of the five, and cites three numbered quotes from Mina, Grace and Kenji, each with its timestamp and a link to the interview.">
             </picture>
           </a>
-        </div>
-      </div>
-    </section>
-
-    <!-- 3. AI analysis and evidence. The answer is copied from
-         examples/demo-workspace/01-larder-cancellations/project.json; times from the .vtt files. -->
-    <section id="ai" class="ai wrap" aria-labelledby="ai-title">
-      <p class="label">AI analysis</p>
-      <h2 class="big" id="ai-title">Answers you can check against the transcript</h2>
-      <div class="ai-grid">
-        <figure class="answer-sheet" data-cites>
-          <p class="answer-q">What should Larder fix first?</p>
-          <p class="answer-a">Self-service skipping and pausing on the website has the most
-            support here, because two people who might have stayed or come back raised it.
-            Mina would have skipped instead of <span class="cite-with">cancelling <a class="cite" href="#cite-1">1</a>,</span> and Grace
-            wants to pause herself next <span class="cite-with">time <a class="cite" href="#cite-2">2</a>.</span> It wouldn't have kept
-            Kenji, who paused and still left over the <span class="cite-with">menu <a class="cite" href="#cite-3">3</a>.</span> Five
-            interviews are enough to pick what to look at next, not to rank fixes, so check this
-            with more customers before building it.</p>
-          <ol class="answer-cites">
-            <li id="cite-1">“I would have skipped every other week and stayed.”
-              <small>Mina Okafor <span class="ts">1:38</span><span class="found">found in transcript</span></small></li>
-            <li id="cite-2">“I would want to pause it myself next time, on the computer, without
-              asking anybody.” <small>Grace Mbeki <span class="ts">1:49</span><span class="found">found in transcript</span></small></li>
-            <li id="cite-3">“I paused for three months first, hoping the menu would change.”
-              <small>Kenji Watanabe <span class="ts">1:32</span><span class="found">found in transcript</span></small></li>
-          </ol>
-          <figcaption>A demo answer, word for word. The demo's answers were prepared in advance.</figcaption>
         </figure>
-        <ul class="points">
-          <li><strong>Every quote is checked.</strong> It's looked up in the transcript, and any
-            that can't be found are flagged on the answer.</li>
-          <li><strong>Your key, your bill.</strong> Anthropic, OpenAI, Azure or any
-            OpenAI-compatible service bills you directly. No AI credits, no markup.</li>
-          <li><strong>Or your own machine.</strong> Self-hosted, point it at Ollama, vLLM, LM
-            Studio or llama.cpp. Tested so far against a stand-in server, not a real local model.</li>
-          <li><strong>Summaries and themes too.</strong> Each interview's key points, and a
-            project's highlights grouped into themes, each with its quotes.</li>
-        </ul>
       </div>
     </section>
 
-    <!-- 4. Privacy, ownership and local processing, as the path an interview takes -->
-    <section id="privacy" class="privacy wrap" aria-labelledby="privacy-title">
-      <p class="label">Privacy and ownership</p>
-      <h2 class="big" id="privacy-title">Your interviews stay where you put them</h2>
-      <ol class="path" data-path>
-        <li class="node">
-          <p class="node-k">Recording</p>
-          <p>Transcribed on your own server, speakers told apart. <span class="chip">Off by default</span></p>
-        </li>
-        <li class="edge"><span>then deleted</span><i></i></li>
-        <li class="node node-main">
-          <p class="node-k">Your server</p>
-          <p>Transcripts, highlights and tags in your own Postgres database.</p>
-        </li>
-        <li class="edge edge-opt"><span>only if you set up AI</span><i></i></li>
-        <li class="node">
-          <p class="node-k">The AI you chose</p>
-          <p>Under your own account's terms, or a model on your own machine.</p>
-        </li>
-      </ol>
-      <ul class="path-notes">
-        <li>Export a workspace as a zip, or delete it, any time</li>
-        <li>No usage data, analytics or update checks</li>
-        <!-- release:if not paid_plans -->
-        <li>Hosted, from 7 January 2027: Railway, US East</li>
-        <!-- release:end -->
-        <!-- release:if paid_plans (off)
-        <li>Hosted on Railway in the US East region</li>
-        release:end -->
-      </ul>
-      <p class="more-links"><a href="security.html">How Vaundro is secured</a> · <a href="data.html">Where your data goes</a></p>
-    </section>
-
-    <!-- 5. Imports and Dovetail migration -->
-    <section id="migrate" class="migrate wrap" aria-labelledby="migrate-title">
-      <p class="label">Imports and migration</p>
-      <h2 class="big" id="migrate-title">Bring your interviews, and your Dovetail highlights</h2>
-      <ol class="tickets">
-        <li><span>01</span>Export from Dovetail: transcripts as <code>.vtt</code>, highlights as CSV</li>
-        <li><span>02</span>Upload the transcripts to a Vaundro project</li>
-        <li><span>03</span>Run <strong>Import from Dovetail</strong> with the CSV</li>
-        <li><span>04</span>Check the preview, then confirm. Nothing is saved before that.</li>
-      </ol>
-      <p class="stamp-note"><span class="tag-plan">Tested on our sample files</span> not yet on
-        a real Dovetail export. Notes, docs and video don't come across.
-        <a href="dovetail-alternative.html#move-title">Migration in detail</a></p>
-      <div class="recorders">
-        <p class="recorders-k">From your meeting recorder, as a file or pasted text</p>
-        <ul class="chips" aria-label="Checked with sample files">
-          <li>Zoom .vtt</li><li>Teams .vtt</li><li>Otter</li><li>Fathom</li>
-        </ul>
-        <ul class="chips chips-docs" aria-label="Built from each tool's documentation">
-          <li>Google Meet</li><li>Teams .docx</li><li>Fireflies</li><li>Grain</li><li>Granola</li><li>Tactiq</li><li>tl;dv</li>
-        </ul>
-        <p class="recorders-legend"><span class="chip">solid</span> checked with sample files ·
-          <span class="chip chip-dash">dashed</span> built from the tool's documentation · any
-          other <code>.vtt .srt .docx .txt .md .json .csv</code> up to 5 MB</p>
-      </div>
-      <p class="more-links"><a href="dovetail-alternative.html">Vaundro vs Dovetail</a> ·
-        <a href="vs-condens-aurelius.html">vs Condens and Aurelius</a></p>
-    </section>
-
-    <!-- 6. MCP and API. The conversation is an example; the quotes and times are real
-         (Larder demo interviews, start_ms as the MCP tools return it). -->
-    <section id="developers" class="devs wrap" aria-labelledby="devs-title">
-      <p class="label">MCP and API</p>
-      <h2 class="big" id="devs-title">Ask your AI assistant about your interviews</h2>
-      <div class="devs-grid">
-        <figure class="chat" data-chat>
+    <!-- 4. Ownership, moving in, and assistants: one row each, dealt in from alternate sides -->
+    <section id="privacy" class="wrap" aria-label="Privacy, imports and assistants">
+      <div class="panels rows">
+        <div class="panel">
+          <div class="pcol">
+          <h2>Your interviews stay with you</h2>
+          <p>Self-hosted, everything lives in your own Postgres database. Recordings are transcribed on your server and then deleted.</p></div>
+          <div class="pcol">
+          <ul class="facts-list">
+            <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>AI on your own key, or a model on your own machine</li>
+            <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Export a workspace as a zip, or delete it, any time</li>
+            <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>No usage data, analytics or update checks</li>
+          </ul>
+          <p class="more-links"><a href="security.html">How Vaundro is secured</a> · <a href="data.html">Where your data goes</a></p>
+        </div></div>
+        <div class="panel" id="migrate">
+          <div class="pcol">
+          <h2>Move from Dovetail</h2>
+          <p>Bring your transcripts and Dovetail highlights across. You check a preview, and nothing is saved before you confirm.</p></div>
+          <div class="pcol">
+          <ul class="chips" aria-label="Checked with sample files">
+            <li>Dovetail CSV</li><li>Zoom .vtt</li><li>Teams .vtt</li><li>Otter</li><li>Fathom</li>
+          </ul>
+          <ul class="chips chips-docs" aria-label="Built from each tool's documentation">
+            <li>Google Meet</li><li>Teams .docx</li><li>Fireflies</li><li>Grain</li><li>Granola</li><li>Tactiq</li><li>tl;dv</li>
+          </ul>
+          <p class="legend-line">Solid: checked with sample files. Dashed: built from the tool's documentation. The Dovetail import is tested on our sample files, not yet on a real export.</p>
+          <p class="more-links"><a href="dovetail-alternative.html">Vaundro vs Dovetail</a> · <a href="vs-condens-aurelius.html">vs Condens and Aurelius</a></p>
+        </div></div>
+        <div class="panel wide" id="developers">
+          <div>
+            <h2>Ask AI about your research</h2>
+            <p>A read-only MCP server lets Claude Desktop, Claude Code or another assistant search and read your interviews. It sees what its token's account sees, and every transcript it opens is logged. There's a JSON API too.</p>
+          </div>
+        <figure class="chat" data-chat data-reveal style="--i: 1">
           <div class="msg user">
             <p class="who">You</p>
             <p>Which customers mentioned problems with pausing their subscriptions?</p>
@@ -533,28 +395,12 @@
           <figcaption>An example conversation, written for this page. The interviews,
             quotes and times are the demo's.</figcaption>
         </figure>
-        <ul class="points">
-          <li><strong>Read-only.</strong> It searches and reads transcripts and highlights, and
-            never changes anything.</li>
-          <li><strong>One account's view.</strong> It uses a read token, so it sees what that
-            person sees, and every transcript it opens is logged.</li>
-          <li><strong>Your assistant.</strong> Claude Desktop, Claude Code or another MCP client.
-            <!-- release:if not paid_plans -->
-            Self-hosted now; hosted plans get it at the hosted launch.</li>
-            <!-- release:end -->
-            <!-- release:if paid_plans (off)
-            Available on self-hosted and hosted plans.</li>
-            release:end -->
-          <li><strong>And an API.</strong> JSON under <code>/api/v1</code>, with OpenAPI docs at
-            <code>/docs</code>.</li>
-        </ul>
+        </div>
       </div>
     </section>
 
-    <!-- 7. Pricing -->
     <section id="pricing" class="pricing wrap" aria-labelledby="pricing-title">
-      <p class="label">Pricing</p>
-      <h2 class="big" id="pricing-title">No per-seat pricing</h2>
+      <h2 class="big" id="pricing-title" data-reveal>No per-seat pricing</h2>
       <!-- release:if not paid_plans -->
       <p class="sub">Self-hosting is free. Hosted plans are one flat price a month or a year, open on
         7 January 2027 with a 14-day free trial, and people who only read the research are always free.</p>
@@ -676,7 +522,7 @@
       </div>
       </div>
 
-      <details class="compare-more" open>
+      <details class="compare-more">
       <summary><h3 class="table-title" id="compare-title">Compare every feature</h3></summary>
       <p class="legend"><span class="yes"></span> Included ·
         <!-- release:if not paid_plans -->
@@ -781,11 +627,15 @@
       </details>
     </section>
 
-    <!-- 8. FAQ -->
-    <section id="faq" class="faq-sec wrap" aria-labelledby="faq-title">
-      <p class="label">Questions</p>
-      <h2 class="big" id="faq-title">Before you choose</h2>
-      <div class="faq">
+    <!-- 5. Questions, and the key facts in plain text for search engines and assistants.
+         Every value in the facts table is stated elsewhere on the site; change them together. -->
+    <section id="faq" class="wrap" aria-labelledby="faq-title">
+      <div class="faq-grid">
+        <div class="head" data-reveal>
+          <h2 id="faq-title">Questions</h2>
+          <p>Something else? <a href="mailto:hello@vaundro.com">hello@vaundro.com</a></p>
+        </div>
+        <div class="faq" data-reveal style="--i: 1">
         <details>
           <summary>What do I need to self-host it?</summary>
           <p>A server with Docker and Docker Compose, or Python 3.12+ and Postgres 15+. Set a
@@ -879,69 +729,102 @@
             is maintained by one person, who replies within 7 days.</p>
         </details>
       </div>
+      </div>
+      <table class="facts">
+        <caption>Vaundro is an open-source user research repository: a self-hosted Dovetail alternative for customer interviews.</caption>
+        <thead>
+          <tr>
+            <th scope="col">Price</th>
+            <th scope="col">License</th>
+            <th scope="col">AI</th>
+            <th scope="col">Transcription</th>
+            <th scope="col">Imports</th>
+            <th scope="col">Your data</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <!-- release:if not paid_plans -->
+            <td data-label="Price">Free to self-host. Hosted from $29 a month, opening 7 January 2027</td>
+            <!-- release:end -->
+            <!-- release:if paid_plans (off)
+            <td data-label="Price">Free to self-host. Hosted from $29 a month</td>
+            release:end -->
+            <!-- release:if repo_public | repo_url=https://github.com/launchtik/vaundro
+            <td data-label="License">AGPL-3.0, source on <a href="{{repo_url}}">GitHub</a></td>
+            release:then -->
+            <td data-label="License">AGPL-3.0, source on <a href="https://github.com/launchtik/vaundro">GitHub</a></td>
+            <!-- release:end -->
+            <td data-label="AI">Your own key: Anthropic, OpenAI-compatible, Azure, or a local model</td>
+            <td data-label="Transcription">Optional, on your own server, speakers told apart. 99 languages, tested in English</td>
+            <td data-label="Imports">Dovetail CSV, and transcripts as .vtt .srt .docx .txt .md .json .csv</td>
+            <td data-label="Your data">Your own Postgres database. Hosted: Railway, US East</td>
+          </tr>
+        </tbody>
+      </table>
     </section>
 
-    <!-- 9. Final call to action (id "waitlist" kept so old links still land) -->
-    <section id="waitlist" class="waitlist wrap">
-      <div class="waitlist-grid">
-        <div>
-          <p class="label">Get started</p>
-          <!-- release:if not paid_plans -->
-          <h2 class="big">Try it today. Hosted opens 7&nbsp;January</h2>
-          <p class="sub">The demo is the whole app on made-up interviews, with no signup. Self-host
-            it for free now, or start a hosted plan when they open on 7 January 2027.</p>
-          <!-- release:end -->
-          <!-- release:if paid_plans (off)
-          <h2 class="big">Try Vaundro</h2>
-          <p class="sub">Explore sample interviews in the demo or start a free trial with your own research.</p>
-          release:end -->
-          <a class="btn primary" href="https://demo.vaundro.com/">Try the live demo</a>
+    <!-- 6. Closing (id "waitlist" kept so old links still land) -->
+    <section id="waitlist" class="closing" aria-labelledby="closing-title">
+      <div class="closing-photo">
+        <picture>
+          <source media="(max-width: 760px)" srcset="img/closing-room-1200.webp">
+          <img src="img/closing-room.webp" alt="" width="2000" height="1125" loading="lazy" decoding="async">
+        </picture>
+      </div>
+      <div class="closing-inner" data-reveal>
+        <!-- release:if not paid_plans -->
+        <h2 id="closing-title">Try it today. Hosted opens 7&nbsp;January</h2>
+        <p class="sub">The demo is the whole app on made-up interviews. No signup.</p>
+        <!-- release:end -->
+        <!-- release:if paid_plans (off)
+        <h2 id="closing-title">Try Vaundro</h2>
+        <p class="sub">Explore sample interviews in the demo, or start a free trial with your own research.</p>
+        release:end -->
+        <div class="cta">
+          <a class="btn primary" href="https://demo.vaundro.com/">Try the live demo <span class="arrow" aria-hidden="true">→</span></a>
           <!-- release:if repo_public | repo_url=https://github.com/launchtik/vaundro
           <a class="btn" href="{{repo_url}}">View on GitHub</a>
           release:then -->
           <a class="btn" href="https://github.com/launchtik/vaundro">View on GitHub</a>
           <!-- release:end -->
+          <!-- release:if paid_plans (off)
+          <a class="btn primary" href="https://app.vaundro.com/signup">Start free trial</a>
+          release:end -->
         </div>
-      <!-- release:if paid_plans (off)
-      <div><a class="btn primary" href="https://app.vaundro.com/signup">Start free trial</a></div>
-      release:end -->
-
-
-
-
       </div>
     </section>
   </main>
 
-  <footer class="wrap">
-    <nav class="foot-links" aria-label="More about Vaundro">
-      <a href="https://demo.vaundro.com/">Demo</a>
-      <a href="dovetail-alternative.html">Vaundro vs Dovetail</a>
-      <a href="vs-condens-aurelius.html">Vaundro vs Condens and Aurelius</a>
-      <a href="terms.html">Terms</a>
-      <a href="privacy-policy.html">Privacy Policy</a>
-      <a href="dpa.html">DPA</a>
-      <a href="privacy.html">Waitlist privacy notice</a>
-      <a href="mailto:hello@vaundro.com">Contact</a>
-      <!-- release:if repo_public | repo_url=https://github.com/launchtik/vaundro
-      <a href="{{repo_url}}">GitHub</a>
-      <a href="{{repo_url}}/tree/main/docs#readme">Documentation</a>
-      release:then -->
-      <a href="https://github.com/launchtik/vaundro">GitHub</a>
-      <a href="https://github.com/launchtik/vaundro/tree/main/docs#readme">Documentation</a>
-      <!-- release:end -->
-      <a href="security.html">Security</a>
-      <a href="data.html">Data handling</a>
-      <a href="about.html">About</a>
-      <a href="roadmap.html">Roadmap</a>
-    </nav>
-    <p>Vaundro is open source under the AGPL-3.0 license.</p>
+  <footer>
+    <div class="wrap">
+      <nav class="foot-links" aria-label="More about Vaundro">
+        <a href="https://demo.vaundro.com/">Demo</a>
+        <a href="dovetail-alternative.html">Vaundro vs Dovetail</a>
+        <a href="vs-condens-aurelius.html">Vaundro vs Condens and Aurelius</a>
+        <a href="terms.html">Terms</a>
+        <a href="privacy-policy.html">Privacy Policy</a>
+        <a href="dpa.html">DPA</a>
+        <a href="privacy.html">Waitlist privacy notice</a>
+        <a href="mailto:hello@vaundro.com">Contact</a>
+        <!-- release:if repo_public | repo_url=https://github.com/launchtik/vaundro
+        <a href="{{repo_url}}">GitHub</a>
+        <a href="{{repo_url}}/tree/main/docs#readme">Documentation</a>
+        release:then -->
+        <a href="https://github.com/launchtik/vaundro">GitHub</a>
+        <a href="https://github.com/launchtik/vaundro/tree/main/docs#readme">Documentation</a>
+        <!-- release:end -->
+        <a href="security.html">Security</a>
+        <a href="data.html">Data handling</a>
+        <a href="about.html">About</a>
+        <a href="roadmap.html">Roadmap</a>
+      </nav>
+      <p>Vaundro is open source under the AGPL-3.0 license.</p>
+    </div>
   </footer>
 
-  <script src="objects.js?v=474c1a36" defer></script>
-  <script src="smooth-scroll.js?v=474c1a36" defer></script>
-  <script src="home.js?v=474c1a36" defer></script>
-  <script src="connectors.js?v=474c1a36" defer></script>
+  <script src="smooth-scroll.js?v=e6729b14" defer></script>
+  <script src="home.js?v=e6729b14" defer></script>
   <script>
     // Monthly / yearly switch on the price cards. Without JavaScript the cards show monthly prices.
     (function () {
@@ -968,9 +851,5 @@
       window.addEventListener("resize", function () { place(bar.querySelector('[aria-pressed="true"]')); });
     })();
   </script>
-
-
-
-
 </body>
 </html>

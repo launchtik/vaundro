@@ -57,7 +57,8 @@
     "dateModified": "2026-12-15"
   }
   </script>
-  <link rel="stylesheet" href="style.css?v=474c1a36">
+  <link rel="stylesheet" href="style.css?v=e6729b14">
+  <link rel="stylesheet" href="pages.css?v=e6729b14">
   <!-- release:if analytics | app_counter_url=https://app.vaundro.com/e | counter_url=https://demo.vaundro.com/e
   <meta name="vaundro-counter" content="{{counter_url}}">
   <meta name="vaundro-counter" content="{{app_counter_url}}">
@@ -68,34 +69,31 @@
   <script src="/count.js" defer></script>
   <!-- release:end -->
 </head>
-<body>
-  <header class="top">
+<body class="subpage">
+  <header class="top page">
     <div class="wrap row">
       <a class="logo" href="index.html" aria-label="Vaundro home">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>
         Vaundro
       </a>
-      <nav>
+      <nav aria-label="Main">
         <a href="index.html#pricing">Pricing</a>
-        <!-- release:if not paid_plans -->
-        <a href="index.html#waitlist">Get started</a>
-        <!-- release:end -->
-        <!-- release:if paid_plans (off)
-        <a href="https://app.vaundro.com/signup">Start free trial</a>
-        release:end -->
-        <a href="https://demo.vaundro.com/">Demo</a>
+        <a href="security.html">Security</a>
         <!-- release:if repo_public | repo_url=https://github.com/launchtik/vaundro
         <a href="{{repo_url}}">GitHub</a>
         release:then -->
         <a href="https://github.com/launchtik/vaundro">GitHub</a>
         <!-- release:end -->
+        <!-- release:if paid_plans (off)
+        <a href="https://app.vaundro.com/signup">Start free trial</a>
+        release:end -->
+        <a class="btn primary" href="https://demo.vaundro.com/">Try the live demo</a>
       </nav>
     </div>
   </header>
 
   <main>
     <section class="wrap vs-intro">
-      <p class="label">Condens and Aurelius alternative</p>
       <h1>Vaundro, Condens and Aurelius, side by side.</h1>
       <p class="lead">All three keep interviews, highlights and tags in one searchable place.
         Condens and Aurelius are hosted services with transcription and AI included in the
@@ -198,7 +196,6 @@
 
     <section class="wrap vs-sec vs-sides" aria-label="Strengths of each">
       <div class="side">
-        <p class="label">Vaundro</p>
         <h2 class="big">Where Vaundro is ahead</h2>
         <ul>
           <li><strong>Your own server.</strong> Neither Condens nor Aurelius offers self-hosting.
@@ -217,7 +214,6 @@
         </ul>
       </div>
       <div class="side">
-        <p class="label">Condens and Aurelius</p>
         <h2 class="big">Where they are ahead</h2>
         <ul>
           <!-- release:if not paid_plans -->
@@ -294,19 +290,45 @@
     </section>
   </main>
 
-  <footer class="wrap">
-    <p>Sources, checked 14 December 2026: Condens's
-      <a href="https://condens.io/pricing/">pricing page</a>,
-      <a href="https://condens.io/data-security/">data security page</a>,
-      <a href="https://condens.io/help/using-condens/entering-data/automated-transcription">transcription help page</a> and
-      <a href="https://condens.io/help/security-and-privacy/data-privacy/data-hosting-and-server-locations">data hosting help page</a>;
-      Aurelius's <a href="https://www.aureliuslab.com/pricing">pricing page</a> and
-      <a href="https://intercom.help/aurelius/en/articles/8793002-aurelius-security-overview">security overview</a>.
-      Spotted something wrong or out of date? Email hello@vaundro.com and we'll fix it.</p>
-    <p>Condens and Aurelius are trademarks of their owners. Vaundro is an independent
-      project and is not affiliated with or endorsed by either.</p>
-    <p><a href="index.html">Back to Vaundro</a> · <a href="dovetail-alternative.html">Vaundro vs Dovetail</a> ·
-      <a href="privacy.html">Waitlist privacy notice</a></p>
+  <footer>
+    <div class="wrap">
+      <nav class="foot-links" aria-label="More about Vaundro">
+        <a href="https://demo.vaundro.com/">Demo</a>
+        <a href="dovetail-alternative.html">Vaundro vs Dovetail</a>
+        <a href="vs-condens-aurelius.html">Vaundro vs Condens and Aurelius</a>
+        <a href="terms.html">Terms</a>
+        <a href="privacy-policy.html">Privacy Policy</a>
+        <a href="dpa.html">DPA</a>
+        <a href="privacy.html">Waitlist privacy notice</a>
+        <a href="mailto:hello@vaundro.com">Contact</a>
+        <!-- release:if repo_public | repo_url=https://github.com/launchtik/vaundro
+        <a href="{{repo_url}}">GitHub</a>
+        <a href="{{repo_url}}/tree/main/docs#readme">Documentation</a>
+        release:then -->
+        <a href="https://github.com/launchtik/vaundro">GitHub</a>
+        <a href="https://github.com/launchtik/vaundro/tree/main/docs#readme">Documentation</a>
+        <!-- release:end -->
+        <a href="security.html">Security</a>
+        <a href="data.html">Data handling</a>
+        <a href="about.html">About</a>
+        <a href="roadmap.html">Roadmap</a>
+      </nav>
+      <div class="foot-notes">
+      <p>Sources, checked 14 December 2026: Condens's
+        <a href="https://condens.io/pricing/">pricing page</a>,
+        <a href="https://condens.io/data-security/">data security page</a>,
+        <a href="https://condens.io/help/using-condens/entering-data/automated-transcription">transcription help page</a> and
+        <a href="https://condens.io/help/security-and-privacy/data-privacy/data-hosting-and-server-locations">data hosting help page</a>;
+        Aurelius's <a href="https://www.aureliuslab.com/pricing">pricing page</a> and
+        <a href="https://intercom.help/aurelius/en/articles/8793002-aurelius-security-overview">security overview</a>.
+        Spotted something wrong or out of date? Email hello@vaundro.com and we'll fix it.</p>
+      <p>Condens and Aurelius are trademarks of their owners. Vaundro is an independent
+        project and is not affiliated with or endorsed by either.</p>
+      </div>
+      <p>Vaundro is open source under the AGPL-3.0 license.</p>
+    </div>
   </footer>
+  <script src="smooth-scroll.js?v=e6729b14" defer></script>
+  <script src="pages.js?v=e6729b14" defer></script>
 </body>
 </html>
