@@ -179,7 +179,7 @@ def test_paid_plans_switch(tmp_path):
             assert (signup in page) == enabled
             assert ('#waitlist">Join' in page) != enabled
         assert ('id="waitlist-form"' in index) != enabled
-        assert ("set before launch" in pricing) != enabled
+        assert "set before launch" not in pricing
         assert (contact in pricing) == enabled
         if enabled:
             cards = re.split(r'<div class="plan(?: featured)?">', pricing)
