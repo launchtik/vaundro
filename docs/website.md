@@ -17,8 +17,9 @@ From release day, Cloudflare Web Analytics and `count.js` count visits without c
 (`analytics` in `release.toml`, [docs/analytics.md](analytics.md)).
 
 The home page runs in this order: hero (the highlighter photo and the headline), the explainer
-film ("From interview to answer"), What Vaundro does (three cards), See it in the demo (real
-screens of the demo's Larder interviews), privacy, imports and assistants, pricing, questions,
+film ("From interview to answer"), What Vaundro does (four steps, each shown as cards drawn
+from the demo's Larder interviews), then a section each for ownership, moving from Dovetail and
+asking an assistant, pricing, questions,
 and the closing photo (`#waitlist`, the old anchor, kept so old links still land). Every claim on it should match
 `docs/feature-inventory.md`; change both together.
 
@@ -68,12 +69,11 @@ self-hosted in `fonts/` (see `fonts/README.md`). Photos are made for the site an
 pen and stroke already in it; `closing-room.webp` is the closing photo; `stroke-mark.webp` (the
 stroke cut out) underlines the subpages' titles.
 
-## Screenshots and film
+## Demo cards and film
 
-`img/app-*-dark.webp` are real screenshots of the app, taken from a demo instance by
-`scripts/site_screenshots.py` (see its docstring): project, transcript, search and an AI
-answer, at 1x and 2x, plus a phone-width version for screens under 600px. Retake them whenever
-the app's pages change, and check each `alt` text still describes what's shown.
+The home page has no app screenshots. "What Vaundro does" shows each step as cards built in
+HTML from the demo's real data (names, quotes, times, tag counts and the prepared answer in
+`examples/demo-workspace/01-larder-cancellations`); if the demo data changes, change them too.
 `img/vaundro-explainer.mp4`/`.webm` (with `vaundro-explainer-poster.webp`) is the 18-second
 explainer, made from a GIF with ffmpeg (H.264 and VP9, 1600px, 20 fps); keep it under 1 MB.
 
@@ -85,11 +85,12 @@ scroll progress and sets styles directly. Its header comment lists the stages:
   lifts, then the headline's words scatter and the room goes dark. Phones show the upright
   photo still.
 - The explainer film tilts up as it arrives, plays only while on screen and has a pause button.
-- What Vaundro does: three index cards dealt from a face-down pile and flipped (wide screens).
-- See it in the demo: the screens wipe in per step, the step cards are dealt in, and a rail
-  inks itself down beside them.
-- Privacy panels land from their sides, plans spread out of a pile, the closing photo moves
-  at its own depth.
+- What Vaundro does: each step's set of cards wipes in and lands as the step is read, the step
+  cards are dealt in, and a rail inks itself down beside them.
+- The three sections after it share one thread that carries on from that rail and draws to the
+  reading line, with a knot at each heading. In them a recording goes into your server and is
+  deleted, the import formats line up, and the assistant's answer writes itself.
+- Plans spread out of a pile, the closing photo moves at its own depth.
 Scrolling itself is never taken over: no snapping or stops.
 
 `pages.js` (every other page with contents): on Security, Data, About and Roadmap the
