@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% from "_questions.html" import question_templates %}
+{% from "_ai.html" import cite_chips %}
 {% from "_recording.html" import play with context %}
 {% block title %}Ask across projects · {{ ws.name }}{% endblock %}
 {% block crumbs %}<span>/</span><span>Ask across projects</span>{% endblock %}
@@ -44,11 +45,14 @@
   {% if answers %}<h2>Answers</h2>{% elif allowed and projects|length >= 2 %}<p class="muted small">No questions asked across projects yet.</p>{% endif %}
   {% for a in answers %}
   {% set r = a.result %}{% set pre = 'x' ~ loop.index %}
-  <article class="answer" id="answer-{{ a.id }}">
-    <h3>{{ r.question }}</h3>
+  <article class="answer chat" id="answer-{{ a.id }}">
+    <h3 class="ask-q">{{ r.question }}</h3>
+    <div class="ask-a">
     <p class="muted small">Asked across {{ r.projects|length }} projects: {% for p in r.projects %}{{ names.get(p.id, p.name) }}{{ ', ' if not loop.last }}{% endfor %}</p>
     <p class="answer-text">{{ r.answer|cite_links(pre) }}</p>
     {% if r.unverified %}<p class="warn small">{{ r.unverified }} of {{ r.citations|length }} quote{{ 's' if r.citations|length != 1 }} in this answer {{ 'was' if r.unverified == 1 else 'were' }} not found in the material. Check the answer against the transcripts before you rely on it.</p>{% endif %}
+    {{ cite_chips(r.citations, pre) }}
+    </div>
     {% if r.citations %}
     <ol class="citations">
       {% for c in r.citations %}
@@ -98,3 +102,4 @@
   {% endfor %}
 </section>
 {% endblock %}
+{% block scripts %}<script src="{{ asset('cite-pop.js') }}" defer></script>{% endblock %}

@@ -145,7 +145,7 @@ def test_ai_answer_opens_at_the_answer(client):
         m = re.fullmatch(rf"/p/{pid}/ai\?r=([0-9a-f-]+)#answer-\1", loc)
         assert m, loc
         page = client.get(loc.split("#")[0]).text
-        assert f'<article class="answer" id="answer-{m.group(1)}">' in page
+        assert f'<article class="answer chat" id="answer-{m.group(1)}">' in page
     finally:
         providers.set_provider_override(None)
 
