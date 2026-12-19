@@ -164,6 +164,12 @@ exception: when the payer changes plan, cancels, or undoes a cancel, on Billing,
 Vaundro asks Polar's API to do it and applies the subscription Polar sends back
 straight away, so the page is right before the webhook arrives.
 
+After paying, Polar sends the owner to `/w/{slug}/billing/welcome`. Until the webhook
+has made the plan active, that page says it is confirming and reloads every few seconds
+for about a minute; it also asks Polar for the checkout's status, so a failed or
+unfinished checkout says that nothing was charged. Without `checkouts:read` on the
+token it simply waits for the webhook.
+
 A plan change (**Change plan** on Billing, `/w/{slug}/billing/plan`, payer only)
 is `PATCH /v1/subscriptions/{id}` with the new `product_id`. Before the payer
 confirms, the page lists what the new plan changes in that workspace: workspaces
@@ -205,7 +211,8 @@ events that arrive out of order are ignored by `modified_at`.
    limited to one yearly product: Starter $100 off, Team $300 off, Business
    $500 off. Set each discount's maximum redemptions to the number of founding
    places.
-2. Create an organization access token with `checkouts:write`,
+2. Create an organization access token with `checkouts:write`, `checkouts:read`
+   (the page after paying),
    `customer_sessions:write`, `subscriptions:write` (changing plan, cancelling
    and undoing a cancel from Billing) and `orders:read` (invoices from Billing).
 3. Add a webhook endpoint `https://YOUR_HOST/billing/polar/webhook`, format

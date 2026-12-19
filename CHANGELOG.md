@@ -183,7 +183,7 @@ gets them as they go out. New migrations (0015 to 0060) run on start.
 
 Only with `HOSTED=true`: transcription hours (10, 40 and 150 a month) and API and MCP
 requests a minute per plan, 80% and 100% hour emails, read-only instead of deleted when a plan
-ends, owners choosing who stays an editor after a downgrade, cancel and undo, payments and
+ends, owners choosing who stays an editor after a downgrade, cancel and undo, a confirmation page after paying, payments and
 invoices on Billing, a usage page, and a private staging copy ([docs/hosted.md](docs/hosted.md),
 [docs/releases.md](docs/releases.md)).
 - Organization admin (Business): the person who pays, and the organization admins they add, see

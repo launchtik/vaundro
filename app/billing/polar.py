@@ -119,6 +119,18 @@ def create_checkout(plan_key: str, ws: Workspace, user: User, success_url: str, 
     return url
 
 
+def checkout_status(checkout_id: str, ws: Workspace) -> str | None:
+    """Polar's status for one of ``ws``'s checkouts: open, expired, confirmed, succeeded or failed.
+
+    None when Polar doesn't know it or it was started for another workspace (the id comes from the address)."""
+    if not checkout_id.replace("_", "").replace("-", "").isalnum() or len(checkout_id) > 100:
+        return None
+    out = _call("GET", f"/v1/checkouts/{checkout_id}")
+    if _str(_obj(out.get("metadata")).get("vaundro_workspace_id")) != str(ws.id):
+        return None
+    return _str(out.get("status"))
+
+
 def portal_url(sub: BillingSubscription) -> str:
     """A short-lived link to Polar's customer portal for the person who pays for ``sub``."""
     if not sub.polar_customer_id:
