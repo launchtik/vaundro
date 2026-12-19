@@ -413,7 +413,7 @@ def test_change_plan_page_and_upgrade(client, polar_fake):
     page = client.get(f"/w/{ws['slug']}/billing/plan")
     assert page.status_code == 200
     assert "Team, monthly" in page.text and "$89 a month" in page.text and "Business, monthly" in page.text
-    assert "Starter, monthly" not in page.text.split("<h1>")[1].split("</h1>")[1].split("plan-choices")[1]
+    assert "Starter, monthly" not in page.text.split("<h1>")[1].split("</h1>")[1].split("plan-cards")[1]
     team = page.text.split('id="team-month"')[1].split("</form>")[0]
     assert "Adds:" in team and "Private projects" in team
 

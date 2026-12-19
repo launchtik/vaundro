@@ -2,14 +2,16 @@
 {% block title %}Cancel the plan · {{ ws.name }}{% endblock %}
 {% block crumbs %}<span>/</span><a href="/w/{{ ws.slug }}/billing">Billing</a><span>/</span><span>Cancel</span>{% endblock %}
 {% block content %}
+<div class="bill set-narrow">
 <h1>Cancel the {{ st.plan.name }} plan</h1>
 <p class="lead">The plan stops renewing. You aren't charged again{% if sub.current_period_end %}, and it keeps
   working until <strong>{{ sub.current_period_end.strftime('%-d %B %Y') }}</strong>, the end of the period you paid
   for{% endif %}.{% if sub.billing_interval == 'year' %} A yearly plan isn't refunded for the months left; it runs to
   the end of the year you paid for.{% endif %}</p>
 
+<section class="card pad set-card">
 <h2>What happens after that</h2>
-<ul class="plain stack-sm">
+<ul class="plain stack-sm small">
   <li>{% if covered|length > 1 %}These workspaces become read-only: {% for w in covered %}{{ w.name }}{% if not loop.last %}, {% endif %}{% endfor %}.
     {%- else %}{{ ws.name }} becomes read-only.{% endif %} Everyone can still sign in, read, search and export.</li>
   <li>Nothing is deleted. Interviews, highlights, reports and members stay as they are, and picking a plan again
@@ -21,8 +23,9 @@
   {% if sub.founding %}<li>You pay a founding customer's launch price. Undo the cancel before the plan ends to keep
     it: a plan picked later may not get it.</li>{% endif %}
 </ul>
+</section>
 
-<form method="post" action="/w/{{ ws.slug }}/billing/cancel" class="stack">
+<form method="post" action="/w/{{ ws.slug }}/billing/cancel" class="card pad set-card set-danger stack">
   <label>Why are you cancelling? <span class="muted small">Optional</span>
     <select name="reason">
       <option value="">Rather not say</option>
@@ -36,4 +39,5 @@
     <a href="/w/{{ ws.slug }}/billing">Keep the plan</a>
   </div>
 </form>
+</div>
 {% endblock %}

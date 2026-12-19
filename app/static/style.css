@@ -36,7 +36,7 @@ main { max-width: 1200px; margin: 0 auto; padding: 1.4rem; }
 .flash { background: var(--accent-soft); border-radius: var(--radius); padding: .5rem .8rem; margin: 0 0 1rem; }
 .error { color: var(--danger); }
 input, textarea, select, button { font: inherit; color: inherit; }
-input:not([type=checkbox]):not([type=color]):not([type=file]), textarea, select {
+input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=file]), textarea, select {
   border: var(--border); border-radius: var(--radius); padding: .45rem .6rem; background: var(--field); width: 100%; }
 input:focus-visible, textarea:focus-visible, select:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 button, .button { background: var(--accent); color: var(--accent-ink); border: 0; border-radius: var(--radius); padding: .45rem .9rem; cursor: pointer; display: inline-block; white-space: nowrap; }
