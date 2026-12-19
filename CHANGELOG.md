@@ -190,6 +190,8 @@ requests a minute per plan, 80% and 100% hour emails, read-only instead of delet
 ends, owners choosing who stays an editor after a downgrade, cancel and undo, a confirmation page after paying, payments and
 invoices on Billing, a usage page, and a private staging copy ([docs/hosted.md](docs/hosted.md),
 [docs/releases.md](docs/releases.md)).
+- The hosted service answers MCP at `https://app.vaundro.com/mcp`: connect Claude Code or
+  Claude Desktop with an API token ([docs/mcp.md](docs/mcp.md)).
 - Organization admin (Business): the person who pays, and the organization admins they add, see
   everyone's roles across the plan's workspaces on one page, add someone to several workspaces at once,
   change roles and remove someone from all of them, with each change in every workspace's activity log.
