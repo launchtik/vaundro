@@ -96,7 +96,7 @@ button.secondary:hover { border-color: var(--accent); color: var(--accent); filt
 button.danger { box-shadow: none; }
 button.link { box-shadow: none; transform: none; }
 .actions { display: flex; flex-wrap: wrap; gap: .6rem; }
-input:not([type=checkbox]):not([type=color]):not([type=file]), textarea, select { background: var(--card); border-color: var(--line); border-radius: var(--radius); }
+input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=file]), textarea, select { background: var(--card); border-color: var(--line); border-radius: var(--radius); }
 input:focus, textarea:focus, select:focus { border-color: var(--accent); }
 input[type=checkbox], input[type=radio] { accent-color: var(--accent); }
 input[type=color] { width: 2.2rem; height: 2rem; padding: 0; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
@@ -1109,3 +1109,163 @@ button[aria-busy=true]::after { content: ""; width: .8em; height: .8em; margin-l
 .auth-card .or::before, .auth-card .or::after { content: ""; flex: 1; border-top: 1px solid var(--line); }
 .auth-card .email-way { display: flex; width: 100%; height: 44px; }
 .sign-ins li { margin-bottom: .6rem; }
+
+/* ---------- Billing: plan cards before a plan, settings cards with one ---------- */
+.bill { max-width: 72rem; }
+.bill-head .lead { margin: .35rem 0 0; }
+.bill-note { margin: 1rem 0; }
+.bill-pick { margin-top: 1.6rem; }
+.pick-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; }
+.pick-head h2 { margin: 0; }
+.pick-lead { margin: .4rem 0 1.1rem; }
+.period { display: inline-flex; gap: 2px; margin: 0; padding: 3px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); }
+.period label { display: inline-flex; align-items: center; gap: .4rem; padding: .35rem .9rem; border-radius: 999px; font-size: .85rem; cursor: pointer; }
+.period input { position: absolute; opacity: 0; pointer-events: none; }
+.period label:has(input:checked) { background: var(--accent); color: var(--accent-ink); }
+.period label:has(input:checked) .muted { color: inherit; opacity: .8; }
+.period label:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.iv-year { display: none; }
+.bill-pick:has(input[value=year]:checked) .iv-year { display: block; }
+.bill-pick:has(input[value=year]:checked) .iv-month { display: none; }
+.plan-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(15.5rem, 1fr)); gap: 1rem; align-items: stretch; }
+.plan-card { display: flex; flex-direction: column; padding: 1.25rem 1.3rem 1.3rem; }
+.plan-card.featured { border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); }
+.plan-card h3 { margin: 0; font-family: var(--font-body); font-size: 1.35rem; }
+.plan-card > .small { margin: .2rem 0 0; }
+.plan-card .price { margin: 1rem 0 0; font: 600 2.2rem/1.1 var(--font-body); letter-spacing: -.02em; }
+.plan-card .price s { font-size: 1.1rem; font-weight: 400; color: var(--muted); margin-right: .2rem; }
+.plan-card .price small { font: 400 .85rem var(--font-ui); color: var(--muted); letter-spacing: 0; }
+.plan-card .price-note { margin: .25rem 0 0; color: var(--muted); }
+.plan-card .price-note strong { color: var(--fg); }
+.plan-limits { list-style: none; margin: 1rem 0 0; padding: .8rem 0 0; border-top: 1px solid var(--line); display: grid; gap: .3rem; font-size: .85rem; font-weight: 600; }
+.plan-feats { margin: .8rem 0 0; padding: 0 0 0 1.1rem; display: grid; gap: .3rem; font-size: .85rem; color: var(--muted); }
+.plan-feats strong { color: var(--fg); }
+.plan-more { margin: .4rem 0 0; font-size: .85rem; }
+.plan-more summary { cursor: pointer; color: var(--accent); padding-left: 1.1rem; }
+.plan-more .plan-feats { margin-top: .3rem; }
+.plan-act { margin-top: auto; padding-top: 1.2rem; }
+.plan-act form { margin: 0; }
+.plan-act button, .plan-act .button { width: 100%; justify-content: center; }
+.pick-notes { margin-top: 1rem; display: grid; gap: .3rem; }
+.pick-notes p { margin: 0; }
+.bill-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 1rem; margin-top: 1.2rem; }
+.bill-grid .bill-history { grid-column: 1 / -1; }
+.bill-grid .card > h2:first-child { font-size: .8rem; text-transform: none; color: var(--muted); font-family: var(--font-ui); font-weight: 600; }
+.bill-plan .plan-name { margin: 0; font: 600 1.7rem/1.15 var(--font-body); }
+.bill-plan .small { margin: .3rem 0 0; color: var(--muted); }
+.bill-status { margin: .8rem 0 0; display: flex; align-items: center; gap: .45rem; }
+.bill-status .dot { width: .5rem; height: .5rem; border-radius: 50%; background: var(--muted); }
+.bill-status .dot.ok { background: #3fb950; }
+.bill-actions { margin-top: 1rem; }
+.bill-dl { margin: 0; display: grid; gap: .8rem; }
+.bill-dl dt { font-size: .8rem; color: var(--muted); }
+.bill-dl dd { margin: .15rem 0 0; }
+.bill-pay form { margin: .8rem 0 .3rem; }
+.bill-cancel { margin: 1rem 0 0; padding-top: .8rem; border-top: 1px solid var(--line); }
+.bill-cancel a { color: var(--danger); }
+.bill-links { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); }
+
+/* ---------- Settings pages: an index of sections beside one card per setting ---------- */
+.set-page { display: grid; grid-template-columns: 12.5rem minmax(0, 1fr); gap: 0 2rem; max-width: 64rem; }
+.set-head { grid-column: 1 / -1; margin-bottom: 1.3rem; }
+.set-head p { margin: .35rem 0 0; }
+.set-index { position: sticky; top: 1rem; align-self: start; font-size: .85rem; }
+.set-index ul { list-style: none; margin: 0 0 1.2rem; padding: 0; display: grid; gap: 1px; }
+.set-index a { display: block; padding: .32rem .6rem; border-radius: var(--radius); color: var(--fg); text-decoration: none; }
+.set-index a:hover { background: var(--soft); color: var(--accent); }
+.set-index a.danger { color: var(--danger); }
+.set-index-h { margin: 0 0 .35rem .6rem; font-size: .75rem; font-weight: 600; color: var(--muted); }
+.set-more a { color: var(--muted); }
+.set-main { display: grid; gap: 1rem; min-width: 0; }
+.set-card { scroll-margin-top: 1rem; }
+.set-card > :last-child { margin-bottom: 0; }
+.set-card-head { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-bottom: .35rem; }
+.set-card-head h2 { margin: 0; font-size: 1.05rem; }
+.set-card > p { margin: .35rem 0 .7rem; }
+.state { display: inline-block; font: 500 .72rem/1.6 var(--font-ui); padding: 0 .5rem; border-radius: 999px; background: var(--soft); color: var(--muted); vertical-align: .1em; }
+.state.on { background: var(--accent-soft); color: var(--accent); }
+.set-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem 1.2rem; padding: .85rem 0; border-top: 1px solid var(--line); }
+.set-card-head + .set-row, .set-card-head + p + .set-row { border-top: 0; padding-top: .3rem; }
+.set-row-stack { display: block; }
+.set-row-text { flex: 1 1 18rem; min-width: 0; }
+.set-row-text h3 { margin: 0; font-size: .92rem; }
+.set-row-text p { margin: .2rem 0 0; }
+.set-row-act form, .set-row-act p { margin: 0; }
+.set-row-stack form { margin-top: .6rem; }
+details.why { margin: .3rem 0 .8rem; font-size: .85rem; }
+details.why > summary { color: var(--accent); font-size: .82rem; }
+details.why > p { margin: .45rem 0 0; }
+.set-links { list-style: none; margin: .8rem 0 0; padding: .8rem 0 0; border-top: 1px solid var(--line); display: grid; gap: .3rem; }
+.set-fields { max-width: 32rem; }
+.set-indent { margin-left: 1.6rem; }
+.set-danger { border-color: color-mix(in srgb, var(--danger) 40%, var(--line)); }
+.set-danger h2 { color: var(--danger); }
+.set-delete { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .6rem; }
+.set-delete label { display: flex; flex-direction: column; gap: .3rem; }
+@media (max-width: 860px) {
+  .set-page { grid-template-columns: 1fr; }
+  .set-index { position: static; display: flex; flex-wrap: wrap; gap: .3rem; margin-bottom: 1rem; }
+  .set-index ul { display: flex; flex-wrap: wrap; gap: .3rem; margin: 0; }
+  .set-index a { border: 1px solid var(--line); background: var(--card); }
+  .set-index-h, .set-more { display: none; }
+}
+.set-page .set-index a { text-decoration: none; }
+.set-delete label { display: block; }
+.set-delete label input { display: block; margin-top: .3rem; }
+details.set-fold > form { margin-top: .7rem; }
+
+/* ---------- Switches: an on/off setting. A checkbox with role="switch"; the knob slides (and turns round
+   mid-slide if pressed again), the switch dips to .96 when pressed, and a saved one pulses once. ---------- */
+input.switch { -webkit-appearance: none; appearance: none; position: relative; flex: none; width: 2.6rem; height: 1.5rem; margin: 0;
+  border-radius: 999px; background: color-mix(in srgb, var(--fg) 22%, var(--card)); cursor: pointer; vertical-align: middle;
+  transition: background-color .22s var(--out), transform .16s var(--out); }
+input.switch::before { content: ""; position: absolute; top: 3px; left: 3px; width: calc(1.5rem - 6px); height: calc(1.5rem - 6px); border-radius: 50%;
+  background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .28); transition: transform .3s var(--spring); }
+input.switch:checked { background: var(--accent); }
+input.switch:checked::before { transform: translateX(1.1rem); }
+input.switch:active:not(:disabled) { transform: scale(.96); }
+input.switch:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+input.switch:disabled { opacity: .45; cursor: not-allowed; }
+input.switch.saved { animation: pulse .6s ease-out 1; }
+:root:not([data-mode=light]) input.switch:checked::before { background: var(--accent-ink); }
+.switch-form { margin: 0; }
+.switch-label { display: inline-flex; align-items: center; gap: .55rem; min-height: 2.25rem; cursor: pointer; font-size: .85rem; font-weight: 500; }
+.switch-label .switch-state { min-width: 4.5rem; color: var(--muted); }
+label.check:has(> input.switch) { gap: .6rem; min-height: 2.25rem; }
+.js .switch-fallback { display: none; }
+@media (prefers-reduced-motion: reduce) { input.switch, input.switch::before { transition: none; } input.switch.saved { animation: none; } }
+.set-card-switch { margin-left: auto; }
+.set-indent-sw { margin-left: 3.2rem; }
+.switch-state .on, .switch-label:has(input:checked) .switch-state .off { display: none; }
+.switch-label:has(input:checked) .switch-state .on { display: inline; color: var(--fg); }
+/* Options that matter only while their switch is on stay folded until it is. */
+.auto-card:has(.set-card-head input.switch:not(:checked)) .auto-opts { display: none; }
+.auto-opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: .7rem 1rem; margin-top: .9rem; padding-top: .9rem; border-top: 1px solid var(--line); }
+.auto-opts label { display: flex; flex-direction: column; gap: .3rem; font-size: .85rem; }
+.save-bar { position: sticky; bottom: 0; z-index: 5; display: flex; align-items: center; gap: .8rem; padding: .75rem 0; background: linear-gradient(transparent, var(--bg) 35%); }
+.set-narrow { max-width: 48rem; }
+/* Jump chips at the top of a card page (Integrations) */
+.set-chips { display: flex; flex-wrap: wrap; gap: .4rem; margin: .2rem 0 1.1rem; }
+.set-chips a { padding: .3rem .75rem; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--fg); font-size: .82rem; text-decoration: none; }
+.set-chips a:hover { border-color: var(--accent); color: var(--accent); }
+.plan-card h2 { margin: 0; font-family: var(--font-body); font-size: 1.3rem; }
+.plan-card .price-line { margin: .6rem 0 0; }
+.plan-card .price-line strong { font: 600 1.6rem/1.15 var(--font-body); letter-spacing: -.01em; }
+.plan-card .warn-list { margin: .8rem 0 0; }
+.set-card td .switch-form { margin-bottom: .2rem; }
+/* In a card head the switch sits flush right and its On/Off word grows to the left, so flipping never moves it. */
+.set-card-switch .switch-label { flex-direction: row-reverse; }
+.set-card-switch .switch-label .switch-state { min-width: 0; text-align: right; }
+.plan-card .price-line strong { font-size: 1.2rem; line-height: 1.3; }
+.plan-warn { margin: .9rem 0 0; font-size: .85rem; }
+.plan-warn > summary { cursor: pointer; color: var(--warn); font-weight: 600; }
+.plan-warn .warn-list { margin-top: .5rem; }
+.check > input[type=radio] { flex: none; }
+#meaning-search .check { align-items: flex-start; }
+#meaning-search .check > input { margin-top: .2rem; }
+/* Every switch that saves on its own reads "Off ◯" with the switch on the right edge. */
+.switch-form .switch-label { flex-direction: row-reverse; }
+.switch-form .switch-label .switch-state { min-width: 0; text-align: right; }
+.set-card-head:has(> .set-card-switch) { flex-wrap: nowrap; align-items: flex-start; }
+.set-card-head:has(> .set-card-switch) > h2 { flex: 1 1 auto; min-width: 0; }
+.set-card-switch { flex: none; }

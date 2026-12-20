@@ -3,13 +3,15 @@
 {% block title %}AI instructions and templates · {{ ws.name }}{% endblock %}
 {% block crumbs %}<span>/</span><span>AI instructions and templates</span>{% endblock %}
 {% block content %}
+<div class="set-narrow">
 <h1>AI instructions and templates</h1>
-
-<section id="instructions">
-<h2>Instructions {{ plan_note(plan_state, "ai_instructions") }}</h2>
-<p class="muted">A note the AI reads before every theme, summary and answer in {{ ws.name }}. Use it for how your
-  team talks, like "Our customers are finance teams. Call them customers, not users." It can't change the rules
-  that keep answers to quoted interview material.</p>
+<div class="set-main">
+<section class="card pad set-card" id="instructions">
+<div class="set-card-head"><h2>Instructions {{ plan_note(plan_state, "ai_instructions") }}</h2><span class="state{% if note %} on{% endif %}">{{ 'Set' if note else 'None' }}</span></div>
+<p class="muted small">A note the AI reads before every theme, summary and answer in {{ ws.name }}.</p>
+<details class="why"><summary>What to put in it</summary>
+  <p class="small">How your team talks, like "Our customers are finance teams. Call them customers, not users." It can't
+    change the rules that keep answers to quoted interview material.</p></details>
 {% if instructions_problem %}<p class="warn small">{{ instructions_problem }}{% if note %} The note below is kept but not sent to the AI. An owner can still remove it.{% endif %}</p>{% endif %}
 {% if is_owner and instructions_on %}
 {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
@@ -30,9 +32,9 @@
 {% endif %}
 </section>
 
-<section id="templates">
-<h2>Question templates {{ plan_note(plan_state, "question_templates") }}</h2>
-<p class="muted">Questions your team asks often. They show next to every question box in {{ ws.name }}; picking one
+<section class="card pad set-card" id="templates">
+<div class="set-card-head"><h2>Question templates {{ plan_note(plan_state, "question_templates") }}</h2>{% if templates %}<span class="state on">{{ templates|length }}</span>{% endif %}</div>
+<p class="muted small">Questions your team asks often. They show next to every question box in {{ ws.name }}; picking one
   only fills in the box.</p>
 {% if templates_problem %}<p class="warn small">{{ templates_problem }}{% if templates %} Your templates below are kept but not shown next to question boxes.{% endif %}</p>{% endif %}
 {% if templates %}
@@ -52,8 +54,10 @@
 </form>
 {% endif %}
 {% endif %}
-<h3>Built in</h3>
+<details class="why"><summary>Built in ({{ built_in|length }})</summary>
 <p class="muted small">Every workspace gets these.</p>
-<ul>{% for q in built_in %}<li>{{ q }}</li>{% endfor %}</ul>
+<ul class="small">{% for q in built_in %}<li>{{ q }}</li>{% endfor %}</ul></details>
 </section>
+</div>
+</div>
 {% endblock %}

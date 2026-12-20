@@ -395,7 +395,8 @@ def signup_page(request: Request, invite: str = "", db: Session = SessionDep):
     if not get_settings().allow_signup and inv is None:
         return _redirect("/login", "Sign-up is by invite. Ask a workspace owner for an invite link.")
     return _render(request, "signup.html", invite=invite if inv else "", email=inv.email if inv else "",
-                   locked_email=bool(inv and inv.email), user=None, providers=_providers(), **terms.links())
+                   locked_email=bool(inv and inv.email), user=None, providers=_providers(),
+                   with_email=not _providers() or request.query_params.get("with") == "email", **terms.links())
 
 
 @router.post("/signup", response_class=HTMLResponse)
@@ -433,7 +434,7 @@ def signup(request: Request, email: str = Form(""), name: str = Form(""), passwo
         db.rollback()
         return _render(request, "signup.html", status_code=400, error=str(e), invite=invite if inv else "",
                        email=email, name=name, locked_email=bool(inv and inv.email), user=None,
-                       providers=_providers(), **terms.links())
+                       providers=_providers(), with_email=True, **terms.links())
     to = "/confirm-email" if user.email_confirmed_at is None else (
         f"/w/{db.get(Workspace, inv.workspace_id).slug}" if inv else "/")
     return _login_response(request, db, user, to)
