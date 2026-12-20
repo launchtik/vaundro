@@ -182,7 +182,12 @@ def browser_project(request, new_page, live_url):
     if not os.environ.get("VAUNDRO_E2E_EMAIL") or not os.environ.get("VAUNDRO_E2E_PASSWORD"):
         pytest.fail("Set VAUNDRO_E2E_EMAIL and VAUNDRO_E2E_PASSWORD for remote mode")
     log_in(page, os.environ["VAUNDRO_E2E_EMAIL"], os.environ["VAUNDRO_E2E_PASSWORD"])
+    landed = urlsplit(page.url).path  # TEMP diagnostic
     cookies = {c["name"]: c["value"] for c in page.context.cookies(live_url)}
     with httpx.Client(base_url=live_url, headers={"Origin": live_url}, cookies=cookies) as client:
         with remote_project(client) as pid:
+            r = client.get(f"/p/{pid}")
+            page.goto(f"/p/{pid}")
+            print(f"DIAG after log_in: {landed}; /p page: {urlsplit(page.url).path}; httpx: {r.status_code} {r.headers.get('location')}")
+            pytest.fail(f"DIAG after log_in: {landed}; /p page: {urlsplit(page.url).path}; httpx: {r.status_code} {r.headers.get('location')}")
             yield page, client, pid
