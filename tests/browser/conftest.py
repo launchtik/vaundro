@@ -146,6 +146,11 @@ def log_in(page, email=MAIN_EMAIL, password=MAIN_PASSWORD):
     form.locator('input[name="password"]').fill(password)
     form.locator("button").click()
     playwright_api.expect(page).not_to_have_url(re.compile(r"/login"))
+    if urlsplit(page.url).path == "/terms/accept":  # the terms changed since this account last agreed (app/terms.py)
+        terms = page.locator('form[action="/terms/accept"]')
+        terms.locator('input[name="agree_terms"]').check()
+        terms.locator("button").click()
+        playwright_api.expect(page).not_to_have_url(re.compile(r"/terms/accept"))
 
 
 @contextmanager
