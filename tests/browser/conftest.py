@@ -138,8 +138,8 @@ def local_only(reason):
 
 
 def log_in(page, email=MAIN_EMAIL, password=MAIN_PASSWORD):
-    page.goto("/login")
-    if os.environ.get("VAUNDRO_E2E_BASE_URL") and page.url != os.environ["VAUNDRO_E2E_BASE_URL"].rstrip("/") + "/login":
+    page.goto("/login?with=email")  # where Google, Apple or GitHub sign-in is set up, the form is one click in
+    if os.environ.get("VAUNDRO_E2E_BASE_URL") and page.url != os.environ["VAUNDRO_E2E_BASE_URL"].rstrip("/") + "/login?with=email":
         pytest.fail("Unexpected redirect before staging sign-in")
     form = page.locator('form[action="/login"]')
     form.locator('input[name="email"]').fill(email)
