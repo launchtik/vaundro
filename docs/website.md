@@ -68,7 +68,8 @@ self-hosted in `fonts/` (see `fonts/README.md`). Photos are made for the site an
 `img/`: the hero is three layers of one 1672x941 picture (`hero-desk.webp`, `hero-stroke.webp`,
 `hero-pen.webp`, transparent where empty) plus `hero-phone.webp`, one upright picture with the
 pen and stroke already in it; `closing-room.webp` is the closing photo; `stroke-mark.webp` (the
-stroke cut out) underlines the subpages' titles.
+stroke cut out) underlines the subpages' titles. `og.png` (the 1200x630 link preview on every page) is
+rendered from `scripts/og-image.html`, which uses these photos and fonts; the command is at its top.
 
 ## Demo cards and film
 
