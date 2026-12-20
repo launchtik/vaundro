@@ -134,6 +134,17 @@ def test_buttons_in_order_then_email(app, client, providers, monkeypatch):
     assert social_login.enabled() == []
 
 
+def test_signup_shows_buttons_then_email(app, client, providers, monkeypatch):
+    monkeypatch.setattr(get_settings(), "allow_signup", True)
+    c = anon(app)
+    page = c.get("/signup").text
+    assert "Continue with Google" in page and "Sign up with email" in page and 'name="password"' not in page
+    form = c.get("/signup?with=email").text
+    assert 'name="password"' in form and "Other ways to sign up" in form
+    bad = c.post("/signup", data={"email": "x@example.com", "password": "short"}).text
+    assert 'name="password"' in bad  # an error keeps the form open
+
+
 def test_start_sends_state_nonce_and_pkce(app, client, providers):
     r = anon(app).get("/auth/google/start", follow_redirects=False)
     q = parse_qs(urlsplit(r.headers["location"]).query)

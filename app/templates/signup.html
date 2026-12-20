@@ -3,10 +3,11 @@
 {% block card %}
 <h1>Create an account</h1>
 {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
-{% if providers %}
+{% if not with_email %}
 {% include "_sign_in_buttons.html" %}
-<p class="or" aria-hidden="true"><span>or with email</span></p>
-{% endif %}
+<p class="or" aria-hidden="true"><span>or</span></p>
+<a class="button secondary email-way" href="/signup?with=email{% if invite %}&amp;{{ {'invite': invite}|urlencode }}{% endif %}">Sign up with email</a>
+{% else %}
 <form method="post" action="/signup" class="stack">
   <input type="hidden" name="invite" value="{{ invite }}">
   <label>Your name <input name="name" value="{{ name or '' }}" autocomplete="name"></label>
@@ -16,5 +17,7 @@
   {% if terms_on %}{% include "_terms_box.html" %}{% endif %}
   <button>Create account</button>
 </form>
+{% if providers %}<p class="small"><a href="/signup{% if invite %}?{{ {'invite': invite}|urlencode }}{% endif %}">&larr; Other ways to sign up</a></p>{% endif %}
+{% endif %}
 <p class="muted small">Already have an account? <a href="/login{% if invite %}?next=/invite/{{ invite }}{% endif %}">Log in</a>.</p>
 {% endblock %}
