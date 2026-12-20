@@ -1,0 +1,53 @@
+# Vaundro
+
+> Vaundro is an open-source user research repository for customer interviews: a self-hosted Dovetail alternative. Self-host it free (AGPL-3.0) and keep interviews in your own Postgres database, or use the hosted service. AI runs on your own key (Anthropic, any OpenAI-compatible server, Azure, or a local model); there are no AI credits and no plan includes AI usage.
+
+Key facts:
+
+- Price: free to self-host, with unlimited workspaces, editors and viewers. Hosted plans are a flat monthly or yearly price, not per seat, with a 14-day free trial; viewers (people who only read and search) are always free. Launch offers apply to the first 12 months on a monthly plan, or the first year on a yearly plan.
+  - Starter: $29 a month or $290 a year (launch offer $19 a month or $190 a year). 1 workspace, 3 editors, 10 hours of transcription a month.
+  - Team: $89 a month or $890 a year (launch offer $59 a month or $590 a year). 1 workspace, unlimited editors, 40 hours of transcription a month.
+  - Business: $199 a month or $1,990 a year (launch offer $149 a month or $1,490 a year). Up to 5 workspaces, unlimited editors, 150 hours of transcription a month. Contact us to start.
+- License: AGPL-3.0, source at https://github.com/launchtik/vaundro
+- What it does: bring interviews in, highlight and tag passages, search every transcript and highlight, AI themes, summaries and answers whose quotes are checked against the transcript, reports with PDF download.
+- Evidence counts: each tag counts highlights, interviews and participants, so one vocal participant never looks like many.
+- Transcription: optional, on your own server, speakers told apart; 99 languages, tested in English. Recordings are deleted once transcribed.
+- Imports: Dovetail CSV, and transcripts as .vtt, .srt, .docx, .txt, .md, .json and .csv (Zoom, Teams, Google Meet, Otter, Fathom, Fireflies, Grain, Granola, Tactiq, tl;dv). Imports show a preview and save nothing until confirmed.
+- AI assistants: a read-only MCP server lets Claude or another MCP client search and quote your interviews; every transcript it opens is logged. There is also a JSON API.
+- Your data: self-hosted, everything lives in your own Postgres; no analytics or update checks. Hosted: Railway, US East. Export or delete a workspace any time.
+
+## Website
+
+- [Home](https://vaundro.com/): what Vaundro does, pricing and a feature comparison of every plan
+- [Get Vaundro](https://vaundro.com/get): self-host it free with Docker, or use it hosted
+- [Live demo](https://demo.vaundro.com/): a throwaway account with five made-up exit interviews from a meal-kit service
+- [Start a free trial](https://app.vaundro.com/signup): the hosted service
+
+## Comparisons
+
+- [Vaundro vs Dovetail](https://vaundro.com/dovetail-alternative): price, AI costs, self-hosting and features, including what Vaundro doesn't do yet
+- [Vaundro vs Condens and Aurelius](https://vaundro.com/vs-condens-aurelius): price, transcription, AI, self-hosting and features, including where they are ahead
+
+## Trust
+
+- [Security](https://vaundro.com/security): sign-in, workspace access, logs, storage, backups, AI keys, export and deletion, known limits, reporting a security problem
+- [Where your interview data goes](https://vaundro.com/data): self-hosted with or without AI, local models, transcription, MCP, the hosted service and the demo
+- [About](https://vaundro.com/about): what Vaundro is, why it exists, licensing, contact, contributing and maturity
+- [Roadmap](https://vaundro.com/roadmap): available, in progress, planned and being considered
+
+## Documentation
+
+- [Documentation index](https://github.com/launchtik/vaundro/tree/main/docs#readme)
+- [Installation](https://github.com/launchtik/vaundro/blob/main/docs/installation.md): Docker, a server with HTTPS, or without Docker
+- [FAQ](https://github.com/launchtik/vaundro/blob/main/docs/faq.md)
+- [MCP server](https://github.com/launchtik/vaundro/blob/main/docs/mcp.md): use your interviews from Claude or another MCP client
+- [API](https://github.com/launchtik/vaundro/blob/main/docs/api.md): the JSON API under /api/v1
+- [AI providers](https://github.com/launchtik/vaundro/blob/main/docs/ai-providers.md) and [local AI](https://github.com/launchtik/vaundro/blob/main/docs/local-ai.md)
+- [Transcription](https://github.com/launchtik/vaundro/blob/main/docs/transcription.md)
+- [Recorder formats](https://github.com/launchtik/vaundro/blob/main/docs/recorder-formats.md): which meeting-recorder exports are supported
+
+## Optional
+
+- [Terms of Service](https://vaundro.com/terms)
+- [Privacy Policy](https://vaundro.com/privacy-policy)
+- [Data Processing Agreement](https://vaundro.com/dpa)

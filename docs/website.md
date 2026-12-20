@@ -124,6 +124,9 @@ block in `<head>` (a `SoftwareApplication` with the id `https://vaundro.com/#sof
 point to it). It repeats facts the page states (license, prices, features), so change it with them. Under
 the hero, a plain-text facts table (`.facts`) gives the key facts in words that search engines and AI
 assistants can quote; every value in it is stated elsewhere on the site.
+`llms.txt` (the [llms.txt](https://llmstxt.org) format) is a Markdown summary for AI assistants: key facts,
+prices and links to the public pages and docs. It is plain text with no release blocks, so change it by hand
+when a price, a plan or a public page changes (for example when `business_checkout` turns on).
 When you add a public page, add it to `sitemap.xml` with a `<link rel="canonical">` in its
 `<head>`, and update `<lastmod>` on a page when its content changes.
 
