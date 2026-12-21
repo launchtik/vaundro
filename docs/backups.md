@@ -65,7 +65,8 @@ any older server (`pg_dump` refuses a server newer than itself). Without Docker,
    copies work.
 
 If the server was down at the nightly hour, it makes a copy about 15 minutes after it starts
-again when the last one is older than 20 hours. Two servers on one database never copy at once.
+again when no copy has succeeded since that hour. The nightly copy always runs, even if a
+catch-up copy ran earlier that day. Two servers on one database never copy at once.
 
 ### What each nightly run checks
 

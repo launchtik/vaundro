@@ -287,23 +287,33 @@ def seconds_until(hour_utc: int, now: datetime | None = None) -> float:
     return (nxt - now).total_seconds()
 
 
-def _due(db: Session) -> bool:
+def last_slot(hour_utc: int, now: datetime | None = None) -> datetime:
+    """The most recent scheduled copy time at or before now."""
+    now = now or datetime.now(timezone.utc)
+    return now + timedelta(seconds=seconds_until(hour_utc, now)) - timedelta(days=1)
+
+
+def _due(db: Session, since: datetime) -> bool:
     last_ok = db.scalar(select(func.max(BackupRun.finished_at)).where(BackupRun.ok))
-    return last_ok is None or datetime.now(timezone.utc) - last_ok > timedelta(hours=20)
+    return last_ok is None or last_ok < since
 
 
 def _loop(first_delay: float) -> None:
-    wait = first_delay  # catch up shortly after a start if the last copy is old, then daily at the hour
+    # After a start, catch up if no copy succeeded since the last scheduled hour; then copy daily at the hour,
+    # skipping only a copy made in the last hour (another container). Before 21 Dec 2026 both used "none in
+    # 20 hours", so a catch-up after a morning deploy skipped that evening's copy and none ran for ~39 hours.
+    wait, since = first_delay, lambda: last_slot(get_settings().backup_hour_utc)
     while not _stop.wait(wait):
         try:
             with SessionLocal() as db:
-                if _due(db):
+                if _due(db, since()):
                     run_once(db)
         except BackupError:
             pass  # already logged and recorded
         except Exception:  # noqa: BLE001 - the thread must keep going
             log.exception("Backup crashed")
-        wait = seconds_until(get_settings().backup_hour_utc)
+        wait, since = seconds_until(get_settings().backup_hour_utc), \
+            lambda: datetime.now(timezone.utc) - timedelta(hours=1)
 
 
 def start_background(first_delay: float = 900) -> bool:

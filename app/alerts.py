@@ -204,7 +204,7 @@ def _record(db: Session, settings: Settings, problems: list[Problem]) -> None:
                 db.execute(text("UPDATE alert_state SET title = :t, last_sent = :n WHERE key = :k"),
                            {"k": p.key, "t": p.title, "n": now})
     for key, row in open_.items():
-        if key in current:
+        if key in current or not _can_check(key, settings):
             continue
         if key == ERROR_KEY or key in EVENT_KEYS:  # events: no "resolved" mail, just allow the next alert
             if now - row.last_sent >= timedelta(hours=1):
@@ -214,6 +214,21 @@ def _record(db: Session, settings: Settings, problems: list[Problem]) -> None:
         if _send(settings, f"Resolved: {row.title}", f"This is working again. It started {since}."):
             db.execute(text("DELETE FROM alert_state WHERE key = :k"), {"k": key})
     db.commit()
+
+
+def _can_check(key: str, settings: Settings) -> bool:
+    """Whether this service runs the check behind ``key``. Services share alert_state, so one that lacks the
+    settings for a check (the transcription worker has no backup settings) must not mail "Resolved" for it."""
+    from app import backups, railway_audit
+    if key == "site_down":
+        return bool(settings.alert_watch_url)
+    if key.startswith("backup_"):
+        return backups.enabled(settings)
+    if key == "railway_audit_stale":
+        return railway_audit.enabled(settings)
+    if key in ("worker_down", "transcription_queue_stuck"):
+        return settings.transcribe == "worker"
+    return True
 
 
 def send_test(settings: Settings | None = None) -> bool:
