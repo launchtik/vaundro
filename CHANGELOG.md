@@ -151,6 +151,9 @@ gets them as they go out. New migrations (0015 to 0061) run on start.
 
 ### Running it
 
+- A restart earlier in the day no longer makes the server skip that night's database copy.
+  Alerts: a service without a check's settings (such as a transcription worker with no backup
+  settings) no longer sends "Resolved" for that check every few minutes.
 - Email: password reset links, the sign-up address check and notices, over SMTP or Resend's
   HTTPS API where SMTP is blocked ([docs/email.md](docs/email.md)).
 - Nightly encrypted database copy to Cloudflare R2 or S3 (`BACKUP_*`), checked at

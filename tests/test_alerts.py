@@ -112,6 +112,18 @@ def test_site_down(on, monkeypatch):
     assert "is not answering" in mail.outbox[0].subject
 
 
+def test_a_service_without_the_backup_settings_does_not_resolve_its_alert(on, monkeypatch):
+    # The web app (backup settings) and the worker (none) share alert_state: no Resolved/alert flip-flop.
+    _backups_on(monkeypatch, on)
+    worker = on.model_copy(update={"backup_s3_endpoint": None})
+    with SessionLocal() as db:
+        alerts.run_once(db)                     # web app: backup_stale opens
+        for _ in range(3):
+            assert alerts.run_once(db, worker) == []
+            alerts.run_once(db)
+    assert [m.subject for m in mail.outbox] == ["[Vaundro alert] The nightly database copy has not succeeded for over a day"]
+
+
 def test_only_one_container_checks_at_a_time(on):
     alerts.note_error("RuntimeError", "/x")
     with engine.connect() as other:

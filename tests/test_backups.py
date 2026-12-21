@@ -224,7 +224,21 @@ def test_stale_after_26_hours(clean):
         db.add(BackupRun(ok=True, key="old", bytes=10, started_at=old, finished_at=old))
         db.commit()
         assert backups.status(db, s)["stale"] is True
-        assert backups._due(db)
+        assert backups._due(db, backups.last_slot(18))
+
+
+def test_a_catch_up_copy_does_not_skip_the_next_daily_copy(clean):
+    # 20 Dec 2026: a copy at 02:54 (catch-up after a deploy) made the 18:00 run skip, and none ran for ~39 hours.
+    day = datetime(2026, 12, 20, tzinfo=timezone.utc)
+    with SessionLocal() as db:
+        at = day.replace(hour=2, minute=54)
+        db.add(BackupRun(ok=True, key="catch-up", bytes=10, started_at=at, finished_at=at))
+        db.commit()
+        assert backups.last_slot(18, day.replace(hour=18, minute=0, second=1)) == day.replace(hour=18)
+        assert backups.last_slot(18, day.replace(hour=10)) == day.replace(day=19, hour=18)
+        assert not backups._due(db, backups.last_slot(18, day.replace(hour=10)))   # restart at 10:00: no extra copy
+        assert backups._due(db, day.replace(hour=17))                              # daily run at 18:00: copies
+        assert backups._due(db, backups.last_slot(18, day.replace(hour=18, minute=5)))  # restart just after 18:00
 
 
 def test_healthz_backup(client, clean):
