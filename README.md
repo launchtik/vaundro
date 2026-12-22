@@ -64,6 +64,7 @@ Pro; its help centre says Enterprise only. If any of this is wrong, open
 an issue and we'll fix it. A longer comparison with Dovetail, including what
 Vaundro doesn't do yet: [vaundro.com/dovetail-alternative](https://vaundro.com/dovetail-alternative).
 Compared with Condens and Aurelius: [vaundro.com/vs-condens-aurelius](https://vaundro.com/vs-condens-aurelius).
+Compared with Marvin: [vaundro.com/vs-marvin](https://vaundro.com/vs-marvin).
 
 ## What it does
 

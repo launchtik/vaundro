@@ -175,7 +175,8 @@ def test_paid_plans_switch(tmp_path):
         pricing = index.split('id="pricing"', 1)[1].split("</section>", 1)[0]
         signup = 'href="https://app.vaundro.com/signup">Start free trial</a>'
         contact = 'href="mailto:hello@vaundro.com">Contact us</a>'
-        for page in (index, visible("dovetail-alternative.html"), visible("vs-condens-aurelius.html")):
+        for page in (index, visible("dovetail-alternative.html"), visible("vs-condens-aurelius.html"),
+                     visible("vs-marvin.html")):
             assert (signup in page) == enabled
             assert '#waitlist">Join' not in page
         assert 'id="waitlist-form"' not in index
