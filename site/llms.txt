@@ -30,6 +30,8 @@ Key facts:
 - [Vaundro vs Marvin](https://vaundro.com/vs-marvin): price, seats, AI, self-hosting and security, including where Marvin is ahead
 - [Vaundro vs Looppanel](https://vaundro.com/vs-looppanel): price, editors, transcription, AI and self-hosting, including where Looppanel is ahead
 - [Open-source Dovetail alternatives](https://vaundro.com/open-source-dovetail-alternatives): Vaundro, Taguette and QualCoder compared on self-hosting, team use, transcription, AI and moving from Dovetail
+- [Dovetail AI credits, explained](https://vaundro.com/dovetail-ai-credits): how Dovetail's credits work, cost per action at 15 cents a credit, and the 11 January 2027 change for older plans, from Dovetail's own pages
+- [Moving from Dovetail](https://vaundro.com/migrate-from-dovetail): export transcripts and the highlights CSV, import with a preview, what comes across and what doesn't
 
 ## Use cases
 
