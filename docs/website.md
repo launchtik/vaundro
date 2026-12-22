@@ -4,8 +4,8 @@ Notes for the static site in `site/`. They live here, outside `site/`, because C
 publishes every file in that folder. File names below are relative to `site/`.
 
 The static website: `index.html` and `style.css`,
-plus `dovetail-alternative.html` and `vs-condens-aurelius.html` (honest comparisons with
-Dovetail, Condens and Aurelius; recheck their facts against each company's own pages before
+plus `dovetail-alternative.html`, `vs-condens-aurelius.html` and `open-source-dovetail-alternatives.html` (honest comparisons with
+Dovetail, Condens and Aurelius, and with the open-source Taguette and QualCoder; recheck their facts against each company's own pages before
 each launch post, and update the date on each), and the trust pages `security.html`,
 `data.html`, `about.html` and `roadmap.html`, the "Get Vaundro" page `get.html` (where the demo
 bar and the end of the demo's "Start here" sheet send people: self-host or the hosted plans), the waitlist privacy notice `privacy.html` (the waitlist closed on 19 Dec 2026; the notice stays until the Kit list is deleted, by 6 Feb 2027) and

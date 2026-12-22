@@ -11,7 +11,7 @@ release:then -->
 Upload interview transcripts, highlight and tag the quotes that matter, search
 across every interview, and ask AI questions on your own API key. Claude can
 read it all through the built-in MCP server. Self-host it for free under
-AGPL-3.0; a hosted version is on the way. Website: [vaundro.com](https://vaundro.com).
+AGPL-3.0, or use the hosted service at [app.vaundro.com](https://app.vaundro.com). Website: [vaundro.com](https://vaundro.com).
 Try it without installing anything: [demo.vaundro.com](https://demo.vaundro.com).
 
 <p align="center"><img src="docs/demo.gif" width="960" alt="Vaundro demo: upload a transcript, highlight and tag a quote, search across interviews, add your own AI key"></p>
