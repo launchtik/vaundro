@@ -31,6 +31,14 @@ Key facts:
 - [Vaundro vs Looppanel](https://vaundro.com/vs-looppanel): price, editors, transcription, AI and self-hosting, including where Looppanel is ahead
 - [Open-source Dovetail alternatives](https://vaundro.com/open-source-dovetail-alternatives): Vaundro, Taguette and QualCoder compared on self-hosting, team use, transcription, AI and moving from Dovetail
 
+## Use cases
+
+- [Self-hosted qualitative research software](https://vaundro.com/self-hosted-qualitative-research-software): what Vaundro does on your own server, and what it isn't
+- [Customer interview analysis](https://vaundro.com/customer-interview-analysis-software): from transcript to quoted answer, with AI on your own key
+- [Free UX research repository](https://vaundro.com/free-ux-research-repository): what is free when you self-host, and what running it costs
+- [Self-hosted interview transcription](https://vaundro.com/self-hosted-interview-transcription): speaker labels, languages, speed and recording deletion
+- [Your interviews in Claude (MCP)](https://vaundro.com/mcp-user-research): what the read-only MCP server lets an assistant do, and how to connect
+
 ## Trust
 
 - [Security](https://vaundro.com/security): sign-in, workspace access, logs, storage, backups, AI keys, export and deletion, known limits, reporting a security problem

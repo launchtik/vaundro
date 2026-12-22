@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Self-hosted qualitative research software for interviews · Vaundro</title>
+  <meta name="description" content="Vaundro is open-source, self-hosted software for qualitative research on interviews: transcripts, highlights, tags, search and AI on your own key, on your own server.">
+  <link rel="canonical" href="https://vaundro.com/self-hosted-qualitative-research-software">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Vaundro">
+  <meta property="og:title" content="Self-hosted qualitative research software for interviews · Vaundro">
+  <meta property="og:description" content="Vaundro is open-source, self-hosted software for qualitative research on interviews: transcripts, highlights, tags, search and AI on your own key, on your own server.">
+  <meta property="og:url" content="https://vaundro.com/self-hosted-qualitative-research-software">
+  <meta property="og:image" content="https://vaundro.com/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Vaundro: every customer interview, in one place you own. The open-source research repository.">
+  <meta name="twitter:card" content="summary_large_image">
+  <!-- Structured data for search engines and AI assistants. Only facts the page states. -->
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "name": "Self-hosted qualitative research software",
+      "url": "https://vaundro.com/self-hosted-qualitative-research-software",
+      "about": {
+        "@id": "https://vaundro.com/#software"
+      },
+      "dateModified": "2026-12-22"
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Is Vaundro free to self-host?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. The full app is free under AGPL-3.0, with unlimited workspaces, editors and viewers. Hosted plans cost $29, $89 and $199 a month, never per seat, with a 14-day free trial."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What do I need to run it?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Docker with Compose, or Python 3.12 and Postgres 15 or newer. Transcription is optional and needs a few GB of memory while it works."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does AI work without sending data to a cloud provider?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes, with a local model through Ollama, vLLM, LM Studio or any OpenAI-compatible server on your network."
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
+  <link rel="stylesheet" href="style.css?v=caf37f74">
+  <link rel="stylesheet" href="pages.css?v=caf37f74">
+  <!-- release:if analytics | app_counter_url=https://app.vaundro.com/e | counter_url=https://demo.vaundro.com/e
+  <meta name="vaundro-counter" content="{{counter_url}}">
+  <meta name="vaundro-counter" content="{{app_counter_url}}">
+  <script src="/count.js" defer></script>
+  release:then -->
+  <meta name="vaundro-counter" content="https://demo.vaundro.com/e">
+  <meta name="vaundro-counter" content="https://app.vaundro.com/e">
+  <script src="/count.js" defer></script>
+  <!-- release:end -->
+</head>
+<body class="subpage">
+  <header class="top page">
+    <div class="wrap row">
+      <a class="logo" href="/" aria-label="Vaundro home">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>
+        Vaundro
+      </a>
+      <nav aria-label="Main">
+        <a href="/#pricing">Pricing</a>
+        <a href="/security">Security</a>
+        <!-- release:if repo_public | repo_url=https://github.com/launchtik/vaundro
+        <a href="{{repo_url}}">GitHub</a>
+        release:then -->
+        <a href="https://github.com/launchtik/vaundro">GitHub</a>
+        <!-- release:end -->
+        <!-- release:if paid_plans -->
+        <a href="https://app.vaundro.com/signup">Start free trial</a>
+        <!-- release:end -->
+        <a class="btn primary" href="https://demo.vaundro.com/">Try the live demo</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="wrap vs-intro">
+      <h1>Self-hosted qualitative research software.</h1>
+      <p class="lead">Vaundro is open-source software for working with interview transcripts on a server you control. You highlight and tag what people said, search across every interview, and ask AI questions with your own key or a local model. It is free to run yourself under the AGPL-3.0 license.</p>
+    </section>
+
+    <section class="wrap vs-sec" aria-labelledby="s0-title">
+      <h2 class="big" id="s0-title">What you can do</h2>
+      <ul>
+          <li><strong>Bring interviews in</strong> as transcript files (.vtt, .srt, .docx, .txt, .md, .json, .csv) or pasted text, or transcribe recordings on your server.</li>
+          <li><strong>Highlight and tag</strong> passages. Each tag counts highlights, interviews and participants, so one talkative person never looks like many.</li>
+          <li><strong>Search</strong> every transcript and highlight at once.</li>
+          <li><strong>AI themes, summaries and answers</strong> whose quotes are checked against the transcript, on your own AI key or a local model.</li>
+          <li><strong>Reports</strong> you can download as PDF.</li>
+      </ul>
+    </section>
+    <section class="wrap vs-sec" aria-labelledby="s1-title">
+      <h2 class="big" id="s1-title">Why self-host it</h2>
+      <ul>
+          <li>Interviews stay in your own Postgres database. A self-hosted install sends no analytics and no update checks.</li>
+          <li>Transcripts leave your server only when you send them to the AI provider you chose, or connect an assistant.</li>
+          <li>Workspace roles, an activity log and a log of who opened each transcript come with every install.</li>
+          <li>Owners can export or delete a whole workspace at any time.</li>
+      </ul>
+    </section>
+    <section class="wrap vs-sec" aria-labelledby="s2-title">
+      <h2 class="big" id="s2-title">What it isn't</h2>
+      <ul>
+          <li>Vaundro is built for interviews, not for coding large document sets the way academic QDA tools do. For that, see <a href="/open-source-dovetail-alternatives">how it compares with Taguette and QualCoder</a>.</li>
+          <li>There are no direct integrations yet: you upload files your meeting tool exports.</li>
+          <li>Single sign-on isn't available yet.</li>
+          <li>It is a new project, at version 0.1.</li>
+      </ul>
+    </section>
+
+    <section class="wrap vs-sec" aria-labelledby="faq-title">
+      <h2 class="big" id="faq-title">Questions</h2>
+      <h3>Is Vaundro free to self-host?</h3>
+      <p>Yes. The full app is free under AGPL-3.0, with unlimited workspaces, editors and viewers. Hosted plans cost $29, $89 and $199 a month, never per seat, with a 14-day free trial.</p>
+      <h3>What do I need to run it?</h3>
+      <p>Docker with Compose, or Python 3.12 and Postgres 15 or newer. Transcription is optional and needs a few GB of memory while it works.</p>
+      <h3>Does AI work without sending data to a cloud provider?</h3>
+      <p>Yes, with a local model through Ollama, vLLM, LM Studio or any OpenAI-compatible server on your network.</p>
+      <div class="cta vs-cta">
+        <!-- release:if not paid_plans (off)
+        <a class="btn primary" href="/#pricing">Hosted plans open 7 January</a>
+        release:end -->
+        <!-- release:if paid_plans -->
+        <a class="btn primary" href="https://app.vaundro.com/signup">Start free trial</a>
+        <!-- release:end -->
+        <a class="btn" href="https://demo.vaundro.com/">Try the demo</a>
+        <!-- release:if repo_public | repo_url=https://github.com/launchtik/vaundro
+        <a class="btn" href="{{repo_url}}#quick-start-docker">Self-host for free</a>
+        release:then -->
+        <a class="btn" href="https://github.com/launchtik/vaundro#quick-start-docker">Self-host for free</a>
+        <!-- release:end -->
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <nav class="foot-links" aria-label="More about Vaundro">
+        <a href="https://demo.vaundro.com/">Demo</a>
+        <a href="/dovetail-alternative">Vaundro vs Dovetail</a>
+        <a href="/vs-condens-aurelius">Vaundro vs Condens and Aurelius</a>
+        <a href="/vs-marvin">Vaundro vs Marvin</a>
+        <a href="/self-hosted-qualitative-research-software">Self-hosted qualitative research software</a>
+        <a href="/customer-interview-analysis-software">Customer interview analysis</a>
+        <a href="/free-ux-research-repository">Free UX research repository</a>
+        <a href="/self-hosted-interview-transcription">Self-hosted interview transcription</a>
+        <a href="/mcp-user-research">Your interviews in Claude (MCP)</a>
+        <a href="/terms">Terms</a>
+        <a href="/privacy-policy">Privacy Policy</a>
+        <a href="/dpa">DPA</a>
+        <a href="/privacy">Waitlist privacy notice</a>
+        <a href="mailto:hello@vaundro.com">Contact</a>
+        <!-- release:if repo_public | repo_url=https://github.com/launchtik/vaundro
+        <a href="{{repo_url}}">GitHub</a>
+        <a href="{{repo_url}}/tree/main/docs#readme">Documentation</a>
+        release:then -->
+        <a href="https://github.com/launchtik/vaundro">GitHub</a>
+        <a href="https://github.com/launchtik/vaundro/tree/main/docs#readme">Documentation</a>
+        <!-- release:end -->
+        <a href="/security">Security</a>
+        <a href="/data">Data handling</a>
+        <a href="/about">About</a>
+        <a href="/roadmap">Roadmap</a>
+      </nav>
+            <p>Vaundro is open source under the AGPL-3.0 license.</p>
+    </div>
+  </footer>
+  <script src="smooth-scroll.js?v=caf37f74" defer></script>
+  <script src="pages.js?v=caf37f74" defer></script>
+</body>
+</html>
