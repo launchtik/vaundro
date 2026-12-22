@@ -107,6 +107,21 @@ def test_site_beacon_takes_only_known_names(counting, client):
     assert "example" not in all_stored_text()
 
 
+def test_site_beacon_ignores_a_closed_page(counting):
+    import asyncio
+
+    from starlette.requests import ClientDisconnect
+
+    from app import usage_web
+
+    class Gone:
+        async def body(self):
+            raise ClientDisconnect
+
+    assert asyncio.run(usage_web.beacon(Gone())).status_code == 204
+    assert counts() == {}
+
+
 def test_site_daily_cap(counting, client, monkeypatch):
     monkeypatch.setattr(usage, "SITE_DAILY_CAP", 3)
     for _ in range(5):
