@@ -2,7 +2,7 @@
 
 The feature built from this is described in [search-by-meaning.md](search-by-meaning.md).
 
-Master plan step 64. Before building search by meaning, small embedding models that can run on
+Before building search by meaning, small embedding models that can run on
 Vaundro's own server were measured against the word search Vaundro has today. Nothing here is built
 into the app yet; this page is the evidence for choosing a model.
 

@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>API · Vaundro docs</title>
+  <meta name="description" content="Everything you can do with research in Vaundro&#x27;s pages, you can also do through its JSON API: workspaces, projects, transcripts, highlights, tags, search…">
+  <link rel="canonical" href="https://vaundro.com/docs/api">
+  <meta property="og:title" content="API · Vaundro docs">
+  <meta property="og:description" content="Everything you can do with research in Vaundro&#x27;s pages, you can also do through its JSON API: workspaces, projects, transcripts, highlights, tags, search…">
+  <meta property="og:url" content="https://vaundro.com/docs/api">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Vaundro">
+  <meta property="og:image" content="https://vaundro.com/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Vaundro: every customer interview, in one place you own. The open-source research repository.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="/style.css?v=caf37f74">
+  <link rel="stylesheet" href="/pages.css?v=caf37f74">
+  <meta name="vaundro-counter" content="https://demo.vaundro.com/e">
+  <meta name="vaundro-counter" content="https://app.vaundro.com/e">
+  <script src="/count.js" defer></script>
+  <link rel="stylesheet" href="/docs/docs.css">
+</head>
+<body class="subpage">
+  <header class="top page">
+    <div class="wrap row">
+      <a class="logo" href="/" aria-label="Vaundro home">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>
+        Vaundro
+      </a>
+      <nav aria-label="Main">
+        <a href="/#pricing">Pricing</a>
+        <a href="/security">Security</a>
+        <a href="/docs/" aria-current="page">Docs</a>
+        <a href="https://github.com/launchtik/vaundro">GitHub</a>
+        <a href="https://app.vaundro.com/signup">Start free trial</a>
+        <a class="btn primary" href="https://demo.vaundro.com/">Try the live demo</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap docs">
+    <nav class="docs-nav" aria-label="Guides">
+      <p>Start here</p>
+      <ul>
+        <li><a href="/docs/hosted-guide">Using Vaundro on app.vaundro.com</a></li>
+        <li><a href="/docs/faq">Questions people ask</a></li>
+      </ul>
+      <p>Run it</p>
+      <ul>
+        <li><a href="/docs/installation">Installing Vaundro</a></li>
+        <li><a href="/docs/configuration">Configuration</a></li>
+        <li><a href="/docs/email">Email</a></li>
+        <li><a href="/docs/notifications">Notifications by email</a></li>
+        <li><a href="/docs/updating">Updating Vaundro</a></li>
+        <li><a href="/docs/backups">Backups and restoring</a></li>
+        <li><a href="/docs/webhooks">Webhooks</a></li>
+        <li><a href="/docs/tag-rules">Tagging rules</a></li>
+        <li><a href="/docs/automations">Automations</a></li>
+        <li><a href="/docs/redaction">Redacting sensitive details</a></li>
+        <li><a href="/docs/tag-suggestions">Suggested tags</a></li>
+        <li><a href="/docs/collections">Collections</a></li>
+        <li><a href="/docs/recycle-bin">Recycle bin and version history</a></li>
+        <li><a href="/docs/keyboard-shortcuts">Keyboard shortcuts</a></li>
+        <li><a href="/docs/alerts">Alerts by email</a></li>
+        <li><a href="/docs/error-reports">Error reports</a></li>
+        <li><a href="/docs/admin-dashboard">Operator dashboard</a></li>
+        <li><a href="/docs/troubleshooting">Troubleshooting</a></li>
+      </ul>
+      <p>AI and transcription</p>
+      <ul>
+        <li><a href="/docs/ai-providers">AI providers</a></li>
+        <li><a href="/docs/local-ai">Local AI</a></li>
+        <li><a href="/docs/transcription">Transcribing recordings on your own server</a></li>
+        <li><a href="/docs/search-by-meaning">Search by meaning</a></li>
+        <li><a href="/docs/semantic-search">Search by meaning: model benchmark</a></li>
+        <li><a href="/docs/team-ai">The team&#x27;s AI: history, instructions and question templates</a></li>
+      </ul>
+      <p>Bring your research in, and take it out</p>
+      <ul>
+        <li><a href="/docs/imports">Imports and moving to Vaundro</a></li>
+        <li><a href="/docs/export-import">Workspace export and import</a></li>
+        <li><a href="/docs/recorder-formats">Call recorder and note-taker exports</a></li>
+        <li><a href="/docs/mcp">Use your interviews from Claude (MCP)</a></li>
+        <li><a href="/docs/api" aria-current="page">API</a></li>
+      </ul>
+      <p>More guides</p>
+      <ul>
+        <li><a href="/docs/accessibility">Accessibility review</a></li>
+        <li><a href="/docs/client-portals">Client portals</a></li>
+        <li><a href="/docs/comments">Comments, mentions and the inbox</a></li>
+        <li><a href="/docs/decisions">Decision notes</a></li>
+        <li><a href="/docs/integrations">Integrations</a></li>
+        <li><a href="/docs/organization">Organization admin (Business)</a></li>
+        <li><a href="/docs/reports">Research reports</a></li>
+        <li><a href="/docs/retention">Retention rules</a></li>
+        <li><a href="/docs/roles">Roles</a></li>
+        <li><a href="/docs/support">Help and support requests</a></li>
+      </ul>
+    </nav>
+    <article class="prose">
+      <p class="crumb"><a href="/docs/">Docs</a></p>
+      <h1>API</h1>
+<p>Everything you can do with research in Vaundro's pages, you can also do through its JSON
+API: workspaces, projects, transcripts, highlights, tags, search, exports, logs, the Dovetail
+import, AI and recordings. Members, invites, API tokens and passwords are managed in the web
+pages and the <code>vaundro</code> command only.</p>
+<p>The full reference, with every endpoint and field, is on your own server at <strong><code>/docs</code></strong>
+(OpenAPI). Every address below starts with <code>/api/v1</code>.</p>
+<h2 id="signing-in">Signing in</h2>
+<p>Create a token under <strong>Account</strong> and send it in a header:</p>
+<pre><code class="language-sh">curl -H &quot;Authorization: Bearer vd_...&quot; https://research.example.com/api/v1/me
+</code></pre>
+<ul>
+<li>A <strong>read</strong> token can only read. A <strong>write</strong> token can also change things.</li>
+<li>A token sees the workspaces its account sees, with that account's role in each: a viewer's
+  write token still can't edit.</li>
+<li>Only a hash of the token is stored, so copy it when you create it. Delete it under
+  <strong>Account</strong> when you no longer need it.</li>
+<li>Token creation and deletion are written to the activity log; every transcript read
+  through the API is written to the transcript access log.</li>
+<li>On Vaundro's hosted plans, each token can make 60 (Starter), 120 (Team and the free trial) or
+  300 (Business) API and MCP requests a minute, the highest of its account's workspaces' plans.
+  Past that, requests get <code>429</code> with a <code>Retry-After</code> header in seconds. Self-hosted servers have
+  no limit.</li>
+</ul>
+<h3 id="service-accounts">Service accounts</h3>
+<p>For scripts and other tools, an owner can add a <strong>service account</strong> under <strong>Members</strong>, then
+<strong>Service accounts</strong>: a member of one workspace with a name, a role (editor or viewer, never owner)
+and its own API tokens. It can't sign in to the web app, can't join another workspace, gets no
+email, and is listed apart from people. Its tokens work like anyone's and stop working the moment
+they're revoked or the account is removed; both are written to the activity log. A workspace can
+have 20. On the hosted service they're part of the Business plan, and an editor service account
+counts against the plan's editors.</p>
+<p>From a browser session, pages can also call the API; writes must come from the same site.</p>
+<h2 id="examples">Examples</h2>
+<p>List your workspaces, then a workspace's projects:</p>
+<pre><code class="language-sh">curl -H &quot;Authorization: Bearer $TOKEN&quot; $URL/api/v1/workspaces
+curl -H &quot;Authorization: Bearer $TOKEN&quot; $URL/api/v1/workspaces/WORKSPACE_ID/projects
+</code></pre>
+<p>Each project has <code>private</code>. A private project is seen only by the workspace's owners and the
+people added to it, so other accounts don't get it in lists, searches or tag counts, and its
+own routes answer 404 for them. Who can see a project is changed on its page under Project
+settings.</p>
+<p>Add a transcript to a project (with a write token):</p>
+<pre><code class="language-sh">curl -X POST -H &quot;Authorization: Bearer $TOKEN&quot; -H &quot;Content-Type: application/json&quot; \
+  $URL/api/v1/projects/PROJECT_ID/transcripts \
+  -d '{&quot;title&quot;: &quot;Interview with Hana&quot;, &quot;participant&quot;: &quot;Hana&quot;, &quot;interview_date&quot;: &quot;2027-01-12&quot;,
+       &quot;body&quot;: &quot;Interviewer: How do you do invoicing today?\nHana: Mostly in a spreadsheet.&quot;}'
+</code></pre>
+<p>Upload a transcript file (<code>.vtt</code>, <code>.srt</code>, <code>.docx</code>, <code>.txt</code>, <code>.md</code>, <code>.json</code>, <code>.csv</code>):</p>
+<pre><code class="language-sh">curl -X POST -H &quot;Authorization: Bearer $TOKEN&quot; -F file=@interview.vtt \
+  $URL/api/v1/projects/PROJECT_ID/transcripts/upload
+</code></pre>
+<p>Text that is already in the project is refused with 409, so nothing is added twice by
+accident; send <code>allow_duplicate</code> (<code>"allow_duplicate": true</code> in JSON, <code>-F allow_duplicate=true</code>
+for a file) to add it anyway. <code>.../transcripts/upload-batch</code> uploads many files as one import
+that can be undone; see <a href="/docs/imports#in-the-api">imports.md</a>.</p>
+<p>Search a workspace:</p>
+<pre><code class="language-sh">curl -G -H &quot;Authorization: Bearer $TOKEN&quot; --data-urlencode &quot;q=bank connection&quot; \
+  $URL/api/v1/workspaces/WORKSPACE_ID/search
+</code></pre>
+<p>Ask a question across projects (Team and Business on the hosted service; leave out <code>project_ids</code>
+to use every project you can see):</p>
+<pre><code class="language-sh">curl -X POST -H &quot;Authorization: Bearer $TOKEN&quot; -H &quot;Content-Type: application/json&quot; \
+  $URL/api/v1/workspaces/WORKSPACE_ID/ai/ask \
+  -d '{&quot;question&quot;: &quot;What complaints keep coming up?&quot;, &quot;project_ids&quot;: [&quot;PROJECT_A&quot;, &quot;PROJECT_B&quot;]}'
+</code></pre>
+<p>The answer has <code>citations</code> (each with its project, interview and whether the quote was found
+word for word), <code>projects</code> (quotes, interviews and participants per project), <code>scope</code> and
+<code>limitations</code>. Earlier answers are at <code>GET /api/v1/workspaces/WORKSPACE_ID/ai/answers</code>.</p>
+<p>Weigh the evidence for a claim, or for a decision note (editors and owners; bring your own key):</p>
+<pre><code class="language-sh">curl -X POST -H &quot;Authorization: Bearer $TOKEN&quot; -H &quot;Content-Type: application/json&quot; \
+  $URL/api/v1/workspaces/WORKSPACE_ID/ai/evidence \
+  -d '{&quot;claim&quot;: &quot;Pricing is the main reason teams churn&quot;, &quot;project_ids&quot;: [&quot;PROJECT_A&quot;]}'
+</code></pre>
+<p>Send <code>decision_id</code> instead of (or with) <code>claim</code> to weigh a decision note; its project is always
+read. The check has <code>evidence</code> (each quote with <code>stance</code>, <code>basis</code> explicit or inferred, and
+whether it was found word for word), <code>contradictions</code> (two cited quotes each), <code>interviews</code>
+(counts per group, including interviews read in full that didn't discuss the claim) and
+<code>limitations</code>. These are counts of interviews, not a survey. Earlier checks are at
+<code>GET /api/v1/workspaces/WORKSPACE_ID/ai/evidence</code>.</p>
+<p>Download a workspace export, and import one into an empty workspace (owners;
+<a href="/docs/export-import">export-import.md</a>):</p>
+<pre><code class="language-sh">curl -H &quot;Authorization: Bearer $TOKEN&quot; -o export.zip $URL/api/v1/workspaces/WORKSPACE_ID/export
+curl -H &quot;Authorization: Bearer $TOKEN&quot; -F file=@export.zip \
+  &quot;$URL/api/v1/workspaces/WORKSPACE_ID/import?dry_run=true&amp;add_members=true&quot;
+</code></pre>
+<p>Leave out <code>dry_run=true</code> to import. A file that can't be imported gets <code>422</code> and nothing is
+written.</p>
+<h2 id="answers-and-errors">Answers and errors</h2>
+<ul>
+<li><code>401</code>: no token, or the token isn't valid.</li>
+<li><code>403</code>: you're a member, but your role doesn't allow this.</li>
+<li><code>404</code>: the item doesn't exist, or you're not a member of its workspace (Vaundro doesn't
+  say which).</li>
+<li><code>413</code>: the text is too long for one AI request (<code>AI_MAX_INPUT_CHARS</code>).</li>
+<li>Errors come as <code>{"detail": "..."}</code> with a message meant for people.</li>
+</ul>
+<h2 id="health-checks">Health checks</h2>
+<ul>
+<li><code>GET /healthz</code> answers <code>{"status": "ok"}</code> when the app can reach its database. Use it for
+  uptime checks and load balancers.</li>
+<li><code>GET /healthz/railway-audit</code> shows whether copying Railway's audit log is working (only
+  times and counts).</li>
+</ul>
+<p>Vaundro is at version 0.1, so the API can still change between releases.
+Read <a href="https://github.com/launchtik/vaundro/blob/main/CHANGELOG.md">CHANGELOG.md</a> before you update.</p>
+      <p class="source">Source: <a href="https://github.com/launchtik/vaundro/blob/main/docs/api.md">docs/api.md</a> on GitHub.</p>
+    </article>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <nav class="foot-links" aria-label="More about Vaundro">
+        <a href="https://demo.vaundro.com/">Demo</a>
+        <a href="/dovetail-alternative">Vaundro vs Dovetail</a>
+        <a href="/vs-condens-aurelius">Vaundro vs Condens and Aurelius</a>
+        <a href="/vs-marvin">Vaundro vs Marvin</a>
+        <a href="/terms">Terms</a>
+        <a href="/privacy-policy">Privacy Policy</a>
+        <a href="/dpa">DPA</a>
+        <a href="/privacy">Waitlist privacy notice</a>
+        <a href="mailto:hello@vaundro.com">Contact</a>
+        <a href="https://github.com/launchtik/vaundro">GitHub</a>
+        <a href="/docs/">Documentation</a>
+        <a href="/security">Security</a>
+        <a href="/data">Data handling</a>
+        <a href="/about">About</a>
+        <a href="/roadmap">Roadmap</a>
+      </nav>
+      <p>Vaundro is open source under the AGPL-3.0 license.</p>
+    </div>
+  </footer>
+  <script src="smooth-scroll.js?v=caf37f74" defer></script>
+  <script src="pages.js?v=caf37f74" defer></script>
+</body>
+</html>

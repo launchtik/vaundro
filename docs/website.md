@@ -59,6 +59,14 @@ Before publishing:
    block. Don't edit a block's comment markers by hand: the tests fail if a page doesn't match
    `release.toml`. See `docs/release-checklist.md`.
 
+The documentation at `/docs` (`docs/*.html`, styled by `docs/docs.css` on top of `style.css` and
+`pages.css`) is built from the guides in the repository's `docs/` folder by `python3 scripts/build_docs_pages.py`
+(needs `pip install markdown`): one page a guide, grouped as `docs/README.md` lists them, with the header and
+footer copied from `security.html`. It also writes the docs block in `sitemap.xml` and the Documentation
+section of `llms.txt`. Run it and commit after changing a guide, `docs/README.md`, or `security.html`'s header
+or footer; `tests/test_docs_site.py` fails until you do. The maintainer-only guides listed in `INTERNAL` at the top
+of the script, `docs/agent-briefs/` and `docs/legal/` stay off the site.
+
 Links between pages use the clean addresses Cloudflare Pages serves (`/security`, not
 `security.html`), so preview with `npx wrangler pages dev site`; `python -m http.server -d site 8080`
 shows each page, but its links to other pages need `.html` added by hand.

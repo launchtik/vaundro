@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The team&#x27;s AI: history, instructions and question templates · Vaundro docs</title>
+  <meta name="description" content="AI history in the sidebar lists every question anyone has asked the AI in the workspace, newest first: the question, who asked it, when, and the project…">
+  <link rel="canonical" href="https://vaundro.com/docs/team-ai">
+  <meta property="og:title" content="The team&#x27;s AI: history, instructions and question templates · Vaundro docs">
+  <meta property="og:description" content="AI history in the sidebar lists every question anyone has asked the AI in the workspace, newest first: the question, who asked it, when, and the project…">
+  <meta property="og:url" content="https://vaundro.com/docs/team-ai">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Vaundro">
+  <meta property="og:image" content="https://vaundro.com/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Vaundro: every customer interview, in one place you own. The open-source research repository.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="/style.css?v=caf37f74">
+  <link rel="stylesheet" href="/pages.css?v=caf37f74">
+  <meta name="vaundro-counter" content="https://demo.vaundro.com/e">
+  <meta name="vaundro-counter" content="https://app.vaundro.com/e">
+  <script src="/count.js" defer></script>
+  <link rel="stylesheet" href="/docs/docs.css">
+</head>
+<body class="subpage">
+  <header class="top page">
+    <div class="wrap row">
+      <a class="logo" href="/" aria-label="Vaundro home">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>
+        Vaundro
+      </a>
+      <nav aria-label="Main">
+        <a href="/#pricing">Pricing</a>
+        <a href="/security">Security</a>
+        <a href="/docs/" aria-current="page">Docs</a>
+        <a href="https://github.com/launchtik/vaundro">GitHub</a>
+        <a href="https://app.vaundro.com/signup">Start free trial</a>
+        <a class="btn primary" href="https://demo.vaundro.com/">Try the live demo</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap docs">
+    <nav class="docs-nav" aria-label="Guides">
+      <p>Start here</p>
+      <ul>
+        <li><a href="/docs/hosted-guide">Using Vaundro on app.vaundro.com</a></li>
+        <li><a href="/docs/faq">Questions people ask</a></li>
+      </ul>
+      <p>Run it</p>
+      <ul>
+        <li><a href="/docs/installation">Installing Vaundro</a></li>
+        <li><a href="/docs/configuration">Configuration</a></li>
+        <li><a href="/docs/email">Email</a></li>
+        <li><a href="/docs/notifications">Notifications by email</a></li>
+        <li><a href="/docs/updating">Updating Vaundro</a></li>
+        <li><a href="/docs/backups">Backups and restoring</a></li>
+        <li><a href="/docs/webhooks">Webhooks</a></li>
+        <li><a href="/docs/tag-rules">Tagging rules</a></li>
+        <li><a href="/docs/automations">Automations</a></li>
+        <li><a href="/docs/redaction">Redacting sensitive details</a></li>
+        <li><a href="/docs/tag-suggestions">Suggested tags</a></li>
+        <li><a href="/docs/collections">Collections</a></li>
+        <li><a href="/docs/recycle-bin">Recycle bin and version history</a></li>
+        <li><a href="/docs/keyboard-shortcuts">Keyboard shortcuts</a></li>
+        <li><a href="/docs/alerts">Alerts by email</a></li>
+        <li><a href="/docs/error-reports">Error reports</a></li>
+        <li><a href="/docs/admin-dashboard">Operator dashboard</a></li>
+        <li><a href="/docs/troubleshooting">Troubleshooting</a></li>
+      </ul>
+      <p>AI and transcription</p>
+      <ul>
+        <li><a href="/docs/ai-providers">AI providers</a></li>
+        <li><a href="/docs/local-ai">Local AI</a></li>
+        <li><a href="/docs/transcription">Transcribing recordings on your own server</a></li>
+        <li><a href="/docs/search-by-meaning">Search by meaning</a></li>
+        <li><a href="/docs/semantic-search">Search by meaning: model benchmark</a></li>
+        <li><a href="/docs/team-ai" aria-current="page">The team&#x27;s AI: history, instructions and question templates</a></li>
+      </ul>
+      <p>Bring your research in, and take it out</p>
+      <ul>
+        <li><a href="/docs/imports">Imports and moving to Vaundro</a></li>
+        <li><a href="/docs/export-import">Workspace export and import</a></li>
+        <li><a href="/docs/recorder-formats">Call recorder and note-taker exports</a></li>
+        <li><a href="/docs/mcp">Use your interviews from Claude (MCP)</a></li>
+        <li><a href="/docs/api">API</a></li>
+      </ul>
+      <p>More guides</p>
+      <ul>
+        <li><a href="/docs/accessibility">Accessibility review</a></li>
+        <li><a href="/docs/client-portals">Client portals</a></li>
+        <li><a href="/docs/comments">Comments, mentions and the inbox</a></li>
+        <li><a href="/docs/decisions">Decision notes</a></li>
+        <li><a href="/docs/integrations">Integrations</a></li>
+        <li><a href="/docs/organization">Organization admin (Business)</a></li>
+        <li><a href="/docs/reports">Research reports</a></li>
+        <li><a href="/docs/retention">Retention rules</a></li>
+        <li><a href="/docs/roles">Roles</a></li>
+        <li><a href="/docs/support">Help and support requests</a></li>
+      </ul>
+    </nav>
+    <article class="prose">
+      <p class="crumb"><a href="/docs/">Docs</a></p>
+      <h1>The team&#x27;s AI: history, instructions and question templates</h1>
+<h2 id="ai-history">AI history</h2>
+<p><strong>AI history</strong> in the sidebar lists every question anyone has asked the AI in the workspace, newest first: the
+question, who asked it, when, and the project (or projects) it was asked of. Search it by words or filter it by
+person, and open any answer. Editors get an <strong>Ask again</strong> link that puts the same question back in the box.</p>
+<p>The page only lists answers you could open anyway. A question about a private project you aren't on doesn't appear,
+and neither does a question across projects that includes one.</p>
+<p>Answers saved before this page existed show "Someone" as the person who asked.</p>
+<p>AI history comes with the Team and Business plans on the hosted service. On Starter, each project's AI page still
+shows the answers asked there.</p>
+<h2 id="ai-instructions">AI instructions</h2>
+<p>A workspace owner can write a short note the AI reads before every theme, summary, answer and evidence check in the
+workspace, under <strong>AI instructions and templates</strong> (linked from AI settings on the workspace page). Use it for how
+your team talks:</p>
+<blockquote>
+<p>Our customers are finance teams. Call them customers, not users. Spell it "sign-up".</p>
+</blockquote>
+<p>The note can't change the rules that keep answers to quoted interview material: the AI is told those rules win. It
+is sent to the AI service you chose, with the rest of each request. Up to 2,000 characters.</p>
+<p>On a Business plan, the organization can also add instructions for all its workspaces, and limit which AI
+providers and servers they use (<a href="/docs/organization#ai-policy">organization.md</a>).</p>
+<p>AI instructions come with the Team and Business plans. If the plan no longer includes them, the note is kept but not
+sent, and an owner can still remove it.</p>
+<h2 id="question-templates">Question templates</h2>
+<p>Every question box (a project's AI page and <strong>Ask across projects</strong>) has <strong>Start from a template</strong>. Picking one only
+fills in the box; nothing is sent until someone presses <strong>Ask</strong>.</p>
+<ul>
+<li>Every workspace gets a few built-in research questions, on every plan.</li>
+<li>Teams on the Team and Business plans can add their own (up to 50). Editors add and delete them on <strong>AI
+  instructions and templates</strong>. The team's own come first.</li>
+</ul>
+<h2 id="export">Export</h2>
+<p>The instructions and templates are part of the workspace export and come back with an import. Who asked each project
+answer isn't exported yet; answers across projects keep who asked them.</p>
+      <p class="source">Source: <a href="https://github.com/launchtik/vaundro/blob/main/docs/team-ai.md">docs/team-ai.md</a> on GitHub.</p>
+    </article>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <nav class="foot-links" aria-label="More about Vaundro">
+        <a href="https://demo.vaundro.com/">Demo</a>
+        <a href="/dovetail-alternative">Vaundro vs Dovetail</a>
+        <a href="/vs-condens-aurelius">Vaundro vs Condens and Aurelius</a>
+        <a href="/vs-marvin">Vaundro vs Marvin</a>
+        <a href="/terms">Terms</a>
+        <a href="/privacy-policy">Privacy Policy</a>
+        <a href="/dpa">DPA</a>
+        <a href="/privacy">Waitlist privacy notice</a>
+        <a href="mailto:hello@vaundro.com">Contact</a>
+        <a href="https://github.com/launchtik/vaundro">GitHub</a>
+        <a href="/docs/">Documentation</a>
+        <a href="/security">Security</a>
+        <a href="/data">Data handling</a>
+        <a href="/about">About</a>
+        <a href="/roadmap">Roadmap</a>
+      </nav>
+      <p>Vaundro is open source under the AGPL-3.0 license.</p>
+    </div>
+  </footer>
+  <script src="smooth-scroll.js?v=caf37f74" defer></script>
+  <script src="pages.js?v=caf37f74" defer></script>
+</body>
+</html>

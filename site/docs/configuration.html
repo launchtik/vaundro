@@ -1,0 +1,1120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Configuration · Vaundro docs</title>
+  <meta name="description" content="Every setting is an environment variable. With Docker Compose, put them in the .env file next to docker-compose.yml and run docker compose up -d again…">
+  <link rel="canonical" href="https://vaundro.com/docs/configuration">
+  <meta property="og:title" content="Configuration · Vaundro docs">
+  <meta property="og:description" content="Every setting is an environment variable. With Docker Compose, put them in the .env file next to docker-compose.yml and run docker compose up -d again…">
+  <meta property="og:url" content="https://vaundro.com/docs/configuration">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Vaundro">
+  <meta property="og:image" content="https://vaundro.com/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Vaundro: every customer interview, in one place you own. The open-source research repository.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="/style.css?v=caf37f74">
+  <link rel="stylesheet" href="/pages.css?v=caf37f74">
+  <meta name="vaundro-counter" content="https://demo.vaundro.com/e">
+  <meta name="vaundro-counter" content="https://app.vaundro.com/e">
+  <script src="/count.js" defer></script>
+  <link rel="stylesheet" href="/docs/docs.css">
+</head>
+<body class="subpage">
+  <header class="top page">
+    <div class="wrap row">
+      <a class="logo" href="/" aria-label="Vaundro home">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>
+        Vaundro
+      </a>
+      <nav aria-label="Main">
+        <a href="/#pricing">Pricing</a>
+        <a href="/security">Security</a>
+        <a href="/docs/" aria-current="page">Docs</a>
+        <a href="https://github.com/launchtik/vaundro">GitHub</a>
+        <a href="https://app.vaundro.com/signup">Start free trial</a>
+        <a class="btn primary" href="https://demo.vaundro.com/">Try the live demo</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap docs">
+    <nav class="docs-nav" aria-label="Guides">
+      <p>Start here</p>
+      <ul>
+        <li><a href="/docs/hosted-guide">Using Vaundro on app.vaundro.com</a></li>
+        <li><a href="/docs/faq">Questions people ask</a></li>
+      </ul>
+      <p>Run it</p>
+      <ul>
+        <li><a href="/docs/installation">Installing Vaundro</a></li>
+        <li><a href="/docs/configuration" aria-current="page">Configuration</a></li>
+        <li><a href="/docs/email">Email</a></li>
+        <li><a href="/docs/notifications">Notifications by email</a></li>
+        <li><a href="/docs/updating">Updating Vaundro</a></li>
+        <li><a href="/docs/backups">Backups and restoring</a></li>
+        <li><a href="/docs/webhooks">Webhooks</a></li>
+        <li><a href="/docs/tag-rules">Tagging rules</a></li>
+        <li><a href="/docs/automations">Automations</a></li>
+        <li><a href="/docs/redaction">Redacting sensitive details</a></li>
+        <li><a href="/docs/tag-suggestions">Suggested tags</a></li>
+        <li><a href="/docs/collections">Collections</a></li>
+        <li><a href="/docs/recycle-bin">Recycle bin and version history</a></li>
+        <li><a href="/docs/keyboard-shortcuts">Keyboard shortcuts</a></li>
+        <li><a href="/docs/alerts">Alerts by email</a></li>
+        <li><a href="/docs/error-reports">Error reports</a></li>
+        <li><a href="/docs/admin-dashboard">Operator dashboard</a></li>
+        <li><a href="/docs/troubleshooting">Troubleshooting</a></li>
+      </ul>
+      <p>AI and transcription</p>
+      <ul>
+        <li><a href="/docs/ai-providers">AI providers</a></li>
+        <li><a href="/docs/local-ai">Local AI</a></li>
+        <li><a href="/docs/transcription">Transcribing recordings on your own server</a></li>
+        <li><a href="/docs/search-by-meaning">Search by meaning</a></li>
+        <li><a href="/docs/semantic-search">Search by meaning: model benchmark</a></li>
+        <li><a href="/docs/team-ai">The team&#x27;s AI: history, instructions and question templates</a></li>
+      </ul>
+      <p>Bring your research in, and take it out</p>
+      <ul>
+        <li><a href="/docs/imports">Imports and moving to Vaundro</a></li>
+        <li><a href="/docs/export-import">Workspace export and import</a></li>
+        <li><a href="/docs/recorder-formats">Call recorder and note-taker exports</a></li>
+        <li><a href="/docs/mcp">Use your interviews from Claude (MCP)</a></li>
+        <li><a href="/docs/api">API</a></li>
+      </ul>
+      <p>More guides</p>
+      <ul>
+        <li><a href="/docs/accessibility">Accessibility review</a></li>
+        <li><a href="/docs/client-portals">Client portals</a></li>
+        <li><a href="/docs/comments">Comments, mentions and the inbox</a></li>
+        <li><a href="/docs/decisions">Decision notes</a></li>
+        <li><a href="/docs/integrations">Integrations</a></li>
+        <li><a href="/docs/organization">Organization admin (Business)</a></li>
+        <li><a href="/docs/reports">Research reports</a></li>
+        <li><a href="/docs/retention">Retention rules</a></li>
+        <li><a href="/docs/roles">Roles</a></li>
+        <li><a href="/docs/support">Help and support requests</a></li>
+      </ul>
+    </nav>
+    <article class="prose">
+      <p class="crumb"><a href="/docs/">Docs</a></p>
+      <h1>Configuration</h1>
+<p>Every setting is an environment variable. With Docker Compose, put them in the <code>.env</code> file
+next to <code>docker-compose.yml</code> and run <code>docker compose up -d</code> again; every line in <code>.env</code> reaches
+the app and the transcription worker. Without Docker, set them in the environment or in a
+<code>.env</code> file in the directory you start Vaundro from. Blank values count as unset.</p>
+<p>Only <code>SECRET_KEY</code> matters on day one. Everything else has a working default.</p>
+<p><code>tests/test_docs.py</code> checks that every setting in <code>app/config.py</code> is listed here, so a new
+setting can't be added without documenting it.</p>
+<h2 id="basics">Basics</h2>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Default</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>DATABASE_URL</code></td>
+<td><code>postgresql+psycopg://app:app@localhost:5432/app</code></td>
+<td>Postgres 15 or newer. <code>postgres://</code> and <code>postgresql://</code> addresses from hosts such as Railway are accepted as they are. Docker Compose sets this for you</td>
+</tr>
+<tr>
+<td><code>SECRET_KEY</code></td>
+<td>none</td>
+<td>Encrypts the AI keys workspaces save and the secrets behind two-factor sign-in. Without it, workspaces can't save keys and nobody can turn on two-factor sign-in. Make one with <code>openssl rand -hex 32</code>, keep a copy with your backups, and never change it: a new one makes saved keys unreadable and locks out everyone who uses two-factor sign-in until you run <code>vaundro reset-2fa</code> for them</td>
+</tr>
+<tr>
+<td><code>APP_NAME</code></td>
+<td><code>Vaundro</code></td>
+<td>Name shown in the page titles</td>
+</tr>
+</tbody>
+</table>
+<h2 id="accounts-and-sign-in">Accounts and sign-in</h2>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Default</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SETUP_TOKEN</code></td>
+<td>none</td>
+<td>If set, <code>/setup</code> asks for it before creating the first account. Set it when the server is reachable by others before you've made your account</td>
+</tr>
+<tr>
+<td><code>ALLOW_SIGNUP</code></td>
+<td><code>false</code></td>
+<td><code>true</code> lets anyone create an account without an invite (they start with no workspaces)</td>
+</tr>
+<tr>
+<td><code>BASE_URL</code></td>
+<td>taken from the request</td>
+<td>Public address, such as <code>https://research.example.com</code>. Used in invite links and to check that form posts come from your own site. Set it behind a proxy</td>
+</tr>
+<tr>
+<td><code>COOKIE_SECURE</code></td>
+<td>automatic</td>
+<td>Forces the session cookie's Secure flag on or off. Automatic means on when the page was served over HTTPS</td>
+</tr>
+<tr>
+<td><code>SESSION_DAYS</code></td>
+<td><code>30</code></td>
+<td>Longest a sign-in lasts, counted from signing in</td>
+</tr>
+<tr>
+<td><code>SESSION_IDLE_MINUTES</code></td>
+<td><code>120</code></td>
+<td>Sign out after this long without any request (<code>0</code> turns idle sign-out off)</td>
+</tr>
+<tr>
+<td><code>BIN_DAYS</code></td>
+<td><code>30</code></td>
+<td>How long deleted projects, interviews, highlights, tags, reports and decision notes stay in the recycle bin before they are deleted for good (<code>0</code> deletes straight away, with no bin). See <a href="/docs/recycle-bin">recycle-bin.md</a></td>
+</tr>
+</tbody>
+</table>
+<p>These are read by the web server or Docker Compose, not by Vaundro itself:</p>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Default</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>FORWARDED_ALLOW_IPS</code></td>
+<td><code>127.0.0.1</code></td>
+<td>Proxies whose <code>X-Forwarded-Proto</code> and <code>X-Forwarded-For</code> headers are trusted. Behind a proxy that handles HTTPS, set its address, or <code>*</code> if only the proxy can reach the app. Needed for correct IP addresses in the logs and for HTTPS-only headers</td>
+</tr>
+<tr>
+<td><code>CLIENT_IP_HEADER</code></td>
+<td><code>auto</code></td>
+<td>Header that holds the visitor's address, for a proxy that <strong>overwrites</strong> it on every request. <code>auto</code> uses <code>X-Real-IP</code> on Railway (its edge replaces any copy a visitor sends) and the connection's address elsewhere; <code>none</code> always uses the connection's address. Used for sign-in throttling, the demo start limit and the logs. Never name a header that visitors can reach the app without, or they could write any address</td>
+</tr>
+<tr>
+<td><code>BIND_ADDRESS</code></td>
+<td><code>0.0.0.0</code></td>
+<td>Docker Compose only: the host address port 8000 is published on. Use <code>127.0.0.1</code> when the proxy runs on the same machine</td>
+</tr>
+</tbody>
+</table>
+<h2 id="ai">AI</h2>
+<p>Details and examples: <a href="/docs/ai-providers">ai-providers.md</a> and <a href="/docs/local-ai">local-ai.md</a>.
+Workspaces can also set their own provider and key under <strong>AI settings</strong>; theirs win.</p>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Default</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>AI_PROVIDER</code></td>
+<td><code>anthropic</code></td>
+<td><code>anthropic</code>, <code>openai</code> (any OpenAI-compatible server, local or hosted), <code>azure</code>, or <code>fake</code> (offline answers for tests)</td>
+</tr>
+<tr>
+<td><code>AI_API_KEY</code></td>
+<td>none</td>
+<td>Key for the whole server. If unset, <code>ANTHROPIC_API_KEY</code>, <code>OPENAI_API_KEY</code> or <code>AZURE_OPENAI_API_KEY</code> is used, matching the provider</td>
+</tr>
+<tr>
+<td><code>AI_MODEL</code></td>
+<td><code>claude-opus-5-5</code> for <code>anthropic</code></td>
+<td>Model name; for <code>azure</code>, the deployment name. Required for <code>openai</code> and <code>azure</code></td>
+</tr>
+<tr>
+<td><code>AI_BASE_URL</code></td>
+<td>none</td>
+<td><code>openai</code>: the server's address, such as <code>http://localhost:11434/v1</code> (empty means <code>https://api.openai.com/v1</code>). <code>azure</code>: the resource endpoint</td>
+</tr>
+<tr>
+<td><code>AI_API_VERSION</code></td>
+<td>none</td>
+<td><code>azure</code> only, for the older <code>/openai/deployments/...</code> addresses</td>
+</tr>
+<tr>
+<td><code>AI_TIMEOUT_SECONDS</code></td>
+<td><code>600</code></td>
+<td>How long to wait for one answer from an <code>openai</code> or <code>azure</code> server</td>
+</tr>
+<tr>
+<td><code>AI_ALLOW_PRIVATE_URLS</code></td>
+<td>yes when self-hosted, no when <code>HOSTED=true</code></td>
+<td>Whether a workspace may point AI at a private or local address</td>
+</tr>
+<tr>
+<td><code>AI_EFFORT</code></td>
+<td><code>medium</code></td>
+<td><code>anthropic</code> only: <code>low</code>, <code>medium</code>, <code>high</code>, <code>xhigh</code> or <code>max</code></td>
+</tr>
+<tr>
+<td><code>AI_MAX_INPUT_CHARS</code></td>
+<td><code>400000</code></td>
+<td>Most interview text sent in one request. Lower it for local models with a small context window</td>
+</tr>
+</tbody>
+</table>
+<h2 id="webhooks">Webhooks</h2>
+<p>See <a href="/docs/webhooks">Webhooks</a>.</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>WEBHOOK_ALLOW_PRIVATE_URLS</code></td>
+<td><code>false</code></td>
+<td>Let owners send webhooks to private or local addresses, and over plain <code>http://</code>. For tools on the server's own network</td>
+</tr>
+<tr>
+<td><code>WEBHOOKS_BACKGROUND</code></td>
+<td><code>true</code></td>
+<td>Send webhook messages from the app. Leave it on; the tests turn it off</td>
+</tr>
+<tr>
+<td><code>AUTOMATIONS_BACKGROUND</code></td>
+<td><code>true</code></td>
+<td>Do the AI work automations queue (summary on upload) from the app (<a href="/docs/automations">automations.md</a>). Leave it on; the tests turn it off</td>
+</tr>
+<tr>
+<td><code>TAG_SUGGESTIONS_BACKGROUND</code></td>
+<td><code>true</code></td>
+<td>Make AI tag suggestions for new interviews, where an owner turned them on (<a href="/docs/tag-suggestions">tag-suggestions.md</a>). Leave it on; the tests turn it off</td>
+</tr>
+<tr>
+<td><code>MEANING_SEARCH</code></td>
+<td><code>true</code></td>
+<td>Search by meaning on this server (<a href="/docs/search-by-meaning">search-by-meaning.md</a>); needs pgvector in Postgres</td>
+</tr>
+<tr>
+<td><code>MEANING_MODEL_DIR</code></td>
+<td><code>/models/meaning</code></td>
+<td>Where the built-in search model (bge-small-en-v1.5) is kept</td>
+</tr>
+<tr>
+<td><code>MEANING_THREADS</code></td>
+<td><code>2</code></td>
+<td>CPU threads for the built-in search model</td>
+</tr>
+<tr>
+<td><code>MEANING_BACKGROUND</code></td>
+<td><code>true</code></td>
+<td>Prepare interviews for search by meaning in the background. Leave it on; the tests turn it off</td>
+</tr>
+</tbody>
+</table>
+<h2 id="sign-in-with-google-apple-and-github">Sign-in with Google, Apple and GitHub</h2>
+<p>Off by default: a server with none of these set shows the email and password form as before. Each button shows
+only when all of its provider's settings are set, and <code>SECRET_KEY</code> too. Never in the demo. The log-in page then
+shows Continue with Google, Apple and GitHub (in that order), and "Sign in with email" opens the usual form.</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GOOGLE_SIGNIN_CLIENT_ID</code></td>
+<td>none</td>
+<td>Client ID of a Google Cloud OAuth client (type "Web application"). Keep it separate from Drive's <code>GOOGLE_CLIENT_ID</code>: sign-in asks only for <code>openid email profile</code></td>
+</tr>
+<tr>
+<td><code>GOOGLE_SIGNIN_CLIENT_SECRET</code></td>
+<td>none</td>
+<td>That client's secret</td>
+</tr>
+<tr>
+<td><code>APPLE_SIGNIN_CLIENT_ID</code></td>
+<td>none</td>
+<td>The Services ID (for example <code>com.example.vaundro.signin</code>)</td>
+</tr>
+<tr>
+<td><code>APPLE_SIGNIN_TEAM_ID</code></td>
+<td>none</td>
+<td>Your Apple Developer Team ID (10 characters)</td>
+</tr>
+<tr>
+<td><code>APPLE_SIGNIN_KEY_ID</code></td>
+<td>none</td>
+<td>The Key ID of a "Sign in with Apple" key</td>
+</tr>
+<tr>
+<td><code>APPLE_SIGNIN_PRIVATE_KEY</code></td>
+<td>none</td>
+<td>The text of that key's <code>.p8</code> file. In one line, write each line break as <code>\n</code></td>
+</tr>
+<tr>
+<td><code>GITHUB_SIGNIN_CLIENT_ID</code></td>
+<td>none</td>
+<td>Client ID of a GitHub OAuth app</td>
+</tr>
+<tr>
+<td><code>GITHUB_SIGNIN_CLIENT_SECRET</code></td>
+<td>none</td>
+<td>That app's client secret</td>
+</tr>
+</tbody>
+</table>
+<p>Callback URLs, with <code>BASE_URL</code> in front (for example <code>https://research.example.com/auth/google/callback</code>):</p>
+<table>
+<thead>
+<tr>
+<th>Provider</th>
+<th>Callback URL</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Google</td>
+<td><code>&lt;BASE_URL&gt;/auth/google/callback</code></td>
+</tr>
+<tr>
+<td>Apple</td>
+<td><code>&lt;BASE_URL&gt;/auth/apple/callback</code> (Apple needs https and a real domain, not localhost)</td>
+</tr>
+<tr>
+<td>GitHub</td>
+<td><code>&lt;BASE_URL&gt;/auth/github/callback</code></td>
+</tr>
+</tbody>
+</table>
+<p>Setting each one up:</p>
+<ul>
+<li><strong>Google</strong>: Google Cloud console → APIs &amp; Services → OAuth consent screen (External, app name, support email,
+  your domain under Authorized domains, scopes <code>openid</code>, <code>email</code>, <code>profile</code> only; these need no Google review) →
+  Credentials → Create credentials → OAuth client ID → Web application → add the callback URL under
+  Authorized redirect URIs. Publish the consent screen ("In production") so people outside your test users can sign in.</li>
+<li><strong>Apple</strong> (needs a paid Apple Developer Program membership): Certificates, Identifiers &amp; Profiles →
+  Identifiers → an App ID with "Sign in with Apple" ticked → Identifiers → Services IDs → a new Services ID (this
+  is <code>APPLE_SIGNIN_CLIENT_ID</code>) with "Sign in with Apple" ticked → Configure: the App ID as primary, your domain
+  under Domains and Subdomains, the callback URL under Return URLs → Keys → a new key with "Sign in with Apple"
+  for that App ID → download the <code>.p8</code> (once only) and note its Key ID. Your Team ID is at the top right of the
+  developer site. If people may use Apple's "Hide My Email", register your sending domain under
+  Services → Sign in with Apple for Email Communication, or email to their relay address won't arrive.</li>
+<li><strong>GitHub</strong>: Settings → Developer settings → OAuth Apps → New OAuth App (not a GitHub App): homepage <code>BASE_URL</code>,
+  Authorization callback URL as above → Generate a new client secret. For an organization, make it under the
+  organization's settings instead.</li>
+</ul>
+<p>How accounts are matched:</p>
+<ul>
+<li>A provider account is remembered by the provider's own id, so a later change of address there doesn't matter.</li>
+<li>The first time, it is linked to an existing account with the same email address only when the provider says the
+  address is verified (for GitHub: the verified primary address), and only if that account has finished its own
+  email check. Otherwise nothing is linked and the person is told why. The owner of the account gets an email.</li>
+<li>A new address makes a new account only where sign-up is open (<code>ALLOW_SIGNUP=true</code>) or the person came from an
+  invite link (an invite for one address needs that address). They see a short page with their name and, when
+  <code>TERMS_URL</code> and <code>TERMS_VERSION</code> are set, the terms box. Such an account has no password until they set one.</li>
+<li>Two-factor sign-in still asks for its code after a provider sign-in.</li>
+<li>On the account page, under Sign-in methods, people link another provider (their password first) and unlink one.
+  The last way in can't be unlinked. An account without a password confirms changes by signing in with its
+  provider again (good for ten minutes) instead of typing a password, and can set a password from an emailed link.</li>
+<li>Every link, unlink and sign-in is in the audit log (<code>account.sign_in_linked</code>, <code>account.sign_in_unlinked</code>,
+  <code>login.success</code> with <code>via</code>).</li>
+</ul>
+<h2 id="google-drive-import">Google Drive import</h2>
+<p>See <a href="/docs/integrations#google-drive-import">Integrations</a>. Off unless both are set (and <code>SECRET_KEY</code>).</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GOOGLE_CLIENT_ID</code></td>
+<td>none</td>
+<td>Client ID of a Google Cloud OAuth client (type "Web application")</td>
+</tr>
+<tr>
+<td><code>GOOGLE_CLIENT_SECRET</code></td>
+<td>none</td>
+<td>That client's secret</td>
+</tr>
+</tbody>
+</table>
+<h2 id="transcription">Transcription</h2>
+<p>Details: <a href="/docs/transcription">transcription.md</a>.</p>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Default</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>TRANSCRIBE</code></td>
+<td><code>off</code></td>
+<td><code>off</code>, <code>worker</code> (a separate <code>vaundro transcribe worker</code> process does the work; recommended) or <code>app</code> (the web app does it in the background)</td>
+</tr>
+<tr>
+<td><code>TRANSCRIBE_MODEL</code></td>
+<td><code>whisper-turbo</code></td>
+<td><code>whisper-turbo</code> (99 languages), <code>parakeet-v3</code> (25 European languages, faster) or <code>whisper-small</code></td>
+</tr>
+<tr>
+<td><code>TRANSCRIBE_MODEL_DIR</code></td>
+<td><code>/models</code></td>
+<td>Where the model files are downloaded, once</td>
+</tr>
+<tr>
+<td><code>TRANSCRIBE_THREADS</code></td>
+<td><code>2</code></td>
+<td>Processor threads for one transcription</td>
+</tr>
+<tr>
+<td><code>TRANSCRIBE_SPEAKERS</code></td>
+<td><code>true</code></td>
+<td>Tell speakers apart ("Speaker 1", "Speaker 2")</td>
+</tr>
+<tr>
+<td><code>TRANSCRIBE_MAX_MINUTES</code></td>
+<td><code>120</code></td>
+<td>Longest recording accepted</td>
+</tr>
+<tr>
+<td><code>TRANSCRIBE_MAX_UPLOAD_MB</code></td>
+<td><code>500</code> (<code>100</code> when <code>HOSTED</code> is on)</td>
+<td>Largest file accepted, in MB (1 MB = 1,000,000 bytes)</td>
+</tr>
+<tr>
+<td><code>IMPORT_MAX_MB</code></td>
+<td><code>500</code></td>
+<td>Largest workspace export (zip) accepted by Workspace settings, Import, and the import API (<a href="/docs/export-import">export-import.md</a>)</td>
+</tr>
+<tr>
+<td><code>TRANSCRIBE_IDLE_UNLOAD_MINUTES</code></td>
+<td><code>5</code></td>
+<td>Free the model's memory after this long with no work (<code>0</code> keeps it loaded)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="email">Email</h2>
+<p>Optional. With email set up, "Forgot your password?" sends a reset link, new accounts from open
+sign-up confirm their address, and a hosted server emails workspace owners about trials and failed
+payments. Without it, nothing is ever emailed. Any SMTP service works; see <a href="/docs/email">email.md</a>.</p>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Default</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SMTP_HOST</code></td>
+<td>none</td>
+<td>The mail service's SMTP server, such as <code>smtp.resend.com</code>. Email stays off until this and <code>BASE_URL</code> are set: links in emails always use <code>BASE_URL</code></td>
+</tr>
+<tr>
+<td><code>SMTP_PORT</code></td>
+<td><code>587</code></td>
+<td><code>587</code> for STARTTLS, <code>465</code> for SSL</td>
+</tr>
+<tr>
+<td><code>SMTP_SECURITY</code></td>
+<td><code>starttls</code></td>
+<td><code>starttls</code>, <code>ssl</code>, or <code>none</code> (only for a relay on the same machine)</td>
+</tr>
+<tr>
+<td><code>SMTP_USERNAME</code></td>
+<td>none</td>
+<td>The SMTP user name the service gives you</td>
+</tr>
+<tr>
+<td><code>SMTP_PASSWORD</code></td>
+<td>none</td>
+<td>The SMTP password or API key the service gives you</td>
+</tr>
+<tr>
+<td><code>MAIL_FROM</code></td>
+<td>app name and <code>SMTP_USERNAME</code></td>
+<td>Sender, such as <code>Vaundro &lt;no-reply@research.example.com&gt;</code>. The service must allow this address (its domain set up there)</td>
+</tr>
+<tr>
+<td><code>MAIL_REPLY_TO</code></td>
+<td>none</td>
+<td>Where replies go, such as your support address</td>
+</tr>
+<tr>
+<td><code>MAIL_BACKEND</code></td>
+<td><code>smtp</code></td>
+<td><code>resend</code> sends through Resend's HTTPS API instead of SMTP, for hosts that block SMTP (Railway's Trial and Hobby plans); needs <code>MAIL_FROM</code>. <code>memory</code> keeps messages in the process instead of sending them (tests)</td>
+</tr>
+<tr>
+<td><code>RESEND_API_KEY</code></td>
+<td><code>SMTP_PASSWORD</code></td>
+<td>Resend API key for <code>MAIL_BACKEND=resend</code>. Unset = the key already in <code>SMTP_PASSWORD</code></td>
+</tr>
+<tr>
+<td><code>RESEND_WEBHOOK_SECRET</code></td>
+<td>none</td>
+<td>Signing secret of a Resend webhook pointed at <code>/hooks/resend</code>, so bounces and spam reports are counted (<a href="/docs/alerts#email-bounces">alerts.md</a>)</td>
+</tr>
+<tr>
+<td><code>EMAIL_CHECK_SIGNUPS</code></td>
+<td>on when email is set up</td>
+<td><code>false</code> lets new accounts (open sign-up and invite links) in without confirming their address. Accounts made at <code>/setup</code> are never asked</td>
+</tr>
+<tr>
+<td><code>MAIL_ONLY_TO</code></td>
+<td>none</td>
+<td>Only these recipients get email: addresses and whole domains, comma-separated (<code>me@example.com, @example.com</code>). Messages to anyone else are logged as held and not sent. For a staging copy; with <code>STAGING=true</code>, unset means nobody gets email</td>
+</tr>
+</tbody>
+</table>
+<h2 id="terms-at-sign-up">Terms at sign-up</h2>
+<p>Optional, for a hosted service. With both <code>TERMS_URL</code> and <code>TERMS_VERSION</code> set, sign-up has a box
+the person ticks to agree to the terms, and their account keeps the version they agreed to and
+when (also in the audit log). Never on in demo mode.</p>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Default</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>TERMS_URL</code></td>
+<td>none</td>
+<td>Where your terms are published, such as <code>https://example.com/terms</code></td>
+</tr>
+<tr>
+<td><code>TERMS_VERSION</code></td>
+<td>none</td>
+<td>A label for the current terms, such as <code>2027-02-15</code>. Change it when the terms change: everyone is asked to agree again the next time they open a page. The API and MCP keep working in between</td>
+</tr>
+<tr>
+<td><code>PRIVACY_URL</code></td>
+<td>none</td>
+<td>Your privacy policy, linked under the box</td>
+</tr>
+</tbody>
+</table>
+<h2 id="mcp-server">MCP server</h2>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Default</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>VAUNDRO_TOKEN</code></td>
+<td>none</td>
+<td>For the MCP server on stdio: the API token of the account it acts as. See <a href="/docs/mcp">mcp.md</a></td>
+</tr>
+<tr>
+<td><code>MCP_HTTP</code></td>
+<td><code>false</code></td>
+<td>Serve the MCP server inside the web app at <code>BASE_URL/mcp</code>, for clients that connect over HTTP with an API token. Not in the demo. See <a href="/docs/mcp">mcp.md</a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="railway-audit-log-copy">Railway audit log copy</h2>
+<p>Only for servers hosted on Railway. See <a href="/docs/backups#railway">backups.md</a> and the security
+page's activity log section.</p>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Default</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>RAILWAY_AUDIT_TOKEN</code></td>
+<td>none</td>
+<td>A Railway workspace (or account) token. Turns the copy on</td>
+</tr>
+<tr>
+<td><code>RAILWAY_AUDIT_INTERVAL_MINUTES</code></td>
+<td><code>360</code></td>
+<td>How often to copy (<code>0</code> = only with <code>vaundro railway-audit copy</code>)</td>
+</tr>
+<tr>
+<td><code>RAILWAY_AUDIT_WORKSPACE_ID</code></td>
+<td>looked up</td>
+<td>Railway workspace to read</td>
+</tr>
+<tr>
+<td><code>RAILWAY_AUDIT_PROJECT_ID</code></td>
+<td><code>RAILWAY_PROJECT_ID</code></td>
+<td>Project to keep entries for; <code>all</code> keeps every project in the workspace</td>
+</tr>
+<tr>
+<td><code>RAILWAY_PROJECT_ID</code></td>
+<td>set by Railway</td>
+<td>Railway sets it; don't set it yourself</td>
+</tr>
+<tr>
+<td><code>RAILWAY_API_URL</code></td>
+<td><code>https://backboard.railway.com/graphql/v2</code></td>
+<td>Railway's API address</td>
+</tr>
+</tbody>
+</table>
+<h2 id="nightly-off-site-copy">Nightly off-site copy</h2>
+<p>An encrypted copy of the whole database, made every night and uploaded to S3-compatible storage
+such as Cloudflare R2. Off until the first five are set. Setup and restore steps:
+<a href="/docs/backups#nightly-encrypted-copy-to-r2-or-s3">backups.md</a>.</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>BACKUP_S3_ENDPOINT</code></td>
+<td>none</td>
+<td>The storage's address, e.g. <code>https://&lt;account id&gt;.r2.cloudflarestorage.com</code></td>
+</tr>
+<tr>
+<td><code>BACKUP_S3_BUCKET</code></td>
+<td>none</td>
+<td>Bucket to put copies in</td>
+</tr>
+<tr>
+<td><code>BACKUP_S3_ACCESS_KEY_ID</code></td>
+<td>none</td>
+<td>Access key with write access to that bucket only</td>
+</tr>
+<tr>
+<td><code>BACKUP_S3_SECRET_ACCESS_KEY</code></td>
+<td>none</td>
+<td>Its secret</td>
+</tr>
+<tr>
+<td><code>BACKUP_AGE_RECIPIENT</code></td>
+<td>none</td>
+<td><code>age1...</code> public key the copy is encrypted to. Keep the private key off the server</td>
+</tr>
+<tr>
+<td><code>BACKUP_S3_REGION</code></td>
+<td><code>auto</code></td>
+<td><code>auto</code> for R2; the bucket's region on other services</td>
+</tr>
+<tr>
+<td><code>BACKUP_PREFIX</code></td>
+<td>empty</td>
+<td>Put before each copy's name, e.g. <code>prod/</code></td>
+</tr>
+<tr>
+<td><code>BACKUP_HOUR_UTC</code></td>
+<td><code>18</code></td>
+<td>Hour of the nightly copy in UTC (18 = 03:00 in Seoul)</td>
+</tr>
+<tr>
+<td><code>BACKUP_KEEP_DAYS</code></td>
+<td><code>30</code></td>
+<td>How many days the bucket's lifecycle rule keeps each copy. Vaundro doesn't delete copies; this only tells people, next to the delete buttons, when deleted data is gone from backups too. Set it to match the rule</td>
+</tr>
+</tbody>
+</table>
+<h2 id="alerts">Alerts</h2>
+<p>Email to the operator when the site is down, server errors pile up, a backup or audit copy
+stops, or recordings wait with no worker. Off until <code>ALERT_EMAIL</code> is set and email is set up.
+See <a href="/docs/alerts">alerts.md</a>.</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ALERT_EMAIL</code></td>
+<td>none</td>
+<td>Where alerts go</td>
+</tr>
+<tr>
+<td><code>ALERT_WATCH_URL</code></td>
+<td>none</td>
+<td>Address to check every time, e.g. the web app's <code>/healthz</code> from the worker service</td>
+</tr>
+<tr>
+<td><code>ALERT_CHECK_MINUTES</code></td>
+<td><code>5</code></td>
+<td>How often to check</td>
+</tr>
+<tr>
+<td><code>ALERT_REPEAT_HOURS</code></td>
+<td><code>12</code></td>
+<td>Repeat an alert this often while the problem lasts</td>
+</tr>
+<tr>
+<td><code>ALERT_ERROR_THRESHOLD</code></td>
+<td><code>5</code></td>
+<td>Server errors in one check before an alert</td>
+</tr>
+<tr>
+<td><code>ALERT_EMAIL_FAILURES</code></td>
+<td><code>3</code></td>
+<td>Emails that couldn't be sent in about an hour before an alert</td>
+</tr>
+<tr>
+<td><code>ALERT_SPIKE_FACTOR</code></td>
+<td><code>3</code></td>
+<td>A day with this many times the usual daily transcription or email counts as a spike</td>
+</tr>
+<tr>
+<td><code>ALERT_SPIKE_MIN_HOURS</code></td>
+<td><code>3</code></td>
+<td>...and only with at least this many hours transcribed that day</td>
+</tr>
+<tr>
+<td><code>ALERT_SPIKE_MIN_EMAILS</code></td>
+<td><code>60</code></td>
+<td>...or at least this many emails sent that day</td>
+</tr>
+<tr>
+<td><code>ALERT_SUPPORT_HOURS</code></td>
+<td><code>4</code></td>
+<td>Email the operators this long before a support reply is due (0 = off)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="error-reports">Error reports</h2>
+<p>Send each error from the app and the transcription worker to <a href="https://sentry.io">Sentry</a>, with
+personal details and interview text removed first. Off until <code>SENTRY_DSN</code> is set: a server
+without it sends nothing. See <a href="/docs/error-reports">error-reports.md</a>.</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SENTRY_DSN</code></td>
+<td>none</td>
+<td>The project's address from Sentry (Settings, Client Keys). Set it on each service that should report: the web app and the transcription worker</td>
+</tr>
+<tr>
+<td><code>SENTRY_ENVIRONMENT</code></td>
+<td><code>production</code> (<code>demo</code> in the demo, <code>staging</code> with <code>STAGING=true</code>)</td>
+<td>Name shown on each report</td>
+</tr>
+<tr>
+<td><code>SENTRY_RELEASE</code></td>
+<td><code>vaundro@</code> version, plus the commit on Railway</td>
+<td>Version shown on each report</td>
+</tr>
+</tbody>
+</table>
+<h2 id="public-demo">Public demo</h2>
+<p>Only for a separate demo server with its own empty database. See the README's "Running a
+public demo".</p>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Default</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>DEMO_MODE</code></td>
+<td><code>false</code></td>
+<td>Turns the server into a public demo</td>
+</tr>
+<tr>
+<td><code>DEMO_TTL_HOURS</code></td>
+<td><code>24</code></td>
+<td>How long a visitor's copy lasts</td>
+</tr>
+<tr>
+<td><code>DEMO_STARTS_PER_HOUR</code></td>
+<td><code>5</code></td>
+<td>New demos per IP address per hour (per /64 for IPv6). Needs the visitor's real address (<code>CLIENT_IP_HEADER</code>)</td>
+</tr>
+<tr>
+<td><code>DEMO_STARTS_PER_MINUTE</code></td>
+<td><code>30</code></td>
+<td>New demos per minute from everyone together, so nobody can fill <code>DEMO_MAX_ACTIVE</code> in one burst</td>
+</tr>
+<tr>
+<td><code>DEMO_MAX_ACTIVE</code></td>
+<td><code>500</code></td>
+<td>Refuse new demos above this many live copies</td>
+</tr>
+<tr>
+<td><code>USAGE_COUNTS</code></td>
+<td><code>false</code></td>
+<td>Demo only: count a few actions as daily totals (<a href="https://github.com/launchtik/vaundro/blob/main/docs/analytics.md">analytics.md</a>)</td>
+</tr>
+<tr>
+<td><code>USAGE_VIEW_PASSWORD</code></td>
+<td>empty</td>
+<td>Demo only: password for the <code>/usage</code> page; empty means no page</td>
+</tr>
+<tr>
+<td><code>USAGE_KEEP_DAYS</code></td>
+<td><code>400</code></td>
+<td>Demo only: days of counts to keep</td>
+</tr>
+<tr>
+<td><code>OPERATOR_EMAILS</code></td>
+<td>empty</td>
+<td>Accounts (comma-separated email addresses) that may open the operator dashboard at <code>/ops</code>; they also need two-factor sign-in. Empty means no dashboard (<a href="/docs/admin-dashboard">admin-dashboard.md</a>)</td>
+</tr>
+<tr>
+<td><code>COST_RAILWAY_USD</code>, <code>COST_R2_USD</code>, <code>COST_RESEND_USD</code>, <code>COST_SENTRY_USD</code>, <code>COST_OTHER_USD</code></td>
+<td><code>0</code></td>
+<td>Monthly bills in US dollars, for the estimated costs and margin per plan on <code>/ops</code> (<a href="/docs/admin-dashboard">admin-dashboard.md</a>)</td>
+</tr>
+<tr>
+<td><code>COST_TRANSCRIPTION_PER_HOUR_USD</code></td>
+<td><code>0.04</code></td>
+<td>What an hour of audio costs to transcribe, for the same estimate (measured on 18 Dec 2026)</td>
+</tr>
+<tr>
+<td><code>SUPPORT_REPLY_HOURS</code></td>
+<td><code>24</code></td>
+<td>Hours the operator has to answer a support request (<a href="/docs/support">support.md</a>)</td>
+</tr>
+<tr>
+<td><code>SUPPORT_PRIORITY_REPLY_HOURS</code></td>
+<td><code>8</code></td>
+<td>The same for workspaces on the Business plan</td>
+</tr>
+</tbody>
+</table>
+<h2 id="hosted-service">Hosted service</h2>
+<p>Only for the paid hosted service. Self-hosted servers leave all of these unset. See
+<a href="https://github.com/launchtik/vaundro/blob/main/docs/hosted.md">hosted.md</a>.</p>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Default</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>HOSTED</code></td>
+<td><code>false</code></td>
+<td>Turns on plans, limits and billing</td>
+</tr>
+<tr>
+<td><code>HOSTED_TRIAL_DAYS</code></td>
+<td><code>14</code></td>
+<td>Days a person's first workspace can be used, free and with no card, before it needs a plan (later ones start without a trial)</td>
+</tr>
+<tr>
+<td><code>POLAR_SERVER</code></td>
+<td><code>sandbox</code></td>
+<td><code>sandbox</code> or <code>production</code></td>
+</tr>
+<tr>
+<td><code>POLAR_ACCESS_TOKEN</code></td>
+<td>none</td>
+<td>Polar organization token</td>
+</tr>
+<tr>
+<td><code>POLAR_WEBHOOK_SECRET</code></td>
+<td>none</td>
+<td>The webhook endpoint's secret</td>
+</tr>
+<tr>
+<td><code>POLAR_PRODUCT_STARTER</code></td>
+<td>none</td>
+<td>Polar product id of the Starter plan</td>
+</tr>
+<tr>
+<td><code>POLAR_PRODUCT_TEAM</code></td>
+<td>none</td>
+<td>Polar product id of the Team plan</td>
+</tr>
+<tr>
+<td><code>POLAR_PRODUCT_BUSINESS</code></td>
+<td>none</td>
+<td>Polar product id of the Business plan</td>
+</tr>
+<tr>
+<td><code>POLAR_PRODUCT_STARTER_YEARLY</code></td>
+<td>none</td>
+<td>Polar product id of the yearly Starter plan</td>
+</tr>
+<tr>
+<td><code>POLAR_PRODUCT_TEAM_YEARLY</code></td>
+<td>none</td>
+<td>Polar product id of the yearly Team plan</td>
+</tr>
+<tr>
+<td><code>POLAR_PRODUCT_BUSINESS_YEARLY</code></td>
+<td>none</td>
+<td>Polar product id of the yearly Business plan</td>
+</tr>
+<tr>
+<td><code>POLAR_LAUNCH_DISCOUNT_STARTER</code></td>
+<td>none</td>
+<td>Polar discount id of Starter's launch offer</td>
+</tr>
+<tr>
+<td><code>POLAR_LAUNCH_DISCOUNT_TEAM</code></td>
+<td>none</td>
+<td>Polar discount id of Team's launch offer</td>
+</tr>
+<tr>
+<td><code>POLAR_LAUNCH_DISCOUNT_BUSINESS</code></td>
+<td>none</td>
+<td>Polar discount id of Business's launch offer</td>
+</tr>
+<tr>
+<td><code>POLAR_LAUNCH_DISCOUNT_STARTER_YEARLY</code></td>
+<td>none</td>
+<td>Polar discount id of Starter's yearly launch offer (first year)</td>
+</tr>
+<tr>
+<td><code>POLAR_LAUNCH_DISCOUNT_TEAM_YEARLY</code></td>
+<td>none</td>
+<td>Polar discount id of Team's yearly launch offer (first year)</td>
+</tr>
+<tr>
+<td><code>POLAR_LAUNCH_DISCOUNT_BUSINESS_YEARLY</code></td>
+<td>none</td>
+<td>Polar discount id of Business's yearly launch offer (first year)</td>
+</tr>
+<tr>
+<td><code>LAUNCH_OFFER_LIMIT</code></td>
+<td>none</td>
+<td>How many founding customers get the launch offer, monthly and yearly together (none = only Polar's own limit)</td>
+</tr>
+<tr>
+<td><code>CONTACT_PLANS</code></td>
+<td><code>business</code></td>
+<td>Plans sold by talking to you instead of at checkout (comma-separated plan keys). Billing shows a Contact us link for them, checkout refuses them and Change plan doesn't offer them; subscriptions already on them keep working. Empty = every plan at checkout. Empty it together with <code>business_checkout = true</code> in <code>release.toml</code></td>
+</tr>
+<tr>
+<td><code>SALES_EMAIL</code></td>
+<td><code>hello@vaundro.com</code></td>
+<td>Where the Contact us link for those plans writes to</td>
+</tr>
+<tr>
+<td><code>STAGING</code></td>
+<td><code>false</code></td>
+<td>A private staging copy for checks before a release (<a href="https://github.com/launchtik/vaundro/blob/main/docs/releases.md#staging">releases.md</a>): a banner on every page, never indexed, email only to <code>MAIL_ONLY_TO</code>, and the server refuses to start with <code>POLAR_SERVER=production</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="build-options-docker-image">Build options (Docker image)</h2>
+<table>
+<thead>
+<tr>
+<th>Build argument</th>
+<th>Default</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>EXTRAS</code></td>
+<td>empty</td>
+<td><code>transcribe</code> adds the speech libraries (about 150 MB)</td>
+</tr>
+<tr>
+<td><code>PRELOAD_MODEL</code></td>
+<td>empty</td>
+<td>A model name, such as <code>whisper-turbo</code>, to download into the image at build time</td>
+</tr>
+</tbody>
+</table>
+<h2 id="for-developers">For developers</h2>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>TEST_DATABASE_URL</code></td>
+<td>Postgres database for the tests. The suite wipes it</td>
+</tr>
+<tr>
+<td><code>VAUNDRO_REQUIRE_QC</code></td>
+<td><code>1</code> makes the transcription quality check fail instead of skip when its models are missing (CI sets it)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="staging-browser-tests">Staging browser tests</h2>
+<p>Only the test runner uses <code>VAUNDRO_E2E_BASE_URL</code> (the staging origin), <code>VAUNDRO_E2E_EMAIL</code> and
+<code>VAUNDRO_E2E_PASSWORD</code> (a dedicated account). Leave them unset for the in-process tests.
+See <a href="https://github.com/launchtik/vaundro/blob/main/docs/releases.md#browser-checks">Browser checks</a>.</p>
+      <p class="source">Source: <a href="https://github.com/launchtik/vaundro/blob/main/docs/configuration.md">docs/configuration.md</a> on GitHub.</p>
+    </article>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <nav class="foot-links" aria-label="More about Vaundro">
+        <a href="https://demo.vaundro.com/">Demo</a>
+        <a href="/dovetail-alternative">Vaundro vs Dovetail</a>
+        <a href="/vs-condens-aurelius">Vaundro vs Condens and Aurelius</a>
+        <a href="/vs-marvin">Vaundro vs Marvin</a>
+        <a href="/terms">Terms</a>
+        <a href="/privacy-policy">Privacy Policy</a>
+        <a href="/dpa">DPA</a>
+        <a href="/privacy">Waitlist privacy notice</a>
+        <a href="mailto:hello@vaundro.com">Contact</a>
+        <a href="https://github.com/launchtik/vaundro">GitHub</a>
+        <a href="/docs/">Documentation</a>
+        <a href="/security">Security</a>
+        <a href="/data">Data handling</a>
+        <a href="/about">About</a>
+        <a href="/roadmap">Roadmap</a>
+      </nav>
+      <p>Vaundro is open source under the AGPL-3.0 license.</p>
+    </div>
+  </footer>
+  <script src="smooth-scroll.js?v=caf37f74" defer></script>
+  <script src="pages.js?v=caf37f74" defer></script>
+</body>
+</html>
