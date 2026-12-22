@@ -4,8 +4,8 @@ Notes for the static site in `site/`. They live here, outside `site/`, because C
 publishes every file in that folder. File names below are relative to `site/`.
 
 The static website: `index.html` and `style.css`,
-plus `dovetail-alternative.html`, `vs-condens-aurelius.html` and `open-source-dovetail-alternatives.html` (honest comparisons with
-Dovetail, Condens and Aurelius, and with the open-source Taguette and QualCoder; recheck their facts against each company's own pages before
+plus `dovetail-alternative.html`, `vs-condens-aurelius.html`, `vs-marvin.html` and `open-source-dovetail-alternatives.html` (honest comparisons with
+Dovetail, Condens, Aurelius and Marvin, and with the open-source Taguette and QualCoder; recheck their facts against each company's own pages before
 each launch post, and update the date on each), and the trust pages `security.html`,
 `data.html`, `about.html` and `roadmap.html`, the "Get Vaundro" page `get.html` (where the demo
 bar and the end of the demo's "Start here" sheet send people: self-host or the hosted plans), the waitlist privacy notice `privacy.html` (the waitlist closed on 19 Dec 2026; the notice stays until the Kit list is deleted, by 6 Feb 2027) and
@@ -27,7 +27,7 @@ Meant to be served at https://vaundro.com from Cloudflare Pages (the domain's DN
 Cloudflare). The hosted app itself runs on Railway at https://app.vaundro.com. Both are live;
 the hosted plans open on 7 January 2027.
 
-The `paid_plans` switch in `release.toml` controls the homepage and both comparison pages.
+The `paid_plans` switch in `release.toml` controls the homepage and the comparison pages.
 While false, the plan buttons open the demo and the page says hosted plans open on 7 January 2027 (there is no waitlist since 19 Dec 2026). When true, Starter and Team link to
 https://app.vaundro.com/signup and Business links to hello@vaundro.com; with `business_checkout = true` too,
 Business also says "Start free trial" (turn it on only after `CONTACT_PLANS` is empty on the hosted app). Keep the monthly
