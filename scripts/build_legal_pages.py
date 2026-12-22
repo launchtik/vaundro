@@ -24,27 +24,27 @@ SITE = ROOT / "site"
 PAGES = [
     ("terms-of-service.md", "terms.html", "Terms of Service", "en",
      "The terms for the hosted Vaundro service.",
-     '<p class="legal-alt">Korean translation: <a href="ko/terms.html" lang="ko">서비스 이용약관</a></p>'),
+     '<p class="legal-alt">Korean translation: <a href="/ko/terms" lang="ko">서비스 이용약관</a></p>'),
     ("privacy-policy.en.md", "privacy-policy.html", "Privacy Policy", "en",
      "How the hosted Vaundro service handles personal information.",
-     '<p class="legal-alt">Korean translation: <a href="ko/privacy-policy.html" lang="ko">개인정보 처리방침</a></p>'),
+     '<p class="legal-alt">Korean translation: <a href="/ko/privacy-policy" lang="ko">개인정보 처리방침</a></p>'),
     ("data-processing-agreement.md", "dpa.html", "Data Processing Agreement", "en",
      "The standard data processing agreement for hosted Vaundro customers.", ""),
     ("terms-of-service.ko.md", "ko/terms.html", "서비스 이용약관", "ko",
      "호스팅 Vaundro 서비스 이용약관(한국어 번역본).",
-     '<p class="legal-alt">English: <a href="../terms.html" lang="en">Terms of Service</a></p>'),
+     '<p class="legal-alt">English: <a href="/terms" lang="en">Terms of Service</a></p>'),
     ("privacy-policy.ko.md", "ko/privacy-policy.html", "개인정보 처리방침", "ko",
      "호스팅 Vaundro 개인정보 처리방침(한국어 번역본).",
-     '<p class="legal-alt">English: <a href="../privacy-policy.html" lang="en">Privacy Policy</a></p>'),
+     '<p class="legal-alt">English: <a href="/privacy-policy" lang="en">Privacy Policy</a></p>'),
 ]
 
-# Links in the texts point at the published addresses; on the site they become relative links.
+# Links in the texts point at the published addresses; on the site they become root-relative links.
 _SITE_LINKS = {
-    "https://vaundro.com/terms": "terms.html",
-    "https://vaundro.com/privacy-policy": "privacy-policy.html",
-    "https://vaundro.com/dpa": "dpa.html",
-    "https://vaundro.com/ko/terms": "ko/terms.html",
-    "https://vaundro.com/ko/privacy-policy": "ko/privacy-policy.html",
+    "https://vaundro.com/terms": "/terms",
+    "https://vaundro.com/privacy-policy": "/privacy-policy",
+    "https://vaundro.com/dpa": "/dpa",
+    "https://vaundro.com/ko/terms": "/ko/terms",
+    "https://vaundro.com/ko/privacy-policy": "/ko/privacy-policy",
 }
 
 
@@ -73,9 +73,9 @@ def build() -> list[Path]:
         depth = out.count("/")
         prefix = "../" * depth
         for url, rel in _SITE_LINKS.items():
-            body = body.replace(f'href="{url}"', f'href="{prefix}{rel}"')
+            body = body.replace(f'href="{url}"', f'href="{rel}"')
         page_head = head.replace('href="style.css', f'href="{prefix}style.css')
-        page_header = header.replace('href="index.html"', f'href="{prefix}index.html"')
+        page_header = header
         doc = f"""<!DOCTYPE html>
 <html lang="{lang}">
 <head>
@@ -91,7 +91,7 @@ def build() -> list[Path]:
   </main>
 
   <footer class="wrap">
-    <p><a href="{prefix}index.html">Back to Vaundro</a></p>
+    <p><a href="/">Back to Vaundro</a></p>
   </footer>
 </body>
 </html>
