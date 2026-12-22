@@ -27,6 +27,7 @@ Key facts:
 
 - [Vaundro vs Dovetail](https://vaundro.com/dovetail-alternative): price, AI costs, self-hosting and features, including what Vaundro doesn't do yet
 - [Vaundro vs Condens and Aurelius](https://vaundro.com/vs-condens-aurelius): price, transcription, AI, self-hosting and features, including where they are ahead
+- [Open-source Dovetail alternatives](https://vaundro.com/open-source-dovetail-alternatives): Vaundro, Taguette and QualCoder compared on self-hosting, team use, transcription, AI and moving from Dovetail
 
 ## Trust
 
