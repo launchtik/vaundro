@@ -125,11 +125,11 @@ stay private.</p>
 <h2 id="what-you-can-do-there">What you can do there</h2>
 <ul>
 <li><strong>Add someone to several workspaces at once</strong>, with one role. They need an account on the server
-  already; invite anyone else from a workspace's Members page. Each workspace's sign-in rules and the
-  plan's limits still apply.</li>
+    already; invite anyone else from a workspace's Members page. Each workspace's sign-in rules and the
+    plan's limits still apply.</li>
 <li><strong>Change someone's role</strong> in one workspace.</li>
 <li><strong>Remove someone from all of them.</strong> A workspace keeps its last owner, and the person who pays stays
-  an owner, as on the Members page; the page says which workspaces kept them.</li>
+    an owner, as on the Members page; the page says which workspaces kept them.</li>
 <li><strong>Add or remove organization admins</strong> (the person who pays only). An admin can step down.</li>
 </ul>
 <h2 id="api-tokens">API tokens</h2>
@@ -146,15 +146,15 @@ organization admin".</p>
 opens for the same people. It shows numbers only, never research:</p>
 <ul>
 <li>Transcription hours used and left this month across the plan, when they reset, and the hours each
-  workspace used. Every covered workspace draws on the one pool, so the total is what each workspace's
-  own Usage page shows. Hours a workspace used before it left the plan still count, on a line of their
-  own; a workspace that was never on the plan never counts.</li>
+    workspace used. Every covered workspace draws on the one pool, so the total is what each workspace's
+    own Usage page shows. Hours a workspace used before it left the plan still count, on a line of their
+    own; a workspace that was never on the plan never counts.</li>
 <li>Owners and editors, and viewers, in each workspace.</li>
 <li>API use: how many API tokens the people in these workspaces hold, how many were used in the last
-  30 days, and the per-token limit. A token works in every workspace its owner belongs to, so it isn't
-  split by workspace.</li>
+    30 days, and the per-token limit. A token works in every workspace its owner belongs to, so it isn't
+    split by workspace.</li>
 <li>Hours transcribed on the plan in each of the last six calendar months (UTC), in total and by
-  workspace.</li>
+    workspace.</li>
 <li>AI calls in each workspace this month (<a href="#ai-policy">below</a>).</li>
 </ul>
 <p>A workspace drops off the page as soon as the plan stops covering it. When the plan ends, the page
@@ -164,11 +164,11 @@ closes; organization admins are kept for when a Business plan pays again.</p>
 <ul>
 <li><strong>Allowed AI providers</strong>: Anthropic, OpenAI or an OpenAI-compatible server, and Azure OpenAI.</li>
 <li><strong>Allowed AI servers</strong>: the host names an OpenAI-compatible or Azure server may have, such as
-  <code>llm.example.com</code>. Leave it empty to allow any.</li>
+    <code>llm.example.com</code>. Leave it empty to allow any.</li>
 <li><strong>Instructions for every AI answer</strong>: added to every theme, summary, answer and evidence check in
-  the plan's workspaces, before each workspace's own AI instructions. Up to 4,000 characters. Like the
-  workspace's own instructions, they can't change the rules that keep answers to quoted interview
-  material.</li>
+    the plan's workspaces, before each workspace's own AI instructions. Up to 4,000 characters. Like the
+    workspace's own instructions, they can't change the rules that keep answers to quoted interview
+    material.</li>
 </ul>
 <p>A workspace on the plan can't save AI settings outside the policy; it gets a message naming what is
 allowed. Settings saved before the policy are left as they are, so check each workspace's AI settings
@@ -186,7 +186,7 @@ the results the workspaces keep, so a deleted result isn't counted.</p>
 <li>someone signs in from a device they haven't used in the last 180 days,</li>
 <li>someone turns two-factor sign-in off, or it is reset for them,</li>
 <li>someone joins from outside the expected email domains (the workspace's sign-in rule domains, or a
-  list set on the alerts page).</li>
+    list set on the alerts page).</li>
 </ul>
 <p>An alert about the same person and kind isn't repeated within its window. Owners change the limits or
 turn alerts off under <strong>Security alerts</strong> in workspace settings (<code>/w/{slug}/security-alerts</code>), where
@@ -196,16 +196,16 @@ log; nothing new is tracked. Security alerts and the AI policy come with the Bus
 <p><strong>Organization &gt; Templates</strong> (<code>/org/templates</code>) lets you reuse one workspace's set-up in the others.</p>
 <ul>
 <li><strong>Save a template</strong> from a workspace the plan covers. It takes the workspace's tags (not tags kept
-  in one project), its own research question templates and its report templates for the whole
-  workspace (not ones kept in one project, so nothing from a private project leaves it). You need to be
-  a member of that workspace, so a template never shows you anything its members can't already see.</li>
+    in one project), its own research question templates and its report templates for the whole
+    workspace (not ones kept in one project, so nothing from a private project leaves it). You need to be
+    a member of that workspace, so a template never shows you anything its members can't already see.</li>
 <li><strong>Add a template</strong> to any covered workspace, or type a project name to make a new project there and
-  add the tags and report templates to that project only. Question templates always go to the whole
-  workspace.</li>
+    add the tags and report templates to that project only. Question templates always go to the whole
+    workspace.</li>
 <li>Adding only fills in what's missing. A tag or report template whose name the workspace already has
-  (in any case) is left as it is, so adding the same template twice changes nothing. Nothing is
-  renamed, changed or removed. A workspace at its limit for question templates (50) or report
-  templates (100) gets as many as fit, and the page says how many were left out.</li>
+    (in any case) is left as it is, so adding the same template twice changes nothing. Nothing is
+    renamed, changed or removed. A workspace at its limit for question templates (50) or report
+    templates (100) gets as many as fit, and the page says how many were left out.</li>
 <li><strong>Delete a template</strong> when you no longer need it. Workspaces keep what it added.</li>
 </ul>
 <p>Saving and deleting are written to every covered workspace's activity log (<code>org_template.saved</code>,

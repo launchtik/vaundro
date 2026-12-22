@@ -116,11 +116,11 @@ reports. Viewers can read them and download the PDF or Markdown.</p>
 <ul>
 <li><strong>Summary, objectives, limitations, recommendations</strong>: plain text you write.</li>
 <li><strong>Findings</strong>, in the order you choose. Each finding has its own quotes, marked
-  as evidence for it or evidence against it.</li>
+    as evidence for it or evidence against it.</li>
 <li><strong>Quotes</strong> that sit under no finding, for material you want in the report
-  without a claim attached.</li>
+    without a claim attached.</li>
 <li><strong>Participants</strong>: worked out from the quotes, one row per person, with the
-  interviews they appear in.</li>
+    interviews they appear in.</li>
 <li><strong>Sources</strong>: one numbered entry (S1, S2, …) per interview, in reading order.</li>
 </ul>
 <p>Every finding and the report as a whole show the same count as the rest of the
@@ -190,32 +190,32 @@ feature.</p>
 agency. On the hosted service this is a Team and Business feature.</p>
 <ul>
 <li><strong>Off by default.</strong> A workspace owner turns it on in the workspace settings
-  (Sharing reports outside the workspace). Turning it off stops every working
-  link at once, and turning it on again doesn't bring them back.</li>
+    (Sharing reports outside the workspace). Turning it off stops every working
+    link at once, and turning it on again doesn't bring them back.</li>
 <li><strong>Making a link.</strong> On the report, Share. Only editors who can see the project
-  can make one, so a report in a private project can only be shared by someone
-  on that project. A link can have a label (only the team sees it), a password
-  (at least 8 characters; send it separately), and an end date (1, 7, 30 or 90
-  days, or only when revoked). The link is shown once; the server keeps only a
-  hash of it.</li>
+    can make one, so a report in a private project can only be shared by someone
+    on that project. A link can have a label (only the team sees it), a password
+    (at least 8 characters; send it separately), and an end date (1, 7, 30 or 90
+    days, or only when revoked). The link is shown once; the server keeps only a
+    hash of it.</li>
 <li><strong>What a reader sees.</strong> The report as it is when they open it: findings,
-  quotes, sections and sources. No links back into the workspace, no
-  interviews, recordings or comments. Participants show as "Participant 1" and
-  interviews as "Interview S1" unless the editor ticked "Show participants'
-  names". The page tells search engines not to index it and sends no referrer.</li>
+    quotes, sections and sources. No links back into the workspace, no
+    interviews, recordings or comments. Participants show as "Participant 1" and
+    interviews as "Interview S1" unless the editor ticked "Show participants'
+    names". The page tells search engines not to index it and sends no referrer.</li>
 <li><strong>Passwords.</strong> After 10 wrong tries the link refuses passwords for 15
-  minutes. A right password is remembered in that browser for 12 hours.</li>
+    minutes. A right password is remembered in that browser for 12 hours.</li>
 <li><strong>Revoking.</strong> Any editor can revoke a link on the report's Share page, and
-  an owner can revoke any link from the workspace settings, also while the
-  workspace is read-only. A revoked or expired link shows "This report isn't
-  available" and never works again. Deleting the report stops its links too.</li>
+    an owner can revoke any link from the workspace settings, also while the
+    workspace is read-only. A revoked or expired link shows "This report isn't
+    available" and never works again. Deleting the report stops its links too.</li>
 <li><strong>Every view logged.</strong> The Share page lists each view with the time, the
-  link and a short code for the browser (a keyed hash of the network address
-  and browser, so repeat visits can be told apart; the address itself isn't
-  kept). Making, revoking and the switch are in the activity log.</li>
+    link and a short code for the browser (a keyed hash of the network address
+    and browser, so repeat visits can be told apart; the address itself isn't
+    kept). Making, revoking and the switch are in the activity log.</li>
 <li><strong>Plan changes.</strong> When a hosted workspace moves to a plan without sharing,
-  its links stop and the owners are emailed, as the downgrade rules in
-  <a href="https://github.com/launchtik/vaundro/blob/main/docs/hosted.md">hosted.md</a> describe. The reports are not touched.</li>
+    its links stop and the owners are emailed, as the downgrade rules in
+    <a href="https://github.com/launchtik/vaundro/blob/main/docs/hosted.md">hosted.md</a> describe. The reports are not touched.</li>
 </ul>
 <p>Links and the view log are not in the workspace export: a link is a secret
 that belongs to this server.</p>
@@ -224,26 +224,26 @@ that belongs to this server.</p>
 workspace settings.</p>
 <ul>
 <li><strong>Branding.</strong> A logo (PNG or SVG, up to 200 KB), a colour and a footer line
-  (up to 200 characters). The logo sits at the top of the PDF and the shared
-  page, the colour is used for headings and rules there, and the footer line
-  is printed on every PDF page, under the title in Markdown downloads and at
-  the bottom of shared pages. Pages inside Vaundro keep their usual look. The
-  colour has to be dark enough to read on white (contrast 4.5:1). An SVG with
-  scripts, event handlers, outside links or embedded HTML is refused rather
-  than cleaned. The logo is stored in the database, not in the export; set it
-  again after moving to another server.</li>
+    (up to 200 characters). The logo sits at the top of the PDF and the shared
+    page, the colour is used for headings and rules there, and the footer line
+    is printed on every PDF page, under the title in Markdown downloads and at
+    the bottom of shared pages. Pages inside Vaundro keep their usual look. The
+    colour has to be dark enough to read on white (contrast 4.5:1). An SVG with
+    scripts, event handlers, outside links or embedded HTML is refused rather
+    than cleaned. The logo is stored in the database, not in the export; set it
+    again after moving to another server.</li>
 <li><strong>Approval before publishing.</strong> When an owner turns it on and names at least
-  one reviewer (any member), a report needs one reviewer's approval before an
-  editor can mark it published or make a share link. Its share links, old ones
-  included, open only while it is approved; readers see "This report is being
-  updated" in between. Any change to an approved report (text, findings,
-  quotes) sends it back to review; saving without a change doesn't. Reviewers
-  can withdraw an approval. Approving, withdrawing and being sent back show in
-  the report's version history and the activity log. A report already marked
-  published stays marked; only its links wait for the new approval.</li>
+    one reviewer (any member), a report needs one reviewer's approval before an
+    editor can mark it published or make a share link. Its share links, old ones
+    included, open only while it is approved; readers see "This report is being
+    updated" in between. Any change to an approved report (text, findings,
+    quotes) sends it back to review; saving without a change doesn't. Reviewers
+    can withdraw an approval. Approving, withdrawing and being sent back show in
+    the report's version history and the activity log. A report already marked
+    published stays marked; only its links wait for the new approval.</li>
 <li><strong>Plan changes.</strong> If a hosted workspace leaves Business, branding is no
-  longer drawn and approval is no longer required. The settings are kept for
-  when it comes back.</li>
+    longer drawn and approval is no longer required. The settings are kept for
+    when it comes back.</li>
 </ul>
 <h2 id="version-history">Version history</h2>
 <p>Every report keeps its earlier versions: who changed it, when and what, with a way

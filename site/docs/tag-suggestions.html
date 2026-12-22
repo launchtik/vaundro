@@ -116,22 +116,22 @@ every plan, and on self-hosted servers once AI is set up.</p>
 the provider. A minute later the panel lists passages, each with the tags proposed for it and a short reason.</p>
 <ul>
 <li>The AI only picks from tags the project can use: workspace tags and the project's own tags. It never makes a
-  new tag. A project with no tags gets a message saying to add a few first.</li>
+    new tag. A project with no tags gets a message saying to add a few first.</li>
 <li>Every quote is checked against the interview. A suggestion whose words aren't in the interview, or whose tag
-  doesn't exist, is dropped and never shown.</li>
+    doesn't exist, is dropped and never shown.</li>
 <li>A passage inside an existing highlight is suggested for that highlight. A highlight is never offered a tag it
-  already has.</li>
+    already has.</li>
 <li>Speaker labels ("Mina:") are left out of the quoted words.</li>
 </ul>
 <h2 id="accepting-and-rejecting">Accepting and rejecting</h2>
 <ul>
 <li><strong>Accept</strong> puts the tag on the highlight. Where there is no highlight yet, one is made from the quoted words
-  and marked as suggested. Tagging rules and webhooks treat it like any other new highlight.</li>
+    and marked as suggested. Tagging rules and webhooks treat it like any other new highlight.</li>
 <li><strong>Reject</strong> drops the suggestion. The same tag is never suggested for the same words again, so asking twice
-  only brings new suggestions.</li>
+    only brings new suggestions.</li>
 <li><strong>Reject all</strong> rejects every suggestion still waiting on that interview.</li>
 <li>If the interview was edited after the suggestion was made, accepting finds the words where they are now. If
-  they're gone, the suggestion can only be rejected.</li>
+    they're gone, the suggestion can only be rejected.</li>
 </ul>
 <p>Each project with suggestions waiting shows <strong>Suggested tags</strong> on its page, which opens a review page of every
 waiting suggestion, interview by interview. Editors and owners see suggestions and decide on them. Viewers see

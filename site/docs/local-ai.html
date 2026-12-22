@@ -119,19 +119,21 @@ with the server's address. Hosted APIs (Anthropic, OpenAI, Azure and others) are
 against a real local model. Tell us how it goes at hello@vaundro.com.</p>
 <h2 id="ollama-on-the-same-machine">Ollama on the same machine</h2>
 <ol>
-<li>Install <a href="https://ollama.com">Ollama</a> and pull a model:</li>
-</ol>
-<p><code>sh
-   ollama pull qwen3:8b</code></p>
-<ol>
-<li>Point Vaundro at it. Server-wide, in <code>.env</code>:</li>
-</ol>
-<p><code>sh
-   AI_PROVIDER=openai
-   AI_BASE_URL=http://localhost:11434/v1
-   AI_MODEL=qwen3:8b</code></p>
+<li>
+<p>Install <a href="https://ollama.com">Ollama</a> and pull a model:</p>
+<pre><code>ollama pull qwen3:8b
+</code></pre>
+</li>
+<li>
+<p>Point Vaundro at it. Server-wide, in <code>.env</code>:</p>
+<pre><code>AI_PROVIDER=openai
+AI_BASE_URL=http://localhost:11434/v1
+AI_MODEL=qwen3:8b
+</code></pre>
 <p>Or per workspace: <strong>AI settings</strong> → provider <strong>OpenAI-compatible server</strong>, base URL
-   <code>http://localhost:11434/v1</code>, model <code>qwen3:8b</code>, key empty.</p>
+<code>http://localhost:11434/v1</code>, model <code>qwen3:8b</code>, key empty.</p>
+</li>
+</ol>
 <p><strong>Vaundro in Docker, Ollama on the host:</strong> inside the container, <code>localhost</code> is the container
 itself. Use <code>http://host.docker.internal:11434/v1</code>. The <code>docker-compose.yml</code> in this
 repository already maps that name to the host, on Linux too.</p>
@@ -182,22 +184,22 @@ well. Small ones (under about 7B parameters) more often answer in the wrong shap
 <p>What Vaundro does about it:</p>
 <ul>
 <li>Every answer is checked against the expected shape. A wrong shape is an error ("answered in
-  the wrong format"), and nothing is saved. Try again, or use a larger model.</li>
+    the wrong format"), and nothing is saved. Try again, or use a larger model.</li>
 <li>Every quote is looked up in the transcript. A quote that isn't there is shown with a warning
-  and can't be saved as a highlight; answers and summaries say how many quotes weren't found.
-  A real quote under the wrong passage number is still found.</li>
+    and can't be saved as a highlight; answers and summaries say how many quotes weren't found.
+    A real quote under the wrong passage number is still found.</li>
 <li>A theme that points at none of the project's highlights is left out (and the page says so).</li>
 <li>Reasoning models' <code>&lt;think&gt;…&lt;/think&gt;</code> text and code fences around the JSON are ignored.</li>
 </ul>
 <p>Two more practical points:</p>
 <ul>
 <li><strong>Context window</strong>: the Q&amp;A step sends whole interviews, up to <code>AI_MAX_INPUT_CHARS</code> (400,000
-  characters by default, roughly 100,000 tokens). Many local setups default to a much smaller
-  window (Ollama: 4,096 tokens on older versions), which cuts the interviews off. Raise the
-  model's context (<code>OLLAMA_CONTEXT_LENGTH=32768</code>, or <code>num_ctx</code> in a Modelfile) and lower
-  <code>AI_MAX_INPUT_CHARS</code> to match, roughly 3 characters per token.</li>
+    characters by default, roughly 100,000 tokens). Many local setups default to a much smaller
+    window (Ollama: 4,096 tokens on older versions), which cuts the interviews off. Raise the
+    model's context (<code>OLLAMA_CONTEXT_LENGTH=32768</code>, or <code>num_ctx</code> in a Modelfile) and lower
+    <code>AI_MAX_INPUT_CHARS</code> to match, roughly 3 characters per token.</li>
 <li><strong>Speed</strong>: a local model on a CPU can take minutes per answer. <code>AI_TIMEOUT_SECONDS</code>
-  (default 600) is how long Vaundro waits.</li>
+    (default 600) is how long Vaundro waits.</li>
 </ul>
       <p class="source">Source: <a href="https://github.com/launchtik/vaundro/blob/main/docs/local-ai.md">docs/local-ai.md</a> on GitHub.</p>
     </article>

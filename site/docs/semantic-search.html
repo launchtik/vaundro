@@ -117,19 +117,19 @@ and shows the table on the check. That workflow gates nothing.</p>
 <h2 id="the-test">The test</h2>
 <ul>
 <li><strong>Answers searched:</strong> 266 participant answers. 69 come from the example interviews in <code>examples/</code>
-  and <code>tests/qc/tools/dialogues.json</code>. 197 come from 15 made-up interviews in <code>tests/qc/semantic/</code>
-  about business software, consumer apps and services, written so that common words (price, export,
-  notifications, support) appear across many interviews.</li>
+    and <code>tests/qc/tools/dialogues.json</code>. 197 come from 15 made-up interviews in <code>tests/qc/semantic/</code>
+    about business software, consumer apps and services, written so that common words (price, export,
+    notifications, support) appear across many interviews.</li>
 <li><strong>Searches:</strong> 123, each with the answers a researcher would want back. 57 describe an answer in
-  different words ("food left outside spoiling while the customer is at work"), 34 look for a theme
-  ("workaround with spreadsheets"), 32 share words with the answer.</li>
+    different words ("food left outside spoiling while the customer is at work"), 34 look for a theme
+    ("workaround with spreadsheets"), 32 share words with the answer.</li>
 <li><strong>Scores:</strong> recall@10 is the share of the wanted answers that appear in the first 10 results. MRR
-  (mean reciprocal rank) is 1 when the first result is a wanted answer, 0.5 when it is the second, and
-  so on, averaged.</li>
+    (mean reciprocal rank) is 1 when the first result is a wanted answer, 0.5 when it is the second, and
+    so on, averaged.</li>
 <li><strong>Speed and memory:</strong> each model runs in its own process with 2 CPU threads (the size of the Railway
-  worker), through ONNX Runtime with no PyTorch. "Model memory" is the process's peak memory minus
-  what it used before the model loaded. Measured on GitHub's test machine (Intel Xeon 6975P-C), 18
-  December 2026. Railway's CPUs will differ somewhat.</li>
+    worker), through ONNX Runtime with no PyTorch. "Model memory" is the process's peak memory minus
+    what it used before the model loaded. Measured on GitHub's test machine (Intel Xeon 6975P-C), 18
+    December 2026. Railway's CPUs will differ somewhat.</li>
 </ul>
 <h2 id="results">Results</h2>
 <table>
@@ -315,11 +315,11 @@ that contain every word of the search.</p>
 <h2 id="what-it-means">What it means</h2>
 <ul>
 <li>Today's word search misses most searches written the way researchers think: it found no answer for
-  any of the 57 searches in different words. Every model tested does far better.</li>
+    any of the 57 searches in different words. Every model tested does far better.</li>
 <li>Among the small models, bge-small-en-v1.5, jina-v2-small, MiniLM and nomic are close on recall
-  (0.91 to 0.94). bge-small puts the right answer first most often of the four (MRR 0.82).</li>
+    (0.91 to 0.94). bge-small puts the right answer first most often of the four (MRR 0.82).</li>
 <li>embeddinggemma-300m is clearly the best (0.97, MRR 0.91) but needs about 1.4 GB more memory, is
-  3 to 15 times slower, and comes under Google's Gemma terms rather than an open-source licence.</li>
+    3 to 15 times slower, and comes under Google's Gemma terms rather than an open-source licence.</li>
 <li>The static models (potion, WordLlama) are a thousand times faster and tiny, but miss more.</li>
 </ul>
 <h2 id="cost-on-railway">Cost on Railway</h2>
@@ -345,14 +345,14 @@ pgvector, search by meaning stays off and word search works as before.</p>
 <ul>
 <li>Default: the built-in model on Vaundro's server. No text leaves the server.</li>
 <li>Option: an OpenAI-compatible <code>/v1/embeddings</code> endpoint with the workspace's own key (OpenAI, Azure
-  OpenAI, Ollama, and others that speak the same API), using the URL and key fields the AI settings
-  already have. Anthropic has no embeddings API, so a workspace that uses an Anthropic key for AI
-  keeps the built-in model for search.</li>
+    OpenAI, Ollama, and others that speak the same API), using the URL and key fields the AI settings
+    already have. Anthropic has no embeddings API, so a workspace that uses an Anthropic key for AI
+    keeps the built-in model for search.</li>
 <li>Each stored vector records the model that made it. Changing the model re-embeds the workspace in
-  the background. (As built, search covers only the vectors from the current model while that runs, because
-  vectors from two models can't be compared; see <a href="/docs/search-by-meaning">search-by-meaning.md</a>.)</li>
+    the background. (As built, search covers only the vectors from the current model while that runs, because
+    vectors from two models can't be compared; see <a href="/docs/search-by-meaning">search-by-meaning.md</a>.)</li>
 <li>With the option on, interview text is sent to that provider when it is added, the same way AI
-  questions already send it. The settings page and the data page would say so.</li>
+    questions already send it. The settings page and the data page would say so.</li>
 </ul>
 <h2 id="recommendation">Recommendation</h2>
 <p>bge-small-en-v1.5 as the built-in model: top recall among the small models, the best first result,

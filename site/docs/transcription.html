@@ -139,8 +139,8 @@ image has the speech libraries built in.</p>
 repository, for the worker:</p>
 <ol>
 <li><strong>Variables</strong>: the same <code>DATABASE_URL</code> as the app, <code>TRANSCRIBE=worker</code>, and
-   <code>RAILWAY_DOCKERFILE_PATH=Dockerfile</code>. Under <strong>Build</strong>, add the build argument <code>EXTRAS=transcribe</code>
-   (Railway passes service variables as build arguments, so a variable <code>EXTRAS=transcribe</code> works too).</li>
+    <code>RAILWAY_DOCKERFILE_PATH=Dockerfile</code>. Under <strong>Build</strong>, add the build argument <code>EXTRAS=transcribe</code>
+    (Railway passes service variables as build arguments, so a variable <code>EXTRAS=transcribe</code> works too).</li>
 <li><strong>Start command</strong>: <code>vaundro transcribe worker</code>.</li>
 <li><strong>Volume</strong>: mount one at <code>/models</code>, so the models are downloaded once, not on every deploy.</li>
 <li>On the app service, set <code>TRANSCRIBE=worker</code> too, so it shows the upload box.</li>
@@ -252,21 +252,21 @@ cache, up to about a minute when they have to be read from a slow disk. Set
 <h2 id="what-you-get">What you get</h2>
 <ul>
 <li>One line per speaker turn, with the time it starts, in the same "Speaker: text" form as every
-  other transcript, so highlights, tags, search and AI analysis work as they do for imports.</li>
+    other transcript, so highlights, tags, search and AI analysis work as they do for imports.</li>
 <li>Speakers are numbered in the order they first speak. The upload form takes the number of
-  speakers if you know it, which helps on hard recordings. Rename them on the <strong>Correct</strong> page.</li>
+    speakers if you know it, which helps on hard recordings. Rename them on the <strong>Correct</strong> page.</li>
 <li>Parts to check are marked on the transcript: words the model could hardly make out are underlined
-  with dots (Parakeet), and stretches that look wrong are shaded (any model: the same words
-  repeating, far fewer words than the length of speech, or more words than fit it).</li>
+    with dots (Parakeet), and stretches that look wrong are shaded (any model: the same words
+    repeating, far fewer words than the length of speech, or more words than fit it).</li>
 <li><strong>Correct</strong> (on any transcript page, for editors) lists every line, or only the ones to check.
-  Saving a line marks it as checked. Highlights stay on the same words when lines change. If you replace
-  a highlight's words with other words, it keeps its quote and loses its place in the transcript until the
-  words come back.</li>
+    Saving a line marks it as checked. Highlights stay on the same words when lines change. If you replace
+    a highlight's words with other words, it keeps its quote and loses its place in the transcript until the
+    words come back.</li>
 <li>Progress shows on the project page while a recording waits or is transcribed. A recording that
-  can't be transcribed (no sound track, too long, no speech found) shows why, and is deleted.</li>
+    can't be transcribed (no sound track, too long, no speech found) shows why, and is deleted.</li>
 <li>Workspaces take turns in the queue: the next recording comes from the workspace with the fewest being
-  transcribed, then the one whose turn was longest ago. One workspace uploading twenty recordings
-  doesn't hold everyone else up; within a workspace, recordings go in the order they were uploaded.</li>
+    transcribed, then the one whose turn was longest ago. One workspace uploading twenty recordings
+    doesn't hold everyone else up; within a workspace, recordings go in the order they were uploaded.</li>
 </ul>
 <p>The JSON API has the same queue: <code>POST /api/v1/projects/{id}/recordings</code> (multipart: <code>file</code>, and
 optional <code>title</code>, <code>participant</code>, <code>interview_date</code>, <code>speakers</code>, <code>language</code>), then
@@ -279,7 +279,7 @@ Runtime on the CPU; no PyTorch, no GPU):</p>
 <li>The recording is decoded with ffmpeg (PyAV) to 16 kHz mono.</li>
 <li>Silero VAD finds where people speak.</li>
 <li>pyannote segmentation 3.0 finds where the speaker changes. Each stretch of speech gets a voice
-   fingerprint (NVIDIA TitaNet small), and stretches that sound alike are grouped into speakers.</li>
+    fingerprint (NVIDIA TitaNet small), and stretches that sound alike are grouped into speakers.</li>
 <li>The speech model writes down each stretch, at most 28 seconds at a time.</li>
 </ol>
 <h2 id="quality-check">Quality check</h2>

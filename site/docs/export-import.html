@@ -165,18 +165,18 @@ is <code>GET</code> and <code>PUT /api/v1/workspaces/{id}/export-schedule</code>
 <h3 id="whats-never-exported">What's never exported</h3>
 <ul>
 <li><strong>Secrets</strong>: AI keys, passwords, two-factor secrets and recovery codes, API tokens, sign-in
-  sessions, invite links, email sign-in links and links that share a report outside the
-  workspace (and their view log). They stay on the server that has them.</li>
+    sessions, invite links, email sign-in links and links that share a report outside the
+    workspace (and their view log). They stay on the server that has them.</li>
 <li><strong>Recordings</strong>: Vaundro doesn't keep recordings. Audio is deleted once it's transcribed, so
-  there's nothing to export. A transcript's link to where its recording lives (its recording
-  URL) is exported.</li>
+    there's nothing to export. A transcript's link to where its recording lives (its recording
+    URL) is exported.</li>
 <li><strong>The server's own records</strong>: the activity log and the transcript access log stay on the
-  server where things happened (the import adds its own entries on the new server). So do
-  billing, usage counts, backup records and each person's notification inbox.</li>
+    server where things happened (the import adds its own entries on the new server). So do
+    billing, usage counts, backup records and each person's notification inbox.</li>
 <li><strong>The recycle bin and earlier versions</strong>: deleted items waiting in the recycle bin, and the
-  earlier versions of reports and decision notes, stay on the server. The export holds
-  everything as it is now; restore an item from the bin first if you want it exported. On
-  the new server, version history starts from the imported text.</li>
+    earlier versions of reports and decision notes, stay on the server. The export holds
+    everything as it is now; restore an item from the bin first if you want it exported. On
+    the new server, version history starts from the imported text.</li>
 </ul>
 <p><code>app/export.py</code> lists every table it leaves out, with the reason, and a test fails if a new
 table is neither exported nor on that list.</p>
@@ -187,7 +187,7 @@ service, create the workspace (and choose its plan) first, then import into it.<
 <ol>
 <li>Open the new workspace's <strong>Settings</strong> and find <strong>Import</strong>.</li>
 <li>Choose the export's zip file and select <strong>Check the file</strong>. Vaundro reads the whole file
-   and shows what it would bring in. Nothing is written yet.</li>
+    and shows what it would bring in. Nothing is written yet.</li>
 <li>Choose the file again and select <strong>Import</strong>.</li>
 </ol>
 <p>Vaundro checks everything before it writes anything. If any part of the file is wrong, nothing
@@ -195,27 +195,27 @@ is imported and the page says what's wrong. It refuses:</p>
 <ul>
 <li>a file that isn't a Vaundro workspace export, or is damaged;</li>
 <li>a format-2 export whose files don't match their checksums (it was edited or damaged after
-  export; export it again from the original server);</li>
+    export; export it again from the original server);</li>
 <li>an export from a newer Vaundro than this server (update this server first,
-  <a href="/docs/updating">updating.md</a>);</li>
+    <a href="/docs/updating">updating.md</a>);</li>
 <li>a zip larger than <code>IMPORT_MAX_MB</code> (500 MB by default), or one that would unpack to more than
-  2 GB.</li>
+    2 GB.</li>
 </ul>
 <p>Exports in the older format 1 (made before December 2026) import too, but that format didn't
 keep who could see private projects, saved searches or @mentions.</p>
 <h3 id="members-and-private-projects">Members and private projects</h3>
 <ul>
 <li>You become the importing workspace's owner as usual. Other members are added <strong>only if you
-  tick</strong> "Add the export's members who already have an account here", and only people who
-  already have a confirmed account on this server. Nobody is invited or emailed.</li>
+    tick</strong> "Add the export's members who already have an account here", and only people who
+    already have a confirmed account on this server. Nobody is invited or emailed.</li>
 <li>On the hosted service, if the plan has no room for another editor, that person joins as a
-  viewer and gets their role back when there is room, as for any other member.</li>
+    viewer and gets their role back when there is room, as for any other member.</li>
 <li>People without an account here are listed after the check. Their comments keep their name,
-  shown as written by them; they can sign up and be invited later.</li>
+    shown as written by them; they can sign up and be invited later.</li>
 <li><strong>Private projects stay private.</strong> Only the people on the project's list in the export who
-  are members here can see it, as well as owners. Nobody else is added to it.</li>
+    are members here can see it, as well as owners. Nobody else is added to it.</li>
 <li>Saved searches come back for the members who were added. @mentions come back for members;
-  nobody gets a notification for an old mention.</li>
+    nobody gets a notification for an old mention.</li>
 </ul>
 <h3 id="ids">Ids</h3>
 <p>Projects, interviews, highlights and the rest keep their ids when this server doesn't have them

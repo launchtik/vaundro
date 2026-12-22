@@ -113,13 +113,13 @@ people using it do. It sends an email when:</p>
 <li><strong>the site stops answering</strong> (with <code>ALERT_WATCH_URL</code>, see below),</li>
 <li><strong>server errors pile up</strong>: <code>ALERT_ERROR_THRESHOLD</code> or more in one check,</li>
 <li><strong>the nightly database copy</strong> hasn't succeeded for over a day, is set up but can't run, or the
-  newest copy is less than half the size of the one before (<a href="/docs/backups#what-each-nightly-run-checks">backups.md</a>),</li>
+    newest copy is less than half the size of the one before (<a href="/docs/backups#what-each-nightly-run-checks">backups.md</a>),</li>
 <li><strong>copying Railway's audit log</strong> has stopped (<a href="/docs/backups#railway">backups.md</a>),</li>
 <li><strong>recordings wait</strong> more than 15 minutes with no transcription worker running
-  (<a href="/docs/transcription">transcription.md</a>), or more than an hour while a worker runs,</li>
+    (<a href="/docs/transcription">transcription.md</a>), or more than an hour while a worker runs,</li>
 <li><strong>a recording fails because of the server</strong> even after it was tried again (see below),</li>
 <li><strong>email fails</strong>: sends that don't go out, or bounces and spam reports above the rates at which
-  Resend starts limiting an account,</li>
+    Resend starts limiting an account,</li>
 <li><strong>a day costs far more than usual</strong>: transcription hours or emails sent.</li>
 </ul>
 <p>A problem sends one email, the same email again every <code>ALERT_REPEAT_HOURS</code> while it lasts,
@@ -129,10 +129,10 @@ where (a route such as <code>/p/{slug}</code>, never the full address) and how o
 <h2 id="turning-it-on">Turning it on</h2>
 <ol>
 <li>Set up <a href="/docs/email">email</a> first: alerts use the same settings. <code>BASE_URL</code> isn't
-   needed for alerts.</li>
+    needed for alerts.</li>
 <li>Set <code>ALERT_EMAIL</code> to the address that should get them, and restart.</li>
 <li>Send a test: <code>vaundro alerts test</code>. <code>vaundro alerts check</code> runs the checks once and
-   prints what it finds.</li>
+    prints what it finds.</li>
 </ol>
 <h2 id="watching-that-the-site-is-up">Watching that the site is up</h2>
 <p>A server can't email you that it's down. Run the check from somewhere else and point
@@ -140,11 +140,11 @@ where (a route such as <code>/p/{slug}</code>, never the full address) and how o
 its database work):</p>
 <ul>
 <li><strong>On Railway with a transcription worker:</strong> set <code>ALERT_EMAIL</code> and the email settings on
-  the worker service too, and <code>ALERT_WATCH_URL=https://your-app.example.com/healthz</code> there.
-  The worker then watches the web app, and the web app runs the other checks.</li>
+    the worker service too, and <code>ALERT_WATCH_URL=https://your-app.example.com/healthz</code> there.
+    The worker then watches the web app, and the web app runs the other checks.</li>
 <li><strong>From outside your host:</strong> this is the only way to hear about the host itself going down.
-  A free uptime monitor (UptimeRobot, Better Stack, Cloudflare health checks and others) can
-  check <code>/healthz</code> every few minutes and email you. Use one as well as the above.</li>
+    A free uptime monitor (UptimeRobot, Better Stack, Cloudflare health checks and others) can
+    check <code>/healthz</code> every few minutes and email you. Use one as well as the above.</li>
 </ul>
 <p>The site counts as down after two failed checks in a row, 15 seconds each.</p>
 <h2 id="settings">Settings</h2>
@@ -213,38 +213,38 @@ its database work):</p>
 <p>Some problems are handled before anyone is emailed:</p>
 <ul>
 <li><strong>A recording that stops or crashes is tried again.</strong> If a transcription stops reporting progress for
-  10 minutes (the worker restarted or ran out of memory) or fails with an error that isn't about the
-  file, it goes back in the queue with the recording it already has. Nobody has to upload it again. If
-  the second try fails too, the recording is marked failed, the person who uploaded it sees why, and
-  you get one alert: "N recording(s) failed to transcribe after a retry". An error about the file itself
-  (no sound track, no speech) isn't retried and isn't an alert: it's the uploader's to fix. /ops shows
-  how many were retried and how many failed because of the server in the last 7 days.</li>
+    10 minutes (the worker restarted or ran out of memory) or fails with an error that isn't about the
+    file, it goes back in the queue with the recording it already has. Nobody has to upload it again. If
+    the second try fails too, the recording is marked failed, the person who uploaded it sees why, and
+    you get one alert: "N recording(s) failed to transcribe after a retry". An error about the file itself
+    (no sound track, no speech) isn't retried and isn't an alert: it's the uploader's to fix. /ops shows
+    how many were retried and how many failed because of the server in the last 7 days.</li>
 <li><strong>Every email is counted.</strong> Vaundro keeps, per hour, how many emails were sent and how many couldn't be
-  sent (counts only, never an address or a subject). <code>ALERT_EMAIL_FAILURES</code> failed sends in about an
-  hour is an alert. That alert is sent through the same email, so it may not reach you while sending is
-  broken; /ops shows the counts and the open alert either way. An outside uptime monitor is still the
-  only check that doesn't depend on the server.</li>
+    sent (counts only, never an address or a subject). <code>ALERT_EMAIL_FAILURES</code> failed sends in about an
+    hour is an alert. That alert is sent through the same email, so it may not reach you while sending is
+    broken; /ops shows the counts and the open alert either way. An outside uptime monitor is still the
+    only check that doesn't depend on the server.</li>
 <li><strong>Support replies.</strong> When a support request's reply is due within <code>ALERT_SUPPORT_HOURS</code> (4), each
-  operator in <code>OPERATOR_EMAILS</code> (or <code>ALERT_EMAIL</code> when none are set) gets one email with the request's
-  number, subject, deadline and a link to answer it: never the customer's words or address. One per
-  deadline: a customer's new message sets a new deadline and a new reminder. A request past its
-  deadline is an alert (<a href="/docs/support#reminders">support.md</a>). This runs with the alert checks, so it
-  needs <code>ALERT_EMAIL</code> and <code>BASE_URL</code> set.</li>
+    operator in <code>OPERATOR_EMAILS</code> (or <code>ALERT_EMAIL</code> when none are set) gets one email with the request's
+    number, subject, deadline and a link to answer it: never the customer's words or address. One per
+    deadline: a customer's new message sets a new deadline and a new reminder. A request past its
+    deadline is an alert (<a href="/docs/support#reminders">support.md</a>). This runs with the alert checks, so it
+    needs <code>ALERT_EMAIL</code> and <code>BASE_URL</code> set.</li>
 <li><strong>Cost spikes.</strong> Once a check, the last 24 hours are compared with the daily average of the 7 days
-  before: hours transcribed (the worker's CPU time, the one thing a hosted server pays for per use) and
-  emails sent (Resend's plans have daily and monthly limits). A day at <code>ALERT_SPIKE_FACTOR</code> times the
-  average is an alert, but only above <code>ALERT_SPIKE_MIN_HOURS</code> hours or <code>ALERT_SPIKE_MIN_EMAILS</code> emails,
-  so a quiet server isn't alarmed by its first busy day. Plans cap each workspace's hours, so a spike
-  is server load, not a bill.</li>
+    before: hours transcribed (the worker's CPU time, the one thing a hosted server pays for per use) and
+    emails sent (Resend's plans have daily and monthly limits). A day at <code>ALERT_SPIKE_FACTOR</code> times the
+    average is an alert, but only above <code>ALERT_SPIKE_MIN_HOURS</code> hours or <code>ALERT_SPIKE_MIN_EMAILS</code> emails,
+    so a quiet server isn't alarmed by its first busy day. Plans cap each workspace's hours, so a spike
+    is server load, not a bill.</li>
 <li><strong>Late support requests.</strong> A <a href="/docs/support">support request</a> past its reply deadline is an alert: "N support
-  request(s) past their reply time", with no names or subjects.</li>
+    request(s) past their reply time", with no names or subjects.</li>
 </ul>
 <h3 id="email-bounces">Email bounces</h3>
 <p>A send that Resend accepts can still bounce later, or be reported as spam. Resend tells Vaundro through
 a webhook:</p>
 <ol>
 <li>In Resend, open <strong>Webhooks</strong>, <strong>Add webhook</strong>, endpoint <code>https://your-app.example.com/hooks/resend</code>,
-   events <code>email.bounced</code>, <code>email.complained</code> and <code>email.failed</code>.</li>
+    events <code>email.bounced</code>, <code>email.complained</code> and <code>email.failed</code>.</li>
 <li>Copy the webhook's <strong>signing secret</strong> (<code>whsec_...</code>) into <code>RESEND_WEBHOOK_SECRET</code> and restart.</li>
 </ol>
 <p>Vaundro reads only the event type and adds it to the hour's counts; the address and subject in the

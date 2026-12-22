@@ -408,35 +408,35 @@ shows Continue with Google, Apple and GitHub (in that order), and "Sign in with 
 <p>Setting each one up:</p>
 <ul>
 <li><strong>Google</strong>: Google Cloud console → APIs &amp; Services → OAuth consent screen (External, app name, support email,
-  your domain under Authorized domains, scopes <code>openid</code>, <code>email</code>, <code>profile</code> only; these need no Google review) →
-  Credentials → Create credentials → OAuth client ID → Web application → add the callback URL under
-  Authorized redirect URIs. Publish the consent screen ("In production") so people outside your test users can sign in.</li>
+    your domain under Authorized domains, scopes <code>openid</code>, <code>email</code>, <code>profile</code> only; these need no Google review) →
+    Credentials → Create credentials → OAuth client ID → Web application → add the callback URL under
+    Authorized redirect URIs. Publish the consent screen ("In production") so people outside your test users can sign in.</li>
 <li><strong>Apple</strong> (needs a paid Apple Developer Program membership): Certificates, Identifiers &amp; Profiles →
-  Identifiers → an App ID with "Sign in with Apple" ticked → Identifiers → Services IDs → a new Services ID (this
-  is <code>APPLE_SIGNIN_CLIENT_ID</code>) with "Sign in with Apple" ticked → Configure: the App ID as primary, your domain
-  under Domains and Subdomains, the callback URL under Return URLs → Keys → a new key with "Sign in with Apple"
-  for that App ID → download the <code>.p8</code> (once only) and note its Key ID. Your Team ID is at the top right of the
-  developer site. If people may use Apple's "Hide My Email", register your sending domain under
-  Services → Sign in with Apple for Email Communication, or email to their relay address won't arrive.</li>
+    Identifiers → an App ID with "Sign in with Apple" ticked → Identifiers → Services IDs → a new Services ID (this
+    is <code>APPLE_SIGNIN_CLIENT_ID</code>) with "Sign in with Apple" ticked → Configure: the App ID as primary, your domain
+    under Domains and Subdomains, the callback URL under Return URLs → Keys → a new key with "Sign in with Apple"
+    for that App ID → download the <code>.p8</code> (once only) and note its Key ID. Your Team ID is at the top right of the
+    developer site. If people may use Apple's "Hide My Email", register your sending domain under
+    Services → Sign in with Apple for Email Communication, or email to their relay address won't arrive.</li>
 <li><strong>GitHub</strong>: Settings → Developer settings → OAuth Apps → New OAuth App (not a GitHub App): homepage <code>BASE_URL</code>,
-  Authorization callback URL as above → Generate a new client secret. For an organization, make it under the
-  organization's settings instead.</li>
+    Authorization callback URL as above → Generate a new client secret. For an organization, make it under the
+    organization's settings instead.</li>
 </ul>
 <p>How accounts are matched:</p>
 <ul>
 <li>A provider account is remembered by the provider's own id, so a later change of address there doesn't matter.</li>
 <li>The first time, it is linked to an existing account with the same email address only when the provider says the
-  address is verified (for GitHub: the verified primary address), and only if that account has finished its own
-  email check. Otherwise nothing is linked and the person is told why. The owner of the account gets an email.</li>
+    address is verified (for GitHub: the verified primary address), and only if that account has finished its own
+    email check. Otherwise nothing is linked and the person is told why. The owner of the account gets an email.</li>
 <li>A new address makes a new account only where sign-up is open (<code>ALLOW_SIGNUP=true</code>) or the person came from an
-  invite link (an invite for one address needs that address). They see a short page with their name and, when
-  <code>TERMS_URL</code> and <code>TERMS_VERSION</code> are set, the terms box. Such an account has no password until they set one.</li>
+    invite link (an invite for one address needs that address). They see a short page with their name and, when
+    <code>TERMS_URL</code> and <code>TERMS_VERSION</code> are set, the terms box. Such an account has no password until they set one.</li>
 <li>Two-factor sign-in still asks for its code after a provider sign-in.</li>
 <li>On the account page, under Sign-in methods, people link another provider (their password first) and unlink one.
-  The last way in can't be unlinked. An account without a password confirms changes by signing in with its
-  provider again (good for ten minutes) instead of typing a password, and can set a password from an emailed link.</li>
+    The last way in can't be unlinked. An account without a password confirms changes by signing in with its
+    provider again (good for ten minutes) instead of typing a password, and can set a password from an emailed link.</li>
 <li>Every link, unlink and sign-in is in the audit log (<code>account.sign_in_linked</code>, <code>account.sign_in_unlinked</code>,
-  <code>login.success</code> with <code>via</code>).</li>
+    <code>login.success</code> with <code>via</code>).</li>
 </ul>
 <h2 id="google-drive-import">Google Drive import</h2>
 <p>See <a href="/docs/integrations#google-drive-import">Integrations</a>. Off unless both are set (and <code>SECRET_KEY</code>).</p>
