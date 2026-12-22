@@ -2,6 +2,7 @@
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import HTMLResponse, Response
 from starlette.concurrency import run_in_threadpool
+from starlette.requests import ClientDisconnect
 
 from app import auth, usage
 from app.config import get_settings
@@ -23,7 +24,11 @@ async def beacon(request: Request):
     """navigator.sendBeacon from vaundro.com: the body is one event name, nothing else is read."""
     if not usage.site_enabled():
         raise HTTPException(404)
-    body = (await request.body())[:64].decode("ascii", "ignore").strip()
+    try:
+        raw = await request.body()
+    except ClientDisconnect:  # the page closed mid-send: nothing to count, and not an error
+        return Response(status_code=204)
+    body = raw[:64].decode("ascii", "ignore").strip()
     key = _limit_key(auth.client_ip(request))  # one count per IPv4 address or IPv6 /64
     if body in usage.SITE_EVENTS and not visitors.blocked(key):
         visitors.fail(key)
