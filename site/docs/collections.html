@@ -113,9 +113,9 @@ question that outlives a single study, like "Why teams churn" or "Onboarding pai
 <h2 id="making-one-and-adding-to-it">Making one and adding to it</h2>
 <ul>
 <li><strong>From a highlight.</strong> Open a highlight and use its <strong>Add to collection</strong> box. Pick an existing collection or type a
-  new name: a new name makes the collection.</li>
+    new name: a new name makes the collection.</li>
 <li><strong>A whole tag at once.</strong> Filter a project's highlights (or the workspace's highlights) by a tag, then use
-  <strong>Add all … to a collection</strong>. Up to 500 highlights go in one step.</li>
+    <strong>Add all … to a collection</strong>. Up to 500 highlights go in one step.</li>
 <li><strong>From Collections.</strong> The sidebar's <strong>Collections</strong> page lists every collection and has a form to make one.</li>
 </ul>
 <p>A highlight can be in any number of collections. Adding one that is already there does nothing.</p>
@@ -160,13 +160,13 @@ highlights out and delete them. Making new ones and adding to them wait for the 
 <p>All under <code>/api/v1</code>, with a token for a member of the workspace (editor for changes).</p>
 <ul>
 <li><code>GET /workspaces/{id}/collections</code> every collection, with counts of highlights, interviews and participants you can
-  see.</li>
+    see.</li>
 <li><code>POST /workspaces/{id}/collections</code> with <code>{"name": "...", "description": "..."}</code>.</li>
 <li><code>GET /workspaces/{id}/collections/{collection_id}</code> the collection and the ids of its highlights you can see.</li>
 <li><code>POST /workspaces/{id}/collections/{collection_id}/highlights</code> with <code>{"highlight_ids": [...]}</code>. Ids already in the
-  collection are skipped. An id you can't see refuses the whole request.</li>
+    collection are skipped. An id you can't see refuses the whole request.</li>
 <li><code>DELETE /workspaces/{id}/collections/{collection_id}/highlights/{highlight_id}</code> and
-  <code>DELETE /workspaces/{id}/collections/{collection_id}</code>.</li>
+    <code>DELETE /workspaces/{id}/collections/{collection_id}</code>.</li>
 </ul>
 <h2 id="export">Export</h2>
 <p>Collections, with the highlights in them, are part of the workspace export and come back with an import

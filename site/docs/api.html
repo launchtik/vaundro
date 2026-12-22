@@ -120,15 +120,15 @@ pages and the <code>vaundro</code> command only.</p>
 <ul>
 <li>A <strong>read</strong> token can only read. A <strong>write</strong> token can also change things.</li>
 <li>A token sees the workspaces its account sees, with that account's role in each: a viewer's
-  write token still can't edit.</li>
+    write token still can't edit.</li>
 <li>Only a hash of the token is stored, so copy it when you create it. Delete it under
-  <strong>Account</strong> when you no longer need it.</li>
+    <strong>Account</strong> when you no longer need it.</li>
 <li>Token creation and deletion are written to the activity log; every transcript read
-  through the API is written to the transcript access log.</li>
+    through the API is written to the transcript access log.</li>
 <li>On Vaundro's hosted plans, each token can make 60 (Starter), 120 (Team and the free trial) or
-  300 (Business) API and MCP requests a minute, the highest of its account's workspaces' plans.
-  Past that, requests get <code>429</code> with a <code>Retry-After</code> header in seconds. Self-hosted servers have
-  no limit.</li>
+    300 (Business) API and MCP requests a minute, the highest of its account's workspaces' plans.
+    Past that, requests get <code>429</code> with a <code>Retry-After</code> header in seconds. Self-hosted servers have
+    no limit.</li>
 </ul>
 <h3 id="service-accounts">Service accounts</h3>
 <p>For scripts and other tools, an owner can add a <strong>service account</strong> under <strong>Members</strong>, then
@@ -199,16 +199,16 @@ written.</p>
 <li><code>401</code>: no token, or the token isn't valid.</li>
 <li><code>403</code>: you're a member, but your role doesn't allow this.</li>
 <li><code>404</code>: the item doesn't exist, or you're not a member of its workspace (Vaundro doesn't
-  say which).</li>
+    say which).</li>
 <li><code>413</code>: the text is too long for one AI request (<code>AI_MAX_INPUT_CHARS</code>).</li>
 <li>Errors come as <code>{"detail": "..."}</code> with a message meant for people.</li>
 </ul>
 <h2 id="health-checks">Health checks</h2>
 <ul>
 <li><code>GET /healthz</code> answers <code>{"status": "ok"}</code> when the app can reach its database. Use it for
-  uptime checks and load balancers.</li>
+    uptime checks and load balancers.</li>
 <li><code>GET /healthz/railway-audit</code> shows whether copying Railway's audit log is working (only
-  times and counts).</li>
+    times and counts).</li>
 </ul>
 <p>Vaundro is at version 0.1, so the API can still change between releases.
 Read <a href="https://github.com/launchtik/vaundro/blob/main/CHANGELOG.md">CHANGELOG.md</a> before you update.</p>

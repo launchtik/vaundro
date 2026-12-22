@@ -116,7 +116,7 @@ nothing is sent, and owners can still turn them off or remove them.</p>
 <p>Posts a short message in a Slack channel when something happens in the workspace.</p>
 <ol>
 <li>In Slack, add the <strong>Incoming Webhooks</strong> app to the channel and copy its address
-   (<code>https://hooks.slack.com/services/...</code>). Only Slack incoming-webhook addresses are accepted.</li>
+    (<code>https://hooks.slack.com/services/...</code>). Only Slack incoming-webhook addresses are accepted.</li>
 <li>Paste it on the Integrations page, give the channel a name for yourself, and pick the events:<ul>
 <li>an interview is added</li>
 <li>a highlight is tagged</li>
@@ -150,7 +150,7 @@ remove it.</p>
 report's summary, findings, quotes and sources, in the same order as the Markdown download.</p>
 <ol>
 <li>In Notion, open Settings → Connections → Develop or manage integrations, make an <strong>internal integration</strong> for
-   your Notion workspace, and copy its token.</li>
+    your Notion workspace, and copy its token.</li>
 <li>Open the page the exports should go under, and share it with the integration (••• → Connections).</li>
 <li>On the Integrations page, paste the token and the page's address (or id) and press <strong>Connect Notion</strong>.</li>
 </ol>
@@ -170,7 +170,7 @@ Business on the hosted service.</p>
 <ol>
 <li>In Google Cloud, make a project, turn on the <strong>Google Drive API</strong>, and set up the OAuth consent screen.</li>
 <li>Make an OAuth client of type <strong>Web application</strong> with the redirect URI
-   <code>&lt;BASE_URL&gt;/integrations/google/callback</code> (for example <code>https://research.example.com/integrations/google/callback</code>).</li>
+    <code>&lt;BASE_URL&gt;/integrations/google/callback</code> (for example <code>https://research.example.com/integrations/google/callback</code>).</li>
 <li>Set <code>GOOGLE_CLIENT_ID</code>, <code>GOOGLE_CLIENT_SECRET</code> and <code>BASE_URL</code> on the server (<a href="/docs/configuration">configuration</a>).</li>
 </ol>
 <p>Vaundro asks for the <code>drive.readonly</code> scope. Google treats it as a restricted scope: until Google verifies the app,

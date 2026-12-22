@@ -126,13 +126,13 @@ from you, such as a new setting.</p>
 (<code>0.1-transcribe</code> for the worker), which moves to every 0.1.x release.</p>
 <ul>
 <li><strong>Fixes in 0.1.x</strong>: on each service, <strong>Settings</strong>, <strong>Source</strong>, <strong>Configure Auto Updates</strong>,
-  and pick a maintenance window. Railway then redeploys when a new 0.1 image is published.</li>
+    and pick a maintenance window. Railway then redeploys when a new 0.1 image is published.</li>
 <li><strong>A new minor version</strong> (0.2): read <a href="https://github.com/launchtik/vaundro/blob/main/CHANGELOG.md">CHANGELOG.md</a> first. Make a backup
-  (<a href="/docs/backups#making-a-backup">backups.md</a>), then in the Vaundro service's <strong>Settings</strong>,
-  <strong>Source</strong>, change the image to <code>ghcr.io/launchtik/vaundro:0.2</code> and deploy. Once it is
-  running, change the worker to <code>0.2-transcribe</code>. The app updates the database when it
-  starts; a worker on newer code than the app could look for tables that aren't there yet,
-  so the app goes first.</li>
+    (<a href="/docs/backups#making-a-backup">backups.md</a>), then in the Vaundro service's <strong>Settings</strong>,
+    <strong>Source</strong>, change the image to <code>ghcr.io/launchtik/vaundro:0.2</code> and deploy. Once it is
+    running, change the worker to <code>0.2-transcribe</code>. The app updates the database when it
+    starts; a worker on newer code than the app could look for tables that aren't there yet,
+    so the app goes first.</li>
 </ul>
 <h2 id="without-docker">Without Docker</h2>
 <pre><code class="language-sh">pg_dump -Fc postgresql://USER:PASSWORD@HOST/DATABASE &gt; before-update.dump

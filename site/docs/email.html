@@ -110,29 +110,29 @@
 <p>Vaundro sends no email until you set it up. With it set up, it sends:</p>
 <ul>
 <li><strong>Password reset links.</strong> "Forgot your password?" on the log-in page sends a link that works once,
-  for one hour. Using it logs the account out everywhere and deletes its API tokens (so does turning on
-  two-factor sign-in, or <code>vaundro reset-password</code>). Without email, an administrator resets
-  passwords with <code>vaundro reset-password EMAIL</code>.</li>
+    for one hour. Using it logs the account out everywhere and deletes its API tokens (so does turning on
+    two-factor sign-in, or <code>vaundro reset-password</code>). Without email, an administrator resets
+    passwords with <code>vaundro reset-password EMAIL</code>.</li>
 <li><strong>An address check at sign-up.</strong> A new account, from open sign-up or an invite link, confirms its address
-  through a link (valid 3 days) before it can use the app or the API. Invite links are asked too, even ones that
-  name the address: the inviting owner can copy the link, so it proves nothing about who reads that mailbox.
-  Accounts made at <code>/setup</code> are not asked. <code>EMAIL_CHECK_SIGNUPS=false</code> turns the check off.</li>
+    through a link (valid 3 days) before it can use the app or the API. Invite links are asked too, even ones that
+    name the address: the inviting owner can copy the link, so it proves nothing about who reads that mailbox.
+    Accounts made at <code>/setup</code> are not asked. <code>EMAIL_CHECK_SIGNUPS=false</code> turns the check off.</li>
 <li>
 <p><strong>Billing notices</strong> (hosted service only, <code>HOSTED=true</code>): to a workspace's owners 3 days before its
-  free trial ends if it has no plan yet, and when Polar reports a failed payment. Each goes once per
-  trial or billing period.</p>
+    free trial ends if it has no plan yet, and when Polar reports a failed payment. Each goes once per
+    trial or billing period.</p>
 </li>
 <li>
 <p><strong>Comment notifications</strong>, if the person wants them: when someone mentions them, replies in a
-  discussion they wrote in, or makes them the owner of a decision note. See
-  <a href="/docs/notifications">Notifications by email</a>.</p>
+    discussion they wrote in, or makes them the owner of a decision note. See
+    <a href="/docs/notifications">Notifications by email</a>.</p>
 </li>
 <li><strong>Invitations</strong>, when an owner invites someone by address and leaves "Email them" ticked: the invite
-  link (it works once, for 14 days), or, for someone who already has an account on the server, a note that
-  they were added. The owner sees the link on the Members page either way. A workspace sends at most 20 of
-  these in 24 hours; past that the invite is still made and the owner sends the link themselves.</li>
+    link (it works once, for 14 days), or, for someone who already has an account on the server, a note that
+    they were added. The owner sees the link on the Members page either way. A workspace sends at most 20 of
+    these in 24 hours; past that the invite is still made and the owner sends the link themselves.</li>
 <li><strong>The research digest</strong>, once a workspace owner turns it on (weekly or every two weeks). See
-  <a href="/docs/notifications#the-research-digest">Notifications by email</a>.</li>
+    <a href="/docs/notifications#the-research-digest">Notifications by email</a>.</li>
 </ul>
 <p>Nothing else: no newsletters or marketing. Every email is plain text. Notification and digest emails
 leave out comment text, highlight quotes and interview names unless a workspace owner allows them, and

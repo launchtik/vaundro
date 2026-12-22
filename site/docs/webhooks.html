@@ -162,11 +162,11 @@ up to 10 addresses. Every change is written to the workspace's activity log.</p>
 </code></pre>
 <ul>
 <li><code>interview.added</code> data: <code>interview</code> (id, title, participant, interview_date, source, url, and <code>api</code>, the
-  path to fetch it with an <a href="/docs/api">API token</a>) and <code>project</code>.</li>
+    path to fetch it with an <a href="/docs/api">API token</a>) and <code>project</code>.</li>
 <li><code>report.published</code> data: <code>report</code> (id, title, published_at, url) and <code>project</code>. The report's text is never sent.</li>
 <li>Links (<code>url</code>) are only filled in when the server has <code>BASE_URL</code> set; otherwise they are <code>null</code>.</li>
 <li>Interview text is never sent. A highlight's words are sent only when the owner ticked <strong>Include highlight
-  quotes</strong> for that address.</li>
+    quotes</strong> for that address.</li>
 <li>Events from private projects are only sent to addresses with <strong>Also send events from private projects</strong> ticked.</li>
 <li>The demo server sends nothing.</li>
 </ul>

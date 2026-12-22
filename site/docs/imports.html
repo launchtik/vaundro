@@ -212,10 +212,10 @@ as a CSV.</p>
 <ol>
 <li>In Vaundro, create a project and upload the <code>.vtt</code> files.</li>
 <li>On the project page, use <strong>Import from Dovetail</strong> with the highlights CSV. Leave
-   <strong>Preview first</strong> on to see what will happen before anything is saved, then press
-   <strong>Import</strong> on the preview page.</li>
+    <strong>Preview first</strong> on to see what will happen before anything is saved, then press
+    <strong>Import</strong> on the preview page.</li>
 <li>If the preview can't find the highlight text column, type the column names from your file
-   into the mapping fields and try again.</li>
+    into the mapping fields and try again.</li>
 </ol>
 <p>A highlight is placed on its passage when the CSV row names the transcript (by its title or
 file name), or when its quote appears in exactly one transcript. Others are kept as unlinked
@@ -232,14 +232,14 @@ column mapping when the header names differ. <a href="https://github.com/launcht
 <h2 id="in-the-api">In the API</h2>
 <ul>
 <li><code>POST /api/v1/projects/{project_id}/transcripts/upload-batch</code>: one import. Duplicates come
-  back with <code>skipped: true</code>, <code>duplicate_of</code> and the reason in <code>error</code>; send <code>duplicates=allow</code>
-  to add them anyway, or <code>dry_run=true</code> to check files without saving. Each result has
-  <code>batch_id</code>, <code>speakers</code> and <code>length_ms</code>.</li>
+    back with <code>skipped: true</code>, <code>duplicate_of</code> and the reason in <code>error</code>; send <code>duplicates=allow</code>
+    to add them anyway, or <code>dry_run=true</code> to check files without saving. Each result has
+    <code>batch_id</code>, <code>speakers</code> and <code>length_ms</code>.</li>
 <li><code>POST .../transcripts/upload</code> and <code>POST .../transcripts</code> (paste) answer <strong>409</strong> for text
-  that is already in the project; send <code>allow_duplicate=true</code> to add it anyway.</li>
+    that is already in the project; send <code>allow_duplicate=true</code> to add it anyway.</li>
 <li><code>POST .../imports/dovetail-csv</code>: the report adds <code>duplicates</code>, <code>unmatched</code> (with a reason
-  each), <code>sources</code>, <code>times_kept</code> and <code>batch_id</code>. Optional <code>allow_duplicates=true</code> and
-  <code>source_map</code> (JSON: source name in the CSV to interview id).</li>
+    each), <code>sources</code>, <code>times_kept</code> and <code>batch_id</code>. Optional <code>allow_duplicates=true</code> and
+    <code>source_map</code> (JSON: source name in the CSV to interview id).</li>
 <li><code>GET .../imports</code>, <code>GET .../imports/{batch_id}</code> and <code>POST .../imports/{batch_id}/undo</code>.</li>
 </ul>
 <h2 id="recordings">Recordings</h2>

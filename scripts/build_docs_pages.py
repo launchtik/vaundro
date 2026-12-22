@@ -107,13 +107,26 @@ def _summary(text: str) -> str:
 
 def _prepare(text: str) -> str:
     text = re.sub(r"<!--.*?-->", "", text, flags=re.S)  # release blocks: keep only their current text
-    out, fence = [], False
+    # Python-Markdown nests a list item's content at 4 spaces, and its fenced_code only works at the
+    # left margin; GitHub (and these guides) nest at 2 or 3 and fence code inside list items.
+    out, fence = [], None  # fence: the indent of an open fence inside a list item, or -1 at the margin
     for line in text.splitlines():
+        indent = len(line) - len(line.lstrip(" "))
         if line.lstrip().startswith("```"):
-            fence = not fence
-        elif not fence:
-            # Python-Markdown nests lists at 4 spaces; GitHub (and these guides) also at 2 or 3.
-            line = re.sub(r"^ {2,3}(?=(?:[-*]|\d+\.) )", "    ", line)
+            if fence is None:
+                fence = indent if indent else -1
+                if fence > 0:
+                    out.append("")
+                    continue
+            else:
+                was, fence = fence, None
+                if was > 0:
+                    out.append("")
+                    continue
+        elif fence is not None and fence > 0:
+            line = "        " + line[min(fence, indent):]  # an indented code block inside the item
+        elif fence is None and 2 <= indent <= 3:
+            line = "    " + line[indent:]
         out.append(line)
     return "\n".join(out) + "\n"
 

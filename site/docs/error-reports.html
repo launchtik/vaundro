@@ -122,12 +122,12 @@ everything else (<code>app/error_reports.py</code>, tested in <code>tests/test_e
 <p>Sent:</p>
 <ul>
 <li>the error's type and message, after cleaning (below), and the stack trace: file names, line
-  numbers, function names and the lines of Vaundro's own code;</li>
+    numbers, function names and the lines of Vaundro's own code;</li>
 <li>the route pattern of the page or API call and its method (<code>POST</code>), never the address with
-  its query;</li>
+    its query;</li>
 <li>log lines at error level and the last few log lines before the error, cleaned the same way;</li>
 <li>the environment (<code>production</code>, <code>staging</code>, <code>demo</code>), the release, the service (<code>app</code>,
-  <code>transcribe</code> or <code>cli</code>), the Python and system version.</li>
+    <code>transcribe</code> or <code>cli</code>), the Python and system version.</li>
 </ul>
 <p>Never sent: interview text, transcripts, highlights, notes, comments, reports, names, email
 addresses, IP addresses, cookies, sign-in or other request headers, request bodies, query
@@ -144,16 +144,16 @@ like UUIDs stay, because they say what failed without saying anything about a pe
 <h2 id="turning-it-on">Turning it on</h2>
 <ol>
 <li>Make a project in Sentry (platform: FastAPI). Choose where Sentry stores your data when you
-   create the organization; the hosted Vaundro uses the EU (Germany).</li>
+    create the organization; the hosted Vaundro uses the EU (Germany).</li>
 <li>Copy the project's DSN from <strong>Settings → Client Keys (DSN)</strong>. Treat it like a password: don't
-   post it anywhere public.</li>
+    post it anywhere public.</li>
 <li>Set <code>SENTRY_DSN</code> on each service that should report. With Docker Compose, add it to <code>.env</code>:
-   both the web app and the transcription worker read it. On Railway, add it under
-   <strong>Variables</strong> on the web app service and on the transcription worker service.</li>
+    both the web app and the transcription worker read it. On Railway, add it under
+    <strong>Variables</strong> on the web app service and on the transcription worker service.</li>
 <li>Restart or redeploy. The log says <code>error reports on: environment ..., release ..., service ...</code>.</li>
 <li>Send a test report: on the <a href="/docs/admin-dashboard">operator dashboard</a> (<code>/ops</code>), press <strong>Send a
-   test error report</strong>, or run <code>vaundro error-reports test</code> on the server. An error named
-   <code>RuntimeError: Vaundro test error report</code> should appear in Sentry within a minute.</li>
+    test error report</strong>, or run <code>vaundro error-reports test</code> on the server. An error named
+    <code>RuntimeError: Vaundro test error report</code> should appear in Sentry within a minute.</li>
 </ol>
 <p><code>SENTRY_ENVIRONMENT</code> and <code>SENTRY_RELEASE</code> are optional (<a href="/docs/configuration#error-reports">configuration.md</a>).
 Without them, the environment is <code>production</code>, or <code>demo</code> in the demo and <code>staging</code> on a staging
