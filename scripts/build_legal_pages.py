@@ -59,7 +59,7 @@ def _style_href() -> str:
 def _head_tail() -> tuple[str, str]:
     page = (SITE / "privacy.html").read_text()
     head = page[page.index("  <link rel=\"icon\""):page.index("</head>")]
-    header = page[page.index("<body>") + len("<body>"):page.index("<main")]
+    header = page[page.index("<body"):page.index("<main")]  # keeps the <body> tag and its classes
     return head, header
 
 
@@ -84,7 +84,7 @@ def build() -> list[Path]:
   <title>{html.escape(title)} · Vaundro</title>
   <meta name="description" content="{html.escape(desc)}">
 {page_head}</head>
-<body>{page_header}<main class="wrap legal">
+{page_header}<main class="wrap legal">
     <h1>{html.escape(title)}</h1>
 {body}
 {note}
@@ -97,6 +97,12 @@ def build() -> list[Path]:
 </html>
 """
         path = SITE / out
+        if path.exists():
+            # Only the text changes; keep the published page's own head, header and footer.
+            start, end = '<main class="wrap legal">', "  </main>"
+            main = doc[doc.index(start):doc.index(end)]
+            page = path.read_text()
+            doc = page[:page.index(start)] + main + page[page.index(end):]
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(doc)
         written.append(path)

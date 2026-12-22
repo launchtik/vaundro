@@ -76,3 +76,21 @@ def test_every_font_file_is_used():
     css = (SITE / "style.css").read_text()
     unused = [f.name for f in (SITE / "fonts").glob("*.woff2") if f"fonts/{f.name}" not in css]
     assert not unused, f"no @font-face uses: {unused}"
+
+
+def test_legal_pages_rebuild_without_changes(tmp_path, monkeypatch):
+    """scripts/build_legal_pages.py reproduces the published legal pages from docs/legal/."""
+    import importlib.util
+    import shutil
+
+    import pytest
+
+    pytest.importorskip("markdown")
+    spec = importlib.util.spec_from_file_location("build_legal_pages", ROOT / "scripts" / "build_legal_pages.py")
+    build = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(build)
+    shutil.copytree(ROOT / "site", tmp_path / "site")
+    monkeypatch.setattr(build, "SITE", tmp_path / "site")
+    changed = [str(p.relative_to(tmp_path / "site")) for p in build.build()
+               if p.read_text() != (ROOT / "site" / p.relative_to(tmp_path / "site")).read_text()]
+    assert not changed, f"run python scripts/build_legal_pages.py and commit: {changed}"
