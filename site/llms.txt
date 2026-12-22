@@ -40,6 +40,8 @@ Key facts:
 - [Free UX research repository](https://vaundro.com/free-ux-research-repository): what is free when you self-host, and what running it costs
 - [Self-hosted interview transcription](https://vaundro.com/self-hosted-interview-transcription): speaker labels, languages, speed and recording deletion
 - [Your interviews in Claude (MCP)](https://vaundro.com/mcp-user-research): what the read-only MCP server lets an assistant do, and how to connect
+- [Keep interview data on your own server](https://vaundro.com/on-premise-research-repository): for health, finance, EU and university teams; where data lives, what the self-hoster controls, and the certifications Vaundro doesn't hold
+- [Redact personal data before AI](https://vaundro.com/redact-interview-data-before-ai): find and replace names, contact and account details in a transcript before AI, reports or sharing; not anonymization
 
 ## Free tools
 

@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Redact personal data from interviews before AI · Vaundro</title>
+  <meta name="description" content="Vaundro finds names, emails, phone numbers, addresses and account numbers in an interview transcript, shows each in context, and replaces the ones you tick, before the transcript goes to an AI provider or a report. Not anonymization.">
+  <link rel="canonical" href="https://vaundro.com/redact-interview-data-before-ai">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Vaundro">
+  <meta property="og:title" content="Redact personal data from interviews before AI · Vaundro">
+  <meta property="og:description" content="Vaundro finds names, emails, phone numbers, addresses and account numbers in an interview transcript, shows each in context, and replaces the ones you tick, before the transcript goes to an AI provider or a report. Not anonymization.">
+  <meta property="og:url" content="https://vaundro.com/redact-interview-data-before-ai">
+  <meta property="og:image" content="https://vaundro.com/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Vaundro: every customer interview, in one place you own. The open-source research repository.">
+  <meta name="twitter:card" content="summary_large_image">
+  <!-- Structured data for search engines and AI assistants. Only facts the page states. -->
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "name": "Redact personal data from interviews before AI",
+      "url": "https://vaundro.com/redact-interview-data-before-ai",
+      "about": {
+        "@id": "https://vaundro.com/#software"
+      },
+      "dateModified": "2026-12-22"
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Does Vaundro anonymize interviews?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Redaction is a careful reader's helper: it finds common kinds of personal and payment details and replaces the ones you confirm. People can often be recognised from what they say even when every name is gone."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can a redaction be undone?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Not from inside Vaundro. The details are replaced in the interview's saved versions too, so keep your original file if you may need it."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Which plans include it?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "A self-hosted server has everything, free. On the hosted service the built-in kinds are on every plan, your own terms need Team or Business, and workspace rules need Business."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I redact through the API?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. A preview endpoint lists what it finds without changing anything, and a second call with a write token redacts the details you pick."
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
+  <link rel="stylesheet" href="style.css?v=caf37f74">
+  <link rel="stylesheet" href="pages.css?v=caf37f74">
+  <!-- release:if analytics | app_counter_url=https://app.vaundro.com/e | counter_url=https://demo.vaundro.com/e
+  <meta name="vaundro-counter" content="{{counter_url}}">
+  <meta name="vaundro-counter" content="{{app_counter_url}}">
+  <script src="/count.js" defer></script>
+  release:then -->
+  <meta name="vaundro-counter" content="https://demo.vaundro.com/e">
+  <meta name="vaundro-counter" content="https://app.vaundro.com/e">
+  <script src="/count.js" defer></script>
+  <!-- release:end -->
+</head>
+<body class="subpage">
+  <header class="top page">
+    <div class="wrap row">
+      <a class="logo" href="/" aria-label="Vaundro home">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>
+        Vaundro
+      </a>
+      <nav aria-label="Main">
+        <a href="/#pricing">Pricing</a>
+        <a href="/security">Security</a>
+        <!-- release:if repo_public | repo_url=https://github.com/launchtik/vaundro
+        <a href="{{repo_url}}">GitHub</a>
+        release:then -->
+        <a href="https://github.com/launchtik/vaundro">GitHub</a>
+        <!-- release:end -->
+        <!-- release:if paid_plans -->
+        <a href="https://app.vaundro.com/signup">Start free trial</a>
+        <!-- release:end -->
+        <a class="btn primary" href="https://demo.vaundro.com/">Try the live demo</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="wrap vs-intro">
+      <h1>Redact personal data before it reaches AI.</h1>
+      <p class="lead">Vaundro looks through an interview for names, email addresses, phone numbers, street addresses, card, bank, account and ID numbers, and terms you add. It shows each one in context, and replaces the ones you tick with labels like <code>[name 1]</code> or <code>[phone]</code>. Redact an interview first, and AI analysis, reports and search only ever see the labels.</p>
+    </section>
+
+    <section class="wrap vs-sec" aria-labelledby="s0-title">
+      <h2 class="big" id="s0-title">How it works</h2>
+      <ul>
+          <li>An editor opens the interview and chooses <strong>Redact</strong>. Opening the page changes nothing.</li>
+          <li>Each detail found is listed once, with how many places it appears and a few of them in context. Everything is ticked; untick what should stay.</li>
+          <li><strong>Redact ticked details</strong> asks once more, then replaces every ticked detail everywhere in the interview.</li>
+          <li>Names are numbered in the order they first appear, so readers can still tell people apart. Dates, prices and years are left alone.</li>
+          <li>If someone edits the interview between your look and your confirmation, nothing is redacted and the page asks you to check again.</li>
+      </ul>
+    </section>
+    <section class="wrap vs-sec" aria-labelledby="s1-title">
+      <h2 class="big" id="s1-title">So the words don't linger</h2>
+      <ul>
+          <li>In the same step, the details are replaced in the interview's title, participant, timed lines and highlights, and in <strong>every saved version</strong> of it, so restoring an older version can't bring them back.</li>
+          <li>Quotes from the interview in reports and decision notes, saved AI themes, summaries and answers, tag suggestions, its highlights in the recycle bin and stored webhook messages are changed too.</li>
+          <li>Search reads the same text, so the old words stop matching at once.</li>
+          <li>The activity log records that an interview was redacted and how many details of each kind, never the details themselves.</li>
+      </ul>
+    </section>
+    <section class="wrap vs-sec" aria-labelledby="s2-title">
+      <h2 class="big" id="s2-title">Redact first, then run AI</h2>
+      <ul>
+          <li>AI analysis reads the interview as it is stored. After redaction, your provider gets the labels, not the details.</li>
+          <li>One setting runs AI before anyone can redact: <strong>Suggested tags on new interviews</strong>, which sends each new interview to your provider once when it arrives. It is off unless an owner turns it on; leave it off if interviews must be redacted before any provider sees them.</li>
+          <li>To keep even unredacted text inside, use a local model on your own network instead of a cloud provider, on a <a href="/on-premise-research-repository">server you run yourself</a>.</li>
+          <li>Owners can set workspace rules: which kinds are ticked to begin with, terms to look for in every interview (a client's name, say), and a reminder at the top of any interview where something looks sensitive.</li>
+      </ul>
+    </section>
+    <section class="wrap vs-sec" aria-labelledby="s3-title">
+      <h2 class="big" id="s3-title">What it doesn't do</h2>
+      <ul>
+          <li><strong>It is not anonymization.</strong> Vaundro looks for common shapes of details. It misses things, such as a name nobody said out loud, an address spelled out in words or a detail that identifies someone on its own (“the only nurse on the night shift”), and it flags some things that are fine. Read the interview yourself before you share it.</li>
+          <li>Text people wrote themselves (highlight notes, comments, report and decision text) isn't changed. The page lists where the details appear so you can edit them.</li>
+          <li>The activity and access logs keep an interview's title as it was. Emails and webhook messages already sent, and backups, aren't changed. Stored scheduled exports that include the interview are counted, and an owner can delete them in the same step.</li>
+          <li>Vaundro keeps only a link to a recording, so the recording itself is yours to handle.</li>
+      </ul>
+    </section>
+
+    <section class="wrap vs-sec" aria-labelledby="faq-title">
+      <h2 class="big" id="faq-title">Questions</h2>
+      <h3>Does Vaundro anonymize interviews?</h3>
+      <p>No. Redaction is a careful reader's helper: it finds common kinds of personal and payment details and replaces the ones you confirm. People can often be recognised from what they say even when every name is gone.</p>
+      <h3>Can a redaction be undone?</h3>
+      <p>Not from inside Vaundro. The details are replaced in the interview's saved versions too, so keep your original file if you may need it.</p>
+      <h3>Which plans include it?</h3>
+      <p>A self-hosted server has everything, free. On the hosted service the built-in kinds are on every plan, your own terms need Team or Business, and workspace rules need Business.</p>
+      <h3>Can I redact through the API?</h3>
+      <p>Yes. A preview endpoint lists what it finds without changing anything, and a second call with a write token redacts the details you pick.</p>
+      <div class="cta vs-cta">
+        <!-- release:if not paid_plans (off)
+        <a class="btn primary" href="/#pricing">Hosted plans open 7 January</a>
+        release:end -->
+        <!-- release:if paid_plans -->
+        <a class="btn primary" href="https://app.vaundro.com/signup">Start free trial</a>
+        <!-- release:end -->
+        <a class="btn" href="https://demo.vaundro.com/">Try the demo</a>
+        <!-- release:if repo_public | repo_url=https://github.com/launchtik/vaundro
+        <a class="btn" href="{{repo_url}}#quick-start-docker">Self-host for free</a>
+        release:then -->
+        <a class="btn" href="https://github.com/launchtik/vaundro#quick-start-docker">Self-host for free</a>
+        <!-- release:end -->
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <nav class="foot-links" aria-label="More about Vaundro">
+        <a href="https://demo.vaundro.com/">Demo</a>
+        <a href="/dovetail-alternative">Vaundro vs Dovetail</a>
+        <a href="/vs-condens-aurelius">Vaundro vs Condens and Aurelius</a>
+        <a href="/vs-marvin">Vaundro vs Marvin</a>
+        <a href="/self-hosted-qualitative-research-software">Self-hosted qualitative research software</a>
+        <a href="/customer-interview-analysis-software">Customer interview analysis</a>
+        <a href="/free-ux-research-repository">Free UX research repository</a>
+        <a href="/self-hosted-interview-transcription">Self-hosted interview transcription</a>
+        <a href="/mcp-user-research">Your interviews in Claude (MCP)</a>
+        <a href="/terms">Terms</a>
+        <a href="/privacy-policy">Privacy Policy</a>
+        <a href="/dpa">DPA</a>
+        <a href="/privacy">Waitlist privacy notice</a>
+        <a href="mailto:hello@vaundro.com">Contact</a>
+        <!-- release:if repo_public | repo_url=https://github.com/launchtik/vaundro
+        <a href="{{repo_url}}">GitHub</a>
+        <a href="{{repo_url}}/tree/main/docs#readme">Documentation</a>
+        release:then -->
+        <a href="https://github.com/launchtik/vaundro">GitHub</a>
+        <a href="https://github.com/launchtik/vaundro/tree/main/docs#readme">Documentation</a>
+        <!-- release:end -->
+        <a href="/security">Security</a>
+        <a href="/data">Data handling</a>
+        <a href="/about">About</a>
+        <a href="/roadmap">Roadmap</a>
+      </nav>
+            <p>Vaundro is open source under the AGPL-3.0 license.</p>
+    </div>
+  </footer>
+  <script src="smooth-scroll.js?v=caf37f74" defer></script>
+  <script src="pages.js?v=caf37f74" defer></script>
+</body>
+</html>
