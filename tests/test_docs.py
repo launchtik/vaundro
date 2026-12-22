@@ -72,6 +72,18 @@ def test_site_landmarks_have_their_own_names():
     assert not dupes, f"each aria-labelledby id should name one element: {dupes}"
 
 
+def test_site_pages_share_one_footer():
+    """Every page carries the footer block from index.html (scripts/build_site_footer.py copies it)."""
+    block = re.compile(r"[ \t]*<!-- footer:start.*?<!-- footer:end -->", re.S)
+    source = block.search((SITE / "index.html").read_text()).group(0)
+    off = [p.name for p in SITE.glob("*.html") if p.name != "404.html"
+           and [m.group(0) for m in block.finditer(p.read_text())] != [source]]
+    assert not off, f"run python scripts/build_site_footer.py and commit: {off}"
+    # Every footer link to a page on this site points at a page that exists.
+    missing = [h for h in re.findall(r'href="/([a-z0-9-]+)[#"]', source) if not (SITE / f"{h}.html").exists()]
+    assert not missing, f"footer links to pages that don't exist: {missing}"
+
+
 def test_every_font_file_is_used():
     css = (SITE / "style.css").read_text()
     unused = [f.name for f in (SITE / "fonts").glob("*.woff2") if f"fonts/{f.name}" not in css]

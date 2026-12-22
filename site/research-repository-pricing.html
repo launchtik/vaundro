@@ -39,8 +39,8 @@
     "dateModified": "2026-12-22"
   }
   </script>
-  <link rel="stylesheet" href="style.css?v=caf37f74">
-  <link rel="stylesheet" href="pages.css?v=caf37f74">
+  <link rel="stylesheet" href="style.css?v=486e7535">
+  <link rel="stylesheet" href="pages.css?v=486e7535">
   <!-- release:if analytics | app_counter_url=https://app.vaundro.com/e | counter_url=https://demo.vaundro.com/e
   <meta name="vaundro-counter" content="{{counter_url}}">
   <meta name="vaundro-counter" content="{{app_counter_url}}">
@@ -212,28 +212,81 @@
 
   <footer>
     <div class="wrap">
-      <nav class="foot-links" aria-label="More about Vaundro">
-        <a href="https://demo.vaundro.com/">Demo</a>
-        <a href="/dovetail-alternative">Vaundro vs Dovetail</a>
-        <a href="/vs-condens-aurelius">Vaundro vs Condens and Aurelius</a>
-        <a href="/vs-marvin">Vaundro vs Marvin</a>
-        <a href="/terms">Terms</a>
-        <a href="/privacy-policy">Privacy Policy</a>
-        <a href="/dpa">DPA</a>
-        <a href="/privacy">Waitlist privacy notice</a>
-        <a href="mailto:hello@vaundro.com">Contact</a>
-        <!-- release:if repo_public | repo_url=https://github.com/launchtik/vaundro
-        <a href="{{repo_url}}">GitHub</a>
-        <a href="{{repo_url}}/tree/main/docs#readme">Documentation</a>
-        release:then -->
-        <a href="https://github.com/launchtik/vaundro">GitHub</a>
-        <a href="https://github.com/launchtik/vaundro/tree/main/docs#readme">Documentation</a>
-        <!-- release:end -->
-        <a href="/security">Security</a>
-        <a href="/data">Data handling</a>
-        <a href="/about">About</a>
-        <a href="/roadmap">Roadmap</a>
-      </nav>
+      <!-- footer:start (edit here in index.html, then run python scripts/build_site_footer.py) -->
+      <div class="foot-grid">
+        <div class="foot-brand">
+          <a class="logo" href="/" aria-label="Vaundro home">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>
+            Vaundro
+          </a>
+          <p>A customer interview repository you can run yourself. Self-host it free, or let us host it.</p>
+          <p><a href="mailto:hello@vaundro.com">hello@vaundro.com</a></p>
+        </div>
+        <nav class="foot-cols" aria-label="Site">
+          <div>
+            <h2>Product</h2>
+            <ul>
+              <li><a href="https://demo.vaundro.com/">Live demo</a></li>
+              <li><a href="/#pricing">Pricing</a></li>
+              <li><a href="/get">Get Vaundro</a></li>
+              <li><a href="/roadmap">Roadmap</a></li>
+              <li><a href="/about">About</a></li>
+              <li><a href="https://app.vaundro.com/login">Sign in</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>Use cases</h2>
+            <ul>
+              <li><a href="/self-hosted-qualitative-research-software">Self-hosted qualitative research</a></li>
+              <li><a href="/customer-interview-analysis-software">Customer interview analysis</a></li>
+              <li><a href="/free-ux-research-repository">Free UX research repository</a></li>
+              <li><a href="/self-hosted-interview-transcription">Self-hosted transcription</a></li>
+              <li><a href="/mcp-user-research">Your interviews in Claude</a></li>
+              <li><a href="/on-premise-research-repository">Keep interview data on your own server</a></li>
+              <li><a href="/redact-interview-data-before-ai">Redact personal data before AI</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>Compare</h2>
+            <ul>
+              <li><a href="/dovetail-alternative">Vaundro vs Dovetail</a></li>
+              <li><a href="/migrate-from-dovetail">Moving from Dovetail</a></li>
+              <li><a href="/dovetail-ai-credits">Dovetail AI credits, explained</a></li>
+              <li><a href="/open-source-dovetail-alternatives">Open-source alternatives</a></li>
+              <li><a href="/vs-condens-aurelius">Vs Condens and Aurelius</a></li>
+              <li><a href="/vs-marvin">Vs Marvin</a></li>
+              <li><a href="/vs-looppanel">Vs Looppanel</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>Resources</h2>
+            <ul>
+              <li><a href="/docs/">Documentation</a></li>
+              <li><a href="/docs/installation">Installing Vaundro</a></li>
+              <li><a href="/docs/faq">Questions people ask</a></li>
+              <li><a href="/dovetail-export-converter">Dovetail export converter</a></li>
+              <li><a href="/research-repository-pricing">Research tool pricing compared</a></li>
+              <li><a href="/security">Security</a></li>
+              <li><a href="/data">Data handling</a></li>
+              <!-- release:if repo_public | repo_url=https://github.com/launchtik/vaundro
+              <li><a href="{{repo_url}}">Source on GitHub</a></li>
+              release:then -->
+              <li><a href="https://github.com/launchtik/vaundro">Source on GitHub</a></li>
+              <!-- release:end -->
+            </ul>
+          </div>
+        </nav>
+      </div>
+      <div class="foot-base">
+        <p>Open source under the AGPL-3.0 license.</p>
+        <nav aria-label="Legal">
+          <a href="/terms">Terms</a>
+          <a href="/privacy-policy">Privacy Policy</a>
+          <a href="/dpa">DPA</a>
+          <a href="/privacy">Waitlist privacy notice</a>
+        </nav>
+      </div>
+      <!-- footer:end -->
       <div class="foot-notes">
       <p>Sources, each read on 22 December 2026: the pricing pages of
         <a href="https://dovetail.com/pricing/">Dovetail</a>,
@@ -249,9 +302,8 @@
       <p>Product names are trademarks of their owners. Vaundro is an independent project and is not
         affiliated with or endorsed by any of them.</p>
       </div>
-      <p>Vaundro is open source under the AGPL-3.0 license.</p>
     </div>
   </footer>
-  <script src="smooth-scroll.js?v=caf37f74" defer></script>
+  <script src="smooth-scroll.js?v=486e7535" defer></script>
 </body>
 </html>
