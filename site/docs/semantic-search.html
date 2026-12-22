@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Search by meaning: model benchmark · Vaundro docs</title>
+  <meta name="description" content="Small embedding models that run on your own server, measured against word search on interview answers: recall, ranking, speed and memory.">
+  <link rel="canonical" href="https://vaundro.com/docs/semantic-search">
+  <meta property="og:title" content="Search by meaning: model benchmark · Vaundro docs">
+  <meta property="og:description" content="Small embedding models that run on your own server, measured against word search on interview answers: recall, ranking, speed and memory.">
+  <meta property="og:url" content="https://vaundro.com/docs/semantic-search">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Vaundro">
+  <meta property="og:image" content="https://vaundro.com/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Vaundro: every customer interview, in one place you own. The open-source research repository.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="/style.css?v=caf37f74">
+  <link rel="stylesheet" href="/pages.css?v=caf37f74">
+  <meta name="vaundro-counter" content="https://demo.vaundro.com/e">
+  <meta name="vaundro-counter" content="https://app.vaundro.com/e">
+  <script src="/count.js" defer></script>
+  <link rel="stylesheet" href="/docs/docs.css">
+</head>
+<body class="subpage">
+  <header class="top page">
+    <div class="wrap row">
+      <a class="logo" href="/" aria-label="Vaundro home">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>
+        Vaundro
+      </a>
+      <nav aria-label="Main">
+        <a href="/#pricing">Pricing</a>
+        <a href="/security">Security</a>
+        <a href="/docs/" aria-current="page">Docs</a>
+        <a href="https://github.com/launchtik/vaundro">GitHub</a>
+        <a href="https://app.vaundro.com/signup">Start free trial</a>
+        <a class="btn primary" href="https://demo.vaundro.com/">Try the live demo</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap docs">
+    <nav class="docs-nav" aria-label="Guides">
+      <p>Start here</p>
+      <ul>
+        <li><a href="/docs/hosted-guide">Using Vaundro on app.vaundro.com</a></li>
+        <li><a href="/docs/faq">Questions people ask</a></li>
+      </ul>
+      <p>Run it</p>
+      <ul>
+        <li><a href="/docs/installation">Installing Vaundro</a></li>
+        <li><a href="/docs/configuration">Configuration</a></li>
+        <li><a href="/docs/email">Email</a></li>
+        <li><a href="/docs/notifications">Notifications by email</a></li>
+        <li><a href="/docs/updating">Updating Vaundro</a></li>
+        <li><a href="/docs/backups">Backups and restoring</a></li>
+        <li><a href="/docs/webhooks">Webhooks</a></li>
+        <li><a href="/docs/tag-rules">Tagging rules</a></li>
+        <li><a href="/docs/automations">Automations</a></li>
+        <li><a href="/docs/redaction">Redacting sensitive details</a></li>
+        <li><a href="/docs/tag-suggestions">Suggested tags</a></li>
+        <li><a href="/docs/collections">Collections</a></li>
+        <li><a href="/docs/recycle-bin">Recycle bin and version history</a></li>
+        <li><a href="/docs/keyboard-shortcuts">Keyboard shortcuts</a></li>
+        <li><a href="/docs/alerts">Alerts by email</a></li>
+        <li><a href="/docs/error-reports">Error reports</a></li>
+        <li><a href="/docs/admin-dashboard">Operator dashboard</a></li>
+        <li><a href="/docs/troubleshooting">Troubleshooting</a></li>
+      </ul>
+      <p>AI and transcription</p>
+      <ul>
+        <li><a href="/docs/ai-providers">AI providers</a></li>
+        <li><a href="/docs/local-ai">Local AI</a></li>
+        <li><a href="/docs/transcription">Transcribing recordings on your own server</a></li>
+        <li><a href="/docs/search-by-meaning">Search by meaning</a></li>
+        <li><a href="/docs/semantic-search" aria-current="page">Search by meaning: model benchmark</a></li>
+        <li><a href="/docs/team-ai">The team&#x27;s AI: history, instructions and question templates</a></li>
+      </ul>
+      <p>Bring your research in, and take it out</p>
+      <ul>
+        <li><a href="/docs/imports">Imports and moving to Vaundro</a></li>
+        <li><a href="/docs/export-import">Workspace export and import</a></li>
+        <li><a href="/docs/recorder-formats">Call recorder and note-taker exports</a></li>
+        <li><a href="/docs/mcp">Use your interviews from Claude (MCP)</a></li>
+        <li><a href="/docs/api">API</a></li>
+      </ul>
+      <p>More guides</p>
+      <ul>
+        <li><a href="/docs/accessibility">Accessibility review</a></li>
+        <li><a href="/docs/client-portals">Client portals</a></li>
+        <li><a href="/docs/comments">Comments, mentions and the inbox</a></li>
+        <li><a href="/docs/decisions">Decision notes</a></li>
+        <li><a href="/docs/integrations">Integrations</a></li>
+        <li><a href="/docs/organization">Organization admin (Business)</a></li>
+        <li><a href="/docs/reports">Research reports</a></li>
+        <li><a href="/docs/retention">Retention rules</a></li>
+        <li><a href="/docs/roles">Roles</a></li>
+        <li><a href="/docs/support">Help and support requests</a></li>
+      </ul>
+    </nav>
+    <article class="prose">
+      <p class="crumb"><a href="/docs/">Docs</a></p>
+      <h1>Search by meaning: model benchmark</h1>
+<p>The feature built from this is described in <a href="/docs/search-by-meaning">search-by-meaning.md</a>.</p>
+<p>Before building search by meaning, small embedding models that can run on
+Vaundro's own server were measured against the word search Vaundro has today. Nothing here is built
+into the app yet; this page is the evidence for choosing a model.</p>
+<p>Run it again with <code>scripts/semantic_bench.py</code> (how to run it is at the top of the file). On a pull
+request that changes the script or its test set, the <code>semantic-bench</code> workflow runs it on GitHub
+and shows the table on the check. That workflow gates nothing.</p>
+<h2 id="the-test">The test</h2>
+<ul>
+<li><strong>Answers searched:</strong> 266 participant answers. 69 come from the example interviews in <code>examples/</code>
+  and <code>tests/qc/tools/dialogues.json</code>. 197 come from 15 made-up interviews in <code>tests/qc/semantic/</code>
+  about business software, consumer apps and services, written so that common words (price, export,
+  notifications, support) appear across many interviews.</li>
+<li><strong>Searches:</strong> 123, each with the answers a researcher would want back. 57 describe an answer in
+  different words ("food left outside spoiling while the customer is at work"), 34 look for a theme
+  ("workaround with spreadsheets"), 32 share words with the answer.</li>
+<li><strong>Scores:</strong> recall@10 is the share of the wanted answers that appear in the first 10 results. MRR
+  (mean reciprocal rank) is 1 when the first result is a wanted answer, 0.5 when it is the second, and
+  so on, averaged.</li>
+<li><strong>Speed and memory:</strong> each model runs in its own process with 2 CPU threads (the size of the Railway
+  worker), through ONNX Runtime with no PyTorch. "Model memory" is the process's peak memory minus
+  what it used before the model loaded. Measured on GitHub's test machine (Intel Xeon 6975P-C), 18
+  December 2026. Railway's CPUs will differ somewhat.</li>
+</ul>
+<h2 id="results">Results</h2>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Recall@10</th>
+<th>MRR</th>
+<th>Different words</th>
+<th>Theme</th>
+<th>Same words</th>
+<th>Words a second</th>
+<th>One search</th>
+<th>Model memory</th>
+<th>Licence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Word search as today (every word must match)</td>
+<td>0.18</td>
+<td>0.18</td>
+<td>0.00</td>
+<td>0.03</td>
+<td>0.67</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Word search, any word may match</td>
+<td>0.63</td>
+<td>0.56</td>
+<td>0.46</td>
+<td>0.57</td>
+<td>1.00</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>potion-base-8M (static)</td>
+<td>0.88</td>
+<td>0.70</td>
+<td>0.85</td>
+<td>0.81</td>
+<td>1.00</td>
+<td>975,575</td>
+<td>0.04 ms</td>
+<td>121 MB</td>
+<td>MIT</td>
+</tr>
+<tr>
+<td>potion-retrieval-32M (static)</td>
+<td>0.78</td>
+<td>0.64</td>
+<td>0.70</td>
+<td>0.73</td>
+<td>0.97</td>
+<td>875,573</td>
+<td>0.04 ms</td>
+<td>230 MB</td>
+<td>MIT</td>
+</tr>
+<tr>
+<td>WordLlama l2_supercat (static)</td>
+<td>0.80</td>
+<td>0.62</td>
+<td>0.77</td>
+<td>0.65</td>
+<td>1.00</td>
+<td>621,935</td>
+<td>0.04 ms</td>
+<td>90 MB</td>
+<td>MIT</td>
+</tr>
+<tr>
+<td>all-MiniLM-L6-v2</td>
+<td>0.91</td>
+<td>0.76</td>
+<td>0.89</td>
+<td>0.87</td>
+<td>0.98</td>
+<td>9,349</td>
+<td>1.7 ms</td>
+<td>256 MB</td>
+<td>Apache 2.0</td>
+</tr>
+<tr>
+<td>snowflake-arctic-embed-xs</td>
+<td>0.84</td>
+<td>0.73</td>
+<td>0.79</td>
+<td>0.78</td>
+<td>1.00</td>
+<td>9,623</td>
+<td>2.3 ms</td>
+<td>258 MB</td>
+<td>Apache 2.0</td>
+</tr>
+<tr>
+<td>snowflake-arctic-embed-s</td>
+<td>0.90</td>
+<td>0.78</td>
+<td>0.90</td>
+<td>0.80</td>
+<td>1.00</td>
+<td>4,861</td>
+<td>6.0 ms</td>
+<td>324 MB</td>
+<td>Apache 2.0</td>
+</tr>
+<tr>
+<td><strong>bge-small-en-v1.5</strong></td>
+<td><strong>0.91</strong></td>
+<td><strong>0.82</strong></td>
+<td><strong>0.93</strong></td>
+<td>0.81</td>
+<td>1.00</td>
+<td>3,886</td>
+<td>6.1 ms</td>
+<td>297 MB</td>
+<td>MIT</td>
+</tr>
+<tr>
+<td>granite-embedding-small-english-r2</td>
+<td>0.86</td>
+<td>0.74</td>
+<td>0.77</td>
+<td>0.89</td>
+<td>1.00</td>
+<td>3,685</td>
+<td>6.3 ms</td>
+<td>434 MB</td>
+<td>Apache 2.0</td>
+</tr>
+<tr>
+<td>jina-embeddings-v2-small-en</td>
+<td>0.92</td>
+<td>0.80</td>
+<td>0.92</td>
+<td>0.84</td>
+<td>1.00</td>
+<td>6,475</td>
+<td>2.4 ms</td>
+<td>313 MB</td>
+<td>Apache 2.0</td>
+</tr>
+<tr>
+<td>nomic-embed-text-v1.5 (8-bit)</td>
+<td>0.94</td>
+<td>0.81</td>
+<td>0.90</td>
+<td>0.94</td>
+<td>0.98</td>
+<td>2,849</td>
+<td>7.5 ms</td>
+<td>577 MB</td>
+<td>Apache 2.0</td>
+</tr>
+<tr>
+<td>embeddinggemma-300m</td>
+<td>0.97</td>
+<td>0.91</td>
+<td>0.96</td>
+<td>0.96</td>
+<td>1.00</td>
+<td>1,132</td>
+<td>26 ms</td>
+<td>1,400 MB</td>
+<td>Gemma terms</td>
+</tr>
+</tbody>
+</table>
+<p>"Different words", "Theme" and "Same words" are recall@10 for each kind of search.</p>
+<p>Mixing in word search: ranking a model's results together with the any-word search (reciprocal rank
+fusion) made every model worse, for example bge-small fell to 0.83 recall@10 and 0.69 MRR, because
+any-word search pulls in answers that share one common word. Mixing in the every-word search changed
+little (bge-small the same, nomic and MiniLM slightly better), because it only adds the rare answers
+that contain every word of the search.</p>
+<h2 id="what-it-means">What it means</h2>
+<ul>
+<li>Today's word search misses most searches written the way researchers think: it found no answer for
+  any of the 57 searches in different words. Every model tested does far better.</li>
+<li>Among the small models, bge-small-en-v1.5, jina-v2-small, MiniLM and nomic are close on recall
+  (0.91 to 0.94). bge-small puts the right answer first most often of the four (MRR 0.82).</li>
+<li>embeddinggemma-300m is clearly the best (0.97, MRR 0.91) but needs about 1.4 GB more memory, is
+  3 to 15 times slower, and comes under Google's Gemma terms rather than an open-source licence.</li>
+<li>The static models (potion, WordLlama) are a thousand times faster and tiny, but miss more.</li>
+</ul>
+<h2 id="cost-on-railway">Cost on Railway</h2>
+<p>At Railway's price of about $10 per GB of memory a month, keeping a model loaded in the web app costs
+roughly its model memory: about $3 a month for bge-small, $1.20 for potion-base-8M and $14 for
+embeddinggemma. Searches need the model loaded in the app, so it can't be unloaded between searches
+the way the transcription model is.</p>
+<p>Making the vectors is cheap: a one-hour interview is about 9,000 words, which bge-small embeds in
+about 2.3 seconds of 2 CPU threads (embeddinggemma about 8 seconds). The CPU cost is far below a cent.</p>
+<h2 id="storing-the-vectors">Storing the vectors</h2>
+<p>Railway's Postgres image (railwayapp-templates/postgres-ssl, the Postgres 18 build) installs pgvector 0.8, so
+<code>CREATE EXTENSION vector</code> works there; confirm on the production database with
+<code>SELECT * FROM pg_available_extensions WHERE name = 'vector'</code> before building. A 384-number vector
+stored as <code>halfvec</code> takes 768 bytes, so a one-hour interview (about 120 answers) adds about 0.1 MB
+before the search index. An HNSW index keeps searches fast as workspaces grow. (As built, vectors are
+stored as <code>vector</code> so a workspace's own model can have any size, and each search reads one workspace's
+vectors in full, which takes milliseconds for thousands of interviews.)</p>
+<p>Self-hosted installs used the official <code>postgres</code> image in <code>docker-compose.yml</code>, which has no pgvector;
+it now uses the <code>pgvector/pgvector</code> image of the same Postgres version, a drop-in replacement. Without
+pgvector, search by meaning stays off and word search works as before.</p>
+<h2 id="a-customers-own-embeddings-key">A customer's own embeddings key</h2>
+<p>Vaundro's AI is bring-your-own-key, and the same can apply here as an option:</p>
+<ul>
+<li>Default: the built-in model on Vaundro's server. No text leaves the server.</li>
+<li>Option: an OpenAI-compatible <code>/v1/embeddings</code> endpoint with the workspace's own key (OpenAI, Azure
+  OpenAI, Ollama, and others that speak the same API), using the URL and key fields the AI settings
+  already have. Anthropic has no embeddings API, so a workspace that uses an Anthropic key for AI
+  keeps the built-in model for search.</li>
+<li>Each stored vector records the model that made it. Changing the model re-embeds the workspace in
+  the background. (As built, search covers only the vectors from the current model while that runs, because
+  vectors from two models can't be compared; see <a href="/docs/search-by-meaning">search-by-meaning.md</a>.)</li>
+<li>With the option on, interview text is sent to that provider when it is added, the same way AI
+  questions already send it. The settings page and the data page would say so.</li>
+</ul>
+<h2 id="recommendation">Recommendation</h2>
+<p>bge-small-en-v1.5 as the built-in model: top recall among the small models, the best first result,
+about 300 MB of memory ($3 a month on Railway), 6 ms a search and an MIT licence. Search by meaning
+ranks by the model; the every-word match can stay as an exact-words mode. The customer's own
+embeddings key comes as an option, as above.</p>
+<p>Limits of this test: the made-up interviews and their searches were written with AI help, the set is
+small (266 answers) and English only, and a real workspace's answers may be longer. A non-English
+workspace would need a multilingual model, which this test did not cover.</p>
+      <p class="source">Source: <a href="https://github.com/launchtik/vaundro/blob/main/docs/semantic-search.md">docs/semantic-search.md</a> on GitHub.</p>
+    </article>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <nav class="foot-links" aria-label="More about Vaundro">
+        <a href="https://demo.vaundro.com/">Demo</a>
+        <a href="/dovetail-alternative">Vaundro vs Dovetail</a>
+        <a href="/vs-condens-aurelius">Vaundro vs Condens and Aurelius</a>
+        <a href="/vs-marvin">Vaundro vs Marvin</a>
+        <a href="/terms">Terms</a>
+        <a href="/privacy-policy">Privacy Policy</a>
+        <a href="/dpa">DPA</a>
+        <a href="/privacy">Waitlist privacy notice</a>
+        <a href="mailto:hello@vaundro.com">Contact</a>
+        <a href="https://github.com/launchtik/vaundro">GitHub</a>
+        <a href="/docs/">Documentation</a>
+        <a href="/security">Security</a>
+        <a href="/data">Data handling</a>
+        <a href="/about">About</a>
+        <a href="/roadmap">Roadmap</a>
+      </nav>
+      <p>Vaundro is open source under the AGPL-3.0 license.</p>
+    </div>
+  </footer>
+  <script src="smooth-scroll.js?v=caf37f74" defer></script>
+  <script src="pages.js?v=caf37f74" defer></script>
+</body>
+</html>

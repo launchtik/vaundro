@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Troubleshooting · Vaundro docs</title>
+  <meta name="description" content="Find the message you see, or the symptom. Commands assume Docker Compose; run them in the folder with docker-compose.yml.">
+  <link rel="canonical" href="https://vaundro.com/docs/troubleshooting">
+  <meta property="og:title" content="Troubleshooting · Vaundro docs">
+  <meta property="og:description" content="Find the message you see, or the symptom. Commands assume Docker Compose; run them in the folder with docker-compose.yml.">
+  <meta property="og:url" content="https://vaundro.com/docs/troubleshooting">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Vaundro">
+  <meta property="og:image" content="https://vaundro.com/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Vaundro: every customer interview, in one place you own. The open-source research repository.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="/style.css?v=caf37f74">
+  <link rel="stylesheet" href="/pages.css?v=caf37f74">
+  <meta name="vaundro-counter" content="https://demo.vaundro.com/e">
+  <meta name="vaundro-counter" content="https://app.vaundro.com/e">
+  <script src="/count.js" defer></script>
+  <link rel="stylesheet" href="/docs/docs.css">
+</head>
+<body class="subpage">
+  <header class="top page">
+    <div class="wrap row">
+      <a class="logo" href="/" aria-label="Vaundro home">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>
+        Vaundro
+      </a>
+      <nav aria-label="Main">
+        <a href="/#pricing">Pricing</a>
+        <a href="/security">Security</a>
+        <a href="/docs/" aria-current="page">Docs</a>
+        <a href="https://github.com/launchtik/vaundro">GitHub</a>
+        <a href="https://app.vaundro.com/signup">Start free trial</a>
+        <a class="btn primary" href="https://demo.vaundro.com/">Try the live demo</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap docs">
+    <nav class="docs-nav" aria-label="Guides">
+      <p>Start here</p>
+      <ul>
+        <li><a href="/docs/hosted-guide">Using Vaundro on app.vaundro.com</a></li>
+        <li><a href="/docs/faq">Questions people ask</a></li>
+      </ul>
+      <p>Run it</p>
+      <ul>
+        <li><a href="/docs/installation">Installing Vaundro</a></li>
+        <li><a href="/docs/configuration">Configuration</a></li>
+        <li><a href="/docs/email">Email</a></li>
+        <li><a href="/docs/notifications">Notifications by email</a></li>
+        <li><a href="/docs/updating">Updating Vaundro</a></li>
+        <li><a href="/docs/backups">Backups and restoring</a></li>
+        <li><a href="/docs/webhooks">Webhooks</a></li>
+        <li><a href="/docs/tag-rules">Tagging rules</a></li>
+        <li><a href="/docs/automations">Automations</a></li>
+        <li><a href="/docs/redaction">Redacting sensitive details</a></li>
+        <li><a href="/docs/tag-suggestions">Suggested tags</a></li>
+        <li><a href="/docs/collections">Collections</a></li>
+        <li><a href="/docs/recycle-bin">Recycle bin and version history</a></li>
+        <li><a href="/docs/keyboard-shortcuts">Keyboard shortcuts</a></li>
+        <li><a href="/docs/alerts">Alerts by email</a></li>
+        <li><a href="/docs/error-reports">Error reports</a></li>
+        <li><a href="/docs/admin-dashboard">Operator dashboard</a></li>
+        <li><a href="/docs/troubleshooting" aria-current="page">Troubleshooting</a></li>
+      </ul>
+      <p>AI and transcription</p>
+      <ul>
+        <li><a href="/docs/ai-providers">AI providers</a></li>
+        <li><a href="/docs/local-ai">Local AI</a></li>
+        <li><a href="/docs/transcription">Transcribing recordings on your own server</a></li>
+        <li><a href="/docs/search-by-meaning">Search by meaning</a></li>
+        <li><a href="/docs/semantic-search">Search by meaning: model benchmark</a></li>
+        <li><a href="/docs/team-ai">The team&#x27;s AI: history, instructions and question templates</a></li>
+      </ul>
+      <p>Bring your research in, and take it out</p>
+      <ul>
+        <li><a href="/docs/imports">Imports and moving to Vaundro</a></li>
+        <li><a href="/docs/export-import">Workspace export and import</a></li>
+        <li><a href="/docs/recorder-formats">Call recorder and note-taker exports</a></li>
+        <li><a href="/docs/mcp">Use your interviews from Claude (MCP)</a></li>
+        <li><a href="/docs/api">API</a></li>
+      </ul>
+      <p>More guides</p>
+      <ul>
+        <li><a href="/docs/accessibility">Accessibility review</a></li>
+        <li><a href="/docs/client-portals">Client portals</a></li>
+        <li><a href="/docs/comments">Comments, mentions and the inbox</a></li>
+        <li><a href="/docs/decisions">Decision notes</a></li>
+        <li><a href="/docs/integrations">Integrations</a></li>
+        <li><a href="/docs/organization">Organization admin (Business)</a></li>
+        <li><a href="/docs/reports">Research reports</a></li>
+        <li><a href="/docs/retention">Retention rules</a></li>
+        <li><a href="/docs/roles">Roles</a></li>
+        <li><a href="/docs/support">Help and support requests</a></li>
+      </ul>
+    </nav>
+    <article class="prose">
+      <p class="crumb"><a href="/docs/">Docs</a></p>
+      <h1>Troubleshooting</h1>
+<p>Find the message you see, or the symptom. Commands assume Docker Compose; run them in the
+folder with <code>docker-compose.yml</code>.</p>
+<p>First, two commands that answer most questions:</p>
+<pre><code class="language-sh">docker compose ps              # is everything running?
+docker compose logs --tail 100 api
+</code></pre>
+<h2 id="installing-and-starting">Installing and starting</h2>
+<p><strong><code>docker compose up</code> fails with an error about <code>env_file</code>.</strong>
+Your Docker Compose is older than 2.24 (<code>docker compose version</code>). Update Docker or Docker
+Desktop.</p>
+<p><strong>The page doesn't open at <code>http://localhost:8000</code>.</strong>
+Check that <code>api</code> is running and its log ends with "Application startup complete". If the
+log shows a database error, wait for <code>db</code> to become healthy and run <code>docker compose up -d</code>
+again. If you set <code>BIND_ADDRESS=127.0.0.1</code>, the app is only reachable from the server
+itself or through your proxy.</p>
+<p><strong>A setting in <code>.env</code> seems to have no effect.</strong>
+Run <code>docker compose up -d</code> after changing <code>.env</code> (a restart isn't enough; the container has
+to be recreated). <code>docker compose config</code> shows what each container gets.</p>
+<p><strong>The setup page asks for a setup token you don't know.</strong>
+<code>SETUP_TOKEN</code> is set in <code>.env</code> (or your host's variables). Copy it from there.</p>
+<p><strong>I lost the owner's password.</strong>
+With <a href="/docs/email">email</a> set up, use "Forgot your password?" on the log-in page. Otherwise, on the
+server: <code>docker compose exec api vaundro reset-password you@example.com</code>.</p>
+<h2 id="signing-in">Signing in</h2>
+<p><strong>I lost the phone with my authenticator app.</strong>
+Type one of your recovery codes where the log-in page asks for the code. If you have none left, whoever
+runs the server turns two-factor sign-in off for you: <code>docker compose exec api vaundro reset-2fa you@example.com</code>.
+Then log in with your password and turn it on again on the Account page.</p>
+<p><strong>A workspace sends me to the Account page instead of opening.</strong>
+Its owners require two-factor sign-in. Turn it on under Account, Two-factor sign-in, and the workspace opens again.
+API tokens and MCP see the workspace again at the same moment. Nothing in the workspace was deleted.</p>
+<p><strong>"Only takes people with an email address at ..." when I accept an invite.</strong>
+The workspace's owners limit who can join to some email domains. Log in with an address at one of them, or ask an
+owner. The domain must match exactly: <code>example.com</code> doesn't cover <code>mail.example.com</code>.</p>
+<p><strong>"That code isn't right" although the app shows it.</strong>
+Codes depend on the time. Set your phone's clock to update automatically, and check the server's clock too.</p>
+<p><strong>"Too many failed attempts. Wait 15 minutes and try again."</strong>
+Ten wrong passwords in 15 minutes for one email, or from one IP address. Wrong passwords on the account page
+(changing the password, two-factor, deleting the account) count too, and show "Too many wrong passwords". Wait, or
+restart the
+app, which clears the counter. Behind a proxy without <code>FORWARDED_ALLOW_IPS</code>, everyone looks
+like the same IP address, so one person's mistakes can lock out others: set it as in
+<a href="/docs/installation#put-it-on-a-server-with-https">installation.md</a>.</p>
+<p><strong>"Cross-site request refused: the Origin of this request is not this site."</strong>
+Vaundro is behind a proxy and doesn't know its public address. Set <code>BASE_URL</code> to the address
+people use, such as <code>https://research.example.com</code>.</p>
+<p><strong>"You were signed out because your session expired or was idle too long."</strong>
+Sign-ins end after 2 hours without activity and after 30 days at most. Change this with
+<code>SESSION_IDLE_MINUTES</code> and <code>SESSION_DAYS</code> (<a href="/docs/configuration#accounts-and-sign-in">configuration.md</a>).</p>
+<p><strong>Invite links point at the wrong address (such as <code>http://localhost:8000</code>).</strong>
+Set <code>BASE_URL</code>.</p>
+<p><strong>The activity log shows the proxy's IP address for everyone.</strong>
+Set <code>FORWARDED_ALLOW_IPS</code> to the proxy's address, or <code>*</code> if only the proxy can reach the app.</p>
+<h2 id="ai">AI</h2>
+<p><strong>"AI is not set up."</strong>
+Add a key in the workspace's <strong>AI settings</strong> (owners), or set <code>AI_API_KEY</code> on the server.
+See <a href="/docs/ai-providers">ai-providers.md</a>.</p>
+<p><strong>"Set SECRET_KEY on the server before saving an API key in a workspace."</strong>
+Add <code>SECRET_KEY</code> to <code>.env</code> (<a href="/docs/installation#install-with-docker-compose">installation.md</a>)
+and run <code>docker compose up -d</code>.</p>
+<p><strong>"The saved API key cannot be read (SECRET_KEY changed?). Enter the key again."</strong>
+<code>SECRET_KEY</code> is different from when the key was saved, often after a restore without the
+old <code>.env</code>. Put the old <code>SECRET_KEY</code> back, or paste the key again.</p>
+<p><strong>"Could not reach the AI server at …"</strong>
+The base URL is wrong, or the model server isn't running or can't be reached from Vaundro.
+Inside Docker, <code>localhost</code> is the container: use <code>http://host.docker.internal:11434/v1</code> for
+Ollama on the same machine. See <a href="/docs/local-ai">local-ai.md</a>.</p>
+<p><strong>"The AI server at … took too long to answer."</strong>
+Local models on a CPU can be slow. Raise <code>AI_TIMEOUT_SECONDS</code>, use a smaller model, or ask
+about fewer interviews.</p>
+<p><strong>"The model … answered in the wrong format", or many quotes marked as not found.</strong>
+The model is too small to follow Vaundro's answer format reliably. Try again, or use a larger
+model (<a href="/docs/local-ai#which-model">local-ai.md</a>).</p>
+<p><strong>"… is too long to analyse in one request"</strong>
+The project's text is above <code>AI_MAX_INPUT_CHARS</code>. Narrow the request (fewer highlights or a
+shorter interview), or raise the limit if your model's context window allows it.</p>
+<p><strong>Answers ignore most of the interviews with a local model.</strong>
+The model's context window is smaller than what Vaundro sends. Raise the model's context
+(<code>OLLAMA_CONTEXT_LENGTH</code>) and lower <code>AI_MAX_INPUT_CHARS</code> to match
+(<a href="/docs/local-ai#which-model">local-ai.md</a>).</p>
+<h2 id="transcription">Transcription</h2>
+<p><strong>There's no "Transcribe a recording" box.</strong>
+<code>TRANSCRIBE</code> is <code>off</code>. Set <code>TRANSCRIBE=worker</code> and start with
+<code>docker compose --profile transcribe up -d --build</code> (<a href="/docs/transcription">transcription.md</a>).</p>
+<p><strong>"Nothing is transcribing on this server right now, so the recording will wait until the
+transcription worker starts."</strong>
+The worker isn't running. Start it with <code>--profile transcribe</code>, and check
+<code>docker compose logs worker</code>.</p>
+<p><strong>A recording waits a long time at first.</strong>
+The first one downloads the speech models (about 1 GB). Fetch them in advance with
+<code>docker compose --profile transcribe run --rm worker vaundro transcribe download</code>.</p>
+<p><strong>The worker stops, or the server runs out of memory.</strong>
+Transcription needs about 2.5 GB with <code>whisper-turbo</code> and more for long recordings. Use
+<code>parakeet-v3</code> (English and European languages), shorter recordings, or a bigger server.</p>
+<p><strong>"The recording is … long; the limit on this server is …"</strong>, or the file is refused as too
+big.
+Upload just the audio where you can: an .m4a or .mp3 of an hour is usually 30 to 60 MB, while
+the video of the same call can be several hundred. On your own server, raise
+<code>TRANSCRIBE_MAX_MINUTES</code> or <code>TRANSCRIBE_MAX_UPLOAD_MB</code>, with the memory note above in mind. Behind
+Cloudflare, keep the upload limit at 100 MB or less, because Cloudflare refuses larger requests.</p>
+<p><strong>"This file has no sound track."</strong>, <strong>"No speech was found in this recording."</strong>
+Check that the file plays and has sound. A video with a separate audio file needs the audio
+file.</p>
+<h2 id="imports">Imports</h2>
+<p><strong>An upload is refused.</strong>
+Transcript files must be <code>.vtt</code>, <code>.srt</code>, <code>.docx</code>, <code>.txt</code>, <code>.md</code>, <code>.json</code> or <code>.csv</code>, up to
+5 MB each.</p>
+<p><strong>"CSV is not UTF-8; export it again as UTF-8"</strong>
+Open the CSV in a spreadsheet app and save it as "CSV UTF-8".</p>
+<p><strong>The Dovetail import finds no highlight text.</strong>
+Type the column names from your file into the mapping fields on the preview page
+(<a href="/docs/imports#from-dovetail">imports.md</a>).</p>
+<h2 id="plans-hosted-service">Plans (hosted service)</h2>
+<p><strong>A workspace can be read but nothing can be changed.</strong>
+Its trial or plan ended, or it has more editors than its plan allows. Nothing was deleted. An
+owner picks a plan on Billing, or chooses who stays an editor (Billing, Choose who stays
+active). <a href="/docs/hosted-guide#when-a-plan-ends-or-gets-smaller">hosted-guide.md</a> lists each case.</p>
+<p><strong>A control has a "Team plan" note and doesn't work.</strong>
+That feature is on Team and Business only (<a href="/docs/hosted-guide#plans-and-limits">hosted-guide.md</a>).</p>
+<p><strong>A recording waits with a note about transcription hours.</strong>
+It is longer than the transcription hours left this month. It waits and is transcribed by itself
+once there is time (a new month, or a bigger plan), or an editor removes it.</p>
+<p><strong>The file is refused as too big on app.vaundro.com.</strong>
+The hosted limit is 100 MB a file. Upload just the audio (<code>.m4a</code> or <code>.mp3</code>).</p>
+<p><strong>"too many requests: this account's plan allows … API and MCP requests a minute"</strong>
+Wait the number of seconds it gives. The limit is per token's account, set by the highest plan
+among its workspaces.</p>
+<h2 id="backups-and-alerts">Backups and alerts</h2>
+<p><strong><code>/healthz/backup</code> says <code>stale</code>.</strong>
+No copy has succeeded for over a day. <code>docker compose logs api | grep -i backup</code> shows why.
+Common causes: a <code>BACKUP_*</code> setting is missing or wrong (the log says which), the bucket token
+can't write, or <code>pg_dump</code> is older than the database server ("server version mismatch"; the
+image installs the PostgreSQL 18 tools, so rebuild it after updating).</p>
+<p><strong>"BACKUP_AGE_RECIPIENT must be an age public key"</strong>
+The key is a post-quantum one (it starts with <code>age1pq1</code>), which newer <code>age-keygen</code> makes by
+default. Make a classic key with <code>age-keygen -pq=false -o backup.key</code> and set the <code>age1...</code> line
+it prints (<a href="/docs/backups#nightly-encrypted-copy-to-r2-or-s3">backups.md</a>).</p>
+<p><strong>No alert emails arrive.</strong>
+<code>vaundro alerts test</code> sends one. If it fails, email isn't set up (<a href="/docs/email">email.md</a>); if it
+says sent but nothing arrives, look in spam and in your mail service's log.</p>
+<h2 id="mcp">MCP</h2>
+<p><strong>Claude can't connect, or finds nothing.</strong>
+See the table in <a href="/docs/mcp#when-it-doesnt-work">mcp.md</a>.</p>
+<h2 id="still-stuck">Still stuck?</h2>
+<p>On the hosted service, open a request at https://app.vaundro.com/support. The help page,
+<code>/help</code> on any Vaundro server, explains the AI and transcription errors.</p>
+<p>When you run your own server, write to hello@vaundro.com with what you did, what you expected
+and what you saw, plus the last lines of <code>docker compose logs api</code> with anything private
+removed, or <a href="https://github.com/launchtik/vaundro/issues">open an issue on GitHub</a>. Security
+problems go to security@vaundro.com, as <a href="https://github.com/launchtik/vaundro/blob/main/SECURITY.md">SECURITY.md</a> describes.</p>
+      <p class="source">Source: <a href="https://github.com/launchtik/vaundro/blob/main/docs/troubleshooting.md">docs/troubleshooting.md</a> on GitHub.</p>
+    </article>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <nav class="foot-links" aria-label="More about Vaundro">
+        <a href="https://demo.vaundro.com/">Demo</a>
+        <a href="/dovetail-alternative">Vaundro vs Dovetail</a>
+        <a href="/vs-condens-aurelius">Vaundro vs Condens and Aurelius</a>
+        <a href="/vs-marvin">Vaundro vs Marvin</a>
+        <a href="/terms">Terms</a>
+        <a href="/privacy-policy">Privacy Policy</a>
+        <a href="/dpa">DPA</a>
+        <a href="/privacy">Waitlist privacy notice</a>
+        <a href="mailto:hello@vaundro.com">Contact</a>
+        <a href="https://github.com/launchtik/vaundro">GitHub</a>
+        <a href="/docs/">Documentation</a>
+        <a href="/security">Security</a>
+        <a href="/data">Data handling</a>
+        <a href="/about">About</a>
+        <a href="/roadmap">Roadmap</a>
+      </nav>
+      <p>Vaundro is open source under the AGPL-3.0 license.</p>
+    </div>
+  </footer>
+  <script src="smooth-scroll.js?v=caf37f74" defer></script>
+  <script src="pages.js?v=caf37f74" defer></script>
+</body>
+</html>

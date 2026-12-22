@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Webhooks · Vaundro docs</title>
+  <meta name="description" content="A webhook is an address of yours that Vaundro calls when something happens in a workspace, so another tool (Zapier, n8n, your own script) can react.…">
+  <link rel="canonical" href="https://vaundro.com/docs/webhooks">
+  <meta property="og:title" content="Webhooks · Vaundro docs">
+  <meta property="og:description" content="A webhook is an address of yours that Vaundro calls when something happens in a workspace, so another tool (Zapier, n8n, your own script) can react.…">
+  <meta property="og:url" content="https://vaundro.com/docs/webhooks">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Vaundro">
+  <meta property="og:image" content="https://vaundro.com/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Vaundro: every customer interview, in one place you own. The open-source research repository.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="/style.css?v=caf37f74">
+  <link rel="stylesheet" href="/pages.css?v=caf37f74">
+  <meta name="vaundro-counter" content="https://demo.vaundro.com/e">
+  <meta name="vaundro-counter" content="https://app.vaundro.com/e">
+  <script src="/count.js" defer></script>
+  <link rel="stylesheet" href="/docs/docs.css">
+</head>
+<body class="subpage">
+  <header class="top page">
+    <div class="wrap row">
+      <a class="logo" href="/" aria-label="Vaundro home">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>
+        Vaundro
+      </a>
+      <nav aria-label="Main">
+        <a href="/#pricing">Pricing</a>
+        <a href="/security">Security</a>
+        <a href="/docs/" aria-current="page">Docs</a>
+        <a href="https://github.com/launchtik/vaundro">GitHub</a>
+        <a href="https://app.vaundro.com/signup">Start free trial</a>
+        <a class="btn primary" href="https://demo.vaundro.com/">Try the live demo</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap docs">
+    <nav class="docs-nav" aria-label="Guides">
+      <p>Start here</p>
+      <ul>
+        <li><a href="/docs/hosted-guide">Using Vaundro on app.vaundro.com</a></li>
+        <li><a href="/docs/faq">Questions people ask</a></li>
+      </ul>
+      <p>Run it</p>
+      <ul>
+        <li><a href="/docs/installation">Installing Vaundro</a></li>
+        <li><a href="/docs/configuration">Configuration</a></li>
+        <li><a href="/docs/email">Email</a></li>
+        <li><a href="/docs/notifications">Notifications by email</a></li>
+        <li><a href="/docs/updating">Updating Vaundro</a></li>
+        <li><a href="/docs/backups">Backups and restoring</a></li>
+        <li><a href="/docs/webhooks" aria-current="page">Webhooks</a></li>
+        <li><a href="/docs/tag-rules">Tagging rules</a></li>
+        <li><a href="/docs/automations">Automations</a></li>
+        <li><a href="/docs/redaction">Redacting sensitive details</a></li>
+        <li><a href="/docs/tag-suggestions">Suggested tags</a></li>
+        <li><a href="/docs/collections">Collections</a></li>
+        <li><a href="/docs/recycle-bin">Recycle bin and version history</a></li>
+        <li><a href="/docs/keyboard-shortcuts">Keyboard shortcuts</a></li>
+        <li><a href="/docs/alerts">Alerts by email</a></li>
+        <li><a href="/docs/error-reports">Error reports</a></li>
+        <li><a href="/docs/admin-dashboard">Operator dashboard</a></li>
+        <li><a href="/docs/troubleshooting">Troubleshooting</a></li>
+      </ul>
+      <p>AI and transcription</p>
+      <ul>
+        <li><a href="/docs/ai-providers">AI providers</a></li>
+        <li><a href="/docs/local-ai">Local AI</a></li>
+        <li><a href="/docs/transcription">Transcribing recordings on your own server</a></li>
+        <li><a href="/docs/search-by-meaning">Search by meaning</a></li>
+        <li><a href="/docs/semantic-search">Search by meaning: model benchmark</a></li>
+        <li><a href="/docs/team-ai">The team&#x27;s AI: history, instructions and question templates</a></li>
+      </ul>
+      <p>Bring your research in, and take it out</p>
+      <ul>
+        <li><a href="/docs/imports">Imports and moving to Vaundro</a></li>
+        <li><a href="/docs/export-import">Workspace export and import</a></li>
+        <li><a href="/docs/recorder-formats">Call recorder and note-taker exports</a></li>
+        <li><a href="/docs/mcp">Use your interviews from Claude (MCP)</a></li>
+        <li><a href="/docs/api">API</a></li>
+      </ul>
+      <p>More guides</p>
+      <ul>
+        <li><a href="/docs/accessibility">Accessibility review</a></li>
+        <li><a href="/docs/client-portals">Client portals</a></li>
+        <li><a href="/docs/comments">Comments, mentions and the inbox</a></li>
+        <li><a href="/docs/decisions">Decision notes</a></li>
+        <li><a href="/docs/integrations">Integrations</a></li>
+        <li><a href="/docs/organization">Organization admin (Business)</a></li>
+        <li><a href="/docs/reports">Research reports</a></li>
+        <li><a href="/docs/retention">Retention rules</a></li>
+        <li><a href="/docs/roles">Roles</a></li>
+        <li><a href="/docs/support">Help and support requests</a></li>
+      </ul>
+    </nav>
+    <article class="prose">
+      <p class="crumb"><a href="/docs/">Docs</a></p>
+      <h1>Webhooks</h1>
+<p>A webhook is an address of yours that Vaundro calls when something happens in a workspace, so another tool
+(Zapier, n8n, your own script) can react. Webhooks come with the Team and Business plans and with every
+self-hosted install.</p>
+<p>Workspace owners set them up under <strong>Settings → Webhooks</strong> (<code>/w/&lt;workspace&gt;/webhooks</code>). Each workspace can have
+up to 10 addresses. Every change is written to the workspace's activity log.</p>
+<h2 id="events">Events</h2>
+<table>
+<thead>
+<tr>
+<th>Event</th>
+<th>Sent when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>interview.added</code></td>
+<td>An interview is added to a project: pasted, uploaded, imported or transcribed.</td>
+</tr>
+<tr>
+<td><code>highlight.tagged</code></td>
+<td>A tag is put on a highlight, by a person, an import or a <a href="/docs/tag-rules">tagging rule</a>.</td>
+</tr>
+<tr>
+<td><code>report.published</code></td>
+<td>An editor marks a report published (the button on the report).</td>
+</tr>
+<tr>
+<td><code>audit.event</code></td>
+<td>Anything is written to the workspace's activity log (audit streaming, below).</td>
+</tr>
+<tr>
+<td><code>ping</code></td>
+<td>Someone presses <strong>Send a test</strong> on the address's page.</td>
+</tr>
+</tbody>
+</table>
+<p>Pick the events each address gets when you add it, and change them later on its page.</p>
+<h2 id="what-a-message-holds">What a message holds</h2>
+<p>Messages carry ids, names and links, not research text:</p>
+<pre><code class="language-json">{
+  &quot;id&quot;: &quot;evt_6f1c0f0f8b9a4e3c9a3b2d1e0f9a8b7c&quot;,
+  &quot;type&quot;: &quot;highlight.tagged&quot;,
+  &quot;created_at&quot;: &quot;2026-12-18T09:12:44.120391+00:00&quot;,
+  &quot;workspace&quot;: {&quot;id&quot;: &quot;…&quot;, &quot;slug&quot;: &quot;acme&quot;, &quot;name&quot;: &quot;Acme research&quot;},
+  &quot;data&quot;: {
+    &quot;highlight&quot;: {&quot;id&quot;: &quot;…&quot;, &quot;interview_id&quot;: &quot;…&quot;, &quot;start_ms&quot;: 734000,
+                  &quot;url&quot;: &quot;https://app.example.com/p/…/h/…&quot;},
+    &quot;tag&quot;: {&quot;id&quot;: &quot;…&quot;, &quot;name&quot;: &quot;Pricing&quot;},
+    &quot;by_rule&quot;: true,
+    &quot;project&quot;: {&quot;id&quot;: &quot;…&quot;, &quot;name&quot;: &quot;Onboarding interviews&quot;, &quot;url&quot;: &quot;https://app.example.com/p/…&quot;}
+  }
+}
+</code></pre>
+<ul>
+<li><code>interview.added</code> data: <code>interview</code> (id, title, participant, interview_date, source, url, and <code>api</code>, the
+  path to fetch it with an <a href="/docs/api">API token</a>) and <code>project</code>.</li>
+<li><code>report.published</code> data: <code>report</code> (id, title, published_at, url) and <code>project</code>. The report's text is never sent.</li>
+<li>Links (<code>url</code>) are only filled in when the server has <code>BASE_URL</code> set; otherwise they are <code>null</code>.</li>
+<li>Interview text is never sent. A highlight's words are sent only when the owner ticked <strong>Include highlight
+  quotes</strong> for that address.</li>
+<li>Events from private projects are only sent to addresses with <strong>Also send events from private projects</strong> ticked.</li>
+<li>The demo server sends nothing.</li>
+</ul>
+<h2 id="checking-the-signature">Checking the signature</h2>
+<p>Each message is signed the <a href="https://www.standardwebhooks.com">Standard Webhooks</a> way, so its libraries work.
+The headers are:</p>
+<ul>
+<li><code>webhook-id</code>: the message id (the same when a message is sent again)</li>
+<li><code>webhook-timestamp</code>: seconds since 1970</li>
+<li><code>webhook-signature</code>: <code>v1,&lt;base64 signature&gt;</code></li>
+<li><code>X-Vaundro-Event</code>: the event, for routing</li>
+</ul>
+<p>The signature is HMAC-SHA256 of <code>"&lt;webhook-id&gt;.&lt;webhook-timestamp&gt;.&lt;body&gt;"</code>, keyed with the base64-decoded part
+of your secret after <code>whsec_</code>. Your secret is shown once, when you add the address or replace the secret. Keep
+it somewhere safe; Vaundro stores it encrypted with the server's <code>SECRET_KEY</code>.</p>
+<pre><code class="language-python">import base64, hashlib, hmac, time
+
+def verified(secret: str, headers, body: bytes) -&gt; bool:
+    msg_id, ts = headers[&quot;webhook-id&quot;], headers[&quot;webhook-timestamp&quot;]
+    if abs(time.time() - int(ts)) &gt; 300:          # refuse old messages (replays)
+        return False
+    key = base64.b64decode(secret.removeprefix(&quot;whsec_&quot;))
+    mac = hmac.new(key, f&quot;{msg_id}.{ts}.&quot;.encode() + body, hashlib.sha256).digest()
+    want = &quot;v1,&quot; + base64.b64encode(mac).decode()
+    return any(hmac.compare_digest(want, s) for s in headers[&quot;webhook-signature&quot;].split())
+</code></pre>
+<p>Check the raw body, before any JSON parsing. Use <code>webhook-id</code> to ignore a message you have already handled.</p>
+<h2 id="retries-and-turning-off">Retries and turning off</h2>
+<p>Answer with any 2xx status within 10 seconds. Anything else (or no answer) is tried again after 1 minute,
+5 minutes, 30 minutes, 2 hours, 6 hours, 1 day and 2 days, then marked failed. Redirects are not followed.</p>
+<p>After 10 messages in a row fail for good, the address is turned off and its page says why. Turn it on again
+from that page once your side is fixed. The page lists the last 50 messages with their status, and <strong>Send again</strong>
+queues one again. Messages are kept for 30 days.</p>
+<h2 id="addresses-vaundro-wont-call">Addresses Vaundro won't call</h2>
+<p>Addresses must use <code>https://</code>. Vaundro refuses private, loopback, link-local and other internal addresses, both
+when you save the address and just before each send, so a name that later points inside a network is caught.</p>
+<p>A self-hosted server can allow its own network (and plain <code>http://</code>) with <code>WEBHOOK_ALLOW_PRIVATE_URLS=true</code>.</p>
+<h2 id="audit-streaming">Audit streaming</h2>
+<p>Tick <strong>An activity log entry is made</strong> on an address to get every new activity log entry as it happens: sign-ins,
+role changes, tokens made or revoked, exports, deletions and the rest. The message's <code>data.entry</code> holds the
+entry as owners see it on the activity log page: <code>action</code>, <code>what</code> (its label), <code>at</code>, <code>actor_id</code>, <code>actor_email</code>,
+<code>target</code>, <code>ip</code>, <code>details</code> and <code>workspace_entry</code> (false for account events such as signing in, which go to every
+workspace the person belongs to). Messages are signed, retried and refused for private addresses like every
+other event. The activity log itself stays the record; the stream is a copy for your own SIEM or log store.</p>
+<p>On the hosted service audit streaming is part of the Business plan; the other events need Team or Business.</p>
+<h2 id="plans">Plans</h2>
+<p>When a hosted plan stops including webhooks, nothing is deleted. Addresses stay, but no new messages are queued.
+Owners can still turn them off or remove them, and everything starts again when the plan includes webhooks.</p>
+<p>Webhook addresses aren't part of a <a href="/docs/export-import">workspace export</a>: add them again on the new server.</p>
+      <p class="source">Source: <a href="https://github.com/launchtik/vaundro/blob/main/docs/webhooks.md">docs/webhooks.md</a> on GitHub.</p>
+    </article>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <nav class="foot-links" aria-label="More about Vaundro">
+        <a href="https://demo.vaundro.com/">Demo</a>
+        <a href="/dovetail-alternative">Vaundro vs Dovetail</a>
+        <a href="/vs-condens-aurelius">Vaundro vs Condens and Aurelius</a>
+        <a href="/vs-marvin">Vaundro vs Marvin</a>
+        <a href="/terms">Terms</a>
+        <a href="/privacy-policy">Privacy Policy</a>
+        <a href="/dpa">DPA</a>
+        <a href="/privacy">Waitlist privacy notice</a>
+        <a href="mailto:hello@vaundro.com">Contact</a>
+        <a href="https://github.com/launchtik/vaundro">GitHub</a>
+        <a href="/docs/">Documentation</a>
+        <a href="/security">Security</a>
+        <a href="/data">Data handling</a>
+        <a href="/about">About</a>
+        <a href="/roadmap">Roadmap</a>
+      </nav>
+      <p>Vaundro is open source under the AGPL-3.0 license.</p>
+    </div>
+  </footer>
+  <script src="smooth-scroll.js?v=caf37f74" defer></script>
+  <script src="pages.js?v=caf37f74" defer></script>
+</body>
+</html>

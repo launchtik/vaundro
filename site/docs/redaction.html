@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Redacting sensitive details · Vaundro docs</title>
+  <meta name="description" content="Before an interview is shared or quoted, an editor can take out personal and payment details: open the interview and choose Redact next to its heading…">
+  <link rel="canonical" href="https://vaundro.com/docs/redaction">
+  <meta property="og:title" content="Redacting sensitive details · Vaundro docs">
+  <meta property="og:description" content="Before an interview is shared or quoted, an editor can take out personal and payment details: open the interview and choose Redact next to its heading…">
+  <meta property="og:url" content="https://vaundro.com/docs/redaction">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Vaundro">
+  <meta property="og:image" content="https://vaundro.com/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Vaundro: every customer interview, in one place you own. The open-source research repository.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="/style.css?v=caf37f74">
+  <link rel="stylesheet" href="/pages.css?v=caf37f74">
+  <meta name="vaundro-counter" content="https://demo.vaundro.com/e">
+  <meta name="vaundro-counter" content="https://app.vaundro.com/e">
+  <script src="/count.js" defer></script>
+  <link rel="stylesheet" href="/docs/docs.css">
+</head>
+<body class="subpage">
+  <header class="top page">
+    <div class="wrap row">
+      <a class="logo" href="/" aria-label="Vaundro home">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>
+        Vaundro
+      </a>
+      <nav aria-label="Main">
+        <a href="/#pricing">Pricing</a>
+        <a href="/security">Security</a>
+        <a href="/docs/" aria-current="page">Docs</a>
+        <a href="https://github.com/launchtik/vaundro">GitHub</a>
+        <a href="https://app.vaundro.com/signup">Start free trial</a>
+        <a class="btn primary" href="https://demo.vaundro.com/">Try the live demo</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap docs">
+    <nav class="docs-nav" aria-label="Guides">
+      <p>Start here</p>
+      <ul>
+        <li><a href="/docs/hosted-guide">Using Vaundro on app.vaundro.com</a></li>
+        <li><a href="/docs/faq">Questions people ask</a></li>
+      </ul>
+      <p>Run it</p>
+      <ul>
+        <li><a href="/docs/installation">Installing Vaundro</a></li>
+        <li><a href="/docs/configuration">Configuration</a></li>
+        <li><a href="/docs/email">Email</a></li>
+        <li><a href="/docs/notifications">Notifications by email</a></li>
+        <li><a href="/docs/updating">Updating Vaundro</a></li>
+        <li><a href="/docs/backups">Backups and restoring</a></li>
+        <li><a href="/docs/webhooks">Webhooks</a></li>
+        <li><a href="/docs/tag-rules">Tagging rules</a></li>
+        <li><a href="/docs/automations">Automations</a></li>
+        <li><a href="/docs/redaction" aria-current="page">Redacting sensitive details</a></li>
+        <li><a href="/docs/tag-suggestions">Suggested tags</a></li>
+        <li><a href="/docs/collections">Collections</a></li>
+        <li><a href="/docs/recycle-bin">Recycle bin and version history</a></li>
+        <li><a href="/docs/keyboard-shortcuts">Keyboard shortcuts</a></li>
+        <li><a href="/docs/alerts">Alerts by email</a></li>
+        <li><a href="/docs/error-reports">Error reports</a></li>
+        <li><a href="/docs/admin-dashboard">Operator dashboard</a></li>
+        <li><a href="/docs/troubleshooting">Troubleshooting</a></li>
+      </ul>
+      <p>AI and transcription</p>
+      <ul>
+        <li><a href="/docs/ai-providers">AI providers</a></li>
+        <li><a href="/docs/local-ai">Local AI</a></li>
+        <li><a href="/docs/transcription">Transcribing recordings on your own server</a></li>
+        <li><a href="/docs/search-by-meaning">Search by meaning</a></li>
+        <li><a href="/docs/semantic-search">Search by meaning: model benchmark</a></li>
+        <li><a href="/docs/team-ai">The team&#x27;s AI: history, instructions and question templates</a></li>
+      </ul>
+      <p>Bring your research in, and take it out</p>
+      <ul>
+        <li><a href="/docs/imports">Imports and moving to Vaundro</a></li>
+        <li><a href="/docs/export-import">Workspace export and import</a></li>
+        <li><a href="/docs/recorder-formats">Call recorder and note-taker exports</a></li>
+        <li><a href="/docs/mcp">Use your interviews from Claude (MCP)</a></li>
+        <li><a href="/docs/api">API</a></li>
+      </ul>
+      <p>More guides</p>
+      <ul>
+        <li><a href="/docs/accessibility">Accessibility review</a></li>
+        <li><a href="/docs/client-portals">Client portals</a></li>
+        <li><a href="/docs/comments">Comments, mentions and the inbox</a></li>
+        <li><a href="/docs/decisions">Decision notes</a></li>
+        <li><a href="/docs/integrations">Integrations</a></li>
+        <li><a href="/docs/organization">Organization admin (Business)</a></li>
+        <li><a href="/docs/reports">Research reports</a></li>
+        <li><a href="/docs/retention">Retention rules</a></li>
+        <li><a href="/docs/roles">Roles</a></li>
+        <li><a href="/docs/support">Help and support requests</a></li>
+      </ul>
+    </nav>
+    <article class="prose">
+      <p class="crumb"><a href="/docs/">Docs</a></p>
+      <h1>Redacting sensitive details</h1>
+<p>Before an interview is shared or quoted, an editor can take out personal and payment details: open the
+interview and choose <strong>Redact</strong> next to its heading (<code>/p/&lt;project&gt;/t/&lt;interview&gt;/redact</code>).</p>
+<p><strong>This is a careful reader's helper, not anonymization.</strong> Vaundro looks for common shapes of details and shows
+what it found. It misses things (a name nobody said out loud, an address spelled out in words, a detail that
+identifies someone on its own, like "the only nurse on the night shift") and it flags some things that are fine.
+People can often be recognised from what they say even when every name is gone. Read the interview yourself
+before you share it.</p>
+<h2 id="what-it-looks-for">What it looks for</h2>
+<table>
+<thead>
+<tr>
+<th>Kind</th>
+<th>Examples</th>
+<th>Becomes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Email addresses</td>
+<td>jane.doe@example.com</td>
+<td><code>[email]</code></td>
+</tr>
+<tr>
+<td>Phone numbers</td>
+<td>+44 20 7946 0958, (415) 555-0134, 415-555-0134, a number right after "call me" or "my mobile"</td>
+<td><code>[phone]</code></td>
+</tr>
+<tr>
+<td>Street addresses and postcodes</td>
+<td>221 Baker Street, 12 Oak Ave, Apt 4, Springfield, IL 62704; NW1 6XU</td>
+<td><code>[address]</code></td>
+</tr>
+<tr>
+<td>Names</td>
+<td>the interview's participant and speaker labels, names people give ("my name is ..."), names after Mr, Ms, Dr</td>
+<td><code>[name 1]</code>, <code>[name 2]</code> ...</td>
+</tr>
+<tr>
+<td>Card, bank, account and ID numbers</td>
+<td>card numbers that pass the Luhn check, IBANs that pass their check digits, numbers said after "account number", "sort code" and similar, US social security numbers</td>
+<td><code>[card number]</code>, <code>[bank account]</code>, <code>[account number]</code>, <code>[ID number]</code></td>
+</tr>
+<tr>
+<td>Your own terms</td>
+<td>a company, a product, a place, a nickname</td>
+<td><code>[redacted]</code></td>
+</tr>
+</tbody>
+</table>
+<p>Names are numbered in the order they first appear, so readers can still tell people apart. A full name also
+finds its first and last name said alone. Dates, prices and years are left alone.</p>
+<h2 id="preview-then-confirm">Preview, then confirm</h2>
+<p>Opening the page changes nothing. It lists each detail found once, with how many places it appears in and a few
+of them in context. Everything found is ticked; untick what should stay. <strong>Redact ticked details</strong> asks once more,
+then replaces every ticked detail everywhere it appears in the interview.</p>
+<p>If someone changes the interview between your look and your confirmation, nothing is redacted and the page asks
+you to check the list again. Only details the page found can be redacted, so the API can't be used to rewrite
+other words.</p>
+<h2 id="so-the-words-dont-linger">So the words don't linger</h2>
+<p>Redacting only the interview's text would leave the same words in its copies, so in the same step they are also
+replaced in:</p>
+<ul>
+<li>the interview's title, participant, timed lines and highlights. Highlights keep pointing at the same words;
+  one over a redacted detail now covers its label;</li>
+<li><strong>every saved version in the interview's history</strong>, so restoring an older version can't bring the words back.
+  The new version is marked "Sensitive details redacted";</li>
+<li>quotes copied into reports and decision notes from this interview, and their saved versions;</li>
+<li>AI themes, summaries and answers in the project (citations still open the right place), questions across
+  projects and evidence checks;</li>
+<li>AI tag suggestions on this interview: ones still waiting are dropped (ask again for new ones), decided ones keep
+  their place without the words;</li>
+<li>this interview's highlights waiting in the recycle bin;</li>
+<li>webhook messages still stored for the workspace's delivery log.</li>
+</ul>
+<p><strong>Search</strong> reads these same rows, so the old words stop matching at once.</p>
+<p>What is not changed, and the page says so:</p>
+<ul>
+<li>text people wrote themselves: highlight notes, comments, report and decision text. The page lists where the
+  details appear so you can edit them;</li>
+<li>the recording your link points to (Vaundro keeps only the link);</li>
+<li>the activity and access logs, which keep an interview's title as it was and can't be edited by design;</li>
+<li>emails and webhook messages already sent, and backups (which age out on their own schedule);</li>
+<li>stored scheduled exports: the page counts those that include the interview, and an owner can delete them in
+  the same step.</li>
+</ul>
+<p>The activity log records that an interview was redacted, how many details of each kind and what else changed,
+never the details themselves.</p>
+<h2 id="workspace-rules">Workspace rules</h2>
+<p>Owners can set <strong>Redaction rules</strong> (<code>/w/&lt;workspace&gt;/redaction</code>, also linked from the workspace's settings and
+tags): which kinds are ticked to begin with, terms to look for in every interview (a client's name, say), and a
+reminder at the top of any interview where something looks sensitive. Everyone in the workspace can read the
+rules. Rules only start the Redact page; nothing is redacted without someone confirming.</p>
+<h2 id="plans">Plans</h2>
+<p>On app.vaundro.com, the built-in kinds are on every plan. Your own terms need Team or Business, and workspace
+rules need Business. Rules saved on Business keep applying on the Redact page after a plan change; changing them
+needs the plan again. A self-hosted server has everything.</p>
+<h2 id="api">API</h2>
+<pre><code>POST /api/v1/projects/{project}/transcripts/{interview}/redaction/preview
+     {&quot;kinds&quot;: [&quot;email&quot;, &quot;phone&quot;], &quot;terms&quot;: [&quot;Acme&quot;]}
+POST /api/v1/projects/{project}/transcripts/{interview}/redaction
+     {&quot;kinds&quot;: [...], &quot;terms&quot;: [...], &quot;values&quot;: [&quot;email:jane@example.com&quot;], &quot;fingerprint&quot;: &quot;&lt;from the preview&gt;&quot;,
+      &quot;delete_scheduled_exports&quot;: false}
+</code></pre>
+<p>The preview changes nothing and returns each detail with a <code>key</code>, its places and the <code>fingerprint</code> of the
+interview. Redacting needs an editor and a write token, sends back what changed, and answers 409 if the
+interview changed since the preview.</p>
+      <p class="source">Source: <a href="https://github.com/launchtik/vaundro/blob/main/docs/redaction.md">docs/redaction.md</a> on GitHub.</p>
+    </article>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <nav class="foot-links" aria-label="More about Vaundro">
+        <a href="https://demo.vaundro.com/">Demo</a>
+        <a href="/dovetail-alternative">Vaundro vs Dovetail</a>
+        <a href="/vs-condens-aurelius">Vaundro vs Condens and Aurelius</a>
+        <a href="/vs-marvin">Vaundro vs Marvin</a>
+        <a href="/terms">Terms</a>
+        <a href="/privacy-policy">Privacy Policy</a>
+        <a href="/dpa">DPA</a>
+        <a href="/privacy">Waitlist privacy notice</a>
+        <a href="mailto:hello@vaundro.com">Contact</a>
+        <a href="https://github.com/launchtik/vaundro">GitHub</a>
+        <a href="/docs/">Documentation</a>
+        <a href="/security">Security</a>
+        <a href="/data">Data handling</a>
+        <a href="/about">About</a>
+        <a href="/roadmap">Roadmap</a>
+      </nav>
+      <p>Vaundro is open source under the AGPL-3.0 license.</p>
+    </div>
+  </footer>
+  <script src="smooth-scroll.js?v=caf37f74" defer></script>
+  <script src="pages.js?v=caf37f74" defer></script>
+</body>
+</html>

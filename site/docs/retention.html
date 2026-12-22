@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Retention rules · Vaundro docs</title>
+  <meta name="description" content="Owners can set how long a workspace keeps its interviews. Interviews older than the period are archived or deleted, with their highlights, once a day. It…">
+  <link rel="canonical" href="https://vaundro.com/docs/retention">
+  <meta property="og:title" content="Retention rules · Vaundro docs">
+  <meta property="og:description" content="Owners can set how long a workspace keeps its interviews. Interviews older than the period are archived or deleted, with their highlights, once a day. It…">
+  <meta property="og:url" content="https://vaundro.com/docs/retention">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Vaundro">
+  <meta property="og:image" content="https://vaundro.com/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Vaundro: every customer interview, in one place you own. The open-source research repository.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="/style.css?v=caf37f74">
+  <link rel="stylesheet" href="/pages.css?v=caf37f74">
+  <meta name="vaundro-counter" content="https://demo.vaundro.com/e">
+  <meta name="vaundro-counter" content="https://app.vaundro.com/e">
+  <script src="/count.js" defer></script>
+  <link rel="stylesheet" href="/docs/docs.css">
+</head>
+<body class="subpage">
+  <header class="top page">
+    <div class="wrap row">
+      <a class="logo" href="/" aria-label="Vaundro home">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>
+        Vaundro
+      </a>
+      <nav aria-label="Main">
+        <a href="/#pricing">Pricing</a>
+        <a href="/security">Security</a>
+        <a href="/docs/" aria-current="page">Docs</a>
+        <a href="https://github.com/launchtik/vaundro">GitHub</a>
+        <a href="https://app.vaundro.com/signup">Start free trial</a>
+        <a class="btn primary" href="https://demo.vaundro.com/">Try the live demo</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap docs">
+    <nav class="docs-nav" aria-label="Guides">
+      <p>Start here</p>
+      <ul>
+        <li><a href="/docs/hosted-guide">Using Vaundro on app.vaundro.com</a></li>
+        <li><a href="/docs/faq">Questions people ask</a></li>
+      </ul>
+      <p>Run it</p>
+      <ul>
+        <li><a href="/docs/installation">Installing Vaundro</a></li>
+        <li><a href="/docs/configuration">Configuration</a></li>
+        <li><a href="/docs/email">Email</a></li>
+        <li><a href="/docs/notifications">Notifications by email</a></li>
+        <li><a href="/docs/updating">Updating Vaundro</a></li>
+        <li><a href="/docs/backups">Backups and restoring</a></li>
+        <li><a href="/docs/webhooks">Webhooks</a></li>
+        <li><a href="/docs/tag-rules">Tagging rules</a></li>
+        <li><a href="/docs/automations">Automations</a></li>
+        <li><a href="/docs/redaction">Redacting sensitive details</a></li>
+        <li><a href="/docs/tag-suggestions">Suggested tags</a></li>
+        <li><a href="/docs/collections">Collections</a></li>
+        <li><a href="/docs/recycle-bin">Recycle bin and version history</a></li>
+        <li><a href="/docs/keyboard-shortcuts">Keyboard shortcuts</a></li>
+        <li><a href="/docs/alerts">Alerts by email</a></li>
+        <li><a href="/docs/error-reports">Error reports</a></li>
+        <li><a href="/docs/admin-dashboard">Operator dashboard</a></li>
+        <li><a href="/docs/troubleshooting">Troubleshooting</a></li>
+      </ul>
+      <p>AI and transcription</p>
+      <ul>
+        <li><a href="/docs/ai-providers">AI providers</a></li>
+        <li><a href="/docs/local-ai">Local AI</a></li>
+        <li><a href="/docs/transcription">Transcribing recordings on your own server</a></li>
+        <li><a href="/docs/search-by-meaning">Search by meaning</a></li>
+        <li><a href="/docs/semantic-search">Search by meaning: model benchmark</a></li>
+        <li><a href="/docs/team-ai">The team&#x27;s AI: history, instructions and question templates</a></li>
+      </ul>
+      <p>Bring your research in, and take it out</p>
+      <ul>
+        <li><a href="/docs/imports">Imports and moving to Vaundro</a></li>
+        <li><a href="/docs/export-import">Workspace export and import</a></li>
+        <li><a href="/docs/recorder-formats">Call recorder and note-taker exports</a></li>
+        <li><a href="/docs/mcp">Use your interviews from Claude (MCP)</a></li>
+        <li><a href="/docs/api">API</a></li>
+      </ul>
+      <p>More guides</p>
+      <ul>
+        <li><a href="/docs/accessibility">Accessibility review</a></li>
+        <li><a href="/docs/client-portals">Client portals</a></li>
+        <li><a href="/docs/comments">Comments, mentions and the inbox</a></li>
+        <li><a href="/docs/decisions">Decision notes</a></li>
+        <li><a href="/docs/integrations">Integrations</a></li>
+        <li><a href="/docs/organization">Organization admin (Business)</a></li>
+        <li><a href="/docs/reports">Research reports</a></li>
+        <li><a href="/docs/retention" aria-current="page">Retention rules</a></li>
+        <li><a href="/docs/roles">Roles</a></li>
+        <li><a href="/docs/support">Help and support requests</a></li>
+      </ul>
+    </nav>
+    <article class="prose">
+      <p class="crumb"><a href="/docs/">Docs</a></p>
+      <h1>Retention rules</h1>
+<p>Owners can set how long a workspace keeps its interviews. Interviews older than the period are archived or
+deleted, with their highlights, once a day. It is off until an owner sets it.</p>
+<p>Where: <strong>Settings &gt; Retention rules</strong> (<code>/w/{slug}/retention</code>). Owners only, because the rule covers every
+project, private ones included. On the hosted service it is part of the Business plan; every self-hosted
+install has it.</p>
+<h2 id="the-rule">The rule</h2>
+<ul>
+<li><strong>Period</strong>: 1 to 120 months. An interview's age counts from its interview date, or from the day it was
+  added when it has no interview date.</li>
+<li><strong>Archive</strong>: the interview stays, read-only. It is left out of the project's interview list (a link shows
+  the archived ones), the interviews API list (<code>?archived=true</code> lists them) and search. Its page still opens.
+  Adding or changing highlights on it, or editing it, is refused (409). Redaction still works.
+  Turning the rule off brings every archived interview back.</li>
+<li><strong>Delete</strong>: the owners get one email (how many interviews and the date, with a link; never titles or text)
+  7 days before. After that the interview goes to the <a href="/docs/recycle-bin">recycle bin</a>, where an owner can
+  restore it until the bin period (<code>BIN_DAYS</code>) ends; then it is gone for good. With <code>BIN_DAYS=0</code> it is
+  deleted at once. Changing or turning off the rule drops pending warnings, so nothing is deleted without a
+  fresh one.</li>
+</ul>
+<p>The page shows what the next run would do: what it archives, what it deletes, who gets warned, and what is
+already announced with its date. A run does exactly that (both use <code>retention.plan()</code>).</p>
+<h2 id="how-it-runs">How it runs</h2>
+<p>A background thread in the app checks every hour and runs each rule once a day, under a Postgres advisory
+lock so two containers never run it together. A run that fails is tried again the next day and the page
+says so. Each run, and each interview it archives or deletes, is in the activity log
+(<code>retention.run</code>, <code>retention.archived</code>, <code>retention.deleted</code>; setting it: <code>workspace.retention_set</code>,
+<code>workspace.retention_off</code>).</p>
+<h2 id="when-the-plan-changes">When the plan changes</h2>
+<p>If the plan stops including retention rules, the rule is kept but nothing is archived or deleted, and
+pending delete warnings are dropped. If the plan comes back, owners are warned again before anything is
+deleted.</p>
+<h2 id="export-and-import">Export and import</h2>
+<p><code>archived_at</code> is in each interview of a workspace export and is kept on import. The rule itself and its
+warnings stay on the server; set the rule again on the new one. Saving the rule as off on the new server
+brings archived interviews back.</p>
+      <p class="source">Source: <a href="https://github.com/launchtik/vaundro/blob/main/docs/retention.md">docs/retention.md</a> on GitHub.</p>
+    </article>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <nav class="foot-links" aria-label="More about Vaundro">
+        <a href="https://demo.vaundro.com/">Demo</a>
+        <a href="/dovetail-alternative">Vaundro vs Dovetail</a>
+        <a href="/vs-condens-aurelius">Vaundro vs Condens and Aurelius</a>
+        <a href="/vs-marvin">Vaundro vs Marvin</a>
+        <a href="/terms">Terms</a>
+        <a href="/privacy-policy">Privacy Policy</a>
+        <a href="/dpa">DPA</a>
+        <a href="/privacy">Waitlist privacy notice</a>
+        <a href="mailto:hello@vaundro.com">Contact</a>
+        <a href="https://github.com/launchtik/vaundro">GitHub</a>
+        <a href="/docs/">Documentation</a>
+        <a href="/security">Security</a>
+        <a href="/data">Data handling</a>
+        <a href="/about">About</a>
+        <a href="/roadmap">Roadmap</a>
+      </nav>
+      <p>Vaundro is open source under the AGPL-3.0 license.</p>
+    </div>
+  </footer>
+  <script src="smooth-scroll.js?v=caf37f74" defer></script>
+  <script src="pages.js?v=caf37f74" defer></script>
+</body>
+</html>

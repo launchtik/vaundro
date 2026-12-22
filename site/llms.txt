@@ -55,14 +55,12 @@ Key facts:
 
 ## Documentation
 
-- [Documentation index](https://github.com/launchtik/vaundro/tree/main/docs#readme)
-- [Installation](https://github.com/launchtik/vaundro/blob/main/docs/installation.md): Docker, a server with HTTPS, or without Docker
-- [FAQ](https://github.com/launchtik/vaundro/blob/main/docs/faq.md)
-- [MCP server](https://github.com/launchtik/vaundro/blob/main/docs/mcp.md): use your interviews from Claude or another MCP client
-- [API](https://github.com/launchtik/vaundro/blob/main/docs/api.md): the JSON API under /api/v1
-- [AI providers](https://github.com/launchtik/vaundro/blob/main/docs/ai-providers.md) and [local AI](https://github.com/launchtik/vaundro/blob/main/docs/local-ai.md)
-- [Transcription](https://github.com/launchtik/vaundro/blob/main/docs/transcription.md)
-- [Recorder formats](https://github.com/launchtik/vaundro/blob/main/docs/recorder-formats.md): which meeting-recorder exports are supported
+- [Documentation index](https://vaundro.com/docs/): every guide below
+- Start here: [Using Vaundro on app.vaundro.com](https://vaundro.com/docs/hosted-guide), [Questions people ask](https://vaundro.com/docs/faq)
+- Run it: [Installing Vaundro](https://vaundro.com/docs/installation), [Configuration](https://vaundro.com/docs/configuration), [Email](https://vaundro.com/docs/email), [Notifications by email](https://vaundro.com/docs/notifications), [Updating Vaundro](https://vaundro.com/docs/updating), [Backups and restoring](https://vaundro.com/docs/backups), [Webhooks](https://vaundro.com/docs/webhooks), [Tagging rules](https://vaundro.com/docs/tag-rules), [Automations](https://vaundro.com/docs/automations), [Redacting sensitive details](https://vaundro.com/docs/redaction), [Suggested tags](https://vaundro.com/docs/tag-suggestions), [Collections](https://vaundro.com/docs/collections), [Recycle bin and version history](https://vaundro.com/docs/recycle-bin), [Keyboard shortcuts](https://vaundro.com/docs/keyboard-shortcuts), [Alerts by email](https://vaundro.com/docs/alerts), [Error reports](https://vaundro.com/docs/error-reports), [Operator dashboard](https://vaundro.com/docs/admin-dashboard), [Troubleshooting](https://vaundro.com/docs/troubleshooting)
+- AI and transcription: [AI providers](https://vaundro.com/docs/ai-providers), [Local AI](https://vaundro.com/docs/local-ai), [Transcribing recordings on your own server](https://vaundro.com/docs/transcription), [Search by meaning](https://vaundro.com/docs/search-by-meaning), [Search by meaning: model benchmark](https://vaundro.com/docs/semantic-search), [The team's AI: history, instructions and question templates](https://vaundro.com/docs/team-ai)
+- Bring your research in, and take it out: [Imports and moving to Vaundro](https://vaundro.com/docs/imports), [Workspace export and import](https://vaundro.com/docs/export-import), [Call recorder and note-taker exports](https://vaundro.com/docs/recorder-formats), [Use your interviews from Claude (MCP)](https://vaundro.com/docs/mcp), [API](https://vaundro.com/docs/api)
+- More guides: [Accessibility review](https://vaundro.com/docs/accessibility), [Client portals](https://vaundro.com/docs/client-portals), [Comments, mentions and the inbox](https://vaundro.com/docs/comments), [Decision notes](https://vaundro.com/docs/decisions), [Integrations](https://vaundro.com/docs/integrations), [Organization admin (Business)](https://vaundro.com/docs/organization), [Research reports](https://vaundro.com/docs/reports), [Retention rules](https://vaundro.com/docs/retention), [Roles](https://vaundro.com/docs/roles), [Help and support requests](https://vaundro.com/docs/support)
 
 ## Optional
 

@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vaundro documentation: self-hosting, AI, transcription and the API</title>
+  <meta name="description" content="Guides for Vaundro, the open-source research repository: self-hosting, the hosted service, AI, transcription, Dovetail import, MCP and the API.">
+  <link rel="canonical" href="https://vaundro.com/docs/">
+  <meta property="og:title" content="Vaundro documentation: self-hosting, AI, transcription and the API">
+  <meta property="og:description" content="Guides for Vaundro, the open-source research repository: self-hosting, the hosted service, AI, transcription, Dovetail import, MCP and the API.">
+  <meta property="og:url" content="https://vaundro.com/docs/">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Vaundro">
+  <meta property="og:image" content="https://vaundro.com/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Vaundro: every customer interview, in one place you own. The open-source research repository.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="/style.css?v=caf37f74">
+  <link rel="stylesheet" href="/pages.css?v=caf37f74">
+  <meta name="vaundro-counter" content="https://demo.vaundro.com/e">
+  <meta name="vaundro-counter" content="https://app.vaundro.com/e">
+  <script src="/count.js" defer></script>
+  <link rel="stylesheet" href="/docs/docs.css">
+</head>
+<body class="subpage">
+  <header class="top page">
+    <div class="wrap row">
+      <a class="logo" href="/" aria-label="Vaundro home">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>
+        Vaundro
+      </a>
+      <nav aria-label="Main">
+        <a href="/#pricing">Pricing</a>
+        <a href="/security">Security</a>
+        <a href="/docs/" aria-current="page">Docs</a>
+        <a href="https://github.com/launchtik/vaundro">GitHub</a>
+        <a href="https://app.vaundro.com/signup">Start free trial</a>
+        <a class="btn primary" href="https://demo.vaundro.com/">Try the live demo</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap docs">
+    <div class="ref-head">
+      <h1>Vaundro documentation.</h1>
+      <p class="lead">How to use Vaundro, run it on your own server, connect AI and transcription, and move your research in and out. The same guides live in the repository, next to the code they describe.</p>
+    </div>
+    <div class="docs-index">
+      <section>
+        <h2>Start here</h2>
+        <ul class="docs-list">
+          <li><a href="/docs/hosted-guide">Using Vaundro on app.vaundro.com</a><span>This page is for people who use the hosted service. If you run Vaundro on your own server, start with installation instead. The hosted plans opened on 20…</span></li>
+          <li><a href="/docs/faq">Questions people ask</a><span>Short answers, with a link to the page that says more. What is Vaundro? A place to keep customer interviews and what you learn from them: transcripts…</span></li>
+        </ul>
+      </section>
+      <section>
+        <h2>Run it</h2>
+        <ul class="docs-list">
+          <li><a href="/docs/installation">Installing Vaundro</a><span>Docker Compose, the first account, HTTPS, without Docker</span></li>
+          <li><a href="/docs/configuration">Configuration</a><span>every setting</span></li>
+          <li><a href="/docs/email">Email</a><span>password reset links, the sign-up address check, billing notices</span></li>
+          <li><a href="/docs/notifications">Notifications by email</a><span>mentions, replies and the research digest, and how people stop them</span></li>
+          <li><a href="/docs/updating">Updating Vaundro</a><span>Updates are a backup, a git pull and a rebuild. Database changes (migrations) run by themselves when the app starts, and only move forward.</span></li>
+          <li><a href="/docs/backups">Backups and restoring</a><span>When you run Vaundro yourself, backups are your job: Vaundro doesn&#x27;t make them for you. Everything lives in the Postgres database (transcripts…</span></li>
+          <li><a href="/docs/webhooks">Webhooks</a><span>signed calls to your own address when interviews, tags and reports change</span></li>
+          <li><a href="/docs/tag-rules">Tagging rules</a><span>tag new highlights by their words, with no AI</span></li>
+          <li><a href="/docs/automations">Automations</a><span>summaries on upload, urgent tag notices, review tasks and report notices, switched on by owners</span></li>
+          <li><a href="/docs/redaction">Redacting sensitive details</a><span>take names, emails, phone numbers and account details out of an interview, with a preview first</span></li>
+          <li><a href="/docs/tag-suggestions">Suggested tags</a><span>the AI proposes your existing tags for an interview; a person accepts each</span></li>
+          <li><a href="/docs/collections">Collections</a><span>shared sets of highlights from any project</span></li>
+          <li><a href="/docs/recycle-bin">Recycle bin and version history</a><span>bring back deleted work and earlier versions of reports</span></li>
+          <li><a href="/docs/keyboard-shortcuts">Keyboard shortcuts</a><span>the keys for search, moving through highlights and interviews, and tagging</span></li>
+          <li><a href="/docs/alerts">Alerts by email</a><span>hear when the site is down or a backup stops</span></li>
+          <li><a href="/docs/error-reports">Error reports</a><span>send app and worker errors to Sentry, cleaned of personal details (off by default)</span></li>
+          <li><a href="/docs/admin-dashboard">Operator dashboard</a><span>revenue, customers, usage and server health on one private page</span></li>
+          <li><a href="/docs/troubleshooting">Troubleshooting</a><span>Find the message you see, or the symptom. Commands assume Docker Compose; run them in the folder with docker-compose.yml.</span></li>
+        </ul>
+      </section>
+      <section>
+        <h2>AI and transcription</h2>
+        <ul class="docs-list">
+          <li><a href="/docs/ai-providers">AI providers</a><span>Anthropic, OpenAI, Azure OpenAI, Bedrock and others through LiteLLM</span></li>
+          <li><a href="/docs/local-ai">Local AI</a><span>Ollama, vLLM, LM Studio, llama.cpp; choosing a model</span></li>
+          <li><a href="/docs/transcription">Transcribing recordings on your own server</a><span>turning recordings into transcripts on your own server</span></li>
+          <li><a href="/docs/search-by-meaning">Search by meaning</a><span>finding what people said in other words, the built-in model or a workspace&#x27;s own key</span></li>
+          <li><a href="/docs/semantic-search">Search by meaning: model benchmark</a><span>small self-hosted embedding models against word search</span></li>
+          <li><a href="/docs/team-ai">The team&#x27;s AI: history, instructions and question templates</a><span>AI history, the team&#x27;s AI instructions and question templates</span></li>
+        </ul>
+      </section>
+      <section>
+        <h2>Bring your research in, and take it out</h2>
+        <ul class="docs-list">
+          <li><a href="/docs/imports">Imports and moving to Vaundro</a><span>transcript files, call recorders, Dovetail</span></li>
+          <li><a href="/docs/export-import">Workspace export and import</a><span>move a workspace between Vaundro servers, hosted or your own</span></li>
+          <li><a href="/docs/recorder-formats">Call recorder and note-taker exports</a><span>details for each tool</span></li>
+          <li><a href="/docs/mcp">Use your interviews from Claude (MCP)</a><span>read and quote your interviews from Claude Code, Claude Desktop or another assistant</span></li>
+          <li><a href="/docs/api">API</a><span>the JSON API and tokens</span></li>
+        </ul>
+      </section>
+      <section>
+        <h2>More guides</h2>
+        <ul class="docs-list">
+          <li><a href="/docs/accessibility">Accessibility review</a><span>reviewed against WCAG 2.2 AA with automated checks and keyboard testing. Not a formal audit, and no claim of WCAG conformance is made. No screen reader…</span></li>
+          <li><a href="/docs/client-portals">Client portals</a><span>For agencies and consultants: publish research reports to a client, and let the client&#x27;s people read them and comment, without making them members of your…</span></li>
+          <li><a href="/docs/comments">Comments, mentions and the inbox</a><span>Anyone who can see a project can talk about its research where it sits: on a highlight, an interview, a report or a decision note. Write a comment, reply…</span></li>
+          <li><a href="/docs/decisions">Decision notes</a><span>A decision note keeps a product decision next to the research behind it: the question you were answering, what you decided, why, the quotes that support…</span></li>
+          <li><a href="/docs/integrations">Integrations</a><span>Workspace owners connect Vaundro to other tools at Settings → Integrations (/w/{slug}/integrations). Integrations are on the Team and Business plans and…</span></li>
+          <li><a href="/docs/organization">Organization admin (Business)</a><span>On the hosted service, a Business plan covers up to five workspaces. Organization (/org) is one page to manage the people in all of them. It opens for the…</span></li>
+          <li><a href="/docs/reports">Research reports</a><span>A report gathers chosen highlights into something you can hand to the rest of the team: what you set out to learn, what you found, the quotes behind each…</span></li>
+          <li><a href="/docs/retention">Retention rules</a><span>Owners can set how long a workspace keeps its interviews. Interviews older than the period are archived or deleted, with their highlights, once a day. It…</span></li>
+          <li><a href="/docs/roles">Roles</a><span>Every member of a workspace has one of three built-in roles. An owner can also give someone another role on one project, and on the hosted Business plan…</span></li>
+          <li><a href="/docs/support">Help and support requests</a><span>Vaundro explains its own errors where they happen, and customers of a hosted server can ask the operator for help from inside the app.</span></li>
+        </ul>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <nav class="foot-links" aria-label="More about Vaundro">
+        <a href="https://demo.vaundro.com/">Demo</a>
+        <a href="/dovetail-alternative">Vaundro vs Dovetail</a>
+        <a href="/vs-condens-aurelius">Vaundro vs Condens and Aurelius</a>
+        <a href="/vs-marvin">Vaundro vs Marvin</a>
+        <a href="/terms">Terms</a>
+        <a href="/privacy-policy">Privacy Policy</a>
+        <a href="/dpa">DPA</a>
+        <a href="/privacy">Waitlist privacy notice</a>
+        <a href="mailto:hello@vaundro.com">Contact</a>
+        <a href="https://github.com/launchtik/vaundro">GitHub</a>
+        <a href="/docs/">Documentation</a>
+        <a href="/security">Security</a>
+        <a href="/data">Data handling</a>
+        <a href="/about">About</a>
+        <a href="/roadmap">Roadmap</a>
+      </nav>
+      <p>Vaundro is open source under the AGPL-3.0 license.</p>
+    </div>
+  </footer>
+  <script src="smooth-scroll.js?v=caf37f74" defer></script>
+  <script src="pages.js?v=caf37f74" defer></script>
+</body>
+</html>
