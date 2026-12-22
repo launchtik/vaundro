@@ -121,6 +121,11 @@ v=$(cat style.css pages.css smooth-scroll.js home.js pages.js | sha256sum | cut 
 sed -i -E "s/\?v=[0-9a-f]+/?v=$v/g" *.html ko/*.html
 ```
 
+The footer is one block, kept in `index.html` between the `footer:start` and `footer:end`
+comments. Edit it there, then run `python3 scripts/build_site_footer.py` to copy it to every other
+page (a page's own source and trademark notes sit below the block and are kept). A new page gets
+the block by copying the footer of an existing page; the tests fail if any page's copy differs.
+
 `_headers` tells browsers to check with Cloudflare before reusing a saved copy.
 
 The two free tools, `dovetail-export-converter.html` and `research-repository-pricing.html`, also load
