@@ -6,7 +6,7 @@ publishes every file in that folder. File names below are relative to `site/`.
 The static website: `index.html` and `style.css`,
 plus `dovetail-alternative.html`, `vs-condens-aurelius.html`, `vs-marvin.html` and `open-source-dovetail-alternatives.html` (honest comparisons with
 Dovetail, Condens, Aurelius and Marvin, and with the open-source Taguette and QualCoder; recheck their facts against each company's own pages before
-each launch post, and update the date on each), and the trust pages `security.html`,
+each launch post, and update the date on each), the use-case pages `self-hosted-qualitative-research-software.html`, `customer-interview-analysis-software.html`, `free-ux-research-repository.html`, `self-hosted-interview-transcription.html` and `mcp-user-research.html` (claims from `docs/feature-inventory.md`, `docs/transcription.md` and `docs/mcp.md`), and the trust pages `security.html`,
 `data.html`, `about.html` and `roadmap.html`, the "Get Vaundro" page `get.html` (where the demo
 bar and the end of the demo's "Start here" sheet send people: self-host or the hosted plans), the waitlist privacy notice `privacy.html` (the waitlist closed on 19 Dec 2026; the notice stays until the Kit list is deleted, by 6 Feb 2027) and
 `404.html` (styled by `pages.css` on top of `style.css`;
