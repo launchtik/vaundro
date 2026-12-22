@@ -43,6 +43,11 @@ Key facts:
 - [Keep interview data on your own server](https://vaundro.com/on-premise-research-repository): for health, finance, EU and university teams; where data lives, what the self-hoster controls, and the certifications Vaundro doesn't hold
 - [Redact personal data before AI](https://vaundro.com/redact-interview-data-before-ai): find and replace names, contact and account details in a transcript before AI, reports or sharing; not anonymization
 
+## Free tools
+
+- [Dovetail export converter](https://vaundro.com/dovetail-export-converter): turns a Dovetail highlights CSV, or highlights JSON from Dovetail's API, into a CSV that Vaundro imports; runs in the browser and uploads nothing
+- [Research repository pricing](https://vaundro.com/research-repository-pricing): published prices of Dovetail, Condens, Aurelius, Looppanel, Great Question, BuildBetter, Reduct and Vaundro, read from each vendor's pricing page on 22 December 2026, with the cost for five editors for a year
+
 ## Trust
 
 - [Security](https://vaundro.com/security): sign-in, workspace access, logs, storage, backups, AI keys, export and deletion, known limits, reporting a security problem

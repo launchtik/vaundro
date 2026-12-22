@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Free Dovetail export converter (runs in your browser) · Vaundro</title>
+  <meta name="description" content="Turn a Dovetail highlights CSV or Dovetail API JSON into a clean CSV that Vaundro imports. Free, and it runs in your browser: your file is never uploaded.">
+  <link rel="canonical" href="https://vaundro.com/dovetail-export-converter">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Vaundro">
+  <meta property="og:title" content="Free Dovetail export converter · Vaundro">
+  <meta property="og:description" content="Turn a Dovetail highlights CSV or Dovetail API JSON into a CSV that Vaundro imports. Runs in your browser; nothing is uploaded.">
+  <meta property="og:url" content="https://vaundro.com/dovetail-export-converter">
+  <meta property="og:image" content="https://vaundro.com/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Vaundro: every customer interview, in one place you own. The open-source research repository.">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Dovetail export converter",
+    "url": "https://vaundro.com/dovetail-export-converter",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Any modern web browser",
+    "isAccessibleForFree": true,
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "provider": { "@id": "https://vaundro.com/#software" },
+    "dateModified": "2026-12-22"
+  }
+  </script>
+  <link rel="stylesheet" href="style.css?v=caf37f74">
+  <link rel="stylesheet" href="pages.css?v=caf37f74">
+  <!-- release:if analytics | app_counter_url=https://app.vaundro.com/e | counter_url=https://demo.vaundro.com/e
+  <meta name="vaundro-counter" content="{{counter_url}}">
+  <meta name="vaundro-counter" content="{{app_counter_url}}">
+  <script src="/count.js" defer></script>
+  release:then -->
+  <meta name="vaundro-counter" content="https://demo.vaundro.com/e">
+  <meta name="vaundro-counter" content="https://app.vaundro.com/e">
+  <script src="/count.js" defer></script>
+  <!-- release:end -->
+  <link rel="stylesheet" href="/tools.css">
+</head>
+<body class="subpage">
+  <header class="top page">
+    <div class="wrap row">
+      <a class="logo" href="/" aria-label="Vaundro home">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>
+        Vaundro
+      </a>
+      <nav aria-label="Main">
+        <a href="/#pricing">Pricing</a>
+        <a href="/security">Security</a>
+        <!-- release:if repo_public | repo_url=https://github.com/launchtik/vaundro
+        <a href="{{repo_url}}">GitHub</a>
+        release:then -->
+        <a href="https://github.com/launchtik/vaundro">GitHub</a>
+        <!-- release:end -->
+        <!-- release:if paid_plans -->
+        <a href="https://app.vaundro.com/signup">Start free trial</a>
+        <!-- release:end -->
+        <a class="btn primary" href="https://demo.vaundro.com/">Try the live demo</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="wrap vs-intro">
+      <h1>Dovetail export converter.</h1>
+      <p class="lead">Drop in a highlights export from Dovetail and get back one tidy CSV: quote, tags,
+        interview name, link and timestamps, in columns Vaundro reads without any setup. It's free and
+        works without an account.</p>
+      <p class="checked">Runs entirely in this page. Your file is read by your own browser and never
+        sent anywhere, so it works for research you can't upload. You can turn off your network after the
+        page loads and it still works.</p>
+    </section>
+
+    <section class="wrap vs-sec" aria-labelledby="conv-title">
+      <h2 class="big" id="conv-title">Convert a file</h2>
+      <form id="conv" class="tool" novalidate>
+        <div class="tool-files">
+          <label for="conv-file"><strong>Your Dovetail export</strong>
+            <span>A highlights CSV from Dovetail, or the JSON its API returns for highlights.</span></label>
+          <input type="file" id="conv-file" accept=".csv,.tsv,.txt,.json,text/csv,application/json" required>
+          <label for="conv-notes"><strong>Notes file</strong> <em>optional, API only</em>
+            <span>The JSON from Dovetail's API for notes, so each highlight gets its interview's name.</span></label>
+          <input type="file" id="conv-notes" accept=".json,application/json">
+        </div>
+        <button class="btn primary" type="submit">Convert</button>
+        <p id="conv-error" class="tool-error" role="alert" hidden></p>
+        <fieldset id="conv-map" class="tool-map" hidden>
+          <legend>Columns found. Change any that are wrong and the file updates.</legend>
+        </fieldset>
+      </form>
+
+      <div id="conv-result" class="tool-result" hidden aria-live="polite">
+        <p id="conv-summary"></p>
+        <div class="compare-wrap" role="region" aria-label="First five highlights" tabindex="0">
+          <table class="compare tool-preview">
+            <thead><tr><th scope="col">Highlight</th><th scope="col">Tags</th><th scope="col">Interview</th></tr></thead>
+            <tbody id="conv-preview"></tbody>
+          </table>
+        </div>
+        <p><a id="conv-download" class="btn primary" href="#" download>Download vaundro-highlights.csv</a></p>
+      </div>
+    </section>
+
+    <section class="wrap vs-sec prose-narrow" aria-labelledby="get-title">
+      <h2 class="big" id="get-title">Getting your data out of Dovetail</h2>
+      <ol class="steps">
+        <li><strong>Highlights.</strong> Dovetail lets you download a project's highlights, tags, raw data and
+          Docs as CSV spreadsheets. The highlights CSV is the one this page reads.</li>
+        <li><strong>Transcripts.</strong> Download each transcript as a <code>.vtt</code> file. Vaundro reads
+          those directly, with speakers and timestamps, so they don't need converting.</li>
+        <li><strong>Or the API.</strong> If you have an API key, Dovetail's
+          <code>GET /v1/highlights</code> returns highlights as JSON, and <code>GET /v1/notes</code> returns
+          the notes they belong to. Save the answers as files and drop them in above; several pages saved
+          as one JSON list work too.</li>
+      </ol>
+      <p class="sub">Dovetail's full project export, the <code>.dovetailproject</code> file, is encrypted and
+        can only go back into Dovetail, so no tool can read it.</p>
+    </section>
+
+    <section class="wrap vs-sec prose-narrow" aria-labelledby="into-title">
+      <h2 class="big" id="into-title">Putting it into Vaundro</h2>
+      <ol class="steps">
+        <li>Open a project and upload the <code>.vtt</code> transcripts first.</li>
+        <li>Under <strong>Import from Dovetail</strong>, upload <code>vaundro-highlights.csv</code>. You see a
+          preview, and nothing is saved until you confirm it.</li>
+        <li>Each highlight is placed in its transcript when its interview name matches, or when its quote
+          appears in exactly one transcript. The rest are kept, unplaced, with their source noted.</li>
+      </ol>
+      <p class="sub">Importing it again later skips highlights that are already there, and a whole import can
+        be undone.</p>
+    </section>
+
+    <section class="wrap vs-sec prose-narrow" aria-labelledby="limits-title">
+      <h2 class="big" id="limits-title">What we couldn't check</h2>
+      <ul class="steps">
+        <li>Dovetail's help pages don't list the columns of its CSV export, and we haven't seen a real one.
+          The converter looks for the usual names (Highlight, Text, Tags, Note, Created and so on) and lets
+          you pick any column it misses.</li>
+        <li>The API's highlight format is from Dovetail's API reference. It doesn't say whether
+          <code>start_time</code> is in seconds or milliseconds; the converter reads seconds, and
+          milliseconds when a value is longer than a day.</li>
+        <li>Highlight titles, descriptions and participants aren't in the API's highlight answer, so they
+          only come through from a CSV that has them.</li>
+      </ul>
+      <p class="sub">If your export doesn't convert cleanly, email
+        <a href="mailto:hello@vaundro.com">hello@vaundro.com</a> with its first line (the column names,
+        not your data) and we'll add it.</p>
+      <div class="cta vs-cta">
+        <a class="btn" href="/dovetail-alternative">Vaundro vs Dovetail</a>
+        <a class="btn" href="/research-repository-pricing">Research repository prices</a>
+        <a class="btn" href="https://demo.vaundro.com/">Try the demo</a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <nav class="foot-links" aria-label="More about Vaundro">
+        <a href="https://demo.vaundro.com/">Demo</a>
+        <a href="/dovetail-alternative">Vaundro vs Dovetail</a>
+        <a href="/vs-condens-aurelius">Vaundro vs Condens and Aurelius</a>
+        <a href="/vs-marvin">Vaundro vs Marvin</a>
+        <a href="/terms">Terms</a>
+        <a href="/privacy-policy">Privacy Policy</a>
+        <a href="/dpa">DPA</a>
+        <a href="/privacy">Waitlist privacy notice</a>
+        <a href="mailto:hello@vaundro.com">Contact</a>
+        <!-- release:if repo_public | repo_url=https://github.com/launchtik/vaundro
+        <a href="{{repo_url}}">GitHub</a>
+        <a href="{{repo_url}}/tree/main/docs#readme">Documentation</a>
+        release:then -->
+        <a href="https://github.com/launchtik/vaundro">GitHub</a>
+        <a href="https://github.com/launchtik/vaundro/tree/main/docs#readme">Documentation</a>
+        <!-- release:end -->
+        <a href="/security">Security</a>
+        <a href="/data">Data handling</a>
+        <a href="/about">About</a>
+        <a href="/roadmap">Roadmap</a>
+      </nav>
+      <div class="foot-notes">
+      <p>Dovetail is a trademark of its owner. Vaundro is an independent project and is not affiliated
+        with or endorsed by Dovetail. Export details come from Dovetail's help pages and API reference,
+        read on 22 December 2026.</p>
+      </div>
+      <p>Vaundro is open source under the AGPL-3.0 license.</p>
+    </div>
+  </footer>
+  <script src="smooth-scroll.js?v=caf37f74" defer></script>
+  <script src="/dovetail-convert.js" defer></script>
+</body>
+</html>

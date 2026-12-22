@@ -115,6 +115,12 @@ sed -i -E "s/\?v=[0-9a-f]+/?v=$v/g" *.html ko/*.html
 
 `_headers` tells browsers to check with Cloudflare before reusing a saved copy.
 
+The two free tools, `dovetail-export-converter.html` and `research-repository-pricing.html`, also load
+`tools.css` (and the converter `dovetail-convert.js`) without a `?v=`, so changing them doesn't touch other
+pages; `_headers` still makes browsers check for a newer copy. The converter runs only in the browser and
+mirrors `HEADER_ALIASES` from `app/importers/dovetail_csv.py` (`tests/test_dovetail_converter.py` keeps them
+equal). The price comparison's figures are dated: recheck each vendor's page and change the date together.
+
 ## Search engines
 
 `robots.txt` lets every crawler in and points to `sitemap.xml`. The sitemap lists the
