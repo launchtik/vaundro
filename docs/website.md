@@ -58,8 +58,9 @@ Before publishing:
    block. Don't edit a block's comment markers by hand: the tests fail if a page doesn't match
    `release.toml`. See `docs/release-checklist.md`.
 
-Preview locally with `python -m http.server -d site 8080` and open
-http://localhost:8080.
+Links between pages use the clean addresses Cloudflare Pages serves (`/security`, not
+`security.html`), so preview with `npx wrangler pages dev site`; `python -m http.server -d site 8080`
+shows each page, but its links to other pages need `.html` added by hand.
 
 ## Look
 
