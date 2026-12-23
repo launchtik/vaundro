@@ -277,6 +277,25 @@ def target_of(lang: str, path: str, has) -> str | None:
     return f"/{other}/{path}" if path in has[other] else None
 
 
+def ko_fonts() -> str:
+    links = ""
+    for css in ("i18n.css", "fonts/ko/fonts.css"):
+        v = hashlib.sha256((SITE / css).read_bytes()).hexdigest()[:8]
+        links += f'  <link rel="stylesheet" href="/{css}?v={v}">\n'
+    return links
+
+
+def legal_ko_fonts() -> list[Path]:
+    """The Korean legal pages come from build_legal_pages.py; give them the Korean fonts too."""
+    out = []
+    for name in LEGAL_KO.values():
+        f = SITE / "ko" / f"{name}.html"
+        text = re.sub(r'  <link rel="stylesheet" href="/(?:i18n|fonts/ko/fonts)\.css\?v=[0-9a-f]+">\n', "", f.read_text())
+        f.write_text(text.replace("</head>", ko_fonts() + "</head>", 1))
+        out.append(f)
+    return out
+
+
 def page_html(lang: str, path: str, source: str, has, tr) -> str:
     target = target_of(lang, path, has)
     text = with_switch(source, lang, target) if target else source
@@ -285,7 +304,8 @@ def page_html(lang: str, path: str, source: str, has, tr) -> str:
     text = ASSET.sub(lambda m: m.group(1) + "/" + m.group(2), text)
     text = relink(text, lang, has)
     v = hashlib.sha256((SITE / "i18n.css").read_bytes()).hexdigest()[:8]
-    head = f'  <link rel="stylesheet" href="/i18n.css?v={v}">\n'
+    # Korean fonts load only on Korean pages
+    head = ko_fonts() if lang == "ko" else f'  <link rel="stylesheet" href="/i18n.css?v={v}">\n'
     if target:
         for code in LANGS:
             head += f'  <link rel="alternate" hreflang="{code}" href="{BASE}/{code}/{path}">\n'
@@ -318,6 +338,7 @@ def build() -> list[Path]:
             out.write_text(page_html(lang, path, pages[path], has, ko))
             written.append(out)
 
+    written += legal_ko_fonts()
     I18N.mkdir(exist_ok=True)
     (I18N / "en.json").write_text(json.dumps(english, ensure_ascii=False, indent=1) + "\n")
     written.append(I18N / "en.json")

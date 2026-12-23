@@ -130,6 +130,10 @@ that page back to English only until its new entries are translated. Words for s
 keeps an element as it is. `404.html` and the legal pages stay at the root in English (the legal texts have their
 own Korean copies at `/ko/terms` and `/ko/privacy-policy`).
 
+Korean pages use Hahmlet for headings and IBM Plex Sans KR for other text, self-hosted under `site/fonts/ko/`
+(Fontsource subsets, SIL OFL 1.1). `site/fonts/ko/fonts.css` is linked from /ko/ pages only; the font rules are in
+`site/i18n.css`.
+
 ## Cache busting
 
 The pages load `style.css`, `pages.css`, `smooth-scroll.js`, and `home.js` (home page) or `pages.js` (other pages), each with a `?v=` version. After changing any of those files, update the version in every HTML page so browsers that saved the old file fetch the new one:

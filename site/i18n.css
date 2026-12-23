@@ -6,10 +6,15 @@
 .top nav .lang-switch a + a::before { content: "/"; display: inline-block; margin-right: .3rem; opacity: .5; }  /* inline-block: not underlined */
 @media (max-width: 760px) { .top nav .lang-switch { margin-left: auto; } }
 
-/* Hangul comes from the system's Korean font; the Latin letters keep the site's own fonts. */
+/* Korean pages: Hahmlet for headings, IBM Plex Sans KR for all other text (site/fonts/ko/fonts.css, linked from /ko/ pages only).
+   Latin letters in headings keep Literata; code keeps IBM Plex Mono. */
 html:lang(ko) {
-  --mono: "IBM Plex Mono", "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", "Malgun Gothic", ui-monospace, monospace;
-  --serif: "Literata", "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", "Malgun Gothic", Georgia, serif;
+  --heading: "Literata", "Hahmlet", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", Georgia, serif;
+  --mono: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif;
+  --serif: var(--mono);
 }
+html:lang(ko) :is(h1, h2, h3, h4, .logo, .pv-title, .iv .nm, .spread-card dt, .plan .price, .ways .price, .ticket .tk strong, .ticket .off b,
+  .compare thead th, .compare .group th, .facts caption, .tool-files label strong) { font-family: var(--heading); }
+html:lang(ko) :is(code, pre, kbd, samp) { font-family: "IBM Plex Mono", ui-monospace, monospace; }
 html:lang(ko) body { word-break: keep-all; overflow-wrap: break-word; }
 .legend .yes:empty::after { content: none; }  /* the legend already says it in words, in either language */
