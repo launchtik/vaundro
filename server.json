@@ -5,7 +5,7 @@
   "description": "Read-only access to your team's customer interviews: transcripts, highlights, tags and search.",
   "repository": { "url": "https://github.com/launchtik/vaundro", "source": "github" },
   "websiteUrl": "https://vaundro.com",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "remotes": [
     {
       "type": "streamable-http",

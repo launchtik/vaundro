@@ -111,7 +111,7 @@ the app's containers can reach it.
 
 [Railway](https://railway.com) runs Vaundro and its Postgres database on your own Railway
 account, with HTTPS and an address of its own. Railway bills that account for what the services
-use. You get the released image (`ghcr.io/launchtik/vaundro:0.1`), not a build of the
+use. You get the released image (`ghcr.io/launchtik/vaundro:1.0`), not a build of the
 repository.
 
 <!-- release:if railway_template | railway_template=vaundro
@@ -135,7 +135,7 @@ yourself instead, follow the steps below.
 1. In Railway, create a project and add a database: **Add New**, **Database**,
    **PostgreSQL**. Keep its name, `Postgres`.
 2. In the same project, add the app: **Add New**, **Docker Image**,
-   `ghcr.io/launchtik/vaundro:0.1`. Rename the service `Vaundro` if you like.
+   `ghcr.io/launchtik/vaundro:1.0`. Rename the service `Vaundro` if you like.
 3. On the app's service, open **Variables**, then **Raw Editor**, and paste:
 
    ```
@@ -179,7 +179,7 @@ Transcription runs in a second service, the worker, so the web pages stay fast w
 is being transcribed. It needs about 3 GB of memory while it works and about 1 GB of disk for the
 speech models ([transcription.md](transcription.md)).
 
-1. In the same project: **Add New**, **Docker Image**, `ghcr.io/launchtik/vaundro:0.1-transcribe`.
+1. In the same project: **Add New**, **Docker Image**, `ghcr.io/launchtik/vaundro:1.0-transcribe`.
    Name it `Transcribe`.
 2. Its **Variables**, **Raw Editor**:
 
@@ -259,7 +259,7 @@ sooner on a dedicated machine but use more CPU time in total
 ([transcription.md](transcription.md#speech-models)).
 
 **Updates.** Every merge to `main` has passed the full test suite; releases are tagged
-(`v0.1.0`) and published as Docker images. Read the changelog first, back up, and update as
+(`v1.0.0`) and published as Docker images. Read the changelog first, back up, and update as
 [updating.md](updating.md) describes. Migrations run when the app starts.
 
 Something not working? See [troubleshooting.md](troubleshooting.md).

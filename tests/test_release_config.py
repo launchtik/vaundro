@@ -7,6 +7,7 @@ import tomllib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+VERSION = tomllib.loads((ROOT / "release.toml").read_text())["version"]
 SCRIPT = ROOT / "scripts" / "release.py"
 
 
@@ -63,7 +64,7 @@ def test_release_day_switch_and_back(tmp_path):
     visible = re.sub(r"<!--.*?-->", "", index, flags=re.S)  # filled-in blocks keep their template in a comment
     assert "railway.com/new/template/abc123" in visible and "{{" not in visible.replace("{{ ", "")
     assert '<meta name="vaundro-counter" content="https://demo.vaundro.com/e">' in index
-    assert "## 0.1.0 (2027-01-12)" in (repo / "CHANGELOG.md").read_text()
+    assert f"## {VERSION} (2027-01-12)" in (repo / "CHANGELOG.md").read_text()
     assert '<a href="https://vaundro.com/get">Get {{ app_name }} for your team</a>' in (repo / "app/templates/base.html").read_text()
     assert "Cloudflare Web Analytics" in (repo / "site/privacy.html").read_text()
     # everything off
@@ -71,7 +72,7 @@ def test_release_day_switch_and_back(tmp_path):
                railway_template="", analytics=False)
     assert run(repo, "apply").returncode == 0
     assert run(repo, "check").returncode == 0
-    assert "## 0.1.0 (not yet released)" in (repo / "CHANGELOG.md").read_text()
+    assert f"## {VERSION} (not yet released)" in (repo / "CHANGELOG.md").read_text()
     # and back to what release.toml said: every file is byte for byte what it was
     set_values(repo, **original)
     assert run(repo, "apply").returncode == 0

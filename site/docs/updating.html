@@ -20,8 +20,8 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Vaundro: every customer interview, in one place you own. The open-source research repository.">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="stylesheet" href="/style.css?v=1ac7c73a">
-  <link rel="stylesheet" href="/pages.css?v=1ac7c73a">
+  <link rel="stylesheet" href="/style.css?v=8cbf6033">
+  <link rel="stylesheet" href="/pages.css?v=8cbf6033">
   <meta name="vaundro-counter" content="https://demo.vaundro.com/e">
   <meta name="vaundro-counter" content="https://app.vaundro.com/e">
   <script src="/count.js" defer></script>
@@ -122,17 +122,18 @@ docker compose logs api        # check it started without errors
 from you, such as a new setting.</p>
 <h2 id="on-railway">On Railway</h2>
 <p>If you deployed with the Railway template or the steps in
-<a href="/docs/installation#deploy-on-railway">installation.md</a>, your services run the image tag <code>0.1</code>
-(<code>0.1-transcribe</code> for the worker), which moves to every 0.1.x release.</p>
+<a href="/docs/installation#deploy-on-railway">installation.md</a>, your services run the image tag <code>1.0</code>
+(<code>1.0-transcribe</code> for the worker), which moves to every 1.0.x release. Servers set up before
+1.0.0 run <code>0.1</code>, which stays at 0.1.0: move them to <code>1.0</code> as described for a new version below.</p>
 <ul>
-<li><strong>Fixes in 0.1.x</strong>: on each service, <strong>Settings</strong>, <strong>Source</strong>, <strong>Configure Auto Updates</strong>,
-    and pick a maintenance window. Railway then redeploys when a new 0.1 image is published.</li>
-<li><strong>A new minor version</strong> (0.2): read <a href="https://github.com/launchtik/vaundro/blob/main/CHANGELOG.md">CHANGELOG.md</a> first. Make a backup
-    (<a href="/docs/backups#making-a-backup">backups.md</a>), then in the Vaundro service's <strong>Settings</strong>,
-    <strong>Source</strong>, change the image to <code>ghcr.io/launchtik/vaundro:0.2</code> and deploy. Once it is
-    running, change the worker to <code>0.2-transcribe</code>. The app updates the database when it
-    starts; a worker on newer code than the app could look for tables that aren't there yet,
-    so the app goes first.</li>
+<li><strong>Fixes in 1.0.x</strong>: on each service, <strong>Settings</strong>, <strong>Source</strong>, <strong>Configure Auto Updates</strong>,
+    and pick a maintenance window. Railway then redeploys when a new 1.0 image is published.</li>
+<li><strong>A new version</strong> (from 0.1 to 1.0, or later 1.0 to 1.1): read <a href="https://github.com/launchtik/vaundro/blob/main/CHANGELOG.md">CHANGELOG.md</a>
+    first. Make a backup (<a href="/docs/backups#making-a-backup">backups.md</a>), then in the Vaundro service's
+    <strong>Settings</strong>, <strong>Source</strong>, change the image to the new tag, such as <code>ghcr.io/launchtik/vaundro:1.0</code>,
+    and deploy. Once it is running, change the worker to the matching <code>-transcribe</code> tag, such as
+    <code>1.0-transcribe</code>. The app updates the database when it starts; a worker on newer code than the
+    app could look for tables that aren't there yet, so the app goes first.</li>
 </ul>
 <h2 id="without-docker">Without Docker</h2>
 <pre><code class="language-sh">pg_dump -Fc postgresql://USER:PASSWORD@HOST/DATABASE &gt; before-update.dump
@@ -224,7 +225,7 @@ restore the dump you made before updating, into an empty database, as
       </div>
     </div>
   </footer>
-  <script src="smooth-scroll.js?v=1ac7c73a" defer></script>
-  <script src="pages.js?v=1ac7c73a" defer></script>
+  <script src="smooth-scroll.js?v=8cbf6033" defer></script>
+  <script src="pages.js?v=8cbf6033" defer></script>
 </body>
 </html>

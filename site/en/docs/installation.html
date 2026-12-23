@@ -20,8 +20,8 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Vaundro: every customer interview, in one place you own. The open-source research repository.">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="stylesheet" href="/style.css?v=1ac7c73a">
-  <link rel="stylesheet" href="/pages.css?v=1ac7c73a">
+  <link rel="stylesheet" href="/style.css?v=8cbf6033">
+  <link rel="stylesheet" href="/pages.css?v=8cbf6033">
   <meta name="vaundro-counter" content="https://demo.vaundro.com/e">
   <meta name="vaundro-counter" content="https://app.vaundro.com/e">
   <script src="/count.js" defer></script>
@@ -194,7 +194,7 @@ the app's containers can reach it.</p>
 <h2 id="deploy-on-railway">Deploy on Railway</h2>
 <p><a href="https://railway.com">Railway</a> runs Vaundro and its Postgres database on your own Railway
 account, with HTTPS and an address of its own. Railway bills that account for what the services
-use. You get the released image (<code>ghcr.io/launchtik/vaundro:0.1</code>), not a build of the
+use. You get the released image (<code>ghcr.io/launchtik/vaundro:1.0</code>), not a build of the
 repository.</p>
 <p><a href="https://railway.com/new/template/vaundro?utm_medium=integration&amp;utm_source=button&amp;utm_campaign=vaundro"><img alt="Deploy on Railway" src="https://railway.com/button.svg" /></a></p>
 <p>Press <strong>Deploy on Railway</strong>. Railway creates two services, Vaundro and Postgres, generates
@@ -206,7 +206,7 @@ yourself instead, follow the steps below.</p>
 <li>In Railway, create a project and add a database: <strong>Add New</strong>, <strong>Database</strong>,
     <strong>PostgreSQL</strong>. Keep its name, <code>Postgres</code>.</li>
 <li>In the same project, add the app: <strong>Add New</strong>, <strong>Docker Image</strong>,
-    <code>ghcr.io/launchtik/vaundro:0.1</code>. Rename the service <code>Vaundro</code> if you like.</li>
+    <code>ghcr.io/launchtik/vaundro:1.0</code>. Rename the service <code>Vaundro</code> if you like.</li>
 <li>
 <p>On the app's service, open <strong>Variables</strong>, then <strong>Raw Editor</strong>, and paste:</p>
 <pre><code>DATABASE_URL=${{Postgres.DATABASE_URL}}
@@ -247,7 +247,7 @@ workspace. Then work through <a href="#after-installing">After installing</a>. O
 is being transcribed. It needs about 3 GB of memory while it works and about 1 GB of disk for the
 speech models (<a href="/en/docs/transcription">transcription.md</a>).</p>
 <ol>
-<li>In the same project: <strong>Add New</strong>, <strong>Docker Image</strong>, <code>ghcr.io/launchtik/vaundro:0.1-transcribe</code>.
+<li>In the same project: <strong>Add New</strong>, <strong>Docker Image</strong>, <code>ghcr.io/launchtik/vaundro:1.0-transcribe</code>.
     Name it <code>Transcribe</code>.</li>
 <li>
 <p>Its <strong>Variables</strong>, <strong>Raw Editor</strong>:</p>
@@ -316,7 +316,7 @@ vCPUs, the default <code>whisper-turbo</code> model, <code>TRANSCRIBE_THREADS=2<
 sooner on a dedicated machine but use more CPU time in total
 (<a href="/en/docs/transcription#speech-models">transcription.md</a>).</p>
 <p><strong>Updates.</strong> Every merge to <code>main</code> has passed the full test suite; releases are tagged
-(<code>v0.1.0</code>) and published as Docker images. Read the changelog first, back up, and update as
+(<code>v1.0.0</code>) and published as Docker images. Read the changelog first, back up, and update as
 <a href="/en/docs/updating">updating.md</a> describes. Migrations run when the app starts.</p>
 <p>Something not working? See <a href="/en/docs/troubleshooting">troubleshooting.md</a>.</p>
     </article>
@@ -395,7 +395,7 @@ sooner on a dedicated machine but use more CPU time in total
       </div>
     </div>
   </footer>
-  <script src="/smooth-scroll.js?v=1ac7c73a" defer></script>
-  <script src="/pages.js?v=1ac7c73a" defer></script>
+  <script src="/smooth-scroll.js?v=8cbf6033" defer></script>
+  <script src="/pages.js?v=8cbf6033" defer></script>
 </body>
 </html>
