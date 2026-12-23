@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<!-- Source of site/og-ko.png, the Korean link preview image (1200x630) for /ko/ pages. Its words are the maintainer's own
+     translations from i18n/ko.json (the home page headline and subtitle), not new copy. Uses the site's own photo, fonts and colours.
+     Rendered with scripts/og_image_ko.py (no headless browser needed); keep the two in step. -->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../site/fonts/ko/fonts.css">
+<style>
+  @font-face { font-family: "IBM Plex Mono"; font-weight: 400; src: url("../site/fonts/ibm-plex-mono-latin-400-normal.woff2"); }
+  @font-face { font-family: "Literata"; font-weight: 600; src: url("../site/fonts/literata-latin-600-normal.woff2"); }
+  html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; background: #0c0c0f; }
+  .photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; }
+  .shade { position: absolute; inset: 0; background:
+    radial-gradient(ellipse 70% 55% at 50% 42%, rgba(12, 12, 15, .7), rgba(12, 12, 15, 0) 75%),
+    linear-gradient(0deg, #0c0c0f 0, rgba(12, 12, 15, 0) 16%); }
+  .brand { position: absolute; top: 44px; left: 56px; display: flex; align-items: center; gap: 14px;
+    font: 600 34px/1 "Literata", serif; color: #fff; letter-spacing: -.02em; }
+  .brand svg { width: 30px; height: 30px; color: #8aa2ff; }
+  .tag { position: absolute; top: 52px; right: 56px; font: 400 19px/1 "IBM Plex Mono", "IBM Plex Sans KR", monospace; color: #bdbdc6; letter-spacing: .04em; }
+  .copy { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; padding-bottom: 40px; }
+  h1 { margin: 0; font: 600 76px/1.2 "Hahmlet", serif; letter-spacing: -.02em; word-break: keep-all; color: #fff; text-shadow: 0 2px 40px rgba(0, 0, 0, .5); }
+  p { margin: 30px 0 0; font: 400 26px/1.5 "IBM Plex Sans KR", sans-serif; color: #d6d6dc; word-break: keep-all; }
+</style>
+</head>
+<body>
+  <div class="photo">
+    <img src="../site/img/hero-desk.webp" alt="">
+    <img src="../site/img/hero-stroke.webp" alt="">
+    <img src="../site/img/hero-pen.webp" alt="">
+  </div>
+  <div class="shade"></div>
+  <div class="brand"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>Vaundro</div>
+  <div class="tag">오픈 소스 · AGPL-3.0</div>
+  <div class="copy">
+    <h1>모든 고객 인터뷰를<br>우리 팀이 관리하는 한곳에</h1>
+    <p>오픈 소스 인터뷰 저장소를 자체 서버에 무료로 설치하고,<br>쓰고 있는 AI 키를 연결하세요.</p>
+  </div>
+</body>
+</html>

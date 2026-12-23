@@ -113,3 +113,18 @@ def test_root_opens_the_visitors_language():
     assert opens(["de", "ko"]) == "/ko/"
     assert opens(["ko-KR"], saved="en") == "/en/"
     assert opens(["en-US"], saved="ko") == "/ko/"
+
+
+def test_search_engines_and_link_previews_see_both_languages():
+    sitemap = (SITE / "sitemap.xml").read_text()
+    assert '"</loc>' not in sitemap and '")' not in (SITE / "llms.txt").read_text()
+    assert '<xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/about"/>' in sitemap
+    assert "<loc>https://vaundro.com/ko/terms</loc>" in sitemap
+    assert "https://vaundro.com/ko/about" in (SITE / "llms.txt").read_text()
+    for page in ("about.html", "terms.html"):
+        ko = (SITE / "ko" / page).read_text()
+        assert 'og:locale" content="ko_KR"' in ko and "https://vaundro.com/og-ko.png" in ko
+        assert f'rel="canonical" href="https://vaundro.com/ko/{page[:-5]}"' in ko
+    assert '"inLanguage": "ko"' in (SITE / "ko" / "index.html").read_text()
+    assert 'og:locale" content="en_US"' in (SITE / "en" / "about.html").read_text()
+    assert (SITE / "og-ko.png").exists()
