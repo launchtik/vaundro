@@ -36,6 +36,7 @@ is checked, not rewritten: `check` says what to change by hand.
 """
 from __future__ import annotations
 
+import json
 import re
 import sys
 import tomllib
@@ -185,6 +186,9 @@ def other_checks(cfg: dict) -> list[str]:
     py = tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]["version"]
     if py != version:
         problems.append(f"pyproject.toml has version {py}, release.toml has {version}")
+    mcp = json.loads((ROOT / "server.json").read_text())["version"]  # MCP Registry listing
+    if mcp != version:
+        problems.append(f"server.json has version {mcp}, release.toml has {version}")
     changelog = (ROOT / "CHANGELOG.md").read_text()
     if cfg["released"]:
         date = cfg.get("release_date", "")

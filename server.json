@@ -1,0 +1,23 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.launchtik/vaundro",
+  "title": "Vaundro",
+  "description": "Read-only access to your team's customer interviews: transcripts, highlights, tags and search.",
+  "repository": { "url": "https://github.com/launchtik/vaundro", "source": "github" },
+  "websiteUrl": "https://vaundro.com",
+  "version": "0.1.0",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://app.vaundro.com/mcp",
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "Bearer followed by a read API token from Vaundro settings",
+          "isRequired": true,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}
