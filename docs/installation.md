@@ -114,7 +114,7 @@ account, with HTTPS and an address of its own. Railway bills that account for wh
 use. You get the released image (`ghcr.io/launchtik/vaundro:0.1`), not a build of the
 repository.
 
-<!-- release:if railway_template | railway_template=ogwF0q
+<!-- release:if railway_template | railway_template=vaundro
 [![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/new/template/{{railway_template}}?utm_medium=integration&utm_source=button&utm_campaign=vaundro)
 
 Press **Deploy on Railway**. Railway creates two services, Vaundro and Postgres, generates
@@ -122,7 +122,7 @@ Press **Deploy on Railway**. Railway creates two services, Vaundro and Postgres,
 finishes, go on to [the first account](#the-first-account-on-railway). To set the same thing up
 yourself instead, follow the steps below.
 release:then -->
-[![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/new/template/ogwF0q?utm_medium=integration&utm_source=button&utm_campaign=vaundro)
+[![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/new/template/vaundro?utm_medium=integration&utm_source=button&utm_campaign=vaundro)
 
 Press **Deploy on Railway**. Railway creates two services, Vaundro and Postgres, generates
 `SECRET_KEY` and `SETUP_TOKEN`, and gives the app an `up.railway.app` address. When the deploy

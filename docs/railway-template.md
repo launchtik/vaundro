@@ -11,10 +11,11 @@ The "Deploy on Railway" buttons (top of `README.md`, the homepage) and the "Depl
 section in [installation.md](installation.md#deploy-on-railway) stay hidden until the template
 code is in `release.toml` (`railway_template`).
 
-**Current template**: code `ogwF0q`, named Vaundro, in the maintainer's Railway workspace
-(Templates page). Created and test-deployed on 18 December 2026; not published to the
-marketplace. To change it, edit that template rather than making a new one, so the code and
-the buttons stay the same.
+**Current template**: code `vaundro`, named Vaundro, in the maintainer's Railway workspace
+(Templates page). Created and test-deployed on 18 December 2026; published to the marketplace
+on 23 December 2026 (https://railway.com/deploy/vaundro). Publishing replaced the old code
+`ogwF0q`, whose links now 404. To change it, edit that template rather than making a new one,
+so the code and the buttons stay the same.
 
 Checked against Railway's docs on 18 December 2026
 (https://docs.railway.com/templates/create, https://docs.railway.com/templates/publish-and-share,
