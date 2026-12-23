@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Use your user research in Claude, with MCP · Vaundro</title>
+  <meta name="description" content="Vaundro&#x27;s read-only MCP server lets Claude or another MCP client search and quote your customer interviews, with every transcript it opens logged.">
+  <link rel="canonical" href="https://vaundro.com/en/mcp-user-research">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Vaundro">
+  <meta property="og:title" content="Use your user research in Claude, with MCP · Vaundro">
+  <meta property="og:description" content="Vaundro&#x27;s read-only MCP server lets Claude or another MCP client search and quote your customer interviews, with every transcript it opens logged.">
+  <meta property="og:url" content="https://vaundro.com/en/mcp-user-research">
+  <meta property="og:image" content="https://vaundro.com/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Vaundro: every customer interview, in one place you own. The open-source research repository.">
+  <meta name="twitter:card" content="summary_large_image">
+  <!-- Structured data for search engines and AI assistants. Only facts the page states. -->
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "name": "Your interviews, in Claude",
+      "url": "https://vaundro.com/en/mcp-user-research",
+      "about": {
+        "@id": "https://vaundro.com/#software"
+      },
+      "dateModified": "2026-12-22"
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Which clients work?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Claude Code, Claude Desktop and other clients that speak MCP."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is there an API too?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes, a JSON API under /api/v1."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does it cost extra?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. MCP comes with every install and every hosted plan."
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
+  <link rel="stylesheet" href="/style.css?v=1ac7c73a">
+  <link rel="stylesheet" href="/pages.css?v=1ac7c73a">
+  <!-- release:if analytics | app_counter_url=https://app.vaundro.com/e | counter_url=https://demo.vaundro.com/e
+  <meta name="vaundro-counter" content="{{counter_url}}">
+  <meta name="vaundro-counter" content="{{app_counter_url}}">
+  <script src="/count.js" defer></script>
+  release:then -->
+  <meta name="vaundro-counter" content="https://demo.vaundro.com/e">
+  <meta name="vaundro-counter" content="https://app.vaundro.com/e">
+  <script src="/count.js" defer></script>
+  <!-- release:end -->
+  <link rel="stylesheet" href="/i18n.css?v=323d953c">
+</head>
+<body class="subpage">
+  <header class="top page">
+    <div class="wrap row">
+      <a class="logo" href="/en/" aria-label="Vaundro home">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>
+        Vaundro
+      </a>
+      <nav aria-label="Main">
+        <a href="/en/#pricing">Pricing</a>
+        <a href="/en/security">Security</a>
+        <!-- release:if repo_public | repo_url=https://github.com/launchtik/vaundro
+        <a href="{{repo_url}}">GitHub</a>
+        release:then -->
+        <a href="https://github.com/launchtik/vaundro">GitHub</a>
+        <!-- release:end -->
+        <!-- release:if paid_plans -->
+        <a href="https://app.vaundro.com/signup">Start free trial</a>
+        <!-- release:end -->
+        <a class="btn primary" href="https://demo.vaundro.com/">Try the live demo</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap ref post">
+      <div class="ref-head">
+        <p class="label">Use case</p>
+        <h1>Your interviews, in Claude.</h1>
+        <p class="lead">Vaundro includes a read-only MCP server. Connect Claude (Claude Code or Claude Desktop) or another MCP client, and it can search your interviews and quote them in its answers, without copying files around.</p>
+      </div>
+      <nav class="toc" aria-label="On this page">
+        <p>On this page</p>
+        <ol>
+          <li><a href="#s0-title">What the assistant can do</a></li>
+          <li><a href="#s1-title">What it can't do</a></li>
+          <li><a href="#s2-title">Keeping track</a></li>
+          <li><a href="#s3-title">Connecting</a></li>
+          <li><a href="#faq-title">Questions</a></li>
+        </ol>
+      </nav>
+      <div class="post-body">
+      <section class="vs-sec" aria-labelledby="s0-title">
+        <h2 class="big" id="s0-title">What the assistant can do</h2>
+        <ul>
+            <li>List projects and the interviews in them.</li>
+            <li>Search transcripts and highlights by project, workspace or tag.</li>
+            <li>Read an interview's text and a project's highlights.</li>
+            <li>See each tag's counts of highlights, interviews and participants.</li>
+        </ul>
+      </section>
+      <section class="vs-sec" aria-labelledby="s1-title">
+        <h2 class="big" id="s1-title">What it can't do</h2>
+        <ul>
+            <li>Change anything. The server is read-only.</li>
+            <li>See more than the account whose token it uses. Private projects stay hidden.</li>
+        </ul>
+      </section>
+      <section class="vs-sec" aria-labelledby="s2-title">
+        <h2 class="big" id="s2-title">Keeping track</h2>
+        <ul>
+            <li>Every transcript the assistant opens is recorded in the workspace's transcript access log.</li>
+            <li>Vaundro never calls an AI provider for MCP: the assistant does the thinking under its own provider's terms.</li>
+        </ul>
+      </section>
+      <section class="vs-sec" aria-labelledby="s3-title">
+        <h2 class="big" id="s3-title">Connecting</h2>
+        <ul>
+            <li>Hosted: create a read token under Account, then point your client at https://app.vaundro.com/mcp.</li>
+            <li>Self-hosted: turn on MCP over HTTP, or run it next to Claude on the same machine. The <a href="https://github.com/launchtik/vaundro/blob/main/docs/mcp.md">MCP guide</a> has the commands.</li>
+        </ul>
+      </section>
+
+      <section class="vs-sec" aria-labelledby="faq-title">
+        <h2 class="big" id="faq-title">Questions</h2>
+        <h3>Which clients work?</h3>
+        <p>Claude Code, Claude Desktop and other clients that speak MCP.</p>
+        <h3>Is there an API too?</h3>
+        <p>Yes, a JSON API under /api/v1.</p>
+        <h3>Does it cost extra?</h3>
+        <p>No. MCP comes with every install and every hosted plan.</p>
+        <div class="cta vs-cta">
+          <!-- release:if not paid_plans (off)
+          <a class="btn primary" href="/en/#pricing">Hosted plans open 7 January</a>
+          release:end -->
+          <!-- release:if paid_plans -->
+          <a class="btn primary" href="https://app.vaundro.com/signup">Start free trial</a>
+          <!-- release:end -->
+          <a class="btn" href="https://demo.vaundro.com/">Try the demo</a>
+          <!-- release:if repo_public | repo_url=https://github.com/launchtik/vaundro
+          <a class="btn" href="{{repo_url}}#quick-start-docker">Self-host for free</a>
+          release:then -->
+          <a class="btn" href="https://github.com/launchtik/vaundro#quick-start-docker">Self-host for free</a>
+          <!-- release:end -->
+        </div>
+      </section>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <!-- footer:start (edit here in index.html, then run python scripts/build_site_footer.py) -->
+      <div class="foot-grid">
+        <div class="foot-brand">
+          <a class="logo" href="/en/" aria-label="Vaundro home">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>
+            Vaundro
+          </a>
+          <p>A customer interview repository you can run yourself. Self-host it free, or let us host it.</p>
+          <p><a href="mailto:hello@vaundro.com">hello@vaundro.com</a></p>
+        </div>
+        <nav class="foot-cols" aria-label="Site">
+          <div>
+            <h2>Product</h2>
+            <ul>
+              <li><a href="https://demo.vaundro.com/">Live demo</a></li>
+              <li><a href="/en/#pricing">Pricing</a></li>
+              <li><a href="/en/get">Get Vaundro</a></li>
+              <li><a href="/en/roadmap">Roadmap</a></li>
+              <li><a href="/en/about">About</a></li>
+              <li><a href="https://app.vaundro.com/login">Sign in</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>Use cases</h2>
+            <ul>
+              <li><a href="/en/self-hosted-qualitative-research-software">Self-hosted qualitative research</a></li>
+              <li><a href="/en/customer-interview-analysis-software">Customer interview analysis</a></li>
+              <li><a href="/en/free-ux-research-repository">Free UX research repository</a></li>
+              <li><a href="/en/self-hosted-interview-transcription">Self-hosted transcription</a></li>
+              <li><a href="/en/mcp-user-research">Your interviews in Claude</a></li>
+              <li><a href="/en/on-premise-research-repository">Keep interview data on your own server</a></li>
+              <li><a href="/en/redact-interview-data-before-ai">Redact personal data before AI</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>Compare</h2>
+            <ul>
+              <li><a href="/en/dovetail-alternative">Vaundro vs Dovetail</a></li>
+              <li><a href="/en/migrate-from-dovetail">Moving from Dovetail</a></li>
+              <li><a href="/en/dovetail-ai-credits">Dovetail AI credits, explained</a></li>
+              <li><a href="/en/open-source-dovetail-alternatives">Open-source alternatives</a></li>
+              <li><a href="/en/vs-condens-aurelius">Vs Condens and Aurelius</a></li>
+              <li><a href="/en/vs-marvin">Vs Marvin</a></li>
+              <li><a href="/en/vs-looppanel">Vs Looppanel</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>Resources</h2>
+            <ul>
+              <li><a href="/en/docs/">Documentation</a></li>
+              <li><a href="/en/docs/installation">Installing Vaundro</a></li>
+              <li><a href="/en/docs/faq">Questions people ask</a></li>
+              <li><a href="/en/dovetail-export-converter">Dovetail export converter</a></li>
+              <li><a href="/en/research-repository-pricing">Research tool pricing compared</a></li>
+              <li><a href="/en/security">Security</a></li>
+              <li><a href="/en/data">Data handling</a></li>
+              <!-- release:if repo_public | repo_url=https://github.com/launchtik/vaundro
+              <li><a href="{{repo_url}}">Source on GitHub</a></li>
+              release:then -->
+              <li><a href="https://github.com/launchtik/vaundro">Source on GitHub</a></li>
+              <!-- release:end -->
+            </ul>
+          </div>
+        </nav>
+      </div>
+      <div class="foot-base">
+        <p>Open source under the AGPL-3.0 license.</p>
+        <nav aria-label="Legal">
+          <a href="/terms">Terms</a>
+          <a href="/privacy-policy">Privacy Policy</a>
+          <a href="/dpa">DPA</a>
+          <a href="/privacy">Waitlist privacy notice</a>
+        </nav>
+      </div>
+      <!-- footer:end -->
+    </div>
+  </footer>
+  <script src="/smooth-scroll.js?v=1ac7c73a" defer></script>
+  <script src="/pages.js?v=1ac7c73a" defer></script>
+</body>
+</html>

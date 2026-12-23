@@ -142,25 +142,29 @@
   var C = window.DovetailConvert;
   var $ = function (id) { return document.getElementById(id); };
   var result = $("conv-result"), mapBox = $("conv-map"), err = $("conv-error");
-  var LABELS = { text: "Highlight text (needed)", title: "Title", tags: "Tags", transcript: "Interview or note name",
-                 note: "Description", participant: "Participant", id: "Dovetail id", url: "Link", created: "Created",
-                 start: "Start time", end: "End time" };
+  var LABELLED = ["text", "title", "tags", "transcript", "note", "participant", "id", "url", "created", "start", "end"];
+  // The page's words sit on the form as data-t-* attributes, so the Korean page carries its own.
+  function t(name, vars) {
+    return form.getAttribute("data-t-" + name).replace(/\{(\w+)\}/g, function (_, k) { return vars[k]; });
+  }
+  var THROWN = { "This file is empty.": "empty",
+                 "No highlights found. Use the JSON that Dovetail's API returns for GET /v1/highlights.": "no-api-highlights" };
   var csvText = null, csvHeaders = null, url = null;
 
   function read(file) {
     return new Promise(function (ok, no) {
       var r = new FileReader();
       r.onload = function () { ok(r.result); };
-      r.onerror = function () { no(new Error("Couldn't read " + file.name + ".")); };
+      r.onerror = function () { no(new Error(t("cant-read", { name: file.name }))); };
       r.readAsText(file);
     });
   }
-  function fail(msg) { err.textContent = msg; err.hidden = false; result.hidden = true; }
-  function plural(n, one, many) { return n + " " + (n === 1 ? one : (many || one + "s")); }
+  function fail(msg) { err.textContent = THROWN[msg] ? t(THROWN[msg]) : msg; err.hidden = false; result.hidden = true; }
+  function plural(n, name) { return t(name + (n === 1 ? "-one" : "-many"), { n: n }); }
 
   function show(res, name) {
     err.hidden = true;
-    if (!res.highlights.length) return fail("No highlights with text in this file. Pick the column that holds the quotes.");
+    if (!res.highlights.length) return fail(t("no-text"));
     if (url) URL.revokeObjectURL(url);
     url = URL.createObjectURL(new Blob([C.toVaundroCSV(res.highlights)], { type: "text/csv;charset=utf-8" }));
     var a = $("conv-download");
@@ -168,9 +172,9 @@
     a.download = name;
     var tags = {};
     res.highlights.forEach(function (h) { h.tags.forEach(function (g) { tags[g.toLowerCase()] = 1; }); });
-    var lines = [plural(res.highlights.length, "highlight") + ", " + plural(Object.keys(tags).length, "tag") + "."];
-    if (res.skipped) lines.push(plural(res.skipped, "row") + " had no highlight text and were left out.");
-    if (res.unnamed) lines.push(plural(res.unnamed, "highlight") + " name no interview. Add the notes file to fill in names, or Vaundro will place them by finding the quote.");
+    var lines = [t("summary", { highlights: plural(res.highlights.length, "highlights"), tags: plural(Object.keys(tags).length, "tags") })];
+    if (res.skipped) lines.push(plural(res.skipped, "skipped"));
+    if (res.unnamed) lines.push(plural(res.unnamed, "unnamed"));
     $("conv-summary").textContent = lines.join(" ");
     var body = $("conv-preview");
     body.textContent = "";
@@ -188,12 +192,12 @@
 
   function drawMap(headers, mapping) {
     mapBox.textContent = "";
-    Object.keys(LABELS).forEach(function (f) {
+    LABELLED.forEach(function (f) {
       var label = document.createElement("label"), sel = document.createElement("select");
-      label.textContent = LABELS[f];
+      label.textContent = t("label-" + f);
       sel.name = f;
-      sel.appendChild(new Option("Not in this file", ""));
-      headers.forEach(function (h, i) { sel.appendChild(new Option(h || "(no name)", String(i), false, mapping[f] === i)); });
+      sel.appendChild(new Option(t("not-in-file"), ""));
+      headers.forEach(function (h, i) { sel.appendChild(new Option(h || t("no-name"), String(i), false, mapping[f] === i)); });
       label.appendChild(sel);
       mapBox.appendChild(label);
     });
@@ -213,13 +217,13 @@
   form.addEventListener("submit", function (ev) {
     ev.preventDefault();
     var main = $("conv-file").files[0], notes = $("conv-notes").files[0];
-    if (!main) return fail("Choose your Dovetail export first.");
+    if (!main) return fail(t("choose"));
     mapBox.hidden = true;
     Promise.all([read(main), notes ? read(notes) : Promise.resolve(null)]).then(function (t) {
       var text = t[0].replace(/^\uFEFF/, ""), first = text.trim()[0];
       if (first === "{" || first === "[") {
         var parse = function (s, which) {
-          try { return JSON.parse(s); } catch (e) { throw new Error("The " + which + " file isn't valid JSON."); }
+          try { return JSON.parse(s); } catch (e) { throw new Error(t("bad-json-" + which)); }
         };
         show(C.fromAPI(parse(text, "highlights"), t[1] ? parse(t[1], "notes") : null), "vaundro-highlights.csv");
       } else {
@@ -227,7 +231,7 @@
         var res = C.fromCSV(text);
         csvHeaders = res.headers;
         drawMap(csvHeaders, res.mapping);
-        if (res.mapping.text === undefined) return fail("Couldn't tell which column holds the highlight text. Pick it below.");
+        if (res.mapping.text === undefined) return fail(t("no-text-column"));
         show(res, "vaundro-highlights.csv");
       }
     }).catch(function (e) { fail(e.message); });

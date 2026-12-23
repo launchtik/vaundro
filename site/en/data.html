@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Where your interview data goes in Vaundro</title>
+  <meta name="description" content="Where interview data goes in Vaundro: self-hosted, with AI or a local model, transcription, MCP, hosted and the demo. Where it is stored and who can see it.">
+  <link rel="canonical" href="https://vaundro.com/en/data">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Vaundro">
+  <meta property="og:title" content="Where your interview data goes in Vaundro">
+  <meta property="og:description" content="Where interview data is stored, who can see it and when it leaves your server, for each way of running Vaundro.">
+  <meta property="og:url" content="https://vaundro.com/en/data">
+  <meta property="og:image" content="https://vaundro.com/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Vaundro: every customer interview, in one place you own. The open-source research repository.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="/style.css?v=1ac7c73a">
+  <link rel="stylesheet" href="/pages.css?v=1ac7c73a">
+  <!-- release:if analytics | app_counter_url=https://app.vaundro.com/e | counter_url=https://demo.vaundro.com/e
+  <meta name="vaundro-counter" content="{{counter_url}}">
+  <meta name="vaundro-counter" content="{{app_counter_url}}">
+  <script src="/count.js" defer></script>
+  release:then -->
+  <meta name="vaundro-counter" content="https://demo.vaundro.com/e">
+  <meta name="vaundro-counter" content="https://app.vaundro.com/e">
+  <script src="/count.js" defer></script>
+  <!-- release:end -->
+  <link rel="stylesheet" href="/i18n.css?v=323d953c">
+</head>
+<body class="subpage">
+  <header class="top page">
+    <div class="wrap row">
+      <a class="logo" href="/en/" aria-label="Vaundro home">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>
+        Vaundro
+      </a>
+      <nav aria-label="Main">
+        <a href="/en/#pricing">Pricing</a>
+        <a href="/en/security">Security</a>
+        <!-- release:if repo_public | repo_url=https://github.com/launchtik/vaundro
+        <a href="{{repo_url}}">GitHub</a>
+        release:then -->
+        <a href="https://github.com/launchtik/vaundro">GitHub</a>
+        <!-- release:end -->
+        <!-- release:if paid_plans -->
+        <a href="https://app.vaundro.com/signup">Start free trial</a>
+        <!-- release:end -->
+        <a class="btn primary" href="https://demo.vaundro.com/">Try the live demo</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap ref">
+    <div class="ref-head">
+      <p class="label">Trust</p>
+      <h1>Where your interview data goes.</h1>
+      <p class="lead">Where interviews are stored, who can see them, and the exact moments they
+        leave your server, for each way you can run Vaundro.</p>
+    </div>
+
+    <nav class="toc" aria-label="On this page">
+      <p>On this page</p>
+      <ol>
+        <li><a href="#short">The short answer</a></li>
+        <li><a href="#no-ai">Self-hosted, no AI</a></li>
+        <li><a href="#external-ai">With an AI provider</a></li>
+        <li><a href="#local-ai">With a local model</a></li>
+        <li><a href="#transcription">Transcription</a></li>
+        <li><a href="#mcp">MCP connections</a></li>
+        <li><a href="#hosted">Hosted Vaundro</a></li>
+        <li><a href="#deleting">When you delete something</a></li>
+        <li><a href="#demo">Public demo</a></li>
+        <li><a href="#other">Other connections</a></li>
+      </ol>
+    </nav>
+
+    <article class="prose">
+      <section id="short">
+        <h2>The short answer</h2>
+        <p><strong>Where it goes:</strong> when you run Vaundro yourself, interviews are stored
+          in one Postgres database on your server and nowhere else. Vaundro has no telemetry and
+          never reports to the project.</p>
+        <p><strong>Who can see it:</strong> the members of each workspace, according to their
+          role, and whoever runs the server or its database.</p>
+        <p><strong>When it leaves:</strong> only in two cases, and only after someone turns them
+          on. When someone runs AI analysis with a provider outside your network, the text being
+          analysed goes to that provider. When an AI assistant is connected through MCP, what it
+          reads goes to that assistant. Nothing else sends interview text anywhere.</p>
+
+        <figure class="flow">
+          <svg class="flow-h" viewBox="0 0 800 310" role="img" aria-labelledby="flow-title flow-desc">
+            <title id="flow-title">How interview data moves in a self-hosted Vaundro</title>
+            <desc id="flow-desc">Your team uses the Vaundro app over HTTPS. The app and an
+              optional transcription worker keep everything in Postgres, all inside your server or
+              network, together with an optional local model and an optional MCP server. Only two
+              dashed lines leave it: text sent for analysis to an AI provider you set up, and what
+              an AI assistant reads through MCP. Speech model files come in once, when
+              transcription is turned on.</desc>
+            <defs>
+              <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head" d="M0 0 10 5 0 10Z"/></marker>
+              <marker id="arrow-opt" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head-opt" d="M0 0 10 5 0 10Z"/></marker>
+            </defs>
+            <rect class="yours" x="160" y="10" width="380" height="290"/>
+            <text class="tag" x="172" y="28">your server or network</text>
+
+            <rect class="box" x="16" y="128" width="120" height="56"/>
+            <text class="t" x="28" y="152">Your team</text>
+            <text class="s" x="28" y="170">browser or API</text>
+
+            <rect class="box" x="184" y="40" width="150" height="80"/>
+            <text class="t" x="196" y="64">Vaundro app</text>
+            <text class="s" x="196" y="82">pages, API,</text>
+            <text class="s" x="196" y="97">search, AI calls</text>
+
+            <rect class="box" x="184" y="224" width="150" height="56"/>
+            <text class="t" x="196" y="248">Postgres</text>
+            <text class="s" x="196" y="266">all Vaundro data</text>
+
+            <rect class="box" x="360" y="40" width="150" height="52"/>
+            <text class="t" x="372" y="62">Local model</text>
+            <text class="s" x="372" y="80">optional</text>
+
+            <rect class="box" x="360" y="150" width="150" height="52"/>
+            <text class="t" x="372" y="172">MCP server</text>
+            <text class="s" x="372" y="190">optional, read-only</text>
+
+            <rect class="box" x="360" y="228" width="150" height="52"/>
+            <text class="t" x="372" y="250">Transcription</text>
+            <text class="s" x="372" y="268">worker, optional</text>
+
+            <rect class="out" x="620" y="86" width="164" height="52"/>
+            <text class="t" x="632" y="108">AI provider</text>
+            <text class="s" x="632" y="126">optional, your key</text>
+
+            <rect class="out" x="620" y="150" width="164" height="52"/>
+            <text class="t" x="632" y="172">AI assistant</text>
+            <text class="s" x="632" y="190">optional, via MCP</text>
+
+            <rect class="out" x="620" y="228" width="164" height="52"/>
+            <text class="t" x="632" y="250">Speech models</text>
+            <text class="s" x="632" y="268">downloaded once</text>
+
+            <path class="line" d="M136 156 H160 V80 H184"/>
+            <text class="s" x="92" y="120">HTTPS</text>
+            <path class="line" d="M259 120 V224"/>
+            <path class="line" d="M360 254 H334"/>
+            <path class="line" d="M360 176 H347 V236 H334"/>
+            <path class="opt" d="M334 66 H360"/>
+            <path class="opt" d="M334 112 H617" marker-end="url(#arrow-opt)"/>
+            <text class="s" x="372" y="130">text sent for analysis</text>
+            <path class="opt" d="M510 176 H617" marker-end="url(#arrow-opt)"/>
+            <text class="s" x="524" y="168">what it reads</text>
+            <path class="opt" d="M620 254 H513" marker-end="url(#arrow-opt)"/>
+          </svg>
+          <!-- The same diagram drawn top to bottom, shown instead on phones (pages.css) -->
+          <svg class="flow-v" viewBox="0 0 340 492" role="img" aria-labelledby="flow-v-title flow-desc">
+            <title id="flow-v-title">How interview data moves in a self-hosted Vaundro</title>
+            <defs>
+              <marker id="arrow-opt-v" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head-opt" d="M0 0 10 5 0 10Z"/></marker>
+            </defs>
+            <rect class="box" x="16" y="8" width="114" height="52"/>
+            <text class="t" x="26" y="30">Your team</text>
+            <text class="s" x="26" y="48">browser or API</text>
+
+            <rect class="out" x="184" y="8" width="138" height="52"/>
+            <text class="t" x="194" y="30">AI provider</text>
+            <text class="s" x="194" y="48">optional, your key</text>
+
+            <rect class="yours" x="6" y="96" width="328" height="300"/>
+            <text class="tag" x="184" y="114">your server or network</text>
+
+            <rect class="box" x="16" y="120" width="146" height="80"/>
+            <text class="t" x="26" y="142">Vaundro app</text>
+            <text class="s" x="26" y="160">pages, API,</text>
+            <text class="s" x="26" y="175">search, AI calls</text>
+
+            <rect class="box" x="184" y="128" width="138" height="52"/>
+            <text class="t" x="194" y="150">Local model</text>
+            <text class="s" x="194" y="168">optional</text>
+
+            <rect class="box" x="16" y="236" width="146" height="56"/>
+            <text class="t" x="26" y="260">Postgres</text>
+            <text class="s" x="26" y="278">all Vaundro data</text>
+
+            <rect class="box" x="16" y="328" width="146" height="52"/>
+            <text class="t" x="26" y="350">MCP server</text>
+            <text class="s" x="26" y="368">optional, read-only</text>
+
+            <rect class="box" x="184" y="328" width="138" height="52"/>
+            <text class="t" x="194" y="350">Transcription</text>
+            <text class="s" x="194" y="368">worker, optional</text>
+
+            <rect class="out" x="16" y="432" width="146" height="52"/>
+            <text class="t" x="26" y="454">AI assistant</text>
+            <text class="s" x="26" y="472">optional, via MCP</text>
+
+            <rect class="out" x="184" y="432" width="138" height="52"/>
+            <text class="t" x="194" y="454">Speech models</text>
+            <text class="s" x="194" y="472">downloaded once</text>
+
+            <path class="line" d="M70 60 V120"/>
+            <text class="s" x="78" y="84">HTTPS</text>
+            <path class="opt" d="M150 120 V34 H181" marker-end="url(#arrow-opt-v)"/>
+            <text class="s" x="158" y="84">text sent for analysis</text>
+            <path class="opt" d="M162 154 H184"/>
+            <path class="line" d="M89 200 V236"/>
+            <path class="line" d="M89 292 V328"/>
+            <path class="line" d="M253 328 V264 H162"/>
+            <path class="opt" d="M89 380 V429" marker-end="url(#arrow-opt-v)"/>
+            <text class="s" x="97" y="416">what it reads</text>
+            <path class="opt" d="M253 432 V383" marker-end="url(#arrow-opt-v)"/>
+          </svg>
+          <figcaption>Self-hosted Vaundro. Solid lines are always there. Dashed lines exist only
+            when someone turns that part on; arrows crossing the edge are the only ways data leaves
+            or enters your server. With a local model, analysis stays inside.</figcaption>
+        </figure>
+
+        <div class="compare-wrap" role="region" aria-label="Each setup at a glance" tabindex="0">
+          <table class="compare stack">
+            <thead>
+              <tr><th scope="col">Setup</th><th scope="col">Stored and processed</th><th scope="col">Leaves your infrastructure</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">Self-hosted, no AI</th><td data-label="Stored and processed">Your server</td><td data-label="Leaves your infrastructure">Never</td></tr>
+              <tr><th scope="row">With an AI provider</th><td data-label="Stored and processed">Your server</td><td data-label="Leaves your infrastructure">The text being analysed, to your provider, when someone runs an analysis</td></tr>
+              <tr><th scope="row">With a local model</th><td data-label="Stored and processed">Your server and your model server</td><td data-label="Leaves your infrastructure">Never, if the model runs on your network</td></tr>
+              <tr><th scope="row">Transcription</th><td data-label="Stored and processed">Your server; the recording is deleted after</td><td data-label="Leaves your infrastructure">Never</td></tr>
+              <tr><th scope="row">MCP</th><td data-label="Stored and processed">Your server</td><td data-label="Leaves your infrastructure">What the assistant reads, to the assistant's provider</td></tr>
+              <tr><th scope="row">Hosted (planned)</th><td data-label="Stored and processed">Railway, United States (US East)</td><td data-label="Leaves your infrastructure">It's already on the project's servers; AI text goes to your provider</td></tr>
+              <tr><th scope="row">Public demo</th><td data-label="Stored and processed">Its own server and database; deleted after 24 hours</td><td data-label="Leaves your infrastructure">Made-up data only; no AI calls</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="no-ai">
+        <h2>Self-hosted, without AI</h2>
+        <p>Transcripts you upload or paste, highlights, tags, notes, accounts and logs are all
+          stored in the Postgres database you run. The Vaundro app reads and writes it on the same
+          server. Uploaded files aren't kept: Vaundro keeps their text and their file name.</p>
+        <p>Nothing about your interviews is sent anywhere. Vaundro has no analytics, no crash
+          reporting and no update checks, and the project has no way to see your server.</p>
+        <p><strong>Who can see it:</strong> workspace members, by role (owners, editors and
+          viewers all read; see <a href="/en/security#roles">roles</a>), and anyone with access
+          to the server or the database, such as your IT team or hosting company. Owners can see
+          who opened each transcript in the <a href="/en/security#access-log">access log</a>.</p>
+      </section>
+
+      <section id="external-ai">
+        <h2>Self-hosted, with an AI provider</h2>
+        <p>AI runs when a person presses a button: find themes, summarize an interview, suggest
+          tags or ask a question. The one exception is suggested tags for new interviews, which a
+          workspace owner can turn on; each new interview is then sent once, on its own. At that
+          moment, Vaundro sends the provider (Anthropic, OpenAI, Azure OpenAI or another service you
+          set up) this:</p>
+        <ul>
+          <li><strong>Themes:</strong> the text of every highlight in the project, with its tags
+            and note, the project's name, and each interview's title, participant name and
+            date.</li>
+          <li><strong>Summary:</strong> the full text of that one interview, with its title,
+            participant name and date.</li>
+          <li><strong>Suggest tags:</strong> the full text of that one interview, with its title,
+            participant name and date, the names and descriptions of the tags that can be used
+            in its project, and its existing highlights with their tags.</li>
+          <li><strong>Ask:</strong> your question and the full text of the project's interviews,
+            with titles, participant names and dates. When they don't all fit, only the
+            interviews that best match the question are sent, and the answer says how many were
+            used.</li>
+          <li><strong>Ask across projects:</strong> your question, the names of the projects you
+            chose, and from each of them its highlights (with tags and notes) and interview text,
+            with titles and participant names. Only projects the person asking can see are
+            included. When they don't all fit, the parts that best match the question are sent,
+            and the answer says how much was read.</li>
+          <li><strong>Weigh the evidence:</strong> the claim you typed (or a decision note's title
+            and research question), the names of the projects you chose, and from each of them
+            its highlights (with tags and notes) and interview text, with titles and participant
+            names. Only projects the person asking can see are included. When they don't all
+            fit, a decision note's own evidence and the parts that best match the claim are sent,
+            and the check says how much was read.</li>
+        </ul>
+        <p>Nothing outside the chosen projects is sent: no member names or email
+          addresses, no account details. The request goes straight from your server to the
+          provider with your key. What the provider keeps, and whether it trains on it, is set by
+          your account and agreement with them. Check their data terms before you send interviews.</p>
+        <p>The answer comes back to your server and is saved there, so looking at it again sends
+          nothing.</p>
+      </section>
+
+      <section id="local-ai">
+        <h2>Self-hosted, with a local model</h2>
+        <p>If you point Vaundro at a model server you run yourself, such as Ollama, vLLM or
+          LM Studio on the same machine or your office network, the same text described above is
+          sent to that server instead. Your interviews then stay within your own infrastructure,
+          from upload to analysis.</p>
+        <p>Check the address you enter. Many hosted AI services also speak the same API, so an
+          address on the internet sends text to that service, not to your own machine. Local
+          models have been tested against a stand-in server so far, not yet against a real model
+          setup, so expect rough edges with small models.</p>
+      </section>
+
+      <section id="transcription">
+        <h2>Local transcription</h2>
+        <p>Transcription is off unless the server's admin turns it on. When it's on:</p>
+        <ol>
+          <li>A team member uploads an audio or video file through the browser to your server.</li>
+          <li>The recording waits in your database until the transcription worker, also on your
+            server, picks it up.</li>
+          <li>The worker turns speech into text on the server's processor, using open speech
+            models. The recording is not sent to any other company.</li>
+          <li>As soon as the transcript is made, or if the job fails, the recording is deleted.
+            Only the transcript is kept.</li>
+        </ol>
+        <p>The speech model files (about 1 GB) are downloaded once from the sherpa-onnx project's
+          public releases, and checked against fingerprints written into Vaundro's code. That
+          download brings files in; it sends nothing about your recordings.</p>
+        <p>If you want to keep the recording, keep it in your own storage. You can add a link to
+          it on the transcript, and Vaundro stores only the link.</p>
+      </section>
+
+      <section id="mcp">
+        <h2>MCP connections</h2>
+        <p>The MCP server lets an AI assistant, such as Claude, read your research. You run it
+          yourself, next to Vaundro, and it acts as one account through that account's API
+          token. It can:</p>
+        <ul>
+          <li>list projects, interviews and tags,</li>
+          <li>search,</li>
+          <li>read a whole transcript, and</li>
+          <li>read highlights.</li>
+        </ul>
+        <p>It sees exactly the workspaces that account belongs to, and nothing more. It can't
+          change anything and never calls an AI provider itself. Every full transcript it reads is
+          recorded in the access log.</p>
+        <p>What the assistant reads is passed to the assistant, and from there to the company
+          that runs its model, under your agreement with them. To cut off access, delete the token
+          under Account. On the hosted service, MCP is at
+          <code>https://app.vaundro.com/mcp</code>.</p>
+      </section>
+
+      <section id="hosted">
+        <h2>Hosted Vaundro</h2>
+        <p>The hosted service opened on 20 December 2026:</p>
+        <ul>
+          <li><strong>Where:</strong> the app, its database and the transcription worker run on
+            Railway, in the United States (US East). Railway is the hosting company and provides
+            the servers.</li>
+          <li><strong>Who can see it:</strong> your workspace members, by role, and the project's
+            maintainer, who runs the service and may need to look at the database to keep it
+            working or to help you when you ask.</li>
+          <li><strong>AI:</strong> works as above, with your own key and your provider. Local or
+            private network addresses can't be used from the hosted service.</li>
+          <li><strong>Transcription:</strong> recordings are transcribed on the hosted server and
+            deleted afterwards, as above.</li>
+          <li><strong>Payments:</strong> handled by Polar. Card details go to Polar, not to
+            Vaundro.</li>
+          <li><strong>Email:</strong> password reset links, the sign-up address check,
+            invitations a workspace owner chooses to email, and billing notices (trial ending, failed payment, transcription hours running low) are sent through Resend, an email
+            service, which receives the recipient's address and the message. So are the comment
+            notifications and research digest each person can turn on or off. No newsletters or
+            marketing from the app. Emails leave out interview text and comment words unless a
+            workspace owner allows them.</li>
+          <li><strong>Backups:</strong> a copy of the database every night, encrypted on the
+            server before it leaves, stored with Cloudflare R2 (a storage service) and deleted
+            after 30 days. A backup taken while a recording waits for transcription can hold that
+            recording until the backup is deleted; backups are used only to recover the service.
+            They run every night.</li>
+          <li><strong>Error reports:</strong> when the app or the transcription worker fails, a
+            report goes to Sentry, an error-tracking service, with its data stored in the EU
+            (Germany). A report holds the kind of error, where in Vaundro's code it happened,
+            the page's route pattern (such as <code>/p/{id}/notes</code>), the version and the
+            time. Before it leaves the server, Vaundro removes email addresses, IP addresses,
+            quoted text, long numbers and keys from the error message, and sends no interview
+            text, transcripts, notes, names, cookies, sign-in headers, form contents or page
+            addresses with their query.</li>
+        </ul>
+        <p>The hosted service's full <a href="/privacy-policy">Privacy Policy</a> and <a href="/dpa">DPA</a> apply from 20 December 2026.</p>
+      </section>
+
+      <section id="deleting">
+        <h2>When you delete something</h2>
+        <ul>
+          <li><strong>An interview, highlight, tag, report, decision note or project</strong> goes
+            to the workspace's recycle bin for 30 days, so a mistake can be undone. After that it
+            is deleted for good. An editor can delete it for good from the bin sooner, for example
+            when a participant asks for their interview to be removed.</li>
+          <li><strong>A workspace</strong> is deleted with everything in it at once: interviews,
+            highlights, tags, reports and their earlier versions, decision notes, comments, saved
+            AI results, the saved AI key, recordings still waiting to be transcribed, and
+            everything in its recycle bin.</li>
+          <li><strong>An account</strong> is deleted with its sign-ins, API tokens and two-factor
+            settings, and with every workspace where it was the only member. Invites sent to its
+            email address are deleted too. What the person wrote in workspaces other people keep
+            stays there, without their name.</li>
+          <li><strong>What stays:</strong> the activity and access logs keep their entries for at
+            least a year. They hold email addresses, IP addresses and transcript titles, never
+            transcript text. On the hosted service, a payment record (plan, dates, amounts paid and
+            invoice numbers; no card details or billing address) stays for bookkeeping, and deleted data stays in the nightly backups until
+            each copy is deleted, 30 days after it was made. On your own server, your backups
+            keep it for as long as you keep them.</li>
+        </ul>
+      </section>
+
+      <section id="demo">
+        <h2>Public demo</h2>
+        <p>The demo at demo.vaundro.com is a separate server with its own database, also hosted on
+          Railway. It never shares data with the hosted service or anyone's
+          install.</p>
+        <ul>
+          <li>Each visitor gets their own copy of a made-up sample workspace. Nobody sees anyone
+            else's changes.</li>
+          <li>Uploading or pasting interviews is turned off, so only the sample data is there.
+            Please don't type anything real into notes.</li>
+          <li>Each copy, with everything typed into it, is deleted 24 hours after it was made.</li>
+          <li>AI answers were prepared in advance. The demo sends nothing to any AI provider.</li>
+          <li>No IP addresses are written to the demo's logs. The address is used only for a
+            moment, in memory, to limit how many demos one address can start in an hour.</li>
+          <!-- release:if analytics -->
+          <li>A few actions, such as starting a demo or opening a transcript, are counted as daily
+            totals. Nothing that identifies a visitor, and nothing they type, is kept.</li>
+          <!-- release:end -->
+        </ul>
+      </section>
+
+      <section id="other">
+        <h2>Other connections</h2>
+        <p>A self-hosted server connects out only for what its admin turns on. Besides AI,
+          MCP and the model download above:</p>
+        <ul>
+          <li><strong>Railway audit log copy</strong> (only for installs on Railway, only when
+            set up): Vaundro reads Railway's log of who opened the server or database, every
+            6 hours. It sends nothing about your interviews.</li>
+          <li><strong>Payments</strong> (only on the hosted service): plan changes come from
+            Polar.</li>
+          <li><strong>Email</strong> (only when the admin sets it up): password reset links and
+            the open sign-up address check go to the mail service the admin chooses. They carry the recipient's address, a link and at most a
+            workspace's name, never interview text.</li>
+          <li><strong>Error reports</strong> (only when the admin sets <code>SENTRY_DSN</code>):
+            errors go to the Sentry project the admin chooses, cleaned as described under
+            Hosted Vaundro. Off by default.</li>
+        </ul>
+        <p>Questions about any of this: <strong>hello@vaundro.com</strong>.</p>
+      </section>
+    </article>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <!-- footer:start (edit here in index.html, then run python scripts/build_site_footer.py) -->
+      <div class="foot-grid">
+        <div class="foot-brand">
+          <a class="logo" href="/en/" aria-label="Vaundro home">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>
+            Vaundro
+          </a>
+          <p>A customer interview repository you can run yourself. Self-host it free, or let us host it.</p>
+          <p><a href="mailto:hello@vaundro.com">hello@vaundro.com</a></p>
+        </div>
+        <nav class="foot-cols" aria-label="Site">
+          <div>
+            <h2>Product</h2>
+            <ul>
+              <li><a href="https://demo.vaundro.com/">Live demo</a></li>
+              <li><a href="/en/#pricing">Pricing</a></li>
+              <li><a href="/en/get">Get Vaundro</a></li>
+              <li><a href="/en/roadmap">Roadmap</a></li>
+              <li><a href="/en/about">About</a></li>
+              <li><a href="https://app.vaundro.com/login">Sign in</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>Use cases</h2>
+            <ul>
+              <li><a href="/en/self-hosted-qualitative-research-software">Self-hosted qualitative research</a></li>
+              <li><a href="/en/customer-interview-analysis-software">Customer interview analysis</a></li>
+              <li><a href="/en/free-ux-research-repository">Free UX research repository</a></li>
+              <li><a href="/en/self-hosted-interview-transcription">Self-hosted transcription</a></li>
+              <li><a href="/en/mcp-user-research">Your interviews in Claude</a></li>
+              <li><a href="/en/on-premise-research-repository">Keep interview data on your own server</a></li>
+              <li><a href="/en/redact-interview-data-before-ai">Redact personal data before AI</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>Compare</h2>
+            <ul>
+              <li><a href="/en/dovetail-alternative">Vaundro vs Dovetail</a></li>
+              <li><a href="/en/migrate-from-dovetail">Moving from Dovetail</a></li>
+              <li><a href="/en/dovetail-ai-credits">Dovetail AI credits, explained</a></li>
+              <li><a href="/en/open-source-dovetail-alternatives">Open-source alternatives</a></li>
+              <li><a href="/en/vs-condens-aurelius">Vs Condens and Aurelius</a></li>
+              <li><a href="/en/vs-marvin">Vs Marvin</a></li>
+              <li><a href="/en/vs-looppanel">Vs Looppanel</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>Resources</h2>
+            <ul>
+              <li><a href="/en/docs/">Documentation</a></li>
+              <li><a href="/en/docs/installation">Installing Vaundro</a></li>
+              <li><a href="/en/docs/faq">Questions people ask</a></li>
+              <li><a href="/en/dovetail-export-converter">Dovetail export converter</a></li>
+              <li><a href="/en/research-repository-pricing">Research tool pricing compared</a></li>
+              <li><a href="/en/security">Security</a></li>
+              <li><a href="/en/data">Data handling</a></li>
+              <!-- release:if repo_public | repo_url=https://github.com/launchtik/vaundro
+              <li><a href="{{repo_url}}">Source on GitHub</a></li>
+              release:then -->
+              <li><a href="https://github.com/launchtik/vaundro">Source on GitHub</a></li>
+              <!-- release:end -->
+            </ul>
+          </div>
+        </nav>
+      </div>
+      <div class="foot-base">
+        <p>Open source under the AGPL-3.0 license.</p>
+        <nav aria-label="Legal">
+          <a href="/terms">Terms</a>
+          <a href="/privacy-policy">Privacy Policy</a>
+          <a href="/dpa">DPA</a>
+          <a href="/privacy">Waitlist privacy notice</a>
+        </nav>
+      </div>
+      <!-- footer:end -->
+    </div>
+  </footer>
+  <script src="/smooth-scroll.js?v=1ac7c73a" defer></script>
+  <script src="/pages.js?v=1ac7c73a" defer></script>
+</body>
+</html>

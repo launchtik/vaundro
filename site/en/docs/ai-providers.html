@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI providers · Vaundro docs</title>
+  <meta name="description" content="Run Vaundro&#x27;s AI on your own key: Anthropic, OpenAI, Azure OpenAI, Bedrock and other providers through LiteLLM, with no AI credits.">
+  <link rel="canonical" href="https://vaundro.com/en/docs/ai-providers">
+  <meta property="og:title" content="AI providers · Vaundro docs">
+  <meta property="og:description" content="Run Vaundro&#x27;s AI on your own key: Anthropic, OpenAI, Azure OpenAI, Bedrock and other providers through LiteLLM, with no AI credits.">
+  <meta property="og:url" content="https://vaundro.com/en/docs/ai-providers">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Vaundro">
+  <meta property="og:image" content="https://vaundro.com/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Vaundro: every customer interview, in one place you own. The open-source research repository.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="/style.css?v=1ac7c73a">
+  <link rel="stylesheet" href="/pages.css?v=1ac7c73a">
+  <meta name="vaundro-counter" content="https://demo.vaundro.com/e">
+  <meta name="vaundro-counter" content="https://app.vaundro.com/e">
+  <script src="/count.js" defer></script>
+  <link rel="stylesheet" href="/docs/docs.css">
+  <link rel="stylesheet" href="/i18n.css?v=323d953c">
+</head>
+<body class="subpage">
+  <header class="top page">
+    <div class="wrap row">
+      <a class="logo" href="/en/" aria-label="Vaundro home">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>
+        Vaundro
+      </a>
+      <nav aria-label="Main">
+        <a href="/en/#pricing">Pricing</a>
+        <a href="/en/security">Security</a>
+        <a href="/en/docs/" aria-current="page">Docs</a>
+        <a href="https://github.com/launchtik/vaundro">GitHub</a>
+        <a href="https://app.vaundro.com/signup">Start free trial</a>
+        <a class="btn primary" href="https://demo.vaundro.com/">Try the live demo</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap docs">
+    <nav class="docs-nav" aria-label="Guides">
+      <p>Start here</p>
+      <ul>
+        <li><a href="/en/docs/hosted-guide">Using Vaundro on app.vaundro.com</a></li>
+        <li><a href="/en/docs/faq">Questions people ask</a></li>
+      </ul>
+      <p>Run it</p>
+      <ul>
+        <li><a href="/en/docs/installation">Installing Vaundro</a></li>
+        <li><a href="/en/docs/configuration">Configuration</a></li>
+        <li><a href="/en/docs/email">Email</a></li>
+        <li><a href="/en/docs/notifications">Notifications by email</a></li>
+        <li><a href="/en/docs/updating">Updating Vaundro</a></li>
+        <li><a href="/en/docs/backups">Backups and restoring</a></li>
+        <li><a href="/en/docs/webhooks">Webhooks</a></li>
+        <li><a href="/en/docs/tag-rules">Tagging rules</a></li>
+        <li><a href="/en/docs/automations">Automations</a></li>
+        <li><a href="/en/docs/redaction">Redacting sensitive details</a></li>
+        <li><a href="/en/docs/tag-suggestions">Suggested tags</a></li>
+        <li><a href="/en/docs/collections">Collections</a></li>
+        <li><a href="/en/docs/recycle-bin">Recycle bin and version history</a></li>
+        <li><a href="/en/docs/keyboard-shortcuts">Keyboard shortcuts</a></li>
+        <li><a href="/en/docs/alerts">Alerts by email</a></li>
+        <li><a href="/en/docs/error-reports">Error reports</a></li>
+        <li><a href="/en/docs/admin-dashboard">Operator dashboard</a></li>
+        <li><a href="/en/docs/troubleshooting">Troubleshooting</a></li>
+      </ul>
+      <p>AI and transcription</p>
+      <ul>
+        <li><a href="/en/docs/ai-providers" aria-current="page">AI providers</a></li>
+        <li><a href="/en/docs/local-ai">Local AI</a></li>
+        <li><a href="/en/docs/transcription">Transcribing recordings on your own server</a></li>
+        <li><a href="/en/docs/search-by-meaning">Search by meaning</a></li>
+        <li><a href="/en/docs/semantic-search">Search by meaning: model benchmark</a></li>
+        <li><a href="/en/docs/team-ai">The team&#x27;s AI: history, instructions and question templates</a></li>
+      </ul>
+      <p>Bring your research in, and take it out</p>
+      <ul>
+        <li><a href="/en/docs/imports">Imports and moving to Vaundro</a></li>
+        <li><a href="/en/docs/export-import">Workspace export and import</a></li>
+        <li><a href="/en/docs/recorder-formats">Call recorder and note-taker exports</a></li>
+        <li><a href="/en/docs/mcp">Use your interviews from Claude (MCP)</a></li>
+        <li><a href="/en/docs/api">API</a></li>
+      </ul>
+      <p>More guides</p>
+      <ul>
+        <li><a href="/en/docs/accessibility">Accessibility review</a></li>
+        <li><a href="/en/docs/client-portals">Client portals</a></li>
+        <li><a href="/en/docs/comments">Comments, mentions and the inbox</a></li>
+        <li><a href="/en/docs/decisions">Decision notes</a></li>
+        <li><a href="/en/docs/integrations">Integrations</a></li>
+        <li><a href="/en/docs/organization">Organization admin (Business)</a></li>
+        <li><a href="/en/docs/reports">Research reports</a></li>
+        <li><a href="/en/docs/retention">Retention rules</a></li>
+        <li><a href="/en/docs/roles">Roles</a></li>
+        <li><a href="/en/docs/support">Help and support requests</a></li>
+      </ul>
+    </nav>
+    <article class="prose">
+      <p class="crumb"><a href="/en/docs/">Docs</a></p>
+      <h1>AI providers</h1>
+<p>Vaundro's AI (themes, interview summaries, answers with quotes) runs on a model you choose:</p>
+<table>
+<thead>
+<tr>
+<th>Provider setting</th>
+<th>What it talks to</th>
+<th>Key</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>anthropic</code> (default)</td>
+<td>Claude, through Anthropic's API</td>
+<td>Required</td>
+</tr>
+<tr>
+<td><code>openai</code></td>
+<td>Any server with an OpenAI-compatible chat completions API: Ollama, vLLM, LM Studio, llama.cpp's <code>llama-server</code>, LocalAI, LiteLLM, and hosted ones such as OpenAI, OpenRouter, Groq, Mistral, DeepSeek or Gemini's OpenAI-compatible endpoint</td>
+<td>Optional (local servers usually need none)</td>
+</tr>
+<tr>
+<td><code>azure</code></td>
+<td>Azure OpenAI (Azure AI Foundry)</td>
+<td>Required</td>
+</tr>
+</tbody>
+</table>
+<p>With transcription on your own server (<a href="/en/docs/transcription">transcription.md</a>) and a model on
+your own machine (<a href="/en/docs/local-ai">local-ai.md</a>), <strong>no interview text leaves your network</strong>.</p>
+<p>You can set AI up in two places:</p>
+<ul>
+<li><strong>Per workspace</strong>: the workspace page, <strong>AI settings</strong> (owners only). Choose the provider,
+    enter the server's address, the model, and a key if the server needs one.</li>
+<li><strong>Server-wide</strong>: environment variables in <code>.env</code> (<a href="/en/docs/configuration#ai">configuration.md</a>). Every workspace without its own settings uses them.</li>
+</ul>
+<p>Nothing is sent until someone clicks an AI button, unless an owner turns on suggested tags for new
+interviews (<a href="/en/docs/tag-suggestions">tag-suggestions.md</a>). Results are saved, so reading them again
+costs nothing.</p>
+<h2 id="anthropic">Anthropic</h2>
+<p>The default. Create a key in Anthropic's console and either paste it in a workspace's
+<strong>AI settings</strong> or set it for the whole server in <code>.env</code>:</p>
+<pre><code class="language-sh">AI_API_KEY=sk-ant-...             # or ANTHROPIC_API_KEY
+# AI_MODEL=claude-opus-5-5        # the default
+# AI_EFFORT=medium                # low, medium, high, xhigh or max
+</code></pre>
+<h2 id="hosted-openai-compatible-apis">Hosted OpenAI-compatible APIs</h2>
+<table>
+<thead>
+<tr>
+<th>Service</th>
+<th>Base URL</th>
+<th>Model</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>OpenAI</td>
+<td><code>https://api.openai.com/v1</code> (the default when the base URL is empty server-wide)</td>
+<td>e.g. <code>gpt-5-mini</code></td>
+</tr>
+<tr>
+<td>OpenRouter</td>
+<td><code>https://openrouter.ai/api/v1</code></td>
+<td>e.g. <code>meta-llama/llama-3.3-70b-instruct</code></td>
+</tr>
+</tbody>
+</table>
+<p>A base URL usually ends in <code>/v1</code>. If you paste one that ends in <code>/chat/completions</code>, Vaundro trims it.</p>
+<p>For a model on your own machine (Ollama, vLLM, LM Studio, llama.cpp), see
+<a href="/en/docs/local-ai">local-ai.md</a>.</p>
+<h2 id="azure-openai">Azure OpenAI</h2>
+<p>You need the resource endpoint and a <strong>deployment</strong> (Azure AI Foundry → Deployments). The
+deployment name is what Vaundro calls the model.</p>
+<ul>
+<li><strong>Endpoint</strong>: <code>https://NAME.openai.azure.com</code> (or <code>…cognitiveservices.azure.com</code>,
+    <code>…services.ai.azure.com</code>, or a gateway such as API Management in front of them). You can
+    also paste the whole target URL Azure shows; Vaundro takes the endpoint, the deployment name
+    and the API version from it.</li>
+<li><strong>Deployment name</strong>: e.g. <code>gpt-4o-research</code>.</li>
+<li><strong>API version</strong>: leave empty to use Azure's v1 API (<code>/openai/v1/chat/completions</code>). If your
+    resource doesn't have it yet, enter a version such as <code>2024-10-21</code>, and Vaundro uses the
+    older <code>/openai/deployments/NAME/chat/completions?api-version=…</code> address. Structured output
+    needs <code>2024-08-01-preview</code> or later; with older versions Vaundro falls back to plain JSON.</li>
+<li><strong>Key</strong>: one of the resource's keys (sent in the <code>api-key</code> header). Signing in with Microsoft
+    Entra ID instead of a key is not supported yet.</li>
+</ul>
+<p>Server-wide:</p>
+<pre><code class="language-sh">AI_PROVIDER=azure
+AI_BASE_URL=https://NAME.openai.azure.com
+AI_MODEL=gpt-4o-research          # the deployment name
+AI_API_KEY=...                    # or AZURE_OPENAI_API_KEY
+# AI_API_VERSION=2024-10-21       # only for the older deployment URLs
+</code></pre>
+<h2 id="aws-bedrock-google-vertex-ai-and-other-apis-through-litellm">AWS Bedrock, Google Vertex AI and other APIs: through LiteLLM</h2>
+<p>Bedrock and Vertex AI don't speak the OpenAI API. Run the <a href="https://docs.litellm.ai/docs/simple_proxy">LiteLLM proxy</a>
+next to Vaundro: it accepts OpenAI-style requests and forwards them to more than 100 providers,
+with the cloud's own credentials.</p>
+<p><code>litellm.yaml</code>:</p>
+<pre><code class="language-yaml">model_list:
+  - model_name: research-model            # the name Vaundro will use
+    litellm_params:
+      model: bedrock/YOUR-BEDROCK-MODEL-ID   # a model id enabled in your account, from the Bedrock console
+      aws_region_name: eu-central-1
+general_settings:
+  master_key: sk-choose-a-long-random-value   # Vaundro sends this as its key
+</code></pre>
+<pre><code class="language-sh">docker run -d --name litellm -p 4000:4000 \
+  -v $PWD/litellm.yaml:/app/config.yaml \
+  -e AWS_ACCESS_KEY_ID -e AWS_SECRET_ACCESS_KEY \
+  ghcr.io/berriai/litellm:main-stable --config /app/config.yaml
+</code></pre>
+<p>Then in Vaundro: provider <code>openai</code>, base URL <code>http://HOST:4000/v1</code>, model <code>research-model</code>, key
+the <code>master_key</code>. Use an IAM role or user that may only call <code>bedrock:InvokeModel</code> on the models
+you listed. For Vertex AI use <code>model: vertex_ai/...</code> with <code>vertex_project</code> and <code>vertex_location</code>;
+LiteLLM's documentation lists every provider.</p>
+<p>Check the model ids and the LiteLLM image tag against LiteLLM's and your cloud's current
+documentation; both change often.</p>
+<h2 id="settings">Settings</h2>
+<p>Every AI setting (<code>AI_PROVIDER</code>, <code>AI_API_KEY</code>, <code>AI_MODEL</code>, <code>AI_BASE_URL</code>, <code>AI_API_VERSION</code>,
+<code>AI_TIMEOUT_SECONDS</code>, <code>AI_ALLOW_PRIVATE_URLS</code>, <code>AI_EFFORT</code>, <code>AI_MAX_INPUT_CHARS</code>) is in
+<a href="/en/docs/configuration#ai">configuration.md</a>. Which model to choose, and context windows, are in
+<a href="/en/docs/local-ai#which-model">local-ai.md</a>.</p>
+<h2 id="what-is-sent">What is sent</h2>
+<p>Nothing goes to a provider until someone presses an AI button, or an owner has turned on suggested
+tags for new interviews. Then Vaundro sends the interview text that the request needs: a project's
+highlights for themes, one transcript for a summary, one transcript with the project's tag names and
+descriptions and its highlights for suggested tags, whole transcripts for a question, and the highlights and transcripts of the chosen
+projects for a question across projects or an evidence check (only projects the person asking can see). The <a href="/en/data#external-ai">data page</a>
+lists exactly what is in each request.</p>
+<h2 id="keys-and-addresses">Keys and addresses</h2>
+<ul>
+<li>Keys are encrypted at rest with <code>SECRET_KEY</code>, never shown again (only the last four
+    characters), never logged, and never written to the activity log. The log records the
+    provider, model and server address of each change.</li>
+<li>A key stays with the server it was given for. Changing a workspace's provider or server
+    address removes its saved key unless a new one is entered with the change, and the server-wide
+    key is never sent to a server that a workspace chose.</li>
+<li>Vaundro doesn't follow redirects from an AI server, so a request (and its key) can't be
+    sent on somewhere else. Use the final address as the base URL.</li>
+<li>On a shared, hosted instance (<code>HOSTED=true</code>), workspaces can't point AI at private, loopback or
+    link-local addresses, so the AI setting can't be used to reach the server's own network. The
+    check runs when the setting is saved and before every request. The server-wide <code>AI_BASE_URL</code>
+    is the operator's choice and isn't checked.</li>
+<li>A hosted Vaundro can't reach a model on your laptop or office network. For local AI, self-host.</li>
+</ul>
+    </article>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <div class="foot-grid">
+        <div class="foot-brand">
+          <a class="logo" href="/en/" aria-label="Vaundro home">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>
+            Vaundro
+          </a>
+          <p>A customer interview repository you can run yourself. Self-host it free, or let us host it.</p>
+          <p><a href="mailto:hello@vaundro.com">hello@vaundro.com</a></p>
+        </div>
+        <nav class="foot-cols" aria-label="Site">
+          <div>
+            <h2>Product</h2>
+            <ul>
+              <li><a href="https://demo.vaundro.com/">Live demo</a></li>
+              <li><a href="/en/#pricing">Pricing</a></li>
+              <li><a href="/en/get">Get Vaundro</a></li>
+              <li><a href="/en/roadmap">Roadmap</a></li>
+              <li><a href="/en/about">About</a></li>
+              <li><a href="https://app.vaundro.com/login">Sign in</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>Use cases</h2>
+            <ul>
+              <li><a href="/en/self-hosted-qualitative-research-software">Self-hosted qualitative research</a></li>
+              <li><a href="/en/customer-interview-analysis-software">Customer interview analysis</a></li>
+              <li><a href="/en/free-ux-research-repository">Free UX research repository</a></li>
+              <li><a href="/en/self-hosted-interview-transcription">Self-hosted transcription</a></li>
+              <li><a href="/en/mcp-user-research">Your interviews in Claude</a></li>
+              <li><a href="/en/on-premise-research-repository">Keep interview data on your own server</a></li>
+              <li><a href="/en/redact-interview-data-before-ai">Redact personal data before AI</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>Compare</h2>
+            <ul>
+              <li><a href="/en/dovetail-alternative">Vaundro vs Dovetail</a></li>
+              <li><a href="/en/migrate-from-dovetail">Moving from Dovetail</a></li>
+              <li><a href="/en/dovetail-ai-credits">Dovetail AI credits, explained</a></li>
+              <li><a href="/en/open-source-dovetail-alternatives">Open-source alternatives</a></li>
+              <li><a href="/en/vs-condens-aurelius">Vs Condens and Aurelius</a></li>
+              <li><a href="/en/vs-marvin">Vs Marvin</a></li>
+              <li><a href="/en/vs-looppanel">Vs Looppanel</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>Resources</h2>
+            <ul>
+              <li><a href="/en/docs/">Documentation</a></li>
+              <li><a href="/en/docs/installation">Installing Vaundro</a></li>
+              <li><a href="/en/docs/faq">Questions people ask</a></li>
+              <li><a href="/en/dovetail-export-converter">Dovetail export converter</a></li>
+              <li><a href="/en/research-repository-pricing">Research tool pricing compared</a></li>
+              <li><a href="/en/security">Security</a></li>
+              <li><a href="/en/data">Data handling</a></li>
+              <li><a href="https://github.com/launchtik/vaundro">Source on GitHub</a></li>
+            </ul>
+          </div>
+        </nav>
+      </div>
+      <div class="foot-base">
+        <p>Open source under the AGPL-3.0 license.</p>
+        <nav aria-label="Legal">
+          <a href="/terms">Terms</a>
+          <a href="/privacy-policy">Privacy Policy</a>
+          <a href="/dpa">DPA</a>
+          <a href="/privacy">Waitlist privacy notice</a>
+        </nav>
+      </div>
+    </div>
+  </footer>
+  <script src="/smooth-scroll.js?v=1ac7c73a" defer></script>
+  <script src="/pages.js?v=1ac7c73a" defer></script>
+</body>
+</html>

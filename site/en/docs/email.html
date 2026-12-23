@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Email · Vaundro docs</title>
+  <meta name="description" content="Set up email for a self-hosted Vaundro server: password reset links, the sign-up address check, notifications and billing notices.">
+  <link rel="canonical" href="https://vaundro.com/en/docs/email">
+  <meta property="og:title" content="Email · Vaundro docs">
+  <meta property="og:description" content="Set up email for a self-hosted Vaundro server: password reset links, the sign-up address check, notifications and billing notices.">
+  <meta property="og:url" content="https://vaundro.com/en/docs/email">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Vaundro">
+  <meta property="og:image" content="https://vaundro.com/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Vaundro: every customer interview, in one place you own. The open-source research repository.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="/style.css?v=1ac7c73a">
+  <link rel="stylesheet" href="/pages.css?v=1ac7c73a">
+  <meta name="vaundro-counter" content="https://demo.vaundro.com/e">
+  <meta name="vaundro-counter" content="https://app.vaundro.com/e">
+  <script src="/count.js" defer></script>
+  <link rel="stylesheet" href="/docs/docs.css">
+  <link rel="stylesheet" href="/i18n.css?v=323d953c">
+</head>
+<body class="subpage">
+  <header class="top page">
+    <div class="wrap row">
+      <a class="logo" href="/en/" aria-label="Vaundro home">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>
+        Vaundro
+      </a>
+      <nav aria-label="Main">
+        <a href="/en/#pricing">Pricing</a>
+        <a href="/en/security">Security</a>
+        <a href="/en/docs/" aria-current="page">Docs</a>
+        <a href="https://github.com/launchtik/vaundro">GitHub</a>
+        <a href="https://app.vaundro.com/signup">Start free trial</a>
+        <a class="btn primary" href="https://demo.vaundro.com/">Try the live demo</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap docs">
+    <nav class="docs-nav" aria-label="Guides">
+      <p>Start here</p>
+      <ul>
+        <li><a href="/en/docs/hosted-guide">Using Vaundro on app.vaundro.com</a></li>
+        <li><a href="/en/docs/faq">Questions people ask</a></li>
+      </ul>
+      <p>Run it</p>
+      <ul>
+        <li><a href="/en/docs/installation">Installing Vaundro</a></li>
+        <li><a href="/en/docs/configuration">Configuration</a></li>
+        <li><a href="/en/docs/email" aria-current="page">Email</a></li>
+        <li><a href="/en/docs/notifications">Notifications by email</a></li>
+        <li><a href="/en/docs/updating">Updating Vaundro</a></li>
+        <li><a href="/en/docs/backups">Backups and restoring</a></li>
+        <li><a href="/en/docs/webhooks">Webhooks</a></li>
+        <li><a href="/en/docs/tag-rules">Tagging rules</a></li>
+        <li><a href="/en/docs/automations">Automations</a></li>
+        <li><a href="/en/docs/redaction">Redacting sensitive details</a></li>
+        <li><a href="/en/docs/tag-suggestions">Suggested tags</a></li>
+        <li><a href="/en/docs/collections">Collections</a></li>
+        <li><a href="/en/docs/recycle-bin">Recycle bin and version history</a></li>
+        <li><a href="/en/docs/keyboard-shortcuts">Keyboard shortcuts</a></li>
+        <li><a href="/en/docs/alerts">Alerts by email</a></li>
+        <li><a href="/en/docs/error-reports">Error reports</a></li>
+        <li><a href="/en/docs/admin-dashboard">Operator dashboard</a></li>
+        <li><a href="/en/docs/troubleshooting">Troubleshooting</a></li>
+      </ul>
+      <p>AI and transcription</p>
+      <ul>
+        <li><a href="/en/docs/ai-providers">AI providers</a></li>
+        <li><a href="/en/docs/local-ai">Local AI</a></li>
+        <li><a href="/en/docs/transcription">Transcribing recordings on your own server</a></li>
+        <li><a href="/en/docs/search-by-meaning">Search by meaning</a></li>
+        <li><a href="/en/docs/semantic-search">Search by meaning: model benchmark</a></li>
+        <li><a href="/en/docs/team-ai">The team&#x27;s AI: history, instructions and question templates</a></li>
+      </ul>
+      <p>Bring your research in, and take it out</p>
+      <ul>
+        <li><a href="/en/docs/imports">Imports and moving to Vaundro</a></li>
+        <li><a href="/en/docs/export-import">Workspace export and import</a></li>
+        <li><a href="/en/docs/recorder-formats">Call recorder and note-taker exports</a></li>
+        <li><a href="/en/docs/mcp">Use your interviews from Claude (MCP)</a></li>
+        <li><a href="/en/docs/api">API</a></li>
+      </ul>
+      <p>More guides</p>
+      <ul>
+        <li><a href="/en/docs/accessibility">Accessibility review</a></li>
+        <li><a href="/en/docs/client-portals">Client portals</a></li>
+        <li><a href="/en/docs/comments">Comments, mentions and the inbox</a></li>
+        <li><a href="/en/docs/decisions">Decision notes</a></li>
+        <li><a href="/en/docs/integrations">Integrations</a></li>
+        <li><a href="/en/docs/organization">Organization admin (Business)</a></li>
+        <li><a href="/en/docs/reports">Research reports</a></li>
+        <li><a href="/en/docs/retention">Retention rules</a></li>
+        <li><a href="/en/docs/roles">Roles</a></li>
+        <li><a href="/en/docs/support">Help and support requests</a></li>
+      </ul>
+    </nav>
+    <article class="prose">
+      <p class="crumb"><a href="/en/docs/">Docs</a></p>
+      <h1>Email</h1>
+<p>Vaundro sends no email until you set it up. With it set up, it sends:</p>
+<ul>
+<li><strong>Password reset links.</strong> "Forgot your password?" on the log-in page sends a link that works once,
+    for one hour. Using it logs the account out everywhere and deletes its API tokens (so does turning on
+    two-factor sign-in, or <code>vaundro reset-password</code>). Without email, an administrator resets
+    passwords with <code>vaundro reset-password EMAIL</code>.</li>
+<li><strong>An address check at sign-up.</strong> A new account, from open sign-up or an invite link, confirms its address
+    through a link (valid 3 days) before it can use the app or the API. Invite links are asked too, even ones that
+    name the address: the inviting owner can copy the link, so it proves nothing about who reads that mailbox.
+    Accounts made at <code>/setup</code> are not asked. <code>EMAIL_CHECK_SIGNUPS=false</code> turns the check off.</li>
+<li>
+<p><strong>Billing notices</strong> (hosted service only, <code>HOSTED=true</code>): to a workspace's owners 3 days before its
+    free trial ends if it has no plan yet, and when Polar reports a failed payment. Each goes once per
+    trial or billing period.</p>
+</li>
+<li>
+<p><strong>Comment notifications</strong>, if the person wants them: when someone mentions them, replies in a
+    discussion they wrote in, or makes them the owner of a decision note. See
+    <a href="/en/docs/notifications">Notifications by email</a>.</p>
+</li>
+<li><strong>Invitations</strong>, when an owner invites someone by address and leaves "Email them" ticked: the invite
+    link (it works once, for 14 days), or, for someone who already has an account on the server, a note that
+    they were added. The owner sees the link on the Members page either way. A workspace sends at most 20 of
+    these in 24 hours; past that the invite is still made and the owner sends the link themselves.</li>
+<li><strong>The research digest</strong>, once a workspace owner turns it on (weekly or every two weeks). See
+    <a href="/en/docs/notifications#the-research-digest">Notifications by email</a>.</li>
+</ul>
+<p>Nothing else: no newsletters or marketing. Every email is plain text. Notification and digest emails
+leave out comment text, highlight quotes and interview names unless a workspace owner allows them, and
+each one has a link that stops that kind of email without signing in.</p>
+<h2 id="setting-it-up">Setting it up</h2>
+<p>Email needs an SMTP service and <code>BASE_URL</code> (links in emails always use <code>BASE_URL</code>, never the address a
+request came in on). Set these on the server; the <a href="/en/docs/configuration#email">configuration</a> page lists
+them all.</p>
+<pre><code>BASE_URL=https://research.example.com
+SMTP_HOST=smtp.example.com
+SMTP_PORT=587
+SMTP_USERNAME=...
+SMTP_PASSWORD=...
+MAIL_FROM=Research &lt;no-reply@research.example.com&gt;
+MAIL_REPLY_TO=support@example.com
+</code></pre>
+<p>Most services want you to prove you own the sending domain first, with DNS records (SPF, DKIM, and
+often a return-path record) that they show you. Add those before sending, or mail lands in spam.</p>
+<table>
+<thead>
+<tr>
+<th>Service</th>
+<th><code>SMTP_HOST</code></th>
+<th><code>SMTP_USERNAME</code></th>
+<th><code>SMTP_PASSWORD</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Resend</td>
+<td><code>smtp.resend.com</code></td>
+<td><code>resend</code></td>
+<td>An API key with sending access</td>
+</tr>
+<tr>
+<td>Postmark</td>
+<td><code>smtp.postmarkapp.com</code></td>
+<td>A server API token</td>
+<td>The same server API token</td>
+</tr>
+<tr>
+<td>Amazon SES</td>
+<td><code>email-smtp.REGION.amazonaws.com</code></td>
+<td>SMTP credentials made in the SES console (not your AWS keys)</td>
+<td></td>
+</tr>
+<tr>
+<td>Your own mail server or relay</td>
+<td>its host name</td>
+<td>its user, if any</td>
+<td>its password, if any</td>
+</tr>
+</tbody>
+</table>
+<h3 id="hosts-that-block-smtp-railway">Hosts that block SMTP (Railway)</h3>
+<p>Some hosts block outgoing SMTP to stop spam: Railway allows it only on its Pro plan and above. There,
+mail fails and the server log says "Could not send the email". With Resend, send over HTTPS instead:</p>
+<pre><code>MAIL_BACKEND=resend
+RESEND_API_KEY=...        # or leave unset to use the key already in SMTP_PASSWORD
+MAIL_FROM=Research &lt;no-reply@research.example.com&gt;   # required, on a domain verified in Resend
+</code></pre>
+<p><code>SMTP_HOST</code> isn't needed then.</p>
+<h2 id="how-its-sent">How it's sent</h2>
+<p>Messages are sent after the change that caused them is saved, from a background thread, so a slow or
+unreachable mail service never holds up a page. If sending fails, the server log says so (without the
+recipient's address) and nothing is retried; the person can ask for a new link.</p>
+<p>Reset and confirmation links are stored only as a SHA-256 hash, stop working once used, once a newer
+link of the same kind is sent, or if the account's address changes. "Forgot your password?" answers
+the same way whether or not an account uses the address, and accepts 5 requests per address and 30
+per IP address in 15 minutes.</p>
+    </article>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <div class="foot-grid">
+        <div class="foot-brand">
+          <a class="logo" href="/en/" aria-label="Vaundro home">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>
+            Vaundro
+          </a>
+          <p>A customer interview repository you can run yourself. Self-host it free, or let us host it.</p>
+          <p><a href="mailto:hello@vaundro.com">hello@vaundro.com</a></p>
+        </div>
+        <nav class="foot-cols" aria-label="Site">
+          <div>
+            <h2>Product</h2>
+            <ul>
+              <li><a href="https://demo.vaundro.com/">Live demo</a></li>
+              <li><a href="/en/#pricing">Pricing</a></li>
+              <li><a href="/en/get">Get Vaundro</a></li>
+              <li><a href="/en/roadmap">Roadmap</a></li>
+              <li><a href="/en/about">About</a></li>
+              <li><a href="https://app.vaundro.com/login">Sign in</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>Use cases</h2>
+            <ul>
+              <li><a href="/en/self-hosted-qualitative-research-software">Self-hosted qualitative research</a></li>
+              <li><a href="/en/customer-interview-analysis-software">Customer interview analysis</a></li>
+              <li><a href="/en/free-ux-research-repository">Free UX research repository</a></li>
+              <li><a href="/en/self-hosted-interview-transcription">Self-hosted transcription</a></li>
+              <li><a href="/en/mcp-user-research">Your interviews in Claude</a></li>
+              <li><a href="/en/on-premise-research-repository">Keep interview data on your own server</a></li>
+              <li><a href="/en/redact-interview-data-before-ai">Redact personal data before AI</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>Compare</h2>
+            <ul>
+              <li><a href="/en/dovetail-alternative">Vaundro vs Dovetail</a></li>
+              <li><a href="/en/migrate-from-dovetail">Moving from Dovetail</a></li>
+              <li><a href="/en/dovetail-ai-credits">Dovetail AI credits, explained</a></li>
+              <li><a href="/en/open-source-dovetail-alternatives">Open-source alternatives</a></li>
+              <li><a href="/en/vs-condens-aurelius">Vs Condens and Aurelius</a></li>
+              <li><a href="/en/vs-marvin">Vs Marvin</a></li>
+              <li><a href="/en/vs-looppanel">Vs Looppanel</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>Resources</h2>
+            <ul>
+              <li><a href="/en/docs/">Documentation</a></li>
+              <li><a href="/en/docs/installation">Installing Vaundro</a></li>
+              <li><a href="/en/docs/faq">Questions people ask</a></li>
+              <li><a href="/en/dovetail-export-converter">Dovetail export converter</a></li>
+              <li><a href="/en/research-repository-pricing">Research tool pricing compared</a></li>
+              <li><a href="/en/security">Security</a></li>
+              <li><a href="/en/data">Data handling</a></li>
+              <li><a href="https://github.com/launchtik/vaundro">Source on GitHub</a></li>
+            </ul>
+          </div>
+        </nav>
+      </div>
+      <div class="foot-base">
+        <p>Open source under the AGPL-3.0 license.</p>
+        <nav aria-label="Legal">
+          <a href="/terms">Terms</a>
+          <a href="/privacy-policy">Privacy Policy</a>
+          <a href="/dpa">DPA</a>
+          <a href="/privacy">Waitlist privacy notice</a>
+        </nav>
+      </div>
+    </div>
+  </footer>
+  <script src="/smooth-scroll.js?v=1ac7c73a" defer></script>
+  <script src="/pages.js?v=1ac7c73a" defer></script>
+</body>
+</html>

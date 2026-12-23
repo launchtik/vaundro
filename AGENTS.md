@@ -64,7 +64,9 @@ pytest -q -rs
 ## Rules for every change
 
 - **English only.** No Korean (or other non-English) text in the app, site, docs or tests. The one
-  exception is the Korean versions of the legal drafts in `docs/legal/` (the maintainer's decision, 18 Dec 2026).
+  exceptions are the Korean versions of the legal drafts in `docs/legal/` (the maintainer's decision, 18 Dec 2026)
+  and the site's Korean text in `i18n/ko.json`, which the maintainer translates himself (23 Dec 2026): agents never
+  write or edit Korean there, they only run `scripts/build_i18n.py import` on his files (see docs/website.md).
 - **No secrets** in code, tests, docs, commits or chat. Config comes from environment variables; document
   each new one in `docs/configuration.md`. Never print or log an API key.
 - Every new route checks the role (non-member gets 404, too-low role gets 403), as in CLAUDE.md "Access

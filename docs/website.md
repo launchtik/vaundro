@@ -112,6 +112,24 @@ Without JavaScript, or with "reduce motion" on, `<html>` never gets `.js-stage`:
 section lies flat, the hero shows the finished stroke, the film waits for its play button,
 and nothing moves by itself.
 
+## English and Korean (/en/, /ko/)
+
+The pages above stay the one source; visitors get copies of them under `/en/` (and `/ko/` once a page is
+translated), and `_redirects` sends the old addresses (`/about`, `/docs/faq`) there. After changing any page,
+guide or the language button's style (`i18n.css`), and after `build_docs_pages.py`, `build_site_footer.py` or
+`release.py apply`, run `python3 scripts/build_i18n.py` last and commit what it writes (`site/en/`, `site/ko/`,
+`_redirects`, `sitemap.xml`, `llms.txt`, `i18n/en.json`); `tests/test_i18n_site.py` fails until you do.
+
+Every piece of page text is one entry in `i18n/en.json`, keyed by a hash of its English. The Korean is the
+maintainer's own translation (ChatGPT), never written by an agent: `python3 scripts/build_i18n.py export DIR`
+writes the entries still without Korean as chunk files, and `python3 scripts/build_i18n.py import FILE...` checks
+the translated chunks (same keys, same tags, links, code and addresses) and adds them to `i18n/ko.json`. A page gets
+its `/ko/` copy, hreflang tags and the EN / KO button only when every entry on it has Korean; changed English drops
+that page back to English only until its new entries are translated. Words for scripts sit in the page as
+`data-t-*` attributes (the film button, the Dovetail converter) so they are translated too; `translate="no"`
+keeps an element as it is. `404.html` and the legal pages stay at the root in English (the legal texts have their
+own Korean copies at `/ko/terms` and `/ko/privacy-policy`).
+
 ## Cache busting
 
 The pages load `style.css`, `pages.css`, `smooth-scroll.js`, and `home.js` (home page) or `pages.js` (other pages), each with a `?v=` version. After changing any of those files, update the version in every HTML page so browsers that saved the old file fetch the new one:

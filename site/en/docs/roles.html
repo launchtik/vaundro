@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Roles · Vaundro docs</title>
+  <meta name="description" content="Every member of a workspace has one of three built-in roles. An owner can also give someone another role on one project, and on the hosted Business plan…">
+  <link rel="canonical" href="https://vaundro.com/en/docs/roles">
+  <meta property="og:title" content="Roles · Vaundro docs">
+  <meta property="og:description" content="Every member of a workspace has one of three built-in roles. An owner can also give someone another role on one project, and on the hosted Business plan…">
+  <meta property="og:url" content="https://vaundro.com/en/docs/roles">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Vaundro">
+  <meta property="og:image" content="https://vaundro.com/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Vaundro: every customer interview, in one place you own. The open-source research repository.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="/style.css?v=1ac7c73a">
+  <link rel="stylesheet" href="/pages.css?v=1ac7c73a">
+  <meta name="vaundro-counter" content="https://demo.vaundro.com/e">
+  <meta name="vaundro-counter" content="https://app.vaundro.com/e">
+  <script src="/count.js" defer></script>
+  <link rel="stylesheet" href="/docs/docs.css">
+  <link rel="stylesheet" href="/i18n.css?v=323d953c">
+</head>
+<body class="subpage">
+  <header class="top page">
+    <div class="wrap row">
+      <a class="logo" href="/en/" aria-label="Vaundro home">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>
+        Vaundro
+      </a>
+      <nav aria-label="Main">
+        <a href="/en/#pricing">Pricing</a>
+        <a href="/en/security">Security</a>
+        <a href="/en/docs/" aria-current="page">Docs</a>
+        <a href="https://github.com/launchtik/vaundro">GitHub</a>
+        <a href="https://app.vaundro.com/signup">Start free trial</a>
+        <a class="btn primary" href="https://demo.vaundro.com/">Try the live demo</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap docs">
+    <nav class="docs-nav" aria-label="Guides">
+      <p>Start here</p>
+      <ul>
+        <li><a href="/en/docs/hosted-guide">Using Vaundro on app.vaundro.com</a></li>
+        <li><a href="/en/docs/faq">Questions people ask</a></li>
+      </ul>
+      <p>Run it</p>
+      <ul>
+        <li><a href="/en/docs/installation">Installing Vaundro</a></li>
+        <li><a href="/en/docs/configuration">Configuration</a></li>
+        <li><a href="/en/docs/email">Email</a></li>
+        <li><a href="/en/docs/notifications">Notifications by email</a></li>
+        <li><a href="/en/docs/updating">Updating Vaundro</a></li>
+        <li><a href="/en/docs/backups">Backups and restoring</a></li>
+        <li><a href="/en/docs/webhooks">Webhooks</a></li>
+        <li><a href="/en/docs/tag-rules">Tagging rules</a></li>
+        <li><a href="/en/docs/automations">Automations</a></li>
+        <li><a href="/en/docs/redaction">Redacting sensitive details</a></li>
+        <li><a href="/en/docs/tag-suggestions">Suggested tags</a></li>
+        <li><a href="/en/docs/collections">Collections</a></li>
+        <li><a href="/en/docs/recycle-bin">Recycle bin and version history</a></li>
+        <li><a href="/en/docs/keyboard-shortcuts">Keyboard shortcuts</a></li>
+        <li><a href="/en/docs/alerts">Alerts by email</a></li>
+        <li><a href="/en/docs/error-reports">Error reports</a></li>
+        <li><a href="/en/docs/admin-dashboard">Operator dashboard</a></li>
+        <li><a href="/en/docs/troubleshooting">Troubleshooting</a></li>
+      </ul>
+      <p>AI and transcription</p>
+      <ul>
+        <li><a href="/en/docs/ai-providers">AI providers</a></li>
+        <li><a href="/en/docs/local-ai">Local AI</a></li>
+        <li><a href="/en/docs/transcription">Transcribing recordings on your own server</a></li>
+        <li><a href="/en/docs/search-by-meaning">Search by meaning</a></li>
+        <li><a href="/en/docs/semantic-search">Search by meaning: model benchmark</a></li>
+        <li><a href="/en/docs/team-ai">The team&#x27;s AI: history, instructions and question templates</a></li>
+      </ul>
+      <p>Bring your research in, and take it out</p>
+      <ul>
+        <li><a href="/en/docs/imports">Imports and moving to Vaundro</a></li>
+        <li><a href="/en/docs/export-import">Workspace export and import</a></li>
+        <li><a href="/en/docs/recorder-formats">Call recorder and note-taker exports</a></li>
+        <li><a href="/en/docs/mcp">Use your interviews from Claude (MCP)</a></li>
+        <li><a href="/en/docs/api">API</a></li>
+      </ul>
+      <p>More guides</p>
+      <ul>
+        <li><a href="/en/docs/accessibility">Accessibility review</a></li>
+        <li><a href="/en/docs/client-portals">Client portals</a></li>
+        <li><a href="/en/docs/comments">Comments, mentions and the inbox</a></li>
+        <li><a href="/en/docs/decisions">Decision notes</a></li>
+        <li><a href="/en/docs/integrations">Integrations</a></li>
+        <li><a href="/en/docs/organization">Organization admin (Business)</a></li>
+        <li><a href="/en/docs/reports">Research reports</a></li>
+        <li><a href="/en/docs/retention">Retention rules</a></li>
+        <li><a href="/en/docs/roles" aria-current="page">Roles</a></li>
+        <li><a href="/en/docs/support">Help and support requests</a></li>
+      </ul>
+    </nav>
+    <article class="prose">
+      <p class="crumb"><a href="/en/docs/">Docs</a></p>
+      <h1>Roles</h1>
+<p>Every member of a workspace has one of three built-in roles. An owner can also give someone another role on one
+project, and on the hosted Business plan make named roles of their own.</p>
+<table>
+<thead>
+<tr>
+<th>Role</th>
+<th>Can</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Owner</td>
+<td>everything, including members, billing, AI settings, export and deleting the workspace</td>
+</tr>
+<tr>
+<td>Editor</td>
+<td>add and change interviews, highlights, tags, reports and decision notes</td>
+</tr>
+<tr>
+<td>Viewer</td>
+<td>read and search what they can see, and comment</td>
+</tr>
+</tbody>
+</table>
+<p>Private projects decide who can <em>see</em> a project (<a href="/en/docs/hosted-guide#members-and-roles">private projects</a>);
+roles decide what someone may <em>change</em> in the projects they can see.</p>
+<h2 id="a-different-role-on-one-project">A different role on one project</h2>
+<p>Open the project and expand <strong>Roles on this project</strong> (owners only). Pick a member and <strong>viewer</strong> or <strong>editor</strong>:</p>
+<ul>
+<li>An editor made a viewer on one project can read it but not change it, on every page, in the API and in AI
+    features. Everywhere else they stay an editor.</li>
+<li>A viewer made an editor on one project can change that project only.</li>
+<li><strong>Use workspace role</strong> takes it off again.</li>
+</ul>
+<p>Owners always have every project; they can't be given a project role. A role on a private project doesn't let
+someone see it: they also need to be among its people. Leaving the workspace takes away a person's project roles.</p>
+<h2 id="custom-roles-business">Custom roles (Business)</h2>
+<p>On <strong>Members</strong>, under <strong>Custom roles</strong>, an owner makes a role with a name, for example "Researcher", and ticks what
+it can change:</p>
+<table>
+<thead>
+<tr>
+<th>Permission</th>
+<th>Covers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>interviews</td>
+<td>adding, editing and deleting interviews: uploads, imports, recordings, corrections, redaction</td>
+</tr>
+<tr>
+<td>highlights</td>
+<td>making, editing, tagging and deleting highlights; project tags; accepting suggested tags</td>
+</tr>
+<tr>
+<td>reports</td>
+<td>writing, publishing and sharing reports</td>
+</tr>
+<tr>
+<td>decisions</td>
+<td>writing and changing decision notes</td>
+</tr>
+<tr>
+<td>ai</td>
+<td>running AI analysis: themes, summaries and questions</td>
+</tr>
+</tbody>
+</table>
+<p>Then choose the role in a member's role menu. Someone with a custom role reads everything they can see like a
+viewer and changes only what the role lists, in every project. Workspace-wide settings (tags across the
+workspace, tagging rules, collections, the recycle bin, members, integrations) stay with editors and owners, and
+so do a project's own settings (its name, who can see it, deleting it). A role given on one project takes the
+place of a custom role there.</p>
+<p>Deleting a custom role makes its people viewers. Changing someone to owner, editor or viewer takes their custom
+role away.</p>
+<h2 id="how-access-is-decided">How access is decided</h2>
+<p>Every page, API call and MCP tool goes through <code>auth.project_workspace_role</code> (pages via <code>web._project</code>, the API
+via <code>deps.get_project</code>), which applies <code>auth.project_role</code>. A request's permission comes from its path
+(<code>auth.area_for</code>); anything not listed there needs a full editor. The MCP server only reads, so roles never widen
+it.</p>
+<h2 id="when-the-plan-changes">When the plan changes</h2>
+<p>Roles on one project are on the Team and Business plans (<code>project_permissions</code>), custom roles on Business
+(<code>custom_roles</code>). A smaller plan never opens anything up and never deletes a setting:</p>
+<ul>
+<li>A project role that <strong>lowers</strong> someone keeps working on every plan.</li>
+<li>A project role that <strong>raises</strong> a viewer to editor stops working without Team or Business; they are a viewer
+    there until the plan has it again.</li>
+<li>Custom roles stop working without Business; their people are viewers until then.</li>
+</ul>
+<p>Owners see what isn't applied on the Members page and in the project's roles. Making someone an editor on a
+project, and making or changing custom roles, need the plan; taking roles off and deleting custom roles never do.</p>
+<h2 id="export-and-import">Export and import</h2>
+<p>A workspace export keeps each project's roles (by email) and the custom roles with who has them. An import into
+another server sets them again for the members it adds.</p>
+    </article>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <div class="foot-grid">
+        <div class="foot-brand">
+          <a class="logo" href="/en/" aria-label="Vaundro home">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>
+            Vaundro
+          </a>
+          <p>A customer interview repository you can run yourself. Self-host it free, or let us host it.</p>
+          <p><a href="mailto:hello@vaundro.com">hello@vaundro.com</a></p>
+        </div>
+        <nav class="foot-cols" aria-label="Site">
+          <div>
+            <h2>Product</h2>
+            <ul>
+              <li><a href="https://demo.vaundro.com/">Live demo</a></li>
+              <li><a href="/en/#pricing">Pricing</a></li>
+              <li><a href="/en/get">Get Vaundro</a></li>
+              <li><a href="/en/roadmap">Roadmap</a></li>
+              <li><a href="/en/about">About</a></li>
+              <li><a href="https://app.vaundro.com/login">Sign in</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>Use cases</h2>
+            <ul>
+              <li><a href="/en/self-hosted-qualitative-research-software">Self-hosted qualitative research</a></li>
+              <li><a href="/en/customer-interview-analysis-software">Customer interview analysis</a></li>
+              <li><a href="/en/free-ux-research-repository">Free UX research repository</a></li>
+              <li><a href="/en/self-hosted-interview-transcription">Self-hosted transcription</a></li>
+              <li><a href="/en/mcp-user-research">Your interviews in Claude</a></li>
+              <li><a href="/en/on-premise-research-repository">Keep interview data on your own server</a></li>
+              <li><a href="/en/redact-interview-data-before-ai">Redact personal data before AI</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>Compare</h2>
+            <ul>
+              <li><a href="/en/dovetail-alternative">Vaundro vs Dovetail</a></li>
+              <li><a href="/en/migrate-from-dovetail">Moving from Dovetail</a></li>
+              <li><a href="/en/dovetail-ai-credits">Dovetail AI credits, explained</a></li>
+              <li><a href="/en/open-source-dovetail-alternatives">Open-source alternatives</a></li>
+              <li><a href="/en/vs-condens-aurelius">Vs Condens and Aurelius</a></li>
+              <li><a href="/en/vs-marvin">Vs Marvin</a></li>
+              <li><a href="/en/vs-looppanel">Vs Looppanel</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>Resources</h2>
+            <ul>
+              <li><a href="/en/docs/">Documentation</a></li>
+              <li><a href="/en/docs/installation">Installing Vaundro</a></li>
+              <li><a href="/en/docs/faq">Questions people ask</a></li>
+              <li><a href="/en/dovetail-export-converter">Dovetail export converter</a></li>
+              <li><a href="/en/research-repository-pricing">Research tool pricing compared</a></li>
+              <li><a href="/en/security">Security</a></li>
+              <li><a href="/en/data">Data handling</a></li>
+              <li><a href="https://github.com/launchtik/vaundro">Source on GitHub</a></li>
+            </ul>
+          </div>
+        </nav>
+      </div>
+      <div class="foot-base">
+        <p>Open source under the AGPL-3.0 license.</p>
+        <nav aria-label="Legal">
+          <a href="/terms">Terms</a>
+          <a href="/privacy-policy">Privacy Policy</a>
+          <a href="/dpa">DPA</a>
+          <a href="/privacy">Waitlist privacy notice</a>
+        </nav>
+      </div>
+    </div>
+  </footer>
+  <script src="/smooth-scroll.js?v=1ac7c73a" defer></script>
+  <script src="/pages.js?v=1ac7c73a" defer></script>
+</body>
+</html>

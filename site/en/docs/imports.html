@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Imports and moving to Vaundro · Vaundro docs</title>
+  <meta name="description" content="Transcripts come in as files, as pasted text, or as recordings that Vaundro transcribes on your server. Highlights and tags can come from Dovetail&#x27;s…">
+  <link rel="canonical" href="https://vaundro.com/en/docs/imports">
+  <meta property="og:title" content="Imports and moving to Vaundro · Vaundro docs">
+  <meta property="og:description" content="Transcripts come in as files, as pasted text, or as recordings that Vaundro transcribes on your server. Highlights and tags can come from Dovetail&#x27;s…">
+  <meta property="og:url" content="https://vaundro.com/en/docs/imports">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Vaundro">
+  <meta property="og:image" content="https://vaundro.com/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Vaundro: every customer interview, in one place you own. The open-source research repository.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="/style.css?v=1ac7c73a">
+  <link rel="stylesheet" href="/pages.css?v=1ac7c73a">
+  <meta name="vaundro-counter" content="https://demo.vaundro.com/e">
+  <meta name="vaundro-counter" content="https://app.vaundro.com/e">
+  <script src="/count.js" defer></script>
+  <link rel="stylesheet" href="/docs/docs.css">
+  <link rel="stylesheet" href="/i18n.css?v=323d953c">
+</head>
+<body class="subpage">
+  <header class="top page">
+    <div class="wrap row">
+      <a class="logo" href="/en/" aria-label="Vaundro home">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>
+        Vaundro
+      </a>
+      <nav aria-label="Main">
+        <a href="/en/#pricing">Pricing</a>
+        <a href="/en/security">Security</a>
+        <a href="/en/docs/" aria-current="page">Docs</a>
+        <a href="https://github.com/launchtik/vaundro">GitHub</a>
+        <a href="https://app.vaundro.com/signup">Start free trial</a>
+        <a class="btn primary" href="https://demo.vaundro.com/">Try the live demo</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap docs">
+    <nav class="docs-nav" aria-label="Guides">
+      <p>Start here</p>
+      <ul>
+        <li><a href="/en/docs/hosted-guide">Using Vaundro on app.vaundro.com</a></li>
+        <li><a href="/en/docs/faq">Questions people ask</a></li>
+      </ul>
+      <p>Run it</p>
+      <ul>
+        <li><a href="/en/docs/installation">Installing Vaundro</a></li>
+        <li><a href="/en/docs/configuration">Configuration</a></li>
+        <li><a href="/en/docs/email">Email</a></li>
+        <li><a href="/en/docs/notifications">Notifications by email</a></li>
+        <li><a href="/en/docs/updating">Updating Vaundro</a></li>
+        <li><a href="/en/docs/backups">Backups and restoring</a></li>
+        <li><a href="/en/docs/webhooks">Webhooks</a></li>
+        <li><a href="/en/docs/tag-rules">Tagging rules</a></li>
+        <li><a href="/en/docs/automations">Automations</a></li>
+        <li><a href="/en/docs/redaction">Redacting sensitive details</a></li>
+        <li><a href="/en/docs/tag-suggestions">Suggested tags</a></li>
+        <li><a href="/en/docs/collections">Collections</a></li>
+        <li><a href="/en/docs/recycle-bin">Recycle bin and version history</a></li>
+        <li><a href="/en/docs/keyboard-shortcuts">Keyboard shortcuts</a></li>
+        <li><a href="/en/docs/alerts">Alerts by email</a></li>
+        <li><a href="/en/docs/error-reports">Error reports</a></li>
+        <li><a href="/en/docs/admin-dashboard">Operator dashboard</a></li>
+        <li><a href="/en/docs/troubleshooting">Troubleshooting</a></li>
+      </ul>
+      <p>AI and transcription</p>
+      <ul>
+        <li><a href="/en/docs/ai-providers">AI providers</a></li>
+        <li><a href="/en/docs/local-ai">Local AI</a></li>
+        <li><a href="/en/docs/transcription">Transcribing recordings on your own server</a></li>
+        <li><a href="/en/docs/search-by-meaning">Search by meaning</a></li>
+        <li><a href="/en/docs/semantic-search">Search by meaning: model benchmark</a></li>
+        <li><a href="/en/docs/team-ai">The team&#x27;s AI: history, instructions and question templates</a></li>
+      </ul>
+      <p>Bring your research in, and take it out</p>
+      <ul>
+        <li><a href="/en/docs/imports" aria-current="page">Imports and moving to Vaundro</a></li>
+        <li><a href="/en/docs/export-import">Workspace export and import</a></li>
+        <li><a href="/en/docs/recorder-formats">Call recorder and note-taker exports</a></li>
+        <li><a href="/en/docs/mcp">Use your interviews from Claude (MCP)</a></li>
+        <li><a href="/en/docs/api">API</a></li>
+      </ul>
+      <p>More guides</p>
+      <ul>
+        <li><a href="/en/docs/accessibility">Accessibility review</a></li>
+        <li><a href="/en/docs/client-portals">Client portals</a></li>
+        <li><a href="/en/docs/comments">Comments, mentions and the inbox</a></li>
+        <li><a href="/en/docs/decisions">Decision notes</a></li>
+        <li><a href="/en/docs/integrations">Integrations</a></li>
+        <li><a href="/en/docs/organization">Organization admin (Business)</a></li>
+        <li><a href="/en/docs/reports">Research reports</a></li>
+        <li><a href="/en/docs/retention">Retention rules</a></li>
+        <li><a href="/en/docs/roles">Roles</a></li>
+        <li><a href="/en/docs/support">Help and support requests</a></li>
+      </ul>
+    </nav>
+    <article class="prose">
+      <p class="crumb"><a href="/en/docs/">Docs</a></p>
+      <h1>Imports and moving to Vaundro</h1>
+<p>Transcripts come in as files, as pasted text, or as recordings that Vaundro
+<a href="/en/docs/transcription">transcribes on your server</a>. Highlights and tags can come from
+Dovetail's highlights CSV.</p>
+<h2 id="transcript-files">Transcript files</h2>
+<p>On a project page, use <strong>Upload</strong> with one or many files at once (up to 5 MB each):</p>
+<table>
+<thead>
+<tr>
+<th>Format</th>
+<th>Read as</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>.vtt</code>, <code>.srt</code></td>
+<td>Subtitles with timestamps and speaker names</td>
+</tr>
+<tr>
+<td><code>.docx</code>, <code>.txt</code>, <code>.md</code></td>
+<td>Text; "Name: text" lines and "Name  0:03" headers become speakers</td>
+</tr>
+<tr>
+<td><code>.json</code>, <code>.csv</code></td>
+<td>Structured transcripts, including Fireflies exports and saved Fathom transcript JSON</td>
+</tr>
+</tbody>
+</table>
+<p>Speakers, timestamps, the title and the date are kept when the file has them. You can also
+paste a transcript into the text box; Vaundro recognises the same layouts in pasted text.</p>
+<h3 id="duplicates-and-the-preview">Duplicates and the preview</h3>
+<p>A file whose text is the same as an interview already in the project (spacing and capital
+letters don't count), or as another file in the same upload, is held back. The upload stops on
+a preview page that lists every file with its speakers, length and any warning; duplicates are
+unticked, with <strong>Add anyway</strong> next to them, so a copy is only ever added on purpose. Pasting
+text that is already there stops on the same page. Tick <strong>Show me the files before adding
+them</strong> to see the preview for any upload. A file with the same name as an interview but
+different text is added, with a note. Files waiting on a preview are kept for a day at most.</p>
+<h3 id="the-report-and-undo">The report and undo</h3>
+<p>Every upload and every Dovetail import is kept as one import, listed under <strong>Past imports</strong>
+(<code>/p/{project}/imports</code>). Its page says what was added, what was skipped as a duplicate (with
+a link to the interview it duplicates), and why each failed file or row failed.</p>
+<p><strong>Undo import</strong> takes out everything that import added: its interviews, with any highlights
+made on them since, its highlights, and the tags it made that nothing else uses. They go to
+the <a href="/en/docs/recycle-bin">recycle bin</a>, so each one can still be restored on its own. Comments on
+them go with them. Version history isn't touched: an undone interview's history comes back
+with it if it's restored. Editors and above can undo.</p>
+<h2 id="from-a-call-recorder-or-note-taker">From a call recorder or note-taker</h2>
+<table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>What to bring</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Zoom</td>
+<td>The cloud recording's <code>.vtt</code> transcript</td>
+</tr>
+<tr>
+<td>Microsoft Teams</td>
+<td><code>.vtt</code>, <code>.docx</code> or the copied transcript</td>
+</tr>
+<tr>
+<td>Google Meet</td>
+<td>The transcript Doc, downloaded as <code>.docx</code> or <code>.txt</code></td>
+</tr>
+<tr>
+<td>Otter</td>
+<td><code>.txt</code>, <code>.docx</code> or <code>.srt</code> with speaker names and timestamps enabled</td>
+</tr>
+<tr>
+<td>Fathom</td>
+<td><strong>Copy Transcript</strong>, then paste or upload as <code>.txt</code>. You can also upload a saved Fathom transcript JSON response.</td>
+</tr>
+<tr>
+<td>Fireflies</td>
+<td><code>.json</code>, <code>.csv</code>, <code>.md</code>, <code>.docx</code> or <code>.srt</code> with speaker labels and timestamps</td>
+</tr>
+<tr>
+<td>Grain</td>
+<td>AI-optimized Markdown or a <code>.md</code>, <code>.docx</code>, <code>.srt</code> or <code>.vtt</code> transcript. Unzip any bulk download first.</td>
+</tr>
+<tr>
+<td>Granola</td>
+<td><code>.docx</code> or copied text with <code>[00:00:00] Name: text</code> lines</td>
+</tr>
+<tr>
+<td>tl;dv</td>
+<td><strong>Copy transcript</strong>, then paste or upload as <code>.txt</code></td>
+</tr>
+<tr>
+<td>Tactiq</td>
+<td><code>.txt</code> download</td>
+</tr>
+</tbody>
+</table>
+<p>Import runs on the uploaded file or pasted text. Check the preview for speakers and times.
+See which layouts are unverified and where each comes from in <a href="/en/docs/recorder-formats">recorder-formats.md</a>.</p>
+<h2 id="from-dovetail">From Dovetail</h2>
+<p>For a move to Vaundro, download the project's transcripts as <code>.vtt</code> files and its highlights
+as a CSV.</p>
+<ol>
+<li>In Vaundro, create a project and upload the <code>.vtt</code> files.</li>
+<li>On the project page, use <strong>Import from Dovetail</strong> with the highlights CSV. Leave
+    <strong>Preview first</strong> on to see what will happen before anything is saved, then press
+    <strong>Import</strong> on the preview page.</li>
+<li>If the preview can't find the highlight text column, type the column names from your file
+    into the mapping fields and try again.</li>
+</ol>
+<p>A highlight is placed on its passage when the CSV row names the transcript (by its title or
+file name), or when its quote appears in exactly one transcript. Others are kept as unlinked
+highlights with their source noted, and the preview says why each one couldn't be placed (no
+interview with that name, quote not found, or found in several). Where the CSV names an
+interview differently, <strong>Match sources to interviews</strong> on the preview lets you choose the
+interview for each name; press <strong>Preview again</strong> to check. A start time (and end time) column
+is read when the transcript itself has no times for the quote.</p>
+<p>Importing the same file again doesn't make duplicates: rows imported before, rows repeated in
+the file and quotes already highlighted at the same place are listed and skipped. Tick
+<strong>Include highlights already here</strong> to add them again on purpose.</p>
+<p>The highlights CSV reader is <strong>unverified against a real export</strong>. The preview accepts a manual
+column mapping when the header names differ. <a href="https://github.com/launchtik/vaundro/blob/main/docs/dovetail-import-validation.md">Dovetail import validation</a></p>
+<h2 id="in-the-api">In the API</h2>
+<ul>
+<li><code>POST /api/v1/projects/{project_id}/transcripts/upload-batch</code>: one import. Duplicates come
+    back with <code>skipped: true</code>, <code>duplicate_of</code> and the reason in <code>error</code>; send <code>duplicates=allow</code>
+    to add them anyway, or <code>dry_run=true</code> to check files without saving. Each result has
+    <code>batch_id</code>, <code>speakers</code> and <code>length_ms</code>.</li>
+<li><code>POST .../transcripts/upload</code> and <code>POST .../transcripts</code> (paste) answer <strong>409</strong> for text
+    that is already in the project; send <code>allow_duplicate=true</code> to add it anyway.</li>
+<li><code>POST .../imports/dovetail-csv</code>: the report adds <code>duplicates</code>, <code>unmatched</code> (with a reason
+    each), <code>sources</code>, <code>times_kept</code> and <code>batch_id</code>. Optional <code>allow_duplicates=true</code> and
+    <code>source_map</code> (JSON: source name in the CSV to interview id).</li>
+<li><code>GET .../imports</code>, <code>GET .../imports/{batch_id}</code> and <code>POST .../imports/{batch_id}/undo</code>.</li>
+</ul>
+<h2 id="recordings">Recordings</h2>
+<p>Upload an audio or video file and Vaundro makes the transcript on your own server, with
+speakers. It's off until you turn it on: see <a href="/en/docs/transcription">transcription.md</a>.</p>
+<h2 id="moving-between-vaundro-servers">Moving between Vaundro servers</h2>
+<p>An owner can export a workspace as a zip and import it into an empty workspace on another
+Vaundro server, hosted or self-hosted: see <a href="/en/docs/export-import">export-import.md</a>. To move a whole
+server, <a href="/en/docs/backups">back up and restore</a> the database instead.</p>
+    </article>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <div class="foot-grid">
+        <div class="foot-brand">
+          <a class="logo" href="/en/" aria-label="Vaundro home">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>
+            Vaundro
+          </a>
+          <p>A customer interview repository you can run yourself. Self-host it free, or let us host it.</p>
+          <p><a href="mailto:hello@vaundro.com">hello@vaundro.com</a></p>
+        </div>
+        <nav class="foot-cols" aria-label="Site">
+          <div>
+            <h2>Product</h2>
+            <ul>
+              <li><a href="https://demo.vaundro.com/">Live demo</a></li>
+              <li><a href="/en/#pricing">Pricing</a></li>
+              <li><a href="/en/get">Get Vaundro</a></li>
+              <li><a href="/en/roadmap">Roadmap</a></li>
+              <li><a href="/en/about">About</a></li>
+              <li><a href="https://app.vaundro.com/login">Sign in</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>Use cases</h2>
+            <ul>
+              <li><a href="/en/self-hosted-qualitative-research-software">Self-hosted qualitative research</a></li>
+              <li><a href="/en/customer-interview-analysis-software">Customer interview analysis</a></li>
+              <li><a href="/en/free-ux-research-repository">Free UX research repository</a></li>
+              <li><a href="/en/self-hosted-interview-transcription">Self-hosted transcription</a></li>
+              <li><a href="/en/mcp-user-research">Your interviews in Claude</a></li>
+              <li><a href="/en/on-premise-research-repository">Keep interview data on your own server</a></li>
+              <li><a href="/en/redact-interview-data-before-ai">Redact personal data before AI</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>Compare</h2>
+            <ul>
+              <li><a href="/en/dovetail-alternative">Vaundro vs Dovetail</a></li>
+              <li><a href="/en/migrate-from-dovetail">Moving from Dovetail</a></li>
+              <li><a href="/en/dovetail-ai-credits">Dovetail AI credits, explained</a></li>
+              <li><a href="/en/open-source-dovetail-alternatives">Open-source alternatives</a></li>
+              <li><a href="/en/vs-condens-aurelius">Vs Condens and Aurelius</a></li>
+              <li><a href="/en/vs-marvin">Vs Marvin</a></li>
+              <li><a href="/en/vs-looppanel">Vs Looppanel</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>Resources</h2>
+            <ul>
+              <li><a href="/en/docs/">Documentation</a></li>
+              <li><a href="/en/docs/installation">Installing Vaundro</a></li>
+              <li><a href="/en/docs/faq">Questions people ask</a></li>
+              <li><a href="/en/dovetail-export-converter">Dovetail export converter</a></li>
+              <li><a href="/en/research-repository-pricing">Research tool pricing compared</a></li>
+              <li><a href="/en/security">Security</a></li>
+              <li><a href="/en/data">Data handling</a></li>
+              <li><a href="https://github.com/launchtik/vaundro">Source on GitHub</a></li>
+            </ul>
+          </div>
+        </nav>
+      </div>
+      <div class="foot-base">
+        <p>Open source under the AGPL-3.0 license.</p>
+        <nav aria-label="Legal">
+          <a href="/terms">Terms</a>
+          <a href="/privacy-policy">Privacy Policy</a>
+          <a href="/dpa">DPA</a>
+          <a href="/privacy">Waitlist privacy notice</a>
+        </nav>
+      </div>
+    </div>
+  </footer>
+  <script src="/smooth-scroll.js?v=1ac7c73a" defer></script>
+  <script src="/pages.js?v=1ac7c73a" defer></script>
+</body>
+</html>

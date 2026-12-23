@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Call recorder and note-taker exports · Vaundro docs</title>
+  <meta name="description" content="The fixtures in tests/fixtures/recorders use made-up interview text. Unverified means a layout still needs checking against a real export. Vendor…">
+  <link rel="canonical" href="https://vaundro.com/en/docs/recorder-formats">
+  <meta property="og:title" content="Call recorder and note-taker exports · Vaundro docs">
+  <meta property="og:description" content="The fixtures in tests/fixtures/recorders use made-up interview text. Unverified means a layout still needs checking against a real export. Vendor…">
+  <meta property="og:url" content="https://vaundro.com/en/docs/recorder-formats">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Vaundro">
+  <meta property="og:image" content="https://vaundro.com/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Vaundro: every customer interview, in one place you own. The open-source research repository.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="/style.css?v=1ac7c73a">
+  <link rel="stylesheet" href="/pages.css?v=1ac7c73a">
+  <meta name="vaundro-counter" content="https://demo.vaundro.com/e">
+  <meta name="vaundro-counter" content="https://app.vaundro.com/e">
+  <script src="/count.js" defer></script>
+  <link rel="stylesheet" href="/docs/docs.css">
+  <link rel="stylesheet" href="/i18n.css?v=323d953c">
+</head>
+<body class="subpage">
+  <header class="top page">
+    <div class="wrap row">
+      <a class="logo" href="/en/" aria-label="Vaundro home">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>
+        Vaundro
+      </a>
+      <nav aria-label="Main">
+        <a href="/en/#pricing">Pricing</a>
+        <a href="/en/security">Security</a>
+        <a href="/en/docs/" aria-current="page">Docs</a>
+        <a href="https://github.com/launchtik/vaundro">GitHub</a>
+        <a href="https://app.vaundro.com/signup">Start free trial</a>
+        <a class="btn primary" href="https://demo.vaundro.com/">Try the live demo</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap docs">
+    <nav class="docs-nav" aria-label="Guides">
+      <p>Start here</p>
+      <ul>
+        <li><a href="/en/docs/hosted-guide">Using Vaundro on app.vaundro.com</a></li>
+        <li><a href="/en/docs/faq">Questions people ask</a></li>
+      </ul>
+      <p>Run it</p>
+      <ul>
+        <li><a href="/en/docs/installation">Installing Vaundro</a></li>
+        <li><a href="/en/docs/configuration">Configuration</a></li>
+        <li><a href="/en/docs/email">Email</a></li>
+        <li><a href="/en/docs/notifications">Notifications by email</a></li>
+        <li><a href="/en/docs/updating">Updating Vaundro</a></li>
+        <li><a href="/en/docs/backups">Backups and restoring</a></li>
+        <li><a href="/en/docs/webhooks">Webhooks</a></li>
+        <li><a href="/en/docs/tag-rules">Tagging rules</a></li>
+        <li><a href="/en/docs/automations">Automations</a></li>
+        <li><a href="/en/docs/redaction">Redacting sensitive details</a></li>
+        <li><a href="/en/docs/tag-suggestions">Suggested tags</a></li>
+        <li><a href="/en/docs/collections">Collections</a></li>
+        <li><a href="/en/docs/recycle-bin">Recycle bin and version history</a></li>
+        <li><a href="/en/docs/keyboard-shortcuts">Keyboard shortcuts</a></li>
+        <li><a href="/en/docs/alerts">Alerts by email</a></li>
+        <li><a href="/en/docs/error-reports">Error reports</a></li>
+        <li><a href="/en/docs/admin-dashboard">Operator dashboard</a></li>
+        <li><a href="/en/docs/troubleshooting">Troubleshooting</a></li>
+      </ul>
+      <p>AI and transcription</p>
+      <ul>
+        <li><a href="/en/docs/ai-providers">AI providers</a></li>
+        <li><a href="/en/docs/local-ai">Local AI</a></li>
+        <li><a href="/en/docs/transcription">Transcribing recordings on your own server</a></li>
+        <li><a href="/en/docs/search-by-meaning">Search by meaning</a></li>
+        <li><a href="/en/docs/semantic-search">Search by meaning: model benchmark</a></li>
+        <li><a href="/en/docs/team-ai">The team&#x27;s AI: history, instructions and question templates</a></li>
+      </ul>
+      <p>Bring your research in, and take it out</p>
+      <ul>
+        <li><a href="/en/docs/imports">Imports and moving to Vaundro</a></li>
+        <li><a href="/en/docs/export-import">Workspace export and import</a></li>
+        <li><a href="/en/docs/recorder-formats" aria-current="page">Call recorder and note-taker exports</a></li>
+        <li><a href="/en/docs/mcp">Use your interviews from Claude (MCP)</a></li>
+        <li><a href="/en/docs/api">API</a></li>
+      </ul>
+      <p>More guides</p>
+      <ul>
+        <li><a href="/en/docs/accessibility">Accessibility review</a></li>
+        <li><a href="/en/docs/client-portals">Client portals</a></li>
+        <li><a href="/en/docs/comments">Comments, mentions and the inbox</a></li>
+        <li><a href="/en/docs/decisions">Decision notes</a></li>
+        <li><a href="/en/docs/integrations">Integrations</a></li>
+        <li><a href="/en/docs/organization">Organization admin (Business)</a></li>
+        <li><a href="/en/docs/reports">Research reports</a></li>
+        <li><a href="/en/docs/retention">Retention rules</a></li>
+        <li><a href="/en/docs/roles">Roles</a></li>
+        <li><a href="/en/docs/support">Help and support requests</a></li>
+      </ul>
+    </nav>
+    <article class="prose">
+      <p class="crumb"><a href="/en/docs/">Docs</a></p>
+      <h1>Call recorder and note-taker exports</h1>
+<p>The fixtures in <a href="https://github.com/launchtik/vaundro/tree/main/tests/fixtures/recorders">tests/fixtures/recorders</a> use made-up interview text.
+<strong>Unverified</strong> means a layout still needs checking against a real export. Vendor documentation
+often lists the file types without showing the contents, so some layouts and column names are inferred.</p>
+<table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>What to bring and how Vaundro reads it</th>
+<th>Real export status and sources</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Zoom</td>
+<td>Upload the cloud recording transcript <code>.vtt</code>. Speaker labels such as <code>Name: text</code> and cue start and end times are kept.</td>
+<td><strong>Unverified.</strong> <a href="https://support.zoom.com/hc/en/article?id=zm_kb&amp;sysparm_article=KB0064927">Zoom cloud recording transcripts</a></td>
+</tr>
+<tr>
+<td>Microsoft Teams</td>
+<td>Upload <code>.vtt</code> or <code>.docx</code>, or paste the transcript from the meeting. Supports voice tags, unpadded cue times, speaker headers and the copied layout with spoken times.</td>
+<td><strong>Unverified.</strong> DOCX and copied layouts come from descriptions by other importers.</td>
+</tr>
+<tr>
+<td>Google Meet</td>
+<td>Open the transcript in Google Docs and download it as <code>.docx</code> or <code>.txt</code>. The transcript section's speaker names and time markers are kept. Where a time marker covers a block, it is attached to the first turn of that block.</td>
+<td><strong>Unverified.</strong> Google's help describes the Docs export. <a href="https://support.google.com/meet/answer/12849897?hl=en">Google Meet transcripts</a></td>
+</tr>
+<tr>
+<td>Otter</td>
+<td>Upload <code>.txt</code>, <code>.docx</code> or <code>.srt</code>. Enable <strong>Show speaker names</strong> and <strong>Show timestamps</strong> when those options are available.</td>
+<td><strong>Unverified.</strong> <a href="https://help.otter.ai/hc/en-us/articles/360047733634-Export-conversations">Otter export options</a></td>
+</tr>
+<tr>
+<td>Fireflies</td>
+<td>Upload <code>.json</code>, <code>.csv</code>, <code>.md</code>, <code>.docx</code> or <code>.srt</code>. Include speaker labels and timestamps. JSON supports the documented sentence fields, including second-based times and names resolved from the speaker list.</td>
+<td><strong>Unverified.</strong> CSV headers and text layouts are inferred. <a href="https://guide.fireflies.ai/articles/3319752033-how-to-download-transcripts-summaries-and-meeting-recordings">Fireflies downloads</a>, <a href="https://docs.fireflies.ai/schema/sentence">sentence schema</a></td>
+</tr>
+<tr>
+<td>Grain</td>
+<td>Upload the AI-optimized <code>.md</code> transcript or a standard <code>.md</code>, <code>.docx</code>, <code>.srt</code> or <code>.vtt</code>. In the AI Markdown, Vaundro reads the <strong>Full transcript</strong> section and uses the preceding title and date. Unzip a bulk download before uploading the Markdown files.</td>
+<td><strong>Unverified.</strong> <a href="https://support.grain.com/en/articles/15297887-export-meetings">Grain downloads</a>, <a href="https://support.grain.com/en/articles/14603999-ai-transcript-actions">AI transcript layout</a></td>
+</tr>
+<tr>
+<td>Granola</td>
+<td>Paste copied text or upload a <code>.docx</code> with <code>[00:00:00] Name: text</code> lines.</td>
+<td><strong>Unverified.</strong> Uses the shared timestamped text parser.</td>
+</tr>
+<tr>
+<td>Fathom</td>
+<td>Use <strong>Copy Transcript</strong> and paste, or save the copied text as a <code>.txt</code> file and upload it. A saved JSON transcript response also works.</td>
+<td><strong>Unverified.</strong> <a href="https://developers.fathom.ai/api-reference/recordings/get-transcript">Fathom's JSON transcript schema</a></td>
+</tr>
+<tr>
+<td>tl;dv</td>
+<td>Use <strong>Copy transcript</strong> and paste, or save the copied text as a <code>.txt</code> file and upload it.</td>
+<td><strong>Unverified.</strong> <a href="https://support.tldv.io/en/articles/6122489-copy-or-download-a-transcript">tl;dv copy instructions</a></td>
+</tr>
+<tr>
+<td>Tactiq</td>
+<td>Upload <code>.txt</code>. Vaundro reads the section after the transcript heading when it recognizes that layout.</td>
+<td><strong>Unverified.</strong></td>
+</tr>
+<tr>
+<td>Dovetail</td>
+<td>Upload transcript <code>.vtt</code> files first, then use <strong>Import from Dovetail</strong> with the project's highlights CSV. Inspect the preview and map any unrecognized columns.</td>
+<td><strong>Unverified.</strong> The vendor's docs confirm the downloads. Real highlights CSV headers still need checking. <a href="https://docs.dovetail.com/help/projects/download-project-data">Dovetail export instructions</a>, <a href="https://github.com/launchtik/vaundro/blob/main/docs/dovetail-import-validation.md">validation record</a></td>
+</tr>
+</tbody>
+</table>
+<p>Not built, on purpose:</p>
+<ul>
+<li><strong>API or OAuth connections</strong> (Fireflies, Grain, Fathom, tl;dv, Zoom all have
+    APIs). Every one needs an app registration, stored tokens per workspace, and
+    sometimes a review by the vendor. File upload covers the switch-over case.</li>
+<li><strong>PDF</strong> transcripts. Every tool that offers PDF also offers a text format.</li>
+</ul>
+    </article>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <div class="foot-grid">
+        <div class="foot-brand">
+          <a class="logo" href="/en/" aria-label="Vaundro home">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>
+            Vaundro
+          </a>
+          <p>A customer interview repository you can run yourself. Self-host it free, or let us host it.</p>
+          <p><a href="mailto:hello@vaundro.com">hello@vaundro.com</a></p>
+        </div>
+        <nav class="foot-cols" aria-label="Site">
+          <div>
+            <h2>Product</h2>
+            <ul>
+              <li><a href="https://demo.vaundro.com/">Live demo</a></li>
+              <li><a href="/en/#pricing">Pricing</a></li>
+              <li><a href="/en/get">Get Vaundro</a></li>
+              <li><a href="/en/roadmap">Roadmap</a></li>
+              <li><a href="/en/about">About</a></li>
+              <li><a href="https://app.vaundro.com/login">Sign in</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>Use cases</h2>
+            <ul>
+              <li><a href="/en/self-hosted-qualitative-research-software">Self-hosted qualitative research</a></li>
+              <li><a href="/en/customer-interview-analysis-software">Customer interview analysis</a></li>
+              <li><a href="/en/free-ux-research-repository">Free UX research repository</a></li>
+              <li><a href="/en/self-hosted-interview-transcription">Self-hosted transcription</a></li>
+              <li><a href="/en/mcp-user-research">Your interviews in Claude</a></li>
+              <li><a href="/en/on-premise-research-repository">Keep interview data on your own server</a></li>
+              <li><a href="/en/redact-interview-data-before-ai">Redact personal data before AI</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>Compare</h2>
+            <ul>
+              <li><a href="/en/dovetail-alternative">Vaundro vs Dovetail</a></li>
+              <li><a href="/en/migrate-from-dovetail">Moving from Dovetail</a></li>
+              <li><a href="/en/dovetail-ai-credits">Dovetail AI credits, explained</a></li>
+              <li><a href="/en/open-source-dovetail-alternatives">Open-source alternatives</a></li>
+              <li><a href="/en/vs-condens-aurelius">Vs Condens and Aurelius</a></li>
+              <li><a href="/en/vs-marvin">Vs Marvin</a></li>
+              <li><a href="/en/vs-looppanel">Vs Looppanel</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>Resources</h2>
+            <ul>
+              <li><a href="/en/docs/">Documentation</a></li>
+              <li><a href="/en/docs/installation">Installing Vaundro</a></li>
+              <li><a href="/en/docs/faq">Questions people ask</a></li>
+              <li><a href="/en/dovetail-export-converter">Dovetail export converter</a></li>
+              <li><a href="/en/research-repository-pricing">Research tool pricing compared</a></li>
+              <li><a href="/en/security">Security</a></li>
+              <li><a href="/en/data">Data handling</a></li>
+              <li><a href="https://github.com/launchtik/vaundro">Source on GitHub</a></li>
+            </ul>
+          </div>
+        </nav>
+      </div>
+      <div class="foot-base">
+        <p>Open source under the AGPL-3.0 license.</p>
+        <nav aria-label="Legal">
+          <a href="/terms">Terms</a>
+          <a href="/privacy-policy">Privacy Policy</a>
+          <a href="/dpa">DPA</a>
+          <a href="/privacy">Waitlist privacy notice</a>
+        </nav>
+      </div>
+    </div>
+  </footer>
+  <script src="/smooth-scroll.js?v=1ac7c73a" defer></script>
+  <script src="/pages.js?v=1ac7c73a" defer></script>
+</body>
+</html>

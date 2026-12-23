@@ -334,7 +334,7 @@
     var show = function () {
       var on = !video.paused;
       toggle.classList.toggle("playing", on);
-      toggle.setAttribute("aria-label", on ? "Pause the film" : "Play the film");
+      toggle.setAttribute("aria-label", on ? toggle.dataset.tPause : toggle.dataset.tPlay);  // words in the page, so /ko/ has them in Korean
     };
     video.addEventListener("play", show);
     video.addEventListener("pause", show);

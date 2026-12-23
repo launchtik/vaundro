@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Transcribing recordings on your own server · Vaundro docs</title>
+  <meta name="description" content="Vaundro can turn an uploaded audio or video recording into a transcript with timestamps and speakers. Open speech models run on your server&#x27;s CPU, so the…">
+  <link rel="canonical" href="https://vaundro.com/en/docs/transcription">
+  <meta property="og:title" content="Transcribing recordings on your own server · Vaundro docs">
+  <meta property="og:description" content="Vaundro can turn an uploaded audio or video recording into a transcript with timestamps and speakers. Open speech models run on your server&#x27;s CPU, so the…">
+  <meta property="og:url" content="https://vaundro.com/en/docs/transcription">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Vaundro">
+  <meta property="og:image" content="https://vaundro.com/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Vaundro: every customer interview, in one place you own. The open-source research repository.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="/style.css?v=1ac7c73a">
+  <link rel="stylesheet" href="/pages.css?v=1ac7c73a">
+  <meta name="vaundro-counter" content="https://demo.vaundro.com/e">
+  <meta name="vaundro-counter" content="https://app.vaundro.com/e">
+  <script src="/count.js" defer></script>
+  <link rel="stylesheet" href="/docs/docs.css">
+  <link rel="stylesheet" href="/i18n.css?v=323d953c">
+</head>
+<body class="subpage">
+  <header class="top page">
+    <div class="wrap row">
+      <a class="logo" href="/en/" aria-label="Vaundro home">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>
+        Vaundro
+      </a>
+      <nav aria-label="Main">
+        <a href="/en/#pricing">Pricing</a>
+        <a href="/en/security">Security</a>
+        <a href="/en/docs/" aria-current="page">Docs</a>
+        <a href="https://github.com/launchtik/vaundro">GitHub</a>
+        <a href="https://app.vaundro.com/signup">Start free trial</a>
+        <a class="btn primary" href="https://demo.vaundro.com/">Try the live demo</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap docs">
+    <nav class="docs-nav" aria-label="Guides">
+      <p>Start here</p>
+      <ul>
+        <li><a href="/en/docs/hosted-guide">Using Vaundro on app.vaundro.com</a></li>
+        <li><a href="/en/docs/faq">Questions people ask</a></li>
+      </ul>
+      <p>Run it</p>
+      <ul>
+        <li><a href="/en/docs/installation">Installing Vaundro</a></li>
+        <li><a href="/en/docs/configuration">Configuration</a></li>
+        <li><a href="/en/docs/email">Email</a></li>
+        <li><a href="/en/docs/notifications">Notifications by email</a></li>
+        <li><a href="/en/docs/updating">Updating Vaundro</a></li>
+        <li><a href="/en/docs/backups">Backups and restoring</a></li>
+        <li><a href="/en/docs/webhooks">Webhooks</a></li>
+        <li><a href="/en/docs/tag-rules">Tagging rules</a></li>
+        <li><a href="/en/docs/automations">Automations</a></li>
+        <li><a href="/en/docs/redaction">Redacting sensitive details</a></li>
+        <li><a href="/en/docs/tag-suggestions">Suggested tags</a></li>
+        <li><a href="/en/docs/collections">Collections</a></li>
+        <li><a href="/en/docs/recycle-bin">Recycle bin and version history</a></li>
+        <li><a href="/en/docs/keyboard-shortcuts">Keyboard shortcuts</a></li>
+        <li><a href="/en/docs/alerts">Alerts by email</a></li>
+        <li><a href="/en/docs/error-reports">Error reports</a></li>
+        <li><a href="/en/docs/admin-dashboard">Operator dashboard</a></li>
+        <li><a href="/en/docs/troubleshooting">Troubleshooting</a></li>
+      </ul>
+      <p>AI and transcription</p>
+      <ul>
+        <li><a href="/en/docs/ai-providers">AI providers</a></li>
+        <li><a href="/en/docs/local-ai">Local AI</a></li>
+        <li><a href="/en/docs/transcription" aria-current="page">Transcribing recordings on your own server</a></li>
+        <li><a href="/en/docs/search-by-meaning">Search by meaning</a></li>
+        <li><a href="/en/docs/semantic-search">Search by meaning: model benchmark</a></li>
+        <li><a href="/en/docs/team-ai">The team&#x27;s AI: history, instructions and question templates</a></li>
+      </ul>
+      <p>Bring your research in, and take it out</p>
+      <ul>
+        <li><a href="/en/docs/imports">Imports and moving to Vaundro</a></li>
+        <li><a href="/en/docs/export-import">Workspace export and import</a></li>
+        <li><a href="/en/docs/recorder-formats">Call recorder and note-taker exports</a></li>
+        <li><a href="/en/docs/mcp">Use your interviews from Claude (MCP)</a></li>
+        <li><a href="/en/docs/api">API</a></li>
+      </ul>
+      <p>More guides</p>
+      <ul>
+        <li><a href="/en/docs/accessibility">Accessibility review</a></li>
+        <li><a href="/en/docs/client-portals">Client portals</a></li>
+        <li><a href="/en/docs/comments">Comments, mentions and the inbox</a></li>
+        <li><a href="/en/docs/decisions">Decision notes</a></li>
+        <li><a href="/en/docs/integrations">Integrations</a></li>
+        <li><a href="/en/docs/organization">Organization admin (Business)</a></li>
+        <li><a href="/en/docs/reports">Research reports</a></li>
+        <li><a href="/en/docs/retention">Retention rules</a></li>
+        <li><a href="/en/docs/roles">Roles</a></li>
+        <li><a href="/en/docs/support">Help and support requests</a></li>
+      </ul>
+    </nav>
+    <article class="prose">
+      <p class="crumb"><a href="/en/docs/">Docs</a></p>
+      <h1>Transcribing recordings on your own server</h1>
+<p>Vaundro can turn an uploaded audio or video recording into a transcript with timestamps and
+speakers. Open speech models run on your server's CPU, so the recording is never sent to another
+company. The recording is kept in the database only until its transcript is made (or the
+transcription fails), then deleted. Only the transcript stays.</p>
+<p>It is <strong>off by default</strong>. It needs the speech libraries (about 150 MB), the model files (about 1 GB,
+downloaded once) and a few GB of memory while it works.</p>
+<h2 id="turning-it-on">Turning it on</h2>
+<h3 id="docker-compose">Docker Compose</h3>
+<pre><code class="language-sh">echo &quot;TRANSCRIBE=worker&quot; &gt;&gt; .env
+docker compose --profile transcribe up -d --build
+</code></pre>
+<p>The <code>worker</code> container takes uploaded recordings from the database one at a time; the web app
+stays responsive while it works. The first recording downloads the models into the <code>models</code>
+volume, which takes a few minutes. To download them in advance:</p>
+<pre><code class="language-sh">docker compose --profile transcribe run --rm worker vaundro transcribe download
+</code></pre>
+<h3 id="without-docker">Without Docker</h3>
+<pre><code class="language-sh">pip install &quot;.[transcribe]&quot;
+TRANSCRIBE=worker vaundro transcribe worker      # next to the app, which also needs TRANSCRIBE=worker
+</code></pre>
+<p>For a small team on one machine, <code>TRANSCRIBE=app</code> runs the worker inside the web app instead of
+in a second process. Transcription then shares the CPU with the web pages, which slow down while
+a recording is being transcribed.</p>
+<h3 id="railway">Railway</h3>
+<p>If Vaundro runs from the ready-made image (the Railway template, or the steps in
+<a href="/en/docs/installation#deploy-on-railway">installation.md</a>), add the worker as
+<a href="/en/docs/installation#add-transcription-on-railway">installation.md</a> describes: the <code>-transcribe</code>
+image has the speech libraries built in.</p>
+<p>If your Railway service builds from the repository instead, add a second service from the same
+repository, for the worker:</p>
+<ol>
+<li><strong>Variables</strong>: the same <code>DATABASE_URL</code> as the app, <code>TRANSCRIBE=worker</code>, and
+    <code>RAILWAY_DOCKERFILE_PATH=Dockerfile</code>. Under <strong>Build</strong>, add the build argument <code>EXTRAS=transcribe</code>
+    (Railway passes service variables as build arguments, so a variable <code>EXTRAS=transcribe</code> works too).</li>
+<li><strong>Start command</strong>: <code>vaundro transcribe worker</code>.</li>
+<li><strong>Volume</strong>: mount one at <code>/models</code>, so the models are downloaded once, not on every deploy.</li>
+<li>On the app service, set <code>TRANSCRIBE=worker</code> too, so it shows the upload box.</li>
+</ol>
+<h2 id="settings">Settings</h2>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Default</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>TRANSCRIBE</code></td>
+<td><code>off</code></td>
+<td><code>off</code>, <code>worker</code> (a separate <code>vaundro transcribe worker</code> does the work) or <code>app</code> (the web app does it)</td>
+</tr>
+<tr>
+<td><code>TRANSCRIBE_MODEL</code></td>
+<td><code>whisper-turbo</code></td>
+<td>Speech model, see below</td>
+</tr>
+<tr>
+<td><code>TRANSCRIBE_MODEL_DIR</code></td>
+<td><code>/models</code></td>
+<td>Where model files are kept</td>
+</tr>
+<tr>
+<td><code>TRANSCRIBE_THREADS</code></td>
+<td><code>2</code></td>
+<td>CPU threads for one transcription</td>
+</tr>
+<tr>
+<td><code>TRANSCRIBE_SPEAKERS</code></td>
+<td><code>true</code></td>
+<td>Tell speakers apart ("Speaker 1", "Speaker 2")</td>
+</tr>
+<tr>
+<td><code>TRANSCRIBE_MAX_MINUTES</code></td>
+<td><code>120</code></td>
+<td>Longest recording accepted</td>
+</tr>
+<tr>
+<td><code>TRANSCRIBE_MAX_UPLOAD_MB</code></td>
+<td><code>500</code> (<code>100</code> when <code>HOSTED</code> is on)</td>
+<td>Largest file accepted, in MB (1 MB = 1,000,000 bytes). A proxy in front of the app may have its own limit: Cloudflare refuses any request over 100 MiB (104,857,600 bytes), so keep this at 100 or less behind Cloudflare. Without such a proxy, set it higher</td>
+</tr>
+<tr>
+<td><code>TRANSCRIBE_IDLE_UNLOAD_MINUTES</code></td>
+<td><code>5</code></td>
+<td>Free the model's memory after this many minutes with nothing to transcribe. <code>0</code> keeps it loaded</td>
+</tr>
+</tbody>
+</table>
+<h2 id="speech-models">Speech models</h2>
+<table>
+<thead>
+<tr>
+<th><code>TRANSCRIBE_MODEL</code></th>
+<th>Languages</th>
+<th>Speed (4 CPU threads)</th>
+<th>Words wrong on the test set</th>
+<th>Unsure words marked</th>
+<th>Download</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>whisper-turbo</code> (default)</td>
+<td>99, including Korean, Japanese, Chinese</td>
+<td>about 25 min per hour of audio</td>
+<td>1.0%</td>
+<td>No (only patterns: repeats, too few or too many words)</td>
+<td>564 MB</td>
+</tr>
+<tr>
+<td><code>parakeet-v3</code></td>
+<td>English and 24 other European languages</td>
+<td>about 9 min per hour</td>
+<td>1.6%</td>
+<td>Yes, word by word</td>
+<td>487 MB</td>
+</tr>
+<tr>
+<td><code>whisper-small</code></td>
+<td>99, less accurate, for servers with little memory</td>
+<td>about 36 min per hour</td>
+<td>not in the gate</td>
+<td>No</td>
+<td>639 MB</td>
+</tr>
+</tbody>
+</table>
+<p>Speed is the time until the transcript is ready, including telling speakers apart, measured on a
+4-core cloud machine. On a Railway server (December 2026, <code>whisper-turbo</code>) 2 threads were only about
+10% slower than 4 (about 28 instead of 26 min per hour of audio) and used about 40% less CPU in total
+(about 50 instead of 86 CPU minutes per hour of audio), so more threads mostly cost more on hosts that
+bill CPU time. On a Railway worker with 4 GB of memory and 2 vCPUs, a 1-hour recording took about
+28 minutes, peaked at about 2.75 GB with 2 threads, and cost about 4 US cents in CPU and memory. While a recording is being transcribed the worker uses about 2.5 to 2.8 GB of
+memory with <code>whisper-turbo</code> and about 1.6 GB with <code>parakeet-v3</code> or <code>whisper-small</code>, plus about 4 MB
+per minute of recording. After 5 minutes with nothing to do it frees the model and drops to about
+150 MB, which matters on hosts that bill memory by the second (Railway, Render, Fly). The next
+recording loads the model again: about 3 seconds when its files are still in the server's disk
+cache, up to about a minute when they have to be read from a slow disk. Set
+<code>TRANSCRIBE_IDLE_UNLOAD_MINUTES=0</code> to keep it loaded instead.</p>
+<p>With Whisper, the upload form offers a language; leaving it on "Work it out" lets the model detect it.</p>
+<h2 id="what-you-get">What you get</h2>
+<ul>
+<li>One line per speaker turn, with the time it starts, in the same "Speaker: text" form as every
+    other transcript, so highlights, tags, search and AI analysis work as they do for imports.</li>
+<li>Speakers are numbered in the order they first speak. The upload form takes the number of
+    speakers if you know it, which helps on hard recordings. Rename them on the <strong>Correct</strong> page.</li>
+<li>Parts to check are marked on the transcript: words the model could hardly make out are underlined
+    with dots (Parakeet), and stretches that look wrong are shaded (any model: the same words
+    repeating, far fewer words than the length of speech, or more words than fit it).</li>
+<li><strong>Correct</strong> (on any transcript page, for editors) lists every line, or only the ones to check.
+    Saving a line marks it as checked. Highlights stay on the same words when lines change. If you replace
+    a highlight's words with other words, it keeps its quote and loses its place in the transcript until the
+    words come back.</li>
+<li>Progress shows on the project page while a recording waits or is transcribed. A recording that
+    can't be transcribed (no sound track, too long, no speech found) shows why, and is deleted.</li>
+<li>Workspaces take turns in the queue: the next recording comes from the workspace with the fewest being
+    transcribed, then the one whose turn was longest ago. One workspace uploading twenty recordings
+    doesn't hold everyone else up; within a workspace, recordings go in the order they were uploaded.</li>
+</ul>
+<p>The JSON API has the same queue: <code>POST /api/v1/projects/{id}/recordings</code> (multipart: <code>file</code>, and
+optional <code>title</code>, <code>participant</code>, <code>interview_date</code>, <code>speakers</code>, <code>language</code>), then
+<code>GET /api/v1/projects/{id}/recordings/{job_id}</code> until <code>status</code> is <code>done</code> (with <code>transcript_id</code>)
+or <code>failed</code> (with <code>error</code>).</p>
+<h2 id="how-it-works">How it works</h2>
+<p><code>app/transcription/engine.py</code>, through <a href="https://github.com/k2-fsa/sherpa-onnx">sherpa-onnx</a> (ONNX
+Runtime on the CPU; no PyTorch, no GPU):</p>
+<ol>
+<li>The recording is decoded with ffmpeg (PyAV) to 16 kHz mono.</li>
+<li>Silero VAD finds where people speak.</li>
+<li>pyannote segmentation 3.0 finds where the speaker changes. Each stretch of speech gets a voice
+    fingerprint (NVIDIA TitaNet small), and stretches that sound alike are grouped into speakers.</li>
+<li>The speech model writes down each stretch, at most 28 seconds at a time.</li>
+</ol>
+<h2 id="quality-check">Quality check</h2>
+<p><code>tests/test_transcription_quality.py</code> transcribes 12 recordings (3 two-person interviews, each
+also as a noisy copy and a phone-call copy, plus 3 LibriSpeech readings; see <code>tests/qc/README.md</code>)
+and fails if, for either offered model:</p>
+<ul>
+<li>more than 3% of all words are wrong, or more than 7% in any one recording, or</li>
+<li>less than 95% of any interview is put under the right speaker.</li>
+</ul>
+<p>It runs in CI on every pull request and on <code>main</code> (<code>.github/workflows/tests.yml</code>), so a change
+that makes transcripts worse fails the build. Measured in December 2026:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Words wrong, all clips</th>
+<th>Worst clip</th>
+<th>Right speaker</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Whisper turbo</td>
+<td>1.0%</td>
+<td>1.9% (clinic interview)</td>
+<td>99-100%</td>
+</tr>
+<tr>
+<td>Parakeet v3</td>
+<td>1.6%</td>
+<td>2.8% (phone call)</td>
+<td>98-100%</td>
+</tr>
+</tbody>
+</table>
+<p>Results differ a little from one CPU to another. On GitHub's test machines Whisper sometimes
+repeats a short question over and over, which it doesn't do on others; Vaundro removes such
+repeats and marks the line as one to check.</p>
+<p>The interviews in the test set are synthetic voices, which are cleaner and more even than real
+calls, and all clips are English. Expect more mistakes on real recordings with crosstalk, accents,
+names and jargon, which is why unsure parts are marked and every line can be corrected.</p>
+<h2 id="models-and-their-licences">Models and their licences</h2>
+<p>Model files are downloaded from the sherpa-onnx project's GitHub releases and checked against the
+SHA-256 pinned in <code>app/transcription/models.py</code>. They can be copied into images or other servers:</p>
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Made by</th>
+<th>Licence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Whisper large-v3-turbo, Whisper small</td>
+<td>OpenAI</td>
+<td>MIT</td>
+</tr>
+<tr>
+<td>Parakeet TDT 0.6B v3</td>
+<td>NVIDIA</td>
+<td>CC-BY-4.0</td>
+</tr>
+<tr>
+<td>TitaNet small (speaker fingerprints)</td>
+<td>NVIDIA</td>
+<td>CC-BY-4.0</td>
+</tr>
+<tr>
+<td>pyannote segmentation 3.0</td>
+<td>CNRS (pyannote.audio)</td>
+<td>MIT</td>
+</tr>
+<tr>
+<td>Silero VAD</td>
+<td>Silero Team</td>
+<td>MIT</td>
+</tr>
+</tbody>
+</table>
+<p>CC-BY-4.0 asks for attribution: keep this table (or the same names) wherever you ship the models.
+pyannote's Hugging Face page asks visitors to share contact details before downloading, but the
+model files themselves are MIT-licensed; Vaundro uses the copy in the sherpa-onnx releases, so no
+Hugging Face account or token is needed.</p>
+    </article>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <div class="foot-grid">
+        <div class="foot-brand">
+          <a class="logo" href="/en/" aria-label="Vaundro home">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>
+            Vaundro
+          </a>
+          <p>A customer interview repository you can run yourself. Self-host it free, or let us host it.</p>
+          <p><a href="mailto:hello@vaundro.com">hello@vaundro.com</a></p>
+        </div>
+        <nav class="foot-cols" aria-label="Site">
+          <div>
+            <h2>Product</h2>
+            <ul>
+              <li><a href="https://demo.vaundro.com/">Live demo</a></li>
+              <li><a href="/en/#pricing">Pricing</a></li>
+              <li><a href="/en/get">Get Vaundro</a></li>
+              <li><a href="/en/roadmap">Roadmap</a></li>
+              <li><a href="/en/about">About</a></li>
+              <li><a href="https://app.vaundro.com/login">Sign in</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>Use cases</h2>
+            <ul>
+              <li><a href="/en/self-hosted-qualitative-research-software">Self-hosted qualitative research</a></li>
+              <li><a href="/en/customer-interview-analysis-software">Customer interview analysis</a></li>
+              <li><a href="/en/free-ux-research-repository">Free UX research repository</a></li>
+              <li><a href="/en/self-hosted-interview-transcription">Self-hosted transcription</a></li>
+              <li><a href="/en/mcp-user-research">Your interviews in Claude</a></li>
+              <li><a href="/en/on-premise-research-repository">Keep interview data on your own server</a></li>
+              <li><a href="/en/redact-interview-data-before-ai">Redact personal data before AI</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>Compare</h2>
+            <ul>
+              <li><a href="/en/dovetail-alternative">Vaundro vs Dovetail</a></li>
+              <li><a href="/en/migrate-from-dovetail">Moving from Dovetail</a></li>
+              <li><a href="/en/dovetail-ai-credits">Dovetail AI credits, explained</a></li>
+              <li><a href="/en/open-source-dovetail-alternatives">Open-source alternatives</a></li>
+              <li><a href="/en/vs-condens-aurelius">Vs Condens and Aurelius</a></li>
+              <li><a href="/en/vs-marvin">Vs Marvin</a></li>
+              <li><a href="/en/vs-looppanel">Vs Looppanel</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>Resources</h2>
+            <ul>
+              <li><a href="/en/docs/">Documentation</a></li>
+              <li><a href="/en/docs/installation">Installing Vaundro</a></li>
+              <li><a href="/en/docs/faq">Questions people ask</a></li>
+              <li><a href="/en/dovetail-export-converter">Dovetail export converter</a></li>
+              <li><a href="/en/research-repository-pricing">Research tool pricing compared</a></li>
+              <li><a href="/en/security">Security</a></li>
+              <li><a href="/en/data">Data handling</a></li>
+              <li><a href="https://github.com/launchtik/vaundro">Source on GitHub</a></li>
+            </ul>
+          </div>
+        </nav>
+      </div>
+      <div class="foot-base">
+        <p>Open source under the AGPL-3.0 license.</p>
+        <nav aria-label="Legal">
+          <a href="/terms">Terms</a>
+          <a href="/privacy-policy">Privacy Policy</a>
+          <a href="/dpa">DPA</a>
+          <a href="/privacy">Waitlist privacy notice</a>
+        </nav>
+      </div>
+    </div>
+  </footer>
+  <script src="/smooth-scroll.js?v=1ac7c73a" defer></script>
+  <script src="/pages.js?v=1ac7c73a" defer></script>
+</body>
+</html>

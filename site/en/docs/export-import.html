@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Workspace export and import · Vaundro docs</title>
+  <meta name="description" content="An owner can download a whole workspace as one zip file and load it into a workspace on another Vaundro server: from the hosted service to your own…">
+  <link rel="canonical" href="https://vaundro.com/en/docs/export-import">
+  <meta property="og:title" content="Workspace export and import · Vaundro docs">
+  <meta property="og:description" content="An owner can download a whole workspace as one zip file and load it into a workspace on another Vaundro server: from the hosted service to your own…">
+  <meta property="og:url" content="https://vaundro.com/en/docs/export-import">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Vaundro">
+  <meta property="og:image" content="https://vaundro.com/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Vaundro: every customer interview, in one place you own. The open-source research repository.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="/style.css?v=1ac7c73a">
+  <link rel="stylesheet" href="/pages.css?v=1ac7c73a">
+  <meta name="vaundro-counter" content="https://demo.vaundro.com/e">
+  <meta name="vaundro-counter" content="https://app.vaundro.com/e">
+  <script src="/count.js" defer></script>
+  <link rel="stylesheet" href="/docs/docs.css">
+  <link rel="stylesheet" href="/i18n.css?v=323d953c">
+</head>
+<body class="subpage">
+  <header class="top page">
+    <div class="wrap row">
+      <a class="logo" href="/en/" aria-label="Vaundro home">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>
+        Vaundro
+      </a>
+      <nav aria-label="Main">
+        <a href="/en/#pricing">Pricing</a>
+        <a href="/en/security">Security</a>
+        <a href="/en/docs/" aria-current="page">Docs</a>
+        <a href="https://github.com/launchtik/vaundro">GitHub</a>
+        <a href="https://app.vaundro.com/signup">Start free trial</a>
+        <a class="btn primary" href="https://demo.vaundro.com/">Try the live demo</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap docs">
+    <nav class="docs-nav" aria-label="Guides">
+      <p>Start here</p>
+      <ul>
+        <li><a href="/en/docs/hosted-guide">Using Vaundro on app.vaundro.com</a></li>
+        <li><a href="/en/docs/faq">Questions people ask</a></li>
+      </ul>
+      <p>Run it</p>
+      <ul>
+        <li><a href="/en/docs/installation">Installing Vaundro</a></li>
+        <li><a href="/en/docs/configuration">Configuration</a></li>
+        <li><a href="/en/docs/email">Email</a></li>
+        <li><a href="/en/docs/notifications">Notifications by email</a></li>
+        <li><a href="/en/docs/updating">Updating Vaundro</a></li>
+        <li><a href="/en/docs/backups">Backups and restoring</a></li>
+        <li><a href="/en/docs/webhooks">Webhooks</a></li>
+        <li><a href="/en/docs/tag-rules">Tagging rules</a></li>
+        <li><a href="/en/docs/automations">Automations</a></li>
+        <li><a href="/en/docs/redaction">Redacting sensitive details</a></li>
+        <li><a href="/en/docs/tag-suggestions">Suggested tags</a></li>
+        <li><a href="/en/docs/collections">Collections</a></li>
+        <li><a href="/en/docs/recycle-bin">Recycle bin and version history</a></li>
+        <li><a href="/en/docs/keyboard-shortcuts">Keyboard shortcuts</a></li>
+        <li><a href="/en/docs/alerts">Alerts by email</a></li>
+        <li><a href="/en/docs/error-reports">Error reports</a></li>
+        <li><a href="/en/docs/admin-dashboard">Operator dashboard</a></li>
+        <li><a href="/en/docs/troubleshooting">Troubleshooting</a></li>
+      </ul>
+      <p>AI and transcription</p>
+      <ul>
+        <li><a href="/en/docs/ai-providers">AI providers</a></li>
+        <li><a href="/en/docs/local-ai">Local AI</a></li>
+        <li><a href="/en/docs/transcription">Transcribing recordings on your own server</a></li>
+        <li><a href="/en/docs/search-by-meaning">Search by meaning</a></li>
+        <li><a href="/en/docs/semantic-search">Search by meaning: model benchmark</a></li>
+        <li><a href="/en/docs/team-ai">The team&#x27;s AI: history, instructions and question templates</a></li>
+      </ul>
+      <p>Bring your research in, and take it out</p>
+      <ul>
+        <li><a href="/en/docs/imports">Imports and moving to Vaundro</a></li>
+        <li><a href="/en/docs/export-import" aria-current="page">Workspace export and import</a></li>
+        <li><a href="/en/docs/recorder-formats">Call recorder and note-taker exports</a></li>
+        <li><a href="/en/docs/mcp">Use your interviews from Claude (MCP)</a></li>
+        <li><a href="/en/docs/api">API</a></li>
+      </ul>
+      <p>More guides</p>
+      <ul>
+        <li><a href="/en/docs/accessibility">Accessibility review</a></li>
+        <li><a href="/en/docs/client-portals">Client portals</a></li>
+        <li><a href="/en/docs/comments">Comments, mentions and the inbox</a></li>
+        <li><a href="/en/docs/decisions">Decision notes</a></li>
+        <li><a href="/en/docs/integrations">Integrations</a></li>
+        <li><a href="/en/docs/organization">Organization admin (Business)</a></li>
+        <li><a href="/en/docs/reports">Research reports</a></li>
+        <li><a href="/en/docs/retention">Retention rules</a></li>
+        <li><a href="/en/docs/roles">Roles</a></li>
+        <li><a href="/en/docs/support">Help and support requests</a></li>
+      </ul>
+    </nav>
+    <article class="prose">
+      <p class="crumb"><a href="/en/docs/">Docs</a></p>
+      <h1>Workspace export and import</h1>
+<p>An owner can download a whole workspace as one zip file and load it into a workspace on
+another Vaundro server: from the hosted service to your own server, from your own server to
+the hosted service, or between two servers you run. Both are in <strong>Workspace settings</strong>, and
+both work on every plan.</p>
+<p>To move a whole server at once, with every workspace and account, use a database backup
+instead (<a href="/en/docs/backups">backups.md</a>).</p>
+<h2 id="whats-in-an-export">What's in an export</h2>
+<table>
+<thead>
+<tr>
+<th>In the zip</th>
+<th>What it holds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>workspace.json</code></td>
+<td>The workspace, its members and roles, tags, projects, AI settings (provider, model and server, never the key), answers asked across projects, evidence checks, each member's saved searches, and the workspace's own report templates</td>
+</tr>
+<tr>
+<td><code>manifest.json</code></td>
+<td>The format version, counts, and a SHA-256 checksum of every other file</td>
+</tr>
+<tr>
+<td><code>tags.csv</code></td>
+<td>Every tag, its scope and how many highlights carry it</td>
+</tr>
+<tr>
+<td><code>projects/&lt;name&gt;/project.json</code></td>
+<td>Who may see the project if it's private, transcripts with timed segments, highlights with their tags, saved AI results, reports with findings and quotes, decision notes with evidence, links and history, and comments with who wrote them and who they mention</td>
+</tr>
+<tr>
+<td><code>projects/&lt;name&gt;/highlights.csv</code></td>
+<td>One row per highlight, for spreadsheets</td>
+</tr>
+<tr>
+<td><code>projects/&lt;name&gt;/transcripts/</code></td>
+<td>Each transcript as plain text</td>
+</tr>
+<tr>
+<td><code>README.txt</code></td>
+<td>The same layout, for whoever opens the zip</td>
+</tr>
+</tbody>
+</table>
+<p>People are named by email address in the export, because ids from one server mean nothing on
+another.</p>
+<h3 id="scheduled-exports">Scheduled exports</h3>
+<p>On <strong>Workspace settings → Scheduled exports</strong> an owner can have the export made every week or
+every month (around 03:00 UTC). The newest 4 are kept on the server for owners to download, and
+older ones are deleted. Owners can also ask for an email when a new one is ready; the email holds
+a link to the page, never anything from the workspace. Each scheduled run and each download is in
+the activity log, and the interviews in it are in the transcript access log. Turning it off
+deletes the kept exports. On the hosted service this is on the Team and Business plans; the API
+is <code>GET</code> and <code>PUT /api/v1/workspaces/{id}/export-schedule</code>.</p>
+<h3 id="whats-never-exported">What's never exported</h3>
+<ul>
+<li><strong>Secrets</strong>: AI keys, passwords, two-factor secrets and recovery codes, API tokens, sign-in
+    sessions, invite links, email sign-in links and links that share a report outside the
+    workspace (and their view log). They stay on the server that has them.</li>
+<li><strong>Recordings</strong>: Vaundro doesn't keep recordings. Audio is deleted once it's transcribed, so
+    there's nothing to export. A transcript's link to where its recording lives (its recording
+    URL) is exported.</li>
+<li><strong>The server's own records</strong>: the activity log and the transcript access log stay on the
+    server where things happened (the import adds its own entries on the new server). So do
+    billing, usage counts, backup records and each person's notification inbox.</li>
+<li><strong>The recycle bin and earlier versions</strong>: deleted items waiting in the recycle bin, and the
+    earlier versions of reports and decision notes, stay on the server. The export holds
+    everything as it is now; restore an item from the bin first if you want it exported. On
+    the new server, version history starts from the imported text.</li>
+</ul>
+<p><code>app/export.py</code> lists every table it leaves out, with the reason, and a test fails if a new
+table is neither exported nor on that list.</p>
+<h2 id="importing">Importing</h2>
+<p>An import goes into an <strong>empty workspace</strong>: one with no projects, tags, saved searches or AI
+answers yet. It never mixes with or overwrites research that's already there. On the hosted
+service, create the workspace (and choose its plan) first, then import into it.</p>
+<ol>
+<li>Open the new workspace's <strong>Settings</strong> and find <strong>Import</strong>.</li>
+<li>Choose the export's zip file and select <strong>Check the file</strong>. Vaundro reads the whole file
+    and shows what it would bring in. Nothing is written yet.</li>
+<li>Choose the file again and select <strong>Import</strong>.</li>
+</ol>
+<p>Vaundro checks everything before it writes anything. If any part of the file is wrong, nothing
+is imported and the page says what's wrong. It refuses:</p>
+<ul>
+<li>a file that isn't a Vaundro workspace export, or is damaged;</li>
+<li>a format-2 export whose files don't match their checksums (it was edited or damaged after
+    export; export it again from the original server);</li>
+<li>an export from a newer Vaundro than this server (update this server first,
+    <a href="/en/docs/updating">updating.md</a>);</li>
+<li>a zip larger than <code>IMPORT_MAX_MB</code> (500 MB by default), or one that would unpack to more than
+    2 GB.</li>
+</ul>
+<p>Exports in the older format 1 (made before December 2026) import too, but that format didn't
+keep who could see private projects, saved searches or @mentions.</p>
+<h3 id="members-and-private-projects">Members and private projects</h3>
+<ul>
+<li>You become the importing workspace's owner as usual. Other members are added <strong>only if you
+    tick</strong> "Add the export's members who already have an account here", and only people who
+    already have a confirmed account on this server. Nobody is invited or emailed.</li>
+<li>On the hosted service, if the plan has no room for another editor, that person joins as a
+    viewer and gets their role back when there is room, as for any other member.</li>
+<li>People without an account here are listed after the check. Their comments keep their name,
+    shown as written by them; they can sign up and be invited later.</li>
+<li><strong>Private projects stay private.</strong> Only the people on the project's list in the export who
+    are members here can see it, as well as owners. Nobody else is added to it.</li>
+<li>Saved searches come back for the members who were added. @mentions come back for members;
+    nobody gets a notification for an old mention.</li>
+</ul>
+<h3 id="ids">Ids</h3>
+<p>Projects, interviews, highlights and the rest keep their ids when this server doesn't have them
+yet, so links such as <code>/w/&lt;workspace&gt;/p/&lt;id&gt;</code> keep working. When an id is already taken (for
+example, importing a copy back into the same server), it gets a new one, and every reference
+inside the export, including those inside saved AI results, follows it.</p>
+<h3 id="ai-settings">AI settings</h3>
+<p>The provider, model and server come back if the new workspace has no AI set up yet. The key
+never does: enter it again under <strong>AI settings</strong>. A local or private-network AI server isn't
+set up on the hosted service, the same rule as when you set one by hand.</p>
+<h2 id="the-api">The API</h2>
+<p>Owners can do both with an API token:</p>
+<pre><code class="language-sh"># Export
+curl -H &quot;Authorization: Bearer $TOKEN&quot; -o export.zip $URL/api/v1/workspaces/WORKSPACE_ID/export
+
+# Check an export against an empty workspace (writes nothing)
+curl -H &quot;Authorization: Bearer $TOKEN&quot; -F file=@export.zip \
+  &quot;$URL/api/v1/workspaces/WORKSPACE_ID/import?dry_run=true&amp;add_members=true&quot;
+
+# Import it
+curl -H &quot;Authorization: Bearer $TOKEN&quot; -F file=@export.zip \
+  &quot;$URL/api/v1/workspaces/WORKSPACE_ID/import?add_members=true&quot;
+</code></pre>
+<p>The answer has <code>imported</code>, a one-line <code>summary</code>, <code>counts</code>, the members added, added as viewers
+(<code>members_paused</code>), without an account here (<code>members_not_on_this_server</code>) and not added
+because <code>add_members</code> was false (<code>members_not_added</code>), <code>ids_replaced</code> and <code>notes</code>. A file that
+can't be imported gets <code>422</code> with the reason in <code>detail</code>, and nothing is written.</p>
+<p>Both the export and the import are recorded in the activity log.</p>
+    </article>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <div class="foot-grid">
+        <div class="foot-brand">
+          <a class="logo" href="/en/" aria-label="Vaundro home">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>
+            Vaundro
+          </a>
+          <p>A customer interview repository you can run yourself. Self-host it free, or let us host it.</p>
+          <p><a href="mailto:hello@vaundro.com">hello@vaundro.com</a></p>
+        </div>
+        <nav class="foot-cols" aria-label="Site">
+          <div>
+            <h2>Product</h2>
+            <ul>
+              <li><a href="https://demo.vaundro.com/">Live demo</a></li>
+              <li><a href="/en/#pricing">Pricing</a></li>
+              <li><a href="/en/get">Get Vaundro</a></li>
+              <li><a href="/en/roadmap">Roadmap</a></li>
+              <li><a href="/en/about">About</a></li>
+              <li><a href="https://app.vaundro.com/login">Sign in</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>Use cases</h2>
+            <ul>
+              <li><a href="/en/self-hosted-qualitative-research-software">Self-hosted qualitative research</a></li>
+              <li><a href="/en/customer-interview-analysis-software">Customer interview analysis</a></li>
+              <li><a href="/en/free-ux-research-repository">Free UX research repository</a></li>
+              <li><a href="/en/self-hosted-interview-transcription">Self-hosted transcription</a></li>
+              <li><a href="/en/mcp-user-research">Your interviews in Claude</a></li>
+              <li><a href="/en/on-premise-research-repository">Keep interview data on your own server</a></li>
+              <li><a href="/en/redact-interview-data-before-ai">Redact personal data before AI</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>Compare</h2>
+            <ul>
+              <li><a href="/en/dovetail-alternative">Vaundro vs Dovetail</a></li>
+              <li><a href="/en/migrate-from-dovetail">Moving from Dovetail</a></li>
+              <li><a href="/en/dovetail-ai-credits">Dovetail AI credits, explained</a></li>
+              <li><a href="/en/open-source-dovetail-alternatives">Open-source alternatives</a></li>
+              <li><a href="/en/vs-condens-aurelius">Vs Condens and Aurelius</a></li>
+              <li><a href="/en/vs-marvin">Vs Marvin</a></li>
+              <li><a href="/en/vs-looppanel">Vs Looppanel</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>Resources</h2>
+            <ul>
+              <li><a href="/en/docs/">Documentation</a></li>
+              <li><a href="/en/docs/installation">Installing Vaundro</a></li>
+              <li><a href="/en/docs/faq">Questions people ask</a></li>
+              <li><a href="/en/dovetail-export-converter">Dovetail export converter</a></li>
+              <li><a href="/en/research-repository-pricing">Research tool pricing compared</a></li>
+              <li><a href="/en/security">Security</a></li>
+              <li><a href="/en/data">Data handling</a></li>
+              <li><a href="https://github.com/launchtik/vaundro">Source on GitHub</a></li>
+            </ul>
+          </div>
+        </nav>
+      </div>
+      <div class="foot-base">
+        <p>Open source under the AGPL-3.0 license.</p>
+        <nav aria-label="Legal">
+          <a href="/terms">Terms</a>
+          <a href="/privacy-policy">Privacy Policy</a>
+          <a href="/dpa">DPA</a>
+          <a href="/privacy">Waitlist privacy notice</a>
+        </nav>
+      </div>
+    </div>
+  </footer>
+  <script src="/smooth-scroll.js?v=1ac7c73a" defer></script>
+  <script src="/pages.js?v=1ac7c73a" defer></script>
+</body>
+</html>

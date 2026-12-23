@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Alerts by email · Vaundro docs</title>
+  <meta name="description" content="Get an email when your Vaundro server stops answering, errors pile up, a backup fails, recordings wait, email fails or a day costs far more than usual.">
+  <link rel="canonical" href="https://vaundro.com/en/docs/alerts">
+  <meta property="og:title" content="Alerts by email · Vaundro docs">
+  <meta property="og:description" content="Get an email when your Vaundro server stops answering, errors pile up, a backup fails, recordings wait, email fails or a day costs far more than usual.">
+  <meta property="og:url" content="https://vaundro.com/en/docs/alerts">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Vaundro">
+  <meta property="og:image" content="https://vaundro.com/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Vaundro: every customer interview, in one place you own. The open-source research repository.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="/style.css?v=1ac7c73a">
+  <link rel="stylesheet" href="/pages.css?v=1ac7c73a">
+  <meta name="vaundro-counter" content="https://demo.vaundro.com/e">
+  <meta name="vaundro-counter" content="https://app.vaundro.com/e">
+  <script src="/count.js" defer></script>
+  <link rel="stylesheet" href="/docs/docs.css">
+  <link rel="stylesheet" href="/i18n.css?v=323d953c">
+</head>
+<body class="subpage">
+  <header class="top page">
+    <div class="wrap row">
+      <a class="logo" href="/en/" aria-label="Vaundro home">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>
+        Vaundro
+      </a>
+      <nav aria-label="Main">
+        <a href="/en/#pricing">Pricing</a>
+        <a href="/en/security">Security</a>
+        <a href="/en/docs/" aria-current="page">Docs</a>
+        <a href="https://github.com/launchtik/vaundro">GitHub</a>
+        <a href="https://app.vaundro.com/signup">Start free trial</a>
+        <a class="btn primary" href="https://demo.vaundro.com/">Try the live demo</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap docs">
+    <nav class="docs-nav" aria-label="Guides">
+      <p>Start here</p>
+      <ul>
+        <li><a href="/en/docs/hosted-guide">Using Vaundro on app.vaundro.com</a></li>
+        <li><a href="/en/docs/faq">Questions people ask</a></li>
+      </ul>
+      <p>Run it</p>
+      <ul>
+        <li><a href="/en/docs/installation">Installing Vaundro</a></li>
+        <li><a href="/en/docs/configuration">Configuration</a></li>
+        <li><a href="/en/docs/email">Email</a></li>
+        <li><a href="/en/docs/notifications">Notifications by email</a></li>
+        <li><a href="/en/docs/updating">Updating Vaundro</a></li>
+        <li><a href="/en/docs/backups">Backups and restoring</a></li>
+        <li><a href="/en/docs/webhooks">Webhooks</a></li>
+        <li><a href="/en/docs/tag-rules">Tagging rules</a></li>
+        <li><a href="/en/docs/automations">Automations</a></li>
+        <li><a href="/en/docs/redaction">Redacting sensitive details</a></li>
+        <li><a href="/en/docs/tag-suggestions">Suggested tags</a></li>
+        <li><a href="/en/docs/collections">Collections</a></li>
+        <li><a href="/en/docs/recycle-bin">Recycle bin and version history</a></li>
+        <li><a href="/en/docs/keyboard-shortcuts">Keyboard shortcuts</a></li>
+        <li><a href="/en/docs/alerts" aria-current="page">Alerts by email</a></li>
+        <li><a href="/en/docs/error-reports">Error reports</a></li>
+        <li><a href="/en/docs/admin-dashboard">Operator dashboard</a></li>
+        <li><a href="/en/docs/troubleshooting">Troubleshooting</a></li>
+      </ul>
+      <p>AI and transcription</p>
+      <ul>
+        <li><a href="/en/docs/ai-providers">AI providers</a></li>
+        <li><a href="/en/docs/local-ai">Local AI</a></li>
+        <li><a href="/en/docs/transcription">Transcribing recordings on your own server</a></li>
+        <li><a href="/en/docs/search-by-meaning">Search by meaning</a></li>
+        <li><a href="/en/docs/semantic-search">Search by meaning: model benchmark</a></li>
+        <li><a href="/en/docs/team-ai">The team&#x27;s AI: history, instructions and question templates</a></li>
+      </ul>
+      <p>Bring your research in, and take it out</p>
+      <ul>
+        <li><a href="/en/docs/imports">Imports and moving to Vaundro</a></li>
+        <li><a href="/en/docs/export-import">Workspace export and import</a></li>
+        <li><a href="/en/docs/recorder-formats">Call recorder and note-taker exports</a></li>
+        <li><a href="/en/docs/mcp">Use your interviews from Claude (MCP)</a></li>
+        <li><a href="/en/docs/api">API</a></li>
+      </ul>
+      <p>More guides</p>
+      <ul>
+        <li><a href="/en/docs/accessibility">Accessibility review</a></li>
+        <li><a href="/en/docs/client-portals">Client portals</a></li>
+        <li><a href="/en/docs/comments">Comments, mentions and the inbox</a></li>
+        <li><a href="/en/docs/decisions">Decision notes</a></li>
+        <li><a href="/en/docs/integrations">Integrations</a></li>
+        <li><a href="/en/docs/organization">Organization admin (Business)</a></li>
+        <li><a href="/en/docs/reports">Research reports</a></li>
+        <li><a href="/en/docs/retention">Retention rules</a></li>
+        <li><a href="/en/docs/roles">Roles</a></li>
+        <li><a href="/en/docs/support">Help and support requests</a></li>
+      </ul>
+    </nav>
+    <article class="prose">
+      <p class="crumb"><a href="/en/docs/">Docs</a></p>
+      <h1>Alerts by email</h1>
+<p>Vaundro can email you when something on the server breaks, so you hear about it before the
+people using it do. It sends an email when:</p>
+<ul>
+<li><strong>the site stops answering</strong> (with <code>ALERT_WATCH_URL</code>, see below),</li>
+<li><strong>server errors pile up</strong>: <code>ALERT_ERROR_THRESHOLD</code> or more in one check,</li>
+<li><strong>the nightly database copy</strong> hasn't succeeded for over a day, is set up but can't run, or the
+    newest copy is less than half the size of the one before (<a href="/en/docs/backups#what-each-nightly-run-checks">backups.md</a>),</li>
+<li><strong>copying Railway's audit log</strong> has stopped (<a href="/en/docs/backups#railway">backups.md</a>),</li>
+<li><strong>recordings wait</strong> more than 15 minutes with no transcription worker running
+    (<a href="/en/docs/transcription">transcription.md</a>), or more than an hour while a worker runs,</li>
+<li><strong>a recording fails because of the server</strong> even after it was tried again (see below),</li>
+<li><strong>email fails</strong>: sends that don't go out, or bounces and spam reports above the rates at which
+    Resend starts limiting an account,</li>
+<li><strong>a day costs far more than usual</strong>: transcription hours or emails sent.</li>
+</ul>
+<p>A problem sends one email, the same email again every <code>ALERT_REPEAT_HOURS</code> while it lasts,
+and a short "Resolved" email when it's fixed. Two containers, or a restart, don't send it
+twice. Alerts never include interview content, names or email addresses: only what failed,
+where (a route such as <code>/p/{slug}</code>, never the full address) and how often.</p>
+<h2 id="turning-it-on">Turning it on</h2>
+<ol>
+<li>Set up <a href="/en/docs/email">email</a> first: alerts use the same settings. <code>BASE_URL</code> isn't
+    needed for alerts.</li>
+<li>Set <code>ALERT_EMAIL</code> to the address that should get them, and restart.</li>
+<li>Send a test: <code>vaundro alerts test</code>. <code>vaundro alerts check</code> runs the checks once and
+    prints what it finds.</li>
+</ol>
+<h2 id="watching-that-the-site-is-up">Watching that the site is up</h2>
+<p>A server can't email you that it's down. Run the check from somewhere else and point
+<code>ALERT_WATCH_URL</code> at the web app's <code>/healthz</code> (it answers <code>{"status": "ok"}</code> when the app and
+its database work):</p>
+<ul>
+<li><strong>On Railway with a transcription worker:</strong> set <code>ALERT_EMAIL</code> and the email settings on
+    the worker service too, and <code>ALERT_WATCH_URL=https://your-app.example.com/healthz</code> there.
+    The worker then watches the web app, and the web app runs the other checks.</li>
+<li><strong>From outside your host:</strong> this is the only way to hear about the host itself going down.
+    A free uptime monitor (UptimeRobot, Better Stack, Cloudflare health checks and others) can
+    check <code>/healthz</code> every few minutes and email you. Use one as well as the above.</li>
+</ul>
+<p>The site counts as down after two failed checks in a row, 15 seconds each.</p>
+<h2 id="settings">Settings</h2>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ALERT_EMAIL</code></td>
+<td>none</td>
+<td>Where alerts go. Turns alerts on once email is set up</td>
+</tr>
+<tr>
+<td><code>ALERT_WATCH_URL</code></td>
+<td>none</td>
+<td>An address to check every time, usually another service's <code>/healthz</code></td>
+</tr>
+<tr>
+<td><code>ALERT_CHECK_MINUTES</code></td>
+<td><code>5</code></td>
+<td>How often to check</td>
+</tr>
+<tr>
+<td><code>ALERT_REPEAT_HOURS</code></td>
+<td><code>12</code></td>
+<td>How often to repeat an alert while the problem lasts</td>
+</tr>
+<tr>
+<td><code>ALERT_ERROR_THRESHOLD</code></td>
+<td><code>5</code></td>
+<td>Server errors in one check before an alert</td>
+</tr>
+<tr>
+<td><code>ALERT_EMAIL_FAILURES</code></td>
+<td><code>3</code></td>
+<td>Emails that couldn't be sent in about an hour before an alert</td>
+</tr>
+<tr>
+<td><code>ALERT_SPIKE_FACTOR</code></td>
+<td><code>3</code></td>
+<td>A day with this many times the usual daily transcription or email counts as a spike</td>
+</tr>
+<tr>
+<td><code>ALERT_SPIKE_MIN_HOURS</code></td>
+<td><code>3</code></td>
+<td>...and only with at least this many hours transcribed that day</td>
+</tr>
+<tr>
+<td><code>ALERT_SPIKE_MIN_EMAILS</code></td>
+<td><code>60</code></td>
+<td>...or at least this many emails sent that day</td>
+</tr>
+<tr>
+<td><code>ALERT_SUPPORT_HOURS</code></td>
+<td><code>4</code></td>
+<td>Email the operators this long before a support reply is due (0 = off)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="automatic-responses">Automatic responses</h2>
+<p>Some problems are handled before anyone is emailed:</p>
+<ul>
+<li><strong>A recording that stops or crashes is tried again.</strong> If a transcription stops reporting progress for
+    10 minutes (the worker restarted or ran out of memory) or fails with an error that isn't about the
+    file, it goes back in the queue with the recording it already has. Nobody has to upload it again. If
+    the second try fails too, the recording is marked failed, the person who uploaded it sees why, and
+    you get one alert: "N recording(s) failed to transcribe after a retry". An error about the file itself
+    (no sound track, no speech) isn't retried and isn't an alert: it's the uploader's to fix. /ops shows
+    how many were retried and how many failed because of the server in the last 7 days.</li>
+<li><strong>Every email is counted.</strong> Vaundro keeps, per hour, how many emails were sent and how many couldn't be
+    sent (counts only, never an address or a subject). <code>ALERT_EMAIL_FAILURES</code> failed sends in about an
+    hour is an alert. That alert is sent through the same email, so it may not reach you while sending is
+    broken; /ops shows the counts and the open alert either way. An outside uptime monitor is still the
+    only check that doesn't depend on the server.</li>
+<li><strong>Support replies.</strong> When a support request's reply is due within <code>ALERT_SUPPORT_HOURS</code> (4), each
+    operator in <code>OPERATOR_EMAILS</code> (or <code>ALERT_EMAIL</code> when none are set) gets one email with the request's
+    number, subject, deadline and a link to answer it: never the customer's words or address. One per
+    deadline: a customer's new message sets a new deadline and a new reminder. A request past its
+    deadline is an alert (<a href="/en/docs/support#reminders">support.md</a>). This runs with the alert checks, so it
+    needs <code>ALERT_EMAIL</code> and <code>BASE_URL</code> set.</li>
+<li><strong>Cost spikes.</strong> Once a check, the last 24 hours are compared with the daily average of the 7 days
+    before: hours transcribed (the worker's CPU time, the one thing a hosted server pays for per use) and
+    emails sent (Resend's plans have daily and monthly limits). A day at <code>ALERT_SPIKE_FACTOR</code> times the
+    average is an alert, but only above <code>ALERT_SPIKE_MIN_HOURS</code> hours or <code>ALERT_SPIKE_MIN_EMAILS</code> emails,
+    so a quiet server isn't alarmed by its first busy day. Plans cap each workspace's hours, so a spike
+    is server load, not a bill.</li>
+<li><strong>Late support requests.</strong> A <a href="/en/docs/support">support request</a> past its reply deadline is an alert: "N support
+    request(s) past their reply time", with no names or subjects.</li>
+</ul>
+<h3 id="email-bounces">Email bounces</h3>
+<p>A send that Resend accepts can still bounce later, or be reported as spam. Resend tells Vaundro through
+a webhook:</p>
+<ol>
+<li>In Resend, open <strong>Webhooks</strong>, <strong>Add webhook</strong>, endpoint <code>https://your-app.example.com/hooks/resend</code>,
+    events <code>email.bounced</code>, <code>email.complained</code> and <code>email.failed</code>.</li>
+<li>Copy the webhook's <strong>signing secret</strong> (<code>whsec_...</code>) into <code>RESEND_WEBHOOK_SECRET</code> and restart.</li>
+</ol>
+<p>Vaundro reads only the event type and adds it to the hour's counts; the address and subject in the
+event are never stored or logged. Over the last 24 hours, with at least 30 emails sent, 3% bounces or
+0.1% spam reports is an alert (Resend reviews accounts at about 4% and 0.08%). Any spam report is an
+alert while fewer emails go out. Without the secret, <code>/hooks/resend</code> answers 404.</p>
+    </article>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <div class="foot-grid">
+        <div class="foot-brand">
+          <a class="logo" href="/en/" aria-label="Vaundro home">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>
+            Vaundro
+          </a>
+          <p>A customer interview repository you can run yourself. Self-host it free, or let us host it.</p>
+          <p><a href="mailto:hello@vaundro.com">hello@vaundro.com</a></p>
+        </div>
+        <nav class="foot-cols" aria-label="Site">
+          <div>
+            <h2>Product</h2>
+            <ul>
+              <li><a href="https://demo.vaundro.com/">Live demo</a></li>
+              <li><a href="/en/#pricing">Pricing</a></li>
+              <li><a href="/en/get">Get Vaundro</a></li>
+              <li><a href="/en/roadmap">Roadmap</a></li>
+              <li><a href="/en/about">About</a></li>
+              <li><a href="https://app.vaundro.com/login">Sign in</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>Use cases</h2>
+            <ul>
+              <li><a href="/en/self-hosted-qualitative-research-software">Self-hosted qualitative research</a></li>
+              <li><a href="/en/customer-interview-analysis-software">Customer interview analysis</a></li>
+              <li><a href="/en/free-ux-research-repository">Free UX research repository</a></li>
+              <li><a href="/en/self-hosted-interview-transcription">Self-hosted transcription</a></li>
+              <li><a href="/en/mcp-user-research">Your interviews in Claude</a></li>
+              <li><a href="/en/on-premise-research-repository">Keep interview data on your own server</a></li>
+              <li><a href="/en/redact-interview-data-before-ai">Redact personal data before AI</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>Compare</h2>
+            <ul>
+              <li><a href="/en/dovetail-alternative">Vaundro vs Dovetail</a></li>
+              <li><a href="/en/migrate-from-dovetail">Moving from Dovetail</a></li>
+              <li><a href="/en/dovetail-ai-credits">Dovetail AI credits, explained</a></li>
+              <li><a href="/en/open-source-dovetail-alternatives">Open-source alternatives</a></li>
+              <li><a href="/en/vs-condens-aurelius">Vs Condens and Aurelius</a></li>
+              <li><a href="/en/vs-marvin">Vs Marvin</a></li>
+              <li><a href="/en/vs-looppanel">Vs Looppanel</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>Resources</h2>
+            <ul>
+              <li><a href="/en/docs/">Documentation</a></li>
+              <li><a href="/en/docs/installation">Installing Vaundro</a></li>
+              <li><a href="/en/docs/faq">Questions people ask</a></li>
+              <li><a href="/en/dovetail-export-converter">Dovetail export converter</a></li>
+              <li><a href="/en/research-repository-pricing">Research tool pricing compared</a></li>
+              <li><a href="/en/security">Security</a></li>
+              <li><a href="/en/data">Data handling</a></li>
+              <li><a href="https://github.com/launchtik/vaundro">Source on GitHub</a></li>
+            </ul>
+          </div>
+        </nav>
+      </div>
+      <div class="foot-base">
+        <p>Open source under the AGPL-3.0 license.</p>
+        <nav aria-label="Legal">
+          <a href="/terms">Terms</a>
+          <a href="/privacy-policy">Privacy Policy</a>
+          <a href="/dpa">DPA</a>
+          <a href="/privacy">Waitlist privacy notice</a>
+        </nav>
+      </div>
+    </div>
+  </footer>
+  <script src="/smooth-scroll.js?v=1ac7c73a" defer></script>
+  <script src="/pages.js?v=1ac7c73a" defer></script>
+</body>
+</html>

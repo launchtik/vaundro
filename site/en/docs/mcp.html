@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Use your interviews from Claude (MCP) · Vaundro docs</title>
+  <meta name="description" content="Vaundro includes a read-only MCP server. With it, Claude (Claude Code or Claude Desktop) or another MCP client can search your interviews and quote them…">
+  <link rel="canonical" href="https://vaundro.com/en/docs/mcp">
+  <meta property="og:title" content="Use your interviews from Claude (MCP) · Vaundro docs">
+  <meta property="og:description" content="Vaundro includes a read-only MCP server. With it, Claude (Claude Code or Claude Desktop) or another MCP client can search your interviews and quote them…">
+  <meta property="og:url" content="https://vaundro.com/en/docs/mcp">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Vaundro">
+  <meta property="og:image" content="https://vaundro.com/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Vaundro: every customer interview, in one place you own. The open-source research repository.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="/style.css?v=1ac7c73a">
+  <link rel="stylesheet" href="/pages.css?v=1ac7c73a">
+  <meta name="vaundro-counter" content="https://demo.vaundro.com/e">
+  <meta name="vaundro-counter" content="https://app.vaundro.com/e">
+  <script src="/count.js" defer></script>
+  <link rel="stylesheet" href="/docs/docs.css">
+  <link rel="stylesheet" href="/i18n.css?v=323d953c">
+</head>
+<body class="subpage">
+  <header class="top page">
+    <div class="wrap row">
+      <a class="logo" href="/en/" aria-label="Vaundro home">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>
+        Vaundro
+      </a>
+      <nav aria-label="Main">
+        <a href="/en/#pricing">Pricing</a>
+        <a href="/en/security">Security</a>
+        <a href="/en/docs/" aria-current="page">Docs</a>
+        <a href="https://github.com/launchtik/vaundro">GitHub</a>
+        <a href="https://app.vaundro.com/signup">Start free trial</a>
+        <a class="btn primary" href="https://demo.vaundro.com/">Try the live demo</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap docs">
+    <nav class="docs-nav" aria-label="Guides">
+      <p>Start here</p>
+      <ul>
+        <li><a href="/en/docs/hosted-guide">Using Vaundro on app.vaundro.com</a></li>
+        <li><a href="/en/docs/faq">Questions people ask</a></li>
+      </ul>
+      <p>Run it</p>
+      <ul>
+        <li><a href="/en/docs/installation">Installing Vaundro</a></li>
+        <li><a href="/en/docs/configuration">Configuration</a></li>
+        <li><a href="/en/docs/email">Email</a></li>
+        <li><a href="/en/docs/notifications">Notifications by email</a></li>
+        <li><a href="/en/docs/updating">Updating Vaundro</a></li>
+        <li><a href="/en/docs/backups">Backups and restoring</a></li>
+        <li><a href="/en/docs/webhooks">Webhooks</a></li>
+        <li><a href="/en/docs/tag-rules">Tagging rules</a></li>
+        <li><a href="/en/docs/automations">Automations</a></li>
+        <li><a href="/en/docs/redaction">Redacting sensitive details</a></li>
+        <li><a href="/en/docs/tag-suggestions">Suggested tags</a></li>
+        <li><a href="/en/docs/collections">Collections</a></li>
+        <li><a href="/en/docs/recycle-bin">Recycle bin and version history</a></li>
+        <li><a href="/en/docs/keyboard-shortcuts">Keyboard shortcuts</a></li>
+        <li><a href="/en/docs/alerts">Alerts by email</a></li>
+        <li><a href="/en/docs/error-reports">Error reports</a></li>
+        <li><a href="/en/docs/admin-dashboard">Operator dashboard</a></li>
+        <li><a href="/en/docs/troubleshooting">Troubleshooting</a></li>
+      </ul>
+      <p>AI and transcription</p>
+      <ul>
+        <li><a href="/en/docs/ai-providers">AI providers</a></li>
+        <li><a href="/en/docs/local-ai">Local AI</a></li>
+        <li><a href="/en/docs/transcription">Transcribing recordings on your own server</a></li>
+        <li><a href="/en/docs/search-by-meaning">Search by meaning</a></li>
+        <li><a href="/en/docs/semantic-search">Search by meaning: model benchmark</a></li>
+        <li><a href="/en/docs/team-ai">The team&#x27;s AI: history, instructions and question templates</a></li>
+      </ul>
+      <p>Bring your research in, and take it out</p>
+      <ul>
+        <li><a href="/en/docs/imports">Imports and moving to Vaundro</a></li>
+        <li><a href="/en/docs/export-import">Workspace export and import</a></li>
+        <li><a href="/en/docs/recorder-formats">Call recorder and note-taker exports</a></li>
+        <li><a href="/en/docs/mcp" aria-current="page">Use your interviews from Claude (MCP)</a></li>
+        <li><a href="/en/docs/api">API</a></li>
+      </ul>
+      <p>More guides</p>
+      <ul>
+        <li><a href="/en/docs/accessibility">Accessibility review</a></li>
+        <li><a href="/en/docs/client-portals">Client portals</a></li>
+        <li><a href="/en/docs/comments">Comments, mentions and the inbox</a></li>
+        <li><a href="/en/docs/decisions">Decision notes</a></li>
+        <li><a href="/en/docs/integrations">Integrations</a></li>
+        <li><a href="/en/docs/organization">Organization admin (Business)</a></li>
+        <li><a href="/en/docs/reports">Research reports</a></li>
+        <li><a href="/en/docs/retention">Retention rules</a></li>
+        <li><a href="/en/docs/roles">Roles</a></li>
+        <li><a href="/en/docs/support">Help and support requests</a></li>
+      </ul>
+    </nav>
+    <article class="prose">
+      <p class="crumb"><a href="/en/docs/">Docs</a></p>
+      <h1>Use your interviews from Claude (MCP)</h1>
+<p>Vaundro includes a read-only <a href="https://modelcontextprotocol.io">MCP</a> server. With it, Claude
+(Claude Code or Claude Desktop) or another MCP client can search your interviews and quote
+them in its answers.</p>
+<p>It gives the assistant six tools:</p>
+<table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>list_projects</code></td>
+<td>The projects the account can see, optionally in one workspace</td>
+</tr>
+<tr>
+<td><code>list_transcripts</code></td>
+<td>The interviews in a project</td>
+</tr>
+<tr>
+<td><code>search</code></td>
+<td>Full-text search across transcripts and highlights, by project, workspace or tag</td>
+</tr>
+<tr>
+<td><code>get_transcript</code></td>
+<td>One interview's text, in parts of up to 40,000 characters</td>
+</tr>
+<tr>
+<td><code>list_tags</code></td>
+<td>Tags with how many highlights, interviews and participants each has</td>
+</tr>
+<tr>
+<td><code>get_highlights</code></td>
+<td>A project's highlights, optionally with one tag</td>
+</tr>
+</tbody>
+</table>
+<p>It never changes data and never calls an AI provider itself: the assistant does the thinking,
+Vaundro only answers its questions.</p>
+<h2 id="what-the-assistant-can-see">What the assistant can see</h2>
+<p>The server acts as one Vaundro account, through that account's API token. The assistant sees
+exactly the workspaces that account sees, and nothing else. Private projects that account
+isn't on stay hidden from it here too. Anything it reads goes to the assistant's own AI
+provider under that assistant's terms, not Vaundro's: think of it like copying the text into
+that assistant yourself. Each <code>get_transcript</code> call is recorded in the workspace's transcript
+access log. The <a href="/en/data#mcp">data page</a> says more.</p>
+<h2 id="1-make-a-token">1. Make a token</h2>
+<p>In Vaundro, open <strong>Account</strong>, API tokens, and create a token with the scope <strong>read</strong>. It is
+shown once; copy it (it starts with <code>vd_</code>). Delete it there when you stop using it. A password reset or turning on two-factor sign-in deletes the
+account's tokens, so make a new one after either. A write token
+works too, but MCP never needs more.</p>
+<h2 id="2-pick-how-claude-reaches-vaundro">2. Pick how Claude reaches Vaundro</h2>
+<table>
+<thead>
+<tr>
+<th>Your setup</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The hosted service at app.vaundro.com</td>
+<td><a href="#over-http">Over HTTP</a>, with <code>https://app.vaundro.com/mcp</code></td>
+</tr>
+<tr>
+<td>Vaundro over HTTPS with <code>MCP_HTTP=true</code> on a server you run</td>
+<td><a href="#over-http">Over HTTP</a></td>
+</tr>
+<tr>
+<td>Vaundro in Docker on the same machine as Claude</td>
+<td><a href="#docker-on-one-machine">Docker, on one machine</a></td>
+</tr>
+<tr>
+<td>Vaundro installed without Docker on the same machine</td>
+<td><a href="#without-docker">Without Docker</a></td>
+</tr>
+</tbody>
+</table>
+<h3 id="over-http">Over HTTP</h3>
+<p>On the hosted service this is already on: use <code>https://app.vaundro.com/mcp</code> in the examples below.</p>
+<p>On your own server, set <code>MCP_HTTP=true</code> and restart. The web app then also answers MCP at <code>/mcp</code>
+behind its own HTTPS, for example <code>https://research.example.com/mcp</code>. It is stateless and
+answers in plain JSON, so it works behind any proxy and with more than one web process.</p>
+<p><strong>Claude Code:</strong></p>
+<pre><code class="language-sh">claude mcp add --transport http vaundro https://research.example.com/mcp \
+  --header &quot;Authorization: Bearer vd_...&quot;
+</code></pre>
+<p><strong>Claude Desktop</strong> connects to MCP servers on your own computer, so it reaches an HTTP server
+through the small <code>mcp-remote</code> bridge (it needs <a href="https://nodejs.org">Node.js</a>). Open Settings,
+Developer, Edit config, add this to <code>claude_desktop_config.json</code> and restart Claude:</p>
+<pre><code class="language-json">{
+  &quot;mcpServers&quot;: {
+    &quot;vaundro&quot;: {
+      &quot;command&quot;: &quot;npx&quot;,
+      &quot;args&quot;: [&quot;-y&quot;, &quot;mcp-remote&quot;, &quot;https://research.example.com/mcp&quot;,
+               &quot;--header&quot;, &quot;Authorization:${VAUNDRO_AUTH}&quot;],
+      &quot;env&quot;: { &quot;VAUNDRO_AUTH&quot;: &quot;Bearer vd_...&quot; }
+    }
+  }
+}
+</code></pre>
+<p>Requests without a valid token get 401.</p>
+<p>Claude's Connectors settings on claude.ai expect a sign-in through OAuth. Vaundro's MCP server
+takes an API token instead, so it can't be added there yet; use Claude Code or Claude Desktop.</p>
+<p>To run MCP over HTTP as its own process instead of inside the web app (for example on
+<code>http://localhost:8001/mcp</code>):</p>
+<pre><code class="language-sh">python -m app.mcp_server --http --port 8001
+</code></pre>
+<p>Put it behind HTTPS like the app if anything outside the machine uses it.</p>
+<h3 id="docker-on-one-machine">Docker, on one machine</h3>
+<p><strong>Claude Code:</strong></p>
+<pre><code class="language-sh">claude mcp add vaundro -- docker compose -f /path/to/vaundro/docker-compose.yml exec -T -e VAUNDRO_TOKEN=vd_... api python -m app.mcp_server
+</code></pre>
+<p><strong>Claude Desktop</strong> (<code>claude_desktop_config.json</code>, then restart Claude):</p>
+<pre><code class="language-json">{
+  &quot;mcpServers&quot;: {
+    &quot;vaundro&quot;: {
+      &quot;command&quot;: &quot;docker&quot;,
+      &quot;args&quot;: [&quot;compose&quot;, &quot;-f&quot;, &quot;/path/to/vaundro/docker-compose.yml&quot;, &quot;exec&quot;, &quot;-T&quot;,
+               &quot;-e&quot;, &quot;VAUNDRO_TOKEN=vd_...&quot;, &quot;api&quot;, &quot;python&quot;, &quot;-m&quot;, &quot;app.mcp_server&quot;]
+    }
+  }
+}
+</code></pre>
+<h3 id="without-docker">Without Docker</h3>
+<p>Point the command at your virtualenv, <code>/path/to/vaundro/.venv/bin/vaundro-mcp</code>, with
+<code>DATABASE_URL</code> and <code>VAUNDRO_TOKEN</code> set in <code>env</code>.</p>
+<h2 id="3-try-it">3. Try it</h2>
+<p>In Claude, check that the <code>vaundro</code> server is connected (<code>/mcp</code> in Claude Code; the tools icon
+in Claude Desktop), then ask things like:</p>
+<ul>
+<li><em>"What did people in the invoicing study say about bank connections? Quote them."</em></li>
+<li><em>"List the tags in the onboarding project with the most participants behind them."</em></li>
+<li><em>"Read the interview with the bakery owner and summarise what they pay for today."</em></li>
+</ul>
+<p>Claude asks before it runs a tool the first time, unless you allow the server's tools.</p>
+<h2 id="when-it-doesnt-work">When it doesn't work</h2>
+<table>
+<thead>
+<tr>
+<th>What you see</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>401, or "invalid token"</td>
+<td>The token was deleted or mistyped. Make a new read token</td>
+</tr>
+<tr>
+<td>The server connects but finds no projects</td>
+<td>The token's account isn't a member of any workspace, or the projects are private ones it isn't on</td>
+</tr>
+<tr>
+<td>A workspace disappeared</td>
+<td>Its owners now require two-factor sign-in. Turn it on for the token's account under Account</td>
+</tr>
+<tr>
+<td>"Too many requests" on the hosted service</td>
+<td>Each token can make as many API and MCP requests a minute as its plan allows (60, 120 or 300). Wait a minute</td>
+</tr>
+<tr>
+<td>Claude Desktop shows the server as failed</td>
+<td>Run the <code>command</code> from the config in a terminal to see its error. For <code>mcp-remote</code>, check that <code>npx</code> works and the address ends in <code>/mcp</code></td>
+</tr>
+<tr>
+<td><code>/mcp</code> answers 404</td>
+<td><code>MCP_HTTP</code> isn't <code>true</code> on the server, or the app wasn't restarted after setting it</td>
+</tr>
+</tbody>
+</table>
+<h2 id="limits">Limits</h2>
+<ul>
+<li>Read only: the assistant can't add highlights, tags or reports.</li>
+<li>Questions across projects and evidence checks are in the web app and the API, not in MCP.</li>
+<li>On the hosted service the MCP server is at <code>https://app.vaundro.com/mcp</code>.
+    Each API token can make as many MCP and API requests a minute as its plan allows.</li>
+</ul>
+    </article>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <div class="foot-grid">
+        <div class="foot-brand">
+          <a class="logo" href="/en/" aria-label="Vaundro home">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>
+            Vaundro
+          </a>
+          <p>A customer interview repository you can run yourself. Self-host it free, or let us host it.</p>
+          <p><a href="mailto:hello@vaundro.com">hello@vaundro.com</a></p>
+        </div>
+        <nav class="foot-cols" aria-label="Site">
+          <div>
+            <h2>Product</h2>
+            <ul>
+              <li><a href="https://demo.vaundro.com/">Live demo</a></li>
+              <li><a href="/en/#pricing">Pricing</a></li>
+              <li><a href="/en/get">Get Vaundro</a></li>
+              <li><a href="/en/roadmap">Roadmap</a></li>
+              <li><a href="/en/about">About</a></li>
+              <li><a href="https://app.vaundro.com/login">Sign in</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>Use cases</h2>
+            <ul>
+              <li><a href="/en/self-hosted-qualitative-research-software">Self-hosted qualitative research</a></li>
+              <li><a href="/en/customer-interview-analysis-software">Customer interview analysis</a></li>
+              <li><a href="/en/free-ux-research-repository">Free UX research repository</a></li>
+              <li><a href="/en/self-hosted-interview-transcription">Self-hosted transcription</a></li>
+              <li><a href="/en/mcp-user-research">Your interviews in Claude</a></li>
+              <li><a href="/en/on-premise-research-repository">Keep interview data on your own server</a></li>
+              <li><a href="/en/redact-interview-data-before-ai">Redact personal data before AI</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>Compare</h2>
+            <ul>
+              <li><a href="/en/dovetail-alternative">Vaundro vs Dovetail</a></li>
+              <li><a href="/en/migrate-from-dovetail">Moving from Dovetail</a></li>
+              <li><a href="/en/dovetail-ai-credits">Dovetail AI credits, explained</a></li>
+              <li><a href="/en/open-source-dovetail-alternatives">Open-source alternatives</a></li>
+              <li><a href="/en/vs-condens-aurelius">Vs Condens and Aurelius</a></li>
+              <li><a href="/en/vs-marvin">Vs Marvin</a></li>
+              <li><a href="/en/vs-looppanel">Vs Looppanel</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>Resources</h2>
+            <ul>
+              <li><a href="/en/docs/">Documentation</a></li>
+              <li><a href="/en/docs/installation">Installing Vaundro</a></li>
+              <li><a href="/en/docs/faq">Questions people ask</a></li>
+              <li><a href="/en/dovetail-export-converter">Dovetail export converter</a></li>
+              <li><a href="/en/research-repository-pricing">Research tool pricing compared</a></li>
+              <li><a href="/en/security">Security</a></li>
+              <li><a href="/en/data">Data handling</a></li>
+              <li><a href="https://github.com/launchtik/vaundro">Source on GitHub</a></li>
+            </ul>
+          </div>
+        </nav>
+      </div>
+      <div class="foot-base">
+        <p>Open source under the AGPL-3.0 license.</p>
+        <nav aria-label="Legal">
+          <a href="/terms">Terms</a>
+          <a href="/privacy-policy">Privacy Policy</a>
+          <a href="/dpa">DPA</a>
+          <a href="/privacy">Waitlist privacy notice</a>
+        </nav>
+      </div>
+    </div>
+  </footer>
+  <script src="/smooth-scroll.js?v=1ac7c73a" defer></script>
+  <script src="/pages.js?v=1ac7c73a" defer></script>
+</body>
+</html>

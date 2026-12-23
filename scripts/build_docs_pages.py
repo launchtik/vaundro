@@ -235,12 +235,13 @@ def build() -> list[Path]:
         "transcription, Dovetail import, MCP and the API.",
         index, head, header, footer)))
 
+    # The served copies live under /en/ (scripts/build_i18n.py); the old /docs/ addresses redirect there.
     urls = ["/docs/"] + [f"/docs/{n[:-3]}" for n in published()]
     _splice(SITE / "sitemap.xml", "  <!-- docs:start -->\n", "  <!-- docs:end -->\n",
-            "".join(f"  <url>\n    <loc>{BASE}{u}</loc>\n  </url>\n" for u in urls), before="</urlset>")
-    llms = [f"- [Documentation index]({BASE}/docs/): every guide below"]
+            "".join(f"  <url>\n    <loc>{BASE}/en{u}</loc>\n  </url>\n" for u in urls), before="</urlset>")
+    llms = [f"- [Documentation index]({BASE}/en/docs/): every guide below"]
     for section, items in gs:
-        llms.append(f"- {section}: " + ", ".join(f"[{_title(f)}]({BASE}/docs/{f[:-3]})" for f, _ in items))
+        llms.append(f"- {section}: " + ", ".join(f"[{_title(f)}]({BASE}/en/docs/{f[:-3]})" for f, _ in items))
     _splice(SITE / "llms.txt", "## Documentation\n\n", "\n## ", "\n".join(llms) + "\n")
     return written
 
