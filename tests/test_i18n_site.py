@@ -85,3 +85,31 @@ def test_old_addresses_redirect_and_files_stay_reachable():
     sources = [r.split()[0] for r in rules if r and not r.startswith("#")]
     assert "/about" in sources and "/docs/faq" in sources and "/" in sources
     assert not any("*" in s for s in sources)  # a wildcard would also catch /docs/docs.css
+
+
+def test_root_opens_the_visitors_language():
+    """vaundro.com/ serves site/lang/index.html: saved EN/KO choice first, then the browser's languages."""
+    import re
+    import subprocess
+    import pytest
+
+    assert "/ /lang/ 200" in (SITE / "_redirects").read_text().splitlines()
+    page = (SITE / "lang" / "index.html").read_text()
+    assert 'url=/en/' in page  # without JavaScript
+    if not shutil.which("node"):
+        pytest.skip("node not installed")
+    script = re.search(r"<script>(.*?)</script>", page, re.S).group(1)
+
+    def opens(languages, saved=None):
+        js = (f"let to; const localStorage = {{getItem: () => {json.dumps(saved)}}};"
+              f"const navigator = {{languages: {json.dumps(languages)}}};"
+              "const location = {search: '', hash: '', replace: (u) => { to = u; }};"
+              f"{script}; console.log(to);")
+        return subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout.strip()
+
+    assert opens(["ko-KR", "en-US"]) == "/ko/"
+    assert opens(["en-US", "ko"]) == "/en/"
+    assert opens(["de-DE"]) == "/en/"
+    assert opens(["de", "ko"]) == "/ko/"
+    assert opens(["ko-KR"], saved="en") == "/en/"
+    assert opens(["en-US"], saved="ko") == "/ko/"

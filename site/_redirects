@@ -1,5 +1,5 @@
-# Written by scripts/build_i18n.py: the old addresses moved under /en/.
-/ /en/ 301
+# Written by scripts/build_i18n.py: the old addresses moved under /en/; / picks /en/ or /ko/ (site/lang/index.html).
+/ /lang/ 200
 /docs /en/docs/ 301
 /about /en/about 301
 /customer-interview-analysis-software /en/customer-interview-analysis-software 301

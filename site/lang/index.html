@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vaundro</title>
+  <link rel="alternate" hreflang="en" href="https://vaundro.com/en/">
+  <link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/">
+  <link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/">
+  <!-- Served at vaundro.com/ (see _redirects). Opens /ko/ for a visitor who picked KO, or whose browser
+       prefers Korean over English; everyone else, and anyone without JavaScript, gets /en/. -->
+  <script>
+    (function () {
+      var lang = "en";
+      try { var saved = localStorage.getItem("vaundro-lang"); } catch (_) {}
+      if (saved === "en" || saved === "ko") lang = saved;
+      else {
+        var prefs = navigator.languages || [navigator.language || ""];
+        for (var i = 0; i < prefs.length; i++) {
+          var p = String(prefs[i]).toLowerCase();
+          if (p.indexOf("ko") === 0) { lang = "ko"; break; }
+          if (p.indexOf("en") === 0) break;
+        }
+      }
+      location.replace("/" + lang + "/" + location.search + location.hash);
+    })();
+  </script>
+  <noscript><meta http-equiv="refresh" content="0; url=/en/"></noscript>
+</head>
+<body>
+  <p><a href="/en/">Vaundro in English</a> · <a href="/ko/" lang="ko">한국어</a></p>
+</body>
+</html>
