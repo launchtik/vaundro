@@ -66,8 +66,8 @@
   ]
 }
   </script>
-  <link rel="stylesheet" href="style.css?v=486e7535">
-  <link rel="stylesheet" href="pages.css?v=486e7535">
+  <link rel="stylesheet" href="style.css?v=194ea5db">
+  <link rel="stylesheet" href="pages.css?v=194ea5db">
   <!-- release:if analytics | app_counter_url=https://app.vaundro.com/e | counter_url=https://demo.vaundro.com/e
   <meta name="vaundro-counter" content="{{counter_url}}">
   <meta name="vaundro-counter" content="{{app_counter_url}}">
@@ -102,65 +102,79 @@
   </header>
 
   <main>
-    <section class="wrap vs-intro">
-      <h1>Your interviews, in Claude.</h1>
-      <p class="lead">Vaundro includes a read-only MCP server. Connect Claude (Claude Code or Claude Desktop) or another MCP client, and it can search your interviews and quote them in its answers, without copying files around.</p>
-    </section>
-
-    <section class="wrap vs-sec" aria-labelledby="s0-title">
-      <h2 class="big" id="s0-title">What the assistant can do</h2>
-      <ul>
-          <li>List projects and the interviews in them.</li>
-          <li>Search transcripts and highlights by project, workspace or tag.</li>
-          <li>Read an interview's text and a project's highlights.</li>
-          <li>See each tag's counts of highlights, interviews and participants.</li>
-      </ul>
-    </section>
-    <section class="wrap vs-sec" aria-labelledby="s1-title">
-      <h2 class="big" id="s1-title">What it can't do</h2>
-      <ul>
-          <li>Change anything. The server is read-only.</li>
-          <li>See more than the account whose token it uses. Private projects stay hidden.</li>
-      </ul>
-    </section>
-    <section class="wrap vs-sec" aria-labelledby="s2-title">
-      <h2 class="big" id="s2-title">Keeping track</h2>
-      <ul>
-          <li>Every transcript the assistant opens is recorded in the workspace's transcript access log.</li>
-          <li>Vaundro never calls an AI provider for MCP: the assistant does the thinking under its own provider's terms.</li>
-      </ul>
-    </section>
-    <section class="wrap vs-sec" aria-labelledby="s3-title">
-      <h2 class="big" id="s3-title">Connecting</h2>
-      <ul>
-          <li>Hosted: create a read token under Account, then point your client at https://app.vaundro.com/mcp.</li>
-          <li>Self-hosted: turn on MCP over HTTP, or run it next to Claude on the same machine. The <a href="https://github.com/launchtik/vaundro/blob/main/docs/mcp.md">MCP guide</a> has the commands.</li>
-      </ul>
-    </section>
-
-    <section class="wrap vs-sec" aria-labelledby="faq-title">
-      <h2 class="big" id="faq-title">Questions</h2>
-      <h3>Which clients work?</h3>
-      <p>Claude Code, Claude Desktop and other clients that speak MCP.</p>
-      <h3>Is there an API too?</h3>
-      <p>Yes, a JSON API under /api/v1.</p>
-      <h3>Does it cost extra?</h3>
-      <p>No. MCP comes with every install and every hosted plan.</p>
-      <div class="cta vs-cta">
-        <!-- release:if not paid_plans (off)
-        <a class="btn primary" href="/#pricing">Hosted plans open 7 January</a>
-        release:end -->
-        <!-- release:if paid_plans -->
-        <a class="btn primary" href="https://app.vaundro.com/signup">Start free trial</a>
-        <!-- release:end -->
-        <a class="btn" href="https://demo.vaundro.com/">Try the demo</a>
-        <!-- release:if repo_public | repo_url=https://github.com/launchtik/vaundro
-        <a class="btn" href="{{repo_url}}#quick-start-docker">Self-host for free</a>
-        release:then -->
-        <a class="btn" href="https://github.com/launchtik/vaundro#quick-start-docker">Self-host for free</a>
-        <!-- release:end -->
+    <div class="wrap ref post">
+      <div class="ref-head">
+        <p class="label">Use case</p>
+        <h1>Your interviews, in Claude.</h1>
+        <p class="lead">Vaundro includes a read-only MCP server. Connect Claude (Claude Code or Claude Desktop) or another MCP client, and it can search your interviews and quote them in its answers, without copying files around.</p>
       </div>
-    </section>
+      <nav class="toc" aria-label="On this page">
+        <p>On this page</p>
+        <ol>
+          <li><a href="#s0-title">What the assistant can do</a></li>
+          <li><a href="#s1-title">What it can't do</a></li>
+          <li><a href="#s2-title">Keeping track</a></li>
+          <li><a href="#s3-title">Connecting</a></li>
+          <li><a href="#faq-title">Questions</a></li>
+        </ol>
+      </nav>
+      <div class="post-body">
+      <section class="vs-sec" aria-labelledby="s0-title">
+        <h2 class="big" id="s0-title">What the assistant can do</h2>
+        <ul>
+            <li>List projects and the interviews in them.</li>
+            <li>Search transcripts and highlights by project, workspace or tag.</li>
+            <li>Read an interview's text and a project's highlights.</li>
+            <li>See each tag's counts of highlights, interviews and participants.</li>
+        </ul>
+      </section>
+      <section class="vs-sec" aria-labelledby="s1-title">
+        <h2 class="big" id="s1-title">What it can't do</h2>
+        <ul>
+            <li>Change anything. The server is read-only.</li>
+            <li>See more than the account whose token it uses. Private projects stay hidden.</li>
+        </ul>
+      </section>
+      <section class="vs-sec" aria-labelledby="s2-title">
+        <h2 class="big" id="s2-title">Keeping track</h2>
+        <ul>
+            <li>Every transcript the assistant opens is recorded in the workspace's transcript access log.</li>
+            <li>Vaundro never calls an AI provider for MCP: the assistant does the thinking under its own provider's terms.</li>
+        </ul>
+      </section>
+      <section class="vs-sec" aria-labelledby="s3-title">
+        <h2 class="big" id="s3-title">Connecting</h2>
+        <ul>
+            <li>Hosted: create a read token under Account, then point your client at https://app.vaundro.com/mcp.</li>
+            <li>Self-hosted: turn on MCP over HTTP, or run it next to Claude on the same machine. The <a href="https://github.com/launchtik/vaundro/blob/main/docs/mcp.md">MCP guide</a> has the commands.</li>
+        </ul>
+      </section>
+
+      <section class="vs-sec" aria-labelledby="faq-title">
+        <h2 class="big" id="faq-title">Questions</h2>
+        <h3>Which clients work?</h3>
+        <p>Claude Code, Claude Desktop and other clients that speak MCP.</p>
+        <h3>Is there an API too?</h3>
+        <p>Yes, a JSON API under /api/v1.</p>
+        <h3>Does it cost extra?</h3>
+        <p>No. MCP comes with every install and every hosted plan.</p>
+        <div class="cta vs-cta">
+          <!-- release:if not paid_plans (off)
+          <a class="btn primary" href="/#pricing">Hosted plans open 7 January</a>
+          release:end -->
+          <!-- release:if paid_plans -->
+          <a class="btn primary" href="https://app.vaundro.com/signup">Start free trial</a>
+          <!-- release:end -->
+          <a class="btn" href="https://demo.vaundro.com/">Try the demo</a>
+          <!-- release:if repo_public | repo_url=https://github.com/launchtik/vaundro
+          <a class="btn" href="{{repo_url}}#quick-start-docker">Self-host for free</a>
+          release:then -->
+          <a class="btn" href="https://github.com/launchtik/vaundro#quick-start-docker">Self-host for free</a>
+          <!-- release:end -->
+        </div>
+      </section>
+      </div>
+    </div>
   </main>
 
   <footer>
@@ -242,7 +256,7 @@
       <!-- footer:end -->
     </div>
   </footer>
-  <script src="smooth-scroll.js?v=486e7535" defer></script>
-  <script src="pages.js?v=486e7535" defer></script>
+  <script src="smooth-scroll.js?v=194ea5db" defer></script>
+  <script src="pages.js?v=194ea5db" defer></script>
 </body>
 </html>

@@ -66,8 +66,8 @@
   ]
 }
   </script>
-  <link rel="stylesheet" href="style.css?v=486e7535">
-  <link rel="stylesheet" href="pages.css?v=486e7535">
+  <link rel="stylesheet" href="style.css?v=194ea5db">
+  <link rel="stylesheet" href="pages.css?v=194ea5db">
   <!-- release:if analytics | app_counter_url=https://app.vaundro.com/e | counter_url=https://demo.vaundro.com/e
   <meta name="vaundro-counter" content="{{counter_url}}">
   <meta name="vaundro-counter" content="{{app_counter_url}}">
@@ -102,51 +102,63 @@
   </header>
 
   <main>
-    <section class="wrap vs-intro">
-      <h1>A free UX research repository.</h1>
-      <p class="lead">Vaundro is free to run on your own server, with nothing held back: unlimited workspaces, editors and viewers. It is open source under AGPL-3.0. If you'd rather not run a server, the hosted plans are flat-priced, not per seat.</p>
-    </section>
-
-    <section class="wrap vs-sec" aria-labelledby="s0-title">
-      <h2 class="big" id="s0-title">What's free</h2>
-      <ul>
-          <li>Every feature of the app, self-hosted: transcripts, highlights, tags, search, AI with your own key, reports, the MCP server and the JSON API.</li>
-          <li>Optional transcription on your own server.</li>
-          <li>Unlimited people. Viewers, who only read and search, are free on hosted plans too.</li>
-      </ul>
-    </section>
-    <section class="wrap vs-sec" aria-labelledby="s1-title">
-      <h2 class="big" id="s1-title">What it costs to run</h2>
-      <ul>
-          <li>Your server. A small one runs the app and Postgres; transcription needs a few GB of memory while it works.</li>
-          <li>Your AI provider, if you use one. A local model costs nothing per use.</li>
-          <li>Your time: you install updates and keep backups. The docs cover both.</li>
-      </ul>
-    </section>
-
-    <section class="wrap vs-sec" aria-labelledby="faq-title">
-      <h2 class="big" id="faq-title">Questions</h2>
-      <h3>Is the free version limited?</h3>
-      <p>No. Self-hosted Vaundro has every feature and no limits on workspaces or people.</p>
-      <h3>What's the catch with AGPL-3.0?</h3>
-      <p>You can use, change and run it freely. If you change it and offer it to others over a network, you share your changes under the same license.</p>
-      <h3>Is there a hosted free plan?</h3>
-      <p>No, but there is a 14-day free trial. Hosted plans cost $29, $89 and $199 a month, never per seat, with a 14-day free trial.</p>
-      <div class="cta vs-cta">
-        <!-- release:if not paid_plans (off)
-        <a class="btn primary" href="/#pricing">Hosted plans open 7 January</a>
-        release:end -->
-        <!-- release:if paid_plans -->
-        <a class="btn primary" href="https://app.vaundro.com/signup">Start free trial</a>
-        <!-- release:end -->
-        <a class="btn" href="https://demo.vaundro.com/">Try the demo</a>
-        <!-- release:if repo_public | repo_url=https://github.com/launchtik/vaundro
-        <a class="btn" href="{{repo_url}}#quick-start-docker">Self-host for free</a>
-        release:then -->
-        <a class="btn" href="https://github.com/launchtik/vaundro#quick-start-docker">Self-host for free</a>
-        <!-- release:end -->
+    <div class="wrap ref post">
+      <div class="ref-head">
+        <p class="label">Use case</p>
+        <h1>A free UX research repository.</h1>
+        <p class="lead">Vaundro is free to run on your own server, with nothing held back: unlimited workspaces, editors and viewers. It is open source under AGPL-3.0. If you'd rather not run a server, the hosted plans are flat-priced, not per seat.</p>
       </div>
-    </section>
+      <nav class="toc" aria-label="On this page">
+        <p>On this page</p>
+        <ol>
+          <li><a href="#s0-title">What's free</a></li>
+          <li><a href="#s1-title">What it costs to run</a></li>
+          <li><a href="#faq-title">Questions</a></li>
+        </ol>
+      </nav>
+      <div class="post-body">
+      <section class="vs-sec" aria-labelledby="s0-title">
+        <h2 class="big" id="s0-title">What's free</h2>
+        <ul>
+            <li>Every feature of the app, self-hosted: transcripts, highlights, tags, search, AI with your own key, reports, the MCP server and the JSON API.</li>
+            <li>Optional transcription on your own server.</li>
+            <li>Unlimited people. Viewers, who only read and search, are free on hosted plans too.</li>
+        </ul>
+      </section>
+      <section class="vs-sec" aria-labelledby="s1-title">
+        <h2 class="big" id="s1-title">What it costs to run</h2>
+        <ul>
+            <li>Your server. A small one runs the app and Postgres; transcription needs a few GB of memory while it works.</li>
+            <li>Your AI provider, if you use one. A local model costs nothing per use.</li>
+            <li>Your time: you install updates and keep backups. The docs cover both.</li>
+        </ul>
+      </section>
+
+      <section class="vs-sec" aria-labelledby="faq-title">
+        <h2 class="big" id="faq-title">Questions</h2>
+        <h3>Is the free version limited?</h3>
+        <p>No. Self-hosted Vaundro has every feature and no limits on workspaces or people.</p>
+        <h3>What's the catch with AGPL-3.0?</h3>
+        <p>You can use, change and run it freely. If you change it and offer it to others over a network, you share your changes under the same license.</p>
+        <h3>Is there a hosted free plan?</h3>
+        <p>No, but there is a 14-day free trial. Hosted plans cost $29, $89 and $199 a month, never per seat, with a 14-day free trial.</p>
+        <div class="cta vs-cta">
+          <!-- release:if not paid_plans (off)
+          <a class="btn primary" href="/#pricing">Hosted plans open 7 January</a>
+          release:end -->
+          <!-- release:if paid_plans -->
+          <a class="btn primary" href="https://app.vaundro.com/signup">Start free trial</a>
+          <!-- release:end -->
+          <a class="btn" href="https://demo.vaundro.com/">Try the demo</a>
+          <!-- release:if repo_public | repo_url=https://github.com/launchtik/vaundro
+          <a class="btn" href="{{repo_url}}#quick-start-docker">Self-host for free</a>
+          release:then -->
+          <a class="btn" href="https://github.com/launchtik/vaundro#quick-start-docker">Self-host for free</a>
+          <!-- release:end -->
+        </div>
+      </section>
+      </div>
+    </div>
   </main>
 
   <footer>
@@ -228,7 +240,7 @@
       <!-- footer:end -->
     </div>
   </footer>
-  <script src="smooth-scroll.js?v=486e7535" defer></script>
-  <script src="pages.js?v=486e7535" defer></script>
+  <script src="smooth-scroll.js?v=194ea5db" defer></script>
+  <script src="pages.js?v=194ea5db" defer></script>
 </body>
 </html>

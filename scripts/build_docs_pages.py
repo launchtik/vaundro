@@ -214,7 +214,6 @@ def build() -> list[Path]:
         body = re.sub(r'href="([^"]+)"', _link, body)
         article = (f'    <article class="prose">\n      <p class="crumb"><a href="/docs/">Docs</a></p>\n'
                    f"      <h1>{html.escape(title)}</h1>\n{body}\n"
-                   f'      <p class="source">Source: <a href="{REPO}/blob/main/docs/{name}">docs/{name}</a> on GitHub.</p>\n'
                    "    </article>")
         written.append(_write(OUT / f"{name[:-3]}.html", _page(
             f"/docs/{name[:-3]}", f"{title} · Vaundro docs", DESCRIPTIONS.get(name) or _summary(text),

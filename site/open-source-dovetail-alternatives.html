@@ -88,8 +88,8 @@
   ]
 }
   </script>
-  <link rel="stylesheet" href="style.css?v=486e7535">
-  <link rel="stylesheet" href="pages.css?v=486e7535">
+  <link rel="stylesheet" href="style.css?v=194ea5db">
+  <link rel="stylesheet" href="pages.css?v=194ea5db">
   <!-- release:if analytics | app_counter_url=https://app.vaundro.com/e | counter_url=https://demo.vaundro.com/e
   <meta name="vaundro-counter" content="{{counter_url}}">
   <meta name="vaundro-counter" content="{{app_counter_url}}">
@@ -124,95 +124,105 @@
   </header>
 
   <main>
-    <section class="wrap vs-intro">
-      <h1>Open-source alternatives to Dovetail.</h1>
-      <p class="lead">Three open-source tools come up when people look for a Dovetail they can run
-        themselves: Vaundro, Taguette and QualCoder. They solve different problems. Vaundro is a
-        research repository for customer interviews; Taguette and QualCoder are tools for coding
-        qualitative data. This page shows where each one fits. We make Vaundro, so check the
-        sources at the bottom of the page too.</p>
-      <p class="checked">Taguette and QualCoder details come from their own pages, checked on
-        22 December 2026.</p>
-    </section>
-
-    <section class="wrap vs-sec" aria-labelledby="glance-title">
-      <h2 class="big" id="glance-title">At a glance</h2>
-      <div class="compare-wrap" role="region" aria-label="At a glance, comparison table" tabindex="0">
-        <table class="compare vs-table stack">
-          <thead>
-            <tr><th scope="col"><span class="sr">Topic</span></th>
-              <th scope="col" class="hot">Vaundro</th>
-              <th scope="col">Taguette</th>
-              <th scope="col">QualCoder</th></tr>
-          </thead>
-          <tbody>
-            <tr><th scope="row">What it is</th>
-              <td data-label="Vaundro" class="hot">A research repository for customer interviews, in the browser.</td>
-              <td data-label="Taguette">A web tool for tagging documents, on a server or your own computer.</td>
-              <td data-label="QualCoder">A desktop app for qualitative coding.</td></tr>
-            <tr><th scope="row">License</th>
-              <td data-label="Vaundro" class="hot">AGPL-3.0.</td>
-              <td data-label="Taguette">BSD.</td>
-              <td data-label="QualCoder">LGPL-3.0.</td></tr>
-            <tr><th scope="row">Self-hosting</th>
-              <td data-label="Vaundro" class="hot">Docker Compose, with Postgres.</td>
-              <td data-label="Taguette">Docker or pip, with SQLite, Postgres or MariaDB.</td>
-              <td data-label="QualCoder">Runs on your computer (Windows, macOS, Linux).</td></tr>
-            <tr><th scope="row">Team use</th>
-              <td data-label="Vaundro" class="hot">Workspaces with roles for editors and free viewers.</td>
-              <td data-label="Taguette">Many users when you run it on a server; the desktop version is single-user.</td>
-              <td data-label="QualCoder">Single-user; no collaboration described.</td></tr>
-            <tr><th scope="row">What you can bring in</th>
-              <td data-label="Vaundro" class="hot">Transcripts from Zoom, Teams, Meet, Otter, Fireflies, Grain, Granola and others, plus a Dovetail importer.</td>
-              <td data-label="Taguette">Documents: Word, PDF, ODT, ebooks, text and HTML.</td>
-              <td data-label="QualCoder">Text, images, audio and video.</td></tr>
-            <tr><th scope="row">Transcription</th>
-              <td data-label="Vaundro" class="hot">Optional, on your own server, speakers told apart. Hosted plans include monthly hours.</td>
-              <td data-label="Taguette">Not offered.</td>
-              <td data-label="QualCoder">Not built in; its authors point to a separate tool.</td></tr>
-            <tr><th scope="row">AI</th>
-              <td data-label="Vaundro" class="hot">Themes, summaries and answers with checked quotes, on your own key or a local model.</td>
-              <td data-label="Taguette">None mentioned.</td>
-              <td data-label="QualCoder">OpenAI, Blablador or a local model.</td></tr>
-            <tr><th scope="row">Hosted option</th>
-              <td data-label="Vaundro" class="hot">Yes, from $29 a month, with a 14-day free trial.</td>
-              <td data-label="Taguette">A hosted copy you can try, per its site.</td>
-              <td data-label="QualCoder">No.</td></tr>
-          </tbody>
-        </table>
+    <div class="wrap ref post">
+      <div class="ref-head">
+        <p class="label">Compare</p>
+        <h1>Open-source alternatives to Dovetail.</h1>
+        <p class="lead">Three open-source tools come up when people look for a Dovetail they can run
+          themselves: Vaundro, Taguette and QualCoder. They solve different problems. Vaundro is a
+          research repository for customer interviews; Taguette and QualCoder are tools for coding
+          qualitative data. This page shows where each one fits. We make Vaundro, so check the
+          sources at the bottom of the page too.</p>
       </div>
-    </section>
+      <nav class="toc" aria-label="On this page">
+        <p>On this page</p>
+        <ol>
+          <li><a href="#glance-title">At a glance</a></li>
+          <li><a href="#fit-title">Which one fits</a></li>
+          <li><a href="#faq-title">Questions</a></li>
+        </ol>
+      </nav>
+      <div class="post-body">
+      <section class="vs-sec" aria-labelledby="glance-title">
+        <h2 class="big" id="glance-title">At a glance</h2>
+        <div class="compare-wrap" role="region" aria-label="At a glance, comparison table" tabindex="0">
+          <table class="compare vs-table stack">
+            <thead>
+              <tr><th scope="col"><span class="sr">Topic</span></th>
+                <th scope="col" class="hot">Vaundro</th>
+                <th scope="col">Taguette</th>
+                <th scope="col">QualCoder</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">What it is</th>
+                <td data-label="Vaundro" class="hot">A research repository for customer interviews, in the browser.</td>
+                <td data-label="Taguette">A web tool for tagging documents, on a server or your own computer.</td>
+                <td data-label="QualCoder">A desktop app for qualitative coding.</td></tr>
+              <tr><th scope="row">License</th>
+                <td data-label="Vaundro" class="hot">AGPL-3.0.</td>
+                <td data-label="Taguette">BSD.</td>
+                <td data-label="QualCoder">LGPL-3.0.</td></tr>
+              <tr><th scope="row">Self-hosting</th>
+                <td data-label="Vaundro" class="hot">Docker Compose, with Postgres.</td>
+                <td data-label="Taguette">Docker or pip, with SQLite, Postgres or MariaDB.</td>
+                <td data-label="QualCoder">Runs on your computer (Windows, macOS, Linux).</td></tr>
+              <tr><th scope="row">Team use</th>
+                <td data-label="Vaundro" class="hot">Workspaces with roles for editors and free viewers.</td>
+                <td data-label="Taguette">Many users when you run it on a server; the desktop version is single-user.</td>
+                <td data-label="QualCoder">Single-user; no collaboration described.</td></tr>
+              <tr><th scope="row">What you can bring in</th>
+                <td data-label="Vaundro" class="hot">Transcripts from Zoom, Teams, Meet, Otter, Fireflies, Grain, Granola and others, plus a Dovetail importer.</td>
+                <td data-label="Taguette">Documents: Word, PDF, ODT, ebooks, text and HTML.</td>
+                <td data-label="QualCoder">Text, images, audio and video.</td></tr>
+              <tr><th scope="row">Transcription</th>
+                <td data-label="Vaundro" class="hot">Optional, on your own server, speakers told apart. Hosted plans include monthly hours.</td>
+                <td data-label="Taguette">Not offered.</td>
+                <td data-label="QualCoder">Not built in; its authors point to a separate tool.</td></tr>
+              <tr><th scope="row">AI</th>
+                <td data-label="Vaundro" class="hot">Themes, summaries and answers with checked quotes, on your own key or a local model.</td>
+                <td data-label="Taguette">None mentioned.</td>
+                <td data-label="QualCoder">OpenAI, Blablador or a local model.</td></tr>
+              <tr><th scope="row">Hosted option</th>
+                <td data-label="Vaundro" class="hot">Yes, from $29 a month, with a 14-day free trial.</td>
+                <td data-label="Taguette">A hosted copy you can try, per its site.</td>
+                <td data-label="QualCoder">No.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
 
-    <section class="wrap vs-sec" aria-labelledby="fit-title">
-      <h2 class="big" id="fit-title">Which one fits</h2>
-      <ul>
-        <li><strong>Vaundro</strong> if your team runs customer interviews and wants one searchable
-          place for them, on your own server or hosted, with AI on your own key. It is new, at
-          version 0.1, and has no single sign-on yet.</li>
-        <li><strong>Taguette</strong> if you code documents by hand, want something simple and free,
-          and don't need transcription or AI.</li>
-        <li><strong>QualCoder</strong> if you work alone, code audio, video or images as well as
-          text, and want a desktop app.</li>
-      </ul>
-      <p class="sub">For a side-by-side with Dovetail itself, see
-        <a href="/dovetail-alternative">Vaundro vs Dovetail</a>.</p>
-    </section>
+      <section class="vs-sec" aria-labelledby="fit-title">
+        <h2 class="big" id="fit-title">Which one fits</h2>
+        <ul>
+          <li><strong>Vaundro</strong> if your team runs customer interviews and wants one searchable
+            place for them, on your own server or hosted, with AI on your own key. It is new, at
+            version 0.1, and has no single sign-on yet.</li>
+          <li><strong>Taguette</strong> if you code documents by hand, want something simple and free,
+            and don't need transcription or AI.</li>
+          <li><strong>QualCoder</strong> if you work alone, code audio, video or images as well as
+            text, and want a desktop app.</li>
+        </ul>
+        <p class="sub">For a side-by-side with Dovetail itself, see
+          <a href="/dovetail-alternative">Vaundro vs Dovetail</a>.</p>
+      </section>
 
-    <section class="wrap vs-sec" aria-labelledby="faq-title">
-      <h2 class="big" id="faq-title">Questions</h2>
-        <h3>Is there an open-source alternative to Dovetail?</h3>
-        <p>Yes. Vaundro is an open-source research repository built for customer interviews: transcripts, highlights, tags, search across every interview and AI on your own key. Taguette and QualCoder are open-source tools for qualitative coding.</p>
-        <h3>Can I self-host a Dovetail alternative?</h3>
-        <p>Vaundro and Taguette both run on your own server with Docker. QualCoder is a desktop app that keeps its project on your computer.</p>
-        <h3>Which open-source option has AI?</h3>
-        <p>Vaundro gives themes, summaries and answers with quotes checked against the transcript, on your own AI key or a local model. QualCoder can use OpenAI, the free Blablador service or a local model. Taguette's own pages mention no AI features.</p>
-        <h3>Can I move my Dovetail data?</h3>
-        <p>Vaundro imports Dovetail's highlights CSV with transcripts as .vtt files, and shows a preview before anything is saved. Taguette and QualCoder have no Dovetail importer that we could find.</p>
-      <div class="cta vs-cta">
-        <a class="btn primary" href="https://demo.vaundro.com/">Try the demo</a>
-        <a class="btn" href="/get">Get Vaundro</a>
+      <section class="vs-sec" aria-labelledby="faq-title">
+        <h2 class="big" id="faq-title">Questions</h2>
+          <h3>Is there an open-source alternative to Dovetail?</h3>
+          <p>Yes. Vaundro is an open-source research repository built for customer interviews: transcripts, highlights, tags, search across every interview and AI on your own key. Taguette and QualCoder are open-source tools for qualitative coding.</p>
+          <h3>Can I self-host a Dovetail alternative?</h3>
+          <p>Vaundro and Taguette both run on your own server with Docker. QualCoder is a desktop app that keeps its project on your computer.</p>
+          <h3>Which open-source option has AI?</h3>
+          <p>Vaundro gives themes, summaries and answers with quotes checked against the transcript, on your own AI key or a local model. QualCoder can use OpenAI, the free Blablador service or a local model. Taguette's own pages mention no AI features.</p>
+          <h3>Can I move my Dovetail data?</h3>
+          <p>Vaundro imports Dovetail's highlights CSV with transcripts as .vtt files, and shows a preview before anything is saved. Taguette and QualCoder have no Dovetail importer that we could find.</p>
+        <div class="cta vs-cta">
+          <a class="btn primary" href="https://demo.vaundro.com/">Try the demo</a>
+          <a class="btn" href="/get">Get Vaundro</a>
+        </div>
+      </section>
       </div>
-    </section>
+    </div>
   </main>
 
   <footer>
@@ -302,7 +312,7 @@
       </div>
     </div>
   </footer>
-  <script src="smooth-scroll.js?v=486e7535" defer></script>
-  <script src="pages.js?v=486e7535" defer></script>
+  <script src="smooth-scroll.js?v=194ea5db" defer></script>
+  <script src="pages.js?v=194ea5db" defer></script>
 </body>
 </html>

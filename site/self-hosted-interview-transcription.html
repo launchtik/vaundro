@@ -66,8 +66,8 @@
   ]
 }
   </script>
-  <link rel="stylesheet" href="style.css?v=486e7535">
-  <link rel="stylesheet" href="pages.css?v=486e7535">
+  <link rel="stylesheet" href="style.css?v=194ea5db">
+  <link rel="stylesheet" href="pages.css?v=194ea5db">
   <!-- release:if analytics | app_counter_url=https://app.vaundro.com/e | counter_url=https://demo.vaundro.com/e
   <meta name="vaundro-counter" content="{{counter_url}}">
   <meta name="vaundro-counter" content="{{app_counter_url}}">
@@ -102,58 +102,71 @@
   </header>
 
   <main>
-    <section class="wrap vs-intro">
-      <h1>Interview transcription on your own server.</h1>
-      <p class="lead">Vaundro can turn an uploaded audio or video recording into a transcript with timestamps and speakers. Open speech models run on your server's CPU, so the recording is never sent to a transcription company, and it is deleted as soon as its transcript is made.</p>
-    </section>
-
-    <section class="wrap vs-sec" aria-labelledby="s0-title">
-      <h2 class="big" id="s0-title">How it works</h2>
-      <ul>
-          <li>Upload a recording (.mp3, .m4a, .wav, .mp4, .mov, .webm and more).</li>
-          <li>A worker on your server transcribes it with an open speech model and tells speakers apart. You can rename the speakers afterwards.</li>
-          <li>The transcript lands in the project, ready to highlight, tag and search. The recording is deleted.</li>
-      </ul>
-    </section>
-    <section class="wrap vs-sec" aria-labelledby="s1-title">
-      <h2 class="big" id="s1-title">Speed and accuracy</h2>
-      <ul>
-          <li>The default model covers 99 languages. Accuracy has been measured in English only so far.</li>
-          <li>On a 4-core machine the default model takes about 25 minutes per hour of audio; a faster model for English and 24 European languages takes about 9.</li>
-          <li>It is off by default. Turning it on downloads about 1 GB of model files once.</li>
-      </ul>
-    </section>
-    <section class="wrap vs-sec" aria-labelledby="s2-title">
-      <h2 class="big" id="s2-title">On the hosted service</h2>
-      <ul>
-          <li>Hosted plans include 10 hours a month on Starter, 40 on Team and 150 on Business.</li>
-          <li>Recordings are deleted after transcription there too.</li>
-      </ul>
-    </section>
-
-    <section class="wrap vs-sec" aria-labelledby="faq-title">
-      <h2 class="big" id="faq-title">Questions</h2>
-      <h3>Does it need a GPU?</h3>
-      <p>No. It runs on the CPU.</p>
-      <h3>How long can a recording be?</h3>
-      <p>Up to 120 minutes by default; the limit is a setting.</p>
-      <h3>Can I use it without the rest of Vaundro?</h3>
-      <p>No. Transcription is part of Vaundro, so transcripts go straight into your research repository.</p>
-      <div class="cta vs-cta">
-        <!-- release:if not paid_plans (off)
-        <a class="btn primary" href="/#pricing">Hosted plans open 7 January</a>
-        release:end -->
-        <!-- release:if paid_plans -->
-        <a class="btn primary" href="https://app.vaundro.com/signup">Start free trial</a>
-        <!-- release:end -->
-        <a class="btn" href="https://demo.vaundro.com/">Try the demo</a>
-        <!-- release:if repo_public | repo_url=https://github.com/launchtik/vaundro
-        <a class="btn" href="{{repo_url}}#quick-start-docker">Self-host for free</a>
-        release:then -->
-        <a class="btn" href="https://github.com/launchtik/vaundro#quick-start-docker">Self-host for free</a>
-        <!-- release:end -->
+    <div class="wrap ref post">
+      <div class="ref-head">
+        <p class="label">Use case</p>
+        <h1>Interview transcription on your own server.</h1>
+        <p class="lead">Vaundro can turn an uploaded audio or video recording into a transcript with timestamps and speakers. Open speech models run on your server's CPU, so the recording is never sent to a transcription company, and it is deleted as soon as its transcript is made.</p>
       </div>
-    </section>
+      <nav class="toc" aria-label="On this page">
+        <p>On this page</p>
+        <ol>
+          <li><a href="#s0-title">How it works</a></li>
+          <li><a href="#s1-title">Speed and accuracy</a></li>
+          <li><a href="#s2-title">On the hosted service</a></li>
+          <li><a href="#faq-title">Questions</a></li>
+        </ol>
+      </nav>
+      <div class="post-body">
+      <section class="vs-sec" aria-labelledby="s0-title">
+        <h2 class="big" id="s0-title">How it works</h2>
+        <ul>
+            <li>Upload a recording (.mp3, .m4a, .wav, .mp4, .mov, .webm and more).</li>
+            <li>A worker on your server transcribes it with an open speech model and tells speakers apart. You can rename the speakers afterwards.</li>
+            <li>The transcript lands in the project, ready to highlight, tag and search. The recording is deleted.</li>
+        </ul>
+      </section>
+      <section class="vs-sec" aria-labelledby="s1-title">
+        <h2 class="big" id="s1-title">Speed and accuracy</h2>
+        <ul>
+            <li>The default model covers 99 languages. Accuracy has been measured in English only so far.</li>
+            <li>On a 4-core machine the default model takes about 25 minutes per hour of audio; a faster model for English and 24 European languages takes about 9.</li>
+            <li>It is off by default. Turning it on downloads about 1 GB of model files once.</li>
+        </ul>
+      </section>
+      <section class="vs-sec" aria-labelledby="s2-title">
+        <h2 class="big" id="s2-title">On the hosted service</h2>
+        <ul>
+            <li>Hosted plans include 10 hours a month on Starter, 40 on Team and 150 on Business.</li>
+            <li>Recordings are deleted after transcription there too.</li>
+        </ul>
+      </section>
+
+      <section class="vs-sec" aria-labelledby="faq-title">
+        <h2 class="big" id="faq-title">Questions</h2>
+        <h3>Does it need a GPU?</h3>
+        <p>No. It runs on the CPU.</p>
+        <h3>How long can a recording be?</h3>
+        <p>Up to 120 minutes by default; the limit is a setting.</p>
+        <h3>Can I use it without the rest of Vaundro?</h3>
+        <p>No. Transcription is part of Vaundro, so transcripts go straight into your research repository.</p>
+        <div class="cta vs-cta">
+          <!-- release:if not paid_plans (off)
+          <a class="btn primary" href="/#pricing">Hosted plans open 7 January</a>
+          release:end -->
+          <!-- release:if paid_plans -->
+          <a class="btn primary" href="https://app.vaundro.com/signup">Start free trial</a>
+          <!-- release:end -->
+          <a class="btn" href="https://demo.vaundro.com/">Try the demo</a>
+          <!-- release:if repo_public | repo_url=https://github.com/launchtik/vaundro
+          <a class="btn" href="{{repo_url}}#quick-start-docker">Self-host for free</a>
+          release:then -->
+          <a class="btn" href="https://github.com/launchtik/vaundro#quick-start-docker">Self-host for free</a>
+          <!-- release:end -->
+        </div>
+      </section>
+      </div>
+    </div>
   </main>
 
   <footer>
@@ -235,7 +248,7 @@
       <!-- footer:end -->
     </div>
   </footer>
-  <script src="smooth-scroll.js?v=486e7535" defer></script>
-  <script src="pages.js?v=486e7535" defer></script>
+  <script src="smooth-scroll.js?v=194ea5db" defer></script>
+  <script src="pages.js?v=194ea5db" defer></script>
 </body>
 </html>
