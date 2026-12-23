@@ -11,7 +11,7 @@ release_date = "2026-12-15" # "YYYY-MM-DD", set together with released = true
 
 repo_public = true         # GitHub links, "Self-host for free" and install guide buttons, demo's install link
 image_public = true        # README "Ready-made image" section (after the v0.1.0 tag has published it)
-railway_template = "ogwF0q"  # the template code from Railway; non-empty shows "Deploy on Railway"
+railway_template = "vaundro"  # the template code from Railway; non-empty shows "Deploy on Railway"
 
 paid_plans = true          # Website only. Donghwa switches this on with step 52.
 business_checkout = false  # Website only, with paid_plans: Business says "Start free trial" instead of "Contact us".

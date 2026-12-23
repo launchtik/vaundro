@@ -25,7 +25,7 @@ Evidence points at the code, a test or a document. "Checked" means it was run, n
 | Public source code | Available | `launchtik/vaundro` is public on GitHub; `repo_public = true` in `release.toml` |
 | Released version | Available | `v0.1.0` tag and GitHub release; `CHANGELOG.md` "0.1.0" with its date |
 | Ready-made Docker images (`ghcr.io/launchtik/vaundro`) | Available | Published by `.github/workflows/docker-image.yml` from the `v0.1.0` tag (`0.1`, `0.1-transcribe`); package public; README section on (`image_public`) |
-| One-click Railway template | Available | Template `ogwF0q` in the maintainer's Railway workspace (unlisted, not in the marketplace), built from `deploy/railway/template.toml` and test-deployed on 18 Dec 2026; `railway_template` in `release.toml` shows the buttons |
+| One-click Railway template | Available | Template `vaundro` in the maintainer's Railway workspace, published to the marketplace on 23 Dec 2026 (https://railway.com/deploy/vaundro), built from `deploy/railway/template.toml` and test-deployed on 18 Dec 2026; `railway_template` in `release.toml` shows the buttons |
 
 ## Self-hosting
 
