@@ -11,5 +11,5 @@ html:lang(ko) {
   --mono: "IBM Plex Mono", "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", "Malgun Gothic", ui-monospace, monospace;
   --serif: "Literata", "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", "Malgun Gothic", Georgia, serif;
 }
-html:lang(ko) body { word-break: keep-all; overflow-wrap: anywhere; }
+html:lang(ko) body { word-break: keep-all; overflow-wrap: break-word; }
 .legend .yes:empty::after { content: none; }  /* the legend already says it in words, in either language */
