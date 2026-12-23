@@ -375,6 +375,11 @@ Claude Code, Claude Desktop and HTTP: [docs/mcp.md](docs/mcp.md).
 Then ask things like *"What did people in the invoicing study say about bank
 connections? Quote them."*
 
+It's listed in the [official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.launchtik/vaundro)
+and on Glama, where you can browse its tools and check its quality score:
+
+[![launchtik/vaundro MCP server](https://glama.ai/mcp/servers/launchtik/vaundro/badges/score.svg)](https://glama.ai/mcp/servers/launchtik/vaundro)
+
 ## Importing from Dovetail
 
 Dovetail has no full export, but each project can export its transcripts as
