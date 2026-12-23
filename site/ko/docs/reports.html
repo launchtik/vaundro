@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>리서치 보고서 · Vaundro 문서</title>
+  <meta name="description" content="하이라이트를 골라 팀에 공유할 보고서를 만드세요. 무엇을 알아보려 했는지, 어떤 사실을 발견했는지, 각 발견을 뒷받침하는 발언은…">
+  <link rel="canonical" href="https://vaundro.com/ko/docs/reports">
+  <meta property="og:title" content="리서치 보고서 · Vaundro 문서">
+  <meta property="og:description" content="하이라이트를 골라 팀에 공유할 보고서를 만드세요. 무엇을 알아보려 했는지, 어떤 사실을 발견했는지, 각 발견을 뒷받침하는 발언은…">
+  <meta property="og:url" content="https://vaundro.com/ko/docs/reports">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Vaundro">
+  <meta property="og:image" content="https://vaundro.com/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Vaundro | 모든 고객 인터뷰를 우리 팀이 관리하는 한곳에 모으는 오픈 소스 인터뷰 저장소">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="/style.css?v=8cbf6033">
+  <link rel="stylesheet" href="/pages.css?v=8cbf6033">
+  <meta name="vaundro-counter" content="https://demo.vaundro.com/e">
+  <meta name="vaundro-counter" content="https://app.vaundro.com/e">
+  <script src="/count.js" defer></script>
+  <link rel="stylesheet" href="/docs/docs.css">
+  <link rel="stylesheet" href="/i18n.css?v=323d953c">
+  <link rel="alternate" hreflang="en" href="https://vaundro.com/en/docs/reports">
+  <link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/docs/reports">
+  <link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/docs/reports">
+</head>
+<body class="subpage">
+  <header class="top page">
+    <div class="wrap row">
+      <a class="logo" href="/ko/" aria-label="Vaundro 홈">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>
+        Vaundro
+      </a>
+      <nav aria-label="주요 메뉴">
+        <a href="/ko/#pricing">요금제</a> <a href="/en/security">보안</a> <a href="/ko/docs/" aria-current="page">문서</a> <a href="https://github.com/launchtik/vaundro">GitHub</a> <a href="https://app.vaundro.com/signup">무료 체험 시작</a> <a class="btn primary" href="https://demo.vaundro.com/">데모 체험하기</a>
+        <div class="lang-switch" role="group" aria-label="언어"><a class="keep" href="/en/docs/reports" hreflang="en" lang="en" translate="no">EN</a><a class="keep" lang="ko" aria-current="true" translate="no">KO</a></div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap docs">
+    <nav class="docs-nav" aria-label="가이드">
+      <p>시작하기</p>
+      <ul>
+        <li><a href="/ko/docs/hosted-guide">app.vaundro.com에서 Vaundro 사용하기</a></li>
+        <li><a href="/ko/docs/faq">자주 묻는 질문</a></li>
+      </ul>
+      <p>설치 및 운영</p>
+      <ul>
+        <li><a href="/en/docs/installation">Vaundro 설치하기</a></li>
+        <li><a href="/ko/docs/configuration">환경 설정</a></li>
+        <li><a href="/ko/docs/email">이메일</a></li>
+        <li><a href="/ko/docs/notifications">이메일 알림 설정</a></li>
+        <li><a href="/en/docs/updating">Vaundro 업데이트</a></li>
+        <li><a href="/ko/docs/backups">백업 및 복원</a></li>
+        <li><a href="/ko/docs/webhooks">웹훅</a></li>
+        <li><a href="/ko/docs/tag-rules">태그 규칙</a></li>
+        <li><a href="/ko/docs/automations">자동화</a></li>
+        <li><a href="/ko/docs/redaction">민감한 정보 가리기</a></li>
+        <li><a href="/ko/docs/tag-suggestions">추천 태그</a></li>
+        <li><a href="/ko/docs/collections">컬렉션</a></li>
+        <li><a href="/ko/docs/recycle-bin">휴지통 및 버전 기록</a></li>
+        <li><a href="/ko/docs/keyboard-shortcuts">키보드 단축키</a></li>
+        <li><a href="/ko/docs/alerts">이메일로 알림 받기</a></li>
+        <li><a href="/ko/docs/error-reports">오류 보고</a></li>
+        <li><a href="/ko/docs/admin-dashboard">운영자 대시보드</a></li>
+        <li><a href="/ko/docs/troubleshooting">문제 해결</a></li>
+      </ul>
+      <p>AI 및 녹취록 생성</p>
+      <ul>
+        <li><a href="/ko/docs/ai-providers">AI 제공업체</a></li>
+        <li><a href="/ko/docs/local-ai">로컬 AI</a></li>
+        <li><a href="/ko/docs/transcription">자체 서버에서 녹음·녹화 파일로 녹취록 만들기</a></li>
+        <li><a href="/ko/docs/search-by-meaning">의미 검색</a></li>
+        <li><a href="/ko/docs/semantic-search">의미 검색 모델 벤치마크</a></li>
+        <li><a href="/ko/docs/team-ai">팀 AI 기록, 지침 및 질문 템플릿</a></li>
+      </ul>
+      <p>리서치 자료 가져오기 및 내보내기</p>
+      <ul>
+        <li><a href="/ko/docs/imports">Vaundro로 데이터 가져오기 및 이전</a></li>
+        <li><a href="/ko/docs/export-import">워크스페이스 내보내기 및 가져오기</a></li>
+        <li><a href="/ko/docs/recorder-formats">통화 녹음 및 회의 기록 도구에서 내보낸 파일</a></li>
+        <li><a href="/ko/docs/mcp">Claude에서 인터뷰 활용하기(MCP)</a></li>
+        <li><a href="/ko/docs/api">API</a></li>
+      </ul>
+      <p>기타 가이드</p>
+      <ul>
+        <li><a href="/ko/docs/accessibility">접근성 검토</a></li>
+        <li><a href="/ko/docs/client-portals">고객 포털</a></li>
+        <li><a href="/ko/docs/comments">댓글, 멘션 및 받은 편지함</a></li>
+        <li><a href="/ko/docs/decisions">의사 결정 노트</a></li>
+        <li><a href="/ko/docs/integrations">연동</a></li>
+        <li><a href="/ko/docs/organization">조직 관리자(Business)</a></li>
+        <li><a href="/ko/docs/reports" aria-current="page">리서치 보고서</a></li>
+        <li><a href="/ko/docs/retention">보관 규칙</a></li>
+        <li><a href="/ko/docs/roles">역할</a></li>
+        <li><a href="/ko/docs/support">도움말 및 지원 요청</a></li>
+      </ul>
+    </nav>
+    <article class="prose">
+      <p class="crumb"><a href="/ko/docs/">Docs</a></p>
+      <h1>리서치 보고서</h1>
+<p>하이라이트를 골라 팀에 공유할 보고서를 만드세요. 무엇을 알아보려 했는지, 어떤 사실을 발견했는지 정리하고, 각각을 뒷받침하거나 반박하는 발언을 인용한 뒤 다음에 할 일을 제안할 수 있습니다.</p>
+<p>프로젝트를 열고 <strong>보고서</strong>를 선택하세요. 편집자는 보고서를 작성하고 수정하거나 삭제할 수 있습니다. 뷰어는 보고서를 읽고 PDF나 Markdown으로 내려받을 수 있습니다.</p>
+<h2 id="what-a-report-holds">보고서 구성</h2>
+<ul>
+<li><strong>요약, 목표, 한계, 제안</strong>은 일반 텍스트로 직접 작성합니다.</li>
+<li><strong>발견 사항</strong>은 원하는 순서로 배치합니다. 각 발견 사항에 인용문을 붙이고 뒷받침하는 근거인지 반박하는 근거인지 표시합니다.</li>
+<li><strong>인용문</strong>을 특정 발견 사항과 연결하지 않고 따로 실을 수도 있습니다. 별도의 주장을 덧붙이지 않고 자료를 소개할 때 유용합니다.</li>
+<li><strong>참여자</strong>는 인용문을 바탕으로 자동 정리합니다. 한 사람당 한 줄씩 참여한 인터뷰를 함께 표시합니다.</li>
+<li><strong>출처</strong>에는 본문에 등장하는 순서대로 인터뷰마다 번호(S1, S2, …)를 붙입니다.</li>
+</ul>
+<p>각각의 발견 사항과 보고서 전체에 앱의 다른 화면과 마찬가지로 <em>하이라이트 5개 · 인터뷰 3건 · 참여자 2명</em>처럼 집계가 표시됩니다. 한 사람이 여러 번 한 말을 여러 사람의 의견으로 오해하지 않도록 하기 위해서입니다. 반박 근거는 따로 집계합니다.</p>
+<h2 id="citations">출처 표시</h2>
+<p>인용문을 누르면 녹취록에서 해당 구절이 표시된 위치로 이동합니다. 팀에서 녹음·녹화 링크를 등록했다면 해당 발언 시점으로도 이동할 수 있습니다. PDF에서는 출처 번호와 인터뷰 이름이 Vaundro로 연결되며, 프로젝트 열람 권한이 있는 사람만 열 수 있습니다.</p>
+<p>인용문을 추가하면 원문과 인터뷰 제목, 참여자, 날짜가 보고서에 복사됩니다. 나중에 하이라이트를 삭제해도 인용문은 보고서에 그대로 남습니다. 다만 삭제 표시가 붙고 집계에서는 빠집니다.</p>
+<h2 id="pdf">PDF</h2>
+<p>보고서에서 <strong>PDF 다운로드</strong>를 누르면 서버가 A4 크기의 PDF를 만듭니다. Vaundro에 포함된 글꼴(Literata와 IBM Plex Mono, 두 글꼴 모두 SIL Open Font License 적용, <code>app/fonts/</code>에 수록)을 사용해 설치 환경이 달라도 같은 모양으로 출력됩니다.</p>
+<p>기본 글꼴은 라틴 문자, 그리스 문자, 키릴 문자를 지원합니다. Docker 이미지에는 한글 글꼴(나눔)도 들어 있습니다. 일본어나 중국어를 쓰거나 Docker 이미지 없이 설치한 환경에서 한글을 쓰려면 서버에 CJK 글꼴을 추가하세요. 기본 글꼴에 없는 문자는 Vaundro가 이 글꼴로 표시합니다.</p>
+<pre><code class="language-sh">apt-get install fonts-noto-cjk      # Japanese, Chinese and Korean
+apt-get install fonts-nanum         # Korean only, smaller
+</code></pre>
+<p>해당 글꼴이 없으면 PDF에서 일부 문자가 빈칸으로 나옵니다. 다운로드 전에 보고서 페이지에서 어떤 문자가 빠지는지 알려 줍니다.</p>
+<h2 id="markdown">Markdown</h2>
+<p>보고서에서 <strong>Markdown</strong>을 누르면 같은 내용을 <code>.md</code> 파일로 내려받아 위키, 문서, 풀 리퀘스트에 사용할 수 있습니다. 인용문은 인용 블록으로 표시되고 출처 번호는 Vaundro의 해당 구절로 연결됩니다.</p>
+<h2 id="copy-with-source">출처와 함께 복사</h2>
+<p>모든 하이라이트 카드와 보고서 인용문에는 <strong>출처와 함께 복사</strong>가 있습니다. 누르면 클립보드에 세 줄이 복사됩니다. 첫 줄은 인용문, 둘째 줄은 발언자와 인터뷰 이름(날짜와 발언 시점이 있으면 함께 표시), 마지막 줄은 해당 구절로 연결되는 링크입니다.</p>
+<pre><code class="language-text">“Setup took three weeks because nobody owned the import.”
+— Mina Park, Onboarding call, 3 Nov 2026, 12:34
+https://app.vaundro.com/p/…/t/…?at=0-55#found
+</code></pre>
+<h2 id="editing-together">함께 편집하기</h2>
+<p>여러 사람이 같은 보고서를 열고 동시에 편집할 수 있습니다. 각 항목(제목, 요약, 목표, 한계, 제안)과 발견 사항을 따로 저장하므로 서로 다른 부분을 수정하면 다른 사람의 작업을 덮어쓸 일이 없습니다.</p>
+<p>두 사람이 같은 부분을 바꾸면 먼저 저장한 내용이 반영됩니다. 나중에 저장한 사람에게는 두 버전이 나란히 표시되고 누가 언제 저장했는지도 보입니다. 본인이 쓴 내용이 입력란에 남아 있어 두 버전을 합쳐 다시 저장할 수 있습니다. 입력한 내용은 사라지지 않습니다. 각 항목과 발견 사항 아래에는 마지막으로 수정한 사람과 시각이 표시되며, 이전 버전은 <a href="#version-history">버전 기록</a>에 보관됩니다.</p>
+<p>편집 양식마다 처음 표시된 내용을 구분하는 짧은 식별값이 있어 변경 여부를 확인할 수 있습니다. API는 이 과정을 거치지 않으므로 마지막으로 저장한 내용이 반영됩니다.</p>
+<h2 id="templates">템플릿</h2>
+<p>보고서는 빈 문서나 템플릿으로 시작할 수 있습니다. 모든 요금제에서 인터뷰 조사, 사용성 테스트, 디스커버리, 수주·실주 분석 등 네 가지 기본 템플릿을 제공합니다. 각 템플릿에는 목표, 한계, 제안을 작성할 때 참고할 질문과 직접 바꿔 쓸 수 있는 발견 사항 제목이 몇 개 들어 있습니다.</p>
+<p>편집자는 어떤 보고서든 하단의 ‘템플릿으로 저장’을 눌러 템플릿을 만들 수 있습니다. 템플릿에는 각 항목과 발견 사항의 제목 및 노트가 저장되며 인용문은 제외됩니다. 현재 프로젝트에서만 쓰거나 워크스페이스의 모든 프로젝트에서 쓰도록 설정할 수 있습니다. 비공개 프로젝트에서 만든 템플릿은 해당 프로젝트에서만 쓸 수 있습니다. 프로젝트의 보고서 페이지 하단에서 템플릿 목록을 확인하고 삭제할 수 있습니다. 호스팅형에서 직접 만든 템플릿을 쓰려면 Team 또는 Business가 필요합니다.</p>
+<h2 id="sharing-outside-the-workspace">워크스페이스 외부에 공유하기</h2>
+<p>링크를 보내면 계정이 없는 고객사나 이사회, 대행사도 해당 보고서 한 건을 읽을 수 있습니다. 호스팅형에서는 Team과 Business에서 지원합니다.</p>
+<ul>
+<li><strong>기본적으로 꺼져 있습니다.</strong> 워크스페이스 소유자가 워크스페이스 설정에서 ‘워크스페이스 외부에 보고서 공유’를 켤 수 있습니다. 끄는 즉시 모든 공유 링크가 무효가 되며, 다시 켜도 기존 링크는 복구되지 않습니다.</li>
+<li><strong>링크 만들기</strong> · 보고서에서 ‘공유’를 선택하세요. 프로젝트를 볼 수 있는 편집자만 링크를 만들 수 있으므로 비공개 프로젝트의 보고서는 해당 프로젝트에 참여하는 편집자만 공유할 수 있습니다. 링크에는 팀에만 보이는 이름과 비밀번호(최소 8자, 별도로 전달하세요), 만료일(1일, 7일, 30일, 90일 후 또는 직접 해제할 때까지)을 설정할 수 있습니다. 링크는 한 번만 표시되며 서버에는 해시값만 저장됩니다.</li>
+<li><strong>공유받은 사람에게 보이는 내용</strong> · 링크를 여는 시점의 발견 사항, 인용문, 본문, 출처가 표시됩니다. 워크스페이스로 연결되는 링크나 인터뷰, 녹음·녹화 파일, 댓글은 보이지 않습니다. 편집자가 ‘참여자 이름 표시’를 선택하지 않으면 ‘참여자 1’, ‘인터뷰 S1’처럼 표시됩니다. 페이지는 검색 엔진에 색인 제외를 요청하고 리퍼러 정보를 보내지 않습니다.</li>
+<li><strong>비밀번호</strong> · 10번 틀리면 해당 링크에서 15분간 비밀번호 입력을 받지 않습니다. 올바른 비밀번호를 입력하면 해당 브라우저에서 12시간 동안 인증이 유지됩니다.</li>
+<li><strong>공유 해제</strong> · 편집자는 보고서 공유 페이지에서 링크를 해제할 수 있습니다. 소유자는 워크스페이스가 읽기 전용일 때도 워크스페이스 설정에서 모든 링크를 개별적으로 해제할 수 있습니다. 해제되거나 만료된 링크에는 ‘이 보고서를 볼 수 없습니다’라는 안내가 표시되며 다시 사용할 수 없습니다. 보고서를 삭제해도 링크가 무효가 됩니다.</li>
+<li><strong>모든 열람 기록 보관</strong> · 공유 페이지에 열람 시각, 링크, 브라우저를 구분하는 짧은 코드가 매번 기록됩니다. 이 코드는 재방문을 구분하기 위해 네트워크 주소와 브라우저 정보를 별도 키를 사용해 해시한 값이며 주소 자체는 저장하지 않습니다. 링크 생성과 해제, 공유 설정 변경은 활동 로그에 남습니다.</li>
+<li><strong>요금제 변경</strong> · 호스팅형 워크스페이스에서 공유 기능이 없는 요금제로 바꾸면 <a href="https://github.com/launchtik/vaundro/blob/main/docs/hosted.md">hosted.md</a>의 다운그레이드 규정에 따라 링크가 무효가 되고 소유자에게 이메일이 발송됩니다. 보고서 내용은 그대로 유지됩니다.</li>
+</ul>
+<p>공유 링크는 해당 서버에서만 사용하는 비밀 정보이므로 워크스페이스를 내보낼 때 링크와 열람 기록은 제외됩니다.</p>
+<h2 id="branding-and-approval">브랜드 설정 및 승인</h2>
+<p>호스팅형에서는 두 기능 모두 Business 요금제에서 지원합니다. 소유자가 워크스페이스 설정에서 구성할 수 있습니다.</p>
+<ul>
+<li><strong>브랜드 설정</strong> · 로고(PNG 또는 SVG, 최대 200KB), 색상, 바닥글 한 줄(최대 200자)을 지정할 수 있습니다. PDF와 공유 페이지 상단에 로고가 들어가고 제목과 구분선에 지정한 색상이 적용됩니다. 바닥글은 PDF의 모든 페이지 하단, Markdown 파일의 제목 아래, 공유 페이지 맨 아래에 표시됩니다. Vaundro 내부 화면은 그대로 유지됩니다. 색상은 흰 배경에서 읽을 수 있을 만큼 어두워야 합니다(명암비 4.5:1). 스크립트, 이벤트 핸들러, 외부 링크, 삽입된 HTML이 있는 SVG는 해당 요소만 제거하지 않고 파일 전체를 거부합니다. 로고는 데이터베이스에 저장되며 내보내기 파일에는 포함되지 않으므로 서버를 옮긴 뒤 다시 설정하세요.</li>
+<li><strong>게시 전 승인</strong> · 소유자가 이 기능을 켜고 구성원 중 한 명 이상을 검토자로 지정하면 편집자가 보고서를 게시하거나 공유 링크를 만들기 전에 검토자 한 명의 승인을 받아야 합니다. 기존 링크를 포함한 모든 공유 링크는 보고서가 승인된 동안에만 열립니다. 그 외에는 ‘보고서를 업데이트하고 있습니다’라는 문구가 표시됩니다. 승인된 보고서의 본문, 발견 사항, 인용문을 바꾸면 다시 검토를 받아야 합니다. 변경 없이 저장만 했다면 승인이 유지됩니다. 검토자는 승인을 철회할 수 있습니다. 승인, 철회, 재검토 전환은 보고서 버전 기록과 활동 로그에 남습니다. 이미 게시된 보고서는 게시 상태가 유지되며 공유 링크만 다시 승인될 때까지 열리지 않습니다.</li>
+<li><strong>요금제 변경</strong> · 호스팅형 워크스페이스에서 Business를 해지하면 브랜드 설정이 표시되지 않고 승인 절차도 생략됩니다. 나중에 다시 사용할 수 있도록 설정은 보관합니다.</li>
+</ul>
+<h2 id="version-history">버전 기록</h2>
+<p>모든 보고서에는 누가 언제 무엇을 바꿨는지 기록되며 이전 버전을 복원할 수 있습니다. 자세한 내용은 <a href="/ko/docs/recycle-bin#version-history">recycle-bin.md</a>를 참고하세요. 삭제한 보고서는 휴지통에 30일간 보관됩니다.</p>
+<h2 id="in-the-export">내보내기에 포함되는 내용</h2>
+<p>워크스페이스를 내보내면 각 프로젝트 폴더의 <code>project.json</code>에 모든 보고서의 본문과 발견 사항, 인용문이 저장되고 <code>workspace.json</code>에는 워크스페이스에서 만든 보고서 템플릿이 저장됩니다.</p>
+    </article>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <div class="foot-grid">
+        <div class="foot-brand">
+          <a class="logo" href="/ko/" aria-label="Vaundro 홈">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>
+            Vaundro
+          </a>
+          <p>직접 운영할 수 있는 고객 인터뷰 저장소입니다. 무료로 직접 호스팅하거나 Vaundro에 운영을 맡기세요.</p>
+          <p><a href="mailto:hello@vaundro.com">hello@vaundro.com</a></p>
+        </div>
+        <nav class="foot-cols" aria-label="사이트">
+          <div>
+            <h2>제품</h2>
+            <ul>
+              <li><a href="https://demo.vaundro.com/">데모 체험</a></li>
+              <li><a href="/ko/#pricing">요금제</a></li>
+              <li><a href="/ko/get">Vaundro 시작하기</a></li>
+              <li><a href="/en/roadmap">로드맵</a></li>
+              <li><a href="/en/about">소개</a></li>
+              <li><a href="https://app.vaundro.com/login">로그인</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>활용 사례</h2>
+            <ul>
+              <li><a href="/ko/self-hosted-qualitative-research-software">자체 서버에서 정성 리서치 진행하기</a></li>
+              <li><a href="/ko/customer-interview-analysis-software">고객 인터뷰 분석</a></li>
+              <li><a href="/ko/free-ux-research-repository">무료 UX 인터뷰 저장소</a></li>
+              <li><a href="/ko/self-hosted-interview-transcription">자체 서버에서 녹취록 만들기</a></li>
+              <li><a href="/ko/mcp-user-research">Claude에서 인터뷰 활용하기</a></li>
+              <li><a href="/ko/on-premise-research-repository">자체 서버에 인터뷰 데이터 보관하기</a></li>
+              <li><a href="/ko/redact-interview-data-before-ai">AI에 보내기 전 개인정보 가리기</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>비교</h2>
+            <ul>
+              <li><a href="/ko/dovetail-alternative">Vaundro와 Dovetail 비교</a></li>
+              <li><a href="/ko/migrate-from-dovetail">Dovetail에서 옮겨 오기</a></li>
+              <li><a href="/ko/dovetail-ai-credits">Dovetail AI 크레딧 알아보기</a></li>
+              <li><a href="/ko/open-source-dovetail-alternatives">오픈 소스 대안</a></li>
+              <li><a href="/ko/vs-condens-aurelius">Condens 및 Aurelius와 비교</a></li>
+              <li><a href="/ko/vs-marvin">Marvin과 비교</a></li>
+              <li><a href="/ko/vs-looppanel">Looppanel과 비교</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>자료실</h2>
+            <ul>
+              <li><a href="/ko/docs/">문서</a></li>
+              <li><a href="/en/docs/installation">Vaundro 설치하기</a></li>
+              <li><a href="/ko/docs/faq">자주 묻는 질문</a></li>
+              <li><a href="/ko/dovetail-export-converter">Dovetail 내보내기 파일 변환기</a></li>
+              <li><a href="/ko/research-repository-pricing">리서치 도구 요금 비교</a></li>
+              <li><a href="/en/security">보안</a></li>
+              <li><a href="/ko/data">데이터 처리</a></li>
+              <li><a href="https://github.com/launchtik/vaundro">GitHub 소스 코드</a></li>
+            </ul>
+          </div>
+        </nav>
+      </div>
+      <div class="foot-base">
+        <p>AGPL-3.0 라이선스로 공개한 오픈 소스 소프트웨어입니다.</p>
+        <nav aria-label="법적 고지">
+          <a href="/terms">이용약관</a> <a href="/privacy-policy">개인정보 처리방침</a> <a href="/dpa">DPA</a> <a href="/privacy">대기자 명단 개인정보 처리 안내</a>
+        </nav>
+      </div>
+    </div>
+  </footer>
+  <script src="/smooth-scroll.js?v=8cbf6033" defer></script>
+  <script src="/pages.js?v=8cbf6033" defer></script>
+</body>
+</html>

@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vaundro, Condens, Aurelius의 장단점 비교</title>
+  <meta name="description" content="오픈 소스 Vaundro를 Condens, Aurelius와 비교합니다. 가격과 녹취록 생성, AI, 자체 호스팅을 살펴보고 두 제품이 앞서는 점도 짚어 봅니다. 2026년 12월 14일 확인.">
+  <link rel="canonical" href="https://vaundro.com/ko/vs-condens-aurelius">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Vaundro">
+  <meta property="og:title" content="오픈 소스 사용자 인터뷰 저장소 Vaundro와 Condens, Aurelius의 장단점 비교">
+  <meta property="og:description" content="오픈 소스 사용자 인터뷰 저장소 Vaundro를 Condens, Aurelius와 비교합니다. 가격과 녹취록 생성, AI, 자체 호스팅, 주요 기능을 살펴보고 두 제품이 앞서는 점도 짚어 봅니다. 2026년 12월 14일 확인.">
+  <meta property="og:url" content="https://vaundro.com/ko/vs-condens-aurelius">
+  <meta property="og:image" content="https://vaundro.com/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Vaundro | 모든 고객 인터뷰를 우리 팀이 관리하는 한곳에 모으는 오픈 소스 인터뷰 저장소">
+  <meta name="twitter:card" content="summary_large_image">
+  <!-- Structured data for search engines and AI assistants; the full entry is on the home page. -->
+  <script type="application/ld+json">
+  {"@context": "https://schema.org", "@type": "WebPage", "name": "Vaundro와 Condens, Aurelius 비교", "url": "https://vaundro.com/ko/vs-condens-aurelius", "about": {"@type": "SoftwareApplication", "@id": "https://vaundro.com/#software", "name": "Vaundro", "url": "https://vaundro.com/ko/", "applicationCategory": "BusinessApplication", "applicationSubCategory": "User research repository", "operatingSystem": "Docker (Linux container images for amd64 and arm64)", "license": "https://www.gnu.org/licenses/agpl-3.0.html", "isAccessibleForFree": true, "offers": {"@type": "Offer", "name": "자체 호스팅", "price": "0", "priceCurrency": "USD"}}, "mentions": [{"@type": "SoftwareApplication", "name": "Condens"}, {"@type": "SoftwareApplication", "name": "Aurelius"}], "dateModified": "2026-12-15"}
+  </script>
+  <link rel="stylesheet" href="/style.css?v=8cbf6033">
+  <link rel="stylesheet" href="/pages.css?v=8cbf6033">
+  <!-- release:if analytics | app_counter_url=https://app.vaundro.com/e | counter_url=https://demo.vaundro.com/e
+  <meta name="vaundro-counter" content="{{counter_url}}">
+  <meta name="vaundro-counter" content="{{app_counter_url}}">
+  <script src="/count.js" defer></script>
+  release:then -->
+  <meta name="vaundro-counter" content="https://demo.vaundro.com/e">
+  <meta name="vaundro-counter" content="https://app.vaundro.com/e">
+  <script src="/count.js" defer></script>
+  <!-- release:end -->
+  <link rel="stylesheet" href="/i18n.css?v=323d953c">
+  <link rel="alternate" hreflang="en" href="https://vaundro.com/en/vs-condens-aurelius">
+  <link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/vs-condens-aurelius">
+  <link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/vs-condens-aurelius">
+</head>
+<body class="subpage">
+  <header class="top page">
+    <div class="wrap row">
+      <a class="logo" href="/ko/" aria-label="Vaundro 홈">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>
+        Vaundro
+      </a>
+      <nav aria-label="주요 메뉴">
+        <a href="/ko/#pricing">요금제</a> <a href="/en/security">보안</a>
+        <!-- release:if repo_public | repo_url=https://github.com/launchtik/vaundro
+        <a href="{{repo_url}}">GitHub</a>
+        release:then -->
+        <a href="https://github.com/launchtik/vaundro">GitHub</a>
+        <!-- release:end -->
+        <!-- release:if paid_plans -->
+        <a href="https://app.vaundro.com/signup">무료 체험 시작</a>
+        <!-- release:end -->
+        <a class="btn primary" href="https://demo.vaundro.com/">데모 체험하기</a>
+        <div class="lang-switch" role="group" aria-label="언어"><a class="keep" href="/en/vs-condens-aurelius" hreflang="en" lang="en" translate="no">EN</a><a class="keep" lang="ko" aria-current="true" translate="no">KO</a></div>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap ref post">
+      <div class="ref-head">
+        <p class="label">비교</p>
+        <h1>Vaundro, Condens, Aurelius 한눈에 비교하기</h1>
+        <p class="lead">세 제품 모두 인터뷰와 하이라이트, 태그를 한곳에 모아 검색할 수 있습니다. Condens와 Aurelius는 요금에 녹취록 생성과 AI 이용료가 포함된 호스팅형 서비스입니다. 오픈 소스인 Vaundro는 자체 서버에서 무료로 실행하고 그곳에서 녹취록을 만들 수 있으며, 보유한 키로 AI를 이용할 수 있습니다. 각 제품이 어떤 면에서 강점이 있는지 살펴보겠습니다.</p>
+      </div>
+      <nav class="toc" aria-label="이 페이지의 내용">
+        <p>이 페이지의 내용</p>
+        <ol>
+          <li><a href="#glance-title">한눈에 비교하기</a></li>
+          <li><a href="#move-title">리서치 자료 옮기기</a></li>
+          <li><a href="#fit-title">우리 팀에 맞는 도구</a></li>
+        </ol>
+      </nav>
+      <div class="post-body">
+      <section class="vs-sec" aria-labelledby="glance-title">
+        <h2 class="big" id="glance-title">한눈에 비교하기</h2>
+        <div class="compare-wrap" role="region" aria-label="주요 항목 비교표" tabindex="0">
+          <table class="compare vs-table vs-table-3 stack">
+            <thead>
+              <tr><th scope="col"><span class="sr">비교 항목</span></th>
+                <th scope="col" class="hot">Vaundro</th>
+                <th scope="col">Condens</th>
+                <th scope="col">Aurelius</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">가격</th>
+                <!-- release:if not paid_plans (off)
+                <td data-label="Vaundro" class="hot">Free to self-host. Hosted plans at $29, $89 and $199 a month or $290, $890 and $1,990 a year, never per seat, with a 14-day free trial. Launch price for founding customers: $19, $59 and $149 a month for the first 12 months, or $190, $590 and $1,490 for the first year on a yearly plan.</td>
+                release:end -->
+                <!-- release:if paid_plans -->
+                <td data-label="Vaundro" class="hot">자체 호스팅은 무료입니다. 호스팅형은 인원수에 관계없이 요금제별로 월 $29, $89, $199 또는 연 $290, $890, $1,990이며 14일간 무료로 체험할 수 있습니다. 출시 초기 고객에게는 첫 12개월간 월 $19, $59, $149 또는 연간 결제 시 첫해 $190, $590, $1,490의 특별가가 적용됩니다.</td>
+                <!-- release:end -->
+                <td data-label="Condens">Lite는 기여자 1명 기준 월 €15(또는 연 €165)이며 한 명 추가 시 월 €15입니다. Business는 기여자 5명 기준 월 €500(연간 결제)이며 한 명 추가 시 월 €85입니다. Enterprise는 영업팀에 문의하세요.</td>
+                <td data-label="Aurelius">Professional은 월 $49, Premium은 월 $199이며 모두 연간 결제입니다. Enterprise는 영업팀에 문의하세요.</td></tr>
+              <tr><th scope="row">사용 인원</th>
+                <td data-label="Vaundro" class="hot">자체 호스팅은 무제한입니다. 호스팅형은 Starter에서 편집자 3명까지, Team과 Business에서는 무제한입니다. 뷰어는 모든 요금제에서 무료입니다.</td>
+                <td data-label="Condens">기여자 수에 따라 요금이 부과됩니다. Lite에는 뷰어가 없고 Business와 Enterprise는 뷰어 수에 제한이 없습니다.</td>
+                <td data-label="Aurelius">모든 요금제에서 사용자 수에 제한이 없습니다.</td></tr>
+              <tr><th scope="row">녹취록 생성</th>
+                <!-- release:if not paid_plans (off)
+                <td data-label="Vaundro" class="hot">Optional, with speakers, made by open speech models on the server that runs Vaundro, so recordings don't go to a transcription company. The recording is deleted once its transcript is made. The default model covers 99 languages, but accuracy is measured on English only so far.</td>
+                release:end -->
+                <!-- release:if paid_plans -->
+                <td data-label="Vaundro" class="hot">호스팅형은 매월 Starter 10시간, Team 40시간, Business 150시간이 포함됩니다. 직접 호스팅하면 자체 서버에서 녹취록 생성 기능을 켤 수 있습니다. Vaundro는 녹취록 생성 후 원본 파일을 삭제합니다.</td>
+                <!-- release:end -->
+                <td data-label="Condens">모든 요금제에서 화자 구분 기능을 포함해 무제한으로 이용할 수 있습니다. 도움말에 따르면 지역별 언어 변형을 포함해 83개 언어를 지원하고, 한 세션에서 여러 언어를 사용할 수 있습니다.</td>
+                <td data-label="Aurelius">모든 요금제에 포함되며 180개가 넘는 언어를 지원합니다. 별도 한도는 명시되어 있지 않습니다.</td></tr>
+              <tr><th scope="row">AI</th>
+                <td data-label="Vaundro" class="hot">보유한 키로 주제 분석, 인터뷰 요약, 질문 답변을 이용할 수 있으며 인용문은 녹취록 원문과 대조합니다. Anthropic, OpenAI, Azure OpenAI 또는 Ollama 등 OpenAI 호환 서버를 통한 로컬 모델을 지원합니다. 사용료는 제공업체가 직접 청구하며 로컬 모델은 사용료가 없습니다. Vaundro 크레딧은 필요 없습니다.</td>
+                <td data-label="Condens">요금에 포함됩니다. Lite는 AI 질문 수에 제한이 있고 소규모 데이터만 분석할 수 있습니다. Business와 Enterprise는 AI 질문이 무제한입니다. Microsoft Azure, Google Cloud, AWS에서 실행되며 Condens에 따르면 고객 데이터는 학습에 사용하지 않습니다.</td>
+                <td data-label="Aurelius">모든 요금제에서 ‘AI Assist’로 요약과 핵심 주제를 확인할 수 있습니다. 여러 데이터 세트를 아우르는 요약 기능은 Premium과 Enterprise에서 ‘출시 예정’으로 표시되어 있습니다.</td></tr>
+              <tr><th scope="row">AI 모델 선택</th>
+                <td data-label="Vaundro" class="hot">Anthropic, OpenAI, Azure OpenAI 또는 Ollama, vLLM, LM Studio 등 OpenAI 호환 서버를 지원합니다. LiteLLM 프록시를 통해 AWS Bedrock 등도 이용할 수 있습니다.</td>
+                <td data-label="Condens">Enterprise에서는 맞춤형 MCP 연결을 통해 사내 LLM을 연동할 수 있습니다.</td>
+                <td data-label="Aurelius">요금제 페이지에 언급이 없습니다.</td></tr>
+              <tr><th scope="row">자체 호스팅</th>
+                <td data-label="Vaundro" class="hot">Docker Compose로 가능합니다.</td>
+                <td data-label="Condens">요금제 및 보안 페이지에 제공된다는 안내가 없습니다.</td>
+                <td data-label="Aurelius">요금제 페이지에 제공된다는 안내가 없으며 ‘프라이빗 클라우드 버전’이 필요한 경우 문의하도록 안내합니다.</td></tr>
+              <tr><th scope="row">소스 코드</th>
+                <td data-label="Vaundro" class="hot">오픈 소스(AGPL-3.0)</td>
+                <td data-label="Condens">비공개</td>
+                <td data-label="Aurelius">비공개</td></tr>
+              <tr><th scope="row">동영상 클립과 하이라이트 영상 모음</th>
+                <td data-label="Vaundro" class="hot">아직 지원하지 않습니다. 하이라이트는 텍스트 인용문입니다.</td>
+                <td data-label="Condens">모든 요금제에서 제공</td>
+                <td data-label="Aurelius">모든 요금제에서 제공</td></tr>
+              <tr><th scope="row">연동</th>
+                <td data-label="Vaundro" class="hot">아직 직접 연동은 지원하지 않습니다. Zoom, Meet, Teams, Otter, Fireflies, Grain, Granola, Tactiq의 녹취록 파일을 올리거나 Fathom과 tl;dv의 녹취록을 붙여 넣을 수 있습니다. 모든 설치 환경에서 Dovetail 가져오기 도구와 JSON API, 읽기 전용 MCP 서버도 제공합니다.</td>
+                <td data-label="Condens">Lite는 기본 연동, Business는 고급 연동과 ChatGPT 및 Claude 연결, Enterprise는 API를 제공합니다.</td>
+                <td data-label="Aurelius">Premium은 Zapier, Enterprise는 Jira를 지원합니다.</td></tr>
+              <tr><th scope="row">통합 로그인</th>
+                <td data-label="Vaundro" class="hot">아직 지원하지 않습니다.</td>
+                <td data-label="Condens">Business에서는 추가 옵션으로, Enterprise에서는 기본으로 제공합니다.</td>
+                <td data-label="Aurelius">Enterprise에서 제공</td></tr>
+              <tr><th scope="row">감사 로그</th>
+                <td data-label="Vaundro" class="hot">기본 제공하며 누가 어떤 녹취록을 열었는지도 기록합니다.</td>
+                <td data-label="Condens">요금제 페이지에 언급이 없습니다.</td>
+                <td data-label="Aurelius">요금제 페이지에 언급이 없습니다.</td></tr>
+              <tr><th scope="row">보안 보고서</th>
+                <td data-label="Vaundro" class="hot">없습니다. 자체 호스팅 시 자체 보안 정책을 적용할 수 있습니다.</td>
+                <td data-label="Condens">SOC 2 Type 2를 제공하며 Business에서는 HIPAA를 추가 옵션으로 제공합니다.</td>
+                <td data-label="Aurelius">2024년 7월 보안 개요에 따르면 당시 SOC 2 Type 2 심사가 진행 중이었습니다.</td></tr>
+              <tr><th scope="row">데이터 보관 위치</th>
+                <td data-label="Vaundro" class="hot">자체 호스팅은 자체 서버, 호스팅형은 미국 동부의 Railway에 보관합니다.</td>
+                <td data-label="Condens">계정 생성 시 미국 또는 EU 선택</td>
+                <td data-label="Aurelius">2024년 7월 보안 개요에 따르면 미국의 Microsoft Azure에 저장</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note">리서처 다섯 명이 1년간 이용할 때 Aurelius Professional은 $588입니다. AI와 녹취록 생성이 포함되며 사용자 수에 제한이 없습니다. Condens Lite는 월 요금 기준으로 연 €900이며 뷰어를 지원하지 않습니다. Condens Business는 연 €6,000이며 뷰어가 무제한입니다. Vaundro 호스팅형의
+          <!-- release:if not paid_plans (off)
+          Team is planned at $890 paid yearly, or $590 for a founding customer's first year at the
+          release:end -->
+          <!-- release:if paid_plans -->
+          Team 요금제는 연간 결제 시 $890이며, 출시 초기 고객에게는 첫해 $590의
+          <!-- release:end -->
+          연간 특별가가 적용됩니다. AI 제공업체가 청구하는 사용료는 별도입니다. Vaundro를 직접 호스팅하면 서버 비용이 들고, 외부 AI를 쓸 경우 해당 업체의 사용료가 추가됩니다.</p>
+      </section>
+
+      <section class="vs-sec vs-sides" aria-label="제품별 강점">
+        <div class="side">
+          <h2 class="big">Vaundro가 앞서는 점</h2>
+          <ul>
+            <li><strong>자체 서버 운영</strong> · Condens와 Aurelius 모두 자체 호스팅을 지원하지 않습니다. Vaundro를 직접 호스팅하면 인터뷰가 자체 서버에 저장되며, AI 제공업체로 전송하거나 어시스턴트를 연결할 때만 서버 밖으로 나갑니다.</li>
+            <li><strong>녹음·녹화 파일을 직접 관리</strong> · 직접 호스팅하면 자체 서버에서 녹취록을 생성하므로 원본 파일이 외부 음성 변환 업체에 전달되지 않습니다. 각 파일은 녹취록이 완성되는 즉시 삭제됩니다.</li>
+            <li><strong>공개된 코드</strong> · 직접 코드를 읽고 수정하고 원하는 방식으로 운영할 수 있습니다.</li>
+            <li><strong>직접 선택하는 AI</strong> · 보유한 키로 AI를 사용하며 해당 제공업체의 요율과 약관이 적용됩니다. 키가 없어도 AI를 제외한 모든 기능을 사용할 수 있습니다.</li>
+            <li><strong>모든 요금제에서 뷰어 무료</strong> · 열람만 하는 관계자는 유료 인원에 포함되지 않습니다. Condens Lite에는 없는 혜택입니다.</li>
+            <li><strong>무료 버전에서도 로그 제공</strong> · 모든 설치 환경에서 역할 관리, 활동 로그, 녹취록 접근 로그를 사용할 수 있습니다.</li>
+          </ul>
+        </div>
+        <div class="side">
+          <h2 class="big">Condens와 Aurelius가 앞서는 점</h2>
+          <ul>
+            <!-- release:if not paid_plans (off)
+            <li><strong>Transcription with no setup.</strong> Both transcribe on every plan, in
+              many languages: Aurelius says over 180. Vaundro's transcription is something you
+              switch on, it needs a few GB of memory on your server, and its accuracy is
+              measured on English only so far.</li>
+            release:end -->
+            <!-- release:if paid_plans -->
+            <li><strong>녹취록 생성 언어</strong> · Aurelius는 180개가 넘는 언어를 지원한다고 안내합니다. Vaundro가 지금까지 정확도를 측정한 언어는 영어뿐입니다.</li>
+            <!-- release:end -->
+            <li><strong>AI를 포함한 팀 이용료</strong> · Aurelius Professional은 Vaundro 호스팅형 Team보다 연간 요금이 저렴하며 AI도 포함됩니다. Vaundro에서는 AI 제공업체가 별도로 사용료를 청구합니다.</li>
+            <li><strong>동영상</strong> · 두 제품 모두 녹화 파일에서 클립과 하이라이트 영상 모음을 만들 수 있습니다. Vaundro는 아직 지원하지 않습니다.</li>
+            <li><strong>기업용 기능</strong> · 상위 요금제에서 통합 로그인(SSO)을 지원하며, Condens는 미국과 EU 중 데이터 저장 지역을 선택할 수 있고 SOC 2 Type 2 보고서를 제공합니다.</li>
+            <!-- release:if not paid_plans (off)
+            <li><strong>Maturity.</strong> Vaundro is a new project at version 0.1, and hosted
+              Vaundro opens on 7 January 2027.</li>
+            release:end -->
+            <!-- release:if paid_plans -->
+            <li><strong>제품 성숙도</strong> · Vaundro는 아직 버전 0.1인 신생 프로젝트입니다.</li>
+            <!-- release:end -->
+          </ul>
+        </div>
+      </section>
+
+      <section class="vs-sec" aria-labelledby="move-title">
+        <h2 class="big" id="move-title">리서치 자료 옮기기</h2>
+        <p class="sub">Vaundro에는 아직 Condens나 Aurelius 전용 가져오기 도구가 없습니다. 녹취록을 <code>.vtt</code>, <code>.srt</code>, <code>.docx</code>, <code>.txt</code>, <code>.md</code>, <code>.json</code>, <code>.csv</code> 파일로 내보낼 수 있다면 여러 개를 한 번에 올릴 수 있습니다. 다만 하이라이트와 태그는 함께 가져올 수 없습니다.</p>
+      </section>
+
+      <section class="vs-sec" aria-labelledby="fit-title">
+        <h2 class="big" id="fit-title">우리 팀에 맞는 도구</h2>
+        <div class="vs-sides">
+          <div class="side">
+            <h3>이럴 때는 Vaundro가 잘 맞습니다</h3>
+            <ul>
+              <li>인터뷰나 녹음·녹화 파일을 직접 관리하는 서버에 보관해야 하는 경우</li>
+              <li>AI 이용료가 포함된 요금제보다 보유한 AI 키를 쓰는 편이 좋은 경우</li>
+              <li>소스 코드를 직접 읽고 수정할 수 있는 오픈 소스 소프트웨어를 원하는 경우</li>
+            </ul>
+          </div>
+          <div class="side">
+            <h3>Condens나 Aurelius가 더 적합한 경우</h3>
+            <ul>
+              <!-- release:if not paid_plans (off)
+              <li>you want transcription in many languages with no server to set up,</li>
+              release:end -->
+              <li>동영상 클립, 하이라이트 영상 모음 또는 통합 로그인(SSO)이 지금 필요한 경우</li>
+              <li>AI까지 포함된 단일 요금으로 이용하고 싶은 경우</li>
+            </ul>
+          </div>
+        </div>
+        <div class="cta vs-cta">
+          <!-- release:if not paid_plans (off)
+          <a class="btn primary" href="/ko/#pricing">Hosted plans open 7 January</a>
+          release:end -->
+          <!-- release:if paid_plans -->
+          <a class="btn primary" href="https://app.vaundro.com/signup">무료 체험 시작</a>
+          <!-- release:end -->
+          <a class="btn" href="https://demo.vaundro.com/">데모 체험하기</a>
+          <!-- release:if repo_public | repo_url=https://github.com/launchtik/vaundro
+          <a class="btn" href="{{repo_url}}#quick-start-docker">Self-host for free</a>
+          release:then -->
+          <a class="btn" href="https://github.com/launchtik/vaundro#quick-start-docker">무료로 직접 호스팅하기</a>
+          <!-- release:end -->
+        </div>
+      </section>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <!-- footer:start (edit here in index.html, then run python scripts/build_site_footer.py) -->
+      <div class="foot-grid">
+        <div class="foot-brand">
+          <a class="logo" href="/ko/" aria-label="Vaundro 홈">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>
+            Vaundro
+          </a>
+          <p>직접 운영할 수 있는 고객 인터뷰 저장소입니다. 무료로 직접 호스팅하거나 Vaundro에 운영을 맡기세요.</p>
+          <p><a href="mailto:hello@vaundro.com">hello@vaundro.com</a></p>
+        </div>
+        <nav class="foot-cols" aria-label="사이트">
+          <div>
+            <h2>제품</h2>
+            <ul>
+              <li><a href="https://demo.vaundro.com/">데모 체험</a></li>
+              <li><a href="/ko/#pricing">요금제</a></li>
+              <li><a href="/ko/get">Vaundro 시작하기</a></li>
+              <li><a href="/en/roadmap">로드맵</a></li>
+              <li><a href="/en/about">소개</a></li>
+              <li><a href="https://app.vaundro.com/login">로그인</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>활용 사례</h2>
+            <ul>
+              <li><a href="/ko/self-hosted-qualitative-research-software">자체 서버에서 정성 리서치 진행하기</a></li>
+              <li><a href="/ko/customer-interview-analysis-software">고객 인터뷰 분석</a></li>
+              <li><a href="/ko/free-ux-research-repository">무료 UX 인터뷰 저장소</a></li>
+              <li><a href="/ko/self-hosted-interview-transcription">자체 서버에서 녹취록 만들기</a></li>
+              <li><a href="/ko/mcp-user-research">Claude에서 인터뷰 활용하기</a></li>
+              <li><a href="/ko/on-premise-research-repository">자체 서버에 인터뷰 데이터 보관하기</a></li>
+              <li><a href="/ko/redact-interview-data-before-ai">AI에 보내기 전 개인정보 가리기</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>비교</h2>
+            <ul>
+              <li><a href="/ko/dovetail-alternative">Vaundro와 Dovetail 비교</a></li>
+              <li><a href="/ko/migrate-from-dovetail">Dovetail에서 옮겨 오기</a></li>
+              <li><a href="/ko/dovetail-ai-credits">Dovetail AI 크레딧 알아보기</a></li>
+              <li><a href="/ko/open-source-dovetail-alternatives">오픈 소스 대안</a></li>
+              <li><a href="/ko/vs-condens-aurelius">Condens 및 Aurelius와 비교</a></li>
+              <li><a href="/ko/vs-marvin">Marvin과 비교</a></li>
+              <li><a href="/ko/vs-looppanel">Looppanel과 비교</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>자료실</h2>
+            <ul>
+              <li><a href="/ko/docs/">문서</a></li>
+              <li><a href="/en/docs/installation">Vaundro 설치하기</a></li>
+              <li><a href="/ko/docs/faq">자주 묻는 질문</a></li>
+              <li><a href="/ko/dovetail-export-converter">Dovetail 내보내기 파일 변환기</a></li>
+              <li><a href="/ko/research-repository-pricing">리서치 도구 요금 비교</a></li>
+              <li><a href="/en/security">보안</a></li>
+              <li><a href="/ko/data">데이터 처리</a></li>
+              <!-- release:if repo_public | repo_url=https://github.com/launchtik/vaundro
+              <li><a href="{{repo_url}}">Source on GitHub</a></li>
+              release:then -->
+              <li><a href="https://github.com/launchtik/vaundro">GitHub 소스 코드</a></li>
+              <!-- release:end -->
+            </ul>
+          </div>
+        </nav>
+      </div>
+      <div class="foot-base">
+        <p>AGPL-3.0 라이선스로 공개한 오픈 소스 소프트웨어입니다.</p>
+        <nav aria-label="법적 고지">
+          <a href="/terms">이용약관</a> <a href="/privacy-policy">개인정보 처리방침</a> <a href="/dpa">DPA</a> <a href="/privacy">대기자 명단 개인정보 처리 안내</a>
+        </nav>
+      </div>
+      <!-- footer:end -->
+      <div class="foot-notes">
+      <p>2026년 12월 14일에 확인한 출처는 Condens의 <a href="https://condens.io/pricing/">요금제</a>, <a href="https://condens.io/data-security/">데이터 보안</a>, <a href="https://condens.io/help/using-condens/entering-data/automated-transcription">녹취록 생성 도움말</a>, <a href="https://condens.io/help/security-and-privacy/data-privacy/data-hosting-and-server-locations">데이터 호스팅 도움말</a>과 Aurelius의 <a href="https://www.aureliuslab.com/pricing">요금제</a>, <a href="https://intercom.help/aurelius/en/articles/8793002-aurelius-security-overview">보안 개요</a>입니다. 잘못되었거나 오래된 정보가 있다면 hello@vaundro.com으로 알려 주세요. 확인 후 수정하겠습니다.</p>
+      <p>Condens와 Aurelius는 각 소유자의 상표입니다. Vaundro는 독립 프로젝트이며 두 회사와 제휴 관계가 없고 어느 쪽의 보증도 받지 않습니다.</p>
+      </div>
+    </div>
+  </footer>
+  <script src="/smooth-scroll.js?v=8cbf6033" defer></script>
+  <script src="/pages.js?v=8cbf6033" defer></script>
+</body>
+</html>

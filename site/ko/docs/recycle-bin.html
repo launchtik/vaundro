@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>휴지통과 버전 기록 · Vaundro 문서</title>
+  <meta name="description" content="프로젝트, 인터뷰, 하이라이트, 태그, 보고서 또는 의사 결정 노트를 삭제하면 워크스페이스 휴지통으로 옮겨져…">
+  <link rel="canonical" href="https://vaundro.com/ko/docs/recycle-bin">
+  <meta property="og:title" content="휴지통과 버전 기록 · Vaundro 문서">
+  <meta property="og:description" content="프로젝트, 인터뷰, 하이라이트, 태그, 보고서 또는 의사 결정 노트를 삭제하면 워크스페이스 휴지통으로 옮겨져…">
+  <meta property="og:url" content="https://vaundro.com/ko/docs/recycle-bin">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Vaundro">
+  <meta property="og:image" content="https://vaundro.com/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Vaundro | 모든 고객 인터뷰를 우리 팀이 관리하는 한곳에 모으는 오픈 소스 인터뷰 저장소">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="/style.css?v=8cbf6033">
+  <link rel="stylesheet" href="/pages.css?v=8cbf6033">
+  <meta name="vaundro-counter" content="https://demo.vaundro.com/e">
+  <meta name="vaundro-counter" content="https://app.vaundro.com/e">
+  <script src="/count.js" defer></script>
+  <link rel="stylesheet" href="/docs/docs.css">
+  <link rel="stylesheet" href="/i18n.css?v=323d953c">
+  <link rel="alternate" hreflang="en" href="https://vaundro.com/en/docs/recycle-bin">
+  <link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/docs/recycle-bin">
+  <link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/docs/recycle-bin">
+</head>
+<body class="subpage">
+  <header class="top page">
+    <div class="wrap row">
+      <a class="logo" href="/ko/" aria-label="Vaundro 홈">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>
+        Vaundro
+      </a>
+      <nav aria-label="주요 메뉴">
+        <a href="/ko/#pricing">요금제</a> <a href="/en/security">보안</a> <a href="/ko/docs/" aria-current="page">문서</a> <a href="https://github.com/launchtik/vaundro">GitHub</a> <a href="https://app.vaundro.com/signup">무료 체험 시작</a> <a class="btn primary" href="https://demo.vaundro.com/">데모 체험하기</a>
+        <div class="lang-switch" role="group" aria-label="언어"><a class="keep" href="/en/docs/recycle-bin" hreflang="en" lang="en" translate="no">EN</a><a class="keep" lang="ko" aria-current="true" translate="no">KO</a></div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap docs">
+    <nav class="docs-nav" aria-label="가이드">
+      <p>시작하기</p>
+      <ul>
+        <li><a href="/ko/docs/hosted-guide">app.vaundro.com에서 Vaundro 사용하기</a></li>
+        <li><a href="/ko/docs/faq">자주 묻는 질문</a></li>
+      </ul>
+      <p>설치 및 운영</p>
+      <ul>
+        <li><a href="/en/docs/installation">Vaundro 설치하기</a></li>
+        <li><a href="/ko/docs/configuration">환경 설정</a></li>
+        <li><a href="/ko/docs/email">이메일</a></li>
+        <li><a href="/ko/docs/notifications">이메일 알림 설정</a></li>
+        <li><a href="/en/docs/updating">Vaundro 업데이트</a></li>
+        <li><a href="/ko/docs/backups">백업 및 복원</a></li>
+        <li><a href="/ko/docs/webhooks">웹훅</a></li>
+        <li><a href="/ko/docs/tag-rules">태그 규칙</a></li>
+        <li><a href="/ko/docs/automations">자동화</a></li>
+        <li><a href="/ko/docs/redaction">민감한 정보 가리기</a></li>
+        <li><a href="/ko/docs/tag-suggestions">추천 태그</a></li>
+        <li><a href="/ko/docs/collections">컬렉션</a></li>
+        <li><a href="/ko/docs/recycle-bin" aria-current="page">휴지통 및 버전 기록</a></li>
+        <li><a href="/ko/docs/keyboard-shortcuts">키보드 단축키</a></li>
+        <li><a href="/ko/docs/alerts">이메일로 알림 받기</a></li>
+        <li><a href="/ko/docs/error-reports">오류 보고</a></li>
+        <li><a href="/ko/docs/admin-dashboard">운영자 대시보드</a></li>
+        <li><a href="/ko/docs/troubleshooting">문제 해결</a></li>
+      </ul>
+      <p>AI 및 녹취록 생성</p>
+      <ul>
+        <li><a href="/ko/docs/ai-providers">AI 제공업체</a></li>
+        <li><a href="/ko/docs/local-ai">로컬 AI</a></li>
+        <li><a href="/ko/docs/transcription">자체 서버에서 녹음·녹화 파일로 녹취록 만들기</a></li>
+        <li><a href="/ko/docs/search-by-meaning">의미 검색</a></li>
+        <li><a href="/ko/docs/semantic-search">의미 검색 모델 벤치마크</a></li>
+        <li><a href="/ko/docs/team-ai">팀 AI 기록, 지침 및 질문 템플릿</a></li>
+      </ul>
+      <p>리서치 자료 가져오기 및 내보내기</p>
+      <ul>
+        <li><a href="/ko/docs/imports">Vaundro로 데이터 가져오기 및 이전</a></li>
+        <li><a href="/ko/docs/export-import">워크스페이스 내보내기 및 가져오기</a></li>
+        <li><a href="/ko/docs/recorder-formats">통화 녹음 및 회의 기록 도구에서 내보낸 파일</a></li>
+        <li><a href="/ko/docs/mcp">Claude에서 인터뷰 활용하기(MCP)</a></li>
+        <li><a href="/ko/docs/api">API</a></li>
+      </ul>
+      <p>기타 가이드</p>
+      <ul>
+        <li><a href="/ko/docs/accessibility">접근성 검토</a></li>
+        <li><a href="/ko/docs/client-portals">고객 포털</a></li>
+        <li><a href="/ko/docs/comments">댓글, 멘션 및 받은 편지함</a></li>
+        <li><a href="/ko/docs/decisions">의사 결정 노트</a></li>
+        <li><a href="/ko/docs/integrations">연동</a></li>
+        <li><a href="/ko/docs/organization">조직 관리자(Business)</a></li>
+        <li><a href="/ko/docs/reports">리서치 보고서</a></li>
+        <li><a href="/ko/docs/retention">보관 규칙</a></li>
+        <li><a href="/ko/docs/roles">역할</a></li>
+        <li><a href="/ko/docs/support">도움말 및 지원 요청</a></li>
+      </ul>
+    </nav>
+    <article class="prose">
+      <p class="crumb"><a href="/ko/docs/">Docs</a></p>
+      <h1>휴지통 및 버전 기록</h1>
+<h2 id="recycle-bin">휴지통</h2>
+<p>프로젝트, 인터뷰, 하이라이트, 태그, 보고서 또는 의사 결정 노트를 삭제하면 워크스페이스 휴지통에 30일간 보관됩니다. 편집자와 소유자는 사이드바의 프로젝트 목록 아래에서 <strong>휴지통</strong>을 열 수 있습니다. 휴지통에 있는 항목은 원래 상태로 복원할 수 있습니다.</p>
+<ul>
+<li>인터뷰를 복원하면 하이라이트와 각 하이라이트에 달린 태그와 노트, 관련 댓글이 모두 돌아옵니다.</li>
+<li>프로젝트를 복원하면 그 안의 모든 자료도 함께 복원됩니다.</li>
+<li>태그는 원래 달려 있던 하이라이트에 다시 표시됩니다.</li>
+<li>하이라이트를 복원하면 보고서와 의사 결정 노트에서 해당 하이라이트를 인용한 부분이 다시 연결됩니다. 보고서를 복원하면 의사 결정 노트에 있던 보고서 링크도 되살아납니다.</li>
+</ul>
+<p>먼저 다른 항목을 복원해야 할 때도 있습니다. 하이라이트가 속한 인터뷰도 휴지통에 있다면 인터뷰를 먼저 복원하라는 안내가 표시됩니다. 이름이 같은 태그가 이미 있다면 그 태그의 이름을 먼저 바꿔야 합니다.</p>
+<p>여러 프로젝트를 대상으로 질문하고 저장한 답변은 복원되지 않습니다. 삭제한 프로젝트를 참고한 답변은 프로젝트와 함께 사라집니다. 프로젝트를 복원한 뒤 다시 질문하면 새 답변이 생성됩니다.</p>
+<p>휴지통에 있는 항목은 앱에서 사라집니다. 검색, 집계, AI 분석, MCP, API, 워크스페이스 내보내기에서도 제외됩니다. 워크스페이스를 내보낼 때는 현재 상태만 저장하므로 휴지통 자체와 보고서, 의사 결정 노트, 인터뷰, 태그의 이전 버전도 포함되지 않습니다(<a href="/ko/docs/export-import">export-import.md</a>).</p>
+<p><strong>열람 권한</strong> · 뷰어에게는 휴지통이 보이지 않습니다. 비공개 프로젝트에서 삭제한 항목은 해당 프로젝트를 볼 수 있는 사람(워크스페이스 소유자와 프로젝트 구성원)에게만 표시됩니다. 프로젝트 자체를 삭제해도 마찬가지입니다.</p>
+<p><strong>영구 삭제</strong> · 참여자가 인터뷰 삭제를 요청한 경우처럼 특정 항목만 영구 삭제할 때는 편집자가 휴지통에서 개별적으로 처리할 수 있습니다. 소유자는 휴지통 전체를 비울 수 있습니다. 두 작업 모두 활동 로그에 남습니다. 복원 내역과 보관 기간 30일이 지나 자동 삭제된 항목도 기록됩니다. 자동 정리는 매시간, 그리고 누군가 휴지통을 열 때마다 실행됩니다.</p>
+<p>워크스페이스를 삭제하면 휴지통도 함께 삭제됩니다. 백업에 남은 사본은 휴지통과 별개로 백업 보관 일정에 따라 만료됩니다(<a href="/ko/docs/backups">backups.md</a> 참고).</p>
+<p><strong>자체 호스팅</strong> · <code>BIN_DAYS</code>로 보관 기간을 설정합니다(<a href="/ko/docs/configuration">configuration.md</a>). <code>BIN_DAYS=0</code>으로 설정하면 휴지통이 꺼지고 예전처럼 삭제 즉시 항목이 사라집니다.</p>
+<p><strong>API</strong> · <code>GET /api/v1/workspaces/{id}/bin</code>는 편집자가 볼 수 있는 항목의 목록을 반환합니다. <code>POST /api/v1/workspaces/{id}/bin/{entry}/restore</code>는 항목 하나를 복원합니다. 아직 복원할 수 없다면 사유와 함께 409를 반환합니다. <code>DELETE /api/v1/workspaces/{id}/bin/{entry}</code>는 항목 하나를 영구 삭제합니다. 일반 삭제는 웹에서와 마찬가지로 API를 사용해도 항목이 휴지통으로 이동합니다.</p>
+<p>호스팅형에서는 모든 요금제에 휴지통이 포함됩니다. 요금제가 만료됐거나 하위 요금제로 변경한 뒤 허용 개수를 초과해 워크스페이스가 읽기 전용이 되어도 휴지통에서 복원하거나 영구 삭제할 수 있습니다. 실수로 지운 항목을 되찾으려고 다시 결제할 필요는 없습니다. 단, 요금제와 관계없이 보관 기간이 지나면 항목은 영구 삭제됩니다.</p>
+<h2 id="version-history">버전 기록</h2>
+<p>보고서와 의사 결정 노트는 이전 버전을 보관합니다. 보고서에서는 <strong>버전 기록</strong>을, 의사 결정 노트에서는 변경 기록 아래의 링크를 여세요.</p>
+<p>본문, 발견 사항, 인용문, 근거 또는 연결된 보고서가 바뀌면 버전이 저장됩니다. 같은 사람이 10분 안에 수정한 내용은 한 버전으로 묶어 작업 단위로 살펴볼 수 있습니다. 각 항목에는 수정 시각과 작성자, 변경 내용(예: ‘요약 수정. 발견 사항 1개 삭제.’)이 표시됩니다. 항목을 열면 당시 보고서나 노트를 볼 수 있습니다.</p>
+<p>편집자는 이전 버전을 복원할 수 있습니다. 본문, 발견 사항, 인용문, 근거, 링크가 당시 상태로 돌아오고 ID도 유지되므로 발견 사항으로 연결되는 링크도 그대로 작동합니다. 복원 직전 상태를 먼저 저장하므로 복원을 취소할 수도 있습니다. 결정 상태와 담당자는 노트에 별도로 이력이 남으며 버전을 복원해도 바뀌지 않습니다.</p>
+<p>보고서와 노트마다 최근 200개 버전을 보관합니다. 보고서나 노트를 삭제하면 버전도 함께 휴지통으로 옮겨지고 복원할 때도 함께 돌아옵니다.</p>
+<p>호스팅형에서 버전을 확인하고 복원하려면 Team 또는 Business 요금제가 필요합니다. 버전 자체는 모든 요금제에서 보관하므로 업그레이드하면 이전 기록까지 볼 수 있습니다. 자체 호스팅에서는 모든 기능을 이용할 수 있습니다.</p>
+<h3 id="interviews-and-tags">인터뷰와 태그</h3>
+<p>인터뷰는 본문, 세부 정보(제목, 참여자, 날짜, 녹음·녹화 링크), 줄별 시간 정보의 이전 버전을 보관합니다. 녹취록 제목 옆의 <strong>기록</strong>을 여세요. 버전을 복원하면 해당 본문에서 기존 하이라이트와 같은 구절을 찾아 다시 표시합니다. 구절이 없거나 여러 번 나오면 녹취록을 수정했을 때와 마찬가지로 인용문만 남고 위치 정보는 사라집니다. AI 답변과 요약의 인용문도 같은 방식으로 위치를 조정하거나 변경되었다고 표시합니다. 인터뷰마다 최근 60개 버전을 보관합니다.</p>
+<p>태그는 이름, 색상, 설명, 태그가 달린 하이라이트 목록의 이전 버전을 보관합니다. 프로젝트 페이지에서 태그 옆의 <strong>기록</strong>을 여세요. 복원하면 열람 권한이 있는 프로젝트에서 아직 남아 있는 하이라이트의 태그만 바뀝니다. 참여하지 않은 비공개 프로젝트에는 영향이 없습니다. 다른 태그가 이미 예전 이름을 쓰고 있으면 복원이 중단되고 안내가 표시됩니다.</p>
+    </article>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <div class="foot-grid">
+        <div class="foot-brand">
+          <a class="logo" href="/ko/" aria-label="Vaundro 홈">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>
+            Vaundro
+          </a>
+          <p>직접 운영할 수 있는 고객 인터뷰 저장소입니다. 무료로 직접 호스팅하거나 Vaundro에 운영을 맡기세요.</p>
+          <p><a href="mailto:hello@vaundro.com">hello@vaundro.com</a></p>
+        </div>
+        <nav class="foot-cols" aria-label="사이트">
+          <div>
+            <h2>제품</h2>
+            <ul>
+              <li><a href="https://demo.vaundro.com/">데모 체험</a></li>
+              <li><a href="/ko/#pricing">요금제</a></li>
+              <li><a href="/ko/get">Vaundro 시작하기</a></li>
+              <li><a href="/en/roadmap">로드맵</a></li>
+              <li><a href="/en/about">소개</a></li>
+              <li><a href="https://app.vaundro.com/login">로그인</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>활용 사례</h2>
+            <ul>
+              <li><a href="/ko/self-hosted-qualitative-research-software">자체 서버에서 정성 리서치 진행하기</a></li>
+              <li><a href="/ko/customer-interview-analysis-software">고객 인터뷰 분석</a></li>
+              <li><a href="/ko/free-ux-research-repository">무료 UX 인터뷰 저장소</a></li>
+              <li><a href="/ko/self-hosted-interview-transcription">자체 서버에서 녹취록 만들기</a></li>
+              <li><a href="/ko/mcp-user-research">Claude에서 인터뷰 활용하기</a></li>
+              <li><a href="/ko/on-premise-research-repository">자체 서버에 인터뷰 데이터 보관하기</a></li>
+              <li><a href="/ko/redact-interview-data-before-ai">AI에 보내기 전 개인정보 가리기</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>비교</h2>
+            <ul>
+              <li><a href="/ko/dovetail-alternative">Vaundro와 Dovetail 비교</a></li>
+              <li><a href="/ko/migrate-from-dovetail">Dovetail에서 옮겨 오기</a></li>
+              <li><a href="/ko/dovetail-ai-credits">Dovetail AI 크레딧 알아보기</a></li>
+              <li><a href="/ko/open-source-dovetail-alternatives">오픈 소스 대안</a></li>
+              <li><a href="/ko/vs-condens-aurelius">Condens 및 Aurelius와 비교</a></li>
+              <li><a href="/ko/vs-marvin">Marvin과 비교</a></li>
+              <li><a href="/ko/vs-looppanel">Looppanel과 비교</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>자료실</h2>
+            <ul>
+              <li><a href="/ko/docs/">문서</a></li>
+              <li><a href="/en/docs/installation">Vaundro 설치하기</a></li>
+              <li><a href="/ko/docs/faq">자주 묻는 질문</a></li>
+              <li><a href="/ko/dovetail-export-converter">Dovetail 내보내기 파일 변환기</a></li>
+              <li><a href="/ko/research-repository-pricing">리서치 도구 요금 비교</a></li>
+              <li><a href="/en/security">보안</a></li>
+              <li><a href="/ko/data">데이터 처리</a></li>
+              <li><a href="https://github.com/launchtik/vaundro">GitHub 소스 코드</a></li>
+            </ul>
+          </div>
+        </nav>
+      </div>
+      <div class="foot-base">
+        <p>AGPL-3.0 라이선스로 공개한 오픈 소스 소프트웨어입니다.</p>
+        <nav aria-label="법적 고지">
+          <a href="/terms">이용약관</a> <a href="/privacy-policy">개인정보 처리방침</a> <a href="/dpa">DPA</a> <a href="/privacy">대기자 명단 개인정보 처리 안내</a>
+        </nav>
+      </div>
+    </div>
+  </footer>
+  <script src="/smooth-scroll.js?v=8cbf6033" defer></script>
+  <script src="/pages.js?v=8cbf6033" defer></script>
+</body>
+</html>

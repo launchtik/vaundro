@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>인터뷰 분석을 위한 자체 호스팅 정성 리서치 소프트웨어 · Vaundro</title>
+  <meta name="description" content="Vaundro는 인터뷰 기반 정성 리서치를 위한 오픈 소스 소프트웨어입니다. 자체 서버에서 녹취록, 하이라이트, 태그, 검색 기능을 이용하고 보유한 키로 AI를 연결하세요.">
+  <link rel="canonical" href="https://vaundro.com/ko/self-hosted-qualitative-research-software">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Vaundro">
+  <meta property="og:title" content="인터뷰 분석을 위한 자체 호스팅 정성 리서치 소프트웨어 · Vaundro">
+  <meta property="og:description" content="Vaundro는 인터뷰 기반 정성 리서치를 위한 오픈 소스 소프트웨어입니다. 자체 서버에서 녹취록, 하이라이트, 태그, 검색 기능을 이용하고 보유한 키로 AI를 연결하세요.">
+  <meta property="og:url" content="https://vaundro.com/ko/self-hosted-qualitative-research-software">
+  <meta property="og:image" content="https://vaundro.com/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Vaundro | 모든 고객 인터뷰를 우리 팀이 관리하는 한곳에 모으는 오픈 소스 인터뷰 저장소">
+  <meta name="twitter:card" content="summary_large_image">
+  <!-- Structured data for search engines and AI assistants. Only facts the page states. -->
+  <script type="application/ld+json">
+{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "name": "자체 호스팅 정성 리서치 소프트웨어", "url": "https://vaundro.com/ko/self-hosted-qualitative-research-software", "about": {"@id": "https://vaundro.com/#software"}, "dateModified": "2026-12-22"}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Vaundro를 직접 호스팅하면 무료인가요?", "acceptedAnswer": {"@type": "Answer", "text": "네. AGPL-3.0 라이선스로 앱 전체를 무료로 사용할 수 있고, 워크스페이스와 편집자, 뷰어 수에 제한이 없습니다. 호스팅형은 인원수에 관계없이 요금제별로 월 $29, $89, $199이며 14일간 무료로 체험할 수 있습니다."}}, {"@type": "Question", "name": "실행하려면 무엇이 필요한가요?", "acceptedAnswer": {"@type": "Answer", "text": "Docker와 Compose 또는 Python 3.12와 Postgres 15 이상이 필요합니다. 녹취록 생성 기능은 선택 사항이며 실행하는 동안 메모리가 몇 GB 필요합니다."}}, {"@type": "Question", "name": "클라우드 업체에 데이터를 보내지 않고도 AI를 쓸 수 있나요?", "acceptedAnswer": {"@type": "Answer", "text": "네. Ollama, vLLM, LM Studio 또는 내부 네트워크의 OpenAI 호환 서버를 통해 로컬 모델을 사용하면 됩니다."}}]}]}
+  </script>
+  <link rel="stylesheet" href="/style.css?v=8cbf6033">
+  <link rel="stylesheet" href="/pages.css?v=8cbf6033">
+  <!-- release:if analytics | app_counter_url=https://app.vaundro.com/e | counter_url=https://demo.vaundro.com/e
+  <meta name="vaundro-counter" content="{{counter_url}}">
+  <meta name="vaundro-counter" content="{{app_counter_url}}">
+  <script src="/count.js" defer></script>
+  release:then -->
+  <meta name="vaundro-counter" content="https://demo.vaundro.com/e">
+  <meta name="vaundro-counter" content="https://app.vaundro.com/e">
+  <script src="/count.js" defer></script>
+  <!-- release:end -->
+  <link rel="stylesheet" href="/i18n.css?v=323d953c">
+  <link rel="alternate" hreflang="en" href="https://vaundro.com/en/self-hosted-qualitative-research-software">
+  <link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/self-hosted-qualitative-research-software">
+  <link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/self-hosted-qualitative-research-software">
+</head>
+<body class="subpage">
+  <header class="top page">
+    <div class="wrap row">
+      <a class="logo" href="/ko/" aria-label="Vaundro 홈">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>
+        Vaundro
+      </a>
+      <nav aria-label="주요 메뉴">
+        <a href="/ko/#pricing">요금제</a> <a href="/en/security">보안</a>
+        <!-- release:if repo_public | repo_url=https://github.com/launchtik/vaundro
+        <a href="{{repo_url}}">GitHub</a>
+        release:then -->
+        <a href="https://github.com/launchtik/vaundro">GitHub</a>
+        <!-- release:end -->
+        <!-- release:if paid_plans -->
+        <a href="https://app.vaundro.com/signup">무료 체험 시작</a>
+        <!-- release:end -->
+        <a class="btn primary" href="https://demo.vaundro.com/">데모 체험하기</a>
+        <div class="lang-switch" role="group" aria-label="언어"><a class="keep" href="/en/self-hosted-qualitative-research-software" hreflang="en" lang="en" translate="no">EN</a><a class="keep" lang="ko" aria-current="true" translate="no">KO</a></div>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap ref post">
+      <div class="ref-head">
+        <p class="label">활용 사례</p>
+        <h1>직접 호스팅하는 정성 리서치 소프트웨어입니다.</h1>
+        <p class="lead">Vaundro는 직접 관리하는 서버에서 인터뷰 녹취록을 분석할 수 있는 오픈 소스 소프트웨어입니다. 참여자의 말에 하이라이트와 태그를 달고, 모든 인터뷰를 한 번에 검색하고, 보유한 키나 로컬 모델로 AI에 질문할 수 있습니다. AGPL-3.0 라이선스에 따라 무료로 직접 운영할 수 있습니다.</p>
+      </div>
+      <nav class="toc" aria-label="이 페이지의 내용">
+        <p>이 페이지의 내용</p>
+        <ol>
+          <li><a href="#s0-title">주요 기능</a></li>
+          <li><a href="#s1-title">직접 호스팅하는 이유</a></li>
+          <li><a href="#s2-title">용도와 한계</a></li>
+          <li><a href="#faq-title">자주 묻는 질문</a></li>
+        </ol>
+      </nav>
+      <div class="post-body">
+      <section class="vs-sec" aria-labelledby="s0-title">
+        <h2 class="big" id="s0-title">주요 기능</h2>
+        <ul>
+            <li>녹취록 파일(.vtt, .srt, .docx, .txt, .md, .json, .csv)을 올리거나 텍스트를 붙여 넣어 <strong>인터뷰를 가져옵니다</strong>. 서버에서 녹음·녹화 파일로 녹취록을 만들 수도 있습니다.</li>
+            <li>원하는 구절에 <strong>하이라이트와 태그를 답니다</strong>. 태그별로 하이라이트 수와 인터뷰 수, 참여자 수를 따로 집계해 한 사람이 여러 번 한 말을 여러 사람의 의견으로 오해할 일이 없습니다.</li>
+            <li>모든 녹취록과 하이라이트를 한 번에 <strong>검색합니다</strong>.</li>
+            <li>보유한 AI 키나 로컬 모델로 <strong>AI가 찾아낸 주제와 요약, 답변</strong>을 확인합니다. 인용문은 녹취록 원문과 대조합니다.</li>
+            <li><strong>보고서</strong>를 PDF로 내려받을 수 있습니다.</li>
+        </ul>
+      </section>
+      <section class="vs-sec" aria-labelledby="s1-title">
+        <h2 class="big" id="s1-title">직접 호스팅하는 이유</h2>
+        <ul>
+            <li>인터뷰는 자체 Postgres 데이터베이스에 보관됩니다. 자체 호스팅 환경에서는 사용 통계를 전송하거나 업데이트를 확인하지 않습니다.</li>
+            <li>녹취록이 서버 밖으로 나가는 경우는 선택한 AI 제공업체에 직접 전송하거나 AI 어시스턴트를 연결할 때뿐입니다.</li>
+            <li>모든 설치 환경에서 워크스페이스 역할 관리, 활동 로그, 녹취록별 열람 기록을 제공합니다.</li>
+            <li>소유자는 언제든 워크스페이스 전체를 내보내거나 삭제할 수 있습니다.</li>
+        </ul>
+      </section>
+      <section class="vs-sec" aria-labelledby="s2-title">
+        <h2 class="big" id="s2-title">용도와 한계</h2>
+        <ul>
+            <li>Vaundro는 인터뷰 분석에 맞춰 설계했습니다. 학술용 정성 데이터 분석(QDA) 도구처럼 방대한 문서에 코드를 부여하는 작업이 필요하다면 <a href="/ko/open-source-dovetail-alternatives">Taguette 및 QualCoder와의 비교</a>를 참고하세요.</li>
+            <li>아직 회의 도구와 직접 연동되지 않습니다. 해당 도구에서 내보낸 파일을 올려 주세요.</li>
+            <li>통합 로그인(SSO)은 아직 지원하지 않습니다.</li>
+            <li>현재 버전 0.1인 신생 프로젝트입니다.</li>
+        </ul>
+      </section>
+
+      <section class="vs-sec" aria-labelledby="faq-title">
+        <h2 class="big" id="faq-title">자주 묻는 질문</h2>
+        <h3>Vaundro를 직접 호스팅하면 무료인가요?</h3>
+        <p>네. AGPL-3.0 라이선스로 앱 전체를 무료로 사용할 수 있고, 워크스페이스와 편집자, 뷰어 수에 제한이 없습니다. 호스팅형은 인원수에 관계없이 요금제별로 월 $29, $89, $199이며 14일간 무료로 체험할 수 있습니다.</p>
+        <h3>실행하려면 무엇이 필요한가요?</h3>
+        <p>Docker와 Compose 또는 Python 3.12와 Postgres 15 이상이 필요합니다. 녹취록 생성 기능은 선택 사항이며 실행하는 동안 메모리가 몇 GB 필요합니다.</p>
+        <h3>클라우드 업체에 데이터를 보내지 않고도 AI를 쓸 수 있나요?</h3>
+        <p>네. Ollama, vLLM, LM Studio 또는 내부 네트워크의 OpenAI 호환 서버를 통해 로컬 모델을 사용하면 됩니다.</p>
+        <div class="cta vs-cta">
+          <!-- release:if not paid_plans (off)
+          <a class="btn primary" href="/ko/#pricing">Hosted plans open 7 January</a>
+          release:end -->
+          <!-- release:if paid_plans -->
+          <a class="btn primary" href="https://app.vaundro.com/signup">무료 체험 시작</a>
+          <!-- release:end -->
+          <a class="btn" href="https://demo.vaundro.com/">데모 체험하기</a>
+          <!-- release:if repo_public | repo_url=https://github.com/launchtik/vaundro
+          <a class="btn" href="{{repo_url}}#quick-start-docker">Self-host for free</a>
+          release:then -->
+          <a class="btn" href="https://github.com/launchtik/vaundro#quick-start-docker">무료로 직접 호스팅하기</a>
+          <!-- release:end -->
+        </div>
+      </section>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <!-- footer:start (edit here in index.html, then run python scripts/build_site_footer.py) -->
+      <div class="foot-grid">
+        <div class="foot-brand">
+          <a class="logo" href="/ko/" aria-label="Vaundro 홈">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>
+            Vaundro
+          </a>
+          <p>직접 운영할 수 있는 고객 인터뷰 저장소입니다. 무료로 직접 호스팅하거나 Vaundro에 운영을 맡기세요.</p>
+          <p><a href="mailto:hello@vaundro.com">hello@vaundro.com</a></p>
+        </div>
+        <nav class="foot-cols" aria-label="사이트">
+          <div>
+            <h2>제품</h2>
+            <ul>
+              <li><a href="https://demo.vaundro.com/">데모 체험</a></li>
+              <li><a href="/ko/#pricing">요금제</a></li>
+              <li><a href="/ko/get">Vaundro 시작하기</a></li>
+              <li><a href="/en/roadmap">로드맵</a></li>
+              <li><a href="/en/about">소개</a></li>
+              <li><a href="https://app.vaundro.com/login">로그인</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>활용 사례</h2>
+            <ul>
+              <li><a href="/ko/self-hosted-qualitative-research-software">자체 서버에서 정성 리서치 진행하기</a></li>
+              <li><a href="/ko/customer-interview-analysis-software">고객 인터뷰 분석</a></li>
+              <li><a href="/ko/free-ux-research-repository">무료 UX 인터뷰 저장소</a></li>
+              <li><a href="/ko/self-hosted-interview-transcription">자체 서버에서 녹취록 만들기</a></li>
+              <li><a href="/ko/mcp-user-research">Claude에서 인터뷰 활용하기</a></li>
+              <li><a href="/ko/on-premise-research-repository">자체 서버에 인터뷰 데이터 보관하기</a></li>
+              <li><a href="/ko/redact-interview-data-before-ai">AI에 보내기 전 개인정보 가리기</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>비교</h2>
+            <ul>
+              <li><a href="/ko/dovetail-alternative">Vaundro와 Dovetail 비교</a></li>
+              <li><a href="/ko/migrate-from-dovetail">Dovetail에서 옮겨 오기</a></li>
+              <li><a href="/ko/dovetail-ai-credits">Dovetail AI 크레딧 알아보기</a></li>
+              <li><a href="/ko/open-source-dovetail-alternatives">오픈 소스 대안</a></li>
+              <li><a href="/ko/vs-condens-aurelius">Condens 및 Aurelius와 비교</a></li>
+              <li><a href="/ko/vs-marvin">Marvin과 비교</a></li>
+              <li><a href="/ko/vs-looppanel">Looppanel과 비교</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>자료실</h2>
+            <ul>
+              <li><a href="/ko/docs/">문서</a></li>
+              <li><a href="/en/docs/installation">Vaundro 설치하기</a></li>
+              <li><a href="/ko/docs/faq">자주 묻는 질문</a></li>
+              <li><a href="/ko/dovetail-export-converter">Dovetail 내보내기 파일 변환기</a></li>
+              <li><a href="/ko/research-repository-pricing">리서치 도구 요금 비교</a></li>
+              <li><a href="/en/security">보안</a></li>
+              <li><a href="/ko/data">데이터 처리</a></li>
+              <!-- release:if repo_public | repo_url=https://github.com/launchtik/vaundro
+              <li><a href="{{repo_url}}">Source on GitHub</a></li>
+              release:then -->
+              <li><a href="https://github.com/launchtik/vaundro">GitHub 소스 코드</a></li>
+              <!-- release:end -->
+            </ul>
+          </div>
+        </nav>
+      </div>
+      <div class="foot-base">
+        <p>AGPL-3.0 라이선스로 공개한 오픈 소스 소프트웨어입니다.</p>
+        <nav aria-label="법적 고지">
+          <a href="/terms">이용약관</a> <a href="/privacy-policy">개인정보 처리방침</a> <a href="/dpa">DPA</a> <a href="/privacy">대기자 명단 개인정보 처리 안내</a>
+        </nav>
+      </div>
+      <!-- footer:end -->
+    </div>
+  </footer>
+  <script src="/smooth-scroll.js?v=8cbf6033" defer></script>
+  <script src="/pages.js?v=8cbf6033" defer></script>
+</body>
+</html>

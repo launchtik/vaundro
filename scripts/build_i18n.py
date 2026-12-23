@@ -122,7 +122,7 @@ def _attr_span(text: str, node: Node, name: str):
 
 
 def pieces(text: str):
-    """[(start, end, english)] for every translatable piece, in order, never overlapping."""
+    """[(start, end, english, kind)] for every translatable piece, in order, never overlapping; kind is text, attr or ld."""
     out = []
 
     def attrs(node):
@@ -132,13 +132,13 @@ def pieces(text: str):
         for name in names:
             span = _attr_span(text, node, name)
             if span and LETTER.search(text[span[0]:span[1]]):
-                out.append((span[0], span[1], text[span[0]:span[1]]))
+                out.append((span[0], span[1], text[span[0]:span[1]], "attr"))
 
     def walk(node):
         if node.attrs.get("translate") == "no":
             return
         if node.tag == "script" and node.attrs.get("type") == "application/ld+json":
-            out.append((node.open_end, node.close_start, None))  # JSON-LD: strings handled whole
+            out.append((node.open_end, node.close_start, None, "ld"))  # JSON-LD: strings handled whole
             return
         if node.tag in SKIP:
             return
@@ -152,7 +152,7 @@ def pieces(text: str):
             if len(run) == 1 and (run[0].start, run[0].end) == (start, end):
                 walk(run[0])  # one element around the whole run: take its words, not its tag
             elif LETTER.search(re.sub(r"<code>.*?</code>|<[^>]*>", "", text[start:end], flags=re.S)):
-                out.append((start, end, text[start:end]))
+                out.append((start, end, text[start:end], "text"))
             run.clear()
 
         for child in node.children:
@@ -193,7 +193,7 @@ def _ld_translate(obj, tr):
 def entries(text: str) -> list[str]:
     """The English of every piece on a page, normalised, in page order."""
     found = []
-    for start, end, english in pieces(text):
+    for start, end, english, _ in pieces(text):
         if english is None:
             _ld_strings(json.loads(text[start:end]), found)
         else:
@@ -203,14 +203,15 @@ def entries(text: str) -> list[str]:
 
 def translate(text: str, tr: dict[str, str]) -> str:
     out, pos = [], 0
-    for start, end, english in pieces(text):
+    for start, end, english, kind in pieces(text):
         out.append(text[pos:start])
         if english is None:
             data = _ld_translate(json.loads(text[start:end]), tr)
             indent = re.match(r"\s*", text[start:end]).group(0)
             out.append(indent + json.dumps(data, ensure_ascii=False) + "\n  ")
         else:
-            out.append(tr[key(norm(english))])
+            done = tr[key(norm(english))]
+            out.append(done.replace('"', "&quot;") if kind == "attr" else done)  # a quote would end the attribute
         pos = end
     out.append(text[pos:])
     return "".join(out)
@@ -329,7 +330,7 @@ def build() -> list[Path]:
 
     for name in ("sitemap.xml", "llms.txt"):
         f = SITE / name
-        text = re.sub(r"<!-- ko:start -->.*?<!-- ko:end -->\n", "", f.read_text(), flags=re.S)
+        text = re.sub(r"[ \t]*<!-- ko:start -->.*?<!-- ko:end -->\n", "", f.read_text(), flags=re.S)
         text = re.sub(r"https://vaundro\.com(/[\w/-]*)(?=[<)#\s])", lambda m: relink(f'href="{m.group(0)}"', "en", has)[6:-1], text)
         if name == "sitemap.xml" and has["ko"]:
             block = "".join(f"  <url>\n    <loc>{BASE}/ko/{p}</loc>\n  </url>\n" for p in sorted(has["ko"]))
@@ -364,7 +365,7 @@ def export(out_dir: Path, max_chars: int = 10000) -> list[Path]:
 
 
 TAG = re.compile(r"<[^>]+>")
-CODE = re.compile(r"<code>.*?</code>|\{\{.*?\}\}|https?://[^\s\"<]+", re.S)
+CODE = re.compile(r"<code>.*?</code>|\{\{.*?\}\}|\{\w+\}|https?://[^\s\"<]*[^\s\"<.,:;)]", re.S)
 
 
 def check(english: str, korean: str) -> list[str]:
@@ -382,7 +383,7 @@ def check(english: str, korean: str) -> list[str]:
 
 def import_files(files: list[Path]) -> tuple[int, list[str]]:
     english, ko = load("en"), load("ko")
-    errors, added = [], {}
+    errors, added, stale = [], {}, []
     for f in files:
         try:
             data = json.loads(f.read_text())
@@ -391,7 +392,7 @@ def import_files(files: list[Path]) -> tuple[int, list[str]]:
             continue
         for k, v in data.items():
             if k not in english:
-                errors.append(f"{f.name}: unknown key {k}")
+                stale.append(k)  # its English changed since the export; the new text comes in the next export
             elif not isinstance(v, str):
                 errors.append(f"{f.name}: {k} is not text")
             else:
@@ -400,6 +401,8 @@ def import_files(files: list[Path]) -> tuple[int, list[str]]:
     if not errors:
         ko.update(added)
         (I18N / "ko.json").write_text(json.dumps(dict(sorted(ko.items())), ensure_ascii=False, indent=1) + "\n")
+    if stale:
+        print(f"skipped {len(stale)} entries whose English has changed since the export")
     return len(added), errors
 
 

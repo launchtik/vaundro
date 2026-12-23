@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>고객 인터뷰 분석 소프트웨어 · Vaundro</title>
+  <meta name="description" content="고객 인터뷰를 한곳에서 분석하세요. 주요 발언에 하이라이트와 태그를 달고 참여자별로 근거를 집계할 수 있습니다. 모든 인터뷰를 검색하고 AI가 원문과 대조한 인용문과 함께 정리해 주는 주제를 살펴보세요. 오픈 소스로 제공됩니다.">
+  <link rel="canonical" href="https://vaundro.com/ko/customer-interview-analysis-software">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Vaundro">
+  <meta property="og:title" content="고객 인터뷰 분석 소프트웨어 · Vaundro">
+  <meta property="og:description" content="고객 인터뷰를 한곳에서 분석하세요. 주요 발언에 하이라이트와 태그를 달고 참여자별로 근거를 집계할 수 있습니다. 모든 인터뷰를 검색하고 AI가 원문과 대조한 인용문과 함께 정리해 주는 주제를 살펴보세요. 오픈 소스로 제공됩니다.">
+  <meta property="og:url" content="https://vaundro.com/ko/customer-interview-analysis-software">
+  <meta property="og:image" content="https://vaundro.com/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Vaundro | 모든 고객 인터뷰를 우리 팀이 관리하는 한곳에 모으는 오픈 소스 인터뷰 저장소">
+  <meta name="twitter:card" content="summary_large_image">
+  <!-- Structured data for search engines and AI assistants. Only facts the page states. -->
+  <script type="application/ld+json">
+{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "name": "고객 인터뷰 분석을 한곳에서", "url": "https://vaundro.com/ko/customer-interview-analysis-software", "about": {"@id": "https://vaundro.com/#software"}, "dateModified": "2026-12-22"}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "녹취록 외에 녹음·녹화 파일도 분석할 수 있나요?", "acceptedAnswer": {"@type": "Answer", "text": "네. 녹취록 생성 기능을 켜면 자체 서버에서 화자를 구분해 녹취록을 만들고 원본 파일은 삭제합니다. 호스팅형 요금제에는 매월 녹취록 생성 시간이 포함됩니다."}}, {"@type": "Question", "name": "요금은 어떻게 되나요?", "acceptedAnswer": {"@type": "Answer", "text": "직접 호스팅하면 무료입니다. 호스팅형은 인원수에 관계없이 요금제별로 월 $29, $89, $199이며 14일간 무료 체험할 수 있습니다. 뷰어는 모든 요금제에서 무료입니다."}}, {"@type": "Question", "name": "데모가 있나요?", "acceptedAnswer": {"@type": "Answer", "text": "네. demo.vaundro.com에 접속하면 임시 계정으로 가상의 구독 해지 고객 인터뷰 다섯 건을 살펴볼 수 있습니다."}}]}]}
+  </script>
+  <link rel="stylesheet" href="/style.css?v=8cbf6033">
+  <link rel="stylesheet" href="/pages.css?v=8cbf6033">
+  <!-- release:if analytics | app_counter_url=https://app.vaundro.com/e | counter_url=https://demo.vaundro.com/e
+  <meta name="vaundro-counter" content="{{counter_url}}">
+  <meta name="vaundro-counter" content="{{app_counter_url}}">
+  <script src="/count.js" defer></script>
+  release:then -->
+  <meta name="vaundro-counter" content="https://demo.vaundro.com/e">
+  <meta name="vaundro-counter" content="https://app.vaundro.com/e">
+  <script src="/count.js" defer></script>
+  <!-- release:end -->
+  <link rel="stylesheet" href="/i18n.css?v=323d953c">
+  <link rel="alternate" hreflang="en" href="https://vaundro.com/en/customer-interview-analysis-software">
+  <link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/customer-interview-analysis-software">
+  <link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/customer-interview-analysis-software">
+</head>
+<body class="subpage">
+  <header class="top page">
+    <div class="wrap row">
+      <a class="logo" href="/ko/" aria-label="Vaundro 홈">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>
+        Vaundro
+      </a>
+      <nav aria-label="주요 메뉴">
+        <a href="/ko/#pricing">요금제</a> <a href="/en/security">보안</a>
+        <!-- release:if repo_public | repo_url=https://github.com/launchtik/vaundro
+        <a href="{{repo_url}}">GitHub</a>
+        release:then -->
+        <a href="https://github.com/launchtik/vaundro">GitHub</a>
+        <!-- release:end -->
+        <!-- release:if paid_plans -->
+        <a href="https://app.vaundro.com/signup">무료 체험 시작</a>
+        <!-- release:end -->
+        <a class="btn primary" href="https://demo.vaundro.com/">데모 체험하기</a>
+        <div class="lang-switch" role="group" aria-label="언어"><a class="keep" href="/en/customer-interview-analysis-software" hreflang="en" lang="en" translate="no">EN</a><a class="keep" lang="ko" aria-current="true" translate="no">KO</a></div>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap ref post">
+      <div class="ref-head">
+        <p class="label">활용 사례</p>
+        <h1>고객 인터뷰 분석을 한곳에서 해 보세요.</h1>
+        <p class="lead">Vaundro에서는 모든 고객 인터뷰를 검색할 수 있습니다. 고객이 한 말을 근거로 삼아 몇 명이 같은 이야기를 했는지 집계하고 발언을 그대로 인용하세요. 자체 서버에서 무료로 운영하거나 호스팅형 서비스를 이용할 수 있습니다.</p>
+      </div>
+      <nav class="toc" aria-label="이 페이지의 내용">
+        <p>이 페이지의 내용</p>
+        <ol>
+          <li><a href="#s0-title">녹취록에서 답을 찾기까지</a></li>
+          <li><a href="#s1-title">직접 선택하고 관리하는 AI</a></li>
+          <li><a href="#s2-title">다른 도구에서 옮겨 오기</a></li>
+          <li><a href="#faq-title">자주 묻는 질문</a></li>
+        </ol>
+      </nav>
+      <div class="post-body">
+      <section class="vs-sec" aria-labelledby="s0-title">
+        <h2 class="big" id="s0-title">녹취록에서 답을 찾기까지</h2>
+        <ul>
+            <li>Zoom, Teams, Google Meet, Otter, Fireflies, Grain, Granola, Tactiq, Fathom, tl;dv에서 내보낸 녹취록을 업로드하거나 붙여 넣으세요. 저장하기 전에 미리 보기로 내용을 확인할 수 있습니다.</li>
+            <li>중요한 발언에 하이라이트와 태그를 달아 보세요.</li>
+            <li>태그별 하이라이트 수와 인터뷰 수, 참여자 수를 확인하세요.</li>
+            <li>모든 녹취록과 하이라이트를 한 번에 검색하세요.</li>
+            <li>질문하면 인용문이 담긴 답변을 받을 수 있습니다. 인용문은 하나하나 출처인 녹취록과 대조합니다.</li>
+        </ul>
+      </section>
+      <section class="vs-sec" aria-labelledby="s1-title">
+        <h2 class="big" id="s1-title">직접 선택하고 관리하는 AI</h2>
+        <ul>
+            <li>보유한 키로 Anthropic, Azure OpenAI, OpenAI 호환 서비스를 연결하거나 로컬 모델을 사용할 수 있습니다.</li>
+            <li>AI 사용료는 제공업체가 직접 청구합니다. Vaundro는 AI 크레딧을 판매하지 않으며 모든 요금제에서 AI 사용료는 별도입니다.</li>
+            <li>키가 없어도 AI 외의 기능은 모두 사용할 수 있습니다.</li>
+        </ul>
+      </section>
+      <section class="vs-sec" aria-labelledby="s2-title">
+        <h2 class="big" id="s2-title">다른 도구에서 옮겨 오기</h2>
+        <ul>
+            <li>Dovetail에서는 하이라이트를 CSV로, 녹취록을 .vtt로 내보낸 다음 ‘Dovetail에서 가져오기’를 이용하세요.</li>
+            <li>다른 도구에서는 내보낸 녹취록을 한꺼번에 업로드하세요. 기존 하이라이트와 태그는 함께 옮겨지지 않습니다.</li>
+        </ul>
+      </section>
+
+      <section class="vs-sec" aria-labelledby="faq-title">
+        <h2 class="big" id="faq-title">자주 묻는 질문</h2>
+        <h3>녹취록 외에 녹음·녹화 파일도 분석할 수 있나요?</h3>
+        <p>네. 녹취록 생성 기능을 켜면 자체 서버에서 화자를 구분해 녹취록을 만들고 원본 파일은 삭제합니다. 호스팅형 요금제에는 매월 녹취록 생성 시간이 포함됩니다.</p>
+        <h3>요금은 어떻게 되나요?</h3>
+        <p>직접 호스팅하면 무료입니다. 호스팅형은 인원수에 관계없이 요금제별로 월 $29, $89, $199이며 14일간 무료 체험할 수 있습니다. 뷰어는 모든 요금제에서 무료입니다.</p>
+        <h3>데모가 있나요?</h3>
+        <p>네. <a href="https://demo.vaundro.com/">demo.vaundro.com</a>에 접속하면 임시 계정으로 가상의 구독 해지 고객 인터뷰 다섯 건을 살펴볼 수 있습니다.</p>
+        <div class="cta vs-cta">
+          <!-- release:if not paid_plans (off)
+          <a class="btn primary" href="/ko/#pricing">Hosted plans open 7 January</a>
+          release:end -->
+          <!-- release:if paid_plans -->
+          <a class="btn primary" href="https://app.vaundro.com/signup">무료 체험 시작</a>
+          <!-- release:end -->
+          <a class="btn" href="https://demo.vaundro.com/">데모 체험하기</a>
+          <!-- release:if repo_public | repo_url=https://github.com/launchtik/vaundro
+          <a class="btn" href="{{repo_url}}#quick-start-docker">Self-host for free</a>
+          release:then -->
+          <a class="btn" href="https://github.com/launchtik/vaundro#quick-start-docker">무료로 직접 호스팅하기</a>
+          <!-- release:end -->
+        </div>
+      </section>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <!-- footer:start (edit here in index.html, then run python scripts/build_site_footer.py) -->
+      <div class="foot-grid">
+        <div class="foot-brand">
+          <a class="logo" href="/ko/" aria-label="Vaundro 홈">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>
+            Vaundro
+          </a>
+          <p>직접 운영할 수 있는 고객 인터뷰 저장소입니다. 무료로 직접 호스팅하거나 Vaundro에 운영을 맡기세요.</p>
+          <p><a href="mailto:hello@vaundro.com">hello@vaundro.com</a></p>
+        </div>
+        <nav class="foot-cols" aria-label="사이트">
+          <div>
+            <h2>제품</h2>
+            <ul>
+              <li><a href="https://demo.vaundro.com/">데모 체험</a></li>
+              <li><a href="/ko/#pricing">요금제</a></li>
+              <li><a href="/ko/get">Vaundro 시작하기</a></li>
+              <li><a href="/en/roadmap">로드맵</a></li>
+              <li><a href="/en/about">소개</a></li>
+              <li><a href="https://app.vaundro.com/login">로그인</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>활용 사례</h2>
+            <ul>
+              <li><a href="/ko/self-hosted-qualitative-research-software">자체 서버에서 정성 리서치 진행하기</a></li>
+              <li><a href="/ko/customer-interview-analysis-software">고객 인터뷰 분석</a></li>
+              <li><a href="/ko/free-ux-research-repository">무료 UX 인터뷰 저장소</a></li>
+              <li><a href="/ko/self-hosted-interview-transcription">자체 서버에서 녹취록 만들기</a></li>
+              <li><a href="/ko/mcp-user-research">Claude에서 인터뷰 활용하기</a></li>
+              <li><a href="/ko/on-premise-research-repository">자체 서버에 인터뷰 데이터 보관하기</a></li>
+              <li><a href="/ko/redact-interview-data-before-ai">AI에 보내기 전 개인정보 가리기</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>비교</h2>
+            <ul>
+              <li><a href="/ko/dovetail-alternative">Vaundro와 Dovetail 비교</a></li>
+              <li><a href="/ko/migrate-from-dovetail">Dovetail에서 옮겨 오기</a></li>
+              <li><a href="/ko/dovetail-ai-credits">Dovetail AI 크레딧 알아보기</a></li>
+              <li><a href="/ko/open-source-dovetail-alternatives">오픈 소스 대안</a></li>
+              <li><a href="/ko/vs-condens-aurelius">Condens 및 Aurelius와 비교</a></li>
+              <li><a href="/ko/vs-marvin">Marvin과 비교</a></li>
+              <li><a href="/ko/vs-looppanel">Looppanel과 비교</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>자료실</h2>
+            <ul>
+              <li><a href="/ko/docs/">문서</a></li>
+              <li><a href="/en/docs/installation">Vaundro 설치하기</a></li>
+              <li><a href="/ko/docs/faq">자주 묻는 질문</a></li>
+              <li><a href="/ko/dovetail-export-converter">Dovetail 내보내기 파일 변환기</a></li>
+              <li><a href="/ko/research-repository-pricing">리서치 도구 요금 비교</a></li>
+              <li><a href="/en/security">보안</a></li>
+              <li><a href="/ko/data">데이터 처리</a></li>
+              <!-- release:if repo_public | repo_url=https://github.com/launchtik/vaundro
+              <li><a href="{{repo_url}}">Source on GitHub</a></li>
+              release:then -->
+              <li><a href="https://github.com/launchtik/vaundro">GitHub 소스 코드</a></li>
+              <!-- release:end -->
+            </ul>
+          </div>
+        </nav>
+      </div>
+      <div class="foot-base">
+        <p>AGPL-3.0 라이선스로 공개한 오픈 소스 소프트웨어입니다.</p>
+        <nav aria-label="법적 고지">
+          <a href="/terms">이용약관</a> <a href="/privacy-policy">개인정보 처리방침</a> <a href="/dpa">DPA</a> <a href="/privacy">대기자 명단 개인정보 처리 안내</a>
+        </nav>
+      </div>
+      <!-- footer:end -->
+    </div>
+  </footer>
+  <script src="/smooth-scroll.js?v=8cbf6033" defer></script>
+  <script src="/pages.js?v=8cbf6033" defer></script>
+</body>
+</html>

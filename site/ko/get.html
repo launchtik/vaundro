@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vaundro 시작하기 – 무료 자체 호스팅 또는 호스팅형 서비스</title>
+  <meta name="description" content="오픈 소스 사용자 인터뷰 저장소 Vaundro는 두 가지 방식으로 이용할 수 있습니다. 자체 서버에서 무료로 운영하거나 Vaundro에 호스팅을 맡기세요.">
+  <link rel="canonical" href="https://vaundro.com/ko/get">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Vaundro">
+  <meta property="og:title" content="Vaundro 시작하기">
+  <meta property="og:description" content="자체 서버에서 Vaundro를 무료로 실행하거나 호스팅형 서비스를 이용하세요.">
+  <meta property="og:url" content="https://vaundro.com/ko/get">
+  <meta property="og:image" content="https://vaundro.com/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Vaundro | 모든 고객 인터뷰를 우리 팀이 관리하는 한곳에 모으는 오픈 소스 인터뷰 저장소">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="/style.css?v=8cbf6033">
+  <link rel="stylesheet" href="/pages.css?v=8cbf6033">
+  <style>
+    /* Get Vaundro: the two ways in, side by side. Uses the plan cards from style.css; the
+       struck price matches index.html's (kept inline there too, until the homepage update
+       moves it into style.css). */
+    :root { --strike: #d32f2f; }
+    .get { padding-top: 44px; padding-bottom: 72px; }
+    .get-head { max-width: 46rem; margin-bottom: 2.2rem; }
+    .get-head .lead { max-width: 40rem; margin-bottom: 0; }
+    .ways { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; max-width: 58rem; }
+    .ways .plan { padding: 26px 24px 24px; }
+    .ways .plan ul { align-content: start; }
+    .ways .plan h2 { font-size: .9rem; font-weight: 700; color: var(--accent); margin: 0 0 .4rem; }
+    .ways .price s { text-decoration: line-through 3px var(--strike); }
+    .ways .price small { font-family: var(--mono); font-size: .82rem; font-weight: 400; color: var(--muted); }
+    .ways .acts { display: flex; flex-wrap: wrap; gap: 12px; }
+    .ways .acts .btn { align-self: auto; }
+    .install { max-width: 46rem; margin-top: 64px; }
+    .install h2 { font-family: var(--serif); font-weight: 600; font-size: 1.7rem; line-height: 1.2; letter-spacing: -.01em; margin: .5rem 0 .8rem; }
+    .install p { color: var(--muted); }
+    .install pre { margin: 0 0 1rem; padding: 16px 18px; overflow-x: auto; background: var(--card); border: 1px solid var(--line);
+      border-left: 3px solid var(--accent); font: .86rem/1.7 var(--mono); }
+    .install pre code { background: none; padding: 0; font-size: inherit; }
+    @media (max-width: 760px) {
+      .ways { grid-template-columns: minmax(0, 1fr); }
+      .get { padding-top: 28px; }
+      .install { margin-top: 48px; }
+    }
+  </style>
+  <!-- release:if analytics | app_counter_url=https://app.vaundro.com/e | counter_url=https://demo.vaundro.com/e
+  <meta name="vaundro-counter" content="{{counter_url}}">
+  <meta name="vaundro-counter" content="{{app_counter_url}}">
+  <script src="/count.js" defer></script>
+  release:then -->
+  <meta name="vaundro-counter" content="https://demo.vaundro.com/e">
+  <meta name="vaundro-counter" content="https://app.vaundro.com/e">
+  <script src="/count.js" defer></script>
+  <!-- release:end -->
+  <link rel="stylesheet" href="/i18n.css?v=323d953c">
+  <link rel="alternate" hreflang="en" href="https://vaundro.com/en/get">
+  <link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/get">
+  <link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/get">
+</head>
+<body class="subpage">
+  <header class="top page">
+    <div class="wrap row">
+      <a class="logo" href="/ko/" aria-label="Vaundro 홈">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>
+        Vaundro
+      </a>
+      <nav aria-label="주요 메뉴">
+        <a href="/ko/#pricing">요금제</a> <a href="/en/security">보안</a>
+        <!-- release:if repo_public | repo_url=https://github.com/launchtik/vaundro
+        <a href="{{repo_url}}">GitHub</a>
+        release:then -->
+        <a href="https://github.com/launchtik/vaundro">GitHub</a>
+        <!-- release:end -->
+        <!-- release:if paid_plans -->
+        <a href="https://app.vaundro.com/signup">무료 체험 시작</a>
+        <!-- release:end -->
+        <a class="btn primary" href="https://demo.vaundro.com/">데모 체험하기</a>
+        <div class="lang-switch" role="group" aria-label="언어"><a class="keep" href="/en/get" hreflang="en" lang="en" translate="no">EN</a><a class="keep" lang="ko" aria-current="true" translate="no">KO</a></div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap get">
+    <div class="get-head">
+      <p class="label">Vaundro 시작하기</p>
+      <h1>직접 운영하거나 Vaundro에 맡기세요.</h1>
+      <p class="lead">두 방식 모두 같은 오픈 소스 코드를 씁니다. 서버를 누가 관리하는지만 다릅니다.</p>
+    </div>
+
+    <!-- Prices match the plans on index.html and PLANS in app/billing/__init__.py: Starter $29 a
+         month, launch offer $19 a month for the first 12 months on a monthly plan. Change them together. -->
+    <div class="ways">
+      <section class="plan featured" aria-labelledby="self-host">
+        <h2 id="self-host">자체 호스팅</h2>
+        <p class="price">$0</p>
+        <p class="per">무료 오픈 소스(AGPL-3.0)</p>
+        <p class="limits">워크스페이스, 편집자, 뷰어 무제한</p>
+        <ul>
+          <li>자체 인프라에서 실행해 인터뷰를 내부 서버에 보관</li>
+          <li>명령어 한 줄로 Docker 환경에 설치</li>
+          <li>녹취록 생성 및 로컬 AI 기능 선택 가능</li>
+        </ul>
+        <!-- release:if repo_public | repo_url=https://github.com/launchtik/vaundro
+        <div class="acts">
+          <a class="btn primary" href="{{repo_url}}/blob/main/docs/installation.md">Installation guide</a>
+          <a class="btn" href="{{repo_url}}">View on GitHub</a>
+        </div>
+        release:then -->
+        <div class="acts">
+          <a class="btn primary" href="https://github.com/launchtik/vaundro/blob/main/docs/installation.md">설치 가이드</a> <a class="btn" href="https://github.com/launchtik/vaundro">GitHub에서 보기</a>
+        </div>
+        <!-- release:end -->
+      </section>
+
+      <section class="plan" aria-labelledby="hosted">
+        <h2 id="hosted">관리형 호스팅</h2>
+        <p class="price"><s>$29</s><span class="sr">에서 출시 기념 할인가로</span> $19 <small>/월</small></p>
+        <p class="per">Starter 월간 요금제에 출시 기념 할인을 적용하면 첫 12개월간 월 $19입니다. Team과 Business는 요금이 더 높습니다.</p>
+        <p class="limits">요금제별 편집자 수는 Starter 3명, Team과 Business 무제한</p>
+        <ul>
+          <li>호스팅과 업데이트, 매일 밤 자동 백업</li>
+          <li>뷰어는 항상 무료</li>
+          <li>지금 바로 이용 가능, 14일 무료 체험 제공</li>
+        </ul>
+        <div class="acts">
+          <a class="btn" href="https://demo.vaundro.com/">데모 체험하기</a> <a class="btn" href="/ko/#pricing">요금제 비교</a>
+        </div>
+      </section>
+    </div>
+
+    <section class="install" id="install" aria-labelledby="install-title">
+      <h2 id="install-title">내 컴퓨터에서 실행해 보기</h2>
+      <p>Docker와 Compose가 필요합니다. 터미널에서 다음 명령어를 실행하세요.</p>
+      <pre><code>git clone https://github.com/launchtik/vaundro.git
+cd vaundro
+echo "SECRET_KEY=$(openssl rand -hex 32)" &gt; .env
+docker compose up -d --build</code></pre>
+      <p>그다음 <code>http://localhost:8000</code>을 열고 첫 계정을 만들면 소유자가 됩니다. <code>.env</code> 파일도 백업과 함께 보관하세요. 자세한 내용은 다음 문서를 참고하세요.
+        <!-- release:if repo_public | repo_url=https://github.com/launchtik/vaundro
+        <a href="{{repo_url}}/blob/main/docs/installation.md">installation guide</a>
+        release:then -->
+        <a href="https://github.com/launchtik/vaundro/blob/main/docs/installation.md">설치 가이드</a>
+        <!-- release:end -->
+        HTTPS를 적용해 서버에 배포하는 방법과 Docker 없이 설치하는 방법도 안내합니다.</p>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <!-- footer:start (edit here in index.html, then run python scripts/build_site_footer.py) -->
+      <div class="foot-grid">
+        <div class="foot-brand">
+          <a class="logo" href="/ko/" aria-label="Vaundro 홈">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>
+            Vaundro
+          </a>
+          <p>직접 운영할 수 있는 고객 인터뷰 저장소입니다. 무료로 직접 호스팅하거나 Vaundro에 운영을 맡기세요.</p>
+          <p><a href="mailto:hello@vaundro.com">hello@vaundro.com</a></p>
+        </div>
+        <nav class="foot-cols" aria-label="사이트">
+          <div>
+            <h2>제품</h2>
+            <ul>
+              <li><a href="https://demo.vaundro.com/">데모 체험</a></li>
+              <li><a href="/ko/#pricing">요금제</a></li>
+              <li><a href="/ko/get">Vaundro 시작하기</a></li>
+              <li><a href="/en/roadmap">로드맵</a></li>
+              <li><a href="/en/about">소개</a></li>
+              <li><a href="https://app.vaundro.com/login">로그인</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>활용 사례</h2>
+            <ul>
+              <li><a href="/ko/self-hosted-qualitative-research-software">자체 서버에서 정성 리서치 진행하기</a></li>
+              <li><a href="/ko/customer-interview-analysis-software">고객 인터뷰 분석</a></li>
+              <li><a href="/ko/free-ux-research-repository">무료 UX 인터뷰 저장소</a></li>
+              <li><a href="/ko/self-hosted-interview-transcription">자체 서버에서 녹취록 만들기</a></li>
+              <li><a href="/ko/mcp-user-research">Claude에서 인터뷰 활용하기</a></li>
+              <li><a href="/ko/on-premise-research-repository">자체 서버에 인터뷰 데이터 보관하기</a></li>
+              <li><a href="/ko/redact-interview-data-before-ai">AI에 보내기 전 개인정보 가리기</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>비교</h2>
+            <ul>
+              <li><a href="/ko/dovetail-alternative">Vaundro와 Dovetail 비교</a></li>
+              <li><a href="/ko/migrate-from-dovetail">Dovetail에서 옮겨 오기</a></li>
+              <li><a href="/ko/dovetail-ai-credits">Dovetail AI 크레딧 알아보기</a></li>
+              <li><a href="/ko/open-source-dovetail-alternatives">오픈 소스 대안</a></li>
+              <li><a href="/ko/vs-condens-aurelius">Condens 및 Aurelius와 비교</a></li>
+              <li><a href="/ko/vs-marvin">Marvin과 비교</a></li>
+              <li><a href="/ko/vs-looppanel">Looppanel과 비교</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>자료실</h2>
+            <ul>
+              <li><a href="/ko/docs/">문서</a></li>
+              <li><a href="/en/docs/installation">Vaundro 설치하기</a></li>
+              <li><a href="/ko/docs/faq">자주 묻는 질문</a></li>
+              <li><a href="/ko/dovetail-export-converter">Dovetail 내보내기 파일 변환기</a></li>
+              <li><a href="/ko/research-repository-pricing">리서치 도구 요금 비교</a></li>
+              <li><a href="/en/security">보안</a></li>
+              <li><a href="/ko/data">데이터 처리</a></li>
+              <!-- release:if repo_public | repo_url=https://github.com/launchtik/vaundro
+              <li><a href="{{repo_url}}">Source on GitHub</a></li>
+              release:then -->
+              <li><a href="https://github.com/launchtik/vaundro">GitHub 소스 코드</a></li>
+              <!-- release:end -->
+            </ul>
+          </div>
+        </nav>
+      </div>
+      <div class="foot-base">
+        <p>AGPL-3.0 라이선스로 공개한 오픈 소스 소프트웨어입니다.</p>
+        <nav aria-label="법적 고지">
+          <a href="/terms">이용약관</a> <a href="/privacy-policy">개인정보 처리방침</a> <a href="/dpa">DPA</a> <a href="/privacy">대기자 명단 개인정보 처리 안내</a>
+        </nav>
+      </div>
+      <!-- footer:end -->
+    </div>
+  </footer>
+  <script src="/smooth-scroll.js?v=8cbf6033" defer></script>
+  <script src="/pages.js?v=8cbf6033" defer></script>
+</body>
+</html>

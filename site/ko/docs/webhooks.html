@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>웹훅 · Vaundro 문서</title>
+  <meta name="description" content="웹훅은 워크스페이스에 특정 이벤트가 발생할 때 Vaundro가 호출하는 주소입니다. 이를 통해 Zapier, n8n, 자체 스크립트 등에서 후속 작업을…">
+  <link rel="canonical" href="https://vaundro.com/ko/docs/webhooks">
+  <meta property="og:title" content="웹훅 · Vaundro 문서">
+  <meta property="og:description" content="웹훅은 워크스페이스에 특정 이벤트가 발생할 때 Vaundro가 호출하는 주소입니다. 이를 통해 Zapier, n8n, 자체 스크립트 등에서 후속 작업을…">
+  <meta property="og:url" content="https://vaundro.com/ko/docs/webhooks">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Vaundro">
+  <meta property="og:image" content="https://vaundro.com/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Vaundro | 모든 고객 인터뷰를 우리 팀이 관리하는 한곳에 모으는 오픈 소스 인터뷰 저장소">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="/style.css?v=8cbf6033">
+  <link rel="stylesheet" href="/pages.css?v=8cbf6033">
+  <meta name="vaundro-counter" content="https://demo.vaundro.com/e">
+  <meta name="vaundro-counter" content="https://app.vaundro.com/e">
+  <script src="/count.js" defer></script>
+  <link rel="stylesheet" href="/docs/docs.css">
+  <link rel="stylesheet" href="/i18n.css?v=323d953c">
+  <link rel="alternate" hreflang="en" href="https://vaundro.com/en/docs/webhooks">
+  <link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/docs/webhooks">
+  <link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/docs/webhooks">
+</head>
+<body class="subpage">
+  <header class="top page">
+    <div class="wrap row">
+      <a class="logo" href="/ko/" aria-label="Vaundro 홈">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>
+        Vaundro
+      </a>
+      <nav aria-label="주요 메뉴">
+        <a href="/ko/#pricing">요금제</a> <a href="/en/security">보안</a> <a href="/ko/docs/" aria-current="page">문서</a> <a href="https://github.com/launchtik/vaundro">GitHub</a> <a href="https://app.vaundro.com/signup">무료 체험 시작</a> <a class="btn primary" href="https://demo.vaundro.com/">데모 체험하기</a>
+        <div class="lang-switch" role="group" aria-label="언어"><a class="keep" href="/en/docs/webhooks" hreflang="en" lang="en" translate="no">EN</a><a class="keep" lang="ko" aria-current="true" translate="no">KO</a></div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap docs">
+    <nav class="docs-nav" aria-label="가이드">
+      <p>시작하기</p>
+      <ul>
+        <li><a href="/ko/docs/hosted-guide">app.vaundro.com에서 Vaundro 사용하기</a></li>
+        <li><a href="/ko/docs/faq">자주 묻는 질문</a></li>
+      </ul>
+      <p>설치 및 운영</p>
+      <ul>
+        <li><a href="/en/docs/installation">Vaundro 설치하기</a></li>
+        <li><a href="/ko/docs/configuration">환경 설정</a></li>
+        <li><a href="/ko/docs/email">이메일</a></li>
+        <li><a href="/ko/docs/notifications">이메일 알림 설정</a></li>
+        <li><a href="/en/docs/updating">Vaundro 업데이트</a></li>
+        <li><a href="/ko/docs/backups">백업 및 복원</a></li>
+        <li><a href="/ko/docs/webhooks" aria-current="page">웹훅</a></li>
+        <li><a href="/ko/docs/tag-rules">태그 규칙</a></li>
+        <li><a href="/ko/docs/automations">자동화</a></li>
+        <li><a href="/ko/docs/redaction">민감한 정보 가리기</a></li>
+        <li><a href="/ko/docs/tag-suggestions">추천 태그</a></li>
+        <li><a href="/ko/docs/collections">컬렉션</a></li>
+        <li><a href="/ko/docs/recycle-bin">휴지통 및 버전 기록</a></li>
+        <li><a href="/ko/docs/keyboard-shortcuts">키보드 단축키</a></li>
+        <li><a href="/ko/docs/alerts">이메일로 알림 받기</a></li>
+        <li><a href="/ko/docs/error-reports">오류 보고</a></li>
+        <li><a href="/ko/docs/admin-dashboard">운영자 대시보드</a></li>
+        <li><a href="/ko/docs/troubleshooting">문제 해결</a></li>
+      </ul>
+      <p>AI 및 녹취록 생성</p>
+      <ul>
+        <li><a href="/ko/docs/ai-providers">AI 제공업체</a></li>
+        <li><a href="/ko/docs/local-ai">로컬 AI</a></li>
+        <li><a href="/ko/docs/transcription">자체 서버에서 녹음·녹화 파일로 녹취록 만들기</a></li>
+        <li><a href="/ko/docs/search-by-meaning">의미 검색</a></li>
+        <li><a href="/ko/docs/semantic-search">의미 검색 모델 벤치마크</a></li>
+        <li><a href="/ko/docs/team-ai">팀 AI 기록, 지침 및 질문 템플릿</a></li>
+      </ul>
+      <p>리서치 자료 가져오기 및 내보내기</p>
+      <ul>
+        <li><a href="/ko/docs/imports">Vaundro로 데이터 가져오기 및 이전</a></li>
+        <li><a href="/ko/docs/export-import">워크스페이스 내보내기 및 가져오기</a></li>
+        <li><a href="/ko/docs/recorder-formats">통화 녹음 및 회의 기록 도구에서 내보낸 파일</a></li>
+        <li><a href="/ko/docs/mcp">Claude에서 인터뷰 활용하기(MCP)</a></li>
+        <li><a href="/ko/docs/api">API</a></li>
+      </ul>
+      <p>기타 가이드</p>
+      <ul>
+        <li><a href="/ko/docs/accessibility">접근성 검토</a></li>
+        <li><a href="/ko/docs/client-portals">고객 포털</a></li>
+        <li><a href="/ko/docs/comments">댓글, 멘션 및 받은 편지함</a></li>
+        <li><a href="/ko/docs/decisions">의사 결정 노트</a></li>
+        <li><a href="/ko/docs/integrations">연동</a></li>
+        <li><a href="/ko/docs/organization">조직 관리자(Business)</a></li>
+        <li><a href="/ko/docs/reports">리서치 보고서</a></li>
+        <li><a href="/ko/docs/retention">보관 규칙</a></li>
+        <li><a href="/ko/docs/roles">역할</a></li>
+        <li><a href="/ko/docs/support">도움말 및 지원 요청</a></li>
+      </ul>
+    </nav>
+    <article class="prose">
+      <p class="crumb"><a href="/ko/docs/">Docs</a></p>
+      <h1>웹훅</h1>
+<p>웹훅은 워크스페이스에 특정 이벤트가 발생할 때 Vaundro가 호출하는 주소입니다. 이를 통해 Zapier, n8n, 자체 스크립트 등에서 후속 작업을 실행할 수 있습니다. Team과 Business 요금제 및 모든 자체 호스팅 환경에서 웹훅을 지원합니다.</p>
+<p>워크스페이스 소유자가 <strong>설정 → 웹훅</strong>(<code>/w/&lt;workspace&gt;/webhooks</code>)에서 구성합니다. 워크스페이스당 주소를 최대 10개까지 등록할 수 있으며 모든 변경 사항은 워크스페이스 활동 로그에 남습니다.</p>
+<h2 id="events">이벤트</h2>
+<table>
+<thead>
+<tr>
+<th>이벤트 이름</th>
+<th>전송 시점</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>interview.added</code></td>
+<td>붙여넣기, 업로드, 가져오기 또는 녹취록 생성으로 프로젝트에 인터뷰가 추가될 때</td>
+</tr>
+<tr>
+<td><code>highlight.tagged</code></td>
+<td>직접 지정하거나 가져오기 또는 <a href="/ko/docs/tag-rules">태그 규칙</a>을 통해 하이라이트에 태그가 달릴 때</td>
+</tr>
+<tr>
+<td><code>report.published</code></td>
+<td>편집자가 보고서에서 게시 버튼을 눌러 게시 상태로 바꿀 때</td>
+</tr>
+<tr>
+<td><code>audit.event</code></td>
+<td>워크스페이스 활동 로그에 항목이 기록될 때(아래 감사 로그 스트리밍 참고)</td>
+</tr>
+<tr>
+<td><code>ping</code></td>
+<td>해당 주소의 페이지에서 누군가 <strong>테스트 전송</strong>을 누를 때</td>
+</tr>
+</tbody>
+</table>
+<p>주소를 추가할 때 수신할 이벤트를 선택하세요. 나중에 해당 주소의 페이지에서 변경할 수 있습니다.</p>
+<h2 id="what-a-message-holds">메시지 구성</h2>
+<p>메시지에는 ID, 이름, 링크가 포함되며 리서치 본문은 제외됩니다.</p>
+<pre><code class="language-json">{
+  &quot;id&quot;: &quot;evt_6f1c0f0f8b9a4e3c9a3b2d1e0f9a8b7c&quot;,
+  &quot;type&quot;: &quot;highlight.tagged&quot;,
+  &quot;created_at&quot;: &quot;2026-12-18T09:12:44.120391+00:00&quot;,
+  &quot;workspace&quot;: {&quot;id&quot;: &quot;…&quot;, &quot;slug&quot;: &quot;acme&quot;, &quot;name&quot;: &quot;Acme research&quot;},
+  &quot;data&quot;: {
+    &quot;highlight&quot;: {&quot;id&quot;: &quot;…&quot;, &quot;interview_id&quot;: &quot;…&quot;, &quot;start_ms&quot;: 734000,
+                  &quot;url&quot;: &quot;https://app.example.com/p/…/h/…&quot;},
+    &quot;tag&quot;: {&quot;id&quot;: &quot;…&quot;, &quot;name&quot;: &quot;Pricing&quot;},
+    &quot;by_rule&quot;: true,
+    &quot;project&quot;: {&quot;id&quot;: &quot;…&quot;, &quot;name&quot;: &quot;Onboarding interviews&quot;, &quot;url&quot;: &quot;https://app.example.com/p/…&quot;}
+  }
+}
+</code></pre>
+<ul>
+<li><code>interview.added</code> 데이터에는 <code>interview</code>(id, title, participant, interview_date, source, url 및 <code>api</code>)가 포함됩니다. 마지막 필드는 <a href="/ko/docs/api">API 토큰</a>으로 인터뷰를 조회할 경로입니다. <code>project</code>도 함께 전송됩니다.</li>
+<li><code>report.published</code> 데이터에는 <code>report</code>(id, title, published_at, url)와 <code>project</code>가 포함됩니다. 보고서 본문은 전송하지 않습니다.</li>
+<li>링크(<code>url</code>)는 서버에 <code>BASE_URL</code>이 설정된 경우에만 채워집니다. 설정하지 않으면 <code>null</code>입니다.</li>
+<li>인터뷰 본문은 전송하지 않습니다. 하이라이트 원문은 소유자가 해당 주소에서 <strong>하이라이트 인용문 포함</strong>을 선택했을 때만 전송합니다.</li>
+<li>비공개 프로젝트의 이벤트는 <strong>비공개 프로젝트 이벤트도 전송</strong>을 선택한 주소로만 보냅니다.</li>
+<li>데모 서버에서는 아무것도 전송하지 않습니다.</li>
+</ul>
+<h2 id="checking-the-signature">서명 검증</h2>
+<p>모든 메시지는 <a href="https://www.standardwebhooks.com">Standard Webhooks</a> 방식으로 서명하므로 해당 라이브러리를 그대로 쓸 수 있습니다. 헤더는 다음과 같습니다.</p>
+<ul>
+<li><code>webhook-id</code>는 메시지 ID입니다. 재전송해도 같은 ID를 사용합니다.</li>
+<li><code>webhook-timestamp</code>는 1970년부터 경과한 시간(초)입니다.</li>
+<li><code>webhook-signature</code>: <code>v1,&lt;base64 signature&gt;</code></li>
+<li><code>X-Vaundro-Event</code>는 라우팅에 사용하는 이벤트 이름입니다.</li>
+</ul>
+<p>서명은 <code>"&lt;webhook-id&gt;.&lt;webhook-timestamp&gt;.&lt;body&gt;"</code>에 대한 HMAC-SHA256 값입니다. 웹훅 시크릿에서 <code>whsec_</code> 뒤의 문자열을 base64로 디코딩한 값을 키로 사용합니다. 시크릿은 주소를 추가하거나 시크릿을 교체할 때 한 번만 표시됩니다. 안전한 곳에 보관하세요. Vaundro는 서버의 <code>SECRET_KEY</code>로 암호화해 저장합니다.</p>
+<pre><code class="language-python">import base64, hashlib, hmac, time
+
+def verified(secret: str, headers, body: bytes) -&gt; bool:
+    msg_id, ts = headers[&quot;webhook-id&quot;], headers[&quot;webhook-timestamp&quot;]
+    if abs(time.time() - int(ts)) &gt; 300:          # refuse old messages (replays)
+        return False
+    key = base64.b64decode(secret.removeprefix(&quot;whsec_&quot;))
+    mac = hmac.new(key, f&quot;{msg_id}.{ts}.&quot;.encode() + body, hashlib.sha256).digest()
+    want = &quot;v1,&quot; + base64.b64encode(mac).decode()
+    return any(hmac.compare_digest(want, s) for s in headers[&quot;webhook-signature&quot;].split())
+</code></pre>
+<p>JSON으로 파싱하기 전에 원본 요청 본문으로 서명을 검증하세요. <code>webhook-id</code>를 확인해 이미 처리한 메시지는 건너뛰세요.</p>
+<h2 id="retries-and-turning-off">재시도와 자동 중지</h2>
+<p>10초 안에 2xx 상태 코드로 응답하세요. 다른 코드로 응답하거나 응답이 없으면 1분, 5분, 30분, 2시간, 6시간, 1일, 2일 후에 차례로 다시 시도합니다. 끝까지 전송되지 않으면 실패로 표시합니다. 리디렉션은 따르지 않습니다.</p>
+<p>메시지 10건이 연속으로 최종 실패하면 해당 주소로 전송을 중지하고 주소 페이지에 사유를 표시합니다. 수신 측 문제를 해결한 뒤 같은 페이지에서 다시 켜세요. 최근 메시지 50건과 각각의 상태를 볼 수 있으며 <strong>다시 보내기</strong>를 누르면 해당 메시지가 대기열에 다시 추가됩니다. 메시지는 30일간 보관됩니다.</p>
+<h2 id="addresses-vaundro-wont-call">Vaundro가 호출하지 않는 주소</h2>
+<p>주소는 <code>https://</code>로 시작해야 합니다. Vaundro는 사설 주소, 루프백, 링크 로컬 등 내부 주소로의 전송을 거부합니다. 주소를 저장할 때와 매번 전송하기 직전에 확인하므로 도메인이 나중에 내부 네트워크를 가리키도록 바뀌어도 감지할 수 있습니다.</p>
+<p>자체 호스팅 서버에서는 내부 네트워크와 암호화되지 않은 <code>http://</code> 주소도 허용할 수 있습니다. <code>WEBHOOK_ALLOW_PRIVATE_URLS=true</code>로 설정하세요.</p>
+<h2 id="audit-streaming">감사 로그 스트리밍</h2>
+<p>주소 설정에서 <strong>활동 로그 항목이 기록될 때</strong>를 선택하면 로그인, 역할 변경, 토큰 생성 및 폐기, 내보내기, 삭제 등 새 활동이 기록되는 즉시 받아 볼 수 있습니다. 메시지의 <code>data.entry</code>에는 소유자가 활동 로그 페이지에서 보는 것과 같은 정보가 담깁니다. 필드는 <code>action</code>, <code>what</code>(표시 이름), <code>at</code>, <code>actor_id</code>, <code>actor_email</code>, <code>target</code>, <code>ip</code>, <code>details</code>, <code>workspace_entry</code>입니다. 마지막 필드는 로그인처럼 사용자가 속한 모든 워크스페이스에 전달되는 계정 이벤트에서 false입니다. 다른 이벤트와 마찬가지로 메시지에 서명하고 실패 시 재시도하며 사설 주소로는 전송하지 않습니다. 원본은 활동 로그에 남고, 스트림으로는 자체 SIEM이나 로그 저장소에서 쓸 수 있는 사본을 받습니다.</p>
+<p>호스팅형에서 감사 로그 스트리밍은 Business 요금제에 포함됩니다. 나머지 이벤트는 Team 또는 Business에서 사용할 수 있습니다.</p>
+<h2 id="plans">요금제</h2>
+<p>웹훅이 없는 호스팅 요금제로 바꿔도 삭제되는 항목은 없습니다. 주소는 유지되지만 새 메시지는 대기열에 추가되지 않습니다. 소유자는 계속 주소를 끄거나 삭제할 수 있습니다. 웹훅을 지원하는 요금제로 돌아오면 전송이 재개됩니다.</p>
+<p>웹훅 주소는 <a href="/ko/docs/export-import">워크스페이스 내보내기</a>에 포함되지 않습니다. 새 서버에서 다시 추가하세요.</p>
+    </article>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <div class="foot-grid">
+        <div class="foot-brand">
+          <a class="logo" href="/ko/" aria-label="Vaundro 홈">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>
+            Vaundro
+          </a>
+          <p>직접 운영할 수 있는 고객 인터뷰 저장소입니다. 무료로 직접 호스팅하거나 Vaundro에 운영을 맡기세요.</p>
+          <p><a href="mailto:hello@vaundro.com">hello@vaundro.com</a></p>
+        </div>
+        <nav class="foot-cols" aria-label="사이트">
+          <div>
+            <h2>제품</h2>
+            <ul>
+              <li><a href="https://demo.vaundro.com/">데모 체험</a></li>
+              <li><a href="/ko/#pricing">요금제</a></li>
+              <li><a href="/ko/get">Vaundro 시작하기</a></li>
+              <li><a href="/en/roadmap">로드맵</a></li>
+              <li><a href="/en/about">소개</a></li>
+              <li><a href="https://app.vaundro.com/login">로그인</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>활용 사례</h2>
+            <ul>
+              <li><a href="/ko/self-hosted-qualitative-research-software">자체 서버에서 정성 리서치 진행하기</a></li>
+              <li><a href="/ko/customer-interview-analysis-software">고객 인터뷰 분석</a></li>
+              <li><a href="/ko/free-ux-research-repository">무료 UX 인터뷰 저장소</a></li>
+              <li><a href="/ko/self-hosted-interview-transcription">자체 서버에서 녹취록 만들기</a></li>
+              <li><a href="/ko/mcp-user-research">Claude에서 인터뷰 활용하기</a></li>
+              <li><a href="/ko/on-premise-research-repository">자체 서버에 인터뷰 데이터 보관하기</a></li>
+              <li><a href="/ko/redact-interview-data-before-ai">AI에 보내기 전 개인정보 가리기</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>비교</h2>
+            <ul>
+              <li><a href="/ko/dovetail-alternative">Vaundro와 Dovetail 비교</a></li>
+              <li><a href="/ko/migrate-from-dovetail">Dovetail에서 옮겨 오기</a></li>
+              <li><a href="/ko/dovetail-ai-credits">Dovetail AI 크레딧 알아보기</a></li>
+              <li><a href="/ko/open-source-dovetail-alternatives">오픈 소스 대안</a></li>
+              <li><a href="/ko/vs-condens-aurelius">Condens 및 Aurelius와 비교</a></li>
+              <li><a href="/ko/vs-marvin">Marvin과 비교</a></li>
+              <li><a href="/ko/vs-looppanel">Looppanel과 비교</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>자료실</h2>
+            <ul>
+              <li><a href="/ko/docs/">문서</a></li>
+              <li><a href="/en/docs/installation">Vaundro 설치하기</a></li>
+              <li><a href="/ko/docs/faq">자주 묻는 질문</a></li>
+              <li><a href="/ko/dovetail-export-converter">Dovetail 내보내기 파일 변환기</a></li>
+              <li><a href="/ko/research-repository-pricing">리서치 도구 요금 비교</a></li>
+              <li><a href="/en/security">보안</a></li>
+              <li><a href="/ko/data">데이터 처리</a></li>
+              <li><a href="https://github.com/launchtik/vaundro">GitHub 소스 코드</a></li>
+            </ul>
+          </div>
+        </nav>
+      </div>
+      <div class="foot-base">
+        <p>AGPL-3.0 라이선스로 공개한 오픈 소스 소프트웨어입니다.</p>
+        <nav aria-label="법적 고지">
+          <a href="/terms">이용약관</a> <a href="/privacy-policy">개인정보 처리방침</a> <a href="/dpa">DPA</a> <a href="/privacy">대기자 명단 개인정보 처리 안내</a>
+        </nav>
+      </div>
+    </div>
+  </footer>
+  <script src="/smooth-scroll.js?v=8cbf6033" defer></script>
+  <script src="/pages.js?v=8cbf6033" defer></script>
+</body>
+</html>

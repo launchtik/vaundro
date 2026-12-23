@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>이메일로 알림 받기 · Vaundro 문서</title>
+  <meta name="description" content="Vaundro 서버 응답 중단, 오류 누적, 백업 실패, 녹취록 생성 지연, 이메일 발송 실패, 일일 비용 급증을 이메일로 알려드립니다.">
+  <link rel="canonical" href="https://vaundro.com/ko/docs/alerts">
+  <meta property="og:title" content="이메일로 알림 받기 · Vaundro 문서">
+  <meta property="og:description" content="Vaundro 서버 응답 중단, 오류 누적, 백업 실패, 녹취록 생성 지연, 이메일 발송 실패, 일일 비용 급증을 이메일로 알려드립니다.">
+  <meta property="og:url" content="https://vaundro.com/ko/docs/alerts">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Vaundro">
+  <meta property="og:image" content="https://vaundro.com/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Vaundro | 모든 고객 인터뷰를 우리 팀이 관리하는 한곳에 모으는 오픈 소스 인터뷰 저장소">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="/style.css?v=8cbf6033">
+  <link rel="stylesheet" href="/pages.css?v=8cbf6033">
+  <meta name="vaundro-counter" content="https://demo.vaundro.com/e">
+  <meta name="vaundro-counter" content="https://app.vaundro.com/e">
+  <script src="/count.js" defer></script>
+  <link rel="stylesheet" href="/docs/docs.css">
+  <link rel="stylesheet" href="/i18n.css?v=323d953c">
+  <link rel="alternate" hreflang="en" href="https://vaundro.com/en/docs/alerts">
+  <link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/docs/alerts">
+  <link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/docs/alerts">
+</head>
+<body class="subpage">
+  <header class="top page">
+    <div class="wrap row">
+      <a class="logo" href="/ko/" aria-label="Vaundro 홈">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>
+        Vaundro
+      </a>
+      <nav aria-label="주요 메뉴">
+        <a href="/ko/#pricing">요금제</a> <a href="/en/security">보안</a> <a href="/ko/docs/" aria-current="page">문서</a> <a href="https://github.com/launchtik/vaundro">GitHub</a> <a href="https://app.vaundro.com/signup">무료 체험 시작</a> <a class="btn primary" href="https://demo.vaundro.com/">데모 체험하기</a>
+        <div class="lang-switch" role="group" aria-label="언어"><a class="keep" href="/en/docs/alerts" hreflang="en" lang="en" translate="no">EN</a><a class="keep" lang="ko" aria-current="true" translate="no">KO</a></div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap docs">
+    <nav class="docs-nav" aria-label="가이드">
+      <p>시작하기</p>
+      <ul>
+        <li><a href="/ko/docs/hosted-guide">app.vaundro.com에서 Vaundro 사용하기</a></li>
+        <li><a href="/ko/docs/faq">자주 묻는 질문</a></li>
+      </ul>
+      <p>설치 및 운영</p>
+      <ul>
+        <li><a href="/en/docs/installation">Vaundro 설치하기</a></li>
+        <li><a href="/ko/docs/configuration">환경 설정</a></li>
+        <li><a href="/ko/docs/email">이메일</a></li>
+        <li><a href="/ko/docs/notifications">이메일 알림 설정</a></li>
+        <li><a href="/en/docs/updating">Vaundro 업데이트</a></li>
+        <li><a href="/ko/docs/backups">백업 및 복원</a></li>
+        <li><a href="/ko/docs/webhooks">웹훅</a></li>
+        <li><a href="/ko/docs/tag-rules">태그 규칙</a></li>
+        <li><a href="/ko/docs/automations">자동화</a></li>
+        <li><a href="/ko/docs/redaction">민감한 정보 가리기</a></li>
+        <li><a href="/ko/docs/tag-suggestions">추천 태그</a></li>
+        <li><a href="/ko/docs/collections">컬렉션</a></li>
+        <li><a href="/ko/docs/recycle-bin">휴지통 및 버전 기록</a></li>
+        <li><a href="/ko/docs/keyboard-shortcuts">키보드 단축키</a></li>
+        <li><a href="/ko/docs/alerts" aria-current="page">이메일로 알림 받기</a></li>
+        <li><a href="/ko/docs/error-reports">오류 보고</a></li>
+        <li><a href="/ko/docs/admin-dashboard">운영자 대시보드</a></li>
+        <li><a href="/ko/docs/troubleshooting">문제 해결</a></li>
+      </ul>
+      <p>AI 및 녹취록 생성</p>
+      <ul>
+        <li><a href="/ko/docs/ai-providers">AI 제공업체</a></li>
+        <li><a href="/ko/docs/local-ai">로컬 AI</a></li>
+        <li><a href="/ko/docs/transcription">자체 서버에서 녹음·녹화 파일로 녹취록 만들기</a></li>
+        <li><a href="/ko/docs/search-by-meaning">의미 검색</a></li>
+        <li><a href="/ko/docs/semantic-search">의미 검색 모델 벤치마크</a></li>
+        <li><a href="/ko/docs/team-ai">팀 AI 기록, 지침 및 질문 템플릿</a></li>
+      </ul>
+      <p>리서치 자료 가져오기 및 내보내기</p>
+      <ul>
+        <li><a href="/ko/docs/imports">Vaundro로 데이터 가져오기 및 이전</a></li>
+        <li><a href="/ko/docs/export-import">워크스페이스 내보내기 및 가져오기</a></li>
+        <li><a href="/ko/docs/recorder-formats">통화 녹음 및 회의 기록 도구에서 내보낸 파일</a></li>
+        <li><a href="/ko/docs/mcp">Claude에서 인터뷰 활용하기(MCP)</a></li>
+        <li><a href="/ko/docs/api">API</a></li>
+      </ul>
+      <p>기타 가이드</p>
+      <ul>
+        <li><a href="/ko/docs/accessibility">접근성 검토</a></li>
+        <li><a href="/ko/docs/client-portals">고객 포털</a></li>
+        <li><a href="/ko/docs/comments">댓글, 멘션 및 받은 편지함</a></li>
+        <li><a href="/ko/docs/decisions">의사 결정 노트</a></li>
+        <li><a href="/ko/docs/integrations">연동</a></li>
+        <li><a href="/ko/docs/organization">조직 관리자(Business)</a></li>
+        <li><a href="/ko/docs/reports">리서치 보고서</a></li>
+        <li><a href="/ko/docs/retention">보관 규칙</a></li>
+        <li><a href="/ko/docs/roles">역할</a></li>
+        <li><a href="/ko/docs/support">도움말 및 지원 요청</a></li>
+      </ul>
+    </nav>
+    <article class="prose">
+      <p class="crumb"><a href="/ko/docs/">Docs</a></p>
+      <h1>이메일로 알림 받기</h1>
+<p>Vaundro는 서버 문제가 발생하면 운영자가 사용자보다 먼저 알 수 있도록 다음과 같은 상황에서 이메일을 보냅니다.</p>
+<ul>
+<li><strong>사이트가 응답하지 않을 때</strong>(<code>ALERT_WATCH_URL</code> 설정 시, 아래 참고)</li>
+<li><strong>서버 오류가 누적될 때</strong> · 한 번의 검사에서 오류가 <code>ALERT_ERROR_THRESHOLD</code>건 이상 감지된 경우</li>
+<li><strong>야간 데이터베이스 백업</strong>이 하루 넘게 성공하지 못했거나, 설정했지만 실행할 수 없거나, 최신 사본의 용량이 직전 사본의 절반에도 못 미칠 때(<a href="/ko/docs/backups#what-each-nightly-run-checks">backups.md</a>)</li>
+<li><strong>Railway 감사 로그 복사</strong>가 중단됐을 때(<a href="/ko/docs/backups#railway">backups.md</a>)</li>
+<li><strong>녹음·녹화 파일의 대기 시간</strong>이 녹취록 생성 워커가 없는 상태에서 15분을 넘기거나(<a href="/ko/docs/transcription">transcription.md</a>) 프로세스가 실행 중인데도 한 시간을 넘길 때</li>
+<li>다시 시도해도 <strong>서버 문제로 녹취록 생성에 실패할 때</strong>(아래 참고)</li>
+<li><strong>이메일 발송 문제</strong> · 메일을 보내지 못하거나 반송률과 스팸 신고율 중 하나라도 Resend의 계정 제한 기준을 넘을 때</li>
+<li><strong>일일 비용이 평소보다 크게 늘었을 때</strong> · 녹취록 생성 시간 또는 이메일 발송량 기준</li>
+</ul>
+<p>문제가 생기면 이메일을 한 번 보내고, 문제가 계속되면 <code>ALERT_REPEAT_HOURS</code>시간마다 같은 메일을 다시 보냅니다. 해결되면 짧은 ‘해결됨’ 메일을 보냅니다. 컨테이너가 두 개이거나 재시작하더라도 중복 발송하지 않습니다. 알림에는 인터뷰 내용, 이름, 이메일 주소가 포함되지 않습니다. 무엇이 어디서 얼마나 자주 실패했는지만 알려 주며 위치는 전체 주소 대신 <code>/p/{slug}</code> 같은 경로로 표시합니다.</p>
+<h2 id="turning-it-on">활성화 방법</h2>
+<ol>
+<li>먼저 <a href="/ko/docs/email">이메일</a>을 설정하세요. 알림에도 같은 설정이 적용됩니다. 일반 알림에는 <code>BASE_URL</code>이 필요 없습니다.</li>
+<li><code>ALERT_EMAIL</code>에 알림을 받을 주소를 지정하고 재시작하세요.</li>
+<li><code>vaundro alerts test</code>로 테스트 메일을 보내세요. <code>vaundro alerts check</code>를 실행하면 한 번 검사한 뒤 결과를 출력합니다.</li>
+</ol>
+<h2 id="watching-that-the-site-is-up">사이트 가동 상태 확인</h2>
+<p>서버가 멈추면 스스로 중단 알림을 보낼 수 없습니다. 다른 곳에서 검사를 실행하고 <code>ALERT_WATCH_URL</code>에 웹 앱의 <code>/healthz</code> 주소를 지정하세요. 앱과 데이터베이스가 정상이라면 <code>{"status": "ok"}</code>로 응답합니다.</p>
+<ul>
+<li><strong>Railway에서 녹취록 생성 워커를 사용하는 경우</strong> · 워커를 실행하는 서비스에도 <code>ALERT_EMAIL</code>과 이메일 설정을 추가하고 <code>ALERT_WATCH_URL=https://your-app.example.com/healthz</code>를 지정하세요. 그러면 워커가 웹 앱을 확인하고 웹 앱은 나머지 검사를 실행합니다.</li>
+<li><strong>호스트 외부에서 확인하는 경우</strong> · 호스트 자체가 멈췄을 때 알림을 받을 수 있는 유일한 방법입니다. 무료 가동 상태 모니터링 도구(UptimeRobot, Better Stack, Cloudflare 상태 검사 등)를 사용하면 몇 분마다 <code>/healthz</code>를 확인하고 이메일을 받을 수 있습니다. 위 방법과 함께 사용하세요.</li>
+</ul>
+<p>검사 한 번당 15초씩 두 번 연속 실패하면 사이트가 중단된 것으로 판단합니다.</p>
+<h2 id="settings">설정</h2>
+<table>
+<thead>
+<tr>
+<th>설정</th>
+<th>기본값</th>
+<th>기능</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ALERT_EMAIL</code></td>
+<td>없음</td>
+<td>알림을 받을 주소. 이메일 설정이 완료되면 알림이 활성화됩니다.</td>
+</tr>
+<tr>
+<td><code>ALERT_WATCH_URL</code></td>
+<td>없음</td>
+<td>매번 확인할 주소. 보통 다른 서비스의 <code>/healthz</code>를 지정합니다.</td>
+</tr>
+<tr>
+<td><code>ALERT_CHECK_MINUTES</code></td>
+<td><code>5</code></td>
+<td>검사 주기</td>
+</tr>
+<tr>
+<td><code>ALERT_REPEAT_HOURS</code></td>
+<td><code>12</code></td>
+<td>문제가 계속될 때 알림을 반복하는 주기</td>
+</tr>
+<tr>
+<td><code>ALERT_ERROR_THRESHOLD</code></td>
+<td><code>5</code></td>
+<td>한 번의 검사에서 알림을 보낼 기준이 되는 서버 오류 건수</td>
+</tr>
+<tr>
+<td><code>ALERT_EMAIL_FAILURES</code></td>
+<td><code>3</code></td>
+<td>약 한 시간 동안 알림을 보낼 기준이 되는 이메일 발송 실패 건수</td>
+</tr>
+<tr>
+<td><code>ALERT_SPIKE_FACTOR</code></td>
+<td><code>3</code></td>
+<td>하루 녹취록 생성 시간 또는 이메일 발송량이 평소의 몇 배에 이르면 급증으로 판단할지 지정</td>
+</tr>
+<tr>
+<td><code>ALERT_SPIKE_MIN_HOURS</code></td>
+<td><code>3</code></td>
+<td>급증으로 판단하기 위한 당일 최소 녹취록 생성 시간</td>
+</tr>
+<tr>
+<td><code>ALERT_SPIKE_MIN_EMAILS</code></td>
+<td><code>60</code></td>
+<td>또는 급증으로 판단하기 위한 당일 최소 이메일 발송 건수</td>
+</tr>
+<tr>
+<td><code>ALERT_SUPPORT_HOURS</code></td>
+<td><code>4</code></td>
+<td>지원 답변 기한 몇 시간 전에 운영자에게 이메일을 보낼지 지정(0 = 끄기)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="automatic-responses">자동 대응</h2>
+<p>일부 문제는 이메일을 보내기 전에 자동으로 처리합니다.</p>
+<ul>
+<li><strong>녹취록 생성이 멈추거나 비정상 종료되면 다시 시도합니다.</strong> 워커 재시작이나 메모리 부족 등으로 10분간 진행 상황이 보고되지 않거나 파일과 무관한 오류가 발생하면 기존 파일을 그대로 대기열에 다시 넣습니다. 파일을 다시 올릴 필요는 없습니다. 두 번째 시도도 실패하면 해당 파일에 실패로 표시하고 업로드한 사람에게 이유를 보여 줍니다. 운영자에게는 ‘재시도 후에도 녹취록 생성에 실패한 파일 N개’라는 알림을 한 번 보냅니다. 오디오 트랙이나 음성이 없는 등 파일 자체의 문제는 업로드한 사람이 해결해야 하므로 재시도하거나 알림을 보내지 않습니다. /ops에서 최근 7일간 재시도한 건수와 서버 문제로 실패한 건수를 확인할 수 있습니다.</li>
+<li><strong>모든 이메일의 발송 결과를 집계합니다.</strong> 시간별로 발송 성공 및 실패 건수만 기록하며 주소나 제목은 남기지 않습니다. 약 한 시간 동안 발송 실패가 <code>ALERT_EMAIL_FAILURES</code>건에 이르면 알림을 보냅니다. 이 알림도 같은 이메일 설정을 사용하므로 발송 장애가 지속되면 받지 못할 수 있습니다. 이때도 /ops에서는 집계와 미해결 알림을 볼 수 있습니다. 서버에 의존하지 않는 유일한 검사 방법은 외부 가동 상태 모니터링입니다.</li>
+<li><strong>지원 요청 답변</strong> · 답변 기한까지 남은 시간이 <code>ALERT_SUPPORT_HOURS</code>(기본 4시간) 이내가 되면 <code>OPERATOR_EMAILS</code>에 등록한 각 운영자에게 이메일을 한 번 보냅니다. 등록된 운영자가 없으면 <code>ALERT_EMAIL</code>로 보냅니다. 메일에는 요청 번호, 제목, 기한, 답변 링크만 담고 고객의 메시지 본문이나 주소는 넣지 않습니다. 기한마다 한 번씩 보내며 고객이 새 메시지를 보내면 기한과 알림이 새로 설정됩니다. 기한이 지난 요청은 알림으로 표시됩니다(<a href="/ko/docs/support#reminders">support.md</a>). 이 기능은 알림 검사와 함께 실행되므로 <code>ALERT_EMAIL</code>과 <code>BASE_URL</code>을 설정해야 합니다.</li>
+<li><strong>비용 급증</strong> · 검사할 때마다 최근 24시간의 사용량을 그 직전 7일간의 일평균과 비교합니다. 비교 항목은 녹취록 생성 시간(호스팅 서버에서 유일하게 사용량에 따라 과금되는 워커의 CPU 시간)과 이메일 발송량(Resend 요금제의 일별·월별 한도 적용)입니다. 하루 사용량이 평균의 <code>ALERT_SPIKE_FACTOR</code>배에 이르면 알림을 보냅니다. 평소 사용량이 적은 서버에서 처음 사용량이 늘어난 날 바로 알림이 오지 않도록 <code>ALERT_SPIKE_MIN_HOURS</code>시간 또는 <code>ALERT_SPIKE_MIN_EMAILS</code>건을 넘을 때만 보냅니다. 워크스페이스마다 요금제에 따라 시간 한도가 있으므로 급증 알림은 서버 부하가 늘었다는 의미이며 추가 요금 청구를 뜻하지 않습니다.</li>
+<li><strong>지원 요청 답변 지연</strong> · <a href="/ko/docs/support">지원 요청</a>의 답변 기한이 지나면 이름이나 제목 없이 ‘답변 기한이 지난 지원 요청 N건’이라는 알림을 보냅니다.</li>
+</ul>
+<h3 id="email-bounces">이메일 반송</h3>
+<p>Resend가 발송을 접수한 뒤에도 이메일이 반송되거나 스팸으로 신고될 수 있습니다. Resend가 웹훅을 통해 Vaundro에 알려 주도록 설정하세요.</p>
+<ol>
+<li>Resend에서 <strong>Webhooks</strong> → <strong>Add webhook</strong>을 선택합니다. 엔드포인트는 <code>https://your-app.example.com/hooks/resend</code>로 지정하고 이벤트는 <code>email.bounced</code>, <code>email.complained</code>, <code>email.failed</code>를 선택하세요.</li>
+<li>웹훅의 <strong>서명용 비밀 키</strong>(<code>whsec_...</code>)를 복사해 <code>RESEND_WEBHOOK_SECRET</code>에 입력하고 재시작하세요.</li>
+</ol>
+<p>Vaundro는 이벤트 유형만 읽어 시간별 집계에 반영하며 이벤트에 포함된 주소나 제목은 저장하거나 로그에 남기지 않습니다. 최근 24시간 동안 이메일을 30건 이상 보낸 경우 반송률이 3% 또는 스팸 신고율이 0.1%에 이르면 알림을 보냅니다. Resend의 계정 검토 기준은 각각 약 4%와 0.08%입니다. 발송량이 그보다 적을 때는 스팸 신고가 한 건만 있어도 알림을 보냅니다. 비밀 키를 설정하지 않으면 <code>/hooks/resend</code>는 404로 응답합니다.</p>
+    </article>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <div class="foot-grid">
+        <div class="foot-brand">
+          <a class="logo" href="/ko/" aria-label="Vaundro 홈">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>
+            Vaundro
+          </a>
+          <p>직접 운영할 수 있는 고객 인터뷰 저장소입니다. 무료로 직접 호스팅하거나 Vaundro에 운영을 맡기세요.</p>
+          <p><a href="mailto:hello@vaundro.com">hello@vaundro.com</a></p>
+        </div>
+        <nav class="foot-cols" aria-label="사이트">
+          <div>
+            <h2>제품</h2>
+            <ul>
+              <li><a href="https://demo.vaundro.com/">데모 체험</a></li>
+              <li><a href="/ko/#pricing">요금제</a></li>
+              <li><a href="/ko/get">Vaundro 시작하기</a></li>
+              <li><a href="/en/roadmap">로드맵</a></li>
+              <li><a href="/en/about">소개</a></li>
+              <li><a href="https://app.vaundro.com/login">로그인</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>활용 사례</h2>
+            <ul>
+              <li><a href="/ko/self-hosted-qualitative-research-software">자체 서버에서 정성 리서치 진행하기</a></li>
+              <li><a href="/ko/customer-interview-analysis-software">고객 인터뷰 분석</a></li>
+              <li><a href="/ko/free-ux-research-repository">무료 UX 인터뷰 저장소</a></li>
+              <li><a href="/ko/self-hosted-interview-transcription">자체 서버에서 녹취록 만들기</a></li>
+              <li><a href="/ko/mcp-user-research">Claude에서 인터뷰 활용하기</a></li>
+              <li><a href="/ko/on-premise-research-repository">자체 서버에 인터뷰 데이터 보관하기</a></li>
+              <li><a href="/ko/redact-interview-data-before-ai">AI에 보내기 전 개인정보 가리기</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>비교</h2>
+            <ul>
+              <li><a href="/ko/dovetail-alternative">Vaundro와 Dovetail 비교</a></li>
+              <li><a href="/ko/migrate-from-dovetail">Dovetail에서 옮겨 오기</a></li>
+              <li><a href="/ko/dovetail-ai-credits">Dovetail AI 크레딧 알아보기</a></li>
+              <li><a href="/ko/open-source-dovetail-alternatives">오픈 소스 대안</a></li>
+              <li><a href="/ko/vs-condens-aurelius">Condens 및 Aurelius와 비교</a></li>
+              <li><a href="/ko/vs-marvin">Marvin과 비교</a></li>
+              <li><a href="/ko/vs-looppanel">Looppanel과 비교</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>자료실</h2>
+            <ul>
+              <li><a href="/ko/docs/">문서</a></li>
+              <li><a href="/en/docs/installation">Vaundro 설치하기</a></li>
+              <li><a href="/ko/docs/faq">자주 묻는 질문</a></li>
+              <li><a href="/ko/dovetail-export-converter">Dovetail 내보내기 파일 변환기</a></li>
+              <li><a href="/ko/research-repository-pricing">리서치 도구 요금 비교</a></li>
+              <li><a href="/en/security">보안</a></li>
+              <li><a href="/ko/data">데이터 처리</a></li>
+              <li><a href="https://github.com/launchtik/vaundro">GitHub 소스 코드</a></li>
+            </ul>
+          </div>
+        </nav>
+      </div>
+      <div class="foot-base">
+        <p>AGPL-3.0 라이선스로 공개한 오픈 소스 소프트웨어입니다.</p>
+        <nav aria-label="법적 고지">
+          <a href="/terms">이용약관</a> <a href="/privacy-policy">개인정보 처리방침</a> <a href="/dpa">DPA</a> <a href="/privacy">대기자 명단 개인정보 처리 안내</a>
+        </nav>
+      </div>
+    </div>
+  </footer>
+  <script src="/smooth-scroll.js?v=8cbf6033" defer></script>
+  <script src="/pages.js?v=8cbf6033" defer></script>
+</body>
+</html>

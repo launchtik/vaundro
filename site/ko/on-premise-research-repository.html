@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>자체 서버에 인터뷰 데이터 보관하기 · Vaundro</title>
+  <meta name="description" content="오픈 소스 인터뷰 저장소 Vaundro를 직접 호스팅하면 원하는 국가의 자체 Postgres 데이터베이스에 고객과 참여자의 인터뷰를 보관할 수 있습니다. 직접 관리할 수 있는 부분과 Vaundro가 인증받지 않은 부분을 알아보세요.">
+  <link rel="canonical" href="https://vaundro.com/ko/on-premise-research-repository">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Vaundro">
+  <meta property="og:title" content="자체 서버에 인터뷰 데이터 보관하기 · Vaundro">
+  <meta property="og:description" content="오픈 소스 인터뷰 저장소 Vaundro를 직접 호스팅하면 원하는 국가의 자체 Postgres 데이터베이스에 고객과 참여자의 인터뷰를 보관할 수 있습니다. 직접 관리할 수 있는 부분과 Vaundro가 인증받지 않은 부분을 알아보세요.">
+  <meta property="og:url" content="https://vaundro.com/ko/on-premise-research-repository">
+  <meta property="og:image" content="https://vaundro.com/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Vaundro | 모든 고객 인터뷰를 우리 팀이 관리하는 한곳에 모으는 오픈 소스 인터뷰 저장소">
+  <meta name="twitter:card" content="summary_large_image">
+  <!-- Structured data for search engines and AI assistants. Only facts the page states. -->
+  <script type="application/ld+json">
+{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "name": "자체 서버에 인터뷰 데이터 보관하기", "url": "https://vaundro.com/ko/on-premise-research-repository", "about": {"@id": "https://vaundro.com/#software"}, "dateModified": "2026-12-22"}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Vaundro는 HIPAA나 GDPR을 준수하나요?", "acceptedAnswer": {"@type": "Answer", "text": "Vaundro는 규정 준수 인증을 보유하고 있지 않습니다. 직접 호스팅하면 데이터가 자체 인프라에 머물며 운영 위치, 열람 권한, 보관 기간, AI 제공업체에 데이터를 보낼지 여부를 직접 결정할 수 있습니다. 이 구성이 HIPAA, GDPR 또는 소속 기관의 규정을 충족하는지는 담당 검토자와 함께 판단해야 합니다."}}, {"@type": "Question", "name": "EU에서 호스팅하는 버전이 있나요?", "acceptedAnswer": {"@type": "Answer", "text": "아니요. 호스팅형 서비스는 미국 동부(US East)에서 운영됩니다. 인터뷰를 EU 안에 보관해야 한다면 해당 지역의 서버에 Vaundro를 직접 설치하세요. 무료입니다."}}, {"@type": "Question", "name": "외부 연결 없이 운영할 수 있나요?", "acceptedAnswer": {"@type": "Answer", "text": "네. 설치를 마치면 가능합니다. Vaundro는 AI나 이메일 등 외부 서비스를 설정한 경우에만 해당 서비스에 연결합니다. 녹취록 생성용 음성 모델 파일은 한 번 내려받아야 합니다. 로컬 모델을 쓰면 AI도 내부 네트워크에서 실행할 수 있습니다."}}, {"@type": "Question", "name": "자체 호스팅 비용은 얼마인가요?", "acceptedAnswer": {"@type": "Answer", "text": "AGPL-3.0에 따라 소프트웨어는 무료이며 워크스페이스, 편집자, 뷰어 수에 제한이 없습니다. 자체 서버 비용만 부담하면 됩니다."}}]}]}
+  </script>
+  <link rel="stylesheet" href="/style.css?v=8cbf6033">
+  <link rel="stylesheet" href="/pages.css?v=8cbf6033">
+  <!-- release:if analytics | app_counter_url=https://app.vaundro.com/e | counter_url=https://demo.vaundro.com/e
+  <meta name="vaundro-counter" content="{{counter_url}}">
+  <meta name="vaundro-counter" content="{{app_counter_url}}">
+  <script src="/count.js" defer></script>
+  release:then -->
+  <meta name="vaundro-counter" content="https://demo.vaundro.com/e">
+  <meta name="vaundro-counter" content="https://app.vaundro.com/e">
+  <script src="/count.js" defer></script>
+  <!-- release:end -->
+  <link rel="stylesheet" href="/i18n.css?v=323d953c">
+  <link rel="alternate" hreflang="en" href="https://vaundro.com/en/on-premise-research-repository">
+  <link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/on-premise-research-repository">
+  <link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/on-premise-research-repository">
+</head>
+<body class="subpage">
+  <header class="top page">
+    <div class="wrap row">
+      <a class="logo" href="/ko/" aria-label="Vaundro 홈">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>
+        Vaundro
+      </a>
+      <nav aria-label="주요 메뉴">
+        <a href="/ko/#pricing">요금제</a> <a href="/en/security">보안</a>
+        <!-- release:if repo_public | repo_url=https://github.com/launchtik/vaundro
+        <a href="{{repo_url}}">GitHub</a>
+        release:then -->
+        <a href="https://github.com/launchtik/vaundro">GitHub</a>
+        <!-- release:end -->
+        <!-- release:if paid_plans -->
+        <a href="https://app.vaundro.com/signup">무료 체험 시작</a>
+        <!-- release:end -->
+        <a class="btn primary" href="https://demo.vaundro.com/">데모 체험하기</a>
+        <div class="lang-switch" role="group" aria-label="언어"><a class="keep" href="/en/on-premise-research-repository" hreflang="en" lang="en" translate="no">EN</a><a class="keep" lang="ko" aria-current="true" translate="no">KO</a></div>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap ref post">
+      <div class="ref-head">
+        <p class="label">활용 사례</p>
+        <h1>인터뷰 데이터는 자체 서버에 보관하세요.</h1>
+        <p class="lead">환자나 의료진, 은행 고객, EU 거주 참여자, 연구윤리 심의 승인을 받은 연구의 참여자와 진행한 인터뷰는 외부 업체의 클라우드에 보관할 수 없는 경우가 있습니다. Vaundro는 원하는 국가와 서버를 선택해 직접 운영할 수 있는 오픈 소스 인터뷰 저장소입니다. AGPL-3.0에 따라 무료로 사용할 수 있습니다.</p>
+      </div>
+      <nav class="toc" aria-label="이 페이지의 내용">
+        <p>이 페이지의 내용</p>
+        <ol>
+          <li><a href="#s0-title">데이터 보관 위치</a></li>
+          <li><a href="#s1-title">직접 관리할 수 있는 항목</a></li>
+          <li><a href="#s2-title">검토 담당자에게 제시할 수 있는 자료</a></li>
+          <li><a href="#s3-title">Vaundro가 보장하지 않는 사항</a></li>
+          <li><a href="#faq-title">자주 묻는 질문</a></li>
+        </ol>
+      </nav>
+      <div class="post-body">
+      <section class="vs-sec" aria-labelledby="s0-title">
+        <h2 class="big" id="s0-title">데이터 보관 위치</h2>
+        <ul>
+            <li>Vaundro가 보관하는 녹취록, 하이라이트, 태그, 노트, 저장된 AI 결과, 계정, 로그는 전부 자체 서버의 Postgres 데이터베이스 하나에 들어갑니다. 별도 파일 저장소는 없습니다.</li>
+            <li>업로드한 녹취록 파일은 보관하지 않고 텍스트와 파일명만 저장합니다.</li>
+            <li>자체 서버의 프로세서에서 공개 음성 모델로 녹음·녹화 파일을 텍스트로 변환합니다. 원본은 삭제하고 녹취록만 남깁니다.</li>
+            <li>Vaundro는 사용 정보 원격 수집, 사용 통계 분석, 오류 보고, 업데이트 확인을 하지 않습니다. 프로젝트 운영자는 고객 서버를 볼 수 없습니다.</li>
+            <li>인터뷰 본문이 서버 밖으로 나가는 경우는 외부 AI 서비스로 분석하거나 MCP로 AI 어시스턴트를 연결할 때뿐입니다. 두 기능 모두 사용자가 켜기 전에는 작동하지 않습니다. <a href="/ko/data">인터뷰 데이터 이동 경로</a>에서 각 경우에 어떤 정보가 전송되는지 자세히 확인할 수 있습니다.</li>
+        </ul>
+      </section>
+      <section class="vs-sec" aria-labelledby="s1-title">
+        <h2 class="big" id="s1-title">직접 관리할 수 있는 항목</h2>
+        <ul>
+            <li><strong>서버와 위치</strong> · 규정상 허용되는 곳에 Docker와 Compose 또는 Python 3.12와 Postgres 15 이상을 설치하면 됩니다.</li>
+            <li><strong>AI 사용 여부</strong> · AI를 끄거나 본인 키로 계약한 업체의 서비스를 이용할 수 있습니다. 로컬 모델(Ollama, vLLM, LM Studio)을 연결하면 분석까지 내부에서 처리합니다.</li>
+            <li><strong>접근 권한</strong> · 공개 가입을 허용하지 않는 한 초대 링크로만 계정을 만들 수 있습니다. 소유자는 가입 가능한 이메일 도메인을 제한하고 워크스페이스에 2단계 인증을 의무화할 수 있습니다. 편집과 읽기 전용 권한은 역할에 따라 결정됩니다.</li>
+            <li><strong>인터뷰 보관 기간</strong> · 보관 규칙에서 1~120개월 사이로 기간을 설정하면 그보다 오래된 인터뷰를 보관 처리하거나 삭제합니다. 삭제하기 7일 전에 소유자에게 알립니다.</li>
+            <li><strong>백업</strong> · 직접 관리해야 합니다. 백업 가이드에서 매일 밤 <code>pg_dump</code>를 실행하는 방법을 안내합니다. Vaundro가 매일 밤 직접 사본을 만들고 age로 암호화한 뒤 지정한 R2 또는 S3 저장소로 보내도록 설정할 수도 있습니다.</li>
+            <li><strong>저장 데이터 암호화</strong> · Vaundro는 저장된 AI 키와 2단계 인증 비밀 키를 암호화합니다. 인터뷰 본문은 일반 텍스트와 같은 방식으로 Postgres에 저장하므로 디스크나 데이터베이스 암호화는 서버 운영자가 맡습니다.</li>
+            <li><strong>내보내기와 삭제</strong> · 소유자는 언제든 워크스페이스 전체를 내보내거나 삭제할 수 있습니다.</li>
+            <li><strong>AI에 공개할 정보</strong> · AI 분석을 실행하기 전에 편집자가 인터뷰에서 <a href="/ko/redact-interview-data-before-ai">이름, 연락처, 계좌 정보 등을 가릴</a> 수 있습니다.</li>
+        </ul>
+      </section>
+      <section class="vs-sec" aria-labelledby="s2-title">
+        <h2 class="big" id="s2-title">검토 담당자에게 제시할 수 있는 자료</h2>
+        <ul>
+            <li><strong>녹취록 접근 로그</strong>에는 누가 언제 어느 IP 주소에서 어떤 녹취록 전문을 열었는지, 브라우저, API, MCP, 내보내기 중 어떤 경로를 이용했는지가 기록됩니다. 로그는 최소 1년간 보관하며 그 기간에는 데이터베이스에서 수정과 삭제를 차단합니다.</li>
+            <li><strong>활동 로그</strong>에는 로그인, 초대, 역할 변경, AI 키 변경, 내보내기, 삭제 내역이 기록됩니다.</li>
+            <li><a href="/en/security">보안 페이지</a>와 <a href="/ko/data">데이터 처리 페이지</a>에서 알려진 제약 사항을 포함해 현재 코드가 실제로 어떻게 작동하는지 확인할 수 있습니다.</li>
+            <li>소스 코드가 공개되어 있어 사내 IT팀이나 보안팀이 모든 내용을 직접 검증할 수 있습니다.</li>
+        </ul>
+      </section>
+      <section class="vs-sec" aria-labelledby="s3-title">
+        <h2 class="big" id="s3-title">Vaundro가 보장하지 않는 사항</h2>
+        <ul>
+            <li>Vaundro는 인증을 보유하고 있지 않으며 외부 감사를 받은 적도 없습니다. HIPAA, SOC 2, ISO 27001 모두 마찬가지입니다. 자체 구성이 GDPR이나 병원 정책, 연구윤리 심의 승인 조건 등을 충족하는지는 담당 검토자와 함께 판단해야 합니다. Vaundro는 위에서 설명한 관리 기능을 제공합니다.</li>
+            <li>통합 로그인은 아직 지원하지 않습니다.</li>
+            <li>한 서버에 있는 모든 워크스페이스는 하나의 데이터베이스를 공유하며 앱에서 접근 권한을 확인해 구분합니다. 전용 데이터베이스가 필요한 팀은 Vaundro를 별도로 운영해야 합니다.</li>
+            <li>로컬 모델 연동은 모의 서버로만 테스트했으며 실제 모델 환경에서는 아직 검증하지 않았습니다.</li>
+            <li>호스팅형 서비스는 미국 동부(US East)의 Railway에서 운영됩니다. 인터뷰를 EU 등 특정 지역에 보관해야 한다면 해당 지역에서 직접 호스팅하세요.</li>
+            <li>현재 버전 0.1인 신생 프로젝트입니다.</li>
+        </ul>
+      </section>
+
+      <section class="vs-sec" aria-labelledby="faq-title">
+        <h2 class="big" id="faq-title">자주 묻는 질문</h2>
+        <h3>Vaundro는 HIPAA나 GDPR을 준수하나요?</h3>
+        <p>Vaundro는 규정 준수 인증을 보유하고 있지 않습니다. 직접 호스팅하면 데이터가 자체 인프라에 머물며 운영 위치, 열람 권한, 보관 기간, AI 제공업체에 데이터를 보낼지 여부를 직접 결정할 수 있습니다. 이 구성이 HIPAA, GDPR 또는 소속 기관의 규정을 충족하는지는 담당 검토자와 함께 판단해야 합니다.</p>
+        <h3>EU에서 호스팅하는 버전이 있나요?</h3>
+        <p>아니요. 호스팅형 서비스는 미국 동부(US East)에서 운영됩니다. 인터뷰를 EU 안에 보관해야 한다면 해당 지역의 서버에 Vaundro를 직접 설치하세요. 무료입니다.</p>
+        <h3>외부 연결 없이 운영할 수 있나요?</h3>
+        <p>네. 설치를 마치면 가능합니다. Vaundro는 AI나 이메일 등 외부 서비스를 설정한 경우에만 해당 서비스에 연결합니다. 녹취록 생성용 음성 모델 파일은 한 번 내려받아야 합니다. 로컬 모델을 쓰면 AI도 내부 네트워크에서 실행할 수 있습니다.</p>
+        <h3>자체 호스팅 비용은 얼마인가요?</h3>
+        <p>AGPL-3.0에 따라 소프트웨어는 무료이며 워크스페이스, 편집자, 뷰어 수에 제한이 없습니다. 자체 서버 비용만 부담하면 됩니다.</p>
+        <div class="cta vs-cta">
+          <!-- release:if not paid_plans (off)
+          <a class="btn primary" href="/ko/#pricing">Hosted plans open 7 January</a>
+          release:end -->
+          <!-- release:if paid_plans -->
+          <a class="btn primary" href="https://app.vaundro.com/signup">무료 체험 시작</a>
+          <!-- release:end -->
+          <a class="btn" href="https://demo.vaundro.com/">데모 체험하기</a>
+          <!-- release:if repo_public | repo_url=https://github.com/launchtik/vaundro
+          <a class="btn" href="{{repo_url}}#quick-start-docker">Self-host for free</a>
+          release:then -->
+          <a class="btn" href="https://github.com/launchtik/vaundro#quick-start-docker">무료로 직접 호스팅하기</a>
+          <!-- release:end -->
+        </div>
+      </section>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <!-- footer:start (edit here in index.html, then run python scripts/build_site_footer.py) -->
+      <div class="foot-grid">
+        <div class="foot-brand">
+          <a class="logo" href="/ko/" aria-label="Vaundro 홈">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>
+            Vaundro
+          </a>
+          <p>직접 운영할 수 있는 고객 인터뷰 저장소입니다. 무료로 직접 호스팅하거나 Vaundro에 운영을 맡기세요.</p>
+          <p><a href="mailto:hello@vaundro.com">hello@vaundro.com</a></p>
+        </div>
+        <nav class="foot-cols" aria-label="사이트">
+          <div>
+            <h2>제품</h2>
+            <ul>
+              <li><a href="https://demo.vaundro.com/">데모 체험</a></li>
+              <li><a href="/ko/#pricing">요금제</a></li>
+              <li><a href="/ko/get">Vaundro 시작하기</a></li>
+              <li><a href="/en/roadmap">로드맵</a></li>
+              <li><a href="/en/about">소개</a></li>
+              <li><a href="https://app.vaundro.com/login">로그인</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>활용 사례</h2>
+            <ul>
+              <li><a href="/ko/self-hosted-qualitative-research-software">자체 서버에서 정성 리서치 진행하기</a></li>
+              <li><a href="/ko/customer-interview-analysis-software">고객 인터뷰 분석</a></li>
+              <li><a href="/ko/free-ux-research-repository">무료 UX 인터뷰 저장소</a></li>
+              <li><a href="/ko/self-hosted-interview-transcription">자체 서버에서 녹취록 만들기</a></li>
+              <li><a href="/ko/mcp-user-research">Claude에서 인터뷰 활용하기</a></li>
+              <li><a href="/ko/on-premise-research-repository">자체 서버에 인터뷰 데이터 보관하기</a></li>
+              <li><a href="/ko/redact-interview-data-before-ai">AI에 보내기 전 개인정보 가리기</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>비교</h2>
+            <ul>
+              <li><a href="/ko/dovetail-alternative">Vaundro와 Dovetail 비교</a></li>
+              <li><a href="/ko/migrate-from-dovetail">Dovetail에서 옮겨 오기</a></li>
+              <li><a href="/ko/dovetail-ai-credits">Dovetail AI 크레딧 알아보기</a></li>
+              <li><a href="/ko/open-source-dovetail-alternatives">오픈 소스 대안</a></li>
+              <li><a href="/ko/vs-condens-aurelius">Condens 및 Aurelius와 비교</a></li>
+              <li><a href="/ko/vs-marvin">Marvin과 비교</a></li>
+              <li><a href="/ko/vs-looppanel">Looppanel과 비교</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>자료실</h2>
+            <ul>
+              <li><a href="/ko/docs/">문서</a></li>
+              <li><a href="/en/docs/installation">Vaundro 설치하기</a></li>
+              <li><a href="/ko/docs/faq">자주 묻는 질문</a></li>
+              <li><a href="/ko/dovetail-export-converter">Dovetail 내보내기 파일 변환기</a></li>
+              <li><a href="/ko/research-repository-pricing">리서치 도구 요금 비교</a></li>
+              <li><a href="/en/security">보안</a></li>
+              <li><a href="/ko/data">데이터 처리</a></li>
+              <!-- release:if repo_public | repo_url=https://github.com/launchtik/vaundro
+              <li><a href="{{repo_url}}">Source on GitHub</a></li>
+              release:then -->
+              <li><a href="https://github.com/launchtik/vaundro">GitHub 소스 코드</a></li>
+              <!-- release:end -->
+            </ul>
+          </div>
+        </nav>
+      </div>
+      <div class="foot-base">
+        <p>AGPL-3.0 라이선스로 공개한 오픈 소스 소프트웨어입니다.</p>
+        <nav aria-label="법적 고지">
+          <a href="/terms">이용약관</a> <a href="/privacy-policy">개인정보 처리방침</a> <a href="/dpa">DPA</a> <a href="/privacy">대기자 명단 개인정보 처리 안내</a>
+        </nav>
+      </div>
+      <!-- footer:end -->
+    </div>
+  </footer>
+  <script src="/smooth-scroll.js?v=8cbf6033" defer></script>
+  <script src="/pages.js?v=8cbf6033" defer></script>
+</body>
+</html>

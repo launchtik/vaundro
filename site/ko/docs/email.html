@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>이메일 · Vaundro 문서</title>
+  <meta name="description" content="자체 호스팅 Vaundro 서버에서 비밀번호 재설정 링크, 가입 시 이메일 인증, 알림 및 결제 안내 메일을 설정하는 방법입니다.">
+  <link rel="canonical" href="https://vaundro.com/ko/docs/email">
+  <meta property="og:title" content="이메일 · Vaundro 문서">
+  <meta property="og:description" content="자체 호스팅 Vaundro 서버에서 비밀번호 재설정 링크, 가입 시 이메일 인증, 알림 및 결제 안내 메일을 설정하는 방법입니다.">
+  <meta property="og:url" content="https://vaundro.com/ko/docs/email">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Vaundro">
+  <meta property="og:image" content="https://vaundro.com/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Vaundro | 모든 고객 인터뷰를 우리 팀이 관리하는 한곳에 모으는 오픈 소스 인터뷰 저장소">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="/style.css?v=8cbf6033">
+  <link rel="stylesheet" href="/pages.css?v=8cbf6033">
+  <meta name="vaundro-counter" content="https://demo.vaundro.com/e">
+  <meta name="vaundro-counter" content="https://app.vaundro.com/e">
+  <script src="/count.js" defer></script>
+  <link rel="stylesheet" href="/docs/docs.css">
+  <link rel="stylesheet" href="/i18n.css?v=323d953c">
+  <link rel="alternate" hreflang="en" href="https://vaundro.com/en/docs/email">
+  <link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/docs/email">
+  <link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/docs/email">
+</head>
+<body class="subpage">
+  <header class="top page">
+    <div class="wrap row">
+      <a class="logo" href="/ko/" aria-label="Vaundro 홈">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>
+        Vaundro
+      </a>
+      <nav aria-label="주요 메뉴">
+        <a href="/ko/#pricing">요금제</a> <a href="/en/security">보안</a> <a href="/ko/docs/" aria-current="page">문서</a> <a href="https://github.com/launchtik/vaundro">GitHub</a> <a href="https://app.vaundro.com/signup">무료 체험 시작</a> <a class="btn primary" href="https://demo.vaundro.com/">데모 체험하기</a>
+        <div class="lang-switch" role="group" aria-label="언어"><a class="keep" href="/en/docs/email" hreflang="en" lang="en" translate="no">EN</a><a class="keep" lang="ko" aria-current="true" translate="no">KO</a></div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap docs">
+    <nav class="docs-nav" aria-label="가이드">
+      <p>시작하기</p>
+      <ul>
+        <li><a href="/ko/docs/hosted-guide">app.vaundro.com에서 Vaundro 사용하기</a></li>
+        <li><a href="/ko/docs/faq">자주 묻는 질문</a></li>
+      </ul>
+      <p>설치 및 운영</p>
+      <ul>
+        <li><a href="/en/docs/installation">Vaundro 설치하기</a></li>
+        <li><a href="/ko/docs/configuration">환경 설정</a></li>
+        <li><a href="/ko/docs/email" aria-current="page">이메일</a></li>
+        <li><a href="/ko/docs/notifications">이메일 알림 설정</a></li>
+        <li><a href="/en/docs/updating">Vaundro 업데이트</a></li>
+        <li><a href="/ko/docs/backups">백업 및 복원</a></li>
+        <li><a href="/ko/docs/webhooks">웹훅</a></li>
+        <li><a href="/ko/docs/tag-rules">태그 규칙</a></li>
+        <li><a href="/ko/docs/automations">자동화</a></li>
+        <li><a href="/ko/docs/redaction">민감한 정보 가리기</a></li>
+        <li><a href="/ko/docs/tag-suggestions">추천 태그</a></li>
+        <li><a href="/ko/docs/collections">컬렉션</a></li>
+        <li><a href="/ko/docs/recycle-bin">휴지통 및 버전 기록</a></li>
+        <li><a href="/ko/docs/keyboard-shortcuts">키보드 단축키</a></li>
+        <li><a href="/ko/docs/alerts">이메일로 알림 받기</a></li>
+        <li><a href="/ko/docs/error-reports">오류 보고</a></li>
+        <li><a href="/ko/docs/admin-dashboard">운영자 대시보드</a></li>
+        <li><a href="/ko/docs/troubleshooting">문제 해결</a></li>
+      </ul>
+      <p>AI 및 녹취록 생성</p>
+      <ul>
+        <li><a href="/ko/docs/ai-providers">AI 제공업체</a></li>
+        <li><a href="/ko/docs/local-ai">로컬 AI</a></li>
+        <li><a href="/ko/docs/transcription">자체 서버에서 녹음·녹화 파일로 녹취록 만들기</a></li>
+        <li><a href="/ko/docs/search-by-meaning">의미 검색</a></li>
+        <li><a href="/ko/docs/semantic-search">의미 검색 모델 벤치마크</a></li>
+        <li><a href="/ko/docs/team-ai">팀 AI 기록, 지침 및 질문 템플릿</a></li>
+      </ul>
+      <p>리서치 자료 가져오기 및 내보내기</p>
+      <ul>
+        <li><a href="/ko/docs/imports">Vaundro로 데이터 가져오기 및 이전</a></li>
+        <li><a href="/ko/docs/export-import">워크스페이스 내보내기 및 가져오기</a></li>
+        <li><a href="/ko/docs/recorder-formats">통화 녹음 및 회의 기록 도구에서 내보낸 파일</a></li>
+        <li><a href="/ko/docs/mcp">Claude에서 인터뷰 활용하기(MCP)</a></li>
+        <li><a href="/ko/docs/api">API</a></li>
+      </ul>
+      <p>기타 가이드</p>
+      <ul>
+        <li><a href="/ko/docs/accessibility">접근성 검토</a></li>
+        <li><a href="/ko/docs/client-portals">고객 포털</a></li>
+        <li><a href="/ko/docs/comments">댓글, 멘션 및 받은 편지함</a></li>
+        <li><a href="/ko/docs/decisions">의사 결정 노트</a></li>
+        <li><a href="/ko/docs/integrations">연동</a></li>
+        <li><a href="/ko/docs/organization">조직 관리자(Business)</a></li>
+        <li><a href="/ko/docs/reports">리서치 보고서</a></li>
+        <li><a href="/ko/docs/retention">보관 규칙</a></li>
+        <li><a href="/ko/docs/roles">역할</a></li>
+        <li><a href="/ko/docs/support">도움말 및 지원 요청</a></li>
+      </ul>
+    </nav>
+    <article class="prose">
+      <p class="crumb"><a href="/ko/docs/">Docs</a></p>
+      <h1>이메일</h1>
+<p>이메일을 설정하기 전에는 Vaundro에서 메일을 보내지 않습니다. 설정을 마치면 다음 메일을 보냅니다.</p>
+<ul>
+<li><strong>비밀번호 재설정 링크</strong> · 로그인 페이지에서 ‘비밀번호를 잊으셨나요?’를 누르면 한 시간 안에 한 번만 사용할 수 있는 링크가 발송됩니다. 링크를 사용하면 모든 기기에서 로그아웃되고 계정의 API 토큰이 삭제됩니다. 2단계 인증을 켜거나 <code>vaundro reset-password</code>를 실행해도 마찬가지입니다. 이메일을 설정하지 않았다면 관리자가 <code>vaundro reset-password EMAIL</code>로 비밀번호를 재설정합니다.</li>
+<li><strong>가입 시 이메일 인증</strong> · 공개 가입이나 초대 링크로 계정을 만들면 3일간 유효한 링크로 이메일 주소를 인증해야 앱과 API를 사용할 수 있습니다. 이메일 주소가 지정된 초대 링크도 마찬가지입니다. 초대한 소유자가 링크를 복사할 수 있어 링크만으로는 실제 메일 수신자를 확인할 수 없기 때문입니다. <code>/setup</code>에서 만든 계정은 인증을 거치지 않습니다. <code>EMAIL_CHECK_SIGNUPS=false</code>로 설정하면 인증을 끌 수 있습니다.</li>
+<li>
+<p><strong>결제 안내</strong>(호스팅형 서비스 전용, <code>HOSTED=true</code>) · 무료 체험 종료 3일 전까지 요금제에 가입하지 않았거나 Polar에서 결제 실패를 알리면 워크스페이스 소유자에게 메일을 보냅니다. 각 안내는 체험 기간 또는 결제 주기마다 한 번만 발송됩니다.</p>
+</li>
+<li>
+<p><strong>댓글 알림</strong> · 알림을 신청하면 누군가 나를 멘션하거나, 내가 참여한 대화에 답글을 달거나, 나를 의사 결정 노트 담당자로 지정할 때 메일을 받습니다. <a href="/ko/docs/notifications">이메일 알림</a>을 참고하세요.</p>
+</li>
+<li><strong>초대 메일</strong> · 소유자가 이메일 주소로 구성원을 초대할 때 ‘이메일 보내기’를 선택해 두면 14일 안에 한 번만 사용할 수 있는 초대 링크를 보냅니다. 서버에 계정이 있는 사람에게는 구성원으로 추가됐다는 안내를 보냅니다. 어느 쪽이든 소유자는 구성원 페이지에서 링크를 확인할 수 있습니다. 워크스페이스당 24시간에 최대 20통까지 발송됩니다. 한도를 넘겨도 초대는 생성되며, 이때는 소유자가 직접 링크를 보내야 합니다.</li>
+<li><strong>리서치 요약 메일</strong> · 워크스페이스 소유자가 활성화하면 매주 또는 격주로 발송합니다. <a href="/ko/docs/notifications#the-research-digest">이메일 알림</a>을 참고하세요.</li>
+</ul>
+<p>뉴스레터나 홍보 메일 등 그 밖의 메일은 보내지 않습니다. 모든 메일은 일반 텍스트로 작성됩니다. 워크스페이스 소유자가 허용하지 않는 한 알림과 요약 메일에 댓글 본문, 하이라이트 인용문, 인터뷰 제목은 포함되지 않습니다. 각 메일에는 로그인 없이 해당 유형의 메일을 수신 거부할 수 있는 링크가 있습니다.</p>
+<h2 id="setting-it-up">이메일 설정</h2>
+<p>이메일을 보내려면 SMTP 서비스와 <code>BASE_URL</code>이 필요합니다. 이메일의 링크에는 요청이 들어온 주소와 관계없이 항상 <code>BASE_URL</code>을 사용합니다. 서버에서 두 항목을 설정하세요. 전체 항목은 <a href="/ko/docs/configuration#email">환경 설정</a> 페이지에서 확인할 수 있습니다.</p>
+<pre><code>BASE_URL=https://research.example.com
+SMTP_HOST=smtp.example.com
+SMTP_PORT=587
+SMTP_USERNAME=...
+SMTP_PASSWORD=...
+MAIL_FROM=Research &lt;no-reply@research.example.com&gt;
+MAIL_REPLY_TO=support@example.com
+</code></pre>
+<p>대부분의 서비스에서는 먼저 안내에 따라 DNS 레코드(SPF, DKIM, 경우에 따라 반송 경로 레코드)를 추가해 발신 도메인 소유권을 인증해야 합니다. 메일이 스팸으로 분류되지 않도록 발송 전에 설정하세요.</p>
+<table>
+<thead>
+<tr>
+<th>서비스</th>
+<th><code>SMTP_HOST</code></th>
+<th><code>SMTP_USERNAME</code></th>
+<th><code>SMTP_PASSWORD</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Resend</td>
+<td><code>smtp.resend.com</code></td>
+<td><code>resend</code></td>
+<td>메일 발송 권한이 있는 API 키</td>
+</tr>
+<tr>
+<td>Postmark</td>
+<td><code>smtp.postmarkapp.com</code></td>
+<td>서버 API 토큰</td>
+<td>앞에서 사용한 서버 API 토큰</td>
+</tr>
+<tr>
+<td>Amazon SES</td>
+<td><code>email-smtp.REGION.amazonaws.com</code></td>
+<td>SES 콘솔에서 생성한 SMTP 인증 정보(AWS 키 사용 불가)</td>
+<td></td>
+</tr>
+<tr>
+<td>자체 메일 서버 또는 릴레이</td>
+<td>호스트 이름</td>
+<td>사용자 이름(있는 경우)</td>
+<td>비밀번호(있는 경우)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="hosts-that-block-smtp-railway">SMTP를 차단하는 호스팅 환경(Railway)</h3>
+<p>일부 호스팅 업체는 스팸을 막기 위해 외부로 나가는 SMTP 연결을 차단합니다. Railway에서는 Pro 이상 요금제에서만 허용합니다. 연결이 차단되면 메일 발송에 실패하고 서버 로그에 ‘Could not send the email’이 기록됩니다. Resend를 사용한다면 아래와 같이 HTTPS로 발송하세요.</p>
+<pre><code>MAIL_BACKEND=resend
+RESEND_API_KEY=...        # or leave unset to use the key already in SMTP_PASSWORD
+MAIL_FROM=Research &lt;no-reply@research.example.com&gt;   # required, on a domain verified in Resend
+</code></pre>
+<p>이 경우 <code>SMTP_HOST</code>는 필요 없습니다.</p>
+<h2 id="how-its-sent">메일 발송 방식</h2>
+<p>메일 발송을 유발한 변경 사항이 저장된 뒤 백그라운드 스레드에서 메일을 보냅니다. 메일 서비스가 느리거나 연결되지 않아도 페이지가 지연되지 않습니다. 발송에 실패하면 수신자 주소를 제외하고 실패 사실만 서버 로그에 남깁니다. 자동으로 재시도하지 않으므로 필요한 경우 링크를 다시 요청하세요.</p>
+<p>재설정 링크와 인증 링크는 SHA-256 해시로만 저장됩니다. 링크를 한 번 사용하거나, 같은 종류의 새 링크가 발송되거나, 계정의 이메일 주소가 바뀌면 기존 링크는 만료됩니다. ‘비밀번호를 잊으셨나요?’를 눌렀을 때 보이는 안내는 가입 여부와 관계없이 같습니다. 15분 동안 이메일 주소당 5회, IP 주소당 30회까지 요청할 수 있습니다.</p>
+    </article>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <div class="foot-grid">
+        <div class="foot-brand">
+          <a class="logo" href="/ko/" aria-label="Vaundro 홈">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>
+            Vaundro
+          </a>
+          <p>직접 운영할 수 있는 고객 인터뷰 저장소입니다. 무료로 직접 호스팅하거나 Vaundro에 운영을 맡기세요.</p>
+          <p><a href="mailto:hello@vaundro.com">hello@vaundro.com</a></p>
+        </div>
+        <nav class="foot-cols" aria-label="사이트">
+          <div>
+            <h2>제품</h2>
+            <ul>
+              <li><a href="https://demo.vaundro.com/">데모 체험</a></li>
+              <li><a href="/ko/#pricing">요금제</a></li>
+              <li><a href="/ko/get">Vaundro 시작하기</a></li>
+              <li><a href="/en/roadmap">로드맵</a></li>
+              <li><a href="/en/about">소개</a></li>
+              <li><a href="https://app.vaundro.com/login">로그인</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>활용 사례</h2>
+            <ul>
+              <li><a href="/ko/self-hosted-qualitative-research-software">자체 서버에서 정성 리서치 진행하기</a></li>
+              <li><a href="/ko/customer-interview-analysis-software">고객 인터뷰 분석</a></li>
+              <li><a href="/ko/free-ux-research-repository">무료 UX 인터뷰 저장소</a></li>
+              <li><a href="/ko/self-hosted-interview-transcription">자체 서버에서 녹취록 만들기</a></li>
+              <li><a href="/ko/mcp-user-research">Claude에서 인터뷰 활용하기</a></li>
+              <li><a href="/ko/on-premise-research-repository">자체 서버에 인터뷰 데이터 보관하기</a></li>
+              <li><a href="/ko/redact-interview-data-before-ai">AI에 보내기 전 개인정보 가리기</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>비교</h2>
+            <ul>
+              <li><a href="/ko/dovetail-alternative">Vaundro와 Dovetail 비교</a></li>
+              <li><a href="/ko/migrate-from-dovetail">Dovetail에서 옮겨 오기</a></li>
+              <li><a href="/ko/dovetail-ai-credits">Dovetail AI 크레딧 알아보기</a></li>
+              <li><a href="/ko/open-source-dovetail-alternatives">오픈 소스 대안</a></li>
+              <li><a href="/ko/vs-condens-aurelius">Condens 및 Aurelius와 비교</a></li>
+              <li><a href="/ko/vs-marvin">Marvin과 비교</a></li>
+              <li><a href="/ko/vs-looppanel">Looppanel과 비교</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>자료실</h2>
+            <ul>
+              <li><a href="/ko/docs/">문서</a></li>
+              <li><a href="/en/docs/installation">Vaundro 설치하기</a></li>
+              <li><a href="/ko/docs/faq">자주 묻는 질문</a></li>
+              <li><a href="/ko/dovetail-export-converter">Dovetail 내보내기 파일 변환기</a></li>
+              <li><a href="/ko/research-repository-pricing">리서치 도구 요금 비교</a></li>
+              <li><a href="/en/security">보안</a></li>
+              <li><a href="/ko/data">데이터 처리</a></li>
+              <li><a href="https://github.com/launchtik/vaundro">GitHub 소스 코드</a></li>
+            </ul>
+          </div>
+        </nav>
+      </div>
+      <div class="foot-base">
+        <p>AGPL-3.0 라이선스로 공개한 오픈 소스 소프트웨어입니다.</p>
+        <nav aria-label="법적 고지">
+          <a href="/terms">이용약관</a> <a href="/privacy-policy">개인정보 처리방침</a> <a href="/dpa">DPA</a> <a href="/privacy">대기자 명단 개인정보 처리 안내</a>
+        </nav>
+      </div>
+    </div>
+  </footer>
+  <script src="/smooth-scroll.js?v=8cbf6033" defer></script>
+  <script src="/pages.js?v=8cbf6033" defer></script>
+</body>
+</html>

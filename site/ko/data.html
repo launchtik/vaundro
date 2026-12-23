@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vaundro에서 인터뷰 데이터가 이동하는 경로</title>
+  <meta name="description" content="자체 호스팅, 외부 AI 또는 로컬 모델 연동, 녹취록 생성, MCP, 호스팅형, 데모까지 Vaundro의 이용 방식에 따라 인터뷰 데이터가 어디에 저장되고 누구에게 공개되는지 알아보세요.">
+  <link rel="canonical" href="https://vaundro.com/ko/data">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Vaundro">
+  <meta property="og:title" content="Vaundro에서 인터뷰 데이터가 이동하는 경로">
+  <meta property="og:description" content="Vaundro 운영 방식별로 인터뷰 데이터를 어디에 저장하고 누가 볼 수 있는지, 언제 서버 밖으로 전송하는지 안내합니다.">
+  <meta property="og:url" content="https://vaundro.com/ko/data">
+  <meta property="og:image" content="https://vaundro.com/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Vaundro | 모든 고객 인터뷰를 우리 팀이 관리하는 한곳에 모으는 오픈 소스 인터뷰 저장소">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="/style.css?v=8cbf6033">
+  <link rel="stylesheet" href="/pages.css?v=8cbf6033">
+  <!-- release:if analytics | app_counter_url=https://app.vaundro.com/e | counter_url=https://demo.vaundro.com/e
+  <meta name="vaundro-counter" content="{{counter_url}}">
+  <meta name="vaundro-counter" content="{{app_counter_url}}">
+  <script src="/count.js" defer></script>
+  release:then -->
+  <meta name="vaundro-counter" content="https://demo.vaundro.com/e">
+  <meta name="vaundro-counter" content="https://app.vaundro.com/e">
+  <script src="/count.js" defer></script>
+  <!-- release:end -->
+  <link rel="stylesheet" href="/i18n.css?v=323d953c">
+  <link rel="alternate" hreflang="en" href="https://vaundro.com/en/data">
+  <link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/data">
+  <link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/data">
+</head>
+<body class="subpage">
+  <header class="top page">
+    <div class="wrap row">
+      <a class="logo" href="/ko/" aria-label="Vaundro 홈">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>
+        Vaundro
+      </a>
+      <nav aria-label="주요 메뉴">
+        <a href="/ko/#pricing">요금제</a> <a href="/en/security">보안</a>
+        <!-- release:if repo_public | repo_url=https://github.com/launchtik/vaundro
+        <a href="{{repo_url}}">GitHub</a>
+        release:then -->
+        <a href="https://github.com/launchtik/vaundro">GitHub</a>
+        <!-- release:end -->
+        <!-- release:if paid_plans -->
+        <a href="https://app.vaundro.com/signup">무료 체험 시작</a>
+        <!-- release:end -->
+        <a class="btn primary" href="https://demo.vaundro.com/">데모 체험하기</a>
+        <div class="lang-switch" role="group" aria-label="언어"><a class="keep" href="/en/data" hreflang="en" lang="en" translate="no">EN</a><a class="keep" lang="ko" aria-current="true" translate="no">KO</a></div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap ref">
+    <div class="ref-head">
+      <p class="label">신뢰와 보안</p>
+      <h1>인터뷰 데이터는 어디로 갈까요?</h1>
+      <p class="lead">Vaundro 운영 방식에 따라 인터뷰가 어디에 저장되는지, 누가 볼 수 있는지, 정확히 언제 서버 밖으로 나가는지 알아보세요.</p>
+    </div>
+
+    <nav class="toc" aria-label="이 페이지의 내용">
+      <p>이 페이지의 내용</p>
+      <ol>
+        <li><a href="#short">핵심 요약</a></li>
+        <li><a href="#no-ai">AI 없이 자체 호스팅</a></li>
+        <li><a href="#external-ai">외부 AI 서비스 이용 시</a></li>
+        <li><a href="#local-ai">로컬 모델 이용 시</a></li>
+        <li><a href="#transcription">녹취록 생성</a></li>
+        <li><a href="#mcp">MCP 연결</a></li>
+        <li><a href="#hosted">호스팅형 Vaundro</a></li>
+        <li><a href="#deleting">데이터 삭제 시</a></li>
+        <li><a href="#demo">공개 데모</a></li>
+        <li><a href="#other">기타 연결</a></li>
+      </ol>
+    </nav>
+
+    <article class="prose">
+      <section id="short">
+        <h2>핵심 요약</h2>
+        <p><strong>저장 위치</strong> · 직접 운영하면 인터뷰는 자체 서버의 Postgres 데이터베이스 한 곳에만 저장됩니다. Vaundro는 사용 정보를 원격으로 수집하거나 프로젝트 운영자에게 보내지 않습니다.</p>
+        <p><strong>열람 권한</strong> · 각 워크스페이스의 구성원은 역할에 따라 인터뷰를 볼 수 있습니다. 서버나 데이터베이스 운영자도 볼 수 있습니다.</p>
+        <p><strong>외부 전송 시점</strong> · 사용자가 기능을 켠 경우에 한해 두 가지 상황에서만 전송됩니다. 외부 AI 서비스로 분석을 실행할 때 분석 대상 텍스트가 해당 업체에 전달됩니다. MCP로 AI 어시스턴트를 연결하면 어시스턴트가 읽은 내용이 해당 어시스턴트에 전달됩니다. 그 외에는 인터뷰 텍스트를 어디에도 보내지 않습니다.</p>
+
+        <figure class="flow">
+          <svg class="flow-h" viewBox="0 0 800 310" role="img" aria-labelledby="flow-title flow-desc">
+            <title id="flow-title">How interview data moves in a self-hosted Vaundro</title>
+            <desc id="flow-desc">Your team uses the Vaundro app over HTTPS. The app and an
+              optional transcription worker keep everything in Postgres, all inside your server or
+              network, together with an optional local model and an optional MCP server. Only two
+              dashed lines leave it: text sent for analysis to an AI provider you set up, and what
+              an AI assistant reads through MCP. Speech model files come in once, when
+              transcription is turned on.</desc>
+            <defs>
+              <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head" d="M0 0 10 5 0 10Z"/></marker>
+              <marker id="arrow-opt" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head-opt" d="M0 0 10 5 0 10Z"/></marker>
+            </defs>
+            <rect class="yours" x="160" y="10" width="380" height="290"/>
+            <text class="tag" x="172" y="28">your server or network</text>
+
+            <rect class="box" x="16" y="128" width="120" height="56"/>
+            <text class="t" x="28" y="152">Your team</text>
+            <text class="s" x="28" y="170">browser or API</text>
+
+            <rect class="box" x="184" y="40" width="150" height="80"/>
+            <text class="t" x="196" y="64">Vaundro app</text>
+            <text class="s" x="196" y="82">pages, API,</text>
+            <text class="s" x="196" y="97">search, AI calls</text>
+
+            <rect class="box" x="184" y="224" width="150" height="56"/>
+            <text class="t" x="196" y="248">Postgres</text>
+            <text class="s" x="196" y="266">all Vaundro data</text>
+
+            <rect class="box" x="360" y="40" width="150" height="52"/>
+            <text class="t" x="372" y="62">Local model</text>
+            <text class="s" x="372" y="80">optional</text>
+
+            <rect class="box" x="360" y="150" width="150" height="52"/>
+            <text class="t" x="372" y="172">MCP server</text>
+            <text class="s" x="372" y="190">optional, read-only</text>
+
+            <rect class="box" x="360" y="228" width="150" height="52"/>
+            <text class="t" x="372" y="250">Transcription</text>
+            <text class="s" x="372" y="268">worker, optional</text>
+
+            <rect class="out" x="620" y="86" width="164" height="52"/>
+            <text class="t" x="632" y="108">AI provider</text>
+            <text class="s" x="632" y="126">optional, your key</text>
+
+            <rect class="out" x="620" y="150" width="164" height="52"/>
+            <text class="t" x="632" y="172">AI assistant</text>
+            <text class="s" x="632" y="190">optional, via MCP</text>
+
+            <rect class="out" x="620" y="228" width="164" height="52"/>
+            <text class="t" x="632" y="250">Speech models</text>
+            <text class="s" x="632" y="268">downloaded once</text>
+
+            <path class="line" d="M136 156 H160 V80 H184"/>
+            <text class="s" x="92" y="120">HTTPS</text>
+            <path class="line" d="M259 120 V224"/>
+            <path class="line" d="M360 254 H334"/>
+            <path class="line" d="M360 176 H347 V236 H334"/>
+            <path class="opt" d="M334 66 H360"/>
+            <path class="opt" d="M334 112 H617" marker-end="url(#arrow-opt)"/>
+            <text class="s" x="372" y="130">text sent for analysis</text>
+            <path class="opt" d="M510 176 H617" marker-end="url(#arrow-opt)"/>
+            <text class="s" x="524" y="168">what it reads</text>
+            <path class="opt" d="M620 254 H513" marker-end="url(#arrow-opt)"/>
+          </svg>
+          <!-- The same diagram drawn top to bottom, shown instead on phones (pages.css) -->
+          <svg class="flow-v" viewBox="0 0 340 492" role="img" aria-labelledby="flow-v-title flow-desc">
+            <title id="flow-v-title">How interview data moves in a self-hosted Vaundro</title>
+            <defs>
+              <marker id="arrow-opt-v" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head-opt" d="M0 0 10 5 0 10Z"/></marker>
+            </defs>
+            <rect class="box" x="16" y="8" width="114" height="52"/>
+            <text class="t" x="26" y="30">Your team</text>
+            <text class="s" x="26" y="48">browser or API</text>
+
+            <rect class="out" x="184" y="8" width="138" height="52"/>
+            <text class="t" x="194" y="30">AI provider</text>
+            <text class="s" x="194" y="48">optional, your key</text>
+
+            <rect class="yours" x="6" y="96" width="328" height="300"/>
+            <text class="tag" x="184" y="114">your server or network</text>
+
+            <rect class="box" x="16" y="120" width="146" height="80"/>
+            <text class="t" x="26" y="142">Vaundro app</text>
+            <text class="s" x="26" y="160">pages, API,</text>
+            <text class="s" x="26" y="175">search, AI calls</text>
+
+            <rect class="box" x="184" y="128" width="138" height="52"/>
+            <text class="t" x="194" y="150">Local model</text>
+            <text class="s" x="194" y="168">optional</text>
+
+            <rect class="box" x="16" y="236" width="146" height="56"/>
+            <text class="t" x="26" y="260">Postgres</text>
+            <text class="s" x="26" y="278">all Vaundro data</text>
+
+            <rect class="box" x="16" y="328" width="146" height="52"/>
+            <text class="t" x="26" y="350">MCP server</text>
+            <text class="s" x="26" y="368">optional, read-only</text>
+
+            <rect class="box" x="184" y="328" width="138" height="52"/>
+            <text class="t" x="194" y="350">Transcription</text>
+            <text class="s" x="194" y="368">worker, optional</text>
+
+            <rect class="out" x="16" y="432" width="146" height="52"/>
+            <text class="t" x="26" y="454">AI assistant</text>
+            <text class="s" x="26" y="472">optional, via MCP</text>
+
+            <rect class="out" x="184" y="432" width="138" height="52"/>
+            <text class="t" x="194" y="454">Speech models</text>
+            <text class="s" x="194" y="472">downloaded once</text>
+
+            <path class="line" d="M70 60 V120"/>
+            <text class="s" x="78" y="84">HTTPS</text>
+            <path class="opt" d="M150 120 V34 H181" marker-end="url(#arrow-opt-v)"/>
+            <text class="s" x="158" y="84">text sent for analysis</text>
+            <path class="opt" d="M162 154 H184"/>
+            <path class="line" d="M89 200 V236"/>
+            <path class="line" d="M89 292 V328"/>
+            <path class="line" d="M253 328 V264 H162"/>
+            <path class="opt" d="M89 380 V429" marker-end="url(#arrow-opt-v)"/>
+            <text class="s" x="97" y="416">what it reads</text>
+            <path class="opt" d="M253 432 V383" marker-end="url(#arrow-opt-v)"/>
+          </svg>
+          <figcaption>자체 호스팅 환경의 데이터 흐름입니다. 실선은 항상 연결되는 경로, 점선은 해당 기능을 켰을 때만 연결되는 경로입니다. 서버 경계를 가로지르는 화살표가 데이터를 주고받는 유일한 경로입니다. 로컬 모델을 쓰면 분석도 내부에서 이루어집니다.</figcaption>
+        </figure>
+
+        <div class="compare-wrap" role="region" aria-label="구성별 한눈에 보기" tabindex="0">
+          <table class="compare stack">
+            <thead>
+              <tr><th scope="col">구성</th><th scope="col">저장 및 처리 위치</th><th scope="col">외부로 전송되는 데이터</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">AI 없이 자체 호스팅</th><td data-label="Stored and processed">자체 서버</td><td data-label="Leaves your infrastructure">없음</td></tr>
+              <tr><th scope="row">외부 AI 서비스 이용 시</th><td data-label="Stored and processed">자체 서버</td><td data-label="Leaves your infrastructure">분석 실행 시 분석 대상 텍스트가 AI 제공업체로 전송됨</td></tr>
+              <tr><th scope="row">로컬 모델 이용 시</th><td data-label="Stored and processed">자체 서버 및 자체 모델 서버</td><td data-label="Leaves your infrastructure">내부 네트워크에서 모델을 실행하면 없음</td></tr>
+              <tr><th scope="row">녹취록 생성</th><td data-label="Stored and processed">자체 서버에서 처리 후 녹음·녹화 파일 삭제</td><td data-label="Leaves your infrastructure">없음</td></tr>
+              <tr><th scope="row">MCP</th><td data-label="Stored and processed">자체 서버</td><td data-label="Leaves your infrastructure">어시스턴트가 읽은 내용이 어시스턴트 제공업체로 전송됨</td></tr>
+              <tr><th scope="row">호스팅형(예정)</th><td data-label="Stored and processed">미국 동부(US East)의 Railway</td><td data-label="Leaves your infrastructure">처음부터 Vaundro 측 서버에 저장되며 AI 분석용 텍스트는 선택한 AI 제공업체에 전송됨</td></tr>
+              <tr><th scope="row">공개 데모</th><td data-label="Stored and processed">데모 전용 서버와 데이터베이스에 저장 후 24시간 뒤 삭제</td><td data-label="Leaves your infrastructure">가상 데이터만 사용하며 AI 호출 없음</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="no-ai">
+        <h2>AI 없이 직접 호스팅하는 경우</h2>
+        <p>업로드하거나 붙여 넣은 녹취록부터 하이라이트, 태그, 노트, 계정, 로그까지 모두 직접 운영하는 Postgres 데이터베이스에 저장됩니다. Vaundro 앱은 같은 서버에서 데이터를 읽고 씁니다. 업로드한 파일은 따로 보관하지 않고 텍스트와 파일명만 저장합니다.</p>
+        <p>인터뷰 관련 정보는 어디에도 전송되지 않습니다. Vaundro에는 사용 통계 수집이나 오류 보고, 업데이트 확인 기능이 없으며 프로젝트 운영자는 고객 서버를 들여다볼 수 없습니다.</p>
+        <p><strong>열람 권한</strong> · 워크스페이스 구성원은 역할에 따라 열람할 수 있습니다(소유자, 편집자, 뷰어 모두 열람 가능, <a href="/en/security#roles">역할</a> 참고). 사내 IT팀이나 호스팅 업체처럼 서버 또는 데이터베이스에 접근할 수 있는 사람도 볼 수 있습니다. 소유자는 <a href="/en/security#access-log">접근 로그</a>에서 누가 어떤 녹취록을 열었는지 확인할 수 있습니다.</p>
+      </section>
+
+      <section id="external-ai">
+        <h2>자체 호스팅 환경에서 외부 AI 서비스를 이용하는 경우</h2>
+        <p>주제 찾기, 인터뷰 요약, 태그 추천, 질문하기 등 AI 기능은 사용자가 버튼을 누르면 실행됩니다. 한 가지 예외는 워크스페이스 소유자가 켤 수 있는 새 인터뷰 태그 자동 추천입니다. 이 기능을 켜면 새 인터뷰가 추가될 때마다 한 번씩 자동 전송됩니다. AI 실행 시 Vaundro가 설정된 제공업체(Anthropic, OpenAI, Azure OpenAI 등)에 보내는 정보는 다음과 같습니다.</p>
+        <ul>
+          <li><strong>주제 찾기</strong> · 프로젝트의 모든 하이라이트 본문과 각 하이라이트의 태그 및 노트, 프로젝트 이름, 인터뷰별 제목과 참여자 이름, 인터뷰 날짜를 보냅니다.</li>
+          <li><strong>요약</strong> · 해당 인터뷰의 전문과 제목, 참여자 이름, 인터뷰 날짜를 보냅니다.</li>
+          <li><strong>태그 추천</strong> · 해당 인터뷰의 전문과 제목, 참여자 이름, 인터뷰 날짜, 프로젝트에서 사용할 수 있는 태그의 이름과 설명, 기존 하이라이트와 그에 달린 태그를 보냅니다.</li>
+          <li><strong>질문하기</strong> · 질문과 프로젝트 내 인터뷰 전문, 각 인터뷰의 제목과 참여자 이름, 날짜를 보냅니다. 한 번에 다 담을 수 없으면 질문과 가장 관련 있는 인터뷰만 보내고 답변에 몇 건을 참고했는지 표시합니다.</li>
+          <li><strong>여러 프로젝트에 걸쳐 질문하기</strong> · 질문과 선택한 프로젝트 이름, 각 프로젝트의 하이라이트(태그와 노트 포함), 인터뷰 본문과 제목, 참여자 이름을 보냅니다. 질문자가 열람할 수 있는 프로젝트만 대상입니다. 한 번에 다 담을 수 없으면 질문과 가장 관련 있는 부분만 보내고 답변에 읽은 분량을 표시합니다.</li>
+          <li><strong>근거 검토</strong> · 입력한 주장(또는 의사 결정 노트의 제목과 리서치 질문), 선택한 프로젝트 이름, 각 프로젝트의 하이라이트(태그와 노트 포함), 인터뷰 본문과 제목, 참여자 이름을 보냅니다. 질문자가 열람할 수 있는 프로젝트만 대상입니다. 한 번에 다 담을 수 없으면 의사 결정 노트에 첨부된 근거와 주장에 가장 관련 있는 부분을 보내고 검토 결과에 읽은 분량을 표시합니다.</li>
+        </ul>
+        <p>구성원 이름이나 이메일 주소, 계정 정보 등 선택한 프로젝트 밖의 정보는 전송하지 않습니다. 요청은 본인 키로 자체 서버에서 제공업체에 바로 전송됩니다. 제공업체가 어떤 정보를 보관하고 학습에 활용하는지는 해당 업체의 계정 설정과 계약에 따라 달라집니다. 인터뷰를 보내기 전에 업체의 데이터 관련 약관을 확인하세요.</p>
+        <p>답변은 자체 서버로 돌아와 저장되므로 다시 볼 때는 아무것도 전송하지 않습니다.</p>
+      </section>
+
+      <section id="local-ai">
+        <h2>자체 호스팅 환경에서 로컬 모델을 이용하는 경우</h2>
+        <p>Vaundro와 같은 컴퓨터나 사내 네트워크에서 Ollama, vLLM, LM Studio 등으로 모델 서버를 직접 운영하고 Vaundro에 연결하면 앞서 설명한 텍스트가 해당 서버로 전송됩니다. 업로드부터 분석까지 인터뷰는 내부 인프라에만 머뭅니다.</p>
+        <p>입력한 주소를 꼭 확인하세요. 같은 API를 지원하는 외부 AI 서비스도 많습니다. 외부 서비스의 인터넷 주소를 입력하면 텍스트가 해당 업체에 전송됩니다. 로컬 모델 연동은 지금까지 모의 서버에서만 테스트했고 실제 모델 환경에서는 검증하지 않았습니다. 특히 소형 모델에서는 일부 기능이 원활하지 않을 수 있습니다.</p>
+      </section>
+
+      <section id="transcription">
+        <h2>로컬에서 녹취록 생성</h2>
+        <p>녹취록 생성 기능은 서버 관리자가 직접 켜야 합니다. 기능을 켜면 다음 순서로 처리됩니다.</p>
+        <ol>
+          <li>팀원이 브라우저에서 오디오 또는 동영상 파일을 자체 서버에 업로드합니다.</li>
+          <li>같은 서버에서 실행되는 녹취록 생성 워커가 처리를 시작할 때까지 파일은 데이터베이스에 대기 상태로 저장됩니다.</li>
+          <li>워커가 공개 음성 모델과 서버의 프로세서를 이용해 음성을 텍스트로 변환합니다. 원본 파일은 다른 회사에 전송하지 않습니다.</li>
+          <li>녹취록이 완성되거나 작업이 실패하면 원본 파일을 즉시 삭제합니다. 완성된 녹취록만 남습니다.</li>
+        </ol>
+        <p>음성 모델 파일(약 1 GB)은 sherpa-onnx 프로젝트의 공개 릴리스에서 한 번만 내려받아 Vaundro 코드에 기록된 해시값과 대조합니다. 파일을 내려받는 과정에서 녹음·녹화 관련 정보가 외부로 전송되지는 않습니다.</p>
+        <p>원본 파일이 필요하면 별도 저장소에 보관하세요. 녹취록에 원본 링크를 추가할 수 있으며 Vaundro는 링크만 저장합니다.</p>
+      </section>
+
+      <section id="mcp">
+        <h2>MCP 연결</h2>
+        <p>MCP 서버를 이용하면 Claude 같은 AI 어시스턴트가 리서치 자료를 읽을 수 있습니다. Vaundro와 함께 직접 실행하는 MCP 서버는 특정 계정의 API 토큰을 사용해 해당 계정으로 다음 작업을 수행합니다.</p>
+        <ul>
+          <li>프로젝트, 인터뷰 및 태그 목록 조회</li>
+          <li>검색</li>
+          <li>녹취록 전문 열람</li>
+          <li>하이라이트 열람</li>
+        </ul>
+        <p>해당 계정이 속한 워크스페이스만 볼 수 있습니다. 어떤 내용도 변경할 수 없으며 MCP 서버가 직접 AI 제공업체를 호출하지도 않습니다. 녹취록 전문을 읽을 때마다 접근 로그에 기록됩니다.</p>
+        <p>어시스턴트가 읽는 내용은 어시스턴트를 거쳐 모델 운영사에 전달되며 해당 업체와 맺은 계약이 적용됩니다. 접근을 차단하려면 계정 메뉴에서 토큰을 삭제하세요. 호스팅형의 MCP 주소는 <code>https://app.vaundro.com/mcp</code>입니다.</p>
+      </section>
+
+      <section id="hosted">
+        <h2>호스팅형 Vaundro</h2>
+        <p>호스팅형 서비스는 2026년 12월 20일에 출시됐습니다.</p>
+        <ul>
+          <li><strong>운영 위치</strong> · 앱, 데이터베이스, 녹취록 생성 워커는 모두 미국 동부(US East)에 있는 호스팅 업체 Railway의 서버에서 실행됩니다.</li>
+          <li><strong>열람 권한</strong> · 워크스페이스 구성원은 역할에 따라 자료를 볼 수 있습니다. 서비스 운영과 프로젝트 유지 관리를 맡은 개발자도 서비스 유지 보수나 고객 요청에 따른 지원을 위해 데이터베이스를 확인할 수 있습니다.</li>
+          <li><strong>AI</strong> · 앞서 설명한 대로 직접 선택한 제공업체와 본인의 키를 사용합니다. 호스팅형에서는 로컬 주소나 사설 네트워크 주소를 사용할 수 없습니다.</li>
+          <li><strong>녹취록 생성</strong> · 호스팅 서버에서 녹취록을 만들고 앞서 설명한 대로 녹음·녹화 파일을 삭제합니다.</li>
+          <li><strong>결제</strong> · Polar가 처리합니다. 카드 정보는 Polar에만 전달되며 Vaundro에는 전달되지 않습니다.</li>
+          <li><strong>이메일</strong> · 비밀번호 재설정 링크, 가입 주소 확인 메일, 워크스페이스 소유자가 발송을 선택한 초대 메일, 결제 관련 알림(체험 종료 임박, 결제 실패, 녹취록 생성 시간 소진 임박)은 이메일 서비스 Resend를 통해 발송됩니다. 이때 수신자 주소와 메일 내용이 Resend에 전달됩니다. 각 사용자가 수신 여부를 선택할 수 있는 댓글 알림과 리서치 요약 메일도 마찬가지입니다. 앱에서 뉴스레터나 마케팅 메일을 보내지 않습니다. 워크스페이스 소유자가 허용한 경우에만 이메일에 인터뷰 본문과 댓글 내용이 포함됩니다.</li>
+          <li><strong>백업</strong> · 매일 밤 데이터베이스 사본을 만들어 서버에서 암호화한 다음 스토리지 서비스 Cloudflare R2로 전송해 보관하고 30일 후 삭제합니다. 녹취록 생성 대기 중에 백업이 진행되면 해당 백업이 삭제될 때까지 원본 파일이 남을 수 있습니다. 백업은 매일 밤 실행하며 서비스 복구에만 사용합니다.</li>
+          <li><strong>오류 보고</strong> · 앱이나 녹취록 생성 워커에 오류가 발생하면 오류 추적 서비스 Sentry에 보고서가 전송되고 데이터는 EU(독일)에 저장됩니다. 보고서에는 오류 유형, Vaundro 코드에서 오류가 난 위치, 페이지 경로 패턴(예: <code>/p/{id}/notes</code>), 버전, 발생 시각이 포함됩니다. Vaundro는 전송 전에 서버에서 오류 메시지의 이메일 주소, IP 주소, 인용문, 긴 숫자, 키를 제거합니다. 인터뷰 본문, 녹취록, 노트, 이름, 쿠키, 로그인 헤더, 양식 입력 내용, 쿼리가 포함된 페이지 주소는 보내지 않습니다.</li>
+        </ul>
+        <p>호스팅형 서비스의 <a href="/privacy-policy">개인정보 처리방침</a> 및 <a href="/dpa">DPA</a> 전문은 2026년 12월 20일부터 적용됩니다.</p>
+      </section>
+
+      <section id="deleting">
+        <h2>데이터 삭제 시</h2>
+        <ul>
+          <li><strong>인터뷰, 하이라이트, 태그, 보고서, 의사 결정 노트, 프로젝트</strong>는 실수로 지워도 복구할 수 있도록 워크스페이스 휴지통에 30일간 보관한 뒤 영구 삭제합니다. 참여자가 본인 인터뷰 삭제를 요청하는 등의 경우 편집자가 그 전에 휴지통에서 영구 삭제할 수도 있습니다.</li>
+          <li><strong>워크스페이스</strong>를 삭제하면 안에 있는 모든 데이터도 즉시 삭제됩니다. 인터뷰, 하이라이트, 태그, 보고서와 이전 버전, 의사 결정 노트, 댓글, 저장된 AI 결과와 AI 키, 녹취록 생성을 기다리는 원본 파일, 휴지통에 있는 항목이 모두 포함됩니다.</li>
+          <li><strong>계정</strong>을 삭제하면 로그인 세션, API 토큰, 2단계 인증 설정과 함께 본인이 유일한 구성원이었던 워크스페이스도 모두 삭제됩니다. 해당 이메일 주소로 보낸 초대도 삭제됩니다. 다른 구성원이 계속 사용하는 워크스페이스에는 작성자 이름을 뺀 채 작성한 내용이 남습니다.</li>
+          <li><strong>삭제 후에도 남는 정보</strong> · 활동 로그와 접근 로그는 최소 1년간 보관합니다. 이메일 주소, IP 주소, 녹취록 제목은 기록되지만 녹취록 본문은 기록되지 않습니다. 호스팅형에서는 회계 처리를 위해 결제 기록(요금제, 날짜, 결제 금액, 청구서 번호)을 보관하며 카드 정보와 청구지 주소는 제외합니다. 삭제한 데이터는 매일 밤 만든 백업이 생성일로부터 30일 후 삭제될 때까지 남습니다. 자체 서버에서는 백업을 보관하는 동안 그 안에 데이터가 남습니다.</li>
+        </ul>
+      </section>
+
+      <section id="demo">
+        <h2>공개 데모</h2>
+        <p>demo.vaundro.com은 별도 서버와 전용 데이터베이스를 쓰는 데모로, 역시 Railway에서 운영됩니다. 호스팅형 서비스나 다른 사람이 설치한 Vaundro와는 데이터를 공유하지 않습니다.</p>
+        <ul>
+          <li>방문자마다 가상 데이터가 담긴 예시 워크스페이스의 사본을 하나씩 받습니다. 다른 사람이 변경한 내용은 볼 수 없습니다.</li>
+          <li>인터뷰 업로드와 붙여넣기는 비활성화되어 예시 데이터만 사용할 수 있습니다. 노트에도 실제 정보는 입력하지 마세요.</li>
+          <li>각 사본은 만든 시점부터 24시간 후 입력한 내용과 함께 삭제됩니다.</li>
+          <li>AI 답변은 미리 준비해 두었습니다. 데모에서는 AI 제공업체에 아무것도 전송하지 않습니다.</li>
+          <li>데모 로그에는 IP 주소를 기록하지 않습니다. 한 주소에서 한 시간 동안 시작할 수 있는 데모 수를 제한하는 데만 메모리에서 잠깐 사용합니다.</li>
+          <!-- release:if analytics -->
+          <li>데모 시작이나 녹취록 열기 등 일부 동작은 하루 총횟수만 집계합니다. 방문자를 식별할 수 있는 정보나 입력한 내용은 통계에 남기지 않습니다.</li>
+          <!-- release:end -->
+        </ul>
+      </section>
+
+      <section id="other">
+        <h2>기타 연결</h2>
+        <p>자체 호스팅 서버는 관리자가 켠 기능에 한해 외부와 통신합니다. 앞서 다룬 AI, MCP, 모델 다운로드 외에 다음 연결이 있습니다.</p>
+        <ul>
+          <li><strong>Railway 감사 로그 복사</strong>(Railway에 설치하고 이 기능을 설정한 경우에만 해당) · Vaundro는 6시간마다 Railway 로그에서 누가 서버나 데이터베이스를 열었는지 읽습니다. 인터뷰 관련 정보는 보내지 않습니다.</li>
+          <li><strong>결제</strong>(호스팅형 전용) · Polar에서 요금제 변경 정보를 받습니다.</li>
+          <li><strong>이메일</strong>(관리자가 설정한 경우에만 해당) · 비밀번호 재설정 링크와 공개 가입 시 주소 확인 메일을 관리자가 선택한 메일 서비스로 보냅니다. 수신자 주소와 링크 외에 워크스페이스 이름까지 포함될 수 있으며 인터뷰 본문은 들어가지 않습니다.</li>
+          <li><strong>오류 보고</strong>(관리자가 <code>SENTRY_DSN</code>을 설정한 경우에만 해당) · 호스팅형 Vaundro 항목에서 설명한 대로 민감한 정보를 제거한 뒤 관리자가 선택한 Sentry 프로젝트로 오류를 보냅니다. 기본적으로 꺼져 있습니다.</li>
+        </ul>
+        <p>궁금한 점은 <strong>hello@vaundro.com</strong>으로 문의해 주세요.</p>
+      </section>
+    </article>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <!-- footer:start (edit here in index.html, then run python scripts/build_site_footer.py) -->
+      <div class="foot-grid">
+        <div class="foot-brand">
+          <a class="logo" href="/ko/" aria-label="Vaundro 홈">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>
+            Vaundro
+          </a>
+          <p>직접 운영할 수 있는 고객 인터뷰 저장소입니다. 무료로 직접 호스팅하거나 Vaundro에 운영을 맡기세요.</p>
+          <p><a href="mailto:hello@vaundro.com">hello@vaundro.com</a></p>
+        </div>
+        <nav class="foot-cols" aria-label="사이트">
+          <div>
+            <h2>제품</h2>
+            <ul>
+              <li><a href="https://demo.vaundro.com/">데모 체험</a></li>
+              <li><a href="/ko/#pricing">요금제</a></li>
+              <li><a href="/ko/get">Vaundro 시작하기</a></li>
+              <li><a href="/en/roadmap">로드맵</a></li>
+              <li><a href="/en/about">소개</a></li>
+              <li><a href="https://app.vaundro.com/login">로그인</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>활용 사례</h2>
+            <ul>
+              <li><a href="/ko/self-hosted-qualitative-research-software">자체 서버에서 정성 리서치 진행하기</a></li>
+              <li><a href="/ko/customer-interview-analysis-software">고객 인터뷰 분석</a></li>
+              <li><a href="/ko/free-ux-research-repository">무료 UX 인터뷰 저장소</a></li>
+              <li><a href="/ko/self-hosted-interview-transcription">자체 서버에서 녹취록 만들기</a></li>
+              <li><a href="/ko/mcp-user-research">Claude에서 인터뷰 활용하기</a></li>
+              <li><a href="/ko/on-premise-research-repository">자체 서버에 인터뷰 데이터 보관하기</a></li>
+              <li><a href="/ko/redact-interview-data-before-ai">AI에 보내기 전 개인정보 가리기</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>비교</h2>
+            <ul>
+              <li><a href="/ko/dovetail-alternative">Vaundro와 Dovetail 비교</a></li>
+              <li><a href="/ko/migrate-from-dovetail">Dovetail에서 옮겨 오기</a></li>
+              <li><a href="/ko/dovetail-ai-credits">Dovetail AI 크레딧 알아보기</a></li>
+              <li><a href="/ko/open-source-dovetail-alternatives">오픈 소스 대안</a></li>
+              <li><a href="/ko/vs-condens-aurelius">Condens 및 Aurelius와 비교</a></li>
+              <li><a href="/ko/vs-marvin">Marvin과 비교</a></li>
+              <li><a href="/ko/vs-looppanel">Looppanel과 비교</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>자료실</h2>
+            <ul>
+              <li><a href="/ko/docs/">문서</a></li>
+              <li><a href="/en/docs/installation">Vaundro 설치하기</a></li>
+              <li><a href="/ko/docs/faq">자주 묻는 질문</a></li>
+              <li><a href="/ko/dovetail-export-converter">Dovetail 내보내기 파일 변환기</a></li>
+              <li><a href="/ko/research-repository-pricing">리서치 도구 요금 비교</a></li>
+              <li><a href="/en/security">보안</a></li>
+              <li><a href="/ko/data">데이터 처리</a></li>
+              <!-- release:if repo_public | repo_url=https://github.com/launchtik/vaundro
+              <li><a href="{{repo_url}}">Source on GitHub</a></li>
+              release:then -->
+              <li><a href="https://github.com/launchtik/vaundro">GitHub 소스 코드</a></li>
+              <!-- release:end -->
+            </ul>
+          </div>
+        </nav>
+      </div>
+      <div class="foot-base">
+        <p>AGPL-3.0 라이선스로 공개한 오픈 소스 소프트웨어입니다.</p>
+        <nav aria-label="법적 고지">
+          <a href="/terms">이용약관</a> <a href="/privacy-policy">개인정보 처리방침</a> <a href="/dpa">DPA</a> <a href="/privacy">대기자 명단 개인정보 처리 안내</a>
+        </nav>
+      </div>
+      <!-- footer:end -->
+    </div>
+  </footer>
+  <script src="/smooth-scroll.js?v=8cbf6033" defer></script>
+  <script src="/pages.js?v=8cbf6033" defer></script>
+</body>
+</html>

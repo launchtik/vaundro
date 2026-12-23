@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>의미 검색 모델 벤치마크 · Vaundro 문서</title>
+  <meta name="description" content="자체 서버에서 실행할 수 있는 소형 임베딩 모델과 단어 검색으로 인터뷰 답변을 찾아 재현율, 순위, 속도, 메모리 사용량을 비교했습니다.">
+  <link rel="canonical" href="https://vaundro.com/ko/docs/semantic-search">
+  <meta property="og:title" content="의미 검색 모델 벤치마크 · Vaundro 문서">
+  <meta property="og:description" content="자체 서버에서 실행할 수 있는 소형 임베딩 모델과 단어 검색으로 인터뷰 답변을 찾아 재현율, 순위, 속도, 메모리 사용량을 비교했습니다.">
+  <meta property="og:url" content="https://vaundro.com/ko/docs/semantic-search">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Vaundro">
+  <meta property="og:image" content="https://vaundro.com/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Vaundro | 모든 고객 인터뷰를 우리 팀이 관리하는 한곳에 모으는 오픈 소스 인터뷰 저장소">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="/style.css?v=8cbf6033">
+  <link rel="stylesheet" href="/pages.css?v=8cbf6033">
+  <meta name="vaundro-counter" content="https://demo.vaundro.com/e">
+  <meta name="vaundro-counter" content="https://app.vaundro.com/e">
+  <script src="/count.js" defer></script>
+  <link rel="stylesheet" href="/docs/docs.css">
+  <link rel="stylesheet" href="/i18n.css?v=323d953c">
+  <link rel="alternate" hreflang="en" href="https://vaundro.com/en/docs/semantic-search">
+  <link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/docs/semantic-search">
+  <link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/docs/semantic-search">
+</head>
+<body class="subpage">
+  <header class="top page">
+    <div class="wrap row">
+      <a class="logo" href="/ko/" aria-label="Vaundro 홈">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>
+        Vaundro
+      </a>
+      <nav aria-label="주요 메뉴">
+        <a href="/ko/#pricing">요금제</a> <a href="/en/security">보안</a> <a href="/ko/docs/" aria-current="page">문서</a> <a href="https://github.com/launchtik/vaundro">GitHub</a> <a href="https://app.vaundro.com/signup">무료 체험 시작</a> <a class="btn primary" href="https://demo.vaundro.com/">데모 체험하기</a>
+        <div class="lang-switch" role="group" aria-label="언어"><a class="keep" href="/en/docs/semantic-search" hreflang="en" lang="en" translate="no">EN</a><a class="keep" lang="ko" aria-current="true" translate="no">KO</a></div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap docs">
+    <nav class="docs-nav" aria-label="가이드">
+      <p>시작하기</p>
+      <ul>
+        <li><a href="/ko/docs/hosted-guide">app.vaundro.com에서 Vaundro 사용하기</a></li>
+        <li><a href="/ko/docs/faq">자주 묻는 질문</a></li>
+      </ul>
+      <p>설치 및 운영</p>
+      <ul>
+        <li><a href="/en/docs/installation">Vaundro 설치하기</a></li>
+        <li><a href="/ko/docs/configuration">환경 설정</a></li>
+        <li><a href="/ko/docs/email">이메일</a></li>
+        <li><a href="/ko/docs/notifications">이메일 알림 설정</a></li>
+        <li><a href="/en/docs/updating">Vaundro 업데이트</a></li>
+        <li><a href="/ko/docs/backups">백업 및 복원</a></li>
+        <li><a href="/ko/docs/webhooks">웹훅</a></li>
+        <li><a href="/ko/docs/tag-rules">태그 규칙</a></li>
+        <li><a href="/ko/docs/automations">자동화</a></li>
+        <li><a href="/ko/docs/redaction">민감한 정보 가리기</a></li>
+        <li><a href="/ko/docs/tag-suggestions">추천 태그</a></li>
+        <li><a href="/ko/docs/collections">컬렉션</a></li>
+        <li><a href="/ko/docs/recycle-bin">휴지통 및 버전 기록</a></li>
+        <li><a href="/ko/docs/keyboard-shortcuts">키보드 단축키</a></li>
+        <li><a href="/ko/docs/alerts">이메일로 알림 받기</a></li>
+        <li><a href="/ko/docs/error-reports">오류 보고</a></li>
+        <li><a href="/ko/docs/admin-dashboard">운영자 대시보드</a></li>
+        <li><a href="/ko/docs/troubleshooting">문제 해결</a></li>
+      </ul>
+      <p>AI 및 녹취록 생성</p>
+      <ul>
+        <li><a href="/ko/docs/ai-providers">AI 제공업체</a></li>
+        <li><a href="/ko/docs/local-ai">로컬 AI</a></li>
+        <li><a href="/ko/docs/transcription">자체 서버에서 녹음·녹화 파일로 녹취록 만들기</a></li>
+        <li><a href="/ko/docs/search-by-meaning">의미 검색</a></li>
+        <li><a href="/ko/docs/semantic-search" aria-current="page">의미 검색 모델 벤치마크</a></li>
+        <li><a href="/ko/docs/team-ai">팀 AI 기록, 지침 및 질문 템플릿</a></li>
+      </ul>
+      <p>리서치 자료 가져오기 및 내보내기</p>
+      <ul>
+        <li><a href="/ko/docs/imports">Vaundro로 데이터 가져오기 및 이전</a></li>
+        <li><a href="/ko/docs/export-import">워크스페이스 내보내기 및 가져오기</a></li>
+        <li><a href="/ko/docs/recorder-formats">통화 녹음 및 회의 기록 도구에서 내보낸 파일</a></li>
+        <li><a href="/ko/docs/mcp">Claude에서 인터뷰 활용하기(MCP)</a></li>
+        <li><a href="/ko/docs/api">API</a></li>
+      </ul>
+      <p>기타 가이드</p>
+      <ul>
+        <li><a href="/ko/docs/accessibility">접근성 검토</a></li>
+        <li><a href="/ko/docs/client-portals">고객 포털</a></li>
+        <li><a href="/ko/docs/comments">댓글, 멘션 및 받은 편지함</a></li>
+        <li><a href="/ko/docs/decisions">의사 결정 노트</a></li>
+        <li><a href="/ko/docs/integrations">연동</a></li>
+        <li><a href="/ko/docs/organization">조직 관리자(Business)</a></li>
+        <li><a href="/ko/docs/reports">리서치 보고서</a></li>
+        <li><a href="/ko/docs/retention">보관 규칙</a></li>
+        <li><a href="/ko/docs/roles">역할</a></li>
+        <li><a href="/ko/docs/support">도움말 및 지원 요청</a></li>
+      </ul>
+    </nav>
+    <article class="prose">
+      <p class="crumb"><a href="/ko/docs/">Docs</a></p>
+      <h1>의미 검색 모델 벤치마크</h1>
+<p>이 결과를 바탕으로 개발한 기능은 <a href="/ko/docs/search-by-meaning">search-by-meaning.md</a>에서 설명합니다.</p>
+<p>의미 검색을 개발하기에 앞서 Vaundro 서버에서 직접 실행할 수 있는 소형 임베딩 모델을 기존 단어 검색과 비교했습니다. 이 실험 당시에는 아직 앱에 적용한 모델이 없었습니다. 이 문서에는 모델 선정의 근거를 정리했습니다.</p>
+<p><code>scripts/semantic_bench.py</code>로 실험을 다시 실행할 수 있습니다. 실행 방법은 파일 상단에 있습니다. 스크립트나 테스트 데이터를 변경하는 풀 리퀘스트를 올리면 GitHub에서 <code>semantic-bench</code> 워크플로가 실행되고 검사 결과에 표가 표시됩니다. 결과와 관계없이 병합할 수 있습니다.</p>
+<h2 id="the-test">테스트 구성</h2>
+<ul>
+<li><strong>검색 대상</strong> · 참여자 답변 266개 중 69개는 <code>examples/</code>와 <code>tests/qc/tools/dialogues.json</code>의 예시 인터뷰에서 가져왔습니다. 나머지 197개는 <code>tests/qc/semantic/</code>에 있는 업무용 소프트웨어, 소비자용 앱과 서비스에 관한 가상 인터뷰 15건에서 가져왔습니다. 가격, 내보내기, 알림, 지원처럼 흔한 단어가 여러 인터뷰에 걸쳐 등장하도록 구성했습니다.</li>
+<li><strong>검색어</strong> · 검색어 123개마다 리서처가 찾고자 하는 답변을 지정했습니다. 57개는 답변을 다른 말로 표현했고(‘고객이 일하는 동안 밖에 놓인 음식이 상함’), 34개는 주제를 검색했으며(‘스프레드시트로 우회 해결’), 32개는 답변과 같은 단어를 사용했습니다.</li>
+<li><strong>평가 지표</strong> · recall@10은 찾으려던 답변 중 상위 10개 결과에 포함된 비율입니다. MRR(평균 역순위)은 처음으로 원하는 답변이 나온 순위의 역수를 평균한 값입니다. 첫 번째에 나오면 1, 두 번째에 나오면 0.5로 계산합니다.</li>
+<li><strong>속도와 메모리</strong> · Railway 워커와 같은 규모인 CPU 스레드 2개를 할당해 모델마다 별도 프로세스로 실행했습니다. PyTorch 없이 ONNX Runtime을 사용했습니다. ‘모델 메모리’는 프로세스의 최대 메모리 사용량에서 모델을 불러오기 전 사용량을 뺀 값입니다. 2026년 12월 18일 GitHub 테스트 환경(Intel Xeon 6975P-C)에서 측정했으므로 Railway CPU에서의 결과와는 다소 차이가 있을 수 있습니다.</li>
+</ul>
+<h2 id="results">검토 결과</h2>
+<table>
+<thead>
+<tr>
+<th>방식</th>
+<th>Recall@10</th>
+<th>MRR</th>
+<th>다른 표현</th>
+<th>주제</th>
+<th>같은 단어</th>
+<th>초당 단어 수</th>
+<th>검색 1회</th>
+<th>모델 메모리</th>
+<th>라이선스</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>기존 단어 검색(모든 단어 일치)</td>
+<td>0.18</td>
+<td>0.18</td>
+<td>0.00</td>
+<td>0.03</td>
+<td>0.67</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>단어 검색(한 단어 이상 일치)</td>
+<td>0.63</td>
+<td>0.56</td>
+<td>0.46</td>
+<td>0.57</td>
+<td>1.00</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>potion-base-8M (정적 모델)</td>
+<td>0.88</td>
+<td>0.70</td>
+<td>0.85</td>
+<td>0.81</td>
+<td>1.00</td>
+<td>975,575</td>
+<td>0.04 ms</td>
+<td>121 MB</td>
+<td>MIT</td>
+</tr>
+<tr>
+<td>potion-retrieval-32M (정적 모델)</td>
+<td>0.78</td>
+<td>0.64</td>
+<td>0.70</td>
+<td>0.73</td>
+<td>0.97</td>
+<td>875,573</td>
+<td>0.04 ms</td>
+<td>230 MB</td>
+<td>MIT</td>
+</tr>
+<tr>
+<td>WordLlama l2_supercat (정적 모델)</td>
+<td>0.80</td>
+<td>0.62</td>
+<td>0.77</td>
+<td>0.65</td>
+<td>1.00</td>
+<td>621,935</td>
+<td>0.04 ms</td>
+<td>90 MB</td>
+<td>MIT</td>
+</tr>
+<tr>
+<td>all-MiniLM-L6-v2</td>
+<td>0.91</td>
+<td>0.76</td>
+<td>0.89</td>
+<td>0.87</td>
+<td>0.98</td>
+<td>9,349</td>
+<td>1.7 ms</td>
+<td>256 MB</td>
+<td>Apache 2.0</td>
+</tr>
+<tr>
+<td>snowflake-arctic-embed-xs</td>
+<td>0.84</td>
+<td>0.73</td>
+<td>0.79</td>
+<td>0.78</td>
+<td>1.00</td>
+<td>9,623</td>
+<td>2.3 ms</td>
+<td>258 MB</td>
+<td>Apache 2.0</td>
+</tr>
+<tr>
+<td>snowflake-arctic-embed-s</td>
+<td>0.90</td>
+<td>0.78</td>
+<td>0.90</td>
+<td>0.80</td>
+<td>1.00</td>
+<td>4,861</td>
+<td>6.0 ms</td>
+<td>324 MB</td>
+<td>Apache 2.0</td>
+</tr>
+<tr>
+<td><strong>bge-small-en-v1.5</strong></td>
+<td><strong>0.91</strong></td>
+<td><strong>0.82</strong></td>
+<td><strong>0.93</strong></td>
+<td>0.81</td>
+<td>1.00</td>
+<td>3,886</td>
+<td>6.1 ms</td>
+<td>297 MB</td>
+<td>MIT</td>
+</tr>
+<tr>
+<td>granite-embedding-small-english-r2</td>
+<td>0.86</td>
+<td>0.74</td>
+<td>0.77</td>
+<td>0.89</td>
+<td>1.00</td>
+<td>3,685</td>
+<td>6.3 ms</td>
+<td>434 MB</td>
+<td>Apache 2.0</td>
+</tr>
+<tr>
+<td>jina-embeddings-v2-small-en</td>
+<td>0.92</td>
+<td>0.80</td>
+<td>0.92</td>
+<td>0.84</td>
+<td>1.00</td>
+<td>6,475</td>
+<td>2.4 ms</td>
+<td>313 MB</td>
+<td>Apache 2.0</td>
+</tr>
+<tr>
+<td>nomic-embed-text-v1.5 (8비트)</td>
+<td>0.94</td>
+<td>0.81</td>
+<td>0.90</td>
+<td>0.94</td>
+<td>0.98</td>
+<td>2,849</td>
+<td>7.5 ms</td>
+<td>577 MB</td>
+<td>Apache 2.0</td>
+</tr>
+<tr>
+<td>embeddinggemma-300m</td>
+<td>0.97</td>
+<td>0.91</td>
+<td>0.96</td>
+<td>0.96</td>
+<td>1.00</td>
+<td>1,132</td>
+<td>26 ms</td>
+<td>1,400 MB</td>
+<td>Gemma 이용약관</td>
+</tr>
+</tbody>
+</table>
+<p>‘다른 표현’, ‘주제’, ‘같은 단어’는 각 검색 유형별 recall@10입니다.</p>
+<p>단어 검색 결과와 모델 검색 결과를 역순위 융합 방식으로 합쳐 봤습니다. 한 단어만 일치해도 허용하면 흔한 단어 하나만 겹치는 답변까지 섞여 모든 모델의 성능이 떨어졌습니다. 예를 들어 bge-small은 recall@10이 0.83, MRR이 0.69로 낮아졌습니다. 모든 단어가 일치해야 하는 검색은 조건을 충족하는 답변이 드물어 합쳐도 차이가 거의 없었습니다. bge-small은 그대로였고 nomic과 MiniLM은 조금 나아졌습니다.</p>
+<h2 id="what-it-means">결과 해석</h2>
+<ul>
+<li>기존 단어 검색은 리서처가 떠올린 표현으로 검색하면 원하는 답변을 대부분 놓쳤습니다. 답변과 다른 표현을 쓴 검색 57건에서는 한 건도 찾지 못했습니다. 테스트한 모든 모델이 이보다 훨씬 나은 결과를 보였습니다.</li>
+<li>소형 모델 중 bge-small-en-v1.5, jina-v2-small, MiniLM, nomic은 재현율이 0.91~0.94로 비슷했습니다. 네 모델 중 원하는 답변을 첫 번째로 가장 자주 보여 준 모델은 bge-small이었습니다(MRR 0.82).</li>
+<li>embeddinggemma-300m의 성능이 가장 뛰어났지만(0.97, MRR 0.91) 메모리를 약 1.4GB 더 쓰고 속도도 3~15배 느렸습니다. 라이선스도 오픈 소스가 아닌 Google의 Gemma 이용약관을 따릅니다.</li>
+<li>정적 모델(potion, WordLlama)은 크기가 매우 작고 속도가 천 배 빠르지만 놓치는 답변이 더 많습니다.</li>
+</ul>
+<h2 id="cost-on-railway">Railway 비용</h2>
+<p>Railway의 메모리 요금은 1GB당 월 약 $10입니다. 웹 앱에 모델을 계속 띄워 두는 비용은 모델의 메모리 사용량에 따라 bge-small은 월 약 $3, potion-base-8M은 $1.20, embeddinggemma는 $14입니다. 검색하려면 앱에 모델이 올라와 있어야 하므로 녹취록 생성 모델처럼 작업 사이에 메모리에서 내릴 수 없습니다.</p>
+<p>벡터 생성 비용은 적습니다. 한 시간짜리 인터뷰는 약 9,000단어로, CPU 스레드 2개에서 bge-small로 임베딩하면 약 2.3초가 걸립니다(embeddinggemma는 약 8초). CPU 비용은 1센트에도 한참 못 미칩니다.</p>
+<h2 id="storing-the-vectors">벡터 저장</h2>
+<p>Railway의 Postgres 이미지(railwayapp-templates/postgres-ssl, Postgres 18 빌드)에는 pgvector 0.8이 설치되므로 <code>CREATE EXTENSION vector</code>을 사용할 수 있습니다. 구현 전에 운영 데이터베이스에서 <code>SELECT * FROM pg_available_extensions WHERE name = 'vector'</code>로 확인하세요. 숫자 384개로 된 벡터를 <code>halfvec</code>로 저장하면 768바이트를 차지하므로 한 시간짜리 인터뷰(답변 약 120개)당 검색 인덱스를 제외하고 약 0.1MB가 추가됩니다. HNSW 인덱스를 쓰면 워크스페이스가 커져도 빠르게 검색할 수 있습니다. 실제 구현에서는 워크스페이스마다 차원이 다른 모델을 쓸 수 있도록 벡터를 <code>vector</code> 형식으로 저장하고 검색할 때마다 해당 워크스페이스의 벡터를 모두 읽습니다. 인터뷰가 수천 건이어도 몇 밀리초면 됩니다.</p>
+<p>자체 호스팅 환경에서는 예전에 공식 <code>postgres</code> 이미지를 <code>docker-compose.yml</code>에서 사용했지만 이 이미지에는 pgvector가 없습니다. 지금은 같은 Postgres 버전으로 바로 교체할 수 있는 <code>pgvector/pgvector</code> 이미지를 사용합니다. pgvector가 없으면 의미 검색은 꺼진 상태로 유지되고 단어 검색은 평소대로 작동합니다.</p>
+<h2 id="a-customers-own-embeddings-key">고객이 보유한 임베딩 키 사용</h2>
+<p>Vaundro의 AI 기능에는 각자 보유한 키를 사용합니다. 의미 검색에도 같은 방식을 선택할 수 있습니다.</p>
+<ul>
+<li>기본 설정은 Vaundro 서버에서 내장 모델을 실행하는 방식입니다. 텍스트가 서버 밖으로 나가지 않습니다.</li>
+<li>원한다면 워크스페이스의 키로 OpenAI 호환 <code>/v1/embeddings</code> 엔드포인트를 사용할 수 있습니다. 기존 AI 설정에 있는 URL과 키 입력란을 그대로 쓰며 OpenAI, Azure OpenAI, Ollama 등 같은 API를 지원하는 서비스를 연결할 수 있습니다. Anthropic은 임베딩 API를 제공하지 않으므로 Anthropic 키를 쓰는 워크스페이스는 검색에 내장 모델을 계속 사용합니다.</li>
+<li>벡터를 저장할 때는 어떤 모델로 만들었는지도 기록합니다. 모델을 바꾸면 백그라운드에서 워크스페이스 전체의 임베딩을 다시 생성합니다. 서로 다른 모델의 벡터는 비교할 수 없으므로 실제 구현에서는 이 작업이 진행되는 동안 현재 모델로 만든 벡터만 검색합니다(<a href="/ko/docs/search-by-meaning">search-by-meaning.md</a> 참고).</li>
+<li>이 옵션을 켜면 AI에 질문할 때와 마찬가지로 인터뷰를 추가할 때도 본문이 해당 제공업체로 전송됩니다. 설정 페이지와 데이터 안내 페이지에 이 내용을 명시할 예정입니다.</li>
+</ul>
+<h2 id="recommendation">권장 구성</h2>
+<p>내장 모델로는 bge-small-en-v1.5를 권장합니다. 소형 모델 중 재현율이 상위권이고 첫 번째 검색 결과가 가장 정확했습니다. 메모리는 약 300MB(Railway 기준 월 $3)를 사용하고 검색 한 번에 6ms가 걸리며 MIT 라이선스를 따릅니다. 의미 검색 결과는 모델이 매긴 순서대로 보여 주고, 모든 단어가 일치해야 하는 검색은 정확한 표현을 찾는 모드로 유지할 수 있습니다. 앞서 설명한 대로 고객이 보유한 임베딩 키도 선택해서 쓸 수 있습니다.</p>
+<p>이번 테스트에는 한계가 있습니다. AI의 도움을 받아 가상 인터뷰와 검색어를 작성했고, 표본이 작으며(답변 266개) 영어로만 테스트했습니다. 실제 워크스페이스에서는 답변이 더 길 수도 있습니다. 영어 외의 언어를 쓰려면 다국어 모델이 필요한데, 이번 테스트에서는 다루지 않았습니다.</p>
+    </article>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <div class="foot-grid">
+        <div class="foot-brand">
+          <a class="logo" href="/ko/" aria-label="Vaundro 홈">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>
+            Vaundro
+          </a>
+          <p>직접 운영할 수 있는 고객 인터뷰 저장소입니다. 무료로 직접 호스팅하거나 Vaundro에 운영을 맡기세요.</p>
+          <p><a href="mailto:hello@vaundro.com">hello@vaundro.com</a></p>
+        </div>
+        <nav class="foot-cols" aria-label="사이트">
+          <div>
+            <h2>제품</h2>
+            <ul>
+              <li><a href="https://demo.vaundro.com/">데모 체험</a></li>
+              <li><a href="/ko/#pricing">요금제</a></li>
+              <li><a href="/ko/get">Vaundro 시작하기</a></li>
+              <li><a href="/en/roadmap">로드맵</a></li>
+              <li><a href="/en/about">소개</a></li>
+              <li><a href="https://app.vaundro.com/login">로그인</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>활용 사례</h2>
+            <ul>
+              <li><a href="/ko/self-hosted-qualitative-research-software">자체 서버에서 정성 리서치 진행하기</a></li>
+              <li><a href="/ko/customer-interview-analysis-software">고객 인터뷰 분석</a></li>
+              <li><a href="/ko/free-ux-research-repository">무료 UX 인터뷰 저장소</a></li>
+              <li><a href="/ko/self-hosted-interview-transcription">자체 서버에서 녹취록 만들기</a></li>
+              <li><a href="/ko/mcp-user-research">Claude에서 인터뷰 활용하기</a></li>
+              <li><a href="/ko/on-premise-research-repository">자체 서버에 인터뷰 데이터 보관하기</a></li>
+              <li><a href="/ko/redact-interview-data-before-ai">AI에 보내기 전 개인정보 가리기</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>비교</h2>
+            <ul>
+              <li><a href="/ko/dovetail-alternative">Vaundro와 Dovetail 비교</a></li>
+              <li><a href="/ko/migrate-from-dovetail">Dovetail에서 옮겨 오기</a></li>
+              <li><a href="/ko/dovetail-ai-credits">Dovetail AI 크레딧 알아보기</a></li>
+              <li><a href="/ko/open-source-dovetail-alternatives">오픈 소스 대안</a></li>
+              <li><a href="/ko/vs-condens-aurelius">Condens 및 Aurelius와 비교</a></li>
+              <li><a href="/ko/vs-marvin">Marvin과 비교</a></li>
+              <li><a href="/ko/vs-looppanel">Looppanel과 비교</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>자료실</h2>
+            <ul>
+              <li><a href="/ko/docs/">문서</a></li>
+              <li><a href="/en/docs/installation">Vaundro 설치하기</a></li>
+              <li><a href="/ko/docs/faq">자주 묻는 질문</a></li>
+              <li><a href="/ko/dovetail-export-converter">Dovetail 내보내기 파일 변환기</a></li>
+              <li><a href="/ko/research-repository-pricing">리서치 도구 요금 비교</a></li>
+              <li><a href="/en/security">보안</a></li>
+              <li><a href="/ko/data">데이터 처리</a></li>
+              <li><a href="https://github.com/launchtik/vaundro">GitHub 소스 코드</a></li>
+            </ul>
+          </div>
+        </nav>
+      </div>
+      <div class="foot-base">
+        <p>AGPL-3.0 라이선스로 공개한 오픈 소스 소프트웨어입니다.</p>
+        <nav aria-label="법적 고지">
+          <a href="/terms">이용약관</a> <a href="/privacy-policy">개인정보 처리방침</a> <a href="/dpa">DPA</a> <a href="/privacy">대기자 명단 개인정보 처리 안내</a>
+        </nav>
+      </div>
+    </div>
+  </footer>
+  <script src="/smooth-scroll.js?v=8cbf6033" defer></script>
+  <script src="/pages.js?v=8cbf6033" defer></script>
+</body>
+</html>

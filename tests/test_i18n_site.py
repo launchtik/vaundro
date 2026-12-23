@@ -69,10 +69,12 @@ def test_import_refuses_broken_markup(tmp_path, monkeypatch):
     build = _build(tmp_path, monkeypatch)
     english = json.loads((tmp_path / "i18n" / "en.json").read_text())
     k = next(k for k, v in english.items() if "<a href=" in v)
+    ko = tmp_path / "i18n" / "ko.json"
+    before = ko.read_text() if ko.exists() else None
     bad = tmp_path / "chunk.json"
     bad.write_text(json.dumps({k: "no link left"}))
     n, errors = build.import_files([bad])
-    assert errors and not (tmp_path / "i18n" / "ko.json").exists()
+    assert errors and (ko.read_text() if ko.exists() else None) == before
     good = tmp_path / "chunk2.json"
     good.write_text(json.dumps({k: english[k]}))
     assert build.import_files([good]) == (1, [])

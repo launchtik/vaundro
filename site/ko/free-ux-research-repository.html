@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>무료 UX 인터뷰 저장소(오픈 소스) · Vaundro</title>
+  <meta name="description" content="Vaundro는 직접 운영할 수 있는 무료 오픈 소스 UX 인터뷰 저장소입니다. 워크스페이스, 편집자, 뷰어 수에 제한이 없고 녹취록과 태그, 검색 기능은 물론 보유한 키로 AI도 쓸 수 있습니다.">
+  <link rel="canonical" href="https://vaundro.com/ko/free-ux-research-repository">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Vaundro">
+  <meta property="og:title" content="무료 UX 인터뷰 저장소(오픈 소스) · Vaundro">
+  <meta property="og:description" content="Vaundro는 직접 운영할 수 있는 무료 오픈 소스 UX 인터뷰 저장소입니다. 워크스페이스, 편집자, 뷰어 수에 제한이 없고 녹취록과 태그, 검색 기능은 물론 보유한 키로 AI도 쓸 수 있습니다.">
+  <meta property="og:url" content="https://vaundro.com/ko/free-ux-research-repository">
+  <meta property="og:image" content="https://vaundro.com/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Vaundro | 모든 고객 인터뷰를 우리 팀이 관리하는 한곳에 모으는 오픈 소스 인터뷰 저장소">
+  <meta name="twitter:card" content="summary_large_image">
+  <!-- Structured data for search engines and AI assistants. Only facts the page states. -->
+  <script type="application/ld+json">
+{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "name": "무료 UX 인터뷰 저장소", "url": "https://vaundro.com/ko/free-ux-research-repository", "about": {"@id": "https://vaundro.com/#software"}, "dateModified": "2026-12-22"}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "무료 버전에는 제한이 있나요?", "acceptedAnswer": {"@type": "Answer", "text": "없습니다. 직접 호스팅하면 모든 기능을 이용할 수 있고 워크스페이스 수와 인원에도 제한이 없습니다."}}, {"@type": "Question", "name": "AGPL-3.0에서 주의할 점은 무엇인가요?", "acceptedAnswer": {"@type": "Answer", "text": "자유롭게 사용하고 수정하고 실행할 수 있습니다. 다만 수정한 버전을 네트워크를 통해 다른 사람에게 제공하는 경우 변경 사항도 같은 라이선스로 공유해야 합니다."}}, {"@type": "Question", "name": "호스팅형에도 무료 요금제가 있나요?", "acceptedAnswer": {"@type": "Answer", "text": "상시 무료 요금제는 없지만 14일간 무료 체험할 수 있습니다. 호스팅형은 인원수에 관계없이 월 $29, $89, $199이며 모두 14일 무료 체험을 제공합니다."}}]}]}
+  </script>
+  <link rel="stylesheet" href="/style.css?v=8cbf6033">
+  <link rel="stylesheet" href="/pages.css?v=8cbf6033">
+  <!-- release:if analytics | app_counter_url=https://app.vaundro.com/e | counter_url=https://demo.vaundro.com/e
+  <meta name="vaundro-counter" content="{{counter_url}}">
+  <meta name="vaundro-counter" content="{{app_counter_url}}">
+  <script src="/count.js" defer></script>
+  release:then -->
+  <meta name="vaundro-counter" content="https://demo.vaundro.com/e">
+  <meta name="vaundro-counter" content="https://app.vaundro.com/e">
+  <script src="/count.js" defer></script>
+  <!-- release:end -->
+  <link rel="stylesheet" href="/i18n.css?v=323d953c">
+  <link rel="alternate" hreflang="en" href="https://vaundro.com/en/free-ux-research-repository">
+  <link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/free-ux-research-repository">
+  <link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/free-ux-research-repository">
+</head>
+<body class="subpage">
+  <header class="top page">
+    <div class="wrap row">
+      <a class="logo" href="/ko/" aria-label="Vaundro 홈">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>
+        Vaundro
+      </a>
+      <nav aria-label="주요 메뉴">
+        <a href="/ko/#pricing">요금제</a> <a href="/en/security">보안</a>
+        <!-- release:if repo_public | repo_url=https://github.com/launchtik/vaundro
+        <a href="{{repo_url}}">GitHub</a>
+        release:then -->
+        <a href="https://github.com/launchtik/vaundro">GitHub</a>
+        <!-- release:end -->
+        <!-- release:if paid_plans -->
+        <a href="https://app.vaundro.com/signup">무료 체험 시작</a>
+        <!-- release:end -->
+        <a class="btn primary" href="https://demo.vaundro.com/">데모 체험하기</a>
+        <div class="lang-switch" role="group" aria-label="언어"><a class="keep" href="/en/free-ux-research-repository" hreflang="en" lang="en" translate="no">EN</a><a class="keep" lang="ko" aria-current="true" translate="no">KO</a></div>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap ref post">
+      <div class="ref-head">
+        <p class="label">활용 사례</p>
+        <h1>무료로 쓰는 UX 인터뷰 저장소</h1>
+        <p class="lead">Vaundro는 자체 서버에서 무료로 모든 기능을 쓸 수 있습니다. 워크스페이스 수와 편집자, 뷰어 인원에도 제한이 없습니다. AGPL-3.0 라이선스로 공개된 오픈 소스입니다. 서버를 직접 운영하기 어렵다면 인원수에 관계없이 정액으로 이용하는 호스팅형을 선택하세요.</p>
+      </div>
+      <nav class="toc" aria-label="이 페이지의 내용">
+        <p>이 페이지의 내용</p>
+        <ol>
+          <li><a href="#s0-title">무료로 제공되는 기능</a></li>
+          <li><a href="#s1-title">직접 운영할 때 드는 비용</a></li>
+          <li><a href="#faq-title">자주 묻는 질문</a></li>
+        </ol>
+      </nav>
+      <div class="post-body">
+      <section class="vs-sec" aria-labelledby="s0-title">
+        <h2 class="big" id="s0-title">무료로 제공되는 기능</h2>
+        <ul>
+            <li>자체 호스팅 시 녹취록, 하이라이트, 태그, 검색, 보유한 키로 쓰는 AI, 보고서, MCP 서버, JSON API 등 앱의 모든 기능</li>
+            <li>자체 서버에서 필요할 때 켤 수 있는 녹취록 생성 기능</li>
+            <li>인원 제한 없음. 열람과 검색만 하는 뷰어는 호스팅형에서도 무료입니다.</li>
+        </ul>
+      </section>
+      <section class="vs-sec" aria-labelledby="s1-title">
+        <h2 class="big" id="s1-title">직접 운영할 때 드는 비용</h2>
+        <ul>
+            <li>서버 비용이 듭니다. 앱과 Postgres는 소형 서버에서도 실행할 수 있으며 녹취록을 만드는 동안에는 메모리가 몇 GB 필요합니다.</li>
+            <li>외부 AI를 쓴다면 제공업체에 사용료를 냅니다. 로컬 모델은 건별 사용료가 없습니다.</li>
+            <li>운영에도 시간이 듭니다. 직접 업데이트를 설치하고 백업을 관리해야 합니다. 두 작업 모두 문서에 방법이 나와 있습니다.</li>
+        </ul>
+      </section>
+
+      <section class="vs-sec" aria-labelledby="faq-title">
+        <h2 class="big" id="faq-title">자주 묻는 질문</h2>
+        <h3>무료 버전에는 제한이 있나요?</h3>
+        <p>없습니다. 직접 호스팅하면 모든 기능을 이용할 수 있고 워크스페이스 수와 인원에도 제한이 없습니다.</p>
+        <h3>AGPL-3.0에서 주의할 점은 무엇인가요?</h3>
+        <p>자유롭게 사용하고 수정하고 실행할 수 있습니다. 다만 수정한 버전을 네트워크를 통해 다른 사람에게 제공하는 경우 변경 사항도 같은 라이선스로 공유해야 합니다.</p>
+        <h3>호스팅형에도 무료 요금제가 있나요?</h3>
+        <p>상시 무료 요금제는 없지만 14일간 무료 체험할 수 있습니다. 호스팅형은 인원수에 관계없이 월 $29, $89, $199이며 모두 14일 무료 체험을 제공합니다.</p>
+        <div class="cta vs-cta">
+          <!-- release:if not paid_plans (off)
+          <a class="btn primary" href="/ko/#pricing">Hosted plans open 7 January</a>
+          release:end -->
+          <!-- release:if paid_plans -->
+          <a class="btn primary" href="https://app.vaundro.com/signup">무료 체험 시작</a>
+          <!-- release:end -->
+          <a class="btn" href="https://demo.vaundro.com/">데모 체험하기</a>
+          <!-- release:if repo_public | repo_url=https://github.com/launchtik/vaundro
+          <a class="btn" href="{{repo_url}}#quick-start-docker">Self-host for free</a>
+          release:then -->
+          <a class="btn" href="https://github.com/launchtik/vaundro#quick-start-docker">무료로 직접 호스팅하기</a>
+          <!-- release:end -->
+        </div>
+      </section>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <!-- footer:start (edit here in index.html, then run python scripts/build_site_footer.py) -->
+      <div class="foot-grid">
+        <div class="foot-brand">
+          <a class="logo" href="/ko/" aria-label="Vaundro 홈">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>
+            Vaundro
+          </a>
+          <p>직접 운영할 수 있는 고객 인터뷰 저장소입니다. 무료로 직접 호스팅하거나 Vaundro에 운영을 맡기세요.</p>
+          <p><a href="mailto:hello@vaundro.com">hello@vaundro.com</a></p>
+        </div>
+        <nav class="foot-cols" aria-label="사이트">
+          <div>
+            <h2>제품</h2>
+            <ul>
+              <li><a href="https://demo.vaundro.com/">데모 체험</a></li>
+              <li><a href="/ko/#pricing">요금제</a></li>
+              <li><a href="/ko/get">Vaundro 시작하기</a></li>
+              <li><a href="/en/roadmap">로드맵</a></li>
+              <li><a href="/en/about">소개</a></li>
+              <li><a href="https://app.vaundro.com/login">로그인</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>활용 사례</h2>
+            <ul>
+              <li><a href="/ko/self-hosted-qualitative-research-software">자체 서버에서 정성 리서치 진행하기</a></li>
+              <li><a href="/ko/customer-interview-analysis-software">고객 인터뷰 분석</a></li>
+              <li><a href="/ko/free-ux-research-repository">무료 UX 인터뷰 저장소</a></li>
+              <li><a href="/ko/self-hosted-interview-transcription">자체 서버에서 녹취록 만들기</a></li>
+              <li><a href="/ko/mcp-user-research">Claude에서 인터뷰 활용하기</a></li>
+              <li><a href="/ko/on-premise-research-repository">자체 서버에 인터뷰 데이터 보관하기</a></li>
+              <li><a href="/ko/redact-interview-data-before-ai">AI에 보내기 전 개인정보 가리기</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>비교</h2>
+            <ul>
+              <li><a href="/ko/dovetail-alternative">Vaundro와 Dovetail 비교</a></li>
+              <li><a href="/ko/migrate-from-dovetail">Dovetail에서 옮겨 오기</a></li>
+              <li><a href="/ko/dovetail-ai-credits">Dovetail AI 크레딧 알아보기</a></li>
+              <li><a href="/ko/open-source-dovetail-alternatives">오픈 소스 대안</a></li>
+              <li><a href="/ko/vs-condens-aurelius">Condens 및 Aurelius와 비교</a></li>
+              <li><a href="/ko/vs-marvin">Marvin과 비교</a></li>
+              <li><a href="/ko/vs-looppanel">Looppanel과 비교</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>자료실</h2>
+            <ul>
+              <li><a href="/ko/docs/">문서</a></li>
+              <li><a href="/en/docs/installation">Vaundro 설치하기</a></li>
+              <li><a href="/ko/docs/faq">자주 묻는 질문</a></li>
+              <li><a href="/ko/dovetail-export-converter">Dovetail 내보내기 파일 변환기</a></li>
+              <li><a href="/ko/research-repository-pricing">리서치 도구 요금 비교</a></li>
+              <li><a href="/en/security">보안</a></li>
+              <li><a href="/ko/data">데이터 처리</a></li>
+              <!-- release:if repo_public | repo_url=https://github.com/launchtik/vaundro
+              <li><a href="{{repo_url}}">Source on GitHub</a></li>
+              release:then -->
+              <li><a href="https://github.com/launchtik/vaundro">GitHub 소스 코드</a></li>
+              <!-- release:end -->
+            </ul>
+          </div>
+        </nav>
+      </div>
+      <div class="foot-base">
+        <p>AGPL-3.0 라이선스로 공개한 오픈 소스 소프트웨어입니다.</p>
+        <nav aria-label="법적 고지">
+          <a href="/terms">이용약관</a> <a href="/privacy-policy">개인정보 처리방침</a> <a href="/dpa">DPA</a> <a href="/privacy">대기자 명단 개인정보 처리 안내</a>
+        </nav>
+      </div>
+      <!-- footer:end -->
+    </div>
+  </footer>
+  <script src="/smooth-scroll.js?v=8cbf6033" defer></script>
+  <script src="/pages.js?v=8cbf6033" defer></script>
+</body>
+</html>
