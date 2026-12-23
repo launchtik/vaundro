@@ -105,6 +105,8 @@ def plan_label(st: billing.PlanState) -> str | None:
             else f"{name}, cancelled"
     if st.status == "past_due":
         return f"{name}, payment failed"
+    if st.status == "operator":
+        return "Operator's workspace, no plan needed"
     if st.status == "trial":
         return f"Free trial until {billing._date(st.trial_ends)}"
     return "Read-only: no plan covers it" if st.status in ("none", "lapsed", "over_workspaces") \
