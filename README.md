@@ -26,7 +26,7 @@ Try it without installing anything: [demo.vaundro.com](https://demo.vaundro.com)
 > [Running it on a server](#running-it-on-a-server)).
 release:end -->
 <!-- release:if released -->
-> Status: v0.1, first release. Accounts, transcripts, highlights, tags,
+> Status: v1.0. Accounts, transcripts, highlights, tags,
 > search, AI analysis, the MCP server and transcribing recordings on your own
 > server work. AI runs on Anthropic, on a local model (Ollama, vLLM, LM Studio) or any
 > OpenAI-compatible server, or on Azure OpenAI. Not yet: SSO, sending email. Put it behind
@@ -141,8 +141,8 @@ Anthropic key) to `.env` before `docker compose up`, or set it up per workspace 
 
 Release images for amd64 and arm64 are at `ghcr.io/launchtik/vaundro`. To use one instead
 of building, replace `build: .` under `api` in `docker-compose.yml` with
-`image: ghcr.io/launchtik/vaundro:0.1` and run `docker compose up -d`. For
-[transcription](#transcribing-recordings), the `0.1-transcribe` image has the speech
+`image: ghcr.io/launchtik/vaundro:1.0` and run `docker compose up -d`. For
+[transcription](#transcribing-recordings), the `1.0-transcribe` image has the speech
 libraries built in: use it for the `worker` service (in place of its `build:` section).
 <!-- release:end -->
 

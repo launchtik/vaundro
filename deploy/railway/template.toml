@@ -7,7 +7,7 @@
 #
 # The template runs the released image, not the repository: a template built from `main`
 # would give self-hosters code that hasn't been released yet, and every deploy would wait
-# for a Docker build. The image tag follows the minor version (0.1 gets 0.1.1, 0.1.2 ...);
+# for a Docker build. The image tag follows the minor version (1.0 gets 1.0.1, 1.0.2 ...);
 # at a new minor release, change both tags here and in the template.
 
 [template]
@@ -21,7 +21,7 @@ description = "Open-source user research repository: interviews, highlights, tag
 source = "railway-postgres"
 
 [services.Vaundro]
-image = "ghcr.io/launchtik/vaundro:0.1"
+image = "ghcr.io/launchtik/vaundro:1.0"
 # The image's own command runs the migrations, then the app on port 8000.
 start_command = ""
 public_networking = "http"
@@ -42,7 +42,7 @@ TRANSCRIBE = "off"
 # clicks (docs/installation.md#add-transcription-on-railway). Railway templates can't mark
 # a service as optional, and an idle worker would cost every deploy money.
 [addons.Transcribe]
-image = "ghcr.io/launchtik/vaundro:0.1-transcribe"
+image = "ghcr.io/launchtik/vaundro:1.0-transcribe"
 start_command = "vaundro transcribe worker"
 volume = "/models"
 

@@ -270,5 +270,5 @@ Limits live in `PLANS` in `app/billing/__init__.py` and in `site/index.html`.
 | Hosted MCP | Built, opens with the hosted plans | Pricing table, `docs/mcp.md` |
 | Video clips and highlight reels | Not supported | Comparison pages say "not yet" |
 | Writing through MCP | Not supported | Dovetail page says Vaundro's MCP is read-only |
-| Evidence-aware AI, questions across projects | Available (see AI providers) | Roadmap "Built since 0.1.0" |
+| Evidence-aware AI, questions across projects | Available (see AI providers) | Roadmap "Released in 1.0.0" |
 | Semantic search | Not supported (idea) | Roadmap "Under consideration" |

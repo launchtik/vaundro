@@ -29,14 +29,14 @@ Two services.
 settings as they are; its volume holds all of Vaundro's data. Keep the name `Postgres`: the
 variables below refer to it.
 
-**Vaundro**: source **Docker image** `ghcr.io/launchtik/vaundro:0.1`. The image runs the
+**Vaundro**: source **Docker image** `ghcr.io/launchtik/vaundro:1.0`. The image runs the
 database migrations, then starts the app on port 8000; leave the start command empty.
 
 Why the image and not the GitHub repository: a template built from the repository deploys
 `main`, which has work that isn't released yet, and every deploy waits several minutes for a
-Docker build. The image is the tested release, and starts in seconds. The `0.1` tag moves to
-each 0.1.x release, so servers that turn on Railway's auto updates get the fixes. At a new minor
-release (0.2), change the tag in the spec and in the template (see
+Docker build. The image is the tested release, and starts in seconds. The `1.0` tag moves to
+each 1.0.x release, so servers that turn on Railway's auto updates get the fixes. At a new minor
+release (1.1), change the tag in the spec and in the template (see
 [release-checklist.md](release-checklist.md#after-the-release)).
 
 Variables on the Vaundro service (Raw Editor, paste as is):
@@ -93,7 +93,7 @@ TRANSCRIBE=worker
 TRANSCRIBE_MODEL_DIR=/models
 ```
 
-Image `ghcr.io/launchtik/vaundro:0.1-transcribe`, start command `vaundro transcribe worker`,
+Image `ghcr.io/launchtik/vaundro:1.0-transcribe`, start command `vaundro transcribe worker`,
 a volume at `/models`, no public networking.
 
 ## Steps for the maintainer

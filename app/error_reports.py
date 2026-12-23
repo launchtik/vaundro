@@ -216,7 +216,7 @@ def release(settings: Settings | None = None) -> str:
     try:
         version = metadata.version("vaundro")
     except metadata.PackageNotFoundError:
-        version = "0.1.0"
+        version = "1.0.0"
     commit = (os.environ.get("RAILWAY_GIT_COMMIT_SHA") or os.environ.get("SOURCE_COMMIT") or "").strip()
     return f"vaundro@{version}+{commit[:12]}" if re.fullmatch(r"[0-9a-fA-F]{7,40}", commit) else f"vaundro@{version}"
 
