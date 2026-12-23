@@ -11,6 +11,7 @@ site/llms.txt. tests/test_docs_site.py fails when the committed pages are out of
 """
 from __future__ import annotations
 
+import hashlib
 import html
 import re
 from pathlib import Path
@@ -21,6 +22,8 @@ ROOT = Path(__file__).resolve().parent.parent
 DOCS = ROOT / "docs"
 SITE = ROOT / "site"
 OUT = SITE / "docs"
+# docs.css has its own ?v=, so a browser never pairs an old copy (dark text) with the light pages.
+DOCS_CSS_V = hashlib.sha256((OUT / "docs.css").read_bytes()).hexdigest()[:8]
 BASE = "https://vaundro.com"
 REPO = "https://github.com/launchtik/vaundro"
 
@@ -174,7 +177,7 @@ def _page(path: str, title: str, desc: str, body: str, head: str, header: str, f
   <meta property="og:title" content="{html.escape(title)}">
   <meta property="og:description" content="{html.escape(desc)}">
   <meta property="og:url" content="{url}">
-{head}  <link rel="stylesheet" href="/docs/docs.css">
+{head}  <link rel="stylesheet" href="/docs/docs.css?v={DOCS_CSS_V}">
 </head>
 <body class="subpage">
 {header}<main class="wrap docs">

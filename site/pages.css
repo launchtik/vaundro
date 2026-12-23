@@ -8,7 +8,8 @@
      you read and moves a dot to the section you are in.
    - .legal-page: the same type, in one plain reading column. */
 
-:root:has(body.subpage), body.subpage {
+/* :is() so a browser without :has() still applies this to body.subpage, not drops the whole rule. */
+:is(:root:has(body.subpage), body.subpage) {
   color-scheme: light;
   --ground: #fbfbf9; --raised: #f2f3f6; --card: #fff; --soft: #eef0f6;
   --line: #d9dbe2; --line-soft: #e6e7ec;
