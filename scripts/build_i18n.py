@@ -221,7 +221,7 @@ def translate(text: str, tr: dict[str, str]) -> str:
 def sources() -> dict[str, Path]:
     """URL path (no leading slash, "" for home, "docs/" for the docs index) -> source page."""
     pages = {}
-    for p in sorted(SITE.glob("*.html")):
+    for p in sorted(SITE.glob("*.html"), key=lambda p: (p.stem != "index", p.stem)):  # home first
         if p.stem not in KEEP_ENGLISH:
             pages["" if p.stem == "index" else p.stem] = p
     for p in sorted((SITE / "docs").glob("*.html")):
@@ -341,7 +341,7 @@ def build() -> list[Path]:
 
 # ---------- Handing text to the translator and taking it back ----------
 
-def export(out_dir: Path, max_chars: int = 8000) -> list[Path]:
+def export(out_dir: Path, max_chars: int = 10000) -> list[Path]:
     """The entries without Korean, in page order, split into chunks a chat can take in one go."""
     english, ko = load("en"), load("ko")
     todo = [k for k in english if k not in ko]
