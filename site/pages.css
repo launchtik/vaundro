@@ -104,8 +104,9 @@
 .flow .head-opt { fill: var(--muted); }
 .flow .flow-v { display: none; }
 
-/* ---------- Comparison pages ---------- */
-.vs-sec { padding-top: clamp(56px, 7vw, 96px); }
+/* ---------- Comparison pages and free tools ---------- */
+.vs-sec { padding-top: clamp(32px, 4vw, 56px); }
+.subpage h2.big { font-size: clamp(1.35rem, 2vw, 1.6rem); line-height: 1.2; margin-bottom: .9rem; color: var(--ink); }
 .vs-sec h2.big { margin-bottom: 1.4rem; }
 .vs-table { min-width: 680px; }
 .vs-table-3 { min-width: 860px; }
