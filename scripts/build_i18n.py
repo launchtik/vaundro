@@ -306,6 +306,9 @@ def page_html(lang: str, path: str, source: str, has, tr) -> str:
     v = hashlib.sha256((SITE / "i18n.css").read_bytes()).hexdigest()[:8]
     # Korean fonts load only on Korean pages
     head = ko_fonts() if lang == "ko" else f'  <link rel="stylesheet" href="/i18n.css?v={v}">\n'
+    if target:  # remembers the EN / KO choice for vaundro.com/ (site/lang/index.html)
+        jv = hashlib.sha256((SITE / "i18n.js").read_bytes()).hexdigest()[:8]
+        head += f'  <script src="/i18n.js?v={jv}" defer></script>\n'
     if target:
         for code in LANGS:
             head += f'  <link rel="alternate" hreflang="{code}" href="{BASE}/{code}/{path}">\n'
@@ -344,7 +347,7 @@ def build() -> list[Path]:
     written.append(I18N / "en.json")
 
     # One rule a page, no /docs/* wildcard: redirects win over files, and /docs/docs.css must stay.
-    rules = ["# Written by scripts/build_i18n.py: the old addresses moved under /en/.", "/ /en/ 301", "/docs /en/docs/ 301"]
+    rules = ["# Written by scripts/build_i18n.py: the old addresses moved under /en/; / picks /en/ or /ko/ (site/lang/index.html).", "/ /lang/ 200", "/docs /en/docs/ 301"]
     rules += [f"/{p} /en/{p} 301" for p in sorted(pages) if p]
     (SITE / "_redirects").write_text("\n".join(rules) + "\n")
     written.append(SITE / "_redirects")
