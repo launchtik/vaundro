@@ -80,7 +80,7 @@ async def lifespan(app: FastAPI):
     recycle_bin.stop_background()
 
 
-app = FastAPI(title=get_settings().app_name, version="0.1.0", lifespan=lifespan)
+app = FastAPI(title=get_settings().app_name, version="1.0.0", lifespan=lifespan)
 app.include_router(account.router, prefix="/api/v1")
 app.include_router(workspaces.router, prefix="/api/v1")
 app.include_router(projects.router, prefix="/api/v1")

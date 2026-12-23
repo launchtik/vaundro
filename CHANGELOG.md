@@ -3,10 +3,38 @@
 What changed in each Vaundro release, newest first. Upgrading is described in
 [docs/updating.md](docs/updating.md); migrations run on start.
 
-## Not yet released
+<!-- release:if not released (off)
+## 1.0.0 (not yet released)
+release:end -->
+<!-- release:if released | release_date=2026-12-23
+## 1.0.0 ({{release_date}})
+release:then -->
+## 1.0.0 (2026-12-23)
+<!-- release:end -->
 
-On `main` since 0.1.0. Self-hosted servers get these with the next release; the hosted service
-gets them as they go out. New migrations (0015 to 0061) run on start.
+Vaundro is stable from this release on: an update within 1.x won't break your setup without a
+note here first. It brings self-hosted servers level with the hosted service: search by meaning,
+research reports, keyboard shortcuts, comments and notifications, client portals, organization
+admin, nightly backups, email and alerts. Everything below has been running on the hosted
+service and the demo.
+
+### Upgrading from 0.1.0
+
+- **Back up first** ([docs/backups.md](docs/backups.md#making-a-backup)). Migrations 0015 to 0061
+  run when the app starts and only move forward: going back to 0.1.0 means restoring the backup.
+- **Docker Compose from the repository**: `git pull` changes the database image in
+  `docker-compose.yml` from `postgres:16` to `pgvector/pgvector:pg16`, a drop-in replacement that
+  keeps the same data volume. `docker compose up -d --build` pulls it (add `--profile transcribe`
+  if you run the worker).
+- **Ready-made image**: change `ghcr.io/launchtik/vaundro:0.1` to `:1.0`, and the worker's
+  `0.1-transcribe` to `1.0-transcribe`. The `0.1` tags stay at 0.1.0.
+- **Railway**: change the Vaundro service's image to `ghcr.io/launchtik/vaundro:1.0` and deploy,
+  then the worker to `1.0-transcribe` ([docs/updating.md](docs/updating.md#on-railway)).
+- **Your own Postgres**: search by meaning needs pgvector. Without it, search by meaning stays
+  off and says why, and word search works as before. If you add pgvector later, run
+  `vaundro meaning setup` ([docs/search-by-meaning.md](docs/search-by-meaning.md)).
+- No new setting is required. The features under "Hosted plans" only apply with `HOSTED=true`;
+  on your own server everything is on.
 
 ### Research
 
@@ -215,14 +243,7 @@ invoices on Billing, a usage page, and a private staging copy ([docs/hosted.md](
   covers or to a new project. Adding only fills in what's missing; nothing is renamed or removed
   ([docs/organization.md](docs/organization.md#templates)). Migration 0057.
 
-<!-- release:if not released (off)
-## 0.1.0 (not yet released)
-release:end -->
-<!-- release:if released | release_date=2026-12-15
-## 0.1.0 ({{release_date}})
-release:then -->
 ## 0.1.0 (2026-12-15)
-<!-- release:end -->
 
 The first public release.
 
