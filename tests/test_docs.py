@@ -58,8 +58,18 @@ def test_site_pages_load_the_current_styles_and_scripts():
     names = ["style.css", "pages.css", "smooth-scroll.js", "home.js", "pages.js"]
     v = hashlib.sha256(b"".join((SITE / n).read_bytes() for n in names)).hexdigest()[:8]
     stale = [p.name for p in SITE.glob("*.html")
-             if set(re.findall(r"\?v=([0-9a-f]+)", p.read_text())) - {v}]
+             if set(re.findall(r"(?<!tools\.css)\?v=([0-9a-f]+)", p.read_text())) - {v}]
     assert not stale, f"update ?v= to {v} (recipe in docs/website.md) in: {stale}"
+
+
+def test_site_docs_and_tools_css_carry_their_own_version():
+    """docs.css and tools.css keep their own ?v=, so an old dark copy is never paired with a light page."""
+    import hashlib
+    for css in ["docs/docs.css", "tools.css"]:
+        v = hashlib.sha256((SITE / css).read_bytes()).hexdigest()[:8]
+        stale = [str(p.relative_to(SITE)) for p in SITE.rglob("*.html")
+                 if f'/{css}"' in p.read_text() or set(re.findall(rf"/{css}\?v=([0-9a-f]+)", p.read_text())) - {v}]
+        assert not stale, f"{css}: rebuild or update ?v= to {v} in: {stale[:5]}"
 
 
 def test_site_landmarks_have_their_own_names():

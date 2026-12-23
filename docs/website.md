@@ -147,8 +147,8 @@ the block by copying the footer of an existing page; the tests fail if any page'
 `_headers` tells browsers to check with Cloudflare before reusing a saved copy.
 
 The two free tools, `dovetail-export-converter.html` and `research-repository-pricing.html`, also load
-`tools.css` (and the converter `dovetail-convert.js`) without a `?v=`, so changing them doesn't touch other
-pages; `_headers` still makes browsers check for a newer copy. The converter runs only in the browser and
+`tools.css` with its own `?v=` (its sha256, first 8 characters; set it by hand in the two pages), so changing it doesn't touch other
+pages; `docs/docs.css` gets its own `?v=` from `scripts/build_docs_pages.py` the same way. The converter `dovetail-convert.js` has no `?v=`; `_headers` makes browsers check for a newer copy. The converter runs only in the browser and
 mirrors `HEADER_ALIASES` from `app/importers/dovetail_csv.py` (`tests/test_dovetail_converter.py` keeps them
 equal). The price comparison's figures are dated: recheck each vendor's page and change the date together.
 
