@@ -53,8 +53,8 @@
     "dateModified": "2026-12-15"
   }
   </script>
-  <link rel="stylesheet" href="style.css?v=486e7535">
-  <link rel="stylesheet" href="pages.css?v=486e7535">
+  <link rel="stylesheet" href="style.css?v=194ea5db">
+  <link rel="stylesheet" href="pages.css?v=194ea5db">
   <!-- release:if analytics | app_counter_url=https://app.vaundro.com/e | counter_url=https://demo.vaundro.com/e
   <meta name="vaundro-counter" content="{{counter_url}}">
   <meta name="vaundro-counter" content="{{app_counter_url}}">
@@ -89,184 +89,196 @@
   </header>
 
   <main>
-    <section class="wrap vs-intro">
-      <h1>Vaundro and Dovetail, side by side.</h1>
-      <p class="lead">Vaundro does the core of an interview repository: transcripts, highlights,
-        tags, search and AI on your own key, free to run yourself. Dovetail does a lot more, at a
-        much higher price. This page shows both sides, including what Vaundro can't do yet.</p>
-      <p class="checked">Dovetail details come from its own pricing and product pages, checked on
-        13 December 2026. Prices change, so check <a href="https://dovetail.com/pricing/">their pricing page</a>
-        before you decide.</p>
-    </section>
-
-    <section class="wrap vs-sec" aria-labelledby="glance-title">
-      <h2 class="big" id="glance-title">At a glance</h2>
-      <div class="compare-wrap" role="region" aria-label="At a glance, comparison table" tabindex="0">
-        <table class="compare vs-table stack">
-          <thead>
-            <tr><th scope="col"><span class="sr">Topic</span></th>
-              <th scope="col" class="hot">Vaundro</th>
-              <th scope="col">Dovetail</th></tr>
-          </thead>
-          <tbody>
-            <tr><th scope="row">Price</th>
-              <!-- release:if not paid_plans (off)
-              <td data-label="Vaundro" class="hot">Free to self-host. Hosted plans planned at $29, $89 and $199 a month or $290, $890 and $1,990 a year, never per seat, with free viewers and a 14-day free trial. Launch price for founding customers: $19, $59 and $149 a month for the first 12 months, or $190, $590 and $1,490 for the first year on a yearly plan.</td>
-              release:end -->
-              <!-- release:if paid_plans -->
-              <td data-label="Vaundro" class="hot">Free to self-host. Hosted plans cost $29, $89 and $199 a month or $290, $890 and $1,990 a year, never per seat, with free viewers and a 14-day free trial. Launch price for founding customers: $19, $59 and $149 a month for the first 12 months, or $190, $590 and $1,490 for the first year on a yearly plan.</td>
-              <!-- release:end -->
-              <td data-label="Dovetail">Bronze: $4,800 a year for 5 users, plus credits (the plan is marked "coming soon"). Silver and Gold: talk to sales. No free plan listed.</td></tr>
-            <tr><th scope="row">AI costs</th>
-              <td data-label="Vaundro" class="hot">You use your own key (Anthropic, Azure OpenAI or any OpenAI-compatible service) and that provider bills you, or a local model at no cost per use. No credits from us.</td>
-              <td data-label="Dovetail">Credits at 15¢ each on every plan. Overages are on by default and billed monthly. Workspaces on older plans get a credit grant on 11 January 2027; to add credits after that, they move to Dovetail One. <a href="/dovetail-ai-credits">How the credits work</a>.</td></tr>
-            <tr><th scope="row">Self-hosting</th>
-              <td data-label="Vaundro" class="hot">Yes, with Docker Compose.</td>
-              <td data-label="Dovetail">Not offered on the pricing page. Dovetail Deploy is an enterprise setup service, not self-hosting.</td></tr>
-            <tr><th scope="row">Source code</th>
-              <td data-label="Vaundro" class="hot">Open source, AGPL-3.0.</td>
-              <td data-label="Dovetail">Closed source.</td></tr>
-            <tr><th scope="row">Recording and transcription</th>
-              <!-- release:if not paid_plans (off)
-              <td data-label="Vaundro" class="hot">Optional, on your own server: upload audio or video and get a transcript with speakers, made by open speech models on the CPU. Off by default. The recording is deleted once its transcript is made. Accuracy is measured on English only so far.</td>
-              release:end -->
-              <!-- release:if paid_plans -->
-              <td data-label="Vaundro" class="hot">Hosted plans include 10 hours a month on Starter, 40 on Team and 150 on Business. Self-hosters can turn on transcription on their server. Vaundro deletes the recording after transcription.</td>
-              <!-- release:end -->
-              <td data-label="Dovetail">Transcription on every plan.</td></tr>
-            <tr><th scope="row">Integrations</th>
-              <td data-label="Vaundro" class="hot">No direct integrations yet. You upload transcript files from Zoom, Meet, Teams, Otter, Fireflies, Grain, Granola and Tactiq, or paste transcripts from Fathom and tl;dv. Plus a Dovetail importer, a JSON API and a read-only MCP server.</td>
-              <td data-label="Dovetail">40+ integrations, a public API, a CLI and MCP on every plan.</td></tr>
-            <tr><th scope="row">AI features</th>
-              <td data-label="Vaundro" class="hot">Themes, interview summaries, and answers with quotes checked against the transcript.</td>
-              <td data-label="Dovetail">Chat, Agents, Digital Twins and Channels.</td></tr>
-            <tr><th scope="row">Choice of AI model</th>
-              <td data-label="Vaundro" class="hot">Your choice: Anthropic, Azure OpenAI, any OpenAI-compatible service, or a local model (Ollama, vLLM, LM Studio) when self-hosted. Bedrock and Vertex AI through a LiteLLM proxy.</td>
-              <td data-label="Dovetail">"Choice of LLM provider" on Gold.</td></tr>
-            <tr><th scope="row">Single sign-on</th>
-              <td data-label="Vaundro" class="hot">Not yet.</td>
-              <td data-label="Dovetail">Silver and Gold, with SCIM on Gold.</td></tr>
-            <tr><th scope="row">Audit log</th>
-              <td data-label="Vaundro" class="hot">Included, plus a log of who opened each transcript.</td>
-              <td data-label="Dovetail">Silver and Gold.</td></tr>
-            <tr><th scope="row">Where data lives</th>
-              <td data-label="Vaundro" class="hot">Self-hosted: your own server. Hosted: Railway, US East.</td>
-              <td data-label="Dovetail">Dovetail's cloud. Choice of US, Europe or Australia on Silver and Gold.</td></tr>
-          </tbody>
-        </table>
+    <div class="wrap ref post">
+      <div class="ref-head">
+        <p class="label">Compare</p>
+        <h1>Vaundro and Dovetail, side by side.</h1>
+        <p class="lead">Vaundro does the core of an interview repository: transcripts, highlights,
+          tags, search and AI on your own key, free to run yourself. Dovetail does a lot more, at a
+          much higher price. This page shows both sides, including what Vaundro can't do yet.</p>
+        <p class="checked">Dovetail details come from its own pricing and product pages, checked on
+          13 December 2026. Prices change, so check <a href="https://dovetail.com/pricing/">their pricing page</a>
+          before you decide.</p>
       </div>
-      <p class="note">For a team of five over a year: Dovetail Bronze is $4,800 before credits.
-        <!-- release:if not paid_plans (off)
-        Hosted Vaundro Team is planned at $890 paid yearly, or $590 for a founding customer's
-        release:end -->
-        <!-- release:if paid_plans -->
-        Hosted Vaundro Team costs $890 paid yearly, or $590 for a founding customer's
-        <!-- release:end -->
-        first year at the yearly launch price, plus what your AI provider charges.
-        Self-hosted Vaundro costs your server, plus your AI provider if you use one.</p>
-    </section>
-
-    <section class="wrap vs-sec vs-sides" aria-label="Strengths of each">
-      <div class="side">
-        <h2 class="big">Where Vaundro is ahead</h2>
-        <ul>
-          <li><strong>Cost.</strong> Running it yourself is free, and hosted plans are priced per
-            workspace, so adding a colleague doesn't add a seat.</li>
-          <li><strong>AI without credits.</strong> Your key, your provider's rates, your
-            provider's terms. Without a key, everything except AI still works.</li>
-          <li><strong>Your data where you put it.</strong> Self-hosted, transcripts leave your
-            server only when you send them to your AI provider or connect an assistant. With a
-            local model, AI stays on your network too. Owners can export a whole
-            workspace as a zip or delete it at any time.</li>
-          <li><strong>Open code.</strong> Read it, change it, run it on your own terms.</li>
-          <li><strong>Recordings stay with you.</strong> Self-hosted, transcription runs on your
-            own server, so recordings never go to a transcription company, and each one is
-            deleted once its transcript is made.</li>
-          <li><strong>Logs in the free version.</strong> Roles, an activity log and a
-            transcript access log come with every install.</li>
-        </ul>
-      </div>
-      <div class="side">
-        <h2 class="big">Where Dovetail is ahead</h2>
-        <ul>
+      <nav class="toc" aria-label="On this page">
+        <p>On this page</p>
+        <ol>
+          <li><a href="#glance-title">At a glance</a></li>
+          <li><a href="#move-title">Moving from Dovetail</a></li>
+          <li><a href="#fit-title">Which one fits</a></li>
+        </ol>
+      </nav>
+      <div class="post-body">
+      <section class="vs-sec" aria-labelledby="glance-title">
+        <h2 class="big" id="glance-title">At a glance</h2>
+        <div class="compare-wrap" role="region" aria-label="At a glance, comparison table" tabindex="0">
+          <table class="compare vs-table stack">
+            <thead>
+              <tr><th scope="col"><span class="sr">Topic</span></th>
+                <th scope="col" class="hot">Vaundro</th>
+                <th scope="col">Dovetail</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">Price</th>
+                <!-- release:if not paid_plans (off)
+                <td data-label="Vaundro" class="hot">Free to self-host. Hosted plans planned at $29, $89 and $199 a month or $290, $890 and $1,990 a year, never per seat, with free viewers and a 14-day free trial. Launch price for founding customers: $19, $59 and $149 a month for the first 12 months, or $190, $590 and $1,490 for the first year on a yearly plan.</td>
+                release:end -->
+                <!-- release:if paid_plans -->
+                <td data-label="Vaundro" class="hot">Free to self-host. Hosted plans cost $29, $89 and $199 a month or $290, $890 and $1,990 a year, never per seat, with free viewers and a 14-day free trial. Launch price for founding customers: $19, $59 and $149 a month for the first 12 months, or $190, $590 and $1,490 for the first year on a yearly plan.</td>
+                <!-- release:end -->
+                <td data-label="Dovetail">Bronze: $4,800 a year for 5 users, plus credits (the plan is marked "coming soon"). Silver and Gold: talk to sales. No free plan listed.</td></tr>
+              <tr><th scope="row">AI costs</th>
+                <td data-label="Vaundro" class="hot">You use your own key (Anthropic, Azure OpenAI or any OpenAI-compatible service) and that provider bills you, or a local model at no cost per use. No credits from us.</td>
+                <td data-label="Dovetail">Credits at 15¢ each on every plan. Overages are on by default and billed monthly. Workspaces on older plans get a credit grant on 11 January 2027; to add credits after that, they move to Dovetail One. <a href="/dovetail-ai-credits">How the credits work</a>.</td></tr>
+              <tr><th scope="row">Self-hosting</th>
+                <td data-label="Vaundro" class="hot">Yes, with Docker Compose.</td>
+                <td data-label="Dovetail">Not offered on the pricing page. Dovetail Deploy is an enterprise setup service, not self-hosting.</td></tr>
+              <tr><th scope="row">Source code</th>
+                <td data-label="Vaundro" class="hot">Open source, AGPL-3.0.</td>
+                <td data-label="Dovetail">Closed source.</td></tr>
+              <tr><th scope="row">Recording and transcription</th>
+                <!-- release:if not paid_plans (off)
+                <td data-label="Vaundro" class="hot">Optional, on your own server: upload audio or video and get a transcript with speakers, made by open speech models on the CPU. Off by default. The recording is deleted once its transcript is made. Accuracy is measured on English only so far.</td>
+                release:end -->
+                <!-- release:if paid_plans -->
+                <td data-label="Vaundro" class="hot">Hosted plans include 10 hours a month on Starter, 40 on Team and 150 on Business. Self-hosters can turn on transcription on their server. Vaundro deletes the recording after transcription.</td>
+                <!-- release:end -->
+                <td data-label="Dovetail">Transcription on every plan.</td></tr>
+              <tr><th scope="row">Integrations</th>
+                <td data-label="Vaundro" class="hot">No direct integrations yet. You upload transcript files from Zoom, Meet, Teams, Otter, Fireflies, Grain, Granola and Tactiq, or paste transcripts from Fathom and tl;dv. Plus a Dovetail importer, a JSON API and a read-only MCP server.</td>
+                <td data-label="Dovetail">40+ integrations, a public API, a CLI and MCP on every plan.</td></tr>
+              <tr><th scope="row">AI features</th>
+                <td data-label="Vaundro" class="hot">Themes, interview summaries, and answers with quotes checked against the transcript.</td>
+                <td data-label="Dovetail">Chat, Agents, Digital Twins and Channels.</td></tr>
+              <tr><th scope="row">Choice of AI model</th>
+                <td data-label="Vaundro" class="hot">Your choice: Anthropic, Azure OpenAI, any OpenAI-compatible service, or a local model (Ollama, vLLM, LM Studio) when self-hosted. Bedrock and Vertex AI through a LiteLLM proxy.</td>
+                <td data-label="Dovetail">"Choice of LLM provider" on Gold.</td></tr>
+              <tr><th scope="row">Single sign-on</th>
+                <td data-label="Vaundro" class="hot">Not yet.</td>
+                <td data-label="Dovetail">Silver and Gold, with SCIM on Gold.</td></tr>
+              <tr><th scope="row">Audit log</th>
+                <td data-label="Vaundro" class="hot">Included, plus a log of who opened each transcript.</td>
+                <td data-label="Dovetail">Silver and Gold.</td></tr>
+              <tr><th scope="row">Where data lives</th>
+                <td data-label="Vaundro" class="hot">Self-hosted: your own server. Hosted: Railway, US East.</td>
+                <td data-label="Dovetail">Dovetail's cloud. Choice of US, Europe or Australia on Silver and Gold.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note">For a team of five over a year: Dovetail Bronze is $4,800 before credits.
           <!-- release:if not paid_plans (off)
-          <li><strong>Transcription with no setup.</strong> Dovetail transcribes on every plan.
-            Vaundro's transcription is something you switch on, it needs a few GB of memory on
-            your server, and its accuracy is measured on English only so far.</li>
+          Hosted Vaundro Team is planned at $890 paid yearly, or $590 for a founding customer's
           release:end -->
           <!-- release:if paid_plans -->
-          <li><strong>Transcription languages.</strong> Dovetail offers transcription in multiple languages. Vaundro has measured accuracy only in English so far.</li>
+          Hosted Vaundro Team costs $890 paid yearly, or $590 for a founding customer's
           <!-- release:end -->
-          <li><strong>Breadth.</strong> More integrations and more AI features, such as agents
-            and digital twins.</li>
-          <li><strong>Enterprise needs.</strong> Single sign-on, SCIM, a choice of data region,
-            and dedicated support on its higher plans.</li>
-          <!-- release:if not paid_plans (off)
-          <li><strong>Maturity.</strong> Vaundro is a new project at version 0.1, and hosted
-            Vaundro opens on 7 January 2027.</li>
-          release:end -->
-          <!-- release:if paid_plans -->
-          <li><strong>Maturity.</strong> Vaundro is a new project at version 0.1.</li>
-          <!-- release:end -->
-          <li><strong>Assistants that write.</strong> Vaundro's MCP server lets assistants read
-            and search your interviews, but not change them.</li>
-        </ul>
-      </div>
-    </section>
+          first year at the yearly launch price, plus what your AI provider charges.
+          Self-hosted Vaundro costs your server, plus your AI provider if you use one.</p>
+      </section>
 
-    <section class="wrap vs-sec" aria-labelledby="move-title">
-      <h2 class="big" id="move-title">Moving from Dovetail</h2>
-      <ol class="steps">
-        <li>In Dovetail, export each project's transcripts as <code>.vtt</code> files and its
-          highlights as a CSV.</li>
-        <li>In Vaundro, create a project and upload the transcripts.</li>
-        <li>Use <strong>Import from Dovetail</strong> with the CSV. A preview shows what will
-          happen before anything is saved. Highlights land on their passage with their tags;
-          any it can't place are kept with their source noted.</li>
-      </ol>
-      <p class="sub">The importer has been tested on our own sample files, not yet on a real
-        Dovetail export, so its column names are a best guess. If it can't find a column in your file, you can name the columns by hand, and
-        running the same import twice adds nothing new. The <a href="/migrate-from-dovetail">moving guide</a> shows what comes across and what doesn't.</p>
-    </section>
-
-    <section class="wrap vs-sec" aria-labelledby="fit-title">
-      <h2 class="big" id="fit-title">Which one fits</h2>
-      <div class="vs-sides">
+      <section class="vs-sec vs-sides" aria-label="Strengths of each">
         <div class="side">
-          <h3>Vaundro is a good fit if</h3>
+          <h2 class="big">Where Vaundro is ahead</h2>
           <ul>
-            <li>you have transcripts from your meeting tool, or recordings you'd rather
-              transcribe on your own server,</li>
-            <li>per-seat prices or AI credits are the problem,</li>
-            <li>you want research on a server you control.</li>
+            <li><strong>Cost.</strong> Running it yourself is free, and hosted plans are priced per
+              workspace, so adding a colleague doesn't add a seat.</li>
+            <li><strong>AI without credits.</strong> Your key, your provider's rates, your
+              provider's terms. Without a key, everything except AI still works.</li>
+            <li><strong>Your data where you put it.</strong> Self-hosted, transcripts leave your
+              server only when you send them to your AI provider or connect an assistant. With a
+              local model, AI stays on your network too. Owners can export a whole
+              workspace as a zip or delete it at any time.</li>
+            <li><strong>Open code.</strong> Read it, change it, run it on your own terms.</li>
+            <li><strong>Recordings stay with you.</strong> Self-hosted, transcription runs on your
+              own server, so recordings never go to a transcription company, and each one is
+              deleted once its transcript is made.</li>
+            <li><strong>Logs in the free version.</strong> Roles, an activity log and a
+              transcript access log come with every install.</li>
           </ul>
         </div>
         <div class="side">
-          <h3>Dovetail is a better fit if</h3>
+          <h2 class="big">Where Dovetail is ahead</h2>
           <ul>
             <!-- release:if not paid_plans (off)
-            <li>you want transcription with no server to set up,</li>
+            <li><strong>Transcription with no setup.</strong> Dovetail transcribes on every plan.
+              Vaundro's transcription is something you switch on, it needs a few GB of memory on
+              your server, and its accuracy is measured on English only so far.</li>
             release:end -->
-            <li>you need single sign-on or a data region choice today,</li>
-            <li>you rely on its AI agents and integrations.</li>
+            <!-- release:if paid_plans -->
+            <li><strong>Transcription languages.</strong> Dovetail offers transcription in multiple languages. Vaundro has measured accuracy only in English so far.</li>
+            <!-- release:end -->
+            <li><strong>Breadth.</strong> More integrations and more AI features, such as agents
+              and digital twins.</li>
+            <li><strong>Enterprise needs.</strong> Single sign-on, SCIM, a choice of data region,
+              and dedicated support on its higher plans.</li>
+            <!-- release:if not paid_plans (off)
+            <li><strong>Maturity.</strong> Vaundro is a new project at version 0.1, and hosted
+              Vaundro opens on 7 January 2027.</li>
+            release:end -->
+            <!-- release:if paid_plans -->
+            <li><strong>Maturity.</strong> Vaundro is a new project at version 0.1.</li>
+            <!-- release:end -->
+            <li><strong>Assistants that write.</strong> Vaundro's MCP server lets assistants read
+              and search your interviews, but not change them.</li>
           </ul>
         </div>
+      </section>
+
+      <section class="vs-sec" aria-labelledby="move-title">
+        <h2 class="big" id="move-title">Moving from Dovetail</h2>
+        <ol class="steps">
+          <li>In Dovetail, export each project's transcripts as <code>.vtt</code> files and its
+            highlights as a CSV.</li>
+          <li>In Vaundro, create a project and upload the transcripts.</li>
+          <li>Use <strong>Import from Dovetail</strong> with the CSV. A preview shows what will
+            happen before anything is saved. Highlights land on their passage with their tags;
+            any it can't place are kept with their source noted.</li>
+        </ol>
+        <p class="sub">The importer has been tested on our own sample files, not yet on a real
+          Dovetail export, so its column names are a best guess. If it can't find a column in your file, you can name the columns by hand, and
+          running the same import twice adds nothing new. The <a href="/migrate-from-dovetail">moving guide</a> shows what comes across and what doesn't.</p>
+      </section>
+
+      <section class="vs-sec" aria-labelledby="fit-title">
+        <h2 class="big" id="fit-title">Which one fits</h2>
+        <div class="vs-sides">
+          <div class="side">
+            <h3>Vaundro is a good fit if</h3>
+            <ul>
+              <li>you have transcripts from your meeting tool, or recordings you'd rather
+                transcribe on your own server,</li>
+              <li>per-seat prices or AI credits are the problem,</li>
+              <li>you want research on a server you control.</li>
+            </ul>
+          </div>
+          <div class="side">
+            <h3>Dovetail is a better fit if</h3>
+            <ul>
+              <!-- release:if not paid_plans (off)
+              <li>you want transcription with no server to set up,</li>
+              release:end -->
+              <li>you need single sign-on or a data region choice today,</li>
+              <li>you rely on its AI agents and integrations.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="cta vs-cta">
+          <!-- release:if not paid_plans (off)
+          <a class="btn primary" href="/#pricing">Hosted plans open 7 January</a>
+          release:end -->
+          <!-- release:if paid_plans -->
+          <a class="btn primary" href="https://app.vaundro.com/signup">Start free trial</a>
+          <!-- release:end -->
+          <a class="btn" href="https://demo.vaundro.com/">Try the demo</a>
+          <!-- release:if repo_public | repo_url=https://github.com/launchtik/vaundro
+          <a class="btn" href="{{repo_url}}#quick-start-docker">Self-host for free</a>
+          release:then -->
+          <a class="btn" href="https://github.com/launchtik/vaundro#quick-start-docker">Self-host for free</a>
+          <!-- release:end -->
+        </div>
+      </section>
       </div>
-      <div class="cta vs-cta">
-        <!-- release:if not paid_plans (off)
-        <a class="btn primary" href="/#pricing">Hosted plans open 7 January</a>
-        release:end -->
-        <!-- release:if paid_plans -->
-        <a class="btn primary" href="https://app.vaundro.com/signup">Start free trial</a>
-        <!-- release:end -->
-        <a class="btn" href="https://demo.vaundro.com/">Try the demo</a>
-        <!-- release:if repo_public | repo_url=https://github.com/launchtik/vaundro
-        <a class="btn" href="{{repo_url}}#quick-start-docker">Self-host for free</a>
-        release:then -->
-        <a class="btn" href="https://github.com/launchtik/vaundro#quick-start-docker">Self-host for free</a>
-        <!-- release:end -->
-      </div>
-    </section>
+    </div>
   </main>
 
   <footer>
@@ -357,7 +369,7 @@
       </div>
     </div>
   </footer>
-  <script src="smooth-scroll.js?v=486e7535" defer></script>
-  <script src="pages.js?v=486e7535" defer></script>
+  <script src="smooth-scroll.js?v=194ea5db" defer></script>
+  <script src="pages.js?v=194ea5db" defer></script>
 </body>
 </html>

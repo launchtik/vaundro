@@ -66,8 +66,8 @@
   ]
 }
   </script>
-  <link rel="stylesheet" href="style.css?v=486e7535">
-  <link rel="stylesheet" href="pages.css?v=486e7535">
+  <link rel="stylesheet" href="style.css?v=194ea5db">
+  <link rel="stylesheet" href="pages.css?v=194ea5db">
   <!-- release:if analytics | app_counter_url=https://app.vaundro.com/e | counter_url=https://demo.vaundro.com/e
   <meta name="vaundro-counter" content="{{counter_url}}">
   <meta name="vaundro-counter" content="{{app_counter_url}}">
@@ -102,60 +102,73 @@
   </header>
 
   <main>
-    <section class="wrap vs-intro">
-      <h1>Customer interview analysis, in one place.</h1>
-      <p class="lead">Vaundro keeps every customer interview searchable and turns what people said into evidence you can count and quote. Run it on your own server for free, or use the hosted service.</p>
-    </section>
-
-    <section class="wrap vs-sec" aria-labelledby="s0-title">
-      <h2 class="big" id="s0-title">From transcript to answer</h2>
-      <ul>
-          <li>Upload transcripts from Zoom, Teams, Google Meet, Otter, Fireflies, Grain, Granola, Tactiq, Fathom or tl;dv exports, or paste them. A preview shows what will be saved before anything is.</li>
-          <li>Highlight the quotes that matter and tag them.</li>
-          <li>See how many highlights, interviews and participants each tag has.</li>
-          <li>Search across every transcript and highlight.</li>
-          <li>Ask a question and get an answer with quotes, each checked against the transcript it came from.</li>
-      </ul>
-    </section>
-    <section class="wrap vs-sec" aria-labelledby="s1-title">
-      <h2 class="big" id="s1-title">AI that you control</h2>
-      <ul>
-          <li>You bring your own key: Anthropic, Azure OpenAI or any OpenAI-compatible service, or a local model.</li>
-          <li>Your provider bills you directly. Vaundro sells no AI credits and no plan includes AI usage.</li>
-          <li>Without a key, everything except AI still works.</li>
-      </ul>
-    </section>
-    <section class="wrap vs-sec" aria-labelledby="s2-title">
-      <h2 class="big" id="s2-title">Moving from another tool</h2>
-      <ul>
-          <li>Dovetail: export highlights as CSV and transcripts as .vtt, then use Import from Dovetail.</li>
-          <li>Other tools: upload exported transcripts in bulk. Highlights and tags from other tools don't come with them.</li>
-      </ul>
-    </section>
-
-    <section class="wrap vs-sec" aria-labelledby="faq-title">
-      <h2 class="big" id="faq-title">Questions</h2>
-      <h3>Can it analyse recordings, not only transcripts?</h3>
-      <p>Yes, when transcription is turned on: it runs on your own server, tells speakers apart and deletes the recording once the transcript is made. Hosted plans include monthly transcription hours.</p>
-      <h3>How is it priced?</h3>
-      <p>Free to self-host. Hosted plans cost $29, $89 and $199 a month, never per seat, with a 14-day free trial. Viewers are free on every plan.</p>
-      <h3>Is there a demo?</h3>
-      <p>Yes: <a href="https://demo.vaundro.com/">demo.vaundro.com</a> opens a throwaway account with five made-up exit interviews.</p>
-      <div class="cta vs-cta">
-        <!-- release:if not paid_plans (off)
-        <a class="btn primary" href="/#pricing">Hosted plans open 7 January</a>
-        release:end -->
-        <!-- release:if paid_plans -->
-        <a class="btn primary" href="https://app.vaundro.com/signup">Start free trial</a>
-        <!-- release:end -->
-        <a class="btn" href="https://demo.vaundro.com/">Try the demo</a>
-        <!-- release:if repo_public | repo_url=https://github.com/launchtik/vaundro
-        <a class="btn" href="{{repo_url}}#quick-start-docker">Self-host for free</a>
-        release:then -->
-        <a class="btn" href="https://github.com/launchtik/vaundro#quick-start-docker">Self-host for free</a>
-        <!-- release:end -->
+    <div class="wrap ref post">
+      <div class="ref-head">
+        <p class="label">Use case</p>
+        <h1>Customer interview analysis, in one place.</h1>
+        <p class="lead">Vaundro keeps every customer interview searchable and turns what people said into evidence you can count and quote. Run it on your own server for free, or use the hosted service.</p>
       </div>
-    </section>
+      <nav class="toc" aria-label="On this page">
+        <p>On this page</p>
+        <ol>
+          <li><a href="#s0-title">From transcript to answer</a></li>
+          <li><a href="#s1-title">AI that you control</a></li>
+          <li><a href="#s2-title">Moving from another tool</a></li>
+          <li><a href="#faq-title">Questions</a></li>
+        </ol>
+      </nav>
+      <div class="post-body">
+      <section class="vs-sec" aria-labelledby="s0-title">
+        <h2 class="big" id="s0-title">From transcript to answer</h2>
+        <ul>
+            <li>Upload transcripts from Zoom, Teams, Google Meet, Otter, Fireflies, Grain, Granola, Tactiq, Fathom or tl;dv exports, or paste them. A preview shows what will be saved before anything is.</li>
+            <li>Highlight the quotes that matter and tag them.</li>
+            <li>See how many highlights, interviews and participants each tag has.</li>
+            <li>Search across every transcript and highlight.</li>
+            <li>Ask a question and get an answer with quotes, each checked against the transcript it came from.</li>
+        </ul>
+      </section>
+      <section class="vs-sec" aria-labelledby="s1-title">
+        <h2 class="big" id="s1-title">AI that you control</h2>
+        <ul>
+            <li>You bring your own key: Anthropic, Azure OpenAI or any OpenAI-compatible service, or a local model.</li>
+            <li>Your provider bills you directly. Vaundro sells no AI credits and no plan includes AI usage.</li>
+            <li>Without a key, everything except AI still works.</li>
+        </ul>
+      </section>
+      <section class="vs-sec" aria-labelledby="s2-title">
+        <h2 class="big" id="s2-title">Moving from another tool</h2>
+        <ul>
+            <li>Dovetail: export highlights as CSV and transcripts as .vtt, then use Import from Dovetail.</li>
+            <li>Other tools: upload exported transcripts in bulk. Highlights and tags from other tools don't come with them.</li>
+        </ul>
+      </section>
+
+      <section class="vs-sec" aria-labelledby="faq-title">
+        <h2 class="big" id="faq-title">Questions</h2>
+        <h3>Can it analyse recordings, not only transcripts?</h3>
+        <p>Yes, when transcription is turned on: it runs on your own server, tells speakers apart and deletes the recording once the transcript is made. Hosted plans include monthly transcription hours.</p>
+        <h3>How is it priced?</h3>
+        <p>Free to self-host. Hosted plans cost $29, $89 and $199 a month, never per seat, with a 14-day free trial. Viewers are free on every plan.</p>
+        <h3>Is there a demo?</h3>
+        <p>Yes: <a href="https://demo.vaundro.com/">demo.vaundro.com</a> opens a throwaway account with five made-up exit interviews.</p>
+        <div class="cta vs-cta">
+          <!-- release:if not paid_plans (off)
+          <a class="btn primary" href="/#pricing">Hosted plans open 7 January</a>
+          release:end -->
+          <!-- release:if paid_plans -->
+          <a class="btn primary" href="https://app.vaundro.com/signup">Start free trial</a>
+          <!-- release:end -->
+          <a class="btn" href="https://demo.vaundro.com/">Try the demo</a>
+          <!-- release:if repo_public | repo_url=https://github.com/launchtik/vaundro
+          <a class="btn" href="{{repo_url}}#quick-start-docker">Self-host for free</a>
+          release:then -->
+          <a class="btn" href="https://github.com/launchtik/vaundro#quick-start-docker">Self-host for free</a>
+          <!-- release:end -->
+        </div>
+      </section>
+      </div>
+    </div>
   </main>
 
   <footer>
@@ -237,7 +250,7 @@
       <!-- footer:end -->
     </div>
   </footer>
-  <script src="smooth-scroll.js?v=486e7535" defer></script>
-  <script src="pages.js?v=486e7535" defer></script>
+  <script src="smooth-scroll.js?v=194ea5db" defer></script>
+  <script src="pages.js?v=194ea5db" defer></script>
 </body>
 </html>

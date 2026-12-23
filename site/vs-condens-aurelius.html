@@ -57,8 +57,8 @@
     "dateModified": "2026-12-15"
   }
   </script>
-  <link rel="stylesheet" href="style.css?v=486e7535">
-  <link rel="stylesheet" href="pages.css?v=486e7535">
+  <link rel="stylesheet" href="style.css?v=194ea5db">
+  <link rel="stylesheet" href="pages.css?v=194ea5db">
   <!-- release:if analytics | app_counter_url=https://app.vaundro.com/e | counter_url=https://demo.vaundro.com/e
   <meta name="vaundro-counter" content="{{counter_url}}">
   <meta name="vaundro-counter" content="{{app_counter_url}}">
@@ -93,201 +93,213 @@
   </header>
 
   <main>
-    <section class="wrap vs-intro">
-      <h1>Vaundro, Condens and Aurelius, side by side.</h1>
-      <p class="lead">All three keep interviews, highlights and tags in one searchable place.
-        Condens and Aurelius are hosted services with transcription and AI included in the
-        price. Vaundro is open source: you can run it on your own server for free, transcribe
-        there, and use AI on your own key. This page shows where each one is stronger.</p>
-      <p class="checked">Condens and Aurelius details come from their own pricing pages, help
-        centres and security pages, checked on 14 December 2026. Prices change, so check
-        <a href="https://condens.io/pricing/">Condens pricing</a> and
-        <a href="https://www.aureliuslab.com/pricing">Aurelius pricing</a> before you decide.</p>
-    </section>
-
-    <section class="wrap vs-sec" aria-labelledby="glance-title">
-      <h2 class="big" id="glance-title">At a glance</h2>
-      <div class="compare-wrap" role="region" aria-label="At a glance, comparison table" tabindex="0">
-        <table class="compare vs-table vs-table-3 stack">
-          <thead>
-            <tr><th scope="col"><span class="sr">Topic</span></th>
-              <th scope="col" class="hot">Vaundro</th>
-              <th scope="col">Condens</th>
-              <th scope="col">Aurelius</th></tr>
-          </thead>
-          <tbody>
-            <tr><th scope="row">Price</th>
-              <!-- release:if not paid_plans (off)
-              <td data-label="Vaundro" class="hot">Free to self-host. Hosted plans at $29, $89 and $199 a month or $290, $890 and $1,990 a year, never per seat, with a 14-day free trial. Launch price for founding customers: $19, $59 and $149 a month for the first 12 months, or $190, $590 and $1,490 for the first year on a yearly plan.</td>
-              release:end -->
-              <!-- release:if paid_plans -->
-              <td data-label="Vaundro" class="hot">Free to self-host. Hosted plans cost $29, $89 and $199 a month or $290, $890 and $1,990 a year, never per seat, with a 14-day free trial. Launch price for founding customers: $19, $59 and $149 a month for the first 12 months, or $190, $590 and $1,490 for the first year on a yearly plan.</td>
-              <!-- release:end -->
-              <td data-label="Condens">Lite: €15 a month (or €165 a year) for 1 contributor, €15 a month per extra one. Business: €500 a month, paid yearly, for 5 contributors, €85 a month per extra one. Enterprise: contact sales.</td>
-              <td data-label="Aurelius">Professional: $49 a month, billed yearly. Premium: $199 a month, billed yearly. Enterprise: contact sales.</td></tr>
-            <tr><th scope="row">People</th>
-              <td data-label="Vaundro" class="hot">Self-hosted: unlimited. Hosted: 3 editors on Starter, unlimited on Team and Business. Viewers free on every plan.</td>
-              <td data-label="Condens">Priced per contributor. No viewers on Lite; unlimited viewers on Business and Enterprise.</td>
-              <td data-label="Aurelius">Unlimited users on every plan.</td></tr>
-            <tr><th scope="row">Transcription</th>
-              <!-- release:if not paid_plans (off)
-              <td data-label="Vaundro" class="hot">Optional, with speakers, made by open speech models on the server that runs Vaundro, so recordings don't go to a transcription company. The recording is deleted once its transcript is made. The default model covers 99 languages, but accuracy is measured on English only so far.</td>
-              release:end -->
-              <!-- release:if paid_plans -->
-              <td data-label="Vaundro" class="hot">Hosted plans include 10 hours a month on Starter, 40 on Team and 150 on Business. Self-hosters can turn on transcription on their server. Vaundro deletes the recording after transcription.</td>
-              <!-- release:end -->
-              <td data-label="Condens">Unlimited on every plan, with speaker detection. Its help centre lists 83 languages and regional variants, and multi-language sessions.</td>
-              <td data-label="Aurelius">Included on every plan, in over 180 languages, with no limits stated.</td></tr>
-            <tr><th scope="row">AI</th>
-              <td data-label="Vaundro" class="hot">Themes, interview summaries and answers with quotes checked against the transcript, on your own key: Anthropic, OpenAI, Azure OpenAI, or a local model through Ollama or any OpenAI-compatible server. Your provider bills you, or nothing does if the model is local; no credits from us.</td>
-              <td data-label="Condens">Included in the price. Lite has limited AI questions and analysis for small datasets; Business and Enterprise have unlimited AI questions. Runs on Microsoft Azure, Google Cloud and AWS, and Condens says your data isn't used for training.</td>
-              <td data-label="Aurelius">"AI Assist" summaries and key themes on every plan. Summaries across several datasets on Premium and Enterprise are marked "coming soon".</td></tr>
-            <tr><th scope="row">Choice of AI model</th>
-              <td data-label="Vaundro" class="hot">Anthropic, OpenAI, Azure OpenAI, or any OpenAI-compatible server such as Ollama, vLLM or LM Studio. AWS Bedrock and others through a LiteLLM proxy.</td>
-              <td data-label="Condens">Enterprise can connect a company LLM through a custom MCP connection.</td>
-              <td data-label="Aurelius">Not mentioned on its pricing page.</td></tr>
-            <tr><th scope="row">Self-hosting</th>
-              <td data-label="Vaundro" class="hot">Yes, with Docker Compose.</td>
-              <td data-label="Condens">Not offered on its pricing or security pages.</td>
-              <td data-label="Aurelius">Not offered on its pricing page, which asks you to get in touch if you need a "private cloud version".</td></tr>
-            <tr><th scope="row">Source code</th>
-              <td data-label="Vaundro" class="hot">Open source, AGPL-3.0.</td>
-              <td data-label="Condens">Closed source.</td>
-              <td data-label="Aurelius">Closed source.</td></tr>
-            <tr><th scope="row">Video clips and highlight reels</th>
-              <td data-label="Vaundro" class="hot">Not yet. Highlights are text quotes.</td>
-              <td data-label="Condens">Every plan.</td>
-              <td data-label="Aurelius">Every plan.</td></tr>
-            <tr><th scope="row">Integrations</th>
-              <td data-label="Vaundro" class="hot">No direct integrations yet. You upload transcript files from Zoom, Meet, Teams, Otter, Fireflies, Grain, Granola and Tactiq, or paste transcripts from Fathom and tl;dv. Plus a Dovetail importer, a JSON API and a read-only MCP server, on every install.</td>
-              <td data-label="Condens">Basic integrations on Lite. Advanced integrations and a ChatGPT and Claude connection on Business. An API on Enterprise.</td>
-              <td data-label="Aurelius">Zapier on Premium; Jira on Enterprise.</td></tr>
-            <tr><th scope="row">Single sign-on</th>
-              <td data-label="Vaundro" class="hot">Not yet.</td>
-              <td data-label="Condens">An add-on on Business, included on Enterprise.</td>
-              <td data-label="Aurelius">Enterprise.</td></tr>
-            <tr><th scope="row">Audit log</th>
-              <td data-label="Vaundro" class="hot">Included, plus a log of who opened each transcript.</td>
-              <td data-label="Condens">Not mentioned on its pricing page.</td>
-              <td data-label="Aurelius">Not mentioned on its pricing page.</td></tr>
-            <tr><th scope="row">Security reports</th>
-              <td data-label="Vaundro" class="hot">None. Self-hosted, it runs under your own controls.</td>
-              <td data-label="Condens">SOC 2 Type 2, and HIPAA as an add-on on Business.</td>
-              <td data-label="Aurelius">Its security overview, dated July 2024, says SOC 2 Type 2 was in progress.</td></tr>
-            <tr><th scope="row">Where data lives</th>
-              <td data-label="Vaundro" class="hot">Self-hosted: your own server. Hosted: Railway, US East.</td>
-              <td data-label="Condens">The US or the EU, chosen when the account is made.</td>
-              <td data-label="Aurelius">Microsoft Azure in the US, per its July 2024 security overview.</td></tr>
-          </tbody>
-        </table>
+    <div class="wrap ref post">
+      <div class="ref-head">
+        <p class="label">Compare</p>
+        <h1>Vaundro, Condens and Aurelius, side by side.</h1>
+        <p class="lead">All three keep interviews, highlights and tags in one searchable place.
+          Condens and Aurelius are hosted services with transcription and AI included in the
+          price. Vaundro is open source: you can run it on your own server for free, transcribe
+          there, and use AI on your own key. This page shows where each one is stronger.</p>
+        <p class="checked">Condens and Aurelius details come from their own pricing pages, help
+          centres and security pages, checked on 14 December 2026. Prices change, so check
+          <a href="https://condens.io/pricing/">Condens pricing</a> and
+          <a href="https://www.aureliuslab.com/pricing">Aurelius pricing</a> before you decide.</p>
       </div>
-      <p class="note">For five researchers over a year: Aurelius Professional is $588, AI and
-        transcription included, with no limit on users. Condens Lite is €900 at monthly prices,
-        with no viewers; Condens Business is €6,000 with unlimited viewers. Hosted Vaundro
-        <!-- release:if not paid_plans (off)
-        Team is planned at $890 paid yearly, or $590 for a founding customer's first year at the
-        release:end -->
-        <!-- release:if paid_plans -->
-        Team costs $890 paid yearly, or $590 for a founding customer's first year at the
-        <!-- release:end -->
-        yearly launch price, plus what your AI provider charges. Self-hosted Vaundro costs
-        your server, plus your AI provider if you use one.</p>
-    </section>
-
-    <section class="wrap vs-sec vs-sides" aria-label="Strengths of each">
-      <div class="side">
-        <h2 class="big">Where Vaundro is ahead</h2>
-        <ul>
-          <li><strong>Your own server.</strong> Neither Condens nor Aurelius offers self-hosting.
-            Self-hosted Vaundro keeps interviews on your server; they leave it only when you
-            send them to your AI provider or connect an assistant.</li>
-          <li><strong>Recordings stay with you.</strong> Self-hosted, transcription runs on your own
-            server, so recordings never go to a transcription company, and each one is deleted once
-            its transcript is made.</li>
-          <li><strong>Open code.</strong> Read it, change it, run it on your own terms.</li>
-          <li><strong>AI on your terms.</strong> Your key, your provider's rates and your
-            provider's terms. Without a key, everything except AI still works.</li>
-          <li><strong>Free viewers on every plan.</strong> Stakeholders who only read never
-            take up a paid place, which Condens Lite doesn't offer.</li>
-          <li><strong>Logs in the free version.</strong> Roles, an activity log and a
-            transcript access log come with every install.</li>
-        </ul>
-      </div>
-      <div class="side">
-        <h2 class="big">Where they are ahead</h2>
-        <ul>
+      <nav class="toc" aria-label="On this page">
+        <p>On this page</p>
+        <ol>
+          <li><a href="#glance-title">At a glance</a></li>
+          <li><a href="#move-title">Moving your research</a></li>
+          <li><a href="#fit-title">Which one fits</a></li>
+        </ol>
+      </nav>
+      <div class="post-body">
+      <section class="vs-sec" aria-labelledby="glance-title">
+        <h2 class="big" id="glance-title">At a glance</h2>
+        <div class="compare-wrap" role="region" aria-label="At a glance, comparison table" tabindex="0">
+          <table class="compare vs-table vs-table-3 stack">
+            <thead>
+              <tr><th scope="col"><span class="sr">Topic</span></th>
+                <th scope="col" class="hot">Vaundro</th>
+                <th scope="col">Condens</th>
+                <th scope="col">Aurelius</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">Price</th>
+                <!-- release:if not paid_plans (off)
+                <td data-label="Vaundro" class="hot">Free to self-host. Hosted plans at $29, $89 and $199 a month or $290, $890 and $1,990 a year, never per seat, with a 14-day free trial. Launch price for founding customers: $19, $59 and $149 a month for the first 12 months, or $190, $590 and $1,490 for the first year on a yearly plan.</td>
+                release:end -->
+                <!-- release:if paid_plans -->
+                <td data-label="Vaundro" class="hot">Free to self-host. Hosted plans cost $29, $89 and $199 a month or $290, $890 and $1,990 a year, never per seat, with a 14-day free trial. Launch price for founding customers: $19, $59 and $149 a month for the first 12 months, or $190, $590 and $1,490 for the first year on a yearly plan.</td>
+                <!-- release:end -->
+                <td data-label="Condens">Lite: €15 a month (or €165 a year) for 1 contributor, €15 a month per extra one. Business: €500 a month, paid yearly, for 5 contributors, €85 a month per extra one. Enterprise: contact sales.</td>
+                <td data-label="Aurelius">Professional: $49 a month, billed yearly. Premium: $199 a month, billed yearly. Enterprise: contact sales.</td></tr>
+              <tr><th scope="row">People</th>
+                <td data-label="Vaundro" class="hot">Self-hosted: unlimited. Hosted: 3 editors on Starter, unlimited on Team and Business. Viewers free on every plan.</td>
+                <td data-label="Condens">Priced per contributor. No viewers on Lite; unlimited viewers on Business and Enterprise.</td>
+                <td data-label="Aurelius">Unlimited users on every plan.</td></tr>
+              <tr><th scope="row">Transcription</th>
+                <!-- release:if not paid_plans (off)
+                <td data-label="Vaundro" class="hot">Optional, with speakers, made by open speech models on the server that runs Vaundro, so recordings don't go to a transcription company. The recording is deleted once its transcript is made. The default model covers 99 languages, but accuracy is measured on English only so far.</td>
+                release:end -->
+                <!-- release:if paid_plans -->
+                <td data-label="Vaundro" class="hot">Hosted plans include 10 hours a month on Starter, 40 on Team and 150 on Business. Self-hosters can turn on transcription on their server. Vaundro deletes the recording after transcription.</td>
+                <!-- release:end -->
+                <td data-label="Condens">Unlimited on every plan, with speaker detection. Its help centre lists 83 languages and regional variants, and multi-language sessions.</td>
+                <td data-label="Aurelius">Included on every plan, in over 180 languages, with no limits stated.</td></tr>
+              <tr><th scope="row">AI</th>
+                <td data-label="Vaundro" class="hot">Themes, interview summaries and answers with quotes checked against the transcript, on your own key: Anthropic, OpenAI, Azure OpenAI, or a local model through Ollama or any OpenAI-compatible server. Your provider bills you, or nothing does if the model is local; no credits from us.</td>
+                <td data-label="Condens">Included in the price. Lite has limited AI questions and analysis for small datasets; Business and Enterprise have unlimited AI questions. Runs on Microsoft Azure, Google Cloud and AWS, and Condens says your data isn't used for training.</td>
+                <td data-label="Aurelius">"AI Assist" summaries and key themes on every plan. Summaries across several datasets on Premium and Enterprise are marked "coming soon".</td></tr>
+              <tr><th scope="row">Choice of AI model</th>
+                <td data-label="Vaundro" class="hot">Anthropic, OpenAI, Azure OpenAI, or any OpenAI-compatible server such as Ollama, vLLM or LM Studio. AWS Bedrock and others through a LiteLLM proxy.</td>
+                <td data-label="Condens">Enterprise can connect a company LLM through a custom MCP connection.</td>
+                <td data-label="Aurelius">Not mentioned on its pricing page.</td></tr>
+              <tr><th scope="row">Self-hosting</th>
+                <td data-label="Vaundro" class="hot">Yes, with Docker Compose.</td>
+                <td data-label="Condens">Not offered on its pricing or security pages.</td>
+                <td data-label="Aurelius">Not offered on its pricing page, which asks you to get in touch if you need a "private cloud version".</td></tr>
+              <tr><th scope="row">Source code</th>
+                <td data-label="Vaundro" class="hot">Open source, AGPL-3.0.</td>
+                <td data-label="Condens">Closed source.</td>
+                <td data-label="Aurelius">Closed source.</td></tr>
+              <tr><th scope="row">Video clips and highlight reels</th>
+                <td data-label="Vaundro" class="hot">Not yet. Highlights are text quotes.</td>
+                <td data-label="Condens">Every plan.</td>
+                <td data-label="Aurelius">Every plan.</td></tr>
+              <tr><th scope="row">Integrations</th>
+                <td data-label="Vaundro" class="hot">No direct integrations yet. You upload transcript files from Zoom, Meet, Teams, Otter, Fireflies, Grain, Granola and Tactiq, or paste transcripts from Fathom and tl;dv. Plus a Dovetail importer, a JSON API and a read-only MCP server, on every install.</td>
+                <td data-label="Condens">Basic integrations on Lite. Advanced integrations and a ChatGPT and Claude connection on Business. An API on Enterprise.</td>
+                <td data-label="Aurelius">Zapier on Premium; Jira on Enterprise.</td></tr>
+              <tr><th scope="row">Single sign-on</th>
+                <td data-label="Vaundro" class="hot">Not yet.</td>
+                <td data-label="Condens">An add-on on Business, included on Enterprise.</td>
+                <td data-label="Aurelius">Enterprise.</td></tr>
+              <tr><th scope="row">Audit log</th>
+                <td data-label="Vaundro" class="hot">Included, plus a log of who opened each transcript.</td>
+                <td data-label="Condens">Not mentioned on its pricing page.</td>
+                <td data-label="Aurelius">Not mentioned on its pricing page.</td></tr>
+              <tr><th scope="row">Security reports</th>
+                <td data-label="Vaundro" class="hot">None. Self-hosted, it runs under your own controls.</td>
+                <td data-label="Condens">SOC 2 Type 2, and HIPAA as an add-on on Business.</td>
+                <td data-label="Aurelius">Its security overview, dated July 2024, says SOC 2 Type 2 was in progress.</td></tr>
+              <tr><th scope="row">Where data lives</th>
+                <td data-label="Vaundro" class="hot">Self-hosted: your own server. Hosted: Railway, US East.</td>
+                <td data-label="Condens">The US or the EU, chosen when the account is made.</td>
+                <td data-label="Aurelius">Microsoft Azure in the US, per its July 2024 security overview.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note">For five researchers over a year: Aurelius Professional is $588, AI and
+          transcription included, with no limit on users. Condens Lite is €900 at monthly prices,
+          with no viewers; Condens Business is €6,000 with unlimited viewers. Hosted Vaundro
           <!-- release:if not paid_plans (off)
-          <li><strong>Transcription with no setup.</strong> Both transcribe on every plan, in
-            many languages: Aurelius says over 180. Vaundro's transcription is something you
-            switch on, it needs a few GB of memory on your server, and its accuracy is
-            measured on English only so far.</li>
+          Team is planned at $890 paid yearly, or $590 for a founding customer's first year at the
           release:end -->
           <!-- release:if paid_plans -->
-          <li><strong>Transcription languages.</strong> Aurelius lists over 180 languages. Vaundro has measured accuracy only in English so far.</li>
+          Team costs $890 paid yearly, or $590 for a founding customer's first year at the
           <!-- release:end -->
-          <li><strong>Price for a team, with AI included.</strong> Aurelius Professional costs
-            less a year than hosted Vaundro Team and includes AI. Vaundro's AI is billed
-            separately by your provider.</li>
-          <li><strong>Video.</strong> Both make clips and highlight reels from recordings.
-            Vaundro doesn't yet.</li>
-          <li><strong>Enterprise needs.</strong> Single sign-on on higher plans, a US or EU
-            data region and a SOC 2 Type 2 report at Condens.</li>
-          <!-- release:if not paid_plans (off)
-          <li><strong>Maturity.</strong> Vaundro is a new project at version 0.1, and hosted
-            Vaundro opens on 7 January 2027.</li>
-          release:end -->
-          <!-- release:if paid_plans -->
-          <li><strong>Maturity.</strong> Vaundro is a new project at version 0.1.</li>
-          <!-- release:end -->
-        </ul>
-      </div>
-    </section>
+          yearly launch price, plus what your AI provider charges. Self-hosted Vaundro costs
+          your server, plus your AI provider if you use one.</p>
+      </section>
 
-    <section class="wrap vs-sec" aria-labelledby="move-title">
-      <h2 class="big" id="move-title">Moving your research</h2>
-      <p class="sub">Vaundro has no importer for Condens or Aurelius yet. If you can export
-        your transcripts as <code>.vtt</code>, <code>.srt</code>, <code>.docx</code>,
-        <code>.txt</code>, <code>.md</code>, <code>.json</code> or <code>.csv</code> files, you can upload many at once, but
-        highlights and tags won't come with them.</p>
-    </section>
-
-    <section class="wrap vs-sec" aria-labelledby="fit-title">
-      <h2 class="big" id="fit-title">Which one fits</h2>
-      <div class="vs-sides">
+      <section class="vs-sec vs-sides" aria-label="Strengths of each">
         <div class="side">
-          <h3>Vaundro is a good fit if</h3>
+          <h2 class="big">Where Vaundro is ahead</h2>
           <ul>
-            <li>your interviews or recordings have to stay on a server you control,</li>
-            <li>you'd rather use your own AI key than pay for AI inside a plan,</li>
-            <li>you want open-source software you can read and change.</li>
+            <li><strong>Your own server.</strong> Neither Condens nor Aurelius offers self-hosting.
+              Self-hosted Vaundro keeps interviews on your server; they leave it only when you
+              send them to your AI provider or connect an assistant.</li>
+            <li><strong>Recordings stay with you.</strong> Self-hosted, transcription runs on your own
+              server, so recordings never go to a transcription company, and each one is deleted once
+              its transcript is made.</li>
+            <li><strong>Open code.</strong> Read it, change it, run it on your own terms.</li>
+            <li><strong>AI on your terms.</strong> Your key, your provider's rates and your
+              provider's terms. Without a key, everything except AI still works.</li>
+            <li><strong>Free viewers on every plan.</strong> Stakeholders who only read never
+              take up a paid place, which Condens Lite doesn't offer.</li>
+            <li><strong>Logs in the free version.</strong> Roles, an activity log and a
+              transcript access log come with every install.</li>
           </ul>
         </div>
         <div class="side">
-          <h3>Condens or Aurelius is a better fit if</h3>
+          <h2 class="big">Where they are ahead</h2>
           <ul>
             <!-- release:if not paid_plans (off)
-            <li>you want transcription in many languages with no server to set up,</li>
+            <li><strong>Transcription with no setup.</strong> Both transcribe on every plan, in
+              many languages: Aurelius says over 180. Vaundro's transcription is something you
+              switch on, it needs a few GB of memory on your server, and its accuracy is
+              measured on English only so far.</li>
             release:end -->
-            <li>you need video clips, highlight reels or single sign-on today,</li>
-            <li>you want one price that includes AI.</li>
+            <!-- release:if paid_plans -->
+            <li><strong>Transcription languages.</strong> Aurelius lists over 180 languages. Vaundro has measured accuracy only in English so far.</li>
+            <!-- release:end -->
+            <li><strong>Price for a team, with AI included.</strong> Aurelius Professional costs
+              less a year than hosted Vaundro Team and includes AI. Vaundro's AI is billed
+              separately by your provider.</li>
+            <li><strong>Video.</strong> Both make clips and highlight reels from recordings.
+              Vaundro doesn't yet.</li>
+            <li><strong>Enterprise needs.</strong> Single sign-on on higher plans, a US or EU
+              data region and a SOC 2 Type 2 report at Condens.</li>
+            <!-- release:if not paid_plans (off)
+            <li><strong>Maturity.</strong> Vaundro is a new project at version 0.1, and hosted
+              Vaundro opens on 7 January 2027.</li>
+            release:end -->
+            <!-- release:if paid_plans -->
+            <li><strong>Maturity.</strong> Vaundro is a new project at version 0.1.</li>
+            <!-- release:end -->
           </ul>
         </div>
+      </section>
+
+      <section class="vs-sec" aria-labelledby="move-title">
+        <h2 class="big" id="move-title">Moving your research</h2>
+        <p class="sub">Vaundro has no importer for Condens or Aurelius yet. If you can export
+          your transcripts as <code>.vtt</code>, <code>.srt</code>, <code>.docx</code>,
+          <code>.txt</code>, <code>.md</code>, <code>.json</code> or <code>.csv</code> files, you can upload many at once, but
+          highlights and tags won't come with them.</p>
+      </section>
+
+      <section class="vs-sec" aria-labelledby="fit-title">
+        <h2 class="big" id="fit-title">Which one fits</h2>
+        <div class="vs-sides">
+          <div class="side">
+            <h3>Vaundro is a good fit if</h3>
+            <ul>
+              <li>your interviews or recordings have to stay on a server you control,</li>
+              <li>you'd rather use your own AI key than pay for AI inside a plan,</li>
+              <li>you want open-source software you can read and change.</li>
+            </ul>
+          </div>
+          <div class="side">
+            <h3>Condens or Aurelius is a better fit if</h3>
+            <ul>
+              <!-- release:if not paid_plans (off)
+              <li>you want transcription in many languages with no server to set up,</li>
+              release:end -->
+              <li>you need video clips, highlight reels or single sign-on today,</li>
+              <li>you want one price that includes AI.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="cta vs-cta">
+          <!-- release:if not paid_plans (off)
+          <a class="btn primary" href="/#pricing">Hosted plans open 7 January</a>
+          release:end -->
+          <!-- release:if paid_plans -->
+          <a class="btn primary" href="https://app.vaundro.com/signup">Start free trial</a>
+          <!-- release:end -->
+          <a class="btn" href="https://demo.vaundro.com/">Try the demo</a>
+          <!-- release:if repo_public | repo_url=https://github.com/launchtik/vaundro
+          <a class="btn" href="{{repo_url}}#quick-start-docker">Self-host for free</a>
+          release:then -->
+          <a class="btn" href="https://github.com/launchtik/vaundro#quick-start-docker">Self-host for free</a>
+          <!-- release:end -->
+        </div>
+      </section>
       </div>
-      <div class="cta vs-cta">
-        <!-- release:if not paid_plans (off)
-        <a class="btn primary" href="/#pricing">Hosted plans open 7 January</a>
-        release:end -->
-        <!-- release:if paid_plans -->
-        <a class="btn primary" href="https://app.vaundro.com/signup">Start free trial</a>
-        <!-- release:end -->
-        <a class="btn" href="https://demo.vaundro.com/">Try the demo</a>
-        <!-- release:if repo_public | repo_url=https://github.com/launchtik/vaundro
-        <a class="btn" href="{{repo_url}}#quick-start-docker">Self-host for free</a>
-        release:then -->
-        <a class="btn" href="https://github.com/launchtik/vaundro#quick-start-docker">Self-host for free</a>
-        <!-- release:end -->
-      </div>
-    </section>
+    </div>
   </main>
 
   <footer>
@@ -381,7 +393,7 @@
       </div>
     </div>
   </footer>
-  <script src="smooth-scroll.js?v=486e7535" defer></script>
-  <script src="pages.js?v=486e7535" defer></script>
+  <script src="smooth-scroll.js?v=194ea5db" defer></script>
+  <script src="pages.js?v=194ea5db" defer></script>
 </body>
 </html>

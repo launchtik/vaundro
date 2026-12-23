@@ -1,12 +1,19 @@
-/* Reference pages (security, data, about, roadmap): the contents rail. The section you are
+/* Reference and article pages: the contents rail. The section you are
    reading is marked in the contents with a dot, and the rail beside them inks down as you read.
    Only on wide screens, where the contents stay in view (pages.css hides the rail otherwise). */
 (function () {
   "use strict";
   var toc = document.querySelector(".toc");
-  var secs = [].slice.call(document.querySelectorAll(".prose section[id]"));
-  if (!toc || !secs.length) return;
-  var links = secs.map(function (s) { return toc.querySelector('a[href="#' + s.id + '"]'); });
+  if (!toc) return;
+  // Each contents link points at a section, or at a heading inside one (the article pages).
+  var links = [].slice.call(toc.querySelectorAll('a[href^="#"]'));
+  var secs = links.map(function (a) {
+    var t = document.getElementById(a.getAttribute("href").slice(1));
+    return t && t.closest("section");
+  });
+  links = links.filter(function (a, k) { return secs[k]; });
+  secs = secs.filter(Boolean);
+  if (!secs.length) return;
   var rider = document.createElement("span");
   rider.className = "rider";
   rider.setAttribute("aria-hidden", "true");

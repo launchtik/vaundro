@@ -41,8 +41,8 @@
     "dateModified": "2026-12-22"
   }
   </script>
-  <link rel="stylesheet" href="style.css?v=486e7535">
-  <link rel="stylesheet" href="pages.css?v=486e7535">
+  <link rel="stylesheet" href="style.css?v=194ea5db">
+  <link rel="stylesheet" href="pages.css?v=194ea5db">
   <!-- release:if analytics | app_counter_url=https://app.vaundro.com/e | counter_url=https://demo.vaundro.com/e
   <meta name="vaundro-counter" content="{{counter_url}}">
   <meta name="vaundro-counter" content="{{app_counter_url}}">
@@ -77,130 +77,143 @@
   </header>
 
   <main>
-    <section class="wrap vs-intro">
-      <h1>Moving from Dovetail to Vaundro.</h1>
-      <p class="lead">You can bring a Dovetail project's transcripts, highlights and tags into
-        Vaundro in a few steps, and check everything on a preview before it's saved. Some
-        things don't come across. This guide says which, so you can decide before you start.</p>
-      <p class="checked">Dovetail's export steps come from its help page
-        <a href="https://docs.dovetail.com/help/projects/download-project-data">Download project data</a>,
-        read on 22 December 2026. Dovetail may change them, so check that page as you go.</p>
-    </section>
-
-    <section class="wrap vs-sec" aria-labelledby="map-title">
-      <h2 class="big" id="map-title">What comes across</h2>
-      <div class="compare-wrap" role="region" aria-label="What comes across, table" tabindex="0">
-        <table class="compare vs-table stack">
-          <thead>
-            <tr><th scope="col">In Dovetail</th>
-              <th scope="col" class="hot">In Vaundro</th>
-              <th scope="col">How</th></tr>
-          </thead>
-          <tbody>
-            <tr><th scope="row">Transcripts</th>
-              <td data-label="In Vaundro" class="hot">Interviews, with speakers and timestamps where the file has them</td>
-              <td data-label="How">Download each as WebVTT (<code>.vtt</code>), upload many at once</td></tr>
-            <tr><th scope="row">Highlights</th>
-              <td data-label="In Vaundro" class="hot">Highlights on their passage in the transcript</td>
-              <td data-label="How">The project's highlights CSV, through <strong>Import from Dovetail</strong></td></tr>
-            <tr><th scope="row">Tags on highlights</th>
-              <td data-label="In Vaundro" class="hot">Tags, with counts of highlights, interviews and participants</td>
-              <td data-label="How">Read from the highlights CSV</td></tr>
-            <tr><th scope="row">Videos and audio</th>
-              <td data-label="In Vaundro" class="hot">A new transcript, made by Vaundro; the recording is deleted afterwards</td>
-              <td data-label="How">Download as MP4 and upload, with transcription on</td></tr>
-            <tr><th scope="row">Docs</th>
-              <td data-label="In Vaundro" class="hot">Not imported</td>
-              <td data-label="How">Keep them as PDF or CSV; rebuild the ones you need as Vaundro reports</td></tr>
-            <tr><th scope="row">Tag boards and groups, fields, comments, Channels</th>
-              <td data-label="In Vaundro" class="hot">Not imported</td>
-              <td data-label="How">No equivalent import. Dovetail's project export leaves out comments and Channels data too</td></tr>
-            <tr><th scope="row">Full project export (<code>.dovetailproject</code>)</th>
-              <td data-label="In Vaundro" class="hot">Can't be read</td>
-              <td data-label="How">Dovetail encrypts it for re-import into Dovetail only</td></tr>
-          </tbody>
-        </table>
+    <div class="wrap ref post">
+      <div class="ref-head">
+        <p class="label">Guide</p>
+        <h1>Moving from Dovetail to Vaundro.</h1>
+        <p class="lead">You can bring a Dovetail project's transcripts, highlights and tags into
+          Vaundro in a few steps, and check everything on a preview before it's saved. Some
+          things don't come across. This guide says which, so you can decide before you start.</p>
+        <p class="checked">Dovetail's export steps come from its help page
+          <a href="https://docs.dovetail.com/help/projects/download-project-data">Download project data</a>,
+          read on 22 December 2026. Dovetail may change them, so check that page as you go.</p>
       </div>
-      <p class="note">Highlight clips and reels don't come across: Vaundro's highlights are
-        text quotes and it doesn't make video clips yet.</p>
-    </section>
+      <nav class="toc" aria-label="On this page">
+        <p>On this page</p>
+        <ol>
+          <li><a href="#map-title">What comes across</a></li>
+          <li><a href="#steps-title">The steps</a></li>
+          <li><a href="#limits-title">Before you rely on it</a></li>
+          <li><a href="#leave-title">And if you leave Vaundro later</a></li>
+        </ol>
+      </nav>
+      <div class="post-body">
+      <section class="vs-sec" aria-labelledby="map-title">
+        <h2 class="big" id="map-title">What comes across</h2>
+        <div class="compare-wrap" role="region" aria-label="What comes across, table" tabindex="0">
+          <table class="compare vs-table stack">
+            <thead>
+              <tr><th scope="col">In Dovetail</th>
+                <th scope="col" class="hot">In Vaundro</th>
+                <th scope="col">How</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">Transcripts</th>
+                <td data-label="In Vaundro" class="hot">Interviews, with speakers and timestamps where the file has them</td>
+                <td data-label="How">Download each as WebVTT (<code>.vtt</code>), upload many at once</td></tr>
+              <tr><th scope="row">Highlights</th>
+                <td data-label="In Vaundro" class="hot">Highlights on their passage in the transcript</td>
+                <td data-label="How">The project's highlights CSV, through <strong>Import from Dovetail</strong></td></tr>
+              <tr><th scope="row">Tags on highlights</th>
+                <td data-label="In Vaundro" class="hot">Tags, with counts of highlights, interviews and participants</td>
+                <td data-label="How">Read from the highlights CSV</td></tr>
+              <tr><th scope="row">Videos and audio</th>
+                <td data-label="In Vaundro" class="hot">A new transcript, made by Vaundro; the recording is deleted afterwards</td>
+                <td data-label="How">Download as MP4 and upload, with transcription on</td></tr>
+              <tr><th scope="row">Docs</th>
+                <td data-label="In Vaundro" class="hot">Not imported</td>
+                <td data-label="How">Keep them as PDF or CSV; rebuild the ones you need as Vaundro reports</td></tr>
+              <tr><th scope="row">Tag boards and groups, fields, comments, Channels</th>
+                <td data-label="In Vaundro" class="hot">Not imported</td>
+                <td data-label="How">No equivalent import. Dovetail's project export leaves out comments and Channels data too</td></tr>
+              <tr><th scope="row">Full project export (<code>.dovetailproject</code>)</th>
+                <td data-label="In Vaundro" class="hot">Can't be read</td>
+                <td data-label="How">Dovetail encrypts it for re-import into Dovetail only</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note">Highlight clips and reels don't come across: Vaundro's highlights are
+          text quotes and it doesn't make video clips yet.</p>
+      </section>
 
-    <section class="wrap vs-sec" aria-labelledby="steps-title">
-      <h2 class="big" id="steps-title">The steps</h2>
-      <h3>1. Download from Dovetail</h3>
-      <ol class="steps">
-        <li><strong>Each transcript:</strong> open the data, choose <strong>···</strong> at the
-          top of the transcript, then <strong>Download transcript</strong> and
-          <strong>WebVTT (.vtt)</strong>.</li>
-        <li><strong>The highlights:</strong> open the project, choose <strong>•••</strong> in the
-          top-right corner, pick highlights as the object type and press
-          <strong>Download</strong>. You get one CSV for the project.</li>
-        <li><strong>Docs you want to keep:</strong> open each as a full page and print it to PDF.</li>
-      </ol>
-      <p class="sub">If transcript downloads are missing, your workspace may have Dovetail's
-        HIPAA add-on, which turns them off. A workspace admin can confirm.</p>
-      <h3>2. Upload the transcripts</h3>
-      <p>In Vaundro, create a project and use <strong>Upload</strong> with all the
-        <code>.vtt</code> files at once. A file whose text is already in the project is held back
-        on a preview page, so nothing is added twice by accident.</p>
-      <h3>3. Import the highlights</h3>
-      <p>On the project page, use <strong>Import from Dovetail</strong> with the CSV and leave
-        <strong>Preview first</strong> on. The preview says how many highlights will land on their
-        passage and why any can't. A highlight is placed when its row names the transcript, or
-        when its quote appears in exactly one transcript. If the CSV names an interview
-        differently, <strong>Match sources to interviews</strong> lets you pick it. Then press
-        <strong>Import</strong>.</p>
-      <h3>4. Check, and undo if needed</h3>
-      <p>Every upload and import is listed under <strong>Past imports</strong>, with what was
-        added, what was skipped and why. <strong>Undo import</strong> moves everything it added to
-        the recycle bin. Importing the same file again adds nothing new.</p>
-    </section>
+      <section class="vs-sec" aria-labelledby="steps-title">
+        <h2 class="big" id="steps-title">The steps</h2>
+        <h3>1. Download from Dovetail</h3>
+        <ol class="steps">
+          <li><strong>Each transcript:</strong> open the data, choose <strong>···</strong> at the
+            top of the transcript, then <strong>Download transcript</strong> and
+            <strong>WebVTT (.vtt)</strong>.</li>
+          <li><strong>The highlights:</strong> open the project, choose <strong>•••</strong> in the
+            top-right corner, pick highlights as the object type and press
+            <strong>Download</strong>. You get one CSV for the project.</li>
+          <li><strong>Docs you want to keep:</strong> open each as a full page and print it to PDF.</li>
+        </ol>
+        <p class="sub">If transcript downloads are missing, your workspace may have Dovetail's
+          HIPAA add-on, which turns them off. A workspace admin can confirm.</p>
+        <h3>2. Upload the transcripts</h3>
+        <p>In Vaundro, create a project and use <strong>Upload</strong> with all the
+          <code>.vtt</code> files at once. A file whose text is already in the project is held back
+          on a preview page, so nothing is added twice by accident.</p>
+        <h3>3. Import the highlights</h3>
+        <p>On the project page, use <strong>Import from Dovetail</strong> with the CSV and leave
+          <strong>Preview first</strong> on. The preview says how many highlights will land on their
+          passage and why any can't. A highlight is placed when its row names the transcript, or
+          when its quote appears in exactly one transcript. If the CSV names an interview
+          differently, <strong>Match sources to interviews</strong> lets you pick it. Then press
+          <strong>Import</strong>.</p>
+        <h3>4. Check, and undo if needed</h3>
+        <p>Every upload and import is listed under <strong>Past imports</strong>, with what was
+          added, what was skipped and why. <strong>Undo import</strong> moves everything it added to
+          the recycle bin. Importing the same file again adds nothing new.</p>
+      </section>
 
-    <section class="wrap vs-sec" aria-labelledby="limits-title">
-      <h2 class="big" id="limits-title">Before you rely on it</h2>
-      <ul>
-        <li><strong>Not yet tried on a real Dovetail export.</strong> The importer has been
-          tested on sample files we made, so its column names are a best guess. If the preview
-          can't find a column, you can type your file's column names into the mapping fields.</li>
-        <li><strong>Some highlights stay unlinked.</strong> A quote edited in Dovetail after it
-          was highlighted, or one found in two transcripts with no transcript named, is kept as a
-          highlight with its source noted, not placed on a passage.</li>
-        <li><strong>Times come from the transcript.</strong> A highlight gets the start time of
-          the transcript line it begins in.</li>
-        <li><strong>Re-transcribed videos won't match old highlights.</strong> Vaundro's
-          transcript of a video has its own wording, so bring the <code>.vtt</code> when you want
-          your Dovetail highlights placed.</li>
-        <li><strong>Hosted limits.</strong> On hosted plans a recording can be up to 100 MB, and
-          its length counts against the plan's transcription hours.</li>
-      </ul>
-      <p class="sub">Try one project first. If something doesn't come across as you expect,
-        email hello@vaundro.com with what you saw; it helps us check the importer against real
-        files.</p>
-    </section>
+      <section class="vs-sec" aria-labelledby="limits-title">
+        <h2 class="big" id="limits-title">Before you rely on it</h2>
+        <ul>
+          <li><strong>Not yet tried on a real Dovetail export.</strong> The importer has been
+            tested on sample files we made, so its column names are a best guess. If the preview
+            can't find a column, you can type your file's column names into the mapping fields.</li>
+          <li><strong>Some highlights stay unlinked.</strong> A quote edited in Dovetail after it
+            was highlighted, or one found in two transcripts with no transcript named, is kept as a
+            highlight with its source noted, not placed on a passage.</li>
+          <li><strong>Times come from the transcript.</strong> A highlight gets the start time of
+            the transcript line it begins in.</li>
+          <li><strong>Re-transcribed videos won't match old highlights.</strong> Vaundro's
+            transcript of a video has its own wording, so bring the <code>.vtt</code> when you want
+            your Dovetail highlights placed.</li>
+          <li><strong>Hosted limits.</strong> On hosted plans a recording can be up to 100 MB, and
+            its length counts against the plan's transcription hours.</li>
+        </ul>
+        <p class="sub">Try one project first. If something doesn't come across as you expect,
+          email hello@vaundro.com with what you saw; it helps us check the importer against real
+          files.</p>
+      </section>
 
-    <section class="wrap vs-sec" aria-labelledby="leave-title">
-      <h2 class="big" id="leave-title">And if you leave Vaundro later</h2>
-      <p>An owner can download a whole workspace as one zip on every plan: transcripts as text,
-        highlights with their tags, reports and a highlights CSV per project. It loads into
-        another Vaundro server, hosted or your own, and the
-        <a href="https://github.com/launchtik/vaundro/blob/main/docs/export-import.md">export format is documented</a>.
-        If AI credits are why you're looking, <a href="/dovetail-ai-credits">this explainer</a>
-        sets out how Dovetail's work.</p>
-      <div class="cta vs-cta">
-        <!-- release:if not paid_plans (off)
-        <a class="btn primary" href="/#pricing">Hosted plans open 7 January</a>
-        release:end -->
-        <!-- release:if paid_plans -->
-        <a class="btn primary" href="https://app.vaundro.com/signup">Start free trial</a>
-        <!-- release:end -->
-        <a class="btn" href="https://demo.vaundro.com/">Try the demo</a>
-        <!-- release:if repo_public | repo_url=https://github.com/launchtik/vaundro
-        <a class="btn" href="{{repo_url}}#quick-start-docker">Self-host for free</a>
-        release:then -->
-        <a class="btn" href="https://github.com/launchtik/vaundro#quick-start-docker">Self-host for free</a>
-        <!-- release:end -->
+      <section class="vs-sec" aria-labelledby="leave-title">
+        <h2 class="big" id="leave-title">And if you leave Vaundro later</h2>
+        <p>An owner can download a whole workspace as one zip on every plan: transcripts as text,
+          highlights with their tags, reports and a highlights CSV per project. It loads into
+          another Vaundro server, hosted or your own, and the
+          <a href="https://github.com/launchtik/vaundro/blob/main/docs/export-import.md">export format is documented</a>.
+          If AI credits are why you're looking, <a href="/dovetail-ai-credits">this explainer</a>
+          sets out how Dovetail's work.</p>
+        <div class="cta vs-cta">
+          <!-- release:if not paid_plans (off)
+          <a class="btn primary" href="/#pricing">Hosted plans open 7 January</a>
+          release:end -->
+          <!-- release:if paid_plans -->
+          <a class="btn primary" href="https://app.vaundro.com/signup">Start free trial</a>
+          <!-- release:end -->
+          <a class="btn" href="https://demo.vaundro.com/">Try the demo</a>
+          <!-- release:if repo_public | repo_url=https://github.com/launchtik/vaundro
+          <a class="btn" href="{{repo_url}}#quick-start-docker">Self-host for free</a>
+          release:then -->
+          <a class="btn" href="https://github.com/launchtik/vaundro#quick-start-docker">Self-host for free</a>
+          <!-- release:end -->
+        </div>
+      </section>
       </div>
-    </section>
+    </div>
   </main>
 
   <footer>
@@ -292,7 +305,7 @@
       </div>
     </div>
   </footer>
-  <script src="smooth-scroll.js?v=486e7535" defer></script>
-  <script src="pages.js?v=486e7535" defer></script>
+  <script src="smooth-scroll.js?v=194ea5db" defer></script>
+  <script src="pages.js?v=194ea5db" defer></script>
 </body>
 </html>

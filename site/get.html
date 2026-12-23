@@ -20,17 +20,15 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Vaundro: every customer interview, in one place you own. The open-source research repository.">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="stylesheet" href="style.css?v=486e7535">
-  <link rel="stylesheet" href="pages.css?v=486e7535">
+  <link rel="stylesheet" href="style.css?v=194ea5db">
+  <link rel="stylesheet" href="pages.css?v=194ea5db">
   <style>
     /* Get Vaundro: the two ways in, side by side. Uses the plan cards from style.css; the
        struck price matches index.html's (kept inline there too, until the homepage update
        moves it into style.css). */
     :root { --strike: #d32f2f; }
-    @media (prefers-color-scheme: dark) { :root:not([data-mode=light]):not([data-theme=light]) { --strike: #f87171; } }
     .get { padding-top: 44px; padding-bottom: 72px; }
     .get-head { max-width: 46rem; margin-bottom: 2.2rem; }
-    .get-head h1 { font-size: clamp(2.2rem, 4.6vw, 3.4rem); text-wrap: balance; }
     .get-head .lead { max-width: 40rem; margin-bottom: 0; }
     .ways { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; max-width: 58rem; }
     .ways .plan { padding: 26px 24px 24px; }
@@ -87,6 +85,7 @@
 
   <main class="wrap get">
     <div class="get-head">
+      <p class="label">Get Vaundro</p>
       <h1>Run it yourself, or let us run it.</h1>
       <p class="lead">Both run the same open-source code. The difference is who looks after the
         server.</p>
@@ -233,7 +232,7 @@ docker compose up -d --build</code></pre>
       <!-- footer:end -->
     </div>
   </footer>
-  <script src="smooth-scroll.js?v=486e7535" defer></script>
-  <script src="pages.js?v=486e7535" defer></script>
+  <script src="smooth-scroll.js?v=194ea5db" defer></script>
+  <script src="pages.js?v=194ea5db" defer></script>
 </body>
 </html>
