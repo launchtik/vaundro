@@ -286,6 +286,9 @@ def page_html(lang: str, path: str, source: str, has, tr) -> str:
     text = relink(text, lang, has)
     v = hashlib.sha256((SITE / "i18n.css").read_bytes()).hexdigest()[:8]
     head = f'  <link rel="stylesheet" href="/i18n.css?v={v}">\n'
+    if lang == "ko":  # Korean fonts load only where they are used
+        fv = hashlib.sha256((SITE / "fonts/ko/fonts.css").read_bytes()).hexdigest()[:8]
+        head += f'  <link rel="stylesheet" href="/fonts/ko/fonts.css?v={fv}">\n'
     if target:
         for code in LANGS:
             head += f'  <link rel="alternate" hreflang="{code}" href="{BASE}/{code}/{path}">\n'
