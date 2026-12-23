@@ -138,5 +138,5 @@ written.
 - `GET /healthz/railway-audit` shows whether copying Railway's audit log is working (only
   times and counts).
 
-Vaundro is at version 0.1, so the API can still change between releases.
+Vaundro is at version 1.0, and a new version such as 1.1 can still change the API.
 Read [CHANGELOG.md](../CHANGELOG.md) before you update.
