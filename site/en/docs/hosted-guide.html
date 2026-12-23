@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Using Vaundro on app.vaundro.com · Vaundro docs</title>
+  <meta name="description" content="Using Vaundro on app.vaundro.com: the free trial, plans and limits, paying and cancelling, members, two-factor sign-in, AI keys, recordings and export.">
+  <link rel="canonical" href="https://vaundro.com/en/docs/hosted-guide">
+  <meta property="og:title" content="Using Vaundro on app.vaundro.com · Vaundro docs">
+  <meta property="og:description" content="Using Vaundro on app.vaundro.com: the free trial, plans and limits, paying and cancelling, members, two-factor sign-in, AI keys, recordings and export.">
+  <meta property="og:url" content="https://vaundro.com/en/docs/hosted-guide">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Vaundro">
+  <meta property="og:image" content="https://vaundro.com/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Vaundro: every customer interview, in one place you own. The open-source research repository.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="/style.css?v=8cbf6033">
+  <link rel="stylesheet" href="/pages.css?v=8cbf6033">
+  <meta name="vaundro-counter" content="https://demo.vaundro.com/e">
+  <meta name="vaundro-counter" content="https://app.vaundro.com/e">
+  <script src="/count.js" defer></script>
+  <link rel="stylesheet" href="/docs/docs.css">
+  <link rel="stylesheet" href="/i18n.css?v=2d5fe30a">
+  <link rel="alternate" hreflang="en" href="https://vaundro.com/en/docs/hosted-guide">
+  <link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/docs/hosted-guide">
+  <link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/docs/hosted-guide">
+</head>
+<body class="subpage">
+  <header class="top page">
+    <div class="wrap row">
+      <a class="logo" href="/en/" aria-label="Vaundro home">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>
+        Vaundro
+      </a>
+      <nav aria-label="Main">
+        <a href="/en/#pricing">Pricing</a>
+        <a href="/en/security">Security</a>
+        <a href="/en/docs/" aria-current="page">Docs</a>
+        <a href="https://github.com/launchtik/vaundro">GitHub</a>
+        <a href="https://app.vaundro.com/signup">Start free trial</a>
+        <a class="btn primary" href="https://demo.vaundro.com/">Try the live demo</a>
+        <div class="lang-switch" role="group" aria-label="Language"><a class="keep" lang="en" aria-current="true" translate="no">EN</a><a class="keep" href="/ko/docs/hosted-guide" hreflang="ko" lang="ko" translate="no">KO</a></div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap docs">
+    <nav class="docs-nav" aria-label="Guides">
+      <p>Start here</p>
+      <ul>
+        <li><a href="/en/docs/hosted-guide" aria-current="page">Using Vaundro on app.vaundro.com</a></li>
+        <li><a href="/en/docs/faq">Questions people ask</a></li>
+      </ul>
+      <p>Run it</p>
+      <ul>
+        <li><a href="/en/docs/installation">Installing Vaundro</a></li>
+        <li><a href="/en/docs/configuration">Configuration</a></li>
+        <li><a href="/en/docs/email">Email</a></li>
+        <li><a href="/en/docs/notifications">Notifications by email</a></li>
+        <li><a href="/en/docs/updating">Updating Vaundro</a></li>
+        <li><a href="/en/docs/backups">Backups and restoring</a></li>
+        <li><a href="/en/docs/webhooks">Webhooks</a></li>
+        <li><a href="/en/docs/tag-rules">Tagging rules</a></li>
+        <li><a href="/en/docs/automations">Automations</a></li>
+        <li><a href="/en/docs/redaction">Redacting sensitive details</a></li>
+        <li><a href="/en/docs/tag-suggestions">Suggested tags</a></li>
+        <li><a href="/en/docs/collections">Collections</a></li>
+        <li><a href="/en/docs/recycle-bin">Recycle bin and version history</a></li>
+        <li><a href="/en/docs/keyboard-shortcuts">Keyboard shortcuts</a></li>
+        <li><a href="/en/docs/alerts">Alerts by email</a></li>
+        <li><a href="/en/docs/error-reports">Error reports</a></li>
+        <li><a href="/en/docs/admin-dashboard">Operator dashboard</a></li>
+        <li><a href="/en/docs/troubleshooting">Troubleshooting</a></li>
+      </ul>
+      <p>AI and transcription</p>
+      <ul>
+        <li><a href="/en/docs/ai-providers">AI providers</a></li>
+        <li><a href="/en/docs/local-ai">Local AI</a></li>
+        <li><a href="/en/docs/transcription">Transcribing recordings on your own server</a></li>
+        <li><a href="/en/docs/search-by-meaning">Search by meaning</a></li>
+        <li><a href="/en/docs/semantic-search">Search by meaning: model benchmark</a></li>
+        <li><a href="/en/docs/team-ai">The team&#x27;s AI: history, instructions and question templates</a></li>
+      </ul>
+      <p>Bring your research in, and take it out</p>
+      <ul>
+        <li><a href="/en/docs/imports">Imports and moving to Vaundro</a></li>
+        <li><a href="/en/docs/export-import">Workspace export and import</a></li>
+        <li><a href="/en/docs/recorder-formats">Call recorder and note-taker exports</a></li>
+        <li><a href="/en/docs/mcp">Use your interviews from Claude (MCP)</a></li>
+        <li><a href="/en/docs/api">API</a></li>
+      </ul>
+      <p>More guides</p>
+      <ul>
+        <li><a href="/en/docs/accessibility">Accessibility review</a></li>
+        <li><a href="/en/docs/client-portals">Client portals</a></li>
+        <li><a href="/en/docs/comments">Comments, mentions and the inbox</a></li>
+        <li><a href="/en/docs/decisions">Decision notes</a></li>
+        <li><a href="/en/docs/integrations">Integrations</a></li>
+        <li><a href="/en/docs/organization">Organization admin (Business)</a></li>
+        <li><a href="/en/docs/reports">Research reports</a></li>
+        <li><a href="/en/docs/retention">Retention rules</a></li>
+        <li><a href="/en/docs/roles">Roles</a></li>
+        <li><a href="/en/docs/support">Help and support requests</a></li>
+      </ul>
+    </nav>
+    <article class="prose">
+      <p class="crumb"><a href="/en/docs/">Docs</a></p>
+      <h1>Using Vaundro on app.vaundro.com</h1>
+<p>This page is for people who use the hosted service. If you run Vaundro on your own server,
+start with <a href="/en/docs/installation">installation.md</a> instead. The hosted plans opened on 20 December 2026.</p>
+<ul>
+<li><a href="#sign-up-and-the-free-trial">Sign up and the free trial</a></li>
+<li><a href="#plans-and-limits">Plans and limits</a></li>
+<li><a href="#paying-invoices-and-cancelling">Paying, invoices and cancelling</a></li>
+<li><a href="#when-a-plan-ends-or-gets-smaller">When a plan ends or gets smaller</a></li>
+<li><a href="#members-and-roles">Members and roles</a></li>
+<li><a href="#two-factor-sign-in-and-sign-in-rules">Two-factor sign-in and sign-in rules</a></li>
+<li><a href="#ai-on-your-own-key">AI on your own key</a></li>
+<li><a href="#recordings">Recordings</a></li>
+<li><a href="#export-move-and-delete">Export, move and delete</a></li>
+<li><a href="#help-and-support">Help and support</a></li>
+</ul>
+<h2 id="sign-up-and-the-free-trial">Sign up and the free trial</h2>
+<p>Create an account at https://app.vaundro.com/signup with your email address and a password.
+Vaundro emails you a link to confirm the address. Then create a workspace: one workspace holds
+one team's projects, members and plan.</p>
+<p>The first workspace you make gets a 14-day free trial. No card is needed; workspaces you make
+after that start without one. The trial has the Team plan's
+features and member limits, and 2 hours of transcription. Three days before it ends, the
+workspace's owners get an email. If no plan is chosen by then, the workspace becomes read-only
+(see <a href="#when-a-plan-ends-or-gets-smaller">below</a>). Nothing is deleted.</p>
+<p>To see how far you are, open the workspace's <strong>Usage</strong> page: hours transcribed this month,
+recordings waiting, editors and viewers, open invites, the API limit and the hours transcribed in
+each of the last six months. On Business, the payer and organization admins also see
+<a href="/en/docs/organization#usage">usage across all the plan's workspaces</a> at <strong>Organization → Usage</strong>.</p>
+<h2 id="plans-and-limits">Plans and limits</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Starter</th>
+<th>Team</th>
+<th>Business</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Monthly</td>
+<td>$29</td>
+<td>$89</td>
+<td>$199</td>
+</tr>
+<tr>
+<td>Yearly</td>
+<td>$290</td>
+<td>$890</td>
+<td>$1,990</td>
+</tr>
+<tr>
+<td>Workspaces</td>
+<td>1</td>
+<td>1</td>
+<td>up to 5</td>
+</tr>
+<tr>
+<td>Editors</td>
+<td>3</td>
+<td>any number</td>
+<td>any number</td>
+</tr>
+<tr>
+<td>Viewers</td>
+<td>free, any number</td>
+<td>free, any number</td>
+<td>free, any number</td>
+</tr>
+<tr>
+<td>Transcription</td>
+<td>10 hours a month</td>
+<td>40 hours a month</td>
+<td>150 hours a month, shared by its workspaces</td>
+</tr>
+<tr>
+<td>API and MCP requests</td>
+<td>60 a minute</td>
+<td>120 a minute</td>
+<td>300 a minute</td>
+</tr>
+</tbody>
+</table>
+<p>Editors are owners and editors. Viewers can read and search but not change anything,
+and they never count toward a plan.</p>
+<p>Every plan includes highlights, tags, search, reports, decision notes, AI on your own key, the
+MCP server, the API, imports, the activity and access logs, the recycle bin, workspace export
+and deletion. Team and Business add:</p>
+<ul>
+<li>private projects</li>
+<li>comments, @mentions and the inbox</li>
+<li>questions across projects and evidence checks with AI</li>
+<li>decision tracking (owners, the Implemented status, new evidence since the decision)</li>
+<li>version history for reports and decision notes</li>
+<li>the weekly research digest</li>
+<li>filters and CSV download for the logs</li>
+<li>sign-in rules (required two-factor sign-in, allowed email domains)</li>
+</ul>
+<p>A locked control shows a small "Team plan" note beside it.</p>
+<p>Business is for several products or clients: one plan covers up to five workspaces, which
+share its 150 hours. Its payer manages people across them on one page
+(<a href="/en/docs/organization">organization admin</a>), and owners can set <a href="/en/docs/retention">retention rules</a>. Single
+sign-on is planned for Business and not built yet; the <a href="/en/roadmap">roadmap</a> shows where it stands.</p>
+<p>Hours reset each month on the day your billing period started, yearly plans included. A
+failed or stopped recording uses no time. Deleting a transcript gives no time back.</p>
+<h2 id="paying-invoices-and-cancelling">Paying, invoices and cancelling</h2>
+<p>Payments go through <a href="https://polar.sh">Polar</a>, which acts as the seller and handles tax and
+card details. Vaundro never sees your card.</p>
+<p>On the workspace's <strong>Billing</strong> page an owner can:</p>
+<ul>
+<li>pick a plan, monthly or yearly, and pay at Polar's checkout (Business is set up with us
+    directly: use its Contact us link)</li>
+<li>see the payments made, and download an invoice for each (Polar asks for a billing name and
+    address first)</li>
+<li>move to another plan or between monthly and yearly with <strong>Change plan</strong>, which first shows
+    what the new plan changes in the workspace</li>
+<li>open <strong>Manage billing</strong>, Polar's own page, to change the card or the billing address</li>
+<li>cancel, or undo a cancel</li>
+</ul>
+<p>Only the person who pays can change or cancel the plan. When the plan gets bigger, Polar
+charges the difference for the rest of the period; when it gets smaller, the difference is
+kept as a credit on your Polar balance for the next payments, not refunded to the card.</p>
+<p>Your account page (your name, top right) lists every workspace you belong to with links to
+its plan, payments, usage, members, export, recycle bin and deletion, so each of these is
+one click from one place.</p>
+<p>A cancel always waits until the end of the period you paid for; the workspace works normally
+until then. If a renewal payment fails, the workspace keeps working with a warning while Polar
+tries the card again, and the owners get an email.</p>
+<p>Prices on Billing are Polar's, so they include any sales tax.</p>
+<h2 id="when-a-plan-ends-or-gets-smaller">When a plan ends or gets smaller</h2>
+<p>Vaundro never deletes your research because of a plan change, and never shows anyone more
+than they could see before.</p>
+<ul>
+<li><strong>Trial or plan ended</strong>: the workspace is read-only. Everyone can still sign in, read
+    and search. Owners can still export, manage members and billing, change the AI key and
+    delete the workspace. Choose a plan and everything is writable again.</li>
+<li><strong>More editors than the new plan allows</strong>: an owner chooses who stays an editor (Billing,
+    Choose who stays active). Everyone else becomes a viewer for now and gets their role back by
+    themselves when the plan has room again. Nobody is removed.</li>
+<li><strong>From Team to Starter</strong>: private projects stay private and their people keep access. Making
+    a project private, or adding people to one, needs Team again. A project role that makes
+    someone a viewer on one project keeps working; one that makes a viewer an editor waits for
+    Team again.</li>
+<li><strong>From Business to Team</strong>: custom roles stop working and their people are viewers until the
+    workspace is on Business again. The roles themselves are kept.</li>
+<li><strong>From Business to Team</strong> (more workspaces): the plan covers one workspace (the one the payer picks with
+    Cover this workspace, otherwise the oldest). The others are read-only, with everything kept.</li>
+<li><strong>Fewer hours</strong>: existing transcripts stay; new recordings wait for next month's hours or a
+    bigger plan.</li>
+</ul>
+<h2 id="members-and-roles">Members and roles</h2>
+<p>On <strong>Members</strong>, owners invite people by email address or with a link. With "Email the invite"
+ticked, Vaundro sends the link; someone who already has an account is added straight away.
+A workspace can email 20 invites a day; past that, copy the link and send it yourself.</p>
+<table>
+<thead>
+<tr>
+<th>Role</th>
+<th>Can</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Owner</td>
+<td>everything, including members, billing, AI settings, export and deleting the workspace</td>
+</tr>
+<tr>
+<td>Editor</td>
+<td>add and change interviews, highlights, tags, reports and decision notes</td>
+</tr>
+<tr>
+<td>Viewer</td>
+<td>read and search what they can see, and comment on Team and Business; free on every plan</td>
+</tr>
+</tbody>
+</table>
+<p>A workspace needs at least one owner. Owners can change roles and remove people; anyone can
+leave.</p>
+<p>On Team and Business an owner can also give someone another role on one project (open the project,
+<strong>Roles on this project</strong>), and on Business make named roles such as "Researcher" that can change
+only some things (Members, <strong>Custom roles</strong>). See <a href="/en/docs/roles">roles</a>.</p>
+<h2 id="two-factor-sign-in-and-sign-in-rules">Two-factor sign-in and sign-in rules</h2>
+<p>Under <strong>Account</strong>, Two-factor sign-in, scan the code with an authenticator app (any app that
+makes 6-digit codes, such as Google Authenticator, 1Password or Aegis). You get 10 recovery
+codes, each usable once. Keep them somewhere apart from your phone.</p>
+<p>If you lose the phone, type a recovery code where the log-in page asks for the 6-digit code.
+If you have none left, write to support (below).</p>
+<p>On Team and Business, owners can require two-factor sign-in for the workspace, and limit who
+can join to email addresses at the company's domains (Workspace settings, Sign-in rules).
+Members without two-factor sign-in are sent to their Account page until they turn it on.</p>
+<p>Also under Account: the devices you are signed in on (log out one, or every other one), your
+password, and API tokens. Sign-ins end after 2 hours without activity and after 30 days at
+most.</p>
+<h2 id="ai-on-your-own-key">AI on your own key</h2>
+<p>Vaundro doesn't sell AI and has no AI credits. An owner adds a key under the workspace's
+<strong>AI settings</strong>: Anthropic, OpenAI, Azure OpenAI, or another OpenAI-compatible service. The key
+is stored encrypted and only its last four characters are shown. Your provider bills you
+directly.</p>
+<p>The hosted service can't reach a model on your own computer or company network. For a fully
+local model, <a href="/en/docs/installation">self-host</a> instead.</p>
+<p>Every quote an AI answer gives is checked against your transcripts, and the answer says how many
+it couldn't find.</p>
+<h2 id="recordings">Recordings</h2>
+<p>Upload audio or video on a project page to turn it into a transcript with speakers told apart.
+On the hosted service a file can be up to 100 MB and 2 hours long. An hour of video is often
+several hundred MB; the audio of the same call (<code>.m4a</code> or <code>.mp3</code>) is usually 30 to 60 MB, so
+upload the audio where you can.</p>
+<p>The recording is deleted once its transcript is made. If it doesn't fit in the hours left
+this month, it is kept, with a note saying so, and transcribed by itself once there is time, or you can remove
+it.</p>
+<p>Transcript files (<code>.vtt</code>, <code>.srt</code>, <code>.docx</code>, <code>.txt</code>, <code>.md</code>, <code>.json</code>, <code>.csv</code>, up to 5 MB each) and
+pasted text use no transcription time. <a href="/en/docs/imports">imports.md</a> covers each call recorder and
+Dovetail.</p>
+<h2 id="export-move-and-delete">Export, move and delete</h2>
+<ul>
+<li><strong>Export</strong>: owners download the whole workspace as a zip from Workspace settings, Export:
+    transcripts, highlights, tags, reports, decision notes, comments, saved AI results and members.
+    It never contains AI keys, passwords or tokens. Export works on every plan, also when the
+    workspace is read-only.</li>
+<li><strong>Move</strong>: that zip imports into a new, empty workspace on any Vaundro, hosted or your own
+    server (<a href="/en/docs/export-import">export-import.md</a>).</li>
+<li><strong>Recycle bin</strong>: deleted projects, interviews, highlights, tags, reports and decision notes
+    stay in the workspace's recycle bin for 30 days and can be restored whole.</li>
+<li><strong>Delete a workspace</strong>: Workspace settings, Delete this workspace. This doesn't cancel its
+    plan; cancel on Billing first.</li>
+<li><strong>Delete your account</strong>: Account, Delete account. While you pay for a plan that will renew,
+    cancel it first. A workspace where you are the only owner but others are members has to get
+    another owner, or be deleted, first.</li>
+</ul>
+<p>What stays after deletion: the activity and access logs keep their entries (email addresses,
+IP addresses and transcript titles, never transcript text) for at least a year. The
+<a href="/en/data">data page</a> explains this and the rest of how your data is handled.</p>
+<h2 id="help-and-support">Help and support</h2>
+<p>When something fails (an AI key is refused, a recording can't be transcribed), the message on
+the page says what it means and what to try. All of these explanations are on one page,
+https://app.vaundro.com/help.</p>
+<p>Signed in, open a request at https://app.vaundro.com/support. The form shows the matching help
+topics first. A request holds only what you write; nothing from your workspaces is attached.
+Replies come by email with a link back to the request, and every request and reply stays on
+the Support page. You can also write to hello@vaundro.com. Security problems go to
+security@vaundro.com (<a href="https://github.com/launchtik/vaundro/blob/main/SECURITY.md">SECURITY.md</a>).</p>
+<p>More questions are answered in the <a href="/en/docs/faq">FAQ</a>.</p>
+    </article>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <div class="foot-grid">
+        <div class="foot-brand">
+          <a class="logo" href="/en/" aria-label="Vaundro home">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>
+            Vaundro
+          </a>
+          <p>A customer interview repository you can run yourself. Self-host it free, or let us host it.</p>
+          <p><a href="mailto:hello@vaundro.com">hello@vaundro.com</a></p>
+        </div>
+        <nav class="foot-cols" aria-label="Site">
+          <div>
+            <h2>Product</h2>
+            <ul>
+              <li><a href="https://demo.vaundro.com/">Live demo</a></li>
+              <li><a href="/en/#pricing">Pricing</a></li>
+              <li><a href="/en/get">Get Vaundro</a></li>
+              <li><a href="/en/roadmap">Roadmap</a></li>
+              <li><a href="/en/about">About</a></li>
+              <li><a href="https://app.vaundro.com/login">Sign in</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>Use cases</h2>
+            <ul>
+              <li><a href="/en/self-hosted-qualitative-research-software">Self-hosted qualitative research</a></li>
+              <li><a href="/en/customer-interview-analysis-software">Customer interview analysis</a></li>
+              <li><a href="/en/free-ux-research-repository">Free UX research repository</a></li>
+              <li><a href="/en/self-hosted-interview-transcription">Self-hosted transcription</a></li>
+              <li><a href="/en/mcp-user-research">Your interviews in Claude</a></li>
+              <li><a href="/en/on-premise-research-repository">Keep interview data on your own server</a></li>
+              <li><a href="/en/redact-interview-data-before-ai">Redact personal data before AI</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>Compare</h2>
+            <ul>
+              <li><a href="/en/dovetail-alternative">Vaundro vs Dovetail</a></li>
+              <li><a href="/en/migrate-from-dovetail">Moving from Dovetail</a></li>
+              <li><a href="/en/dovetail-ai-credits">Dovetail AI credits, explained</a></li>
+              <li><a href="/en/open-source-dovetail-alternatives">Open-source alternatives</a></li>
+              <li><a href="/en/vs-condens-aurelius">Vs Condens and Aurelius</a></li>
+              <li><a href="/en/vs-marvin">Vs Marvin</a></li>
+              <li><a href="/en/vs-looppanel">Vs Looppanel</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>Resources</h2>
+            <ul>
+              <li><a href="/en/docs/">Documentation</a></li>
+              <li><a href="/en/docs/installation">Installing Vaundro</a></li>
+              <li><a href="/en/docs/faq">Questions people ask</a></li>
+              <li><a href="/en/dovetail-export-converter">Dovetail export converter</a></li>
+              <li><a href="/en/research-repository-pricing">Research tool pricing compared</a></li>
+              <li><a href="/en/security">Security</a></li>
+              <li><a href="/en/data">Data handling</a></li>
+              <li><a href="https://github.com/launchtik/vaundro">Source on GitHub</a></li>
+            </ul>
+          </div>
+        </nav>
+      </div>
+      <div class="foot-base">
+        <p>Open source under the AGPL-3.0 license.</p>
+        <nav aria-label="Legal">
+          <a href="/terms">Terms</a>
+          <a href="/privacy-policy">Privacy Policy</a>
+          <a href="/dpa">DPA</a>
+          <a href="/privacy">Waitlist privacy notice</a>
+        </nav>
+      </div>
+    </div>
+  </footer>
+  <script src="/smooth-scroll.js?v=8cbf6033" defer></script>
+  <script src="/pages.js?v=8cbf6033" defer></script>
+</body>
+</html>

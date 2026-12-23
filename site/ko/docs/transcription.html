@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>자체 서버에서 녹음·녹화 파일로 녹취록 만들기 · Vaundro 문서</title>
+  <meta name="description" content="Vaundro에 음성이나 영상 파일을 올리면 발언 시각과 화자가 표시된 녹취록을 만들 수 있습니다. 공개 음성 모델이 자체 서버의 CPU에서 실행되므로…">
+  <link rel="canonical" href="https://vaundro.com/ko/docs/transcription">
+  <meta property="og:title" content="자체 서버에서 녹음·녹화 파일로 녹취록 만들기 · Vaundro 문서">
+  <meta property="og:description" content="Vaundro에 음성이나 영상 파일을 올리면 발언 시각과 화자가 표시된 녹취록을 만들 수 있습니다. 공개 음성 모델이 자체 서버의 CPU에서 실행되므로…">
+  <meta property="og:url" content="https://vaundro.com/ko/docs/transcription">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Vaundro">
+  <meta property="og:image" content="https://vaundro.com/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Vaundro | 모든 고객 인터뷰를 우리 팀이 관리하는 한곳에 모으는 오픈 소스 인터뷰 저장소">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="/style.css?v=8cbf6033">
+  <link rel="stylesheet" href="/pages.css?v=8cbf6033">
+  <meta name="vaundro-counter" content="https://demo.vaundro.com/e">
+  <meta name="vaundro-counter" content="https://app.vaundro.com/e">
+  <script src="/count.js" defer></script>
+  <link rel="stylesheet" href="/docs/docs.css">
+  <link rel="stylesheet" href="/i18n.css?v=2d5fe30a">
+  <link rel="alternate" hreflang="en" href="https://vaundro.com/en/docs/transcription">
+  <link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/docs/transcription">
+  <link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/docs/transcription">
+</head>
+<body class="subpage">
+  <header class="top page">
+    <div class="wrap row">
+      <a class="logo" href="/ko/" aria-label="Vaundro 홈">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>
+        Vaundro
+      </a>
+      <nav aria-label="주요 메뉴">
+        <a href="/ko/#pricing">요금제</a> <a href="/en/security">보안</a> <a href="/ko/docs/" aria-current="page">문서</a> <a href="https://github.com/launchtik/vaundro">GitHub</a> <a href="https://app.vaundro.com/signup">무료 체험 시작</a> <a class="btn primary" href="https://demo.vaundro.com/">데모 체험하기</a>
+        <div class="lang-switch" role="group" aria-label="언어"><a class="keep" href="/en/docs/transcription" hreflang="en" lang="en" translate="no">EN</a><a class="keep" lang="ko" aria-current="true" translate="no">KO</a></div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap docs">
+    <nav class="docs-nav" aria-label="가이드">
+      <p>시작하기</p>
+      <ul>
+        <li><a href="/ko/docs/hosted-guide">app.vaundro.com에서 Vaundro 사용하기</a></li>
+        <li><a href="/ko/docs/faq">자주 묻는 질문</a></li>
+      </ul>
+      <p>설치 및 운영</p>
+      <ul>
+        <li><a href="/en/docs/installation">Vaundro 설치하기</a></li>
+        <li><a href="/ko/docs/configuration">환경 설정</a></li>
+        <li><a href="/ko/docs/email">이메일</a></li>
+        <li><a href="/ko/docs/notifications">이메일 알림 설정</a></li>
+        <li><a href="/en/docs/updating">Vaundro 업데이트</a></li>
+        <li><a href="/ko/docs/backups">백업 및 복원</a></li>
+        <li><a href="/ko/docs/webhooks">웹훅</a></li>
+        <li><a href="/ko/docs/tag-rules">태그 규칙</a></li>
+        <li><a href="/ko/docs/automations">자동화</a></li>
+        <li><a href="/ko/docs/redaction">민감한 정보 가리기</a></li>
+        <li><a href="/ko/docs/tag-suggestions">추천 태그</a></li>
+        <li><a href="/ko/docs/collections">컬렉션</a></li>
+        <li><a href="/ko/docs/recycle-bin">휴지통 및 버전 기록</a></li>
+        <li><a href="/ko/docs/keyboard-shortcuts">키보드 단축키</a></li>
+        <li><a href="/ko/docs/alerts">이메일로 알림 받기</a></li>
+        <li><a href="/ko/docs/error-reports">오류 보고</a></li>
+        <li><a href="/ko/docs/admin-dashboard">운영자 대시보드</a></li>
+        <li><a href="/ko/docs/troubleshooting">문제 해결</a></li>
+      </ul>
+      <p>AI 및 녹취록 생성</p>
+      <ul>
+        <li><a href="/ko/docs/ai-providers">AI 제공업체</a></li>
+        <li><a href="/ko/docs/local-ai">로컬 AI</a></li>
+        <li><a href="/ko/docs/transcription" aria-current="page">자체 서버에서 녹음·녹화 파일로 녹취록 만들기</a></li>
+        <li><a href="/ko/docs/search-by-meaning">의미 검색</a></li>
+        <li><a href="/ko/docs/semantic-search">의미 검색 모델 벤치마크</a></li>
+        <li><a href="/ko/docs/team-ai">팀 AI 기록, 지침 및 질문 템플릿</a></li>
+      </ul>
+      <p>리서치 자료 가져오기 및 내보내기</p>
+      <ul>
+        <li><a href="/ko/docs/imports">Vaundro로 데이터 가져오기 및 이전</a></li>
+        <li><a href="/ko/docs/export-import">워크스페이스 내보내기 및 가져오기</a></li>
+        <li><a href="/ko/docs/recorder-formats">통화 녹음 및 회의 기록 도구에서 내보낸 파일</a></li>
+        <li><a href="/ko/docs/mcp">Claude에서 인터뷰 활용하기(MCP)</a></li>
+        <li><a href="/ko/docs/api">API</a></li>
+      </ul>
+      <p>기타 가이드</p>
+      <ul>
+        <li><a href="/ko/docs/accessibility">접근성 검토</a></li>
+        <li><a href="/ko/docs/client-portals">고객 포털</a></li>
+        <li><a href="/ko/docs/comments">댓글, 멘션 및 받은 편지함</a></li>
+        <li><a href="/ko/docs/decisions">의사 결정 노트</a></li>
+        <li><a href="/ko/docs/integrations">연동</a></li>
+        <li><a href="/ko/docs/organization">조직 관리자(Business)</a></li>
+        <li><a href="/ko/docs/reports">리서치 보고서</a></li>
+        <li><a href="/ko/docs/retention">보관 규칙</a></li>
+        <li><a href="/ko/docs/roles">역할</a></li>
+        <li><a href="/ko/docs/support">도움말 및 지원 요청</a></li>
+      </ul>
+    </nav>
+    <article class="prose">
+      <p class="crumb"><a href="/ko/docs/">Docs</a></p>
+      <h1>자체 서버에서 녹음·녹화 파일로 녹취록 만들기</h1>
+<p>Vaundro에 음성이나 영상 파일을 올리면 발언 시각과 화자가 표시된 녹취록을 만들 수 있습니다. 공개 음성 모델이 자체 서버의 CPU에서 실행되므로 파일을 외부 업체에 보내지 않습니다. 원본 파일은 녹취록을 만드는 동안만 데이터베이스에 보관하며, 작업이 끝나면 성공 여부와 관계없이 삭제합니다. 녹취록만 남습니다.</p>
+<p>이 기능은 <strong>기본적으로 꺼져 있습니다</strong>. 음성 처리 라이브러리(약 150MB)와 모델 파일(약 1GB, 한 번만 다운로드)이 필요하며 작업 중에는 메모리를 수 GB 사용합니다.</p>
+<h2 id="turning-it-on">활성화 방법</h2>
+<h3 id="docker-compose">Docker Compose</h3>
+<pre><code class="language-sh">echo &quot;TRANSCRIBE=worker&quot; &gt;&gt; .env
+docker compose --profile transcribe up -d --build
+</code></pre>
+<p><code>worker</code> 컨테이너가 데이터베이스에서 업로드된 파일을 하나씩 가져와 처리합니다. 그동안에도 웹 앱은 원활하게 작동합니다. 첫 파일을 처리할 때 <code>models</code> 볼륨에 모델을 내려받느라 몇 분이 걸립니다. 미리 내려받으려면 다음 명령을 실행하세요.</p>
+<pre><code class="language-sh">docker compose --profile transcribe run --rm worker vaundro transcribe download
+</code></pre>
+<h3 id="without-docker">Docker 없이 연결</h3>
+<pre><code class="language-sh">pip install &quot;.[transcribe]&quot;
+TRANSCRIBE=worker vaundro transcribe worker      # next to the app, which also needs TRANSCRIBE=worker
+</code></pre>
+<p>한 대의 서버를 쓰는 소규모 팀이라면 <code>TRANSCRIBE=app</code>으로 설정해 별도 프로세스 없이 웹 앱 안에서 워커를 실행할 수 있습니다. 이 경우 녹취록 생성 작업과 웹 페이지가 CPU를 함께 쓰므로 파일을 처리하는 동안 페이지가 느려집니다.</p>
+<h3 id="railway">Railway</h3>
+<p>Railway 템플릿이나 <a href="/en/docs/installation#deploy-on-railway">installation.md</a>의 절차에 따라 미리 빌드된 이미지로 Vaundro를 실행한다면 <a href="/en/docs/installation#add-transcription-on-railway">installation.md</a>의 안내대로 워커를 추가하세요. <code>-transcribe</code> 이미지에는 음성 처리 라이브러리가 들어 있습니다.</p>
+<p>Railway 서비스가 저장소에서 직접 빌드된다면 같은 저장소에서 워커용 서비스를 하나 더 추가하세요.</p>
+<ol>
+<li><strong>Variables</strong>에 앱과 같은 <code>DATABASE_URL</code> 값, <code>TRANSCRIBE=worker</code>, <code>RAILWAY_DOCKERFILE_PATH=Dockerfile</code>을 설정하세요. <strong>Build</strong>에서 빌드 인수 <code>EXTRAS=transcribe</code>를 추가하세요. Railway는 서비스 변수를 빌드 인수로 전달하므로 <code>EXTRAS=transcribe</code>를 변수로 설정해도 됩니다.</li>
+<li><strong>Start command</strong>에 <code>vaundro transcribe worker</code>를 입력하세요.</li>
+<li><strong>Volume</strong>에서 <code>/models</code>에 볼륨을 마운트하면 배포할 때마다 모델을 다시 받지 않고 처음 한 번만 내려받습니다.</li>
+<li>업로드 입력란이 표시되도록 앱 서비스에도 <code>TRANSCRIBE=worker</code>를 설정하세요.</li>
+</ol>
+<h2 id="settings">설정</h2>
+<table>
+<thead>
+<tr>
+<th>변수</th>
+<th>기본값</th>
+<th>기능</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>TRANSCRIBE</code></td>
+<td><code>off</code></td>
+<td><code>off</code>, <code>worker</code>(별도 <code>vaundro transcribe worker</code> 프로세스에서 처리), <code>app</code>(웹 앱에서 처리) 중 선택</td>
+</tr>
+<tr>
+<td><code>TRANSCRIBE_MODEL</code></td>
+<td><code>whisper-turbo</code></td>
+<td>음성 모델(아래 참고)</td>
+</tr>
+<tr>
+<td><code>TRANSCRIBE_MODEL_DIR</code></td>
+<td><code>/models</code></td>
+<td>모델 파일 저장 위치</td>
+</tr>
+<tr>
+<td><code>TRANSCRIBE_THREADS</code></td>
+<td><code>2</code></td>
+<td>녹취록 한 건을 생성할 때 사용할 CPU 스레드 수</td>
+</tr>
+<tr>
+<td><code>TRANSCRIBE_SPEAKERS</code></td>
+<td><code>true</code></td>
+<td>화자 구분(‘화자 1’, ‘화자 2’)</td>
+</tr>
+<tr>
+<td><code>TRANSCRIBE_MAX_MINUTES</code></td>
+<td><code>120</code></td>
+<td>녹음·녹화 파일의 최대 재생 시간</td>
+</tr>
+<tr>
+<td><code>TRANSCRIBE_MAX_UPLOAD_MB</code></td>
+<td><code>500</code> 또는 <code>100</code>(<code>HOSTED</code>가 켜진 경우)</td>
+<td>업로드할 수 있는 최대 파일 크기(MB 단위, 1MB = 1,000,000바이트). 앱 앞단의 프록시가 별도 제한을 둘 수 있습니다. Cloudflare는 100MiB(104,857,600바이트)를 넘는 요청을 거부하므로 Cloudflare를 쓴다면 100 이하로 설정하세요. 이런 프록시가 없다면 더 높여도 됩니다.</td>
+</tr>
+<tr>
+<td><code>TRANSCRIBE_IDLE_UNLOAD_MINUTES</code></td>
+<td><code>5</code></td>
+<td>처리할 파일이 없는 상태가 몇 분간 이어지면 모델이 쓰던 메모리를 해제할지 지정합니다. <code>0</code>으로 설정하면 모델을 계속 메모리에 유지합니다.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="speech-models">음성 모델</h2>
+<table>
+<thead>
+<tr>
+<th><code>TRANSCRIBE_MODEL</code></th>
+<th>지원 언어</th>
+<th>처리 속도(CPU 스레드 4개)</th>
+<th>테스트 데이터의 단어 오류율</th>
+<th>인식이 불확실한 단어 표시</th>
+<th>다운로드</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>whisper-turbo</code>(기본값)</td>
+<td>한국어, 일본어, 중국어 등 99개 언어</td>
+<td>음성 한 시간당 약 25분</td>
+<td>1.0%</td>
+<td>미지원(반복, 지나치게 적거나 많은 단어 수 등 패턴만 표시)</td>
+<td>564 MB</td>
+</tr>
+<tr>
+<td><code>parakeet-v3</code></td>
+<td>영어 외 유럽 언어 24개</td>
+<td>한 시간당 약 9분</td>
+<td>1.6%</td>
+<td>지원(단어별 표시)</td>
+<td>487 MB</td>
+</tr>
+<tr>
+<td><code>whisper-small</code></td>
+<td>99개 언어 지원. 정확도는 낮지만 메모리가 적은 서버에 적합</td>
+<td>한 시간당 약 36분</td>
+<td>품질 검사 대상에서 제외</td>
+<td>불가</td>
+<td>639 MB</td>
+</tr>
+</tbody>
+</table>
+<p>처리 속도는 4코어 클라우드 서버에서 화자 구분까지 마치고 녹취록이 완성될 때까지 걸린 시간입니다. Railway 서버에서 측정한 결과(2026년 12월, <code>whisper-turbo</code>), 스레드 2개를 쓸 때는 4개일 때보다 약 10%만 느렸고(음성 한 시간당 약 26분에서 28분으로 증가) 총 CPU 사용 시간은 약 40% 줄었습니다(음성 한 시간당 약 86분에서 50분으로 감소). CPU 사용 시간에 따라 과금하는 환경에서는 스레드를 늘리면 대체로 비용이 더 듭니다. 메모리 4GB, vCPU 2개인 Railway 워커에서 스레드 2개로 1시간짜리 파일을 처리하는 데 약 28분이 걸렸고, 최대 메모리 사용량은 약 2.75GB, CPU와 메모리 비용은 미화 약 4센트였습니다. 작업 중 워커는 <code>whisper-turbo</code> 사용 시 약 2.5~2.8GB, <code>parakeet-v3</code> 또는 <code>whisper-small</code> 사용 시 약 1.6GB의 메모리를 쓰며 녹음 길이 1분당 약 4MB가 추가됩니다. 대기 상태가 5분간 이어지면 모델을 메모리에서 내려 사용량이 약 150MB로 줄어듭니다. Railway, Render, Fly처럼 메모리 사용량을 초 단위로 과금하는 서비스에서는 이 차이가 중요합니다. 다음 파일을 처리할 때 모델을 다시 불러오는데, 서버 디스크 캐시에 파일이 남아 있으면 약 3초, 느린 디스크에서 읽어야 하면 최대 1분 정도 걸립니다. 모델을 계속 메모리에 두려면 <code>TRANSCRIBE_IDLE_UNLOAD_MINUTES=0</code>으로 설정하세요.</p>
+<p>Whisper를 쓰면 업로드 화면에서 언어를 선택할 수 있습니다. ‘자동 감지’로 두면 모델이 언어를 판별합니다.</p>
+<h2 id="what-you-get">알림 종류</h2>
+<ul>
+<li>화자가 바뀔 때마다 새 줄에 발언 시작 시각과 함께 다른 녹취록과 같은 ‘화자: 내용’ 형식으로 표시합니다. 하이라이트, 태그, 검색, AI 분석도 가져온 녹취록에서와 똑같이 작동합니다.</li>
+<li>화자는 처음 발언한 순서대로 번호가 매겨집니다. 몇 명이 대화했는지 알면 업로드할 때 입력하세요. 화자를 구분하기 어려운 녹음에서 도움이 됩니다. <strong>수정</strong> 페이지에서 이름을 바꿀 수 있습니다.</li>
+<li>확인이 필요한 부분은 녹취록에 표시됩니다. Parakeet은 인식이 불확실한 단어에 점선을 긋습니다. 모든 모델에서 같은 단어가 반복되거나 발화 시간에 비해 단어가 지나치게 적거나 많은 구간에는 음영을 넣습니다.</li>
+<li>편집자는 모든 녹취록 페이지에서 <strong>수정</strong>을 눌러 전체 줄을 보거나 확인이 필요한 줄만 볼 수 있습니다. 한 줄을 저장하면 확인 완료로 표시됩니다. 줄의 내용이 바뀌어도 하이라이트는 같은 구절에 유지됩니다. 구절 자체를 다른 말로 바꾸면 인용문은 남지만 원래 문구가 다시 나타날 때까지 녹취록에서 위치를 찾을 수 없습니다.</li>
+<li>파일이 대기 중이거나 녹취록을 생성하는 동안 프로젝트 페이지에 진행 상황이 표시됩니다. 오디오 트랙이 없거나, 파일이 너무 길거나, 음성이 감지되지 않아 처리할 수 없는 경우에는 사유를 표시하고 파일을 삭제합니다.</li>
+<li>워크스페이스별로 차례를 나눠 처리합니다. 현재 처리 중인 파일이 가장 적은 워크스페이스가 우선이고, 수가 같으면 마지막 처리 이후 가장 오래 기다린 곳이 먼저입니다. 한 워크스페이스에서 파일 스무 개를 올려도 다른 팀이 계속 기다릴 필요가 없습니다. 같은 워크스페이스 안에서는 업로드 순서대로 처리합니다.</li>
+</ul>
+<p>JSON API도 같은 대기열을 사용합니다. 먼저 <code>POST /api/v1/projects/{id}/recordings</code>로 업로드합니다(멀티파트 형식으로 <code>file</code>은 필수, <code>title</code>, <code>participant</code>, <code>interview_date</code>, <code>speakers</code>, <code>language</code>는 선택). 그런 다음 <code>GET /api/v1/projects/{id}/recordings/{job_id}</code>로 상태를 조회하세요. <code>status</code>가 <code>done</code>(<code>transcript_id</code> 포함) 또는 <code>failed</code>(<code>error</code> 포함)가 될 때까지 반복합니다.</p>
+<h2 id="how-it-works">사용 방법</h2>
+<p><code>app/transcription/engine.py</code>에서는 <a href="https://github.com/k2-fsa/sherpa-onnx">sherpa-onnx</a>를 통해 다음 과정을 실행합니다. CPU에서 ONNX Runtime을 사용하며 PyTorch나 GPU는 필요하지 않습니다.</p>
+<ol>
+<li>ffmpeg(PyAV)로 녹음·녹화 파일을 16kHz 모노 오디오로 디코딩합니다.</li>
+<li>Silero VAD가 사람이 말하는 구간을 찾습니다.</li>
+<li>pyannote segmentation 3.0이 화자가 바뀌는 지점을 찾습니다. 각 발화 구간에서 목소리의 특징을 추출한 뒤(NVIDIA TitaNet small) 비슷한 목소리끼리 묶어 화자를 구분합니다.</li>
+<li>음성 모델이 한 번에 최대 28초씩 각 구간을 텍스트로 옮깁니다.</li>
+</ol>
+<h2 id="quality-check">품질 검사</h2>
+<p><code>tests/test_transcription_quality.py</code>는 녹음 파일 12개로 녹취록을 만듭니다. 두 사람이 대화하는 인터뷰 3건의 원본과 각각에 잡음을 넣은 버전, 전화 통화처럼 만든 버전, LibriSpeech 낭독 3건을 사용합니다(<code>tests/qc/README.md</code> 참고). 제공하는 두 모델 중 하나라도 다음 조건에 해당하면 검사를 통과하지 못합니다.</p>
+<ul>
+<li>전체 단어의 오류율이 3%를 넘거나 개별 녹음에서 오류율이 7%를 넘는 경우</li>
+<li>인터뷰 중 하나라도 화자 구분 정확도가 95% 미만인 경우</li>
+</ul>
+<p>모든 풀 리퀘스트와 <code>main</code>에서 CI로 검사를 실행하므로(<code>.github/workflows/tests.yml</code>) 녹취록 품질이 기준 아래로 떨어지면 빌드가 실패합니다. 다음은 2026년 12월에 측정한 결과입니다.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>전체 파일 단어 오류율</th>
+<th>오류율이 가장 높은 파일</th>
+<th>화자 구분 정확도</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Whisper turbo</td>
+<td>1.0%</td>
+<td>1.9%(병원 인터뷰)</td>
+<td>99-100%</td>
+</tr>
+<tr>
+<td>Parakeet v3</td>
+<td>1.6%</td>
+<td>2.8%(전화 통화)</td>
+<td>98-100%</td>
+</tr>
+</tbody>
+</table>
+<p>CPU에 따라 결과가 조금씩 다릅니다. 예를 들어 GitHub 테스트 환경에서 Whisper가 짧은 질문을 계속 반복할 때가 있지만 다른 환경에서는 이런 현상이 나타나지 않습니다. Vaundro는 이런 반복을 제거하고 해당 줄을 확인 대상으로 표시합니다.</p>
+<p>테스트 인터뷰에는 실제 통화보다 깨끗하고 일정한 합성 음성을 사용했고 모든 파일이 영어였습니다. 실제 녹음에서는 말이 겹치거나 억양, 이름, 전문 용어 때문에 오류가 더 많을 수 있습니다. 그래서 불확실한 부분을 표시하고 모든 줄을 수정할 수 있게 했습니다.</p>
+<h2 id="models-and-their-licences">모델과 라이선스</h2>
+<p>모델 파일은 sherpa-onnx 프로젝트의 GitHub 릴리스에서 내려받고 <code>app/transcription/models.py</code>에 지정한 SHA-256 값과 대조합니다. 이미지나 다른 서버에도 복사할 수 있습니다.</p>
+<table>
+<thead>
+<tr>
+<th>모델</th>
+<th>제작자</th>
+<th>라이선스</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Whisper large-v3-turbo, Whisper small</td>
+<td>OpenAI</td>
+<td>MIT</td>
+</tr>
+<tr>
+<td>Parakeet TDT 0.6B v3</td>
+<td>NVIDIA</td>
+<td>CC-BY-4.0</td>
+</tr>
+<tr>
+<td>TitaNet small(화자별 음성 특징 추출)</td>
+<td>NVIDIA</td>
+<td>CC-BY-4.0</td>
+</tr>
+<tr>
+<td>pyannote segmentation 3.0</td>
+<td>CNRS (pyannote.audio)</td>
+<td>MIT</td>
+</tr>
+<tr>
+<td>Silero VAD</td>
+<td>Silero Team</td>
+<td>MIT</td>
+</tr>
+</tbody>
+</table>
+<p>CC-BY-4.0은 출처 표시를 요구합니다. 모델을 배포할 때는 이 표를 함께 제공하거나 같은 이름을 명시하세요. pyannote의 Hugging Face 페이지에서는 다운로드 전에 연락처를 요청하지만 모델 파일 자체에는 MIT 라이선스가 적용됩니다. Vaundro는 sherpa-onnx 릴리스에 있는 사본을 사용하므로 Hugging Face 계정이나 토큰이 필요 없습니다.</p>
+    </article>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <div class="foot-grid">
+        <div class="foot-brand">
+          <a class="logo" href="/ko/" aria-label="Vaundro 홈">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>
+            Vaundro
+          </a>
+          <p>직접 운영할 수 있는 고객 인터뷰 저장소입니다. 무료로 직접 호스팅하거나 Vaundro에 운영을 맡기세요.</p>
+          <p><a href="mailto:hello@vaundro.com">hello@vaundro.com</a></p>
+        </div>
+        <nav class="foot-cols" aria-label="사이트">
+          <div>
+            <h2>제품</h2>
+            <ul>
+              <li><a href="https://demo.vaundro.com/">데모 체험</a></li>
+              <li><a href="/ko/#pricing">요금제</a></li>
+              <li><a href="/ko/get">Vaundro 시작하기</a></li>
+              <li><a href="/en/roadmap">로드맵</a></li>
+              <li><a href="/en/about">소개</a></li>
+              <li><a href="https://app.vaundro.com/login">로그인</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>활용 사례</h2>
+            <ul>
+              <li><a href="/ko/self-hosted-qualitative-research-software">자체 서버에서 정성 리서치 진행하기</a></li>
+              <li><a href="/ko/customer-interview-analysis-software">고객 인터뷰 분석</a></li>
+              <li><a href="/ko/free-ux-research-repository">무료 UX 인터뷰 저장소</a></li>
+              <li><a href="/ko/self-hosted-interview-transcription">자체 서버에서 녹취록 만들기</a></li>
+              <li><a href="/ko/mcp-user-research">Claude에서 인터뷰 활용하기</a></li>
+              <li><a href="/ko/on-premise-research-repository">자체 서버에 인터뷰 데이터 보관하기</a></li>
+              <li><a href="/ko/redact-interview-data-before-ai">AI에 보내기 전 개인정보 가리기</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>비교</h2>
+            <ul>
+              <li><a href="/ko/dovetail-alternative">Vaundro와 Dovetail 비교</a></li>
+              <li><a href="/ko/migrate-from-dovetail">Dovetail에서 옮겨 오기</a></li>
+              <li><a href="/ko/dovetail-ai-credits">Dovetail AI 크레딧 알아보기</a></li>
+              <li><a href="/ko/open-source-dovetail-alternatives">오픈 소스 대안</a></li>
+              <li><a href="/ko/vs-condens-aurelius">Condens 및 Aurelius와 비교</a></li>
+              <li><a href="/ko/vs-marvin">Marvin과 비교</a></li>
+              <li><a href="/ko/vs-looppanel">Looppanel과 비교</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>자료실</h2>
+            <ul>
+              <li><a href="/ko/docs/">문서</a></li>
+              <li><a href="/en/docs/installation">Vaundro 설치하기</a></li>
+              <li><a href="/ko/docs/faq">자주 묻는 질문</a></li>
+              <li><a href="/ko/dovetail-export-converter">Dovetail 내보내기 파일 변환기</a></li>
+              <li><a href="/ko/research-repository-pricing">리서치 도구 요금 비교</a></li>
+              <li><a href="/en/security">보안</a></li>
+              <li><a href="/ko/data">데이터 처리</a></li>
+              <li><a href="https://github.com/launchtik/vaundro">GitHub 소스 코드</a></li>
+            </ul>
+          </div>
+        </nav>
+      </div>
+      <div class="foot-base">
+        <p>AGPL-3.0 라이선스로 공개한 오픈 소스 소프트웨어입니다.</p>
+        <nav aria-label="법적 고지">
+          <a href="/terms">이용약관</a> <a href="/privacy-policy">개인정보 처리방침</a> <a href="/dpa">DPA</a> <a href="/privacy">대기자 명단 개인정보 처리 안내</a>
+        </nav>
+      </div>
+    </div>
+  </footer>
+  <script src="/smooth-scroll.js?v=8cbf6033" defer></script>
+  <script src="/pages.js?v=8cbf6033" defer></script>
+</body>
+</html>

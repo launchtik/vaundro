@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Keep interview data on your own server · Vaundro</title>
+  <meta name="description" content="Self-host Vaundro, an open-source research repository, so customer and participant interviews stay in your own Postgres database, in the country you choose. What you control, and what Vaundro doesn't certify.">
+  <link rel="canonical" href="https://vaundro.com/en/on-premise-research-repository">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Vaundro">
+  <meta property="og:title" content="Keep interview data on your own server · Vaundro">
+  <meta property="og:description" content="Self-host Vaundro, an open-source research repository, so customer and participant interviews stay in your own Postgres database, in the country you choose. What you control, and what Vaundro doesn't certify.">
+  <meta property="og:url" content="https://vaundro.com/en/on-premise-research-repository">
+  <meta property="og:image" content="https://vaundro.com/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Vaundro: every customer interview, in one place you own. The open-source research repository.">
+  <meta name="twitter:card" content="summary_large_image">
+  <!-- Structured data for search engines and AI assistants. Only facts the page states. -->
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "name": "Keep interview data on your own server",
+      "url": "https://vaundro.com/en/on-premise-research-repository",
+      "about": {
+        "@id": "https://vaundro.com/#software"
+      },
+      "dateModified": "2026-12-22"
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Is Vaundro HIPAA or GDPR compliant?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Vaundro holds no compliance certification. Self-hosted, the data stays on infrastructure you control, and you decide where it runs, who can open it, how long it is kept and whether any AI provider sees it. Whether that meets HIPAA, GDPR or your institution's rules is your decision with your reviewers."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is there an EU-hosted version?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. The hosted service runs in the United States (US East). To keep interviews in the EU, run Vaundro yourself on a server there; it is free."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can it run with no outside connections?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes, once it is installed. Vaundro only connects to another service when you set one up, such as an AI provider or email. Transcription needs its speech model files downloaded once, and a local model keeps AI on your network."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What does self-hosting cost?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The software is free under AGPL-3.0, with unlimited workspaces, editors and viewers. You pay only for your own server."
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
+  <link rel="stylesheet" href="/style.css?v=8cbf6033">
+  <link rel="stylesheet" href="/pages.css?v=8cbf6033">
+  <!-- release:if analytics | app_counter_url=https://app.vaundro.com/e | counter_url=https://demo.vaundro.com/e
+  <meta name="vaundro-counter" content="{{counter_url}}">
+  <meta name="vaundro-counter" content="{{app_counter_url}}">
+  <script src="/count.js" defer></script>
+  release:then -->
+  <meta name="vaundro-counter" content="https://demo.vaundro.com/e">
+  <meta name="vaundro-counter" content="https://app.vaundro.com/e">
+  <script src="/count.js" defer></script>
+  <!-- release:end -->
+  <link rel="stylesheet" href="/i18n.css?v=2d5fe30a">
+  <link rel="alternate" hreflang="en" href="https://vaundro.com/en/on-premise-research-repository">
+  <link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/on-premise-research-repository">
+  <link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/on-premise-research-repository">
+</head>
+<body class="subpage">
+  <header class="top page">
+    <div class="wrap row">
+      <a class="logo" href="/en/" aria-label="Vaundro home">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>
+        Vaundro
+      </a>
+      <nav aria-label="Main">
+        <a href="/en/#pricing">Pricing</a>
+        <a href="/en/security">Security</a>
+        <!-- release:if repo_public | repo_url=https://github.com/launchtik/vaundro
+        <a href="{{repo_url}}">GitHub</a>
+        release:then -->
+        <a href="https://github.com/launchtik/vaundro">GitHub</a>
+        <!-- release:end -->
+        <!-- release:if paid_plans -->
+        <a href="https://app.vaundro.com/signup">Start free trial</a>
+        <!-- release:end -->
+        <a class="btn primary" href="https://demo.vaundro.com/">Try the live demo</a>
+        <div class="lang-switch" role="group" aria-label="Language"><a class="keep" lang="en" aria-current="true" translate="no">EN</a><a class="keep" href="/ko/on-premise-research-repository" hreflang="ko" lang="ko" translate="no">KO</a></div>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap ref post">
+      <div class="ref-head">
+        <p class="label">Use case</p>
+        <h1>Keep interview data on your own server.</h1>
+        <p class="lead">Some interviews can't sit in another company's cloud: patients and clinicians, bank customers, EU participants, research subjects under an ethics approval. Vaundro is an open-source research repository you run yourself, free under AGPL-3.0, on a server you pick, in the country you pick.</p>
+      </div>
+      <nav class="toc" aria-label="On this page">
+        <p>On this page</p>
+        <ol>
+          <li><a href="#s0-title">Where the data lives</a></li>
+          <li><a href="#s1-title">What you control</a></li>
+          <li><a href="#s2-title">What you can show a reviewer</a></li>
+          <li><a href="#s3-title">What Vaundro doesn't claim</a></li>
+          <li><a href="#faq-title">Questions</a></li>
+        </ol>
+      </nav>
+      <div class="post-body">
+      <section class="vs-sec" aria-labelledby="s0-title">
+        <h2 class="big" id="s0-title">Where the data lives</h2>
+        <ul>
+            <li>Everything Vaundro keeps (transcripts, highlights, tags, notes, saved AI results, accounts and logs) is in one Postgres database on your server. There is no separate file store.</li>
+            <li>Uploaded transcript files aren't kept: Vaundro stores their text and file name.</li>
+            <li>Recordings are transcribed on your server's processor with open speech models, then deleted. Only the transcript stays.</li>
+            <li>Vaundro has no telemetry, analytics, crash reporting or update checks, and the project can't see your server.</li>
+            <li>Interview text leaves your server in only two cases, both off until someone turns them on: AI analysis with a provider outside your network, and an AI assistant connected through MCP. <a href="/en/data">Where your interview data goes</a> lists exactly what is sent in each case.</li>
+        </ul>
+      </section>
+      <section class="vs-sec" aria-labelledby="s1-title">
+        <h2 class="big" id="s1-title">What you control</h2>
+        <ul>
+            <li><strong>The server and its location.</strong> Docker with Compose, or Python 3.12 and Postgres 15 or newer, wherever your rules allow.</li>
+            <li><strong>AI, or none.</strong> Leave it off, use your own key with your provider under your agreement with them, or point Vaundro at a local model (Ollama, vLLM, LM Studio) so analysis stays inside too.</li>
+            <li><strong>Who gets in.</strong> Accounts come from invite links unless you allow open sign-up. Owners can limit which email domains may join and require two-factor sign-in for the workspace. Roles decide who edits and who only reads.</li>
+            <li><strong>How long interviews are kept.</strong> Retention rules archive or delete interviews older than 1 to 120 months, and owners are warned 7 days before anything is deleted.</li>
+            <li><strong>Backups.</strong> They are your job. The backup guide shows a nightly <code>pg_dump</code>, and Vaundro can also make a nightly copy itself, encrypted with age before it leaves for R2 or S3 storage you choose.</li>
+            <li><strong>Encryption at rest.</strong> Vaundro encrypts saved AI keys and two-factor secrets. Interview text sits in Postgres like any other text, so disk or database encryption is up to whoever runs the server.</li>
+            <li><strong>Export and deletion.</strong> Owners can export a whole workspace or delete it at any time.</li>
+            <li><strong>What AI sees.</strong> Editors can <a href="/en/redact-interview-data-before-ai">redact names, contact and account details</a> from an interview before anyone runs AI on it.</li>
+        </ul>
+      </section>
+      <section class="vs-sec" aria-labelledby="s2-title">
+        <h2 class="big" id="s2-title">What you can show a reviewer</h2>
+        <ul>
+            <li>A <strong>transcript access log</strong>: who opened each transcript's full text, when and from which IP address, in the browser, the API, MCP or an export. Entries are kept at least a year, and the database refuses to change or delete younger ones.</li>
+            <li>An <strong>activity log</strong> of sign-ins, invites, role changes, AI key changes, exports and deletions.</li>
+            <li><a href="/en/security">The security page</a> and <a href="/en/data">the data handling page</a>, which describe what the code does today, known limits included.</li>
+            <li>The source code, which is public, so your IT or security team can check any of this themselves.</li>
+        </ul>
+      </section>
+      <section class="vs-sec" aria-labelledby="s3-title">
+        <h2 class="big" id="s3-title">What Vaundro doesn't claim</h2>
+        <ul>
+            <li>Vaundro holds no certifications and hasn't been audited by anyone outside the project: no HIPAA, SOC 2 or ISO 27001. Whether your setup meets your rules, such as GDPR, a hospital's policy or an ethics approval, is for you and your reviewers to decide. Vaundro gives you the controls above.</li>
+            <li>There is no single sign-on yet.</li>
+            <li>All workspaces on one server share one database, kept apart by checks in the application. A team that needs its own database runs its own Vaundro.</li>
+            <li>Local models have been tested against a stand-in server so far, not yet a real model setup.</li>
+            <li>The hosted service runs on Railway in the United States (US East). If interviews must stay in the EU or another region, self-host there.</li>
+            <li>It is a new project, at version 0.1.</li>
+        </ul>
+      </section>
+
+      <section class="vs-sec" aria-labelledby="faq-title">
+        <h2 class="big" id="faq-title">Questions</h2>
+        <h3>Is Vaundro HIPAA or GDPR compliant?</h3>
+        <p>Vaundro holds no compliance certification. Self-hosted, the data stays on infrastructure you control, and you decide where it runs, who can open it, how long it is kept and whether any AI provider sees it. Whether that meets HIPAA, GDPR or your institution's rules is your decision with your reviewers.</p>
+        <h3>Is there an EU-hosted version?</h3>
+        <p>No. The hosted service runs in the United States (US East). To keep interviews in the EU, run Vaundro yourself on a server there; it is free.</p>
+        <h3>Can it run with no outside connections?</h3>
+        <p>Yes, once it is installed. Vaundro only connects to another service when you set one up, such as an AI provider or email. Transcription needs its speech model files downloaded once, and a local model keeps AI on your network.</p>
+        <h3>What does self-hosting cost?</h3>
+        <p>The software is free under AGPL-3.0, with unlimited workspaces, editors and viewers. You pay only for your own server.</p>
+        <div class="cta vs-cta">
+          <!-- release:if not paid_plans (off)
+          <a class="btn primary" href="/en/#pricing">Hosted plans open 7 January</a>
+          release:end -->
+          <!-- release:if paid_plans -->
+          <a class="btn primary" href="https://app.vaundro.com/signup">Start free trial</a>
+          <!-- release:end -->
+          <a class="btn" href="https://demo.vaundro.com/">Try the demo</a>
+          <!-- release:if repo_public | repo_url=https://github.com/launchtik/vaundro
+          <a class="btn" href="{{repo_url}}#quick-start-docker">Self-host for free</a>
+          release:then -->
+          <a class="btn" href="https://github.com/launchtik/vaundro#quick-start-docker">Self-host for free</a>
+          <!-- release:end -->
+        </div>
+      </section>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <!-- footer:start (edit here in index.html, then run python scripts/build_site_footer.py) -->
+      <div class="foot-grid">
+        <div class="foot-brand">
+          <a class="logo" href="/en/" aria-label="Vaundro home">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>
+            Vaundro
+          </a>
+          <p>A customer interview repository you can run yourself. Self-host it free, or let us host it.</p>
+          <p><a href="mailto:hello@vaundro.com">hello@vaundro.com</a></p>
+        </div>
+        <nav class="foot-cols" aria-label="Site">
+          <div>
+            <h2>Product</h2>
+            <ul>
+              <li><a href="https://demo.vaundro.com/">Live demo</a></li>
+              <li><a href="/en/#pricing">Pricing</a></li>
+              <li><a href="/en/get">Get Vaundro</a></li>
+              <li><a href="/en/roadmap">Roadmap</a></li>
+              <li><a href="/en/about">About</a></li>
+              <li><a href="https://app.vaundro.com/login">Sign in</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>Use cases</h2>
+            <ul>
+              <li><a href="/en/self-hosted-qualitative-research-software">Self-hosted qualitative research</a></li>
+              <li><a href="/en/customer-interview-analysis-software">Customer interview analysis</a></li>
+              <li><a href="/en/free-ux-research-repository">Free UX research repository</a></li>
+              <li><a href="/en/self-hosted-interview-transcription">Self-hosted transcription</a></li>
+              <li><a href="/en/mcp-user-research">Your interviews in Claude</a></li>
+              <li><a href="/en/on-premise-research-repository">Keep interview data on your own server</a></li>
+              <li><a href="/en/redact-interview-data-before-ai">Redact personal data before AI</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>Compare</h2>
+            <ul>
+              <li><a href="/en/dovetail-alternative">Vaundro vs Dovetail</a></li>
+              <li><a href="/en/migrate-from-dovetail">Moving from Dovetail</a></li>
+              <li><a href="/en/dovetail-ai-credits">Dovetail AI credits, explained</a></li>
+              <li><a href="/en/open-source-dovetail-alternatives">Open-source alternatives</a></li>
+              <li><a href="/en/vs-condens-aurelius">Vs Condens and Aurelius</a></li>
+              <li><a href="/en/vs-marvin">Vs Marvin</a></li>
+              <li><a href="/en/vs-looppanel">Vs Looppanel</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>Resources</h2>
+            <ul>
+              <li><a href="/en/docs/">Documentation</a></li>
+              <li><a href="/en/docs/installation">Installing Vaundro</a></li>
+              <li><a href="/en/docs/faq">Questions people ask</a></li>
+              <li><a href="/en/dovetail-export-converter">Dovetail export converter</a></li>
+              <li><a href="/en/research-repository-pricing">Research tool pricing compared</a></li>
+              <li><a href="/en/security">Security</a></li>
+              <li><a href="/en/data">Data handling</a></li>
+              <!-- release:if repo_public | repo_url=https://github.com/launchtik/vaundro
+              <li><a href="{{repo_url}}">Source on GitHub</a></li>
+              release:then -->
+              <li><a href="https://github.com/launchtik/vaundro">Source on GitHub</a></li>
+              <!-- release:end -->
+            </ul>
+          </div>
+        </nav>
+      </div>
+      <div class="foot-base">
+        <p>Open source under the AGPL-3.0 license.</p>
+        <nav aria-label="Legal">
+          <a href="/terms">Terms</a>
+          <a href="/privacy-policy">Privacy Policy</a>
+          <a href="/dpa">DPA</a>
+          <a href="/privacy">Waitlist privacy notice</a>
+        </nav>
+      </div>
+      <!-- footer:end -->
+    </div>
+  </footer>
+  <script src="/smooth-scroll.js?v=8cbf6033" defer></script>
+  <script src="/pages.js?v=8cbf6033" defer></script>
+</body>
+</html>

@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dovetail을 대체할 오픈 소스 도구 – Vaundro, Taguette, QualCoder</title>
+  <meta name="description" content="Dovetail의 오픈 소스 대안인 Vaundro, Taguette, QualCoder를 자체 호스팅, 팀 협업, 녹취록 생성, AI, 데이터 이전 측면에서 비교합니다. 2026년 12월 22일 확인.">
+  <link rel="canonical" href="https://vaundro.com/ko/open-source-dovetail-alternatives">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Vaundro">
+  <meta property="og:title" content="Dovetail을 대체할 오픈 소스 도구 비교">
+  <meta property="og:description" content="Vaundro, Taguette, QualCoder의 자체 호스팅, 팀 협업, 녹취록 생성, AI 지원 여부와 Dovetail 데이터 이전 방법을 비교합니다.">
+  <meta property="og:url" content="https://vaundro.com/ko/open-source-dovetail-alternatives">
+  <meta property="og:image" content="https://vaundro.com/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Vaundro | 모든 고객 인터뷰를 우리 팀이 관리하는 한곳에 모으는 오픈 소스 인터뷰 저장소">
+  <meta name="twitter:card" content="summary_large_image">
+  <!-- Structured data for search engines and AI assistants. Only facts the page states. -->
+  <script type="application/ld+json">
+{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "name": "Dovetail의 오픈 소스 대안", "url": "https://vaundro.com/ko/open-source-dovetail-alternatives", "about": {"@id": "https://vaundro.com/#software"}, "mentions": [{"@type": "SoftwareApplication", "name": "Dovetail"}, {"@type": "SoftwareApplication", "name": "Taguette"}, {"@type": "SoftwareApplication", "name": "QualCoder"}], "dateModified": "2026-12-22"}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Dovetail을 대체할 오픈 소스 도구가 있나요?", "acceptedAnswer": {"@type": "Answer", "text": "네. Vaundro는 오픈 소스 고객 인터뷰 저장소입니다. 녹취록, 하이라이트, 태그, 전체 인터뷰 검색을 지원하며 보유한 키로 AI도 쓸 수 있습니다. Taguette와 QualCoder는 정성 데이터를 코딩하는 오픈 소스 도구입니다."}}, {"@type": "Question", "name": "Dovetail을 대체할 도구를 직접 호스팅할 수 있나요?", "acceptedAnswer": {"@type": "Answer", "text": "Vaundro와 Taguette는 모두 Docker로 자체 서버에서 실행할 수 있습니다. QualCoder는 컴퓨터에 프로젝트를 저장하는 데스크톱 앱입니다."}}, {"@type": "Question", "name": "AI를 지원하는 오픈 소스 도구는 무엇인가요?", "acceptedAnswer": {"@type": "Answer", "text": "Vaundro는 보유한 AI 키나 로컬 모델로 주제를 찾고, 인터뷰를 요약하고, 녹취록과 대조한 인용문을 담아 질문에 답합니다. QualCoder에서는 OpenAI나 무료 서비스 Blablador, 로컬 모델을 사용할 수 있습니다. Taguette 공식 페이지에는 AI 기능에 대한 언급이 없습니다."}}, {"@type": "Question", "name": "Dovetail에 있는 데이터를 옮길 수 있나요?", "acceptedAnswer": {"@type": "Answer", "text": "Vaundro에서는 Dovetail의 하이라이트 CSV와 .vtt 녹취록을 가져올 수 있고 저장 전에 미리 보기로 확인할 수 있습니다. Taguette와 QualCoder에서는 Dovetail 가져오기 기능을 찾지 못했습니다."}}]}]}
+  </script>
+  <link rel="stylesheet" href="/style.css?v=8cbf6033">
+  <link rel="stylesheet" href="/pages.css?v=8cbf6033">
+  <!-- release:if analytics | app_counter_url=https://app.vaundro.com/e | counter_url=https://demo.vaundro.com/e
+  <meta name="vaundro-counter" content="{{counter_url}}">
+  <meta name="vaundro-counter" content="{{app_counter_url}}">
+  <script src="/count.js" defer></script>
+  release:then -->
+  <meta name="vaundro-counter" content="https://demo.vaundro.com/e">
+  <meta name="vaundro-counter" content="https://app.vaundro.com/e">
+  <script src="/count.js" defer></script>
+  <!-- release:end -->
+  <link rel="stylesheet" href="/i18n.css?v=2d5fe30a">
+  <link rel="alternate" hreflang="en" href="https://vaundro.com/en/open-source-dovetail-alternatives">
+  <link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/open-source-dovetail-alternatives">
+  <link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/open-source-dovetail-alternatives">
+</head>
+<body class="subpage">
+  <header class="top page">
+    <div class="wrap row">
+      <a class="logo" href="/ko/" aria-label="Vaundro 홈">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>
+        Vaundro
+      </a>
+      <nav aria-label="주요 메뉴">
+        <a href="/ko/#pricing">요금제</a> <a href="/en/security">보안</a>
+        <!-- release:if repo_public | repo_url=https://github.com/launchtik/vaundro
+        <a href="{{repo_url}}">GitHub</a>
+        release:then -->
+        <a href="https://github.com/launchtik/vaundro">GitHub</a>
+        <!-- release:end -->
+        <!-- release:if paid_plans -->
+        <a href="https://app.vaundro.com/signup">무료 체험 시작</a>
+        <!-- release:end -->
+        <a class="btn primary" href="https://demo.vaundro.com/">데모 체험하기</a>
+        <div class="lang-switch" role="group" aria-label="언어"><a class="keep" href="/en/open-source-dovetail-alternatives" hreflang="en" lang="en" translate="no">EN</a><a class="keep" lang="ko" aria-current="true" translate="no">KO</a></div>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap ref post">
+      <div class="ref-head">
+        <p class="label">비교</p>
+        <h1>Dovetail을 대체할 오픈 소스 도구</h1>
+        <p class="lead">직접 운영할 수 있는 Dovetail 대안으로 자주 거론되는 오픈 소스 도구는 Vaundro, Taguette, QualCoder입니다. 세 도구의 용도는 조금씩 다릅니다. Vaundro는 고객 인터뷰 저장소이고, Taguette와 QualCoder는 정성 데이터를 코딩하는 도구입니다. 각각 어떤 상황에 잘 맞는지 살펴보겠습니다. 이 글은 Vaundro를 만드는 쪽에서 작성했으니 페이지 하단의 출처도 함께 확인해 주세요.</p>
+      </div>
+      <nav class="toc" aria-label="이 페이지의 내용">
+        <p>이 페이지의 내용</p>
+        <ol>
+          <li><a href="#glance-title">한눈에 비교하기</a></li>
+          <li><a href="#fit-title">우리 팀에 맞는 도구</a></li>
+          <li><a href="#faq-title">자주 묻는 질문</a></li>
+        </ol>
+      </nav>
+      <div class="post-body">
+      <section class="vs-sec" aria-labelledby="glance-title">
+        <h2 class="big" id="glance-title">한눈에 비교하기</h2>
+        <div class="compare-wrap" role="region" aria-label="주요 항목 비교표" tabindex="0">
+          <table class="compare vs-table stack">
+            <thead>
+              <tr><th scope="col"><span class="sr">비교 항목</span></th>
+                <th scope="col" class="hot">Vaundro</th>
+                <th scope="col">Taguette</th>
+                <th scope="col">QualCoder</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">주요 기능</th>
+                <td data-label="Vaundro" class="hot">브라우저에서 쓰는 고객 인터뷰 저장소</td>
+                <td data-label="Taguette">서버나 개인 컴퓨터에서 문서에 태그를 다는 웹 도구</td>
+                <td data-label="QualCoder">정성 데이터 코딩용 데스크톱 앱</td></tr>
+              <tr><th scope="row">라이선스</th>
+                <td data-label="Vaundro" class="hot">AGPL-3.0.</td>
+                <td data-label="Taguette">BSD.</td>
+                <td data-label="QualCoder">LGPL-3.0.</td></tr>
+              <tr><th scope="row">자체 호스팅</th>
+                <td data-label="Vaundro" class="hot">Docker Compose와 Postgres 사용</td>
+                <td data-label="Taguette">Docker 또는 pip로 설치, SQLite, Postgres, MariaDB 지원</td>
+                <td data-label="QualCoder">개인 컴퓨터에서 실행(Windows, macOS, Linux)</td></tr>
+              <tr><th scope="row">팀 협업</th>
+                <td data-label="Vaundro" class="hot">워크스페이스에서 편집자와 무료 뷰어 역할 구분</td>
+                <td data-label="Taguette">서버에서 실행하면 여러 명이 사용 가능, 데스크톱 버전은 1인용</td>
+                <td data-label="QualCoder">1인용, 협업 기능에 대한 설명 없음</td></tr>
+              <tr><th scope="row">가져올 수 있는 자료</th>
+                <td data-label="Vaundro" class="hot">Zoom, Teams, Meet, Otter, Fireflies, Grain, Granola 등의 녹취록 및 Dovetail 가져오기 기능</td>
+                <td data-label="Taguette">Word, PDF, ODT, 전자책, 텍스트, HTML 문서</td>
+                <td data-label="QualCoder">텍스트, 이미지, 오디오, 동영상</td></tr>
+              <tr><th scope="row">녹취록 생성</th>
+                <td data-label="Vaundro" class="hot">자체 서버에서 선택적으로 사용 가능, 화자 구분 지원. 호스팅형은 매월 녹취록 생성 시간 제공</td>
+                <td data-label="Taguette">제공하지 않음</td>
+                <td data-label="QualCoder">내장 기능 없음. 개발자가 별도 도구 안내</td></tr>
+              <tr><th scope="row">AI</th>
+                <td data-label="Vaundro" class="hot">보유한 키나 로컬 모델로 주제 찾기, 요약, 인용문 검증을 거친 답변 제공</td>
+                <td data-label="Taguette">관련 언급 없음</td>
+                <td data-label="QualCoder">OpenAI, Blablador 또는 로컬 모델</td></tr>
+              <tr><th scope="row">호스팅형 서비스</th>
+                <td data-label="Vaundro" class="hot">월 $29부터, 14일 무료 체험 제공</td>
+                <td data-label="Taguette">공식 사이트에 따르면 호스팅 버전 체험 가능</td>
+                <td data-label="QualCoder">없음</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="vs-sec" aria-labelledby="fit-title">
+        <h2 class="big" id="fit-title">우리 팀에 맞는 도구</h2>
+        <ul>
+          <li><strong>Vaundro</strong>는 고객 인터뷰를 한곳에 모아 검색하고 보유한 키로 AI를 쓰려는 팀에 적합합니다. 직접 호스팅하거나 호스팅형 서비스를 이용할 수 있습니다. 버전 0.1인 신생 프로젝트로 통합 로그인은 아직 지원하지 않습니다.</li>
+          <li><strong>Taguette</strong>는 문서를 직접 코딩하고 녹취록 생성이나 AI 기능 없이 간편하게 쓸 수 있는 무료 도구를 원하는 분께 적합합니다.</li>
+          <li><strong>QualCoder</strong>는 혼자 작업하면서 텍스트뿐 아니라 오디오, 동영상, 이미지도 코딩할 수 있는 데스크톱 앱을 원하는 분께 적합합니다.</li>
+        </ul>
+        <p class="sub">Dovetail과 직접 비교한 내용은 <a href="/ko/dovetail-alternative">Vaundro와 Dovetail 비교</a>에서 확인하세요.</p>
+      </section>
+
+      <section class="vs-sec" aria-labelledby="faq-title">
+        <h2 class="big" id="faq-title">자주 묻는 질문</h2>
+          <h3>Dovetail을 대체할 오픈 소스 도구가 있나요?</h3>
+          <p>네. Vaundro는 오픈 소스 고객 인터뷰 저장소입니다. 녹취록, 하이라이트, 태그, 전체 인터뷰 검색을 지원하며 보유한 키로 AI도 쓸 수 있습니다. Taguette와 QualCoder는 정성 데이터를 코딩하는 오픈 소스 도구입니다.</p>
+          <h3>Dovetail을 대체할 도구를 직접 호스팅할 수 있나요?</h3>
+          <p>Vaundro와 Taguette는 모두 Docker로 자체 서버에서 실행할 수 있습니다. QualCoder는 컴퓨터에 프로젝트를 저장하는 데스크톱 앱입니다.</p>
+          <h3>AI를 지원하는 오픈 소스 도구는 무엇인가요?</h3>
+          <p>Vaundro는 보유한 AI 키나 로컬 모델로 주제를 찾고, 인터뷰를 요약하고, 녹취록과 대조한 인용문을 담아 질문에 답합니다. QualCoder에서는 OpenAI나 무료 서비스 Blablador, 로컬 모델을 사용할 수 있습니다. Taguette 공식 페이지에는 AI 기능에 대한 언급이 없습니다.</p>
+          <h3>Dovetail에 있는 데이터를 옮길 수 있나요?</h3>
+          <p>Vaundro에서는 Dovetail의 하이라이트 CSV와 .vtt 녹취록을 가져올 수 있고 저장 전에 미리 보기로 확인할 수 있습니다. Taguette와 QualCoder에서는 Dovetail 가져오기 기능을 찾지 못했습니다.</p>
+        <div class="cta vs-cta">
+          <a class="btn primary" href="https://demo.vaundro.com/">데모 체험하기</a> <a class="btn" href="/ko/get">Vaundro 시작하기</a>
+        </div>
+      </section>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <!-- footer:start (edit here in index.html, then run python scripts/build_site_footer.py) -->
+      <div class="foot-grid">
+        <div class="foot-brand">
+          <a class="logo" href="/ko/" aria-label="Vaundro 홈">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>
+            Vaundro
+          </a>
+          <p>직접 운영할 수 있는 고객 인터뷰 저장소입니다. 무료로 직접 호스팅하거나 Vaundro에 운영을 맡기세요.</p>
+          <p><a href="mailto:hello@vaundro.com">hello@vaundro.com</a></p>
+        </div>
+        <nav class="foot-cols" aria-label="사이트">
+          <div>
+            <h2>제품</h2>
+            <ul>
+              <li><a href="https://demo.vaundro.com/">데모 체험</a></li>
+              <li><a href="/ko/#pricing">요금제</a></li>
+              <li><a href="/ko/get">Vaundro 시작하기</a></li>
+              <li><a href="/en/roadmap">로드맵</a></li>
+              <li><a href="/en/about">소개</a></li>
+              <li><a href="https://app.vaundro.com/login">로그인</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>활용 사례</h2>
+            <ul>
+              <li><a href="/ko/self-hosted-qualitative-research-software">자체 서버에서 정성 리서치 진행하기</a></li>
+              <li><a href="/ko/customer-interview-analysis-software">고객 인터뷰 분석</a></li>
+              <li><a href="/ko/free-ux-research-repository">무료 UX 인터뷰 저장소</a></li>
+              <li><a href="/ko/self-hosted-interview-transcription">자체 서버에서 녹취록 만들기</a></li>
+              <li><a href="/ko/mcp-user-research">Claude에서 인터뷰 활용하기</a></li>
+              <li><a href="/ko/on-premise-research-repository">자체 서버에 인터뷰 데이터 보관하기</a></li>
+              <li><a href="/ko/redact-interview-data-before-ai">AI에 보내기 전 개인정보 가리기</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>비교</h2>
+            <ul>
+              <li><a href="/ko/dovetail-alternative">Vaundro와 Dovetail 비교</a></li>
+              <li><a href="/ko/migrate-from-dovetail">Dovetail에서 옮겨 오기</a></li>
+              <li><a href="/ko/dovetail-ai-credits">Dovetail AI 크레딧 알아보기</a></li>
+              <li><a href="/ko/open-source-dovetail-alternatives">오픈 소스 대안</a></li>
+              <li><a href="/ko/vs-condens-aurelius">Condens 및 Aurelius와 비교</a></li>
+              <li><a href="/ko/vs-marvin">Marvin과 비교</a></li>
+              <li><a href="/ko/vs-looppanel">Looppanel과 비교</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>자료실</h2>
+            <ul>
+              <li><a href="/ko/docs/">문서</a></li>
+              <li><a href="/en/docs/installation">Vaundro 설치하기</a></li>
+              <li><a href="/ko/docs/faq">자주 묻는 질문</a></li>
+              <li><a href="/ko/dovetail-export-converter">Dovetail 내보내기 파일 변환기</a></li>
+              <li><a href="/ko/research-repository-pricing">리서치 도구 요금 비교</a></li>
+              <li><a href="/en/security">보안</a></li>
+              <li><a href="/ko/data">데이터 처리</a></li>
+              <!-- release:if repo_public | repo_url=https://github.com/launchtik/vaundro
+              <li><a href="{{repo_url}}">Source on GitHub</a></li>
+              release:then -->
+              <li><a href="https://github.com/launchtik/vaundro">GitHub 소스 코드</a></li>
+              <!-- release:end -->
+            </ul>
+          </div>
+        </nav>
+      </div>
+      <div class="foot-base">
+        <p>AGPL-3.0 라이선스로 공개한 오픈 소스 소프트웨어입니다.</p>
+        <nav aria-label="법적 고지">
+          <a href="/terms">이용약관</a> <a href="/privacy-policy">개인정보 처리방침</a> <a href="/dpa">DPA</a> <a href="/privacy">대기자 명단 개인정보 처리 안내</a>
+        </nav>
+      </div>
+      <!-- footer:end -->
+      <div class="foot-notes">
+      <p>2026년 12월 22일에 Taguette의 <a href="https://taguette.org/faq.html">FAQ</a>와 <a href="https://taguette.org/self-host.html">자체 호스팅 가이드</a>, QualCoder의 <a href="https://github.com/ccbogel/QualCoder">README</a>를 확인했습니다. 틀리거나 오래된 정보가 있다면 hello@vaundro.com으로 알려 주세요. 확인 후 수정하겠습니다.</p>
+      <p>Taguette, QualCoder, Dovetail은 각 프로젝트의 명칭입니다. Vaundro는 독립 프로젝트로, 이들과 제휴 관계가 없으며 공식 추천을 받지 않았습니다.</p>
+      </div>
+    </div>
+  </footer>
+  <script src="/smooth-scroll.js?v=8cbf6033" defer></script>
+  <script src="/pages.js?v=8cbf6033" defer></script>
+</body>
+</html>

@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Operator dashboard · Vaundro docs</title>
+  <meta name="description" content="One private page, at /ops, for the person who runs a Vaundro server: revenue, customers and their usage, getting-started progress, and the server&#x27;s…">
+  <link rel="canonical" href="https://vaundro.com/en/docs/admin-dashboard">
+  <meta property="og:title" content="Operator dashboard · Vaundro docs">
+  <meta property="og:description" content="One private page, at /ops, for the person who runs a Vaundro server: revenue, customers and their usage, getting-started progress, and the server&#x27;s…">
+  <meta property="og:url" content="https://vaundro.com/en/docs/admin-dashboard">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Vaundro">
+  <meta property="og:image" content="https://vaundro.com/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Vaundro: every customer interview, in one place you own. The open-source research repository.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="/style.css?v=8cbf6033">
+  <link rel="stylesheet" href="/pages.css?v=8cbf6033">
+  <meta name="vaundro-counter" content="https://demo.vaundro.com/e">
+  <meta name="vaundro-counter" content="https://app.vaundro.com/e">
+  <script src="/count.js" defer></script>
+  <link rel="stylesheet" href="/docs/docs.css">
+  <link rel="stylesheet" href="/i18n.css?v=2d5fe30a">
+  <link rel="alternate" hreflang="en" href="https://vaundro.com/en/docs/admin-dashboard">
+  <link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/docs/admin-dashboard">
+  <link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/docs/admin-dashboard">
+</head>
+<body class="subpage">
+  <header class="top page">
+    <div class="wrap row">
+      <a class="logo" href="/en/" aria-label="Vaundro home">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>
+        Vaundro
+      </a>
+      <nav aria-label="Main">
+        <a href="/en/#pricing">Pricing</a>
+        <a href="/en/security">Security</a>
+        <a href="/en/docs/" aria-current="page">Docs</a>
+        <a href="https://github.com/launchtik/vaundro">GitHub</a>
+        <a href="https://app.vaundro.com/signup">Start free trial</a>
+        <a class="btn primary" href="https://demo.vaundro.com/">Try the live demo</a>
+        <div class="lang-switch" role="group" aria-label="Language"><a class="keep" lang="en" aria-current="true" translate="no">EN</a><a class="keep" href="/ko/docs/admin-dashboard" hreflang="ko" lang="ko" translate="no">KO</a></div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap docs">
+    <nav class="docs-nav" aria-label="Guides">
+      <p>Start here</p>
+      <ul>
+        <li><a href="/en/docs/hosted-guide">Using Vaundro on app.vaundro.com</a></li>
+        <li><a href="/en/docs/faq">Questions people ask</a></li>
+      </ul>
+      <p>Run it</p>
+      <ul>
+        <li><a href="/en/docs/installation">Installing Vaundro</a></li>
+        <li><a href="/en/docs/configuration">Configuration</a></li>
+        <li><a href="/en/docs/email">Email</a></li>
+        <li><a href="/en/docs/notifications">Notifications by email</a></li>
+        <li><a href="/en/docs/updating">Updating Vaundro</a></li>
+        <li><a href="/en/docs/backups">Backups and restoring</a></li>
+        <li><a href="/en/docs/webhooks">Webhooks</a></li>
+        <li><a href="/en/docs/tag-rules">Tagging rules</a></li>
+        <li><a href="/en/docs/automations">Automations</a></li>
+        <li><a href="/en/docs/redaction">Redacting sensitive details</a></li>
+        <li><a href="/en/docs/tag-suggestions">Suggested tags</a></li>
+        <li><a href="/en/docs/collections">Collections</a></li>
+        <li><a href="/en/docs/recycle-bin">Recycle bin and version history</a></li>
+        <li><a href="/en/docs/keyboard-shortcuts">Keyboard shortcuts</a></li>
+        <li><a href="/en/docs/alerts">Alerts by email</a></li>
+        <li><a href="/en/docs/error-reports">Error reports</a></li>
+        <li><a href="/en/docs/admin-dashboard" aria-current="page">Operator dashboard</a></li>
+        <li><a href="/en/docs/troubleshooting">Troubleshooting</a></li>
+      </ul>
+      <p>AI and transcription</p>
+      <ul>
+        <li><a href="/en/docs/ai-providers">AI providers</a></li>
+        <li><a href="/en/docs/local-ai">Local AI</a></li>
+        <li><a href="/en/docs/transcription">Transcribing recordings on your own server</a></li>
+        <li><a href="/en/docs/search-by-meaning">Search by meaning</a></li>
+        <li><a href="/en/docs/semantic-search">Search by meaning: model benchmark</a></li>
+        <li><a href="/en/docs/team-ai">The team&#x27;s AI: history, instructions and question templates</a></li>
+      </ul>
+      <p>Bring your research in, and take it out</p>
+      <ul>
+        <li><a href="/en/docs/imports">Imports and moving to Vaundro</a></li>
+        <li><a href="/en/docs/export-import">Workspace export and import</a></li>
+        <li><a href="/en/docs/recorder-formats">Call recorder and note-taker exports</a></li>
+        <li><a href="/en/docs/mcp">Use your interviews from Claude (MCP)</a></li>
+        <li><a href="/en/docs/api">API</a></li>
+      </ul>
+      <p>More guides</p>
+      <ul>
+        <li><a href="/en/docs/accessibility">Accessibility review</a></li>
+        <li><a href="/en/docs/client-portals">Client portals</a></li>
+        <li><a href="/en/docs/comments">Comments, mentions and the inbox</a></li>
+        <li><a href="/en/docs/decisions">Decision notes</a></li>
+        <li><a href="/en/docs/integrations">Integrations</a></li>
+        <li><a href="/en/docs/organization">Organization admin (Business)</a></li>
+        <li><a href="/en/docs/reports">Research reports</a></li>
+        <li><a href="/en/docs/retention">Retention rules</a></li>
+        <li><a href="/en/docs/roles">Roles</a></li>
+        <li><a href="/en/docs/support">Help and support requests</a></li>
+      </ul>
+    </nav>
+    <article class="prose">
+      <p class="crumb"><a href="/en/docs/">Docs</a></p>
+      <h1>Operator dashboard</h1>
+<p>One private page, at <code>/ops</code>, for the person who runs a Vaundro server: revenue, customers and their
+usage, getting-started progress, and the server's health. It is for the operator, not for workspace
+owners, and it is off unless you turn it on.</p>
+<h2 id="turning-it-on">Turning it on</h2>
+<ol>
+<li>Set <code>OPERATOR_EMAILS</code> to the email address of your own account (several: separate them with commas).
+    On Railway: the web service, Variables, add <code>OPERATOR_EMAILS</code>, then let it redeploy.</li>
+<li>Turn on two-factor sign-in for that account (Account, Two-factor sign-in). The dashboard lists every
+    customer, so it doesn't open without it.</li>
+<li>Open <code>/ops</code>, or <strong>Operator dashboard</strong> in the sidebar.</li>
+</ol>
+<p>Everyone else, workspace owners included, gets "Page not found" at <code>/ops</code>. The public demo never shows
+it. Each visit is written to the server's activity log (<code>vaundro audit</code>) as "Operator dashboard opened".</p>
+<h2 id="what-it-shows">What it shows</h2>
+<ul>
+<li><strong>Needs a look:</strong> open alerts, backup problems, a restore drill that is due, recordings waiting with
+    no worker, failed payments, workspaces read-only over a plan limit, and workspaces at 80% or more of
+    their transcription hours.</li>
+<li><strong>Support:</strong> open, late and waiting <a href="/en/docs/support">support requests</a>, with a link to the queue at
+    <code>/ops/support</code>. Late requests also show under Needs a look, and each customer row counts its unresolved
+    requests.</li>
+<li><strong>Revenue</strong> (hosted servers): monthly recurring revenue and the yearly run rate, paying plans, trial
+    to paid over 90 days, new and ended plans over 30 days, cancelled plans still paid up, failed
+    payments, plans by plan and billing period, founding places used, and the renewals of the next 30 days.
+    It is worked out from each plan's list price (the launch price for a founding customer's first
+    12 months; a yearly plan counts as a twelfth a month). Amounts actually charged, refunds, upgrades and
+    tax are in Polar's dashboard.</li>
+<li><strong>Costs and margin (estimate):</strong> this month's running costs, revenue and an estimated margin, in
+    total and per plan (customers, workspaces, revenue, audio hours, transcription cost, share of fixed
+    cost, margin). Fixed costs are the monthly bills you set in <code>COST_RAILWAY_USD</code>, <code>COST_R2_USD</code>,
+    <code>COST_RESEND_USD</code>, <code>COST_SENTRY_USD</code> and <code>COST_OTHER_USD</code> (<a href="/en/docs/configuration">configuration.md</a>),
+    split between plans by their share of workspaces. Transcription is the audio hours transcribed since
+    the 1st of this month times <code>COST_TRANSCRIPTION_PER_HOUR_USD</code> (default $0.04, measured on
+    18 December 2026), put on the plan whose subscription paid for each recording. Revenue is the monthly
+    recurring figure from Revenue. "No paying plan" holds trials, failed payments and workspaces without a
+    plan (on a self-hosted server: every workspace). Nothing set means 0s, not an error.</li>
+<li><strong>Conversion</strong> (hosted servers): visits to vaundro.com, click-throughs to the app, trials started,
+    trials that added an interview of their own, and trials that paid, for the last 7, 30 or 90 days
+    and for each of the last eight weeks. See <a href="https://github.com/launchtik/vaundro/blob/main/docs/analytics.md#conversion-funnel-ops">analytics.md</a> for what
+    each count is and what it leaves out.</li>
+<li><strong>Customers and usage:</strong> each workspace with the email of the person who pays (or its first owner),
+    plan status (trial, active, cancelled, payment failed, expired, over a limit), the date its trial or
+    plan ends or renews, editors against the plan's limit, viewers, transcription hours this plan month,
+    the size of its transcripts, and how many of the four getting-started steps it has done. The newest
+    300 workspaces are listed.</li>
+<li><strong>Server:</strong> database size, transcription workers and recordings in progress, last week's finished
+    and failed transcriptions, the nightly copy, the last <a href="/en/docs/backups#restore-drill">restore drill</a>,
+    alert, <a href="/en/docs/error-reports">error report</a> and email set-up, and the Railway audit copy. With error reports on,
+    a button sends a test error report.</li>
+</ul>
+<h2 id="what-it-never-shows">What it never shows</h2>
+<p>No project, interview, participant, highlight, tag, report or AI text: the page reads billing rows,
+counts, sizes, dates and statuses only. The size of a workspace's transcripts is added up by the
+database without reading them out. Workspace names and the payer's (or first owner's) email are shown,
+because that is who you would write to.</p>
+    </article>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <div class="foot-grid">
+        <div class="foot-brand">
+          <a class="logo" href="/en/" aria-label="Vaundro home">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>
+            Vaundro
+          </a>
+          <p>A customer interview repository you can run yourself. Self-host it free, or let us host it.</p>
+          <p><a href="mailto:hello@vaundro.com">hello@vaundro.com</a></p>
+        </div>
+        <nav class="foot-cols" aria-label="Site">
+          <div>
+            <h2>Product</h2>
+            <ul>
+              <li><a href="https://demo.vaundro.com/">Live demo</a></li>
+              <li><a href="/en/#pricing">Pricing</a></li>
+              <li><a href="/en/get">Get Vaundro</a></li>
+              <li><a href="/en/roadmap">Roadmap</a></li>
+              <li><a href="/en/about">About</a></li>
+              <li><a href="https://app.vaundro.com/login">Sign in</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>Use cases</h2>
+            <ul>
+              <li><a href="/en/self-hosted-qualitative-research-software">Self-hosted qualitative research</a></li>
+              <li><a href="/en/customer-interview-analysis-software">Customer interview analysis</a></li>
+              <li><a href="/en/free-ux-research-repository">Free UX research repository</a></li>
+              <li><a href="/en/self-hosted-interview-transcription">Self-hosted transcription</a></li>
+              <li><a href="/en/mcp-user-research">Your interviews in Claude</a></li>
+              <li><a href="/en/on-premise-research-repository">Keep interview data on your own server</a></li>
+              <li><a href="/en/redact-interview-data-before-ai">Redact personal data before AI</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>Compare</h2>
+            <ul>
+              <li><a href="/en/dovetail-alternative">Vaundro vs Dovetail</a></li>
+              <li><a href="/en/migrate-from-dovetail">Moving from Dovetail</a></li>
+              <li><a href="/en/dovetail-ai-credits">Dovetail AI credits, explained</a></li>
+              <li><a href="/en/open-source-dovetail-alternatives">Open-source alternatives</a></li>
+              <li><a href="/en/vs-condens-aurelius">Vs Condens and Aurelius</a></li>
+              <li><a href="/en/vs-marvin">Vs Marvin</a></li>
+              <li><a href="/en/vs-looppanel">Vs Looppanel</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>Resources</h2>
+            <ul>
+              <li><a href="/en/docs/">Documentation</a></li>
+              <li><a href="/en/docs/installation">Installing Vaundro</a></li>
+              <li><a href="/en/docs/faq">Questions people ask</a></li>
+              <li><a href="/en/dovetail-export-converter">Dovetail export converter</a></li>
+              <li><a href="/en/research-repository-pricing">Research tool pricing compared</a></li>
+              <li><a href="/en/security">Security</a></li>
+              <li><a href="/en/data">Data handling</a></li>
+              <li><a href="https://github.com/launchtik/vaundro">Source on GitHub</a></li>
+            </ul>
+          </div>
+        </nav>
+      </div>
+      <div class="foot-base">
+        <p>Open source under the AGPL-3.0 license.</p>
+        <nav aria-label="Legal">
+          <a href="/terms">Terms</a>
+          <a href="/privacy-policy">Privacy Policy</a>
+          <a href="/dpa">DPA</a>
+          <a href="/privacy">Waitlist privacy notice</a>
+        </nav>
+      </div>
+    </div>
+  </footer>
+  <script src="/smooth-scroll.js?v=8cbf6033" defer></script>
+  <script src="/pages.js?v=8cbf6033" defer></script>
+</body>
+</html>

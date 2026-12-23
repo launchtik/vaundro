@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>조직 관리(Business) · Vaundro 문서</title>
+  <meta name="description" content="호스팅형 서비스의 Business 요금제 하나로 최대 다섯 개의 워크스페이스를 이용할 수 있습니다. 조직(/org) 페이지에서는 전체 구성원을 한곳에서 관리합니다. 이 페이지는…">
+  <link rel="canonical" href="https://vaundro.com/ko/docs/organization">
+  <meta property="og:title" content="조직 관리(Business) · Vaundro 문서">
+  <meta property="og:description" content="호스팅형 서비스의 Business 요금제 하나로 최대 다섯 개의 워크스페이스를 이용할 수 있습니다. 조직(/org) 페이지에서는 전체 구성원을 한곳에서 관리합니다. 이 페이지는…">
+  <meta property="og:url" content="https://vaundro.com/ko/docs/organization">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Vaundro">
+  <meta property="og:image" content="https://vaundro.com/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Vaundro | 모든 고객 인터뷰를 우리 팀이 관리하는 한곳에 모으는 오픈 소스 인터뷰 저장소">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="/style.css?v=8cbf6033">
+  <link rel="stylesheet" href="/pages.css?v=8cbf6033">
+  <meta name="vaundro-counter" content="https://demo.vaundro.com/e">
+  <meta name="vaundro-counter" content="https://app.vaundro.com/e">
+  <script src="/count.js" defer></script>
+  <link rel="stylesheet" href="/docs/docs.css">
+  <link rel="stylesheet" href="/i18n.css?v=2d5fe30a">
+  <link rel="alternate" hreflang="en" href="https://vaundro.com/en/docs/organization">
+  <link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/docs/organization">
+  <link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/docs/organization">
+</head>
+<body class="subpage">
+  <header class="top page">
+    <div class="wrap row">
+      <a class="logo" href="/ko/" aria-label="Vaundro 홈">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>
+        Vaundro
+      </a>
+      <nav aria-label="주요 메뉴">
+        <a href="/ko/#pricing">요금제</a> <a href="/en/security">보안</a> <a href="/ko/docs/" aria-current="page">문서</a> <a href="https://github.com/launchtik/vaundro">GitHub</a> <a href="https://app.vaundro.com/signup">무료 체험 시작</a> <a class="btn primary" href="https://demo.vaundro.com/">데모 체험하기</a>
+        <div class="lang-switch" role="group" aria-label="언어"><a class="keep" href="/en/docs/organization" hreflang="en" lang="en" translate="no">EN</a><a class="keep" lang="ko" aria-current="true" translate="no">KO</a></div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap docs">
+    <nav class="docs-nav" aria-label="가이드">
+      <p>시작하기</p>
+      <ul>
+        <li><a href="/ko/docs/hosted-guide">app.vaundro.com에서 Vaundro 사용하기</a></li>
+        <li><a href="/ko/docs/faq">자주 묻는 질문</a></li>
+      </ul>
+      <p>설치 및 운영</p>
+      <ul>
+        <li><a href="/en/docs/installation">Vaundro 설치하기</a></li>
+        <li><a href="/ko/docs/configuration">환경 설정</a></li>
+        <li><a href="/ko/docs/email">이메일</a></li>
+        <li><a href="/ko/docs/notifications">이메일 알림 설정</a></li>
+        <li><a href="/en/docs/updating">Vaundro 업데이트</a></li>
+        <li><a href="/ko/docs/backups">백업 및 복원</a></li>
+        <li><a href="/ko/docs/webhooks">웹훅</a></li>
+        <li><a href="/ko/docs/tag-rules">태그 규칙</a></li>
+        <li><a href="/ko/docs/automations">자동화</a></li>
+        <li><a href="/ko/docs/redaction">민감한 정보 가리기</a></li>
+        <li><a href="/ko/docs/tag-suggestions">추천 태그</a></li>
+        <li><a href="/ko/docs/collections">컬렉션</a></li>
+        <li><a href="/ko/docs/recycle-bin">휴지통 및 버전 기록</a></li>
+        <li><a href="/ko/docs/keyboard-shortcuts">키보드 단축키</a></li>
+        <li><a href="/ko/docs/alerts">이메일로 알림 받기</a></li>
+        <li><a href="/ko/docs/error-reports">오류 보고</a></li>
+        <li><a href="/ko/docs/admin-dashboard">운영자 대시보드</a></li>
+        <li><a href="/ko/docs/troubleshooting">문제 해결</a></li>
+      </ul>
+      <p>AI 및 녹취록 생성</p>
+      <ul>
+        <li><a href="/ko/docs/ai-providers">AI 제공업체</a></li>
+        <li><a href="/ko/docs/local-ai">로컬 AI</a></li>
+        <li><a href="/ko/docs/transcription">자체 서버에서 녹음·녹화 파일로 녹취록 만들기</a></li>
+        <li><a href="/ko/docs/search-by-meaning">의미 검색</a></li>
+        <li><a href="/ko/docs/semantic-search">의미 검색 모델 벤치마크</a></li>
+        <li><a href="/ko/docs/team-ai">팀 AI 기록, 지침 및 질문 템플릿</a></li>
+      </ul>
+      <p>리서치 자료 가져오기 및 내보내기</p>
+      <ul>
+        <li><a href="/ko/docs/imports">Vaundro로 데이터 가져오기 및 이전</a></li>
+        <li><a href="/ko/docs/export-import">워크스페이스 내보내기 및 가져오기</a></li>
+        <li><a href="/ko/docs/recorder-formats">통화 녹음 및 회의 기록 도구에서 내보낸 파일</a></li>
+        <li><a href="/ko/docs/mcp">Claude에서 인터뷰 활용하기(MCP)</a></li>
+        <li><a href="/ko/docs/api">API</a></li>
+      </ul>
+      <p>기타 가이드</p>
+      <ul>
+        <li><a href="/ko/docs/accessibility">접근성 검토</a></li>
+        <li><a href="/ko/docs/client-portals">고객 포털</a></li>
+        <li><a href="/ko/docs/comments">댓글, 멘션 및 받은 편지함</a></li>
+        <li><a href="/ko/docs/decisions">의사 결정 노트</a></li>
+        <li><a href="/ko/docs/integrations">연동</a></li>
+        <li><a href="/ko/docs/organization" aria-current="page">조직 관리자(Business)</a></li>
+        <li><a href="/ko/docs/reports">리서치 보고서</a></li>
+        <li><a href="/ko/docs/retention">보관 규칙</a></li>
+        <li><a href="/ko/docs/roles">역할</a></li>
+        <li><a href="/ko/docs/support">도움말 및 지원 요청</a></li>
+      </ul>
+    </nav>
+    <article class="prose">
+      <p class="crumb"><a href="/ko/docs/">Docs</a></p>
+      <h1>조직 관리자(Business)</h1>
+<p>호스팅형 서비스의 Business 요금제 하나로 최대 다섯 개의 워크스페이스를 이용할 수 있습니다. <strong>조직</strong>(<code>/org</code>) 페이지에서는 전체 구성원을 한곳에서 관리합니다. 결제자와 결제자가 추가한 조직 관리자만 열 수 있고, 다른 사람에게는 ‘페이지를 찾을 수 없습니다’라고 표시됩니다. 접근 권한이 있으면 계정 페이지에 링크가 표시됩니다. 자체 호스팅 서버는 요금제 구분이 없어 이 페이지가 없습니다.</p>
+<h2 id="what-it-shows">표시되는 정보</h2>
+<ul>
+<li>요금제가 적용되는 모든 워크스페이스와 각 워크스페이스에서 구성원별로 맡은 역할</li>
+<li>여러 워크스페이스에 속한 구성원</li>
+<li>워크스페이스별 유효한 초대 링크</li>
+<li>조직 관리자 목록</li>
+<li><a href="#usage">사용량</a> 페이지 링크</li>
+</ul>
+<p>이 페이지에는 프로젝트, 인터뷰, 하이라이트를 비롯한 리서치 자료가 표시되지 않습니다. 조직 관리자도 해당 워크스페이스의 구성원으로서 본인 역할에 허용된 자료만 볼 수 있으며, 비공개 프로젝트는 그대로 비공개로 유지됩니다.</p>
+<h2 id="what-you-can-do-there">조직 페이지에서 할 수 있는 일</h2>
+<ul>
+<li><strong>여러 워크스페이스에 한 번에 구성원 추가</strong> · 모든 워크스페이스에 같은 역할로 추가됩니다. 서버에 계정이 있는 사람만 추가할 수 있습니다. 계정이 없다면 워크스페이스의 구성원 페이지에서 초대하세요. 각 워크스페이스의 로그인 규칙과 요금제 한도는 그대로 적용됩니다.</li>
+<li>특정 워크스페이스에서 <strong>구성원 역할 변경</strong></li>
+<li><strong>모든 워크스페이스에서 구성원 내보내기</strong> · 구성원 페이지와 마찬가지로 워크스페이스의 마지막 소유자는 내보낼 수 없으며, 결제자도 소유자로 남습니다. 해당 구성원이 남아 있는 워크스페이스가 화면에 표시됩니다.</li>
+<li><strong>조직 관리자 추가 또는 해제</strong> · 결제자만 할 수 있습니다. 관리자가 스스로 역할을 내려놓을 수도 있습니다.</li>
+</ul>
+<h2 id="api-tokens">API 토큰</h2>
+<p><strong>API 토큰</strong>(<code>/org/tokens</code>, 조직 페이지에서 이동)에는 요금제가 적용되는 워크스페이스의 구성원과 서비스 계정이 보유한 모든 API 토큰이 표시됩니다. 소유자, 토큰 이름, 권한 범위, 마지막 사용 시점을 확인할 수 있습니다. <strong>폐기</strong>를 누르면 즉시 사용이 중지됩니다. 토큰은 해당 계정이 속한 모든 워크스페이스에서 작동하므로 폐기하면 이 요금제가 적용되지 않는 다른 워크스페이스에서도 쓸 수 없습니다. 폐기 내역은 요금제 적용 대상 중 해당 계정이 속한 모든 워크스페이스의 활동 로그에 기록됩니다(<code>token.revoked</code>, ‘via organization admin’).</p>
+<p>변경 사항은 영향을 받는 각 워크스페이스의 활동 로그에 기록되며(<code>member.added</code>, <code>member.role_changed</code>, <code>member.removed</code>, <code>org_admin.added</code>, <code>org_admin.removed</code>) ‘via organization admin’ 표시가 붙습니다.</p>
+<h2 id="usage">사용량</h2>
+<p><strong>사용량</strong>(<code>/org/usage</code>, 조직 페이지 또는 요금제가 적용되는 각 워크스페이스의 사용량 페이지에서 이동)도 같은 권한으로 열 수 있습니다. 리서치 내용은 공개되지 않으며 다음 통계만 표시됩니다.</p>
+<ul>
+<li>이번 달 요금제 전체의 녹취록 생성 시간과 남은 시간, 한도 초기화 시점, 워크스페이스별 사용 시간. 모든 워크스페이스가 한도를 공유하므로 각 워크스페이스의 사용량 페이지에도 전체 합계가 표시됩니다. 요금제에서 제외된 워크스페이스가 제외 전에 사용한 시간은 별도 행에 표시되며 합계에 포함됩니다. 이 요금제가 적용된 적이 없는 워크스페이스는 집계하지 않습니다.</li>
+<li>워크스페이스별 소유자와 편집자 수, 뷰어 수</li>
+<li>API 사용 현황. 각 워크스페이스의 구성원이 보유한 API 토큰 수, 최근 30일간 사용한 토큰 수, 토큰별 한도를 확인할 수 있습니다. 토큰은 소유자가 속한 모든 워크스페이스에서 작동하므로 워크스페이스별로 나눠 집계하지 않습니다.</li>
+<li>최근 여섯 달간 월별 녹취록 생성 시간(UTC 기준, 요금제 전체 및 워크스페이스별 집계)</li>
+<li>이번 달 워크스페이스별 AI 호출 수(<a href="#ai-policy">아래</a> 참고)</li>
+</ul>
+<p>워크스페이스가 요금제에서 제외되면 즉시 이 페이지의 목록에서 사라집니다. 요금제가 종료되면 페이지를 열 수 없습니다. 조직 관리자 정보는 유지되므로 Business 요금제를 다시 결제하면 그대로 이용할 수 있습니다.</p>
+<h2 id="ai-policy">AI 정책</h2>
+<p><strong>AI 정책</strong> 항목은 <code>/org</code>에 있으며 결제자와 조직 관리자가 다음 사항을 설정할 수 있습니다.</p>
+<ul>
+<li><strong>허용할 AI 제공업체</strong> · Anthropic, OpenAI 또는 OpenAI 호환 서버, Azure OpenAI 중 선택합니다.</li>
+<li><strong>허용할 AI 서버</strong> · OpenAI 호환 서버 또는 Azure 서버에 허용할 호스트 이름(예시 <code>llm.example.com</code>)을 입력합니다. 비워 두면 모두 허용됩니다.</li>
+<li><strong>모든 AI 답변에 적용할 지침</strong> · 요금제에 속한 모든 워크스페이스에서 주제 도출, 요약, 질의응답, 근거 검토를 할 때 각 워크스페이스의 자체 AI 지침 앞에 추가됩니다. 최대 4,000자까지 입력할 수 있습니다. 워크스페이스 지침과 마찬가지로 인터뷰에서 인용한 내용만 근거로 답해야 한다는 규칙은 바꿀 수 없습니다.</li>
+</ul>
+<p>요금제가 적용되는 워크스페이스에서는 정책을 벗어나는 AI 설정을 저장할 수 없으며 허용되는 항목을 안내하는 메시지가 표시됩니다. 정책을 적용하기 전에 저장한 설정은 그대로 유지되므로 정책을 강화한 뒤에는 각 워크스페이스의 AI 설정을 확인하세요. 정책 변경은 요금제가 적용되는 모든 워크스페이스의 활동 로그에 기록됩니다(<code>org_ai_policy.changed</code>).</p>
+<p><a href="#usage">사용량</a> 페이지(<code>/org/usage</code>)에서는 이달 초부터(UTC 기준) 각 워크스페이스에서 주제 도출, 요약, 질의응답, 여러 프로젝트에 걸친 질의응답, 근거 검토, 태그 추천을 위해 AI를 호출한 횟수도 집계합니다. 워크스페이스에 보관 중인 결과를 기준으로 하므로 삭제된 결과는 집계에서 제외됩니다.</p>
+<h2 id="security-alerts">보안 알림</h2>
+<p>다음과 같은 상황이 발생하면 해당 워크스페이스 소유자의 받은 편지함에 알림이 표시됩니다. 이메일이 설정되어 있다면 메일도 발송됩니다.</p>
+<ul>
+<li>한 사람이 짧은 시간에 인터뷰를 대량으로 열람한 경우(기본값은 60분에 50건)</li>
+<li>한 사람이 워크스페이스를 여러 번 내보낸 경우(기본값은 24시간에 3회)</li>
+<li>워크스페이스 구성원이 API 토큰을 만든 경우</li>
+<li>최근 180일 동안 사용하지 않은 기기에서 로그인한 경우</li>
+<li>2단계 인증을 끄거나 다른 사람이 해당 계정의 2단계 인증을 초기화한 경우</li>
+<li>지정된 도메인 외의 이메일 주소로 가입한 경우(워크스페이스 로그인 규칙의 도메인 또는 알림 페이지에서 설정한 목록 기준)</li>
+</ul>
+<p>같은 사람에 대한 같은 유형의 알림은 기준 시간 안에 반복해서 보내지 않습니다. 소유자는 워크스페이스 설정의 <strong>보안 알림</strong>(<code>/w/{slug}/security-alerts</code>)에서 기준을 변경하거나 알림을 끌 수 있습니다. 최근 알림도 이곳에서 확인할 수 있습니다. 알림은 기존 활동 로그와 인터뷰 접근 로그만 사용하며 추가로 추적하는 정보는 없습니다. 보안 알림과 AI 정책은 Business 요금제에서 제공합니다.</p>
+<h2 id="templates">템플릿</h2>
+<p><strong>조직 &gt; 템플릿</strong>(<code>/org/templates</code>)에서 한 워크스페이스의 설정을 다른 워크스페이스에 재사용할 수 있습니다.</p>
+<ul>
+<li><strong>템플릿 저장</strong> · 요금제가 적용되는 워크스페이스의 공용 태그, 자체 리서치 질문 템플릿, 워크스페이스 전체에서 쓰는 보고서 템플릿을 저장합니다. 특정 프로젝트에서만 사용하는 태그와 보고서 템플릿은 제외되므로 비공개 프로젝트의 자료가 유출되지 않습니다. 해당 워크스페이스의 구성원만 저장할 수 있으며 템플릿에는 구성원이 이미 볼 수 있는 내용만 표시됩니다.</li>
+<li><strong>템플릿 추가</strong> · 요금제가 적용되는 워크스페이스 어디에나 추가할 수 있습니다. 프로젝트 이름을 입력하면 새 프로젝트를 만들고 해당 프로젝트에만 태그와 보고서 템플릿을 추가합니다. 질문 템플릿은 항상 워크스페이스 전체에 추가됩니다.</li>
+<li>템플릿을 추가할 때는 없는 항목만 채웁니다. 대소문자 구분 없이 이름이 같은 태그나 보고서 템플릿이 이미 있으면 그대로 두므로 같은 템플릿을 두 번 추가해도 달라지는 내용이 없습니다. 기존 항목의 이름이나 내용을 바꾸거나 삭제하지 않습니다. 워크스페이스의 질문 템플릿 한도(50개) 또는 보고서 템플릿 한도(100개)에 걸리면 남은 수만큼만 추가하고 제외된 항목 수를 화면에 표시합니다.</li>
+<li>더 이상 필요하지 않으면 <strong>템플릿 삭제</strong>를 누르세요. 이미 워크스페이스에 추가된 항목은 유지됩니다.</li>
+</ul>
+<p>저장과 삭제는 요금제가 적용되는 모든 워크스페이스의 활동 로그에 기록되고(<code>org_template.saved</code>, <code>org_template.deleted</code>), 추가는 변경된 워크스페이스에만 항목 수와 함께 기록됩니다(<code>org_template.applied</code>). 템플릿은 조직에 속하므로 개별 워크스페이스를 내보낼 때는 포함되지 않습니다. 다만 이를 통해 추가된 태그와 템플릿은 평소처럼 내보내기에 포함됩니다.</p>
+    </article>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <div class="foot-grid">
+        <div class="foot-brand">
+          <a class="logo" href="/ko/" aria-label="Vaundro 홈">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>
+            Vaundro
+          </a>
+          <p>직접 운영할 수 있는 고객 인터뷰 저장소입니다. 무료로 직접 호스팅하거나 Vaundro에 운영을 맡기세요.</p>
+          <p><a href="mailto:hello@vaundro.com">hello@vaundro.com</a></p>
+        </div>
+        <nav class="foot-cols" aria-label="사이트">
+          <div>
+            <h2>제품</h2>
+            <ul>
+              <li><a href="https://demo.vaundro.com/">데모 체험</a></li>
+              <li><a href="/ko/#pricing">요금제</a></li>
+              <li><a href="/ko/get">Vaundro 시작하기</a></li>
+              <li><a href="/en/roadmap">로드맵</a></li>
+              <li><a href="/en/about">소개</a></li>
+              <li><a href="https://app.vaundro.com/login">로그인</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>활용 사례</h2>
+            <ul>
+              <li><a href="/ko/self-hosted-qualitative-research-software">자체 서버에서 정성 리서치 진행하기</a></li>
+              <li><a href="/ko/customer-interview-analysis-software">고객 인터뷰 분석</a></li>
+              <li><a href="/ko/free-ux-research-repository">무료 UX 인터뷰 저장소</a></li>
+              <li><a href="/ko/self-hosted-interview-transcription">자체 서버에서 녹취록 만들기</a></li>
+              <li><a href="/ko/mcp-user-research">Claude에서 인터뷰 활용하기</a></li>
+              <li><a href="/ko/on-premise-research-repository">자체 서버에 인터뷰 데이터 보관하기</a></li>
+              <li><a href="/ko/redact-interview-data-before-ai">AI에 보내기 전 개인정보 가리기</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>비교</h2>
+            <ul>
+              <li><a href="/ko/dovetail-alternative">Vaundro와 Dovetail 비교</a></li>
+              <li><a href="/ko/migrate-from-dovetail">Dovetail에서 옮겨 오기</a></li>
+              <li><a href="/ko/dovetail-ai-credits">Dovetail AI 크레딧 알아보기</a></li>
+              <li><a href="/ko/open-source-dovetail-alternatives">오픈 소스 대안</a></li>
+              <li><a href="/ko/vs-condens-aurelius">Condens 및 Aurelius와 비교</a></li>
+              <li><a href="/ko/vs-marvin">Marvin과 비교</a></li>
+              <li><a href="/ko/vs-looppanel">Looppanel과 비교</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>자료실</h2>
+            <ul>
+              <li><a href="/ko/docs/">문서</a></li>
+              <li><a href="/en/docs/installation">Vaundro 설치하기</a></li>
+              <li><a href="/ko/docs/faq">자주 묻는 질문</a></li>
+              <li><a href="/ko/dovetail-export-converter">Dovetail 내보내기 파일 변환기</a></li>
+              <li><a href="/ko/research-repository-pricing">리서치 도구 요금 비교</a></li>
+              <li><a href="/en/security">보안</a></li>
+              <li><a href="/ko/data">데이터 처리</a></li>
+              <li><a href="https://github.com/launchtik/vaundro">GitHub 소스 코드</a></li>
+            </ul>
+          </div>
+        </nav>
+      </div>
+      <div class="foot-base">
+        <p>AGPL-3.0 라이선스로 공개한 오픈 소스 소프트웨어입니다.</p>
+        <nav aria-label="법적 고지">
+          <a href="/terms">이용약관</a> <a href="/privacy-policy">개인정보 처리방침</a> <a href="/dpa">DPA</a> <a href="/privacy">대기자 명단 개인정보 처리 안내</a>
+        </nav>
+      </div>
+    </div>
+  </footer>
+  <script src="/smooth-scroll.js?v=8cbf6033" defer></script>
+  <script src="/pages.js?v=8cbf6033" defer></script>
+</body>
+</html>

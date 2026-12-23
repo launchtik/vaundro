@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>백업 및 복원 · Vaundro 문서</title>
+  <meta name="description" content="Vaundro를 직접 운영하면 백업도 직접 해야 합니다. Vaundro가 대신 백업해 주지 않습니다. 모든 데이터는 Postgres 데이터베이스에 저장됩니다(녹취록…">
+  <link rel="canonical" href="https://vaundro.com/ko/docs/backups">
+  <meta property="og:title" content="백업 및 복원 · Vaundro 문서">
+  <meta property="og:description" content="Vaundro를 직접 운영하면 백업도 직접 해야 합니다. Vaundro가 대신 백업해 주지 않습니다. 모든 데이터는 Postgres 데이터베이스에 저장됩니다(녹취록…">
+  <meta property="og:url" content="https://vaundro.com/ko/docs/backups">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Vaundro">
+  <meta property="og:image" content="https://vaundro.com/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Vaundro | 모든 고객 인터뷰를 우리 팀이 관리하는 한곳에 모으는 오픈 소스 인터뷰 저장소">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="/style.css?v=8cbf6033">
+  <link rel="stylesheet" href="/pages.css?v=8cbf6033">
+  <meta name="vaundro-counter" content="https://demo.vaundro.com/e">
+  <meta name="vaundro-counter" content="https://app.vaundro.com/e">
+  <script src="/count.js" defer></script>
+  <link rel="stylesheet" href="/docs/docs.css">
+  <link rel="stylesheet" href="/i18n.css?v=2d5fe30a">
+  <link rel="alternate" hreflang="en" href="https://vaundro.com/en/docs/backups">
+  <link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/docs/backups">
+  <link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/docs/backups">
+</head>
+<body class="subpage">
+  <header class="top page">
+    <div class="wrap row">
+      <a class="logo" href="/ko/" aria-label="Vaundro 홈">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>
+        Vaundro
+      </a>
+      <nav aria-label="주요 메뉴">
+        <a href="/ko/#pricing">요금제</a> <a href="/en/security">보안</a> <a href="/ko/docs/" aria-current="page">문서</a> <a href="https://github.com/launchtik/vaundro">GitHub</a> <a href="https://app.vaundro.com/signup">무료 체험 시작</a> <a class="btn primary" href="https://demo.vaundro.com/">데모 체험하기</a>
+        <div class="lang-switch" role="group" aria-label="언어"><a class="keep" href="/en/docs/backups" hreflang="en" lang="en" translate="no">EN</a><a class="keep" lang="ko" aria-current="true" translate="no">KO</a></div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap docs">
+    <nav class="docs-nav" aria-label="가이드">
+      <p>시작하기</p>
+      <ul>
+        <li><a href="/ko/docs/hosted-guide">app.vaundro.com에서 Vaundro 사용하기</a></li>
+        <li><a href="/ko/docs/faq">자주 묻는 질문</a></li>
+      </ul>
+      <p>설치 및 운영</p>
+      <ul>
+        <li><a href="/en/docs/installation">Vaundro 설치하기</a></li>
+        <li><a href="/ko/docs/configuration">환경 설정</a></li>
+        <li><a href="/ko/docs/email">이메일</a></li>
+        <li><a href="/ko/docs/notifications">이메일 알림 설정</a></li>
+        <li><a href="/en/docs/updating">Vaundro 업데이트</a></li>
+        <li><a href="/ko/docs/backups" aria-current="page">백업 및 복원</a></li>
+        <li><a href="/ko/docs/webhooks">웹훅</a></li>
+        <li><a href="/ko/docs/tag-rules">태그 규칙</a></li>
+        <li><a href="/ko/docs/automations">자동화</a></li>
+        <li><a href="/ko/docs/redaction">민감한 정보 가리기</a></li>
+        <li><a href="/ko/docs/tag-suggestions">추천 태그</a></li>
+        <li><a href="/ko/docs/collections">컬렉션</a></li>
+        <li><a href="/ko/docs/recycle-bin">휴지통 및 버전 기록</a></li>
+        <li><a href="/ko/docs/keyboard-shortcuts">키보드 단축키</a></li>
+        <li><a href="/ko/docs/alerts">이메일로 알림 받기</a></li>
+        <li><a href="/ko/docs/error-reports">오류 보고</a></li>
+        <li><a href="/ko/docs/admin-dashboard">운영자 대시보드</a></li>
+        <li><a href="/ko/docs/troubleshooting">문제 해결</a></li>
+      </ul>
+      <p>AI 및 녹취록 생성</p>
+      <ul>
+        <li><a href="/ko/docs/ai-providers">AI 제공업체</a></li>
+        <li><a href="/ko/docs/local-ai">로컬 AI</a></li>
+        <li><a href="/ko/docs/transcription">자체 서버에서 녹음·녹화 파일로 녹취록 만들기</a></li>
+        <li><a href="/ko/docs/search-by-meaning">의미 검색</a></li>
+        <li><a href="/ko/docs/semantic-search">의미 검색 모델 벤치마크</a></li>
+        <li><a href="/ko/docs/team-ai">팀 AI 기록, 지침 및 질문 템플릿</a></li>
+      </ul>
+      <p>리서치 자료 가져오기 및 내보내기</p>
+      <ul>
+        <li><a href="/ko/docs/imports">Vaundro로 데이터 가져오기 및 이전</a></li>
+        <li><a href="/ko/docs/export-import">워크스페이스 내보내기 및 가져오기</a></li>
+        <li><a href="/ko/docs/recorder-formats">통화 녹음 및 회의 기록 도구에서 내보낸 파일</a></li>
+        <li><a href="/ko/docs/mcp">Claude에서 인터뷰 활용하기(MCP)</a></li>
+        <li><a href="/ko/docs/api">API</a></li>
+      </ul>
+      <p>기타 가이드</p>
+      <ul>
+        <li><a href="/ko/docs/accessibility">접근성 검토</a></li>
+        <li><a href="/ko/docs/client-portals">고객 포털</a></li>
+        <li><a href="/ko/docs/comments">댓글, 멘션 및 받은 편지함</a></li>
+        <li><a href="/ko/docs/decisions">의사 결정 노트</a></li>
+        <li><a href="/ko/docs/integrations">연동</a></li>
+        <li><a href="/ko/docs/organization">조직 관리자(Business)</a></li>
+        <li><a href="/ko/docs/reports">리서치 보고서</a></li>
+        <li><a href="/ko/docs/retention">보관 규칙</a></li>
+        <li><a href="/ko/docs/roles">역할</a></li>
+        <li><a href="/ko/docs/support">도움말 및 지원 요청</a></li>
+      </ul>
+    </nav>
+    <article class="prose">
+      <p class="crumb"><a href="/ko/docs/">Docs</a></p>
+      <h1>백업 및 복원</h1>
+<p>Vaundro를 직접 운영하면 백업도 직접 해야 합니다. Vaundro가 대신 백업해 주지 않습니다. 녹취록, 하이라이트, 태그, 저장한 AI 결과, 계정, 로그는 모두 Postgres 데이터베이스에 저장됩니다. 녹음·녹화 파일도 녹취록이 완성될 때까지만 데이터베이스에 저장하므로 별도로 백업할 파일은 없습니다.</p>
+<p>복원하려면 두 가지가 필요합니다.</p>
+<ol>
+<li>정기적으로 만든 <strong>데이터베이스 덤프</strong></li>
+<li><strong><code>.env</code> 파일</strong> 또는 최소한 파일 안의 <code>SECRET_KEY</code>를 덤프와 분리해 안전한 곳에 보관하세요. 기존 <code>SECRET_KEY</code>가 없으면 복원 후 워크스페이스에 저장한 AI 키를 읽을 수 없습니다. 나머지는 모두 복원되며 소유자가 AI 키만 다시 입력하면 됩니다.</li>
+</ol>
+<h2 id="making-a-backup">백업 만들기</h2>
+<p>Docker Compose를 사용하는 경우</p>
+<pre><code class="language-sh">docker compose exec -T db pg_dump -U app -Fc app &gt; vaundro-$(date +%F).dump
+</code></pre>
+<p>매일 새벽 03:00에 실행하려면 서버의 crontab(<code>crontab -e</code>)에 다음과 같은 줄을 추가하세요.</p>
+<pre><code>0 3 * * * cd /path/to/vaundro &amp;&amp; docker compose exec -T db pg_dump -U app -Fc app &gt; backups/vaundro-$(date +\%F).dump
+</code></pre>
+<p>덤프에는 인터뷰 녹취록이 들어 있습니다. 암호화해 서버 외부(다른 컴퓨터나 객체 스토리지)에 보관하고 보관 주기를 정해 오래된 덤프는 삭제하세요. 실제로 한 번 복원해 제대로 작동하는지 확인하세요.</p>
+<p>Docker를 쓰지 않는 경우에도 같은 방식으로 자체 데이터베이스에 <code>pg_dump -Fc</code>를 실행하세요. 관리형 Postgres 서비스에서는 이미 스냅샷을 만들고 있을 수 있으니 보관 기간을 확인하세요.</p>
+<h2 id="nightly-encrypted-copy-to-r2-or-s3">매일 밤 R2 또는 S3에 암호화 백업 저장하기</h2>
+<p>Vaundro에서 매일 밤 자동으로 사본을 만들어 서버 외부에 보관하도록 설정할 수 있습니다. 하루 한 번 <code>BACKUP_HOUR_UTC</code>에 지정한 시각에 <code>pg_dump -Fc</code>를 실행하고 <a href="https://age-encryption.org">age</a>를 사용해 지정한 공개 키로 덤프를 암호화한 뒤 Cloudflare R2 같은 S3 호환 버킷에 올립니다. 암호화 전의 덤프는 디스크에 쓰지 않고 서버에는 공개 키만 보관합니다. 따라서 서버나 버킷에 침입해도 백업 사본을 읽을 수 없습니다.</p>
+<p>Docker 이미지에는 <code>age</code>와 PostgreSQL 18용 <code>pg_dump</code>가 포함됩니다. PostgreSQL 18 및 이전 버전의 서버를 백업할 수 있습니다(<code>pg_dump</code>는 자신보다 최신 버전의 서버를 지원하지 않습니다). Docker를 쓰지 않는다면 <code>postgresql-client</code>(데이터베이스와 같은 주 버전 이상)와 <code>age</code>를 설치하세요.</p>
+<ol>
+<li><strong>키 쌍은 서버가 아닌 개인 컴퓨터에서 만드세요.</strong> <code>age-keygen -pq=false -o vaundro-backup-key.txt</code>를 실행하면 공개 키(<code>age1...</code>, 62자)가 출력됩니다. age 1.4 이상은 기본적으로 훨씬 긴 양자 내성 키(<code>age1pq1...</code>)를 만듭니다. Vaundro에는 기존 형식의 키가 필요하므로 <code>-pq=false</code>를 추가하세요. 키 파일은 비밀번호 관리자 등 서버 외부의 안전한 곳에 보관하세요. 이 파일이 없으면 사본을 열 수 없습니다.</li>
+<li><strong>버킷을 만드세요.</strong> Cloudflare에서 R2 → Create bucket을 선택하세요. 원하는 보관 일수(예시 30일)가 지나면 객체를 삭제하는 수명 주기 규칙을 추가하세요. 30일이 아니라면 <code>BACKUP_KEEP_DAYS</code>도 같은 값으로 설정하세요. 삭제 버튼에서 사용자가 삭제한 데이터가 백업에서도 사라지는 시점을 알려 주기 때문입니다.</li>
+<li><strong>이 버킷 전용 접근 키를 만드세요.</strong> 객체 읽기 및 쓰기 권한을 부여합니다(R2에서 Manage API tokens → Object Read &amp; Write → 해당 버킷 선택). 사본 삭제는 수명 주기 규칙이 처리하며 Vaundro가 직접 삭제하지 않으므로 추가 권한은 필요 없습니다.</li>
+<li><strong>다음 값을 설정하고 재시작하세요.</strong> <code>BACKUP_S3_ENDPOINT</code>, <code>BACKUP_S3_BUCKET</code>, <code>BACKUP_S3_ACCESS_KEY_ID</code>, <code>BACKUP_S3_SECRET_ACCESS_KEY</code>, <code>BACKUP_AGE_RECIPIENT</code>(<code>age1...</code> 키)</li>
+<li><strong>정상 작동을 확인하세요.</strong> <code>vaundro backup run</code>을 실행하면 즉시 사본이 만들어집니다. <code>vaundro backup status</code> 또는 <code>GET /healthz/backup</code>으로 마지막 성공 시점을 확인하세요. 26시간 동안 성공한 백업이 없으면 <code>stale</code>이 <code>true</code>로 바뀝니다.</li>
+<li>개인 키로 <strong><a href="#restore-drill">복원 훈련</a>을 진행하세요.</strong> 키와 사본이 제대로 작동하는지 확인할 수 있습니다.</li>
+</ol>
+<p>야간 백업 시각에 서버가 꺼져 있었고 그 시각 이후 성공한 백업이 없다면 서버가 다시 시작된 뒤 약 15분 후에 사본을 만듭니다. 그날 누락된 백업을 보충했더라도 정기 야간 백업은 항상 실행됩니다. 두 서버가 같은 데이터베이스를 동시에 백업하는 일은 없습니다.</p>
+<h3 id="what-each-nightly-run-checks">야간 백업마다 확인하는 항목</h3>
+<p>Vaundro는 각 사본과 함께 같은 키로 암호화한 <code>&lt;same name&gt;.manifest.json.age</code> 파일을 올립니다. 파일에는 사본의 용량과 SHA-256 값, 데이터베이스 버전, 테이블별 행 수와 내용의 체크섬이 들어갑니다. 모두 덤프와 동일한 데이터베이스 스냅샷에서 추출하며 인터뷰 본문은 포함하지 않습니다. 업로드 후에는 사본을 다시 내려받아 SHA-256 값을 대조합니다. 사본이 온전히 전송되지 않았다면 백업 실패로 처리합니다.</p>
+<p><a href="/ko/docs/alerts">이메일 알림</a>을 켜면 다음과 같은 상황에서 알림을 받습니다.</p>
+<ul>
+<li>백업을 설정했지만 실행할 수 없는 경우(예를 들어 이미지에 <code>pg_dump</code>나 <code>age</code>가 빠진 경우)</li>
+<li>하루 넘게 백업에 성공하지 못한 경우(마지막 오류가 이메일에 포함됩니다)</li>
+<li>사본 용량이 64 KB를 넘은 뒤 최신 사본이 직전 사본 크기의 절반에도 못 미치는 경우. 의도적으로 데이터를 대량 삭제한 경우가 아니라면 복원 훈련을 해 보세요.</li>
+</ul>
+<p>서버는 직접 만든 사본을 열 수 없으므로 복원 가능 여부까지 확인할 수 없습니다. 개인 키를 사용한 복원 훈련으로만 확인할 수 있습니다.</p>
+<h3 id="restore-drill">복원 훈련</h3>
+<p>백업 설정 직후 한 번, 이후에는 한 달에 한 번 정도 개인 컴퓨터에서 진행하세요. 새로 만든 빈 임시 데이터베이스에 사본을 복원하고 모든 테이블을 매니페스트와 대조합니다.</p>
+<ol>
+<li>
+<p><strong>필요한 도구를 설치하세요</strong>(최초 한 번). Mac에서 <a href="https://brew.sh">Homebrew</a>를 사용하는 경우 다음 명령을 실행합니다.</p>
+<pre><code>brew install age postgresql@18
+brew services start postgresql@18
+export PATH="$(brew --prefix postgresql@18)/bin:$PATH"
+</code></pre>
+<p>Homebrew가 없는 Mac에서는 <a href="https://postgresapp.com">Postgres.app</a>을 설치하세요. 도구가 있는 <code>/Applications/Postgres.app/Contents/Versions/latest/bin</code> 폴더를 <code>PATH</code>에 추가하세요. <code>age</code>는 <a href="https://github.com/FiloSottile/age/releases">릴리스 페이지</a>에서 내려받아 <code>~/age</code> 같은 폴더에 압축을 풉니다.</p>
+<p>Debian 또는 Ubuntu에서는 <code>sudo apt install age postgresql</code>을 실행하세요. PostgreSQL 도구는 사본을 만든 서버와 주 버전이 같거나 더 높아야 합니다. Python 3.9 이상이면 충분하며 Vaundro나 관련 패키지는 설치할 필요가 없습니다. 2. <strong>복원 스크립트를 받으세요.</strong> <code>git clone https://github.com/launchtik/vaundro &amp;&amp; cd vaundro</code>를 실행합니다. 이미 복제한 저장소가 있다면 그 안에서 <code>git pull</code>을 실행합니다. 3. <strong>임시 데이터베이스를 만드세요.</strong> <code>createdb vaundro_drill</code>을 실행합니다. 4. <strong>사본을 받으세요.</strong> Cloudflare 대시보드의 R2 → 해당 버킷 → Objects에서 최신 <code>.dump.age</code> 파일과 짝이 되는 <code>.manifest.json.age</code> 파일을 같은 폴더로 내려받습니다. 스크립트로 내려받으려면 셸에 <code>BACKUP_S3_ENDPOINT</code>, <code>BACKUP_S3_BUCKET</code>, <code>BACKUP_S3_ACCESS_KEY_ID</code>, <code>BACKUP_S3_SECRET_ACCESS_KEY</code>를 설정하세요. 해당 버킷에 Object Read 권한이 있는 R2 토큰이면 충분합니다. 접두사를 사용한다면 <code>BACKUP_PREFIX</code>도 추가하세요. 5. <strong>복원하고 결과를 확인하세요.</strong></p>
+<pre><code># files you downloaded (the manifest is found next to the copy):
+python3 -m app.restore --file ~/Downloads/vaundro-2027-01-12T180000Z.dump.age \
+    --identity vaundro-backup-key.txt --into postgresql://localhost/vaundro_drill
+# or straight from the bucket:
+python3 -m app.restore --latest --identity vaundro-backup-key.txt --into postgresql://localhost/vaundro_drill
+</code></pre>
+<p>사본에 pgvector가 포함되어 있으므로 훈련용 데이터베이스에도 필요합니다. Postgres.app이나 Homebrew의 <code>pgvector</code> 패키지로 설치할 수 있습니다. 스크립트는 사본을 매니페스트와 대조하고 대상 데이터베이스가 비어 있지 않으면 작업을 중단합니다. 이어서 사본을 복호화한 결과를 디스크에 저장하지 않고 바로 <code>pg_restore</code>에 전달한 뒤 모든 테이블을 비교합니다. 모두 일치하면 <code>Every table matches the copy's manifest.</code>를 출력하고 종료 코드 0을 반환합니다. 차이가 있으면 해당 테이블을 나열하고 종료 코드 1을 반환합니다. 6. <strong>정리하세요.</strong> <code>dropdb vaundro_drill</code>을 실행하고 키 파일을 원래 보관하던 곳에 돌려놓습니다. 7. <strong>훈련을 기록하세요.</strong> <a href="/ko/docs/admin-dashboard">운영자 대시보드</a>에서 <strong>오늘 복원 훈련 기록</strong>을 누르거나 서버에서 <code>vaundro backup drill-done COPY</code>를 실행합니다. 지난 훈련 후 35일이 넘으면 대시보드에 경고가 표시됩니다.</p>
+</li>
+</ol>
+<p><code>python3 -m app.restore --list</code>로 버킷의 사본 목록을 확인할 수 있습니다. Vaundro가 설치된 서버에서는 <code>vaundro backup restore ...</code>로 같은 작업을 수행할 수 있으며 <code>vaundro backup fetch KEY</code>로 사본과 매니페스트를 함께 내려받을 수 있습니다.</p>
+<h3 id="restoring-the-service-from-a-nightly-copy">야간 백업으로 서비스 복구하기</h3>
+<p>운영 데이터베이스가 유실되거나 손상되면 다음 순서로 복구하세요.</p>
+<ol>
+<li><strong>쓰기 작업을 중지하세요.</strong> 복원 중인 데이터베이스에 새 데이터가 기록되지 않도록 앱과 녹취록 생성 워커를 중지합니다. Railway에서는 각 서비스의 활성 배포를 제거하세요.</li>
+<li><strong>비어 있는 새 데이터베이스를 만드세요.</strong> Railway에서는 같은 프로젝트에 새 PostgreSQL 서비스를 추가합니다. 손상된 데이터베이스에 직접 복원하지 말고 새 데이터베이스를 검증할 때까지 기존 데이터베이스를 보관하세요.</li>
+<li><strong>개인 컴퓨터에서 새 데이터베이스로 복원하세요.</strong> 복원 훈련 때 사용한 명령의 <code>--into</code>에 새 데이터베이스의 공개 주소를 지정합니다. Railway에서는 새 데이터베이스의 Variables 탭에서 <code>DATABASE_PUBLIC_URL</code>을 확인하세요. <code>--key</code>로 손상되기 직전의 가장 최근 사본을 선택합니다(<code>--list</code> 참고). <code>Every table matches the copy's manifest.</code>가 표시될 때까지 기다리세요.</li>
+<li><strong>앱을 새 데이터베이스에 연결하세요.</strong> 앱과 워커의 <code>DATABASE_URL</code>을 새 데이터베이스 주소로 변경한 뒤 배포합니다. Railway에서는 새 서비스의 <code>DATABASE_URL</code>을 참조하도록 설정하세요. 앱이 시작되면서 이후에 추가된 마이그레이션이 적용됩니다. 저장한 AI 키를 읽으려면 기존 <code>SECRET_KEY</code>를 유지해야 합니다.</li>
+<li><strong>복원 결과를 확인하세요.</strong> 로그인해 프로젝트 몇 개를 열고 검색해 보세요. <code>vaundro backup run</code>을 실행하면 복원한 데이터베이스의 새 사본이 만들어집니다. <code>GET /healthz/backup</code>에 해당 사본이 표시되는지 확인하세요.</li>
+<li><strong>후속 조치</strong> · 복원한 사본이 만들어진 뒤 기록된 데이터는 유실됩니다. 영향을 받는 사람들에게 이 사실을 알리세요. 기존 데이터베이스는 복구에 문제가 없다고 확신할 때만 삭제하세요.</li>
+</ol>
+<h2 id="restoring">복원하기</h2>
+<p>같거나 더 최신인 Vaundro 버전을 사용해 빈 데이터베이스에 복원하세요. 의미 검색을 설정했다면 사본에 pgvector 확장이 포함되므로 복원 대상 데이터베이스에도 pgvector가 필요합니다. Railway의 Postgres와 <code>pgvector/pgvector</code> 이미지(<code>docker-compose.yml</code>에 지정)에는 이미 포함되어 있습니다. <a href="/ko/docs/search-by-meaning">search-by-meaning.md</a>를 참고하세요.</p>
+<pre><code class="language-sh"># On a new machine: clone the repository and put your saved .env back first.
+# On the same machine: `docker compose down -v` first. This DELETES the current database.
+docker compose up -d --wait db
+docker compose exec -T db pg_restore -U app -d app --no-owner &lt; vaundro-2027-01-12.dump
+docker compose up -d --build
+</code></pre>
+<p>앱이 시작되면서 이후에 추가된 데이터베이스 마이그레이션이 적용됩니다.</p>
+<h2 id="the-recycle-bin-is-not-a-backup-either">휴지통만으로는 데이터를 보호할 수 없습니다</h2>
+<p>삭제한 프로젝트, 인터뷰, 하이라이트, 태그, 보고서, 의사 결정 노트는 <code>BIN_DAYS</code>에 지정된 기간(기본 30일) 동안 워크스페이스 휴지통에 보관되며 그곳에서 복원할 수 있습니다(<a href="/ko/docs/recycle-bin">recycle-bin.md</a>). 휴지통도 같은 데이터베이스 안에 있으므로 데이터베이스가 유실되면 함께 사라집니다. 휴지통은 다른 데이터처럼 백업에 포함되므로 백업을 복원하면 휴지통도 그날 밤 상태로 돌아갑니다. 휴지통에서 항목을 영구 삭제해도 이전 백업에는 남아 있다가 각 백업의 보관 기한이 지나면 사라집니다.</p>
+<h2 id="workspace-export-is-not-a-backup">워크스페이스 내보내기로는 서버를 복구할 수 없습니다</h2>
+<p>소유자는 워크스페이스 하나를 ZIP 파일로 내려받고(<strong>설정, 내보내기 및 삭제</strong>) 다른 Vaundro의 빈 워크스페이스로 가져올 수 있습니다(<a href="/ko/docs/export-import">export-import.md</a>). 워크스페이스의 리서치 자료는 옮길 수 있지만 계정, 비밀번호, 키, 로그는 포함되지 않아 서버 전체를 복구할 수 없습니다. 전체 복구에는 위에서 설명한 백업을 사용하세요.</p>
+<h2 id="railway">Railway</h2>
+<p>사용 중인 Railway 요금제가 데이터베이스를 백업하는지 확인하세요. 백업이 없다면 <a href="#nightly-encrypted-copy-to-r2-or-s3">야간 암호화 백업</a>을 켜거나 다른 컴퓨터에서 데이터베이스 주소를 지정해 <code>pg_dump</code>로 직접 덤프를 만드세요.</p>
+<p>Railway는 자체 감사 로그(대시보드에서 서버나 데이터베이스를 연 사람, 배포, 변수 변경 내역)를 Trial과 Hobby에서 48시간, Pro에서 30일간 보관합니다. 더 오래 보관하려면 <code>RAILWAY_AUDIT_TOKEN</code>에 Railway 워크스페이스 토큰을 지정하세요. Vaundro가 6시간마다 기록을 추가 전용 테이블에 복사해 최소 1년 동안 보관합니다. <code>vaundro railway-audit status</code> 또는 <code>GET /healthz/railway-audit</code>로 작동 여부를 확인하세요. 복사 실패 시 별도 알림이 없으므로 주기적으로 확인해 주세요.</p>
+<h2 id="the-hosted-service">호스팅형 서비스</h2>
+<p>출시 예정인 호스팅형 서비스는 요금제에 야간 백업이 포함됩니다. 지금까지 확정된 내용은 <a href="/en/security#backups">보안 페이지</a>를 참고하세요.</p>
+    </article>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <div class="foot-grid">
+        <div class="foot-brand">
+          <a class="logo" href="/ko/" aria-label="Vaundro 홈">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>
+            Vaundro
+          </a>
+          <p>직접 운영할 수 있는 고객 인터뷰 저장소입니다. 무료로 직접 호스팅하거나 Vaundro에 운영을 맡기세요.</p>
+          <p><a href="mailto:hello@vaundro.com">hello@vaundro.com</a></p>
+        </div>
+        <nav class="foot-cols" aria-label="사이트">
+          <div>
+            <h2>제품</h2>
+            <ul>
+              <li><a href="https://demo.vaundro.com/">데모 체험</a></li>
+              <li><a href="/ko/#pricing">요금제</a></li>
+              <li><a href="/ko/get">Vaundro 시작하기</a></li>
+              <li><a href="/en/roadmap">로드맵</a></li>
+              <li><a href="/en/about">소개</a></li>
+              <li><a href="https://app.vaundro.com/login">로그인</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>활용 사례</h2>
+            <ul>
+              <li><a href="/ko/self-hosted-qualitative-research-software">자체 서버에서 정성 리서치 진행하기</a></li>
+              <li><a href="/ko/customer-interview-analysis-software">고객 인터뷰 분석</a></li>
+              <li><a href="/ko/free-ux-research-repository">무료 UX 인터뷰 저장소</a></li>
+              <li><a href="/ko/self-hosted-interview-transcription">자체 서버에서 녹취록 만들기</a></li>
+              <li><a href="/ko/mcp-user-research">Claude에서 인터뷰 활용하기</a></li>
+              <li><a href="/ko/on-premise-research-repository">자체 서버에 인터뷰 데이터 보관하기</a></li>
+              <li><a href="/ko/redact-interview-data-before-ai">AI에 보내기 전 개인정보 가리기</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>비교</h2>
+            <ul>
+              <li><a href="/ko/dovetail-alternative">Vaundro와 Dovetail 비교</a></li>
+              <li><a href="/ko/migrate-from-dovetail">Dovetail에서 옮겨 오기</a></li>
+              <li><a href="/ko/dovetail-ai-credits">Dovetail AI 크레딧 알아보기</a></li>
+              <li><a href="/ko/open-source-dovetail-alternatives">오픈 소스 대안</a></li>
+              <li><a href="/ko/vs-condens-aurelius">Condens 및 Aurelius와 비교</a></li>
+              <li><a href="/ko/vs-marvin">Marvin과 비교</a></li>
+              <li><a href="/ko/vs-looppanel">Looppanel과 비교</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>자료실</h2>
+            <ul>
+              <li><a href="/ko/docs/">문서</a></li>
+              <li><a href="/en/docs/installation">Vaundro 설치하기</a></li>
+              <li><a href="/ko/docs/faq">자주 묻는 질문</a></li>
+              <li><a href="/ko/dovetail-export-converter">Dovetail 내보내기 파일 변환기</a></li>
+              <li><a href="/ko/research-repository-pricing">리서치 도구 요금 비교</a></li>
+              <li><a href="/en/security">보안</a></li>
+              <li><a href="/ko/data">데이터 처리</a></li>
+              <li><a href="https://github.com/launchtik/vaundro">GitHub 소스 코드</a></li>
+            </ul>
+          </div>
+        </nav>
+      </div>
+      <div class="foot-base">
+        <p>AGPL-3.0 라이선스로 공개한 오픈 소스 소프트웨어입니다.</p>
+        <nav aria-label="법적 고지">
+          <a href="/terms">이용약관</a> <a href="/privacy-policy">개인정보 처리방침</a> <a href="/dpa">DPA</a> <a href="/privacy">대기자 명단 개인정보 처리 안내</a>
+        </nav>
+      </div>
+    </div>
+  </footer>
+  <script src="/smooth-scroll.js?v=8cbf6033" defer></script>
+  <script src="/pages.js?v=8cbf6033" defer></script>
+</body>
+</html>

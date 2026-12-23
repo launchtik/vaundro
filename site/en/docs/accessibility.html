@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Accessibility review · Vaundro docs</title>
+  <meta name="description" content="How Vaundro was reviewed against WCAG 2.2 AA with automated checks and keyboard testing, what each check found, and what is still open.">
+  <link rel="canonical" href="https://vaundro.com/en/docs/accessibility">
+  <meta property="og:title" content="Accessibility review · Vaundro docs">
+  <meta property="og:description" content="How Vaundro was reviewed against WCAG 2.2 AA with automated checks and keyboard testing, what each check found, and what is still open.">
+  <meta property="og:url" content="https://vaundro.com/en/docs/accessibility">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Vaundro">
+  <meta property="og:image" content="https://vaundro.com/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Vaundro: every customer interview, in one place you own. The open-source research repository.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="/style.css?v=8cbf6033">
+  <link rel="stylesheet" href="/pages.css?v=8cbf6033">
+  <meta name="vaundro-counter" content="https://demo.vaundro.com/e">
+  <meta name="vaundro-counter" content="https://app.vaundro.com/e">
+  <script src="/count.js" defer></script>
+  <link rel="stylesheet" href="/docs/docs.css">
+  <link rel="stylesheet" href="/i18n.css?v=2d5fe30a">
+  <link rel="alternate" hreflang="en" href="https://vaundro.com/en/docs/accessibility">
+  <link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/docs/accessibility">
+  <link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/docs/accessibility">
+</head>
+<body class="subpage">
+  <header class="top page">
+    <div class="wrap row">
+      <a class="logo" href="/en/" aria-label="Vaundro home">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>
+        Vaundro
+      </a>
+      <nav aria-label="Main">
+        <a href="/en/#pricing">Pricing</a>
+        <a href="/en/security">Security</a>
+        <a href="/en/docs/" aria-current="page">Docs</a>
+        <a href="https://github.com/launchtik/vaundro">GitHub</a>
+        <a href="https://app.vaundro.com/signup">Start free trial</a>
+        <a class="btn primary" href="https://demo.vaundro.com/">Try the live demo</a>
+        <div class="lang-switch" role="group" aria-label="Language"><a class="keep" lang="en" aria-current="true" translate="no">EN</a><a class="keep" href="/ko/docs/accessibility" hreflang="ko" lang="ko" translate="no">KO</a></div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap docs">
+    <nav class="docs-nav" aria-label="Guides">
+      <p>Start here</p>
+      <ul>
+        <li><a href="/en/docs/hosted-guide">Using Vaundro on app.vaundro.com</a></li>
+        <li><a href="/en/docs/faq">Questions people ask</a></li>
+      </ul>
+      <p>Run it</p>
+      <ul>
+        <li><a href="/en/docs/installation">Installing Vaundro</a></li>
+        <li><a href="/en/docs/configuration">Configuration</a></li>
+        <li><a href="/en/docs/email">Email</a></li>
+        <li><a href="/en/docs/notifications">Notifications by email</a></li>
+        <li><a href="/en/docs/updating">Updating Vaundro</a></li>
+        <li><a href="/en/docs/backups">Backups and restoring</a></li>
+        <li><a href="/en/docs/webhooks">Webhooks</a></li>
+        <li><a href="/en/docs/tag-rules">Tagging rules</a></li>
+        <li><a href="/en/docs/automations">Automations</a></li>
+        <li><a href="/en/docs/redaction">Redacting sensitive details</a></li>
+        <li><a href="/en/docs/tag-suggestions">Suggested tags</a></li>
+        <li><a href="/en/docs/collections">Collections</a></li>
+        <li><a href="/en/docs/recycle-bin">Recycle bin and version history</a></li>
+        <li><a href="/en/docs/keyboard-shortcuts">Keyboard shortcuts</a></li>
+        <li><a href="/en/docs/alerts">Alerts by email</a></li>
+        <li><a href="/en/docs/error-reports">Error reports</a></li>
+        <li><a href="/en/docs/admin-dashboard">Operator dashboard</a></li>
+        <li><a href="/en/docs/troubleshooting">Troubleshooting</a></li>
+      </ul>
+      <p>AI and transcription</p>
+      <ul>
+        <li><a href="/en/docs/ai-providers">AI providers</a></li>
+        <li><a href="/en/docs/local-ai">Local AI</a></li>
+        <li><a href="/en/docs/transcription">Transcribing recordings on your own server</a></li>
+        <li><a href="/en/docs/search-by-meaning">Search by meaning</a></li>
+        <li><a href="/en/docs/semantic-search">Search by meaning: model benchmark</a></li>
+        <li><a href="/en/docs/team-ai">The team&#x27;s AI: history, instructions and question templates</a></li>
+      </ul>
+      <p>Bring your research in, and take it out</p>
+      <ul>
+        <li><a href="/en/docs/imports">Imports and moving to Vaundro</a></li>
+        <li><a href="/en/docs/export-import">Workspace export and import</a></li>
+        <li><a href="/en/docs/recorder-formats">Call recorder and note-taker exports</a></li>
+        <li><a href="/en/docs/mcp">Use your interviews from Claude (MCP)</a></li>
+        <li><a href="/en/docs/api">API</a></li>
+      </ul>
+      <p>More guides</p>
+      <ul>
+        <li><a href="/en/docs/accessibility" aria-current="page">Accessibility review</a></li>
+        <li><a href="/en/docs/client-portals">Client portals</a></li>
+        <li><a href="/en/docs/comments">Comments, mentions and the inbox</a></li>
+        <li><a href="/en/docs/decisions">Decision notes</a></li>
+        <li><a href="/en/docs/integrations">Integrations</a></li>
+        <li><a href="/en/docs/organization">Organization admin (Business)</a></li>
+        <li><a href="/en/docs/reports">Research reports</a></li>
+        <li><a href="/en/docs/retention">Retention rules</a></li>
+        <li><a href="/en/docs/roles">Roles</a></li>
+        <li><a href="/en/docs/support">Help and support requests</a></li>
+      </ul>
+    </nav>
+    <article class="prose">
+      <p class="crumb"><a href="/en/docs/">Docs</a></p>
+      <h1>Accessibility review</h1>
+<p><strong>Status: reviewed against WCAG 2.2 AA with automated checks and keyboard testing. Not a formal audit, and
+no claim of WCAG conformance is made.</strong> No screen reader (NVDA, JAWS, VoiceOver, TalkBack) has been run on the
+app yet; that check is still open.</p>
+<p>Last review: 14 December 2026, the web app (app.vaundro.com and the demo), on main plus the changes in the
+pull request that added this file. The marketing site (<code>site/</code>) was not part of this review.</p>
+<h2 id="how-it-was-checked">How it was checked</h2>
+<ul>
+<li><strong>Automated:</strong> axe-core 4.14 with the WCAG 2.0, 2.1 and 2.2 A/AA rules and axe's best-practice rules, on
+    sign-in, first-run setup, the not-found page, the workspace, a project, a transcript, highlights, search, AI analysis, members,
+    activity log, transcript access, workspace settings and account. Colour contrast is part of these rules.</li>
+<li><strong>Keyboard:</strong> tabbing through each of those pages in Chromium, checking every stop shows a focus outline,
+    the order follows the page, and the main tasks can be done without a mouse.</li>
+<li><strong>Reflow and zoom:</strong> the same pages at 640 px wide (a 1280 px screen at 200% zoom) and at 320 px, checking
+    that nothing needs sideways scrolling.</li>
+<li><strong>Reduced motion:</strong> the stylesheets and scripts were read for animation.</li>
+</ul>
+<h2 id="results">Results</h2>
+<table>
+<thead>
+<tr>
+<th>Area</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Automated rules (axe)</td>
+<td>Pass on every page listed, after the fixes below. Before: link told apart by colour only in the demo notice, the demo notice outside any page region, two navigation regions with no names, empty table header cells on Members</td>
+</tr>
+<tr>
+<td>Visible focus</td>
+<td>Pass: every tab stop shows an outline</td>
+</tr>
+<tr>
+<td>Tab order</td>
+<td>Pass: header, then the page, in reading order</td>
+</tr>
+<tr>
+<td>Skipping repeated links</td>
+<td><strong>Added:</strong> a "Skip to content" link, the first tab stop on every page</td>
+</tr>
+<tr>
+<td>Page titles and headings</td>
+<td>Pass: one main heading per page, sections under it</td>
+</tr>
+<tr>
+<td>Names of links, buttons and fields</td>
+<td>Pass in axe; the new-highlight popover's tag field now says the tags are comma separated</td>
+</tr>
+<tr>
+<td>Adding a highlight without a mouse</td>
+<td><strong>Added.</strong> Before: highlights could only be made by selecting text with a mouse or touch; keyboard selection in the transcript needs the browser's caret browsing mode, which few people know. Now "Highlight by typing the words" above the transcript finds the words and opens the same popover</td>
+</tr>
+<tr>
+<td>New-highlight popover</td>
+<td><strong>Fixed:</strong> it is announced as a dialog, existing tags are buttons that work from the keyboard and say whether they are on (before: plain text you could only click), Escape closes it and focus goes back to where it was</td>
+</tr>
+<tr>
+<td>Sidebar (workspace menu)</td>
+<td><strong>Added.</strong> A <code>nav</code> landmark with the current page marked (<code>aria-current</code>). The fold button says whether the sidebar is open (<code>aria-expanded</code>). On narrow screens it opens as a dialog from the Menu button: focus goes to the current page's link, the rest of the page is inert, and Escape, ✕ or a tap outside closes it and puts focus back on Menu</td>
+</tr>
+<tr>
+<td>Menus and popovers closing with Escape</td>
+<td>Pass for the highlight popover. The app's other folding sections are native details elements</td>
+</tr>
+<tr>
+<td>Screen-reader announcements</td>
+<td>Errors and confirmations use alert and status roles. <strong>Added:</strong> a recording being transcribed announces each new stage, not every percent</td>
+</tr>
+<tr>
+<td>Keyboard shortcuts (WCAG 2.1.4)</td>
+<td><strong>Added</strong> (<a href="/en/docs/keyboard-shortcuts">keyboard-shortcuts.md</a>): single keys only, never with Ctrl, Alt or Cmd; they do nothing in fields, menus or open dialogs, and can be turned off in the sheet that <code>?</code> opens or on the Help page. Every action also has a button or link</td>
+</tr>
+<tr>
+<td>Colour contrast</td>
+<td>Pass in axe, including link and muted text. Text over the grid background can't be measured by axe; it was read by eye in screenshots</td>
+</tr>
+<tr>
+<td>200% zoom / reflow</td>
+<td>Pass at 640 px and 320 px (the search page's filter box, 34 px too wide at 320 px, was fixed by the phone layout change merged just before)</td>
+</tr>
+<tr>
+<td>Reduced motion</td>
+<td>Pass: the only animations (folding sections, scrolling to a highlight) already stop when reduced motion is asked for. <strong>Added:</strong> a rule that turns off every transition and animation then</td>
+</tr>
+</tbody>
+</table>
+<h2 id="still-open">Still open</h2>
+<ul>
+<li>A pass with real screen readers: NVDA or JAWS on Windows, VoiceOver on Mac and iPhone, TalkBack on Android.</li>
+<li>People who use speech input or switch devices have not been asked.</li>
+<li>Highlights are still made from a text match: if the words appear more than once, "Highlight by typing" picks
+    the first and says how many it found, so more words are needed to pick a later one.</li>
+<li>The new-highlight popover does not keep focus inside it; tabbing past its buttons moves on to the page.</li>
+<li>The marketing site needs its own review.</li>
+</ul>
+    </article>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <div class="foot-grid">
+        <div class="foot-brand">
+          <a class="logo" href="/en/" aria-label="Vaundro home">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>
+            Vaundro
+          </a>
+          <p>A customer interview repository you can run yourself. Self-host it free, or let us host it.</p>
+          <p><a href="mailto:hello@vaundro.com">hello@vaundro.com</a></p>
+        </div>
+        <nav class="foot-cols" aria-label="Site">
+          <div>
+            <h2>Product</h2>
+            <ul>
+              <li><a href="https://demo.vaundro.com/">Live demo</a></li>
+              <li><a href="/en/#pricing">Pricing</a></li>
+              <li><a href="/en/get">Get Vaundro</a></li>
+              <li><a href="/en/roadmap">Roadmap</a></li>
+              <li><a href="/en/about">About</a></li>
+              <li><a href="https://app.vaundro.com/login">Sign in</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>Use cases</h2>
+            <ul>
+              <li><a href="/en/self-hosted-qualitative-research-software">Self-hosted qualitative research</a></li>
+              <li><a href="/en/customer-interview-analysis-software">Customer interview analysis</a></li>
+              <li><a href="/en/free-ux-research-repository">Free UX research repository</a></li>
+              <li><a href="/en/self-hosted-interview-transcription">Self-hosted transcription</a></li>
+              <li><a href="/en/mcp-user-research">Your interviews in Claude</a></li>
+              <li><a href="/en/on-premise-research-repository">Keep interview data on your own server</a></li>
+              <li><a href="/en/redact-interview-data-before-ai">Redact personal data before AI</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>Compare</h2>
+            <ul>
+              <li><a href="/en/dovetail-alternative">Vaundro vs Dovetail</a></li>
+              <li><a href="/en/migrate-from-dovetail">Moving from Dovetail</a></li>
+              <li><a href="/en/dovetail-ai-credits">Dovetail AI credits, explained</a></li>
+              <li><a href="/en/open-source-dovetail-alternatives">Open-source alternatives</a></li>
+              <li><a href="/en/vs-condens-aurelius">Vs Condens and Aurelius</a></li>
+              <li><a href="/en/vs-marvin">Vs Marvin</a></li>
+              <li><a href="/en/vs-looppanel">Vs Looppanel</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>Resources</h2>
+            <ul>
+              <li><a href="/en/docs/">Documentation</a></li>
+              <li><a href="/en/docs/installation">Installing Vaundro</a></li>
+              <li><a href="/en/docs/faq">Questions people ask</a></li>
+              <li><a href="/en/dovetail-export-converter">Dovetail export converter</a></li>
+              <li><a href="/en/research-repository-pricing">Research tool pricing compared</a></li>
+              <li><a href="/en/security">Security</a></li>
+              <li><a href="/en/data">Data handling</a></li>
+              <li><a href="https://github.com/launchtik/vaundro">Source on GitHub</a></li>
+            </ul>
+          </div>
+        </nav>
+      </div>
+      <div class="foot-base">
+        <p>Open source under the AGPL-3.0 license.</p>
+        <nav aria-label="Legal">
+          <a href="/terms">Terms</a>
+          <a href="/privacy-policy">Privacy Policy</a>
+          <a href="/dpa">DPA</a>
+          <a href="/privacy">Waitlist privacy notice</a>
+        </nav>
+      </div>
+    </div>
+  </footer>
+  <script src="/smooth-scroll.js?v=8cbf6033" defer></script>
+  <script src="/pages.js?v=8cbf6033" defer></script>
+</body>
+</html>

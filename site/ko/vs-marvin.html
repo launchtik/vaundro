@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vaundro와 Marvin의 장단점 비교</title>
+  <meta name="description" content="오픈 소스 Vaundro와 Marvin(HeyMarvin)의 가격, 사용 인원, AI, 자체 호스팅, 보안을 비교하고 Marvin이 앞서는 점도 짚어 봅니다. 2026년 12월 22일 확인.">
+  <link rel="canonical" href="https://vaundro.com/ko/vs-marvin">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Vaundro">
+  <meta property="og:title" content="오픈 소스 사용자 인터뷰 저장소 Vaundro와 Marvin의 장단점 비교">
+  <meta property="og:description" content="오픈 소스 사용자 인터뷰 저장소 Vaundro와 Marvin의 가격, 사용 인원, AI, 자체 호스팅, 보안을 비교하고 Marvin이 앞서는 점도 짚어 봅니다. 2026년 12월 22일 확인.">
+  <meta property="og:url" content="https://vaundro.com/ko/vs-marvin">
+  <meta property="og:image" content="https://vaundro.com/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Vaundro | 모든 고객 인터뷰를 우리 팀이 관리하는 한곳에 모으는 오픈 소스 인터뷰 저장소">
+  <meta name="twitter:card" content="summary_large_image">
+  <!-- Structured data for search engines and AI assistants; the full entry is on the home page. -->
+  <script type="application/ld+json">
+  {"@context": "https://schema.org", "@type": "WebPage", "name": "Vaundro와 Marvin 비교", "url": "https://vaundro.com/ko/vs-marvin", "about": {"@type": "SoftwareApplication", "@id": "https://vaundro.com/#software", "name": "Vaundro", "url": "https://vaundro.com/ko/", "applicationCategory": "BusinessApplication", "applicationSubCategory": "User research repository", "operatingSystem": "Docker (Linux container images for amd64 and arm64)", "license": "https://www.gnu.org/licenses/agpl-3.0.html", "isAccessibleForFree": true, "offers": {"@type": "Offer", "name": "자체 호스팅", "price": "0", "priceCurrency": "USD"}}, "mentions": [{"@type": "SoftwareApplication", "name": "Marvin"}], "dateModified": "2026-12-22"}
+  </script>
+  <link rel="stylesheet" href="/style.css?v=8cbf6033">
+  <link rel="stylesheet" href="/pages.css?v=8cbf6033">
+  <!-- release:if analytics | app_counter_url=https://app.vaundro.com/e | counter_url=https://demo.vaundro.com/e
+  <meta name="vaundro-counter" content="{{counter_url}}">
+  <meta name="vaundro-counter" content="{{app_counter_url}}">
+  <script src="/count.js" defer></script>
+  release:then -->
+  <meta name="vaundro-counter" content="https://demo.vaundro.com/e">
+  <meta name="vaundro-counter" content="https://app.vaundro.com/e">
+  <script src="/count.js" defer></script>
+  <!-- release:end -->
+  <link rel="stylesheet" href="/i18n.css?v=2d5fe30a">
+  <link rel="alternate" hreflang="en" href="https://vaundro.com/en/vs-marvin">
+  <link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/vs-marvin">
+  <link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/vs-marvin">
+</head>
+<body class="subpage">
+  <header class="top page">
+    <div class="wrap row">
+      <a class="logo" href="/ko/" aria-label="Vaundro 홈">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>
+        Vaundro
+      </a>
+      <nav aria-label="주요 메뉴">
+        <a href="/ko/#pricing">요금제</a> <a href="/en/security">보안</a>
+        <!-- release:if repo_public | repo_url=https://github.com/launchtik/vaundro
+        <a href="{{repo_url}}">GitHub</a>
+        release:then -->
+        <a href="https://github.com/launchtik/vaundro">GitHub</a>
+        <!-- release:end -->
+        <!-- release:if paid_plans -->
+        <a href="https://app.vaundro.com/signup">무료 체험 시작</a>
+        <!-- release:end -->
+        <a class="btn primary" href="https://demo.vaundro.com/">데모 체험하기</a>
+        <div class="lang-switch" role="group" aria-label="언어"><a class="keep" href="/en/vs-marvin" hreflang="en" lang="en" translate="no">EN</a><a class="keep" lang="ko" aria-current="true" translate="no">KO</a></div>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap ref post">
+      <div class="ref-head">
+        <p class="label">비교</p>
+        <h1>Vaundro와 Marvin 한눈에 비교하기</h1>
+        <p class="lead">두 제품 모두 인터뷰와 하이라이트, 태그를 한곳에 모아 검색할 수 있습니다. Marvin은 AI 기록 도우미, 동영상 클립, AI가 진행하는 인터뷰를 제공하는 호스팅형 플랫폼으로, 데모를 통해 구매할 수 있습니다. 오픈 소스인 Vaundro는 자체 서버에서 무료로 실행하거나 이 사이트에 요금이 공개된 호스팅형으로 이용할 수 있습니다. 각 제품이 어떤 면에서 강점이 있는지 살펴보겠습니다.</p>
+      </div>
+      <nav class="toc" aria-label="이 페이지의 내용">
+        <p>이 페이지의 내용</p>
+        <ol>
+          <li><a href="#glance-title">한눈에 비교하기</a></li>
+          <li><a href="#move-title">리서치 자료 옮기기</a></li>
+          <li><a href="#fit-title">우리 팀에 맞는 도구</a></li>
+        </ol>
+      </nav>
+      <div class="post-body">
+      <section class="vs-sec" aria-labelledby="glance-title">
+        <h2 class="big" id="glance-title">한눈에 비교하기</h2>
+        <div class="compare-wrap" role="region" aria-label="주요 항목 비교표" tabindex="0">
+          <table class="compare vs-table stack">
+            <thead>
+              <tr><th scope="col"><span class="sr">비교 항목</span></th>
+                <th scope="col" class="hot">Vaundro</th>
+                <th scope="col">Marvin</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">가격</th>
+                <td data-label="Vaundro" class="hot">자체 호스팅은 무료입니다. 호스팅형은 인원수에 관계없이 요금제별로 월 $29, $89, $199 또는 연 $290, $890, $1,990이며 14일간 무료로 체험할 수 있습니다. 출시 초기 고객에게는 첫 12개월간 월 $19, $59, $149 또는 연간 결제 시 첫해 $190, $590, $1,490의 특별가가 적용됩니다.</td>
+                <td data-label="Marvin">무료 요금제가 있습니다. Starter와 Pro는 가격이 공개되어 있지 않고 모두 ‘데모 예약’으로 안내합니다. Enterprise는 영업팀에 문의하세요.</td></tr>
+              <tr><th scope="row">사용 인원</th>
+                <td data-label="Vaundro" class="hot">자체 호스팅은 무제한입니다. 호스팅형은 Starter에서 편집자 3명까지, Team과 Business에서는 무제한입니다. 뷰어는 모든 요금제에서 무료입니다.</td>
+                <td data-label="Marvin">유형별로 인원이 정해져 있습니다. Starter는 전체 권한 사용자 2명, 협업자 3명, 뷰어 50명입니다. 같은 순서로 Pro는 5명, 10명, 100명이며 Enterprise는 5명, 15명, 뷰어 무제한입니다. 모든 요금제에서 무료 게스트 계정을 제공합니다.</td></tr>
+              <tr><th scope="row">녹취록 생성</th>
+                <td data-label="Vaundro" class="hot">호스팅형은 매월 Starter 10시간, Team 40시간, Business 150시간이 포함됩니다. 직접 호스팅하면 자체 서버에서 녹취록 생성 기능을 켤 수 있습니다. Vaundro는 녹취록 생성 후 원본 파일을 삭제합니다.</td>
+                <td data-label="Marvin">모든 유료 요금제에서 AI 기록 도우미와 참관실을 제공합니다. 요금제 페이지에는 시간 제한이 명시되어 있지 않습니다.</td></tr>
+              <tr><th scope="row">AI</th>
+                <td data-label="Vaundro" class="hot">보유한 키로 주제 분석, 인터뷰 요약, 질문 답변을 이용할 수 있으며 인용문은 녹취록 원문과 대조합니다. Anthropic, OpenAI, Azure OpenAI 또는 Ollama 등 OpenAI 호환 서버를 통한 로컬 모델을 지원합니다. 사용료는 제공업체가 직접 청구하며 로컬 모델은 사용료가 없습니다. Vaundro 크레딧은 필요 없습니다.</td>
+                <td data-label="Marvin">Starter에는 Ask AI, AI 분석 지원, 번역이 포함되고 Pro에는 주제 분석과 감성 분석이 포함됩니다. 유료 요금제에서는 AI가 진행하는 인터뷰, 설문 조사, 프로토타입 테스트를 추가 옵션으로 이용할 수 있습니다.</td></tr>
+              <tr><th scope="row">자체 호스팅</th>
+                <td data-label="Vaundro" class="hot">Docker Compose로 가능합니다.</td>
+                <td data-label="Marvin">요금제 페이지에 제공된다는 안내가 없습니다.</td></tr>
+              <tr><th scope="row">소스 코드</th>
+                <td data-label="Vaundro" class="hot">오픈 소스(AGPL-3.0)</td>
+                <td data-label="Marvin">비공개</td></tr>
+              <tr><th scope="row">동영상 클립과 하이라이트 영상 모음</th>
+                <td data-label="Vaundro" class="hot">아직 지원하지 않습니다. 하이라이트는 텍스트 인용문입니다.</td>
+                <td data-label="Marvin">모든 유료 요금제에서 제공</td></tr>
+              <tr><th scope="row">AI 어시스턴트 및 API</th>
+                <td data-label="Vaundro" class="hot">모든 설치 환경에서 읽기 전용 MCP 서버와 JSON API를 제공합니다.</td>
+                <td data-label="Marvin">요금제 페이지에 따르면 Pro에서 읽기와 쓰기가 가능한 MCP 서버 및 API를 제공합니다. 도움말에서는 Enterprise 전용으로 안내한 적이 있습니다.</td></tr>
+              <tr><th scope="row">연동</th>
+                <td data-label="Vaundro" class="hot">아직 직접 연동은 지원하지 않습니다. Zoom, Meet, Teams, Otter, Fireflies, Grain, Granola, Tactiq의 녹취록 파일을 올리거나 Fathom과 tl;dv의 녹취록을 붙여 넣을 수 있습니다. Dovetail 가져오기 도구도 제공합니다.</td>
+                <td data-label="Marvin">Pro에서는 리서치 플랫폼과 고객 지원 티켓을 연동할 수 있습니다. Salesforce 연동은 Pro에서는 추가 옵션이며 Enterprise에는 기본으로 포함됩니다.</td></tr>
+              <tr><th scope="row">통합 로그인</th>
+                <td data-label="Vaundro" class="hot">아직 지원하지 않습니다. 호스팅형에서는 Google 또는 GitHub로 로그인할 수 있습니다.</td>
+                <td data-label="Marvin">모든 요금제에서 Google과 Microsoft 로그인을 지원하며 Enterprise에서는 Okta와 SAML도 지원합니다.</td></tr>
+              <tr><th scope="row">보안 보고서</th>
+                <td data-label="Vaundro" class="hot">없습니다. 자체 호스팅 시 자체 보안 정책을 적용할 수 있습니다.</td>
+                <td data-label="Marvin">SOC 2 Type 2를 제공합니다. HIPAA와 개인 식별 정보(PII) 가리기는 Pro에서는 추가 옵션이며 Enterprise에는 기본으로 포함됩니다.</td></tr>
+              <tr><th scope="row">데이터 보관 위치</th>
+                <td data-label="Vaundro" class="hot">자체 호스팅은 자체 서버, 호스팅형은 미국 동부의 Railway에 보관합니다.</td>
+                <td data-label="Marvin">미국 또는 EU 데이터 센터 선택 가능</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="vs-sec vs-sides" aria-label="제품별 강점">
+        <div class="side">
+          <h2 class="big">Vaundro가 앞서는 점</h2>
+          <ul>
+            <li><strong>공개된 가격</strong> · 모든 호스팅형 요금제의 가격을 이 사이트에서 확인할 수 있습니다. 카드 등록이나 영업팀 상담 없이 체험할 수 있습니다.</li>
+            <li><strong>자체 서버 운영</strong> · Marvin은 자체 호스팅을 지원하지 않습니다. Vaundro를 직접 호스팅하면 인터뷰가 자체 서버에 저장되며, AI 제공업체로 전송하거나 어시스턴트를 연결할 때만 서버 밖으로 나갑니다.</li>
+            <li><strong>인원 걱정 없는 요금제</strong> · 호스팅형 Team과 Business에서는 편집자 수에 제한이 없고 모든 요금제에서 뷰어는 무료입니다.</li>
+            <li><strong>공개된 코드</strong> · 직접 코드를 읽고 수정하고 원하는 방식으로 운영할 수 있습니다.</li>
+            <li><strong>직접 선택하는 AI</strong> · 보유한 키로 AI를 사용하며 해당 제공업체의 요율과 약관이 적용됩니다. 키가 없어도 AI를 제외한 모든 기능을 사용할 수 있습니다.</li>
+          </ul>
+        </div>
+        <div class="side">
+          <h2 class="big">Marvin이 앞서는 점</h2>
+          <ul>
+            <li><strong>리서치 진행부터 보관까지</strong> · 기록 도우미, 참관실, 참여자 패널과 AI가 진행하는 인터뷰를 제공합니다.</li>
+            <li><strong>동영상</strong> · 녹화 파일로 클립과 하이라이트 영상 모음을 만들 수 있습니다. Vaundro는 아직 지원하지 않습니다.</li>
+            <li><strong>기업용 기능</strong> · SOC 2 Type 2, HIPAA, 개인 식별 정보(PII) 가리기, SAML을 지원하고 미국 또는 EU에 데이터를 저장할 수 있습니다.</li>
+            <li><strong>연동</strong> · 고객 지원 도구, 리서치 플랫폼, Salesforce와 연결할 수 있습니다.</li>
+            <li><strong>제품 성숙도</strong> · Vaundro는 아직 버전 0.1인 신생 프로젝트입니다.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="vs-sec" aria-labelledby="move-title">
+        <h2 class="big" id="move-title">리서치 자료 옮기기</h2>
+        <p class="sub">Vaundro에는 Marvin 전용 가져오기 도구가 없습니다. 녹취록을 <code>.vtt</code>, <code>.srt</code>, <code>.docx</code>, <code>.txt</code>, <code>.md</code>, <code>.json</code>, <code>.csv</code> 파일로 내보낼 수 있다면 여러 개를 한 번에 올릴 수 있습니다. 다만 하이라이트와 태그는 함께 가져올 수 없습니다.</p>
+      </section>
+
+      <section class="vs-sec" aria-labelledby="fit-title">
+        <h2 class="big" id="fit-title">우리 팀에 맞는 도구</h2>
+        <div class="vs-sides">
+          <div class="side">
+            <h3>이럴 때는 Vaundro가 잘 맞습니다</h3>
+            <ul>
+              <li>인터뷰나 녹음·녹화 파일을 직접 관리하는 서버에 보관해야 하는 경우</li>
+              <li>영업팀에 문의하기 전에 가격을 확인하고 싶은 경우</li>
+              <li>AI 이용료가 포함된 요금제보다 보유한 AI 키를 쓰는 편이 좋은 경우</li>
+            </ul>
+          </div>
+          <div class="side">
+            <h3>Marvin이 더 적합한 경우</h3>
+            <ul>
+              <li>AI가 진행하는 인터뷰, 기록 도우미, 동영상 클립이 당장 필요한 경우</li>
+              <li>SOC 2, HIPAA 또는 SAML이 지금 필요한 경우</li>
+              <li>리서치 자료를 Salesforce나 고객 지원 도구와 연결하고 싶은 경우</li>
+            </ul>
+          </div>
+        </div>
+        <div class="cta vs-cta">
+          <!-- release:if not paid_plans (off)
+          <a class="btn primary" href="/ko/#pricing">Hosted plans open 7 January</a>
+          release:end -->
+          <!-- release:if paid_plans -->
+          <a class="btn primary" href="https://app.vaundro.com/signup">무료 체험 시작</a>
+          <!-- release:end -->
+          <a class="btn" href="https://demo.vaundro.com/">데모 체험하기</a>
+          <!-- release:if repo_public | repo_url=https://github.com/launchtik/vaundro
+          <a class="btn" href="{{repo_url}}#quick-start-docker">Self-host for free</a>
+          release:then -->
+          <a class="btn" href="https://github.com/launchtik/vaundro#quick-start-docker">무료로 직접 호스팅하기</a>
+          <!-- release:end -->
+        </div>
+      </section>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <!-- footer:start (edit here in index.html, then run python scripts/build_site_footer.py) -->
+      <div class="foot-grid">
+        <div class="foot-brand">
+          <a class="logo" href="/ko/" aria-label="Vaundro 홈">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>
+            Vaundro
+          </a>
+          <p>직접 운영할 수 있는 고객 인터뷰 저장소입니다. 무료로 직접 호스팅하거나 Vaundro에 운영을 맡기세요.</p>
+          <p><a href="mailto:hello@vaundro.com">hello@vaundro.com</a></p>
+        </div>
+        <nav class="foot-cols" aria-label="사이트">
+          <div>
+            <h2>제품</h2>
+            <ul>
+              <li><a href="https://demo.vaundro.com/">데모 체험</a></li>
+              <li><a href="/ko/#pricing">요금제</a></li>
+              <li><a href="/ko/get">Vaundro 시작하기</a></li>
+              <li><a href="/en/roadmap">로드맵</a></li>
+              <li><a href="/en/about">소개</a></li>
+              <li><a href="https://app.vaundro.com/login">로그인</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>활용 사례</h2>
+            <ul>
+              <li><a href="/ko/self-hosted-qualitative-research-software">자체 서버에서 정성 리서치 진행하기</a></li>
+              <li><a href="/ko/customer-interview-analysis-software">고객 인터뷰 분석</a></li>
+              <li><a href="/ko/free-ux-research-repository">무료 UX 인터뷰 저장소</a></li>
+              <li><a href="/ko/self-hosted-interview-transcription">자체 서버에서 녹취록 만들기</a></li>
+              <li><a href="/ko/mcp-user-research">Claude에서 인터뷰 활용하기</a></li>
+              <li><a href="/ko/on-premise-research-repository">자체 서버에 인터뷰 데이터 보관하기</a></li>
+              <li><a href="/ko/redact-interview-data-before-ai">AI에 보내기 전 개인정보 가리기</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>비교</h2>
+            <ul>
+              <li><a href="/ko/dovetail-alternative">Vaundro와 Dovetail 비교</a></li>
+              <li><a href="/ko/migrate-from-dovetail">Dovetail에서 옮겨 오기</a></li>
+              <li><a href="/ko/dovetail-ai-credits">Dovetail AI 크레딧 알아보기</a></li>
+              <li><a href="/ko/open-source-dovetail-alternatives">오픈 소스 대안</a></li>
+              <li><a href="/ko/vs-condens-aurelius">Condens 및 Aurelius와 비교</a></li>
+              <li><a href="/ko/vs-marvin">Marvin과 비교</a></li>
+              <li><a href="/ko/vs-looppanel">Looppanel과 비교</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>자료실</h2>
+            <ul>
+              <li><a href="/ko/docs/">문서</a></li>
+              <li><a href="/en/docs/installation">Vaundro 설치하기</a></li>
+              <li><a href="/ko/docs/faq">자주 묻는 질문</a></li>
+              <li><a href="/ko/dovetail-export-converter">Dovetail 내보내기 파일 변환기</a></li>
+              <li><a href="/ko/research-repository-pricing">리서치 도구 요금 비교</a></li>
+              <li><a href="/en/security">보안</a></li>
+              <li><a href="/ko/data">데이터 처리</a></li>
+              <!-- release:if repo_public | repo_url=https://github.com/launchtik/vaundro
+              <li><a href="{{repo_url}}">Source on GitHub</a></li>
+              release:then -->
+              <li><a href="https://github.com/launchtik/vaundro">GitHub 소스 코드</a></li>
+              <!-- release:end -->
+            </ul>
+          </div>
+        </nav>
+      </div>
+      <div class="foot-base">
+        <p>AGPL-3.0 라이선스로 공개한 오픈 소스 소프트웨어입니다.</p>
+        <nav aria-label="법적 고지">
+          <a href="/terms">이용약관</a> <a href="/privacy-policy">개인정보 처리방침</a> <a href="/dpa">DPA</a> <a href="/privacy">대기자 명단 개인정보 처리 안내</a>
+        </nav>
+      </div>
+      <!-- footer:end -->
+      <div class="foot-notes">
+      <p>2026년 12월 22일에 Marvin의 <a href="https://heymarvin.com/pricing">요금제 페이지</a>에서 요금제 비교표와 추가 옵션까지 확인했습니다. 잘못되었거나 오래된 정보가 있다면 hello@vaundro.com으로 알려 주세요. 확인 후 수정하겠습니다.</p>
+      <p>Marvin은 해당 소유자의 상표입니다. Vaundro는 독립 프로젝트이며 Marvin과 제휴 관계가 없고 Marvin의 보증도 받지 않습니다.</p>
+      </div>
+    </div>
+  </footer>
+  <script src="/smooth-scroll.js?v=8cbf6033" defer></script>
+  <script src="/pages.js?v=8cbf6033" defer></script>
+</body>
+</html>

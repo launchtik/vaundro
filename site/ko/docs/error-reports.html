@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>오류 보고 · Vaundro 문서</title>
+  <meta name="description" content="Vaundro는 웹 앱과 녹취록 생성 워커에서 오류가 발생할 때마다 원인을 파악하고 해결하는 데 필요한 정보를 오류 추적 서비스 Sentry로 보낼 수 있습니다. 여기에는…">
+  <link rel="canonical" href="https://vaundro.com/ko/docs/error-reports">
+  <meta property="og:title" content="오류 보고 · Vaundro 문서">
+  <meta property="og:description" content="Vaundro는 웹 앱과 녹취록 생성 워커에서 오류가 발생할 때마다 원인을 파악하고 해결하는 데 필요한 정보를 오류 추적 서비스 Sentry로 보낼 수 있습니다. 여기에는…">
+  <meta property="og:url" content="https://vaundro.com/ko/docs/error-reports">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Vaundro">
+  <meta property="og:image" content="https://vaundro.com/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Vaundro | 모든 고객 인터뷰를 우리 팀이 관리하는 한곳에 모으는 오픈 소스 인터뷰 저장소">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="/style.css?v=8cbf6033">
+  <link rel="stylesheet" href="/pages.css?v=8cbf6033">
+  <meta name="vaundro-counter" content="https://demo.vaundro.com/e">
+  <meta name="vaundro-counter" content="https://app.vaundro.com/e">
+  <script src="/count.js" defer></script>
+  <link rel="stylesheet" href="/docs/docs.css">
+  <link rel="stylesheet" href="/i18n.css?v=2d5fe30a">
+  <link rel="alternate" hreflang="en" href="https://vaundro.com/en/docs/error-reports">
+  <link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/docs/error-reports">
+  <link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/docs/error-reports">
+</head>
+<body class="subpage">
+  <header class="top page">
+    <div class="wrap row">
+      <a class="logo" href="/ko/" aria-label="Vaundro 홈">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>
+        Vaundro
+      </a>
+      <nav aria-label="주요 메뉴">
+        <a href="/ko/#pricing">요금제</a> <a href="/en/security">보안</a> <a href="/ko/docs/" aria-current="page">문서</a> <a href="https://github.com/launchtik/vaundro">GitHub</a> <a href="https://app.vaundro.com/signup">무료 체험 시작</a> <a class="btn primary" href="https://demo.vaundro.com/">데모 체험하기</a>
+        <div class="lang-switch" role="group" aria-label="언어"><a class="keep" href="/en/docs/error-reports" hreflang="en" lang="en" translate="no">EN</a><a class="keep" lang="ko" aria-current="true" translate="no">KO</a></div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap docs">
+    <nav class="docs-nav" aria-label="가이드">
+      <p>시작하기</p>
+      <ul>
+        <li><a href="/ko/docs/hosted-guide">app.vaundro.com에서 Vaundro 사용하기</a></li>
+        <li><a href="/ko/docs/faq">자주 묻는 질문</a></li>
+      </ul>
+      <p>설치 및 운영</p>
+      <ul>
+        <li><a href="/en/docs/installation">Vaundro 설치하기</a></li>
+        <li><a href="/ko/docs/configuration">환경 설정</a></li>
+        <li><a href="/ko/docs/email">이메일</a></li>
+        <li><a href="/ko/docs/notifications">이메일 알림 설정</a></li>
+        <li><a href="/en/docs/updating">Vaundro 업데이트</a></li>
+        <li><a href="/ko/docs/backups">백업 및 복원</a></li>
+        <li><a href="/ko/docs/webhooks">웹훅</a></li>
+        <li><a href="/ko/docs/tag-rules">태그 규칙</a></li>
+        <li><a href="/ko/docs/automations">자동화</a></li>
+        <li><a href="/ko/docs/redaction">민감한 정보 가리기</a></li>
+        <li><a href="/ko/docs/tag-suggestions">추천 태그</a></li>
+        <li><a href="/ko/docs/collections">컬렉션</a></li>
+        <li><a href="/ko/docs/recycle-bin">휴지통 및 버전 기록</a></li>
+        <li><a href="/ko/docs/keyboard-shortcuts">키보드 단축키</a></li>
+        <li><a href="/ko/docs/alerts">이메일로 알림 받기</a></li>
+        <li><a href="/ko/docs/error-reports" aria-current="page">오류 보고</a></li>
+        <li><a href="/ko/docs/admin-dashboard">운영자 대시보드</a></li>
+        <li><a href="/ko/docs/troubleshooting">문제 해결</a></li>
+      </ul>
+      <p>AI 및 녹취록 생성</p>
+      <ul>
+        <li><a href="/ko/docs/ai-providers">AI 제공업체</a></li>
+        <li><a href="/ko/docs/local-ai">로컬 AI</a></li>
+        <li><a href="/ko/docs/transcription">자체 서버에서 녹음·녹화 파일로 녹취록 만들기</a></li>
+        <li><a href="/ko/docs/search-by-meaning">의미 검색</a></li>
+        <li><a href="/ko/docs/semantic-search">의미 검색 모델 벤치마크</a></li>
+        <li><a href="/ko/docs/team-ai">팀 AI 기록, 지침 및 질문 템플릿</a></li>
+      </ul>
+      <p>리서치 자료 가져오기 및 내보내기</p>
+      <ul>
+        <li><a href="/ko/docs/imports">Vaundro로 데이터 가져오기 및 이전</a></li>
+        <li><a href="/ko/docs/export-import">워크스페이스 내보내기 및 가져오기</a></li>
+        <li><a href="/ko/docs/recorder-formats">통화 녹음 및 회의 기록 도구에서 내보낸 파일</a></li>
+        <li><a href="/ko/docs/mcp">Claude에서 인터뷰 활용하기(MCP)</a></li>
+        <li><a href="/ko/docs/api">API</a></li>
+      </ul>
+      <p>기타 가이드</p>
+      <ul>
+        <li><a href="/ko/docs/accessibility">접근성 검토</a></li>
+        <li><a href="/ko/docs/client-portals">고객 포털</a></li>
+        <li><a href="/ko/docs/comments">댓글, 멘션 및 받은 편지함</a></li>
+        <li><a href="/ko/docs/decisions">의사 결정 노트</a></li>
+        <li><a href="/ko/docs/integrations">연동</a></li>
+        <li><a href="/ko/docs/organization">조직 관리자(Business)</a></li>
+        <li><a href="/ko/docs/reports">리서치 보고서</a></li>
+        <li><a href="/ko/docs/retention">보관 규칙</a></li>
+        <li><a href="/ko/docs/roles">역할</a></li>
+        <li><a href="/ko/docs/support">도움말 및 지원 요청</a></li>
+      </ul>
+    </nav>
+    <article class="prose">
+      <p class="crumb"><a href="/ko/docs/">Docs</a></p>
+      <h1>오류 보고</h1>
+<p>Vaundro는 웹 앱과 녹취록 생성 워커에서 오류가 발생할 때마다 원인을 파악하고 해결하는 데 필요한 정보를 오류 추적 서비스 <a href="https://sentry.io">Sentry</a>로 보낼 수 있습니다. 오류 유형, 실행된 Vaundro 코드의 해당 줄, 페이지 경로 패턴(예시 <code>/p/{project_id}/notes</code>), 버전, 서비스, 발생 시각이 포함됩니다.</p>
+<p><strong>기본적으로 꺼져 있습니다.</strong> 관리자가 <code>SENTRY_DSN</code>을 설정하기 전에는 서버에서 아무것도 보내지 않습니다. 자체 호스팅 서버에서 이 기능을 켜면 보고서는 직접 설정한 Sentry 프로젝트로만 전송됩니다. Vaundro 프로젝트로는 전송되지 않습니다.</p>
+<p><a href="/ko/docs/alerts">이메일 알림</a>은 문제가 <em>발생했다는 사실</em>을 알려 줍니다. 오류 보고서를 보면 <em>어떤 문제</em>가 어디에서 발생했는지 알 수 있습니다. 두 기능은 독립적으로 작동하므로 하나만 켜거나 둘 다 켜거나 끌 수 있습니다.</p>
+<h2 id="what-is-sent-and-what-never-is">전송하는 정보와 제외하는 정보</h2>
+<p>Vaundro는 보고서를 서버 외부로 보내기 전에 정해진 몇 가지 필드만으로 보고서를 다시 만들고 나머지는 모두 버립니다(<code>app/error_reports.py</code>에서 처리, <code>tests/test_error_reports.py</code>에서 테스트).</p>
+<p>전송 항목</p>
+<ul>
+<li>오류 유형, 아래 방식으로 민감한 정보를 제거한 오류 메시지, 스택 트레이스(파일 이름, 줄 번호, 함수 이름, Vaundro 자체 코드의 해당 줄)</li>
+<li>페이지 또는 API 호출의 경로 패턴과 요청 메서드(<code>POST</code> 등). 쿼리가 포함된 실제 주소는 제외합니다.</li>
+<li>오류 수준의 로그와 오류 직전의 로그 몇 줄. 오류 메시지와 같은 방식으로 민감한 정보를 제거합니다.</li>
+<li>환경(<code>production</code>, <code>staging</code>, <code>demo</code>), 릴리스, 서비스(<code>app</code>, <code>transcribe</code> 또는 <code>cli</code>), Python 및 시스템 버전</li>
+</ul>
+<p>인터뷰 본문, 녹취록, 하이라이트, 노트, 댓글, 보고서, 이름, 이메일 주소, IP 주소, 쿠키, 인증 헤더를 비롯한 요청 헤더, 요청 본문, 쿼리 문자열, 스택 트레이스의 변수 값, 로그인한 사용자 관련 정보는 절대 전송하지 않습니다. 성능 추적은 꺼져 있고(<code>traces_sample_rate</code> 값은 0), Sentry 로그와 지표는 폐기합니다. Vaundro가 다른 서비스를 호출할 때도 추적 헤더를 추가하지 않습니다.</p>
+<p>오류 메시지는 전송 전에 첫 줄만 남기고, 데이터베이스 오류에서는 SQL과 매개변수를 제거합니다. 웹 주소는 호스트만 남깁니다. 이메일 주소, IP 주소, 따옴표 안의 텍스트, 긴 숫자, 긴 키 또는 토큰은 각각 <code>[email]</code>, <code>[ip]</code>, <code>'[text]'</code>, <code>[number]</code>, <code>[token]</code>으로 바꿉니다. 따옴표 안에 있는 코드 식별자(<code>"users_email_key"</code> 등)와 UUID 같은 ID는 개인을 드러내지 않으면서 오류 원인을 파악하는 데 도움이 되므로 유지합니다.</p>
+<p>보호를 한층 강화하려면 Sentry 프로젝트에서도 <strong>Settings → Security &amp; Privacy → Prevent Storing of IP Addresses</strong>와 <strong>Data Scrubber</strong>를 켜고 <strong>Use Default Scrubbers</strong>를 선택하세요.</p>
+<h2 id="turning-it-on">활성화 방법</h2>
+<ol>
+<li>Sentry에서 플랫폼을 FastAPI로 선택해 프로젝트를 만드세요. 조직을 만들 때 데이터 저장 지역을 선택할 수 있습니다. Vaundro 호스팅형 서비스에서는 EU(독일)를 사용합니다.</li>
+<li><strong>Settings → Client Keys (DSN)</strong>에서 프로젝트의 DSN을 복사하세요. 비밀번호처럼 관리하고 누구나 볼 수 있는 곳에는 올리지 마세요.</li>
+<li>오류를 보고할 서비스마다 <code>SENTRY_DSN</code>을 설정하세요. Docker Compose에서는 <code>.env</code>에 추가하면 웹 앱과 녹취록 생성 워커가 모두 읽어 옵니다. Railway에서는 웹 앱 서비스와 녹취록 생성 워커 서비스 각각의 <strong>Variables</strong>에 추가하세요.</li>
+<li>다시 시작하거나 재배포하세요. 로그에 <code>error reports on: environment ..., release ..., service ...</code>가 표시됩니다.</li>
+<li>테스트 보고서를 보내 보세요. <a href="/ko/docs/admin-dashboard">운영자 대시보드</a>(<code>/ops</code>)에서 <strong>테스트 오류 보고서 보내기</strong>를 누르거나 서버에서 <code>vaundro error-reports test</code>를 실행하세요. 정상이라면 약 1분 내에 Sentry에 <code>RuntimeError: Vaundro test error report</code>라는 오류가 표시됩니다.</li>
+</ol>
+<p><code>SENTRY_ENVIRONMENT</code>와 <code>SENTRY_RELEASE</code>는 선택 사항입니다(<a href="/ko/docs/configuration#error-reports">configuration.md</a>). 설정하지 않으면 기본 환경은 <code>production</code>이고, 데모는 <code>demo</code>, 스테이징은 <code>staging</code>입니다. 릴리스는 <code>vaundro@</code> 뒤에 버전이 붙으며 Railway에서는 커밋도 추가됩니다.</p>
+<h2 id="turning-it-off">오류 보고 끄기</h2>
+<p><code>SENTRY_DSN</code>을 제거하고 다시 시작하면 더 이상 보고서를 보내지 않습니다. 이미 전송된 보고서는 Sentry 요금제의 보관 기간이 끝나거나 Sentry에서 직접 삭제할 때까지 남아 있습니다.</p>
+    </article>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <div class="foot-grid">
+        <div class="foot-brand">
+          <a class="logo" href="/ko/" aria-label="Vaundro 홈">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>
+            Vaundro
+          </a>
+          <p>직접 운영할 수 있는 고객 인터뷰 저장소입니다. 무료로 직접 호스팅하거나 Vaundro에 운영을 맡기세요.</p>
+          <p><a href="mailto:hello@vaundro.com">hello@vaundro.com</a></p>
+        </div>
+        <nav class="foot-cols" aria-label="사이트">
+          <div>
+            <h2>제품</h2>
+            <ul>
+              <li><a href="https://demo.vaundro.com/">데모 체험</a></li>
+              <li><a href="/ko/#pricing">요금제</a></li>
+              <li><a href="/ko/get">Vaundro 시작하기</a></li>
+              <li><a href="/en/roadmap">로드맵</a></li>
+              <li><a href="/en/about">소개</a></li>
+              <li><a href="https://app.vaundro.com/login">로그인</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>활용 사례</h2>
+            <ul>
+              <li><a href="/ko/self-hosted-qualitative-research-software">자체 서버에서 정성 리서치 진행하기</a></li>
+              <li><a href="/ko/customer-interview-analysis-software">고객 인터뷰 분석</a></li>
+              <li><a href="/ko/free-ux-research-repository">무료 UX 인터뷰 저장소</a></li>
+              <li><a href="/ko/self-hosted-interview-transcription">자체 서버에서 녹취록 만들기</a></li>
+              <li><a href="/ko/mcp-user-research">Claude에서 인터뷰 활용하기</a></li>
+              <li><a href="/ko/on-premise-research-repository">자체 서버에 인터뷰 데이터 보관하기</a></li>
+              <li><a href="/ko/redact-interview-data-before-ai">AI에 보내기 전 개인정보 가리기</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>비교</h2>
+            <ul>
+              <li><a href="/ko/dovetail-alternative">Vaundro와 Dovetail 비교</a></li>
+              <li><a href="/ko/migrate-from-dovetail">Dovetail에서 옮겨 오기</a></li>
+              <li><a href="/ko/dovetail-ai-credits">Dovetail AI 크레딧 알아보기</a></li>
+              <li><a href="/ko/open-source-dovetail-alternatives">오픈 소스 대안</a></li>
+              <li><a href="/ko/vs-condens-aurelius">Condens 및 Aurelius와 비교</a></li>
+              <li><a href="/ko/vs-marvin">Marvin과 비교</a></li>
+              <li><a href="/ko/vs-looppanel">Looppanel과 비교</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>자료실</h2>
+            <ul>
+              <li><a href="/ko/docs/">문서</a></li>
+              <li><a href="/en/docs/installation">Vaundro 설치하기</a></li>
+              <li><a href="/ko/docs/faq">자주 묻는 질문</a></li>
+              <li><a href="/ko/dovetail-export-converter">Dovetail 내보내기 파일 변환기</a></li>
+              <li><a href="/ko/research-repository-pricing">리서치 도구 요금 비교</a></li>
+              <li><a href="/en/security">보안</a></li>
+              <li><a href="/ko/data">데이터 처리</a></li>
+              <li><a href="https://github.com/launchtik/vaundro">GitHub 소스 코드</a></li>
+            </ul>
+          </div>
+        </nav>
+      </div>
+      <div class="foot-base">
+        <p>AGPL-3.0 라이선스로 공개한 오픈 소스 소프트웨어입니다.</p>
+        <nav aria-label="법적 고지">
+          <a href="/terms">이용약관</a> <a href="/privacy-policy">개인정보 처리방침</a> <a href="/dpa">DPA</a> <a href="/privacy">대기자 명단 개인정보 처리 안내</a>
+        </nav>
+      </div>
+    </div>
+  </footer>
+  <script src="/smooth-scroll.js?v=8cbf6033" defer></script>
+  <script src="/pages.js?v=8cbf6033" defer></script>
+</body>
+</html>

@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Backups and restoring · Vaundro docs</title>
+  <meta name="description" content="When you run Vaundro yourself, backups are your job: Vaundro doesn&#x27;t make them for you. Everything lives in the Postgres database (transcripts…">
+  <link rel="canonical" href="https://vaundro.com/en/docs/backups">
+  <meta property="og:title" content="Backups and restoring · Vaundro docs">
+  <meta property="og:description" content="When you run Vaundro yourself, backups are your job: Vaundro doesn&#x27;t make them for you. Everything lives in the Postgres database (transcripts…">
+  <meta property="og:url" content="https://vaundro.com/en/docs/backups">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Vaundro">
+  <meta property="og:image" content="https://vaundro.com/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Vaundro: every customer interview, in one place you own. The open-source research repository.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="/style.css?v=8cbf6033">
+  <link rel="stylesheet" href="/pages.css?v=8cbf6033">
+  <meta name="vaundro-counter" content="https://demo.vaundro.com/e">
+  <meta name="vaundro-counter" content="https://app.vaundro.com/e">
+  <script src="/count.js" defer></script>
+  <link rel="stylesheet" href="/docs/docs.css">
+  <link rel="stylesheet" href="/i18n.css?v=2d5fe30a">
+  <link rel="alternate" hreflang="en" href="https://vaundro.com/en/docs/backups">
+  <link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/docs/backups">
+  <link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/docs/backups">
+</head>
+<body class="subpage">
+  <header class="top page">
+    <div class="wrap row">
+      <a class="logo" href="/en/" aria-label="Vaundro home">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>
+        Vaundro
+      </a>
+      <nav aria-label="Main">
+        <a href="/en/#pricing">Pricing</a>
+        <a href="/en/security">Security</a>
+        <a href="/en/docs/" aria-current="page">Docs</a>
+        <a href="https://github.com/launchtik/vaundro">GitHub</a>
+        <a href="https://app.vaundro.com/signup">Start free trial</a>
+        <a class="btn primary" href="https://demo.vaundro.com/">Try the live demo</a>
+        <div class="lang-switch" role="group" aria-label="Language"><a class="keep" lang="en" aria-current="true" translate="no">EN</a><a class="keep" href="/ko/docs/backups" hreflang="ko" lang="ko" translate="no">KO</a></div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap docs">
+    <nav class="docs-nav" aria-label="Guides">
+      <p>Start here</p>
+      <ul>
+        <li><a href="/en/docs/hosted-guide">Using Vaundro on app.vaundro.com</a></li>
+        <li><a href="/en/docs/faq">Questions people ask</a></li>
+      </ul>
+      <p>Run it</p>
+      <ul>
+        <li><a href="/en/docs/installation">Installing Vaundro</a></li>
+        <li><a href="/en/docs/configuration">Configuration</a></li>
+        <li><a href="/en/docs/email">Email</a></li>
+        <li><a href="/en/docs/notifications">Notifications by email</a></li>
+        <li><a href="/en/docs/updating">Updating Vaundro</a></li>
+        <li><a href="/en/docs/backups" aria-current="page">Backups and restoring</a></li>
+        <li><a href="/en/docs/webhooks">Webhooks</a></li>
+        <li><a href="/en/docs/tag-rules">Tagging rules</a></li>
+        <li><a href="/en/docs/automations">Automations</a></li>
+        <li><a href="/en/docs/redaction">Redacting sensitive details</a></li>
+        <li><a href="/en/docs/tag-suggestions">Suggested tags</a></li>
+        <li><a href="/en/docs/collections">Collections</a></li>
+        <li><a href="/en/docs/recycle-bin">Recycle bin and version history</a></li>
+        <li><a href="/en/docs/keyboard-shortcuts">Keyboard shortcuts</a></li>
+        <li><a href="/en/docs/alerts">Alerts by email</a></li>
+        <li><a href="/en/docs/error-reports">Error reports</a></li>
+        <li><a href="/en/docs/admin-dashboard">Operator dashboard</a></li>
+        <li><a href="/en/docs/troubleshooting">Troubleshooting</a></li>
+      </ul>
+      <p>AI and transcription</p>
+      <ul>
+        <li><a href="/en/docs/ai-providers">AI providers</a></li>
+        <li><a href="/en/docs/local-ai">Local AI</a></li>
+        <li><a href="/en/docs/transcription">Transcribing recordings on your own server</a></li>
+        <li><a href="/en/docs/search-by-meaning">Search by meaning</a></li>
+        <li><a href="/en/docs/semantic-search">Search by meaning: model benchmark</a></li>
+        <li><a href="/en/docs/team-ai">The team&#x27;s AI: history, instructions and question templates</a></li>
+      </ul>
+      <p>Bring your research in, and take it out</p>
+      <ul>
+        <li><a href="/en/docs/imports">Imports and moving to Vaundro</a></li>
+        <li><a href="/en/docs/export-import">Workspace export and import</a></li>
+        <li><a href="/en/docs/recorder-formats">Call recorder and note-taker exports</a></li>
+        <li><a href="/en/docs/mcp">Use your interviews from Claude (MCP)</a></li>
+        <li><a href="/en/docs/api">API</a></li>
+      </ul>
+      <p>More guides</p>
+      <ul>
+        <li><a href="/en/docs/accessibility">Accessibility review</a></li>
+        <li><a href="/en/docs/client-portals">Client portals</a></li>
+        <li><a href="/en/docs/comments">Comments, mentions and the inbox</a></li>
+        <li><a href="/en/docs/decisions">Decision notes</a></li>
+        <li><a href="/en/docs/integrations">Integrations</a></li>
+        <li><a href="/en/docs/organization">Organization admin (Business)</a></li>
+        <li><a href="/en/docs/reports">Research reports</a></li>
+        <li><a href="/en/docs/retention">Retention rules</a></li>
+        <li><a href="/en/docs/roles">Roles</a></li>
+        <li><a href="/en/docs/support">Help and support requests</a></li>
+      </ul>
+    </nav>
+    <article class="prose">
+      <p class="crumb"><a href="/en/docs/">Docs</a></p>
+      <h1>Backups and restoring</h1>
+<p>When you run Vaundro yourself, backups are your job: Vaundro doesn't make them for you.
+Everything lives in the Postgres database (transcripts, highlights, tags, saved AI results,
+accounts and logs). Recordings for transcription are only in the database until their
+transcript is made, so there are no other files to back up.</p>
+<p>You need two things to restore:</p>
+<ol>
+<li><strong>A database dump</strong>, made regularly.</li>
+<li><strong>Your <code>.env</code> file</strong> (or at least its <code>SECRET_KEY</code>), kept somewhere safe and separate from
+    the dumps. Without the same <code>SECRET_KEY</code>, AI keys saved in workspaces can't be read after a
+    restore. Everything else still restores; owners would paste their keys again.</li>
+</ol>
+<h2 id="making-a-backup">Making a backup</h2>
+<p>With Docker Compose:</p>
+<pre><code class="language-sh">docker compose exec -T db pg_dump -U app -Fc app &gt; vaundro-$(date +%F).dump
+</code></pre>
+<p>To run it every night at 03:00, add a line like this to the server's crontab
+(<code>crontab -e</code>):</p>
+<pre><code>0 3 * * * cd /path/to/vaundro &amp;&amp; docker compose exec -T db pg_dump -U app -Fc app &gt; backups/vaundro-$(date +\%F).dump
+</code></pre>
+<p>A dump holds your interview transcripts. Store it encrypted, off the server (another
+machine or object storage), and delete old ones on a schedule you choose. Try a restore once
+so you know it works.</p>
+<p>Without Docker, use <code>pg_dump -Fc</code> against your own database the same way. A managed
+Postgres service may already take snapshots; check how long it keeps them.</p>
+<h2 id="nightly-encrypted-copy-to-r2-or-s3">Nightly encrypted copy to R2 or S3</h2>
+<p>Vaundro can make the nightly copy itself and keep it off the server. Once a day, at
+<code>BACKUP_HOUR_UTC</code>, it runs <code>pg_dump -Fc</code>, encrypts the dump with <a href="https://age-encryption.org">age</a>
+to a public key you give it, and uploads the result to an S3-compatible bucket such as
+Cloudflare R2. The unencrypted dump is never written to disk, and the server only ever holds
+the public key, so someone who gets into the server or the bucket can't read the copies.</p>
+<p>The Docker image includes <code>age</code> and the PostgreSQL 18 <code>pg_dump</code>, which can copy PostgreSQL 18 and
+any older server (<code>pg_dump</code> refuses a server newer than itself). Without Docker, install
+<code>postgresql-client</code> (the same major version as your database or newer) and <code>age</code>.</p>
+<ol>
+<li><strong>Make a key pair on your own computer, not the server:</strong> <code>age-keygen -pq=false -o vaundro-backup-key.txt</code>.
+    It prints the public key (<code>age1...</code>, 62 characters). age 1.4 and newer make a much longer
+    post-quantum key (<code>age1pq1...</code>) unless you add <code>-pq=false</code>; Vaundro needs the classic kind. Keep the file safe and off the server, for example in
+    your password manager. Without it the copies can't be opened.</li>
+<li><strong>Make a bucket.</strong> On Cloudflare: R2, Create bucket. Add a lifecycle rule that deletes
+    objects after the number of days you want to keep (for example 30). If it isn't 30, set
+    <code>BACKUP_KEEP_DAYS</code> to the same number: the delete buttons tell people when deleted data is
+    gone from the backups too.</li>
+<li><strong>Make an access key for that bucket only</strong>, with object read and write (R2: Manage API
+    tokens, Object Read &amp; Write, this bucket). Vaundro never deletes copies, so the key needs no
+    more; the lifecycle rule does the deleting.</li>
+<li><strong>Set</strong> <code>BACKUP_S3_ENDPOINT</code>, <code>BACKUP_S3_BUCKET</code>, <code>BACKUP_S3_ACCESS_KEY_ID</code>,
+    <code>BACKUP_S3_SECRET_ACCESS_KEY</code> and <code>BACKUP_AGE_RECIPIENT</code> (the <code>age1...</code> key), and restart.</li>
+<li><strong>Check it:</strong> <code>vaundro backup run</code> makes a copy now. <code>vaundro backup status</code> or
+    <code>GET /healthz/backup</code> shows the last success; <code>stale</code> turns <code>true</code> after 26 hours without one.</li>
+<li><strong>Do a <a href="#restore-drill">restore drill</a></strong> with the private key, so you know the key and the
+    copies work.</li>
+</ol>
+<p>If the server was down at the nightly hour, it makes a copy about 15 minutes after it starts
+again when no copy has succeeded since that hour. The nightly copy always runs, even if a
+catch-up copy ran earlier that day. Two servers on one database never copy at once.</p>
+<h3 id="what-each-nightly-run-checks">What each nightly run checks</h3>
+<p>Next to each copy, Vaundro uploads <code>&lt;same name&gt;.manifest.json.age</code>, encrypted to the same key: the
+size and SHA-256 of the copy, the database version, and every table's row count and a checksum of its
+contents, all taken from the same database snapshot as the dump. It holds no interview text. After
+uploading, Vaundro downloads the copy again and compares its SHA-256; a copy that didn't arrive whole
+counts as a failed run.</p>
+<p>With <a href="/en/docs/alerts">email alerts</a> on, you hear about it when:</p>
+<ul>
+<li>backups are set up but can't run (for example <code>pg_dump</code> or <code>age</code> missing from the image),</li>
+<li>no copy has succeeded for over a day (the last error is in the email),</li>
+<li>the newest copy is less than half the size of the one before (once copies are over 64 KB), which is
+    worth a restore drill unless a lot of data was deleted on purpose.</li>
+</ul>
+<p>The server can't open its own copies, so it can't prove they restore. Only a restore drill with the
+private key does that.</p>
+<h3 id="restore-drill">Restore drill</h3>
+<p>Do this once after setting backups up, then about once a month, on your own computer. It restores a
+copy into a new, empty scratch database and checks every table against the manifest.</p>
+<ol>
+<li>
+<p><strong>Install the tools</strong> (once). On a Mac with <a href="https://brew.sh">Homebrew</a>:</p>
+<pre><code>brew install age postgresql@18
+brew services start postgresql@18
+export PATH="$(brew --prefix postgresql@18)/bin:$PATH"
+</code></pre>
+<p>On a Mac without Homebrew: install <a href="https://postgresapp.com">Postgres.app</a> (its tools are in
+<code>/Applications/Postgres.app/Contents/Versions/latest/bin</code>; add that folder to <code>PATH</code>), and download
+<code>age</code> from its <a href="https://github.com/FiloSottile/age/releases">releases page</a> and unpack it into a
+folder such as <code>~/age</code>.</p>
+<p>On Debian or Ubuntu: <code>sudo apt install age postgresql</code>. The PostgreSQL tools must be the same major
+version as the server that made the copy, or newer. Python 3.9 or newer is enough; you don't need to
+install Vaundro or its packages.
+2. <strong>Get the restore script:</strong> <code>git clone https://github.com/launchtik/vaundro &amp;&amp; cd vaundro</code>
+(or <code>git pull</code> in an existing clone).
+3. <strong>Make a scratch database:</strong> <code>createdb vaundro_drill</code>.
+4. <strong>Get the copy.</strong> Either download the newest <code>.dump.age</code> file and its <code>.manifest.json.age</code> file
+from the bucket in Cloudflare's dashboard (R2, your bucket, Objects) into one folder, or let the
+script download them: set <code>BACKUP_S3_ENDPOINT</code>, <code>BACKUP_S3_BUCKET</code>, <code>BACKUP_S3_ACCESS_KEY_ID</code> and
+<code>BACKUP_S3_SECRET_ACCESS_KEY</code> in your shell (an R2 token with Object Read on this bucket is enough;
+add <code>BACKUP_PREFIX</code> if you use one).
+5. <strong>Restore and check:</strong></p>
+<pre><code># files you downloaded (the manifest is found next to the copy):
+python3 -m app.restore --file ~/Downloads/vaundro-2027-01-12T180000Z.dump.age \
+    --identity vaundro-backup-key.txt --into postgresql://localhost/vaundro_drill
+# or straight from the bucket:
+python3 -m app.restore --latest --identity vaundro-backup-key.txt --into postgresql://localhost/vaundro_drill
+</code></pre>
+<p>The drill database needs pgvector, as the copy includes it (Postgres.app and Homebrew's
+<code>pgvector</code> package have it). It checks the copy against its manifest, refuses any database that isn't empty, decrypts the copy
+straight into <code>pg_restore</code> (the plain dump never touches your disk), then compares every table.
+It ends with <code>Every table matches the copy's manifest.</code> and exits 0, or lists each table that
+differs and exits 1.
+6. <strong>Clean up:</strong> <code>dropdb vaundro_drill</code>, and put the key file back where you keep it.
+7. <strong>Record it.</strong> On the <a href="/en/docs/admin-dashboard">operator dashboard</a>, press <strong>Record a drill today</strong> (or run
+<code>vaundro backup drill-done COPY</code> on the server). The dashboard warns when the last one is over 35 days old.</p>
+</li>
+</ol>
+<p><code>python3 -m app.restore --list</code> lists the copies in the bucket. On a server with Vaundro installed,
+<code>vaundro backup restore ...</code> is the same command, and <code>vaundro backup fetch KEY</code> downloads a copy with
+its manifest.</p>
+<h3 id="restoring-the-service-from-a-nightly-copy">Restoring the service from a nightly copy</h3>
+<p>When the live database is lost or damaged:</p>
+<ol>
+<li><strong>Stop writes:</strong> take the app and the transcription worker down (on Railway: remove their active
+    deployments), so nothing writes to a half-restored database.</li>
+<li><strong>Make a new, empty database.</strong> On Railway: add a new PostgreSQL service in the same project. Don't
+    restore into the damaged one; keep it until the new one is checked.</li>
+<li><strong>Restore into it from your computer</strong> with the drill's command, <code>--into</code> set to the new
+    database's public address (on Railway: the new database's Variables tab, <code>DATABASE_PUBLIC_URL</code>).
+    Pick the newest copy from before the damage with <code>--key</code> (see <code>--list</code>). Wait for
+    <code>Every table matches the copy's manifest.</code></li>
+<li><strong>Point the app at it:</strong> set the app's and the worker's <code>DATABASE_URL</code> to the new database (on
+    Railway, a reference to the new service's <code>DATABASE_URL</code>) and deploy. The app applies any newer
+    migrations as it starts. Keep the same <code>SECRET_KEY</code>, or saved AI keys can't be read.</li>
+<li><strong>Check:</strong> sign in, open a few projects and search. <code>vaundro backup run</code> makes a fresh copy of the
+    restored database; <code>GET /healthz/backup</code> should show it.</li>
+<li><strong>Afterwards:</strong> anything written after the copy you restored is gone. Tell the people affected.
+    Delete the old database only once you're sure.</li>
+</ol>
+<h2 id="restoring">Restoring</h2>
+<p>Restore into an empty database, with the same or a newer Vaundro version. Where search by meaning was set
+up, the copy includes the pgvector extension, so the database you restore into needs pgvector too
+(Railway's Postgres and the <code>pgvector/pgvector</code> image in <code>docker-compose.yml</code> have it;
+<a href="/en/docs/search-by-meaning">search-by-meaning.md</a>):</p>
+<pre><code class="language-sh"># On a new machine: clone the repository and put your saved .env back first.
+# On the same machine: `docker compose down -v` first. This DELETES the current database.
+docker compose up -d --wait db
+docker compose exec -T db pg_restore -U app -d app --no-owner &lt; vaundro-2027-01-12.dump
+docker compose up -d --build
+</code></pre>
+<p>The app applies any newer database migrations when it starts.</p>
+<h2 id="the-recycle-bin-is-not-a-backup-either">The recycle bin is not a backup either</h2>
+<p>Deleted projects, interviews, highlights, tags, reports and decision notes stay in
+the workspace's recycle bin for <code>BIN_DAYS</code> (30 by default) and can be restored from
+there (<a href="/en/docs/recycle-bin">recycle-bin.md</a>). The bin lives in the same database, so it
+doesn't protect against losing the database. It is in backups like everything else:
+a restored backup brings back the bin as it was that night. Deleting something for
+good from the bin doesn't remove it from backups made before; those expire on their
+own schedule.</p>
+<h2 id="workspace-export-is-not-a-backup">Workspace export is not a backup</h2>
+<p>Owners can download one workspace as a zip (<strong>Settings, export and delete</strong>) and import it
+into an empty workspace on another Vaundro (<a href="/en/docs/export-import">export-import.md</a>). It moves
+one workspace's research, but leaves out accounts, passwords, keys and logs, so it can't
+bring back a whole server. Use the backups above for that.</p>
+<h2 id="railway">Railway</h2>
+<p>Check whether your Railway plan backs up the database. If it doesn't, turn on the
+<a href="#nightly-encrypted-copy-to-r2-or-s3">nightly encrypted copy</a>, or make dumps yourself with
+<code>pg_dump</code> against the database's address from another machine.</p>
+<p>Railway keeps its own audit log (who opened the server or database from its dashboard,
+deploys, variable changes) for 48 hours on Trial and Hobby and 30 days on Pro. To keep it
+longer, set <code>RAILWAY_AUDIT_TOKEN</code> to a Railway workspace token: Vaundro then copies the
+entries every 6 hours into an append-only table that it keeps for at least a year. Check that
+it works with <code>vaundro railway-audit status</code> or <code>GET /healthz/railway-audit</code>. Nothing alerts
+you when a copy fails, so look now and then.</p>
+<h2 id="the-hosted-service">The hosted service</h2>
+<p>On the planned hosted service, nightly backups are part of the plans. See
+<a href="/en/security#backups">the security page</a> for what's decided so far.</p>
+    </article>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <div class="foot-grid">
+        <div class="foot-brand">
+          <a class="logo" href="/en/" aria-label="Vaundro home">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>
+            Vaundro
+          </a>
+          <p>A customer interview repository you can run yourself. Self-host it free, or let us host it.</p>
+          <p><a href="mailto:hello@vaundro.com">hello@vaundro.com</a></p>
+        </div>
+        <nav class="foot-cols" aria-label="Site">
+          <div>
+            <h2>Product</h2>
+            <ul>
+              <li><a href="https://demo.vaundro.com/">Live demo</a></li>
+              <li><a href="/en/#pricing">Pricing</a></li>
+              <li><a href="/en/get">Get Vaundro</a></li>
+              <li><a href="/en/roadmap">Roadmap</a></li>
+              <li><a href="/en/about">About</a></li>
+              <li><a href="https://app.vaundro.com/login">Sign in</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>Use cases</h2>
+            <ul>
+              <li><a href="/en/self-hosted-qualitative-research-software">Self-hosted qualitative research</a></li>
+              <li><a href="/en/customer-interview-analysis-software">Customer interview analysis</a></li>
+              <li><a href="/en/free-ux-research-repository">Free UX research repository</a></li>
+              <li><a href="/en/self-hosted-interview-transcription">Self-hosted transcription</a></li>
+              <li><a href="/en/mcp-user-research">Your interviews in Claude</a></li>
+              <li><a href="/en/on-premise-research-repository">Keep interview data on your own server</a></li>
+              <li><a href="/en/redact-interview-data-before-ai">Redact personal data before AI</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>Compare</h2>
+            <ul>
+              <li><a href="/en/dovetail-alternative">Vaundro vs Dovetail</a></li>
+              <li><a href="/en/migrate-from-dovetail">Moving from Dovetail</a></li>
+              <li><a href="/en/dovetail-ai-credits">Dovetail AI credits, explained</a></li>
+              <li><a href="/en/open-source-dovetail-alternatives">Open-source alternatives</a></li>
+              <li><a href="/en/vs-condens-aurelius">Vs Condens and Aurelius</a></li>
+              <li><a href="/en/vs-marvin">Vs Marvin</a></li>
+              <li><a href="/en/vs-looppanel">Vs Looppanel</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>Resources</h2>
+            <ul>
+              <li><a href="/en/docs/">Documentation</a></li>
+              <li><a href="/en/docs/installation">Installing Vaundro</a></li>
+              <li><a href="/en/docs/faq">Questions people ask</a></li>
+              <li><a href="/en/dovetail-export-converter">Dovetail export converter</a></li>
+              <li><a href="/en/research-repository-pricing">Research tool pricing compared</a></li>
+              <li><a href="/en/security">Security</a></li>
+              <li><a href="/en/data">Data handling</a></li>
+              <li><a href="https://github.com/launchtik/vaundro">Source on GitHub</a></li>
+            </ul>
+          </div>
+        </nav>
+      </div>
+      <div class="foot-base">
+        <p>Open source under the AGPL-3.0 license.</p>
+        <nav aria-label="Legal">
+          <a href="/terms">Terms</a>
+          <a href="/privacy-policy">Privacy Policy</a>
+          <a href="/dpa">DPA</a>
+          <a href="/privacy">Waitlist privacy notice</a>
+        </nav>
+      </div>
+    </div>
+  </footer>
+  <script src="/smooth-scroll.js?v=8cbf6033" defer></script>
+  <script src="/pages.js?v=8cbf6033" defer></script>
+</body>
+</html>

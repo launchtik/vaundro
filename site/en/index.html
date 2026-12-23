@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vaundro: the open-source user research repository</title>
+  <meta name="description" content="The open-source user research repository and self-hosted Dovetail alternative. Keep customer interviews on your own server and bring your own AI key.">
+  <link rel="canonical" href="https://vaundro.com/en/">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Vaundro">
+  <meta property="og:title" content="Vaundro: the open-source customer interview repository">
+  <meta property="og:description" content="The open-source user research repository for customer interviews. Self-host it free, keep interviews on your own server, and bring your own AI key. No AI credits.">
+  <meta property="og:url" content="https://vaundro.com/en/">
+  <meta property="og:image" content="https://vaundro.com/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Vaundro: every customer interview, in one place you own. The open-source research repository.">
+  <meta name="twitter:card" content="summary_large_image">
+  <!-- Structured data for search engines and AI assistants. Only facts the page states;
+       prices match the plans below and PLANS in app/billing/__init__.py. -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://vaundro.com/#website",
+        "name": "Vaundro",
+        "url": "https://vaundro.com/en/",
+        "inLanguage": "en",
+        "publisher": {
+          "@id": "https://vaundro.com/#organization"
+        }
+      },
+      {
+        "@type": "Organization",
+        "@id": "https://vaundro.com/#organization",
+        "name": "Vaundro",
+        "url": "https://vaundro.com/en/",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://vaundro.com/icon-512.png",
+          "width": 512,
+          "height": 512
+        },
+        "sameAs": [
+          "https://github.com/launchtik/vaundro",
+          "https://sourceforge.net/projects/vaundro/"
+        ]
+      },
+      {
+        "@type": "SoftwareApplication",
+        "@id": "https://vaundro.com/#software",
+        "name": "Vaundro",
+        "url": "https://vaundro.com/en/",
+        "description": "Open-source user research repository for customer interviews and a self-hosted Dovetail alternative: upload transcripts, highlight and tag quotes, search every interview, and get AI themes, summaries and answers with quotes checked against the transcript, on your own AI key.",
+        "applicationCategory": "BusinessApplication",
+        "applicationSubCategory": "User research repository",
+        "disambiguatingDescription": "Vaundro is open-source software for user research, not a person or music act.",
+        "publisher": {
+          "@id": "https://vaundro.com/#organization"
+        },
+        "operatingSystem": "Docker (Linux container images for amd64 and arm64)",
+        "softwareVersion": "1.0.0",
+        "datePublished": "2026-12-15",
+        "license": "https://www.gnu.org/licenses/agpl-3.0.html",
+        "isAccessibleForFree": true,
+        "image": "https://vaundro.com/og.png",
+        "sameAs": [
+          "https://github.com/launchtik/vaundro",
+          "https://sourceforge.net/projects/vaundro/"
+        ],
+        "featureList": [
+          "Transcript upload and paste: VTT, SRT, DOCX, TXT, MD, JSON, CSV",
+          "Dovetail highlights importer (CSV)",
+          "Highlights and tags on transcripts",
+          "Search across every transcript and highlight",
+          "AI themes, summaries and answers with quotes checked against the transcript",
+          "AI on your own key: Anthropic, OpenAI-compatible servers, Azure OpenAI, or a local model",
+          "Optional transcription of recordings on your own server, with speakers told apart",
+          "Read-only MCP server and a JSON API",
+          "Workspace roles, audit log and transcript access log",
+          "Workspace export and deletion at any time"
+        ],
+        "offers": [
+          {
+            "@type": "Offer",
+            "name": "Self-hosted",
+            "price": "0",
+            "priceCurrency": "USD",
+            "description": "Run it yourself: unlimited workspaces, editors and viewers."
+          },
+          {
+            "@type": "Offer",
+            "name": "Starter (hosted)",
+            "price": "29",
+            "priceCurrency": "USD",
+            "description": "1 workspace, 3 editors, free viewers. Launch offer for the first 100 customers: $19 a month for the first 12 months.",
+            "priceSpecification": {
+              "@type": "UnitPriceSpecification",
+              "price": "29",
+              "priceCurrency": "USD",
+              "billingDuration": "P1M"
+            }
+          },
+          {
+            "@type": "Offer",
+            "name": "Team (hosted)",
+            "price": "89",
+            "priceCurrency": "USD",
+            "description": "1 workspace, unlimited editors. Launch offer for the first 100 customers: $59 a month for the first 12 months.",
+            "priceSpecification": {
+              "@type": "UnitPriceSpecification",
+              "price": "89",
+              "priceCurrency": "USD",
+              "billingDuration": "P1M"
+            }
+          },
+          {
+            "@type": "Offer",
+            "name": "Business (hosted)",
+            "price": "199",
+            "priceCurrency": "USD",
+            "description": "Up to 5 workspaces, unlimited editors. Launch offer for the first 100 customers: $149 a month for the first 12 months. Contact us to start.",
+            "priceSpecification": {
+              "@type": "UnitPriceSpecification",
+              "price": "199",
+              "priceCurrency": "USD",
+              "billingDuration": "P1M"
+            }
+          }
+        ]
+      },
+      {
+        "@type": "SoftwareSourceCode",
+        "@id": "https://vaundro.com/#source",
+        "name": "Vaundro source code",
+        "codeRepository": "https://github.com/launchtik/vaundro",
+        "programmingLanguage": "Python",
+        "license": "https://www.gnu.org/licenses/agpl-3.0.html",
+        "targetProduct": {
+          "@id": "https://vaundro.com/#software"
+        }
+      }
+    ]
+  }
+  </script>
+  <link rel="stylesheet" href="/style.css?v=8cbf6033">
+  <script>document.documentElement.classList.add("js")</script>
+  <!-- release:if analytics | app_counter_url=https://app.vaundro.com/e | counter_url=https://demo.vaundro.com/e
+  <meta name="vaundro-counter" content="{{counter_url}}">
+  <meta name="vaundro-counter" content="{{app_counter_url}}">
+  <script src="/count.js" defer></script>
+  release:then -->
+  <meta name="vaundro-counter" content="https://demo.vaundro.com/e">
+  <meta name="vaundro-counter" content="https://app.vaundro.com/e">
+  <script src="/count.js" defer></script>
+  <!-- release:end -->
+  <link rel="stylesheet" href="/i18n.css?v=2d5fe30a">
+  <link rel="alternate" hreflang="en" href="https://vaundro.com/en/">
+  <link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/">
+  <link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="top">
+    <div class="wrap row">
+      <a class="logo" href="#top" aria-label="Vaundro home">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>
+        Vaundro
+      </a>
+      <nav aria-label="Main">
+        <a href="#pricing">Pricing</a>
+        <a href="/en/security">Security</a>
+        <!-- release:if repo_public | repo_url=https://github.com/launchtik/vaundro
+        <a href="{{repo_url}}">GitHub</a>
+        release:then -->
+        <a href="https://github.com/launchtik/vaundro">GitHub</a>
+        <!-- release:end -->
+        <!-- release:if paid_plans -->
+        <a href="https://app.vaundro.com/signup">Start free trial</a>
+        <!-- release:end -->
+        <a class="btn primary" href="https://demo.vaundro.com/">Try the live demo</a>
+        <div class="lang-switch" role="group" aria-label="Language"><a class="keep" lang="en" aria-current="true" translate="no">EN</a><a class="keep" href="/ko/" hreflang="ko" lang="ko" translate="no">KO</a></div>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- 1. Hero: the highlighter photo, the headline and the two ways in. -->
+    <section class="hero" id="hero" aria-labelledby="hero-title">
+      <div class="hero-pin">
+        <div class="hero-photo">
+          <picture>
+            <source media="(max-width: 760px)" srcset="/img/hero-phone.webp" width="941" height="1672">
+            <img src="/img/hero-desk.webp" alt="" width="1672" height="941" fetchpriority="high" decoding="async">
+          </picture>
+          <img class="hero-stroke" src="/img/hero-stroke.webp" alt="" width="1672" height="941" decoding="async">
+          <img class="hero-pen" src="/img/hero-pen.webp" alt="" width="1672" height="941" decoding="async">
+        </div>
+        <div class="hero-shade" aria-hidden="true"></div>
+        <div class="hero-dark" aria-hidden="true"></div>
+        <div class="hero-copy" id="main">
+          <h1 id="hero-title">Every customer interview,<br> in one place you own</h1>
+          <p class="hero-sub">Open-source research repository. Self-host it free, with your own AI key.</p>
+          <div class="cta">
+            <a class="btn primary" href="https://demo.vaundro.com/">Try the live demo <span class="arrow" aria-hidden="true">→</span></a>
+            <!-- release:if repo_public | repo_url=https://github.com/launchtik/vaundro
+            <a class="btn" href="{{repo_url}}#quick-start-docker">Self-host for free</a>
+            release:then -->
+            <a class="btn" href="https://github.com/launchtik/vaundro#quick-start-docker">Self-host for free</a>
+            <!-- release:end -->
+          </div>
+          <!-- release:if not paid_plans (off)
+          <p class="cta-more"><a href="#pricing">Hosted plans open on 7 January 2027</a></p>
+          release:end -->
+          <!-- release:if paid_plans -->
+          <p class="cta-more"><a href="https://app.vaundro.com/signup">Start free trial</a></p>
+          <!-- release:end -->
+        </div>
+      </div>
+    </section>
+
+    <!-- 1b. The explainer film (18 s, no sound). home.js plays it while it is on screen and tilts it up as it
+         arrives; with "reduce motion" on it waits for the play button. Without JavaScript it has controls. -->
+    <section id="film" class="film" aria-labelledby="film-title">
+      <div class="wrap">
+        <h2 id="film-title">From interview to answer</h2>
+        <figure class="film-frame">
+          <video muted loop playsinline controls preload="none" poster="/img/vaundro-explainer-poster.webp" width="1600" height="900" aria-describedby="film-steps">
+            <source src="/img/vaundro-explainer.webm" type="video/webm">
+            <source src="/img/vaundro-explainer.mp4" type="video/mp4">
+          </video>
+          <button class="film-toggle" type="button" aria-label="Play the film" data-t-play="Play the film" data-t-pause="Pause the film" hidden>
+            <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5L8 5.5Z"/></svg>
+            <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13M16 5.5v13"/></svg>
+          </button>
+          <figcaption id="film-steps">Bring interviews in, mark what customers said, see what keeps coming up, and get answers in their exact words.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- 2. What Vaundro does, shown with the demo's interviews: each step's cards land beside it.
+         On a wide screen the cards stay in place and the next set wipes in as each step passes
+         (home.js); on a phone each step has its cards under it. -->
+    <section id="workflow" class="story wrap" aria-labelledby="workflow-title">
+      <div class="head" data-reveal>
+        <h2 id="workflow-title">What Vaundro does</h2>
+        <p>Shown with the demo: five made-up exit interviews from Larder, a meal-kit service.</p>
+      </div>
+      <div class="story-body" data-story>
+        <div class="story-step" data-step="1">
+          <h3>Every interview in one place</h3>
+          <p>From Zoom, Teams, Otter and more, or transcribed on your own server.</p>
+        </div>
+        <figure class="story-screen" data-screen="1">
+          <div class="objs deck5" role="img" aria-label="Five interview cards: Mina Okafor, Daniel Reyes, Sofia Lindqvist, Kenji Watanabe and Grace Mbeki.">
+            <div class="ob iv" style="--i:0"><p class="nm">Grace Mbeki</p><p class="sub">Cooking for one · 10 Nov</p><p class="hl">4 highlights</p></div>
+            <div class="ob iv" style="--i:1"><p class="nm">Kenji Watanabe</p><p class="sub">Keen cook · 9 Nov</p><p class="hl">5 highlights</p></div>
+            <div class="ob iv" style="--i:2"><p class="nm">Sofia Lindqvist</p><p class="sub">Student flat · 5 Nov</p><p class="hl">5 highlights</p></div>
+            <div class="ob iv" style="--i:3"><p class="nm">Daniel Reyes</p><p class="sub">Family of five · 4 Nov</p><p class="hl">5 highlights</p></div>
+            <div class="ob iv" style="--i:4"><p class="nm">Mina Okafor</p><p class="sub">Nurse on shifts · 3 Nov</p><p class="hl">6 highlights</p></div>
+          </div>
+        </figure>
+        <div class="story-step" data-step="2">
+          <h3>Mark what people said</h3>
+          <p>Tag a passage. Each tag counts highlights, interviews and people, so one loud voice never looks like many.</p>
+        </div>
+        <figure class="story-screen" data-screen="2">
+          <div class="objs" role="img" aria-label="A highlighted quote from Mina Okafor, tagged Pausing. The Pausing tag has 4 highlights from 3 interviews and 3 people.">
+            <div class="ob quote"><p class="who">Mina Okafor · 1:38</p><blockquote>“I would have <span class="inked">skipped every other week</span> and stayed.”</blockquote><span class="tag">Pausing</span></div>
+            <div class="ob spread-card"><p class="tagname">Pausing</p><dl><div><dt>4</dt><dd>highlights</dd></div><div><dt>3</dt><dd>interviews</dd></div><div><dt>3</dt><dd>people</dd></div></dl></div>
+          </div>
+        </figure>
+        <div class="story-step" data-step="3">
+          <h3>Find any quote in seconds</h3>
+          <p>One search across every transcript and highlight.</p>
+        </div>
+        <figure class="story-screen" data-screen="3">
+          <div class="objs" role="img" aria-label="A search for pause, with matches from Kenji Watanabe and Grace Mbeki.">
+            <p class="ob pill"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg>pause</p>
+            <div class="ob hit" style="--i:0"><p class="who">Kenji Watanabe · 1:32</p><p>I <mark>paused</mark> for three months first, hoping the menu would change.</p></div>
+            <div class="ob hit" style="--i:1"><p class="who">Grace Mbeki · 1:49</p><p>I would want to <mark>pause</mark> it myself next time, on the computer, without asking anybody.</p></div>
+          </div>
+        </figure>
+        <div class="story-step" data-step="4">
+          <h3>Answers that quote the transcript</h3>
+          <p>Every quote is checked against the interview. Your own AI key, no credits.</p>
+          <p class="walk-cta"><a class="btn primary" href="https://demo.vaundro.com/">Follow it in the demo <span class="arrow" aria-hidden="true">→</span></a></p>
+        </div>
+        <figure class="story-screen" data-screen="4">
+          <div class="objs" role="img" aria-label="An AI answer to: Would people have stayed if pausing was easier? Maybe two of the five, with quotes from Mina, Grace and Kenji.">
+            <p class="ob ask">Would people have stayed if pausing was easier?</p>
+            <div class="ob answer"><p>Maybe two of the five. Mina would have skipped every other week and stayed <sup>1</sup>. Grace wants to pause it herself next time <sup>2</sup>. Kenji paused and still left <sup>3</sup>.</p>
+              <ul class="cites"><li><sup>1</sup> Mina · 1:38</li><li><sup>2</sup> Grace · 1:49</li><li><sup>3</sup> Kenji · 1:32</li></ul></div>
+          </div>
+        </figure>
+      </div>
+    </section>
+
+    <!-- 3. Ownership, moving in and assistants: a section each, linked by one ink thread that
+         carries on from the route above and draws as you scroll (home.js, wide screens). -->
+    <div class="chapters" data-chapters>
+    <section id="privacy" class="chapter wrap" aria-labelledby="own-title">
+      <div class="ch-text">
+        <h2 id="own-title">Your interviews stay with you</h2>
+        <p>Self-hosted, everything lives in your own Postgres. Recordings are deleted once they're transcribed.</p>
+        <ul class="ticks">
+          <li>Your own AI key, or a model on your machine</li>
+          <li>Export or delete a workspace any time</li>
+          <li>No analytics or update checks</li>
+        </ul>
+        <p class="more-links"><a href="/en/security">Security</a> · <a href="/en/data">Where your data goes</a></p>
+      </div>
+      <figure class="ch-art own-art" aria-hidden="true">
+        <div class="rec"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/></svg><span>recording.mp4</span></div>
+        <div class="srv">
+          <p class="srv-name">your-server</p>
+          <div class="srv-body">
+            <div class="db"><svg viewBox="0 0 40 48"><ellipse cx="20" cy="8" rx="16" ry="5"/><path d="M4 8v32c0 2.8 7.2 5 16 5s16-2.2 16-5V8"/><path d="M4 24c0 2.8 7.2 5 16 5s16-2.2 16-5"/></svg><span>Postgres</span></div>
+            <ul class="rows"><li>Transcript</li><li>Highlights</li><li>Tags</li><li class="gone">recording.mp4 · deleted</li></ul>
+          </div>
+        </div>
+      </figure>
+    </section>
+
+    <section id="migrate" class="chapter wrap flip" aria-labelledby="move-title">
+      <div class="ch-text">
+        <h2 id="move-title">Move from Dovetail</h2>
+        <p>Bring transcripts and highlights across. You see a preview, and nothing is saved until you confirm.</p>
+        <p class="legend-line">Solid: tested with sample files. Dashed: built from the tool's documentation. Dovetail is tested on sample files, not yet on a real export.</p>
+        <p class="more-links"><a href="/en/dovetail-alternative">Vaundro vs Dovetail</a> · <a href="/en/vs-condens-aurelius">vs Condens and Aurelius</a> · <a href="/en/vs-marvin">vs Marvin</a> · <a href="/en/open-source-dovetail-alternatives">Open-source alternatives</a> · <a href="/en/vs-looppanel">vs Looppanel</a> · <a href="/en/migrate-from-dovetail">Moving guide</a> · <a href="/en/dovetail-ai-credits">Dovetail AI credits</a></p>
+      </div>
+      <figure class="ch-art move-art" aria-label="Formats Vaundro imports">
+        <div class="flow-chips">
+          <ul aria-label="Tested with sample files"><li>Dovetail CSV</li><li>Zoom .vtt</li><li>Teams .vtt</li><li>Otter</li><li>Fathom</li></ul>
+          <ul class="d" aria-label="Built from each tool's documentation"><li>Google Meet</li><li>Teams .docx</li><li>Fireflies</li><li>Grain</li><li>Granola</li><li>Tactiq</li><li>tl;dv</li></ul>
+        </div>
+        <div class="preview-card" aria-hidden="true">
+          <p class="pv-title">Preview</p>
+          <span class="bar" style="--w:86%"></span><span class="bar" style="--w:64%"></span><span class="bar" style="--w:74%"></span>
+          <p class="pv-btn">Confirm import</p>
+        </div>
+      </figure>
+    </section>
+
+    <section id="developers" class="chapter wrap" aria-labelledby="ask-title">
+      <div class="ch-text">
+        <h2 id="ask-title">Ask AI about your research</h2>
+        <p>Claude or another assistant searches and reads your interviews through a read-only MCP server. Every transcript it opens is logged. There's a JSON API too.</p>
+      </div>
+      <figure class="chat ch-art" data-chat>
+        <div class="msg user"><p class="who">You</p><p>Which customers mentioned problems with pausing their subscriptions?</p></div>
+        <p class="tool-call">Vaundro: search “pause” · get_highlights</p>
+        <div class="msg bot"><p class="who">Assistant</p>
+          <p>Three of the five. Mina didn't know skipping existed. Grace wanted to pause it herself while away. Kenji paused for three months, and left because the menu hadn't changed.</p>
+          <ul class="refs"><li>Mina Okafor · 1:38</li><li>Grace Mbeki · 1:49</li><li>Kenji Watanabe · 1:32</li></ul>
+        </div>
+        <figcaption>An example conversation. The interviews, quotes and times are the demo's.</figcaption>
+      </figure>
+    </section>
+    </div>
+
+    <section id="pricing" class="pricing wrap" aria-labelledby="pricing-title">
+      <h2 class="big" id="pricing-title" data-reveal>No per-seat pricing</h2>
+      <!-- release:if not paid_plans (off)
+      <p class="sub">Self-hosting is free. Hosted plans are one flat price a month or a year, open on
+        7 January 2027 with a 14-day free trial, and people who only read the research are always free.</p>
+      release:end -->
+      <!-- release:if paid_plans -->
+      <p class="sub">Self-hosting is free. Hosted plans cost a flat monthly or yearly price. Viewers are always free. Try Team for 14 days without a card.</p>
+      <!-- release:end -->
+
+      <ul class="plan-notes plan-notes-2">
+        <li><strong>AI is billed by your provider.</strong> No plan includes AI usage and we add
+          nothing on top. Without AI, everything else works.</li>
+        <li><strong>Editors and viewers.</strong> Editors add interviews, highlight and tag.
+          Viewers open and search everything, and don't count toward a plan.</li>
+      </ul>
+
+      <!-- Prices and limits match PLANS in app/billing/__init__.py. Limits (decided 13 Dec 2026): viewers free, Starter 3 editors,
+           Team and Business unlimited editors. Prices (decided 14 Dec 2026): $29/$89/$199 a month, $290/$890/$1,990 a year,
+           launch offer $19/$59/$149 a month on monthly plans, kept for 12 months by founding customers, and (15 Dec 2026)
+           $190/$590/$1,490 for the first year of a yearly plan. Change both together. -->
+      <div class="plan-switch">
+      <div class="period" role="group" aria-label="Billing period">
+        <span class="thumb" aria-hidden="true"></span>
+        <button type="button" data-period="month" aria-pressed="true">Monthly</button>
+        <button type="button" data-period="year" aria-pressed="false">Yearly</button>
+      </div>
+      <div class="plans" id="plans">
+        <div class="plan">
+          <h3>Self-hosted</h3>
+          <p class="price">$0</p>
+          <p class="per">run it yourself</p>
+          <p class="limits">Unlimited workspaces, editors and viewers</p>
+          <p class="fit">For teams who want the data on their own server.</p>
+          <ul>
+            <li>Everything in the open-source app</li>
+            <li>Docker setup in one command</li>
+            <li>Transcription and local AI, if you switch them on</li>
+          </ul>
+          <!-- release:if repo_public | repo_url=https://github.com/launchtik/vaundro
+          <a class="btn" href="{{repo_url}}#quick-start-docker">Install guide</a>
+          release:then -->
+          <a class="btn" href="https://github.com/launchtik/vaundro#quick-start-docker">Install guide</a>
+          <!-- release:end -->
+          <!-- release:if railway_template | railway_template=vaundro
+          <a class="btn" href="https://railway.com/new/template/{{railway_template}}">Deploy on Railway</a>
+          release:then -->
+          <a class="btn" href="https://railway.com/new/template/vaundro">Deploy on Railway</a>
+          <!-- release:end -->
+        </div>
+        <div class="plan">
+          <h3>Starter</h3>
+          <p class="price swap"><span class="mo"><s>$29</s><span class="sr"> a month, now $19 at the launch offer</span></span><span class="yr" aria-hidden="true"><s>$290</s><span class="sr"> a year, now $190 for the first year at the launch offer</span> <small>a year</small></span></p>
+          <div class="swap">
+            <p class="ticket mo"><span class="tk"><span>Launch offer</span><strong>$19</strong> <small>a month</small></span><span class="off"><b>34%</b><i>off</i></span></p>
+            <p class="ticket yr" aria-hidden="true"><span class="tk"><span>Launch offer</span><strong>$190</strong> <small>first year</small></span><span class="off"><b>34%</b><i>off</i></span></p>
+          </div>
+          <p class="limits">1 workspace, 3 editors, free viewers</p>
+          <p class="fit">For a founder or a small research team.</p>
+          <ul>
+            <li>Hosting, updates and nightly backups done for you</li>
+            <li>10 hours of recording transcription a month</li>
+            <li>Reports with PDF download, saved searches, recycle bin</li>
+            <li>Standard DPA and email support</li>
+          </ul>
+          <!-- release:if not paid_plans (off)
+          <a class="btn" href="https://demo.vaundro.com/">Try the demo</a>
+          release:end -->
+          <!-- release:if paid_plans -->
+          <a class="btn" href="https://app.vaundro.com/signup">Start free trial</a>
+          <!-- release:end -->
+        </div>
+        <div class="plan featured">
+          <h3>Team</h3>
+          <!-- release:if paid_plans -->
+          <p class="label">Recommended</p>
+          <!-- release:end -->
+          <p class="price swap"><span class="mo"><s>$89</s><span class="sr"> a month, now $59 at the launch offer</span></span><span class="yr" aria-hidden="true"><s>$890</s><span class="sr"> a year, now $590 for the first year at the launch offer</span> <small>a year</small></span></p>
+          <div class="swap">
+            <p class="ticket mo"><span class="tk"><span>Launch offer</span><strong>$59</strong> <small>a month</small></span><span class="off"><b>34%</b><i>off</i></span></p>
+            <p class="ticket yr" aria-hidden="true"><span class="tk"><span>Launch offer</span><strong>$590</strong> <small>first year</small></span><span class="off"><b>34%</b><i>off</i></span></p>
+          </div>
+          <p class="limits">1 workspace, unlimited editors</p>
+          <p class="fit">For a product team that shares its research.</p>
+          <ul>
+            <li>Everything in Starter</li>
+            <li>40 hours of transcription a month</li>
+            <li>Private projects, comments and @mentions</li>
+            <li>Version history, automations, Slack and Notion</li>
+          </ul>
+          <!-- release:if not paid_plans (off)
+          <a class="btn primary" href="https://demo.vaundro.com/">Try the demo</a>
+          release:end -->
+          <!-- release:if paid_plans -->
+          <a class="btn primary" href="https://app.vaundro.com/signup">Start free trial</a>
+          <!-- release:end -->
+        </div>
+        <div class="plan">
+          <h3>Business</h3>
+          <p class="price swap"><span class="mo"><s>$199</s><span class="sr"> a month, now $149 at the launch offer</span></span><span class="yr" aria-hidden="true"><s>$1,990</s><span class="sr"> a year, now $1,490 for the first year at the launch offer</span> <small>a year</small></span></p>
+          <div class="swap">
+            <p class="ticket mo"><span class="tk"><span>Launch offer</span><strong>$149</strong> <small>a month</small></span><span class="off"><b>25%</b><i>off</i></span></p>
+            <p class="ticket yr" aria-hidden="true"><span class="tk"><span>Launch offer</span><strong>$1,490</strong> <small>first year</small></span><span class="off"><b>25%</b><i>off</i></span></p>
+          </div>
+          <p class="limits">Up to 5 workspaces, unlimited editors</p>
+          <p class="fit">For research across several products or clients.</p>
+          <ul>
+            <li>Everything in Team</li>
+            <li>Custom DPA terms, by mutual agreement</li>
+            <li>150 hours of transcription a month across workspaces</li>
+            <li>Organization admin, client portals, branded reports</li>
+            <li>Priority support</li>
+          </ul>
+          <!-- release:if not paid_plans (off)
+          <a class="btn" href="https://demo.vaundro.com/">Try the demo</a>
+          release:end -->
+          <!-- release:if paid_plans and not business_checkout -->
+          <a class="btn" href="mailto:hello@vaundro.com">Contact us</a>
+          <!-- release:end -->
+          <!-- release:if paid_plans and business_checkout (off)
+          <a class="btn" href="https://app.vaundro.com/signup">Start free trial</a>
+          release:end -->
+        </div>
+      </div>
+      </div>
+
+      <details class="compare-more">
+      <summary><h3 class="table-title" id="compare-title">Compare every feature</h3></summary>
+      <p class="legend"><span class="yes"></span> Included ·
+        <!-- release:if not paid_plans (off)
+        <span class="tag-soon">With hosted launch</span> ready when hosted plans open ·
+        release:end -->
+        <span class="tag-plan">Planned</span> not built yet</p>
+      <!-- On phones, plan-pick (made by the script at the end) shows one plan's column at a time. -->
+      <div class="plan-pick" role="group" aria-label="Plan to show in the table" hidden>
+        <button type="button" data-col="1">Self-hosted</button>
+        <button type="button" data-col="2">Starter</button>
+        <button type="button" data-col="3" aria-pressed="true">Team</button>
+        <button type="button" data-col="4">Business</button>
+      </div>
+      <p class="scroll-hint">Swipe the table sideways to see every plan.</p>
+      <div class="compare-wrap" role="region" aria-labelledby="compare-title" tabindex="0">
+        <table class="compare">
+          <thead>
+            <tr><th scope="col"><span class="sr">Feature</span></th>
+              <th scope="col">Self-hosted <span>$0</span></th>
+              <th scope="col">Starter <span>$29</span></th>
+              <th scope="col" class="hot">Team <span>$89</span></th>
+              <th scope="col">Business <span>$199</span></th></tr>
+          </thead>
+          <tbody>
+            <tr class="group"><th scope="rowgroup" colspan="5">Price</th></tr>
+            <tr><th scope="row">Monthly</th><td>Free</td><td>$29</td><td class="hot">$89</td><td>$199</td></tr>
+            <tr><th scope="row">Launch offer <em>(monthly plan, first 12 months)</em></th><td>Free</td><td>$19 a month</td><td class="hot">$59 a month</td><td>$149 a month</td></tr>
+            <tr><th scope="row">Yearly</th><td>Free</td><td>$290</td><td class="hot">$890</td><td>$1,990</td></tr>
+            <tr><th scope="row">Launch offer <em>(yearly plan, first year)</em></th><td>Free</td><td>$190</td><td class="hot">$590</td><td>$1,490</td></tr>
+            <tr><th scope="row">Free trial</th><td>Not needed</td><td>14 days</td><td class="hot">14 days</td><td>Contact us</td></tr>
+            <tr class="group"><th scope="rowgroup" colspan="5">People and workspaces</th></tr>
+            <tr><th scope="row">Editors</th><td>Unlimited</td><td>3</td><td class="hot">Unlimited</td><td>Unlimited</td></tr>
+            <tr><th scope="row">Viewers (read-only)</th><td>Unlimited</td><td>Unlimited, free</td><td class="hot">Unlimited, free</td><td>Unlimited, free</td></tr>
+            <tr><th scope="row">Workspaces</th><td>Unlimited</td><td>1</td><td class="hot">1</td><td>Up to 5</td></tr>
+            <tr class="group"><th scope="rowgroup" colspan="5">Getting interviews in</th></tr>
+            <tr><th scope="row">Transcript upload and paste <em>(VTT, SRT, DOCX, TXT, MD, JSON, CSV)</em></th><td><span class="yes"><span class="sr">Included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td><td class="hot"><span class="yes"><span class="sr">Included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td></tr>
+            <tr><th scope="row">Dovetail highlights importer <em>(not yet tested on a real export)</em></th><td><span class="yes"><span class="sr">Included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td><td class="hot"><span class="yes"><span class="sr">Included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td></tr>
+            <tr><th scope="row">Recording transcription</th><td>You switch it on</td><td>10 hours a month</td><td class="hot">40 hours a month</td><td>150 hours a month</td></tr>
+            <tr class="group"><th scope="rowgroup" colspan="5">AI and assistants</th></tr>
+            <tr><th scope="row">AI on your own key <em>(billed by your provider)</em></th><td><span class="yes"><span class="sr">Included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td><td class="hot"><span class="yes"><span class="sr">Included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td></tr>
+            <tr><th scope="row">AI on a model on your own machine</th><td><span class="yes"><span class="sr">Included</span></span></td><td>Not on hosted</td><td class="hot">Not on hosted</td><td>Not on hosted</td></tr>
+            <!-- release:if not paid_plans (off)
+            <tr><th scope="row">MCP server, read-only</th><td><span class="yes"><span class="sr">Included</span></span></td><td><span class="tag-soon">With hosted launch</span></td><td class="hot"><span class="tag-soon">With hosted launch</span></td><td><span class="tag-soon">With hosted launch</span></td></tr>
+            release:end -->
+            <!-- release:if paid_plans -->
+            <tr><th scope="row">MCP server, read-only</th><td><span class="yes"><span class="sr">Included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td><td class="hot"><span class="yes"><span class="sr">Included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td></tr>
+            <!-- release:end -->
+            <tr class="group"><th scope="rowgroup" colspan="5">Research and reports</th></tr>
+            <tr><th scope="row">Search grouped by interview, and saved searches</th><td><span class="yes"><span class="sr">Included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td><td class="hot"><span class="yes"><span class="sr">Included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td></tr>
+            <tr><th scope="row">Decision notes with evidence for and against</th><td><span class="yes"><span class="sr">Included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td><td class="hot"><span class="yes"><span class="sr">Included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td></tr>
+            <tr><th scope="row">Research reports, with PDF and Markdown download</th><td><span class="yes"><span class="sr">Included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td><td class="hot"><span class="yes"><span class="sr">Included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td></tr>
+            <tr><th scope="row">Redacting sensitive details <em>(own terms on Team and Business)</em></th><td><span class="yes"><span class="sr">Included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td><td class="hot"><span class="yes"><span class="sr">Included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td></tr>
+            <tr><th scope="row">Recycle bin <em>(30 days)</em></th><td><span class="yes"><span class="sr">Included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td><td class="hot"><span class="yes"><span class="sr">Included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td></tr>
+            <tr><th scope="row">Private projects</th><td><span class="yes"><span class="sr">Included</span></span></td><td><span class="no"><span class="sr">Not included</span></span></td><td class="hot"><span class="yes"><span class="sr">Included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td></tr>
+            <tr><th scope="row">Comments, @mentions and an inbox</th><td><span class="yes"><span class="sr">Included</span></span></td><td><span class="no"><span class="sr">Not included</span></span></td><td class="hot"><span class="yes"><span class="sr">Included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td></tr>
+            <tr><th scope="row">Decision owners and new evidence since a decision</th><td><span class="yes"><span class="sr">Included</span></span></td><td><span class="no"><span class="sr">Not included</span></span></td><td class="hot"><span class="yes"><span class="sr">Included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td></tr>
+            <tr><th scope="row">Version history for reports, notes, interviews and tags</th><td><span class="yes"><span class="sr">Included</span></span></td><td><span class="no"><span class="sr">Not included</span></span></td><td class="hot"><span class="yes"><span class="sr">Included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td></tr>
+            <tr><th scope="row">Sharing reports by link <em>(password, end date, view log)</em></th><td><span class="yes"><span class="sr">Included</span></span></td><td><span class="no"><span class="sr">Not included</span></span></td><td class="hot"><span class="yes"><span class="sr">Included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td></tr>
+            <tr><th scope="row">Roles on one project</th><td><span class="yes"><span class="sr">Included</span></span></td><td><span class="no"><span class="sr">Not included</span></span></td><td class="hot"><span class="yes"><span class="sr">Included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td></tr>
+            <tr class="group"><th scope="rowgroup" colspan="5">Automation and integrations</th></tr>
+            <tr><th scope="row">Automations <em>(summaries, alerts, review tasks)</em></th><td><span class="yes"><span class="sr">Included</span></span></td><td><span class="no"><span class="sr">Not included</span></span></td><td class="hot"><span class="yes"><span class="sr">Included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td></tr>
+            <tr><th scope="row">Tagging rules</th><td><span class="yes"><span class="sr">Included</span></span></td><td><span class="no"><span class="sr">Not included</span></span></td><td class="hot"><span class="yes"><span class="sr">Included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td></tr>
+            <tr><th scope="row">Webhooks</th><td><span class="yes"><span class="sr">Included</span></span></td><td><span class="no"><span class="sr">Not included</span></span></td><td class="hot"><span class="yes"><span class="sr">Included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td></tr>
+            <tr><th scope="row">Slack, scheduled report emails, Notion export</th><td><span class="yes"><span class="sr">Included</span></span></td><td><span class="no"><span class="sr">Not included</span></span></td><td class="hot"><span class="yes"><span class="sr">Included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td></tr>
+            <tr><th scope="row">Scheduled workspace exports</th><td><span class="yes"><span class="sr">Included</span></span></td><td><span class="no"><span class="sr">Not included</span></span></td><td class="hot"><span class="yes"><span class="sr">Included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td></tr>
+            <tr class="group"><th scope="rowgroup" colspan="5">For several teams or clients</th></tr>
+            <tr><th scope="row">Organization admin and usage across workspaces</th><td><span class="yes"><span class="sr">Included</span></span></td><td><span class="no"><span class="sr">Not included</span></span></td><td class="hot"><span class="no"><span class="sr">Not included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td></tr>
+            <tr><th scope="row">Organization templates</th><td><span class="yes"><span class="sr">Included</span></span></td><td><span class="no"><span class="sr">Not included</span></span></td><td class="hot"><span class="no"><span class="sr">Not included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td></tr>
+            <tr><th scope="row">Branded reports and approval before publishing</th><td><span class="yes"><span class="sr">Included</span></span></td><td><span class="no"><span class="sr">Not included</span></span></td><td class="hot"><span class="no"><span class="sr">Not included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td></tr>
+            <tr><th scope="row">Client portals</th><td><span class="yes"><span class="sr">Included</span></span></td><td><span class="no"><span class="sr">Not included</span></span></td><td class="hot"><span class="no"><span class="sr">Not included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td></tr>
+            <tr><th scope="row">Retention rules</th><td><span class="yes"><span class="sr">Included</span></span></td><td><span class="no"><span class="sr">Not included</span></span></td><td class="hot"><span class="no"><span class="sr">Not included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td></tr>
+            <tr><th scope="row">Security alerts and organization AI policies</th><td><span class="yes"><span class="sr">Included</span></span></td><td><span class="no"><span class="sr">Not included</span></span></td><td class="hot"><span class="no"><span class="sr">Not included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td></tr>
+            <tr><th scope="row">Service accounts and audit log streaming</th><td><span class="yes"><span class="sr">Included</span></span></td><td><span class="no"><span class="sr">Not included</span></span></td><td class="hot"><span class="no"><span class="sr">Not included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td></tr>
+            <tr><th scope="row">Custom roles</th><td><span class="yes"><span class="sr">Included</span></span></td><td><span class="no"><span class="sr">Not included</span></span></td><td class="hot"><span class="no"><span class="sr">Not included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td></tr>
+            <tr class="group"><th scope="rowgroup" colspan="5">Running it</th></tr>
+            <!-- release:if not paid_plans (off)
+            <tr><th scope="row">Hosting, updates, nightly backups</th><td>You run it</td><td><span class="tag-soon">With hosted launch</span></td><td class="hot"><span class="tag-soon">With hosted launch</span></td><td><span class="tag-soon">With hosted launch</span></td></tr>
+            release:end -->
+            <!-- release:if paid_plans -->
+            <tr><th scope="row">Hosting, updates, nightly backups</th><td>You run it</td><td><span class="yes"><span class="sr">Included</span></span></td><td class="hot"><span class="yes"><span class="sr">Included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td></tr>
+            <!-- release:end -->
+            <tr><th scope="row">Roles, audit log, access log</th><td><span class="yes"><span class="sr">Included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td><td class="hot"><span class="yes"><span class="sr">Included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td></tr>
+            <tr><th scope="row">Export and deletion, any time</th><td><span class="yes"><span class="sr">Included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td><td class="hot"><span class="yes"><span class="sr">Included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td></tr>
+            <tr><th scope="row">Import a workspace export <em>(into an empty workspace)</em></th><td><span class="yes"><span class="sr">Included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td><td class="hot"><span class="yes"><span class="sr">Included</span></span></td><td><span class="yes"><span class="sr">Included</span></span></td></tr>
+            <tr><th scope="row">Single sign-on</th><td><span class="no"><span class="sr">Not included</span></span></td><td><span class="no"><span class="sr">Not included</span></span></td><td class="hot"><span class="no"><span class="sr">Not included</span></span></td><td><span class="tag-plan">Planned</span></td></tr>
+            <tr><th scope="row">Data processing agreement</th><td>Not needed</td><td>Standard</td><td class="hot">Standard</td><td>Standard; custom by mutual agreement</td></tr>
+            <tr><th scope="row">Support</th><td>Community</td><td>Email</td><td class="hot">Email</td><td>Priority</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">The launch offer is for founding customers: on a monthly plan you pay it for
+        your first 12 months, and on a yearly plan for your first year, then the regular price. It
+        is available for a limited time and may end for new subscriptions. A yearly plan costs the same as ten months.
+        Business workspaces share the monthly transcription allowance.
+        <!-- release:if not paid_plans (off)
+        Hosted plans open on 7 January 2027, with nightly backups, the MCP server and
+        transcription from the first day.</p>
+        release:end -->
+        <!-- release:if paid_plans -->
+        </p>
+        <!-- release:end -->
+      </details>
+    </section>
+
+    <!-- 5. Questions, and the key facts in plain text for search engines and assistants.
+         Every value in the facts table is stated elsewhere on the site; change them together. -->
+    <section id="faq" class="wrap" aria-labelledby="faq-title">
+      <div class="faq-grid">
+        <div class="head" data-reveal>
+          <h2 id="faq-title">Questions</h2>
+          <p>Something else? <a href="mailto:hello@vaundro.com">hello@vaundro.com</a></p>
+        </div>
+        <div class="faq" data-reveal style="--i: 1">
+        <details>
+          <summary>What do I need to self-host it?</summary>
+          <p>A server with Docker and Docker Compose, or Python 3.12+ and Postgres 15+. Set a
+            <code>SECRET_KEY</code> so AI keys can be saved, and put a reverse proxy in front for
+            HTTPS. Transcription needs about 1.6 to 2.5 GB of memory while it works and downloads
+            about 1 GB of models once. Backups are yours to set up; the backup guide in the documentation has the steps.</p>
+        </details>
+        <details>
+          <summary>Who owns the data?</summary>
+          <p>You do. Self-hosted, it never reaches us. On every plan, owners can export a whole
+            workspace as a zip file at any time, and delete a workspace or their account
+            themselves.</p>
+        </details>
+        <details>
+          <summary>Where is hosted data kept?</summary>
+          <p>Hosted Vaundro runs on Railway in the United States (US East). Vaundro stores
+            transcripts, highlights and tags. When you upload a transcript file, it keeps the
+            text and the file's name, not the file. A recording you upload to transcribe is kept
+            only until its transcript is made, then deleted. To keep everything on a server you
+            choose, self-host it.</p>
+        </details>
+        <details>
+          <summary>What does the AI cost?</summary>
+          <p>Whatever your AI provider charges you for it, at their own rates. There are no
+            credits and no markup from us, and your interview text goes to them under your own
+            account's terms. Answers, themes and summaries are saved, so opening them again costs
+            nothing. Without AI set up, everything except the AI features still works.</p>
+        </details>
+        <details>
+          <summary>Can it run without sending interviews anywhere?</summary>
+          <p>Self-hosted, yes. Transcription can run on your own server, and AI can use a model on
+            your own machine, such as Ollama, so interviews never leave your network. Local models
+            aren't available on the hosted service.</p>
+        </details>
+        <details>
+          <summary>How do I move from Dovetail?</summary>
+          <p>Export your transcripts as <code>.vtt</code> files and your highlights as a CSV,
+            upload the transcripts, then import the CSV with a preview first. The importer hasn't
+            been tested on a real Dovetail export yet. <a href="/en/dovetail-alternative#move-title">The steps in detail</a>.</p>
+        </details>
+        <details>
+          <summary>Can I move between self-hosted and hosted?</summary>
+          <p>Both run the same open-source code. You can export a whole workspace as a zip file
+            at any time, and import it into a new, empty workspace on another Vaundro in one
+            step. Keys and passwords never travel with it, so you enter your AI key again there.</p>
+        </details>
+        <details>
+          <summary>What counts as a workspace, an editor and a viewer?</summary>
+          <p>A workspace is one shared space with its own members, projects, tags, AI key and
+            settings; most teams need one. Editors and owners add interviews, highlight, tag and
+            change settings, and count toward a plan. Viewers open and search but can't change
+            anything, and they're free and unlimited on every plan.</p>
+        </details>
+        <details>
+          <!-- release:if not paid_plans (off)
+          <summary>When can I use hosted Vaundro?</summary>
+          <p>Hosted plans open on 7 January 2027: Starter and Team with a free trial, and Business
+            by <a href="mailto:hello@vaundro.com">getting in touch</a>. Until then, the demo shows the same app.</p>
+          release:end -->
+          <!-- release:if paid_plans -->
+          <summary>How do I start a hosted plan?</summary>
+          <p><a href="https://app.vaundro.com/signup">Create an account</a> to try Vaundro, then choose Starter or Team under Billing. For Business, <a href="mailto:hello@vaundro.com">contact us</a>.</p>
+          <!-- release:end -->
+        </details>
+        <details>
+          <summary>What is the launch offer?</summary>
+          <p>While the launch offer is open, founding customers who start a monthly plan pay
+            $19, $59 or $149 a month instead of $29, $89 or $199, for their first 12 months.
+            On a yearly plan they pay $190, $590 or $1,490 for the first year instead of $290,
+            $890 or $1,990. After that the plan costs the regular price. The offer is for a
+            limited time and may end for new subscriptions; founding customers keep it for the
+            first 12 months of continuous subscription.</p>
+        </details>
+        <details>
+          <summary>How does the free trial work?</summary>
+          <!-- release:if not paid_plans (off)
+          <p>A new hosted workspace can be used free for 14 days, with Team features and no card.
+            The trial includes 2 hours of recording transcription.
+          release:end -->
+          <!-- release:if paid_plans -->
+          <p>Try Team free for 14 days without a card. The trial includes 2 hours of recording transcription.
+          <!-- release:end -->
+            Pick a plan any time during the trial. If you don't, the workspace becomes read-only
+            when the trial ends: you can still read, search and export it, and nothing is deleted.</p>
+        </details>
+        <details>
+          <summary>What support is there?</summary>
+          <p>Hosted plans get email support, and Business gets priority. Self-hosted support is
+            through the community. Security problems go privately to
+            <a href="mailto:security@vaundro.com">security@vaundro.com</a>; Vaundro
+            is maintained by one person, who replies within 7 days.</p>
+        </details>
+      </div>
+      </div>
+      <table class="facts">
+        <caption>Vaundro is an open-source user research repository: a self-hosted Dovetail alternative for customer interviews.</caption>
+        <thead>
+          <tr>
+            <th scope="col">Price</th>
+            <th scope="col">License</th>
+            <th scope="col">AI</th>
+            <th scope="col">Transcription</th>
+            <th scope="col">Imports</th>
+            <th scope="col">Your data</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <!-- release:if not paid_plans (off)
+            <td data-label="Price">Free to self-host. Hosted from $29 a month, opening 7 January 2027</td>
+            release:end -->
+            <!-- release:if paid_plans -->
+            <td data-label="Price">Free to self-host. Hosted from $29 a month</td>
+            <!-- release:end -->
+            <!-- release:if repo_public | repo_url=https://github.com/launchtik/vaundro
+            <td data-label="License">AGPL-3.0, source on <a href="{{repo_url}}">GitHub</a></td>
+            release:then -->
+            <td data-label="License">AGPL-3.0, source on <a href="https://github.com/launchtik/vaundro">GitHub</a></td>
+            <!-- release:end -->
+            <td data-label="AI">Your own key: Anthropic, OpenAI-compatible, Azure, or a local model</td>
+            <td data-label="Transcription">Optional, on your own server, speakers told apart. 99 languages, tested in English</td>
+            <td data-label="Imports">Dovetail CSV, and transcripts as .vtt .srt .docx .txt .md .json .csv</td>
+            <td data-label="Your data">Your own Postgres database. Hosted: Railway, US East</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- 6. Closing (id "waitlist" kept so old links still land) -->
+    <section id="waitlist" class="closing" aria-labelledby="closing-title">
+      <div class="closing-photo">
+        <picture>
+          <source media="(max-width: 760px)" srcset="/img/closing-room-1200.webp">
+          <img src="/img/closing-room.webp" alt="" width="2000" height="1125" loading="lazy" decoding="async">
+        </picture>
+      </div>
+      <div class="closing-inner" data-reveal>
+        <!-- release:if not paid_plans (off)
+        <h2 id="closing-title">Try it today. Hosted opens 7&nbsp;January</h2>
+        <p class="sub">The demo is the whole app on made-up interviews. No signup.</p>
+        release:end -->
+        <!-- release:if paid_plans -->
+        <h2 id="closing-title">Try Vaundro</h2>
+        <p class="sub">Explore sample interviews in the demo, or start a free trial with your own research.</p>
+        <!-- release:end -->
+        <div class="cta">
+          <a class="btn primary" href="https://demo.vaundro.com/">Try the live demo <span class="arrow" aria-hidden="true">→</span></a>
+          <!-- release:if repo_public | repo_url=https://github.com/launchtik/vaundro
+          <a class="btn" href="{{repo_url}}">View on GitHub</a>
+          release:then -->
+          <a class="btn" href="https://github.com/launchtik/vaundro">View on GitHub</a>
+          <!-- release:end -->
+          <!-- release:if paid_plans -->
+          <a class="btn primary" href="https://app.vaundro.com/signup">Start free trial</a>
+          <!-- release:end -->
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <!-- footer:start (edit here in index.html, then run python scripts/build_site_footer.py) -->
+      <div class="foot-grid">
+        <div class="foot-brand">
+          <a class="logo" href="/en/" aria-label="Vaundro home">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>
+            Vaundro
+          </a>
+          <p>A customer interview repository you can run yourself. Self-host it free, or let us host it.</p>
+          <p><a href="mailto:hello@vaundro.com">hello@vaundro.com</a></p>
+        </div>
+        <nav class="foot-cols" aria-label="Site">
+          <div>
+            <h2>Product</h2>
+            <ul>
+              <li><a href="https://demo.vaundro.com/">Live demo</a></li>
+              <li><a href="/en/#pricing">Pricing</a></li>
+              <li><a href="/en/get">Get Vaundro</a></li>
+              <li><a href="/en/roadmap">Roadmap</a></li>
+              <li><a href="/en/about">About</a></li>
+              <li><a href="https://app.vaundro.com/login">Sign in</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>Use cases</h2>
+            <ul>
+              <li><a href="/en/self-hosted-qualitative-research-software">Self-hosted qualitative research</a></li>
+              <li><a href="/en/customer-interview-analysis-software">Customer interview analysis</a></li>
+              <li><a href="/en/free-ux-research-repository">Free UX research repository</a></li>
+              <li><a href="/en/self-hosted-interview-transcription">Self-hosted transcription</a></li>
+              <li><a href="/en/mcp-user-research">Your interviews in Claude</a></li>
+              <li><a href="/en/on-premise-research-repository">Keep interview data on your own server</a></li>
+              <li><a href="/en/redact-interview-data-before-ai">Redact personal data before AI</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>Compare</h2>
+            <ul>
+              <li><a href="/en/dovetail-alternative">Vaundro vs Dovetail</a></li>
+              <li><a href="/en/migrate-from-dovetail">Moving from Dovetail</a></li>
+              <li><a href="/en/dovetail-ai-credits">Dovetail AI credits, explained</a></li>
+              <li><a href="/en/open-source-dovetail-alternatives">Open-source alternatives</a></li>
+              <li><a href="/en/vs-condens-aurelius">Vs Condens and Aurelius</a></li>
+              <li><a href="/en/vs-marvin">Vs Marvin</a></li>
+              <li><a href="/en/vs-looppanel">Vs Looppanel</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>Resources</h2>
+            <ul>
+              <li><a href="/en/docs/">Documentation</a></li>
+              <li><a href="/en/docs/installation">Installing Vaundro</a></li>
+              <li><a href="/en/docs/faq">Questions people ask</a></li>
+              <li><a href="/en/dovetail-export-converter">Dovetail export converter</a></li>
+              <li><a href="/en/research-repository-pricing">Research tool pricing compared</a></li>
+              <li><a href="/en/security">Security</a></li>
+              <li><a href="/en/data">Data handling</a></li>
+              <!-- release:if repo_public | repo_url=https://github.com/launchtik/vaundro
+              <li><a href="{{repo_url}}">Source on GitHub</a></li>
+              release:then -->
+              <li><a href="https://github.com/launchtik/vaundro">Source on GitHub</a></li>
+              <!-- release:end -->
+            </ul>
+          </div>
+        </nav>
+      </div>
+      <div class="foot-base">
+        <p>Open source under the AGPL-3.0 license.</p>
+        <nav aria-label="Legal">
+          <a href="/terms">Terms</a>
+          <a href="/privacy-policy">Privacy Policy</a>
+          <a href="/dpa">DPA</a>
+          <a href="/privacy">Waitlist privacy notice</a>
+        </nav>
+      </div>
+      <!-- footer:end -->
+    </div>
+  </footer>
+
+  <script src="/smooth-scroll.js?v=8cbf6033" defer></script>
+  <script src="/home.js?v=8cbf6033" defer></script>
+  <script>
+    // Monthly / yearly switch on the price cards. Without JavaScript the cards show monthly prices.
+    (function () {
+      var plans = document.getElementById("plans");
+      var bar = document.querySelector(".period");
+      if (!plans || !bar) { return; }
+      document.documentElement.classList.add("js-period");
+      var thumb = bar.querySelector(".thumb");
+      var buttons = bar.querySelectorAll("button");
+      function place(btn) {
+        thumb.style.width = btn.offsetWidth + "px";
+        thumb.style.transform = "translateX(" + btn.offsetLeft + "px)";
+      }
+      function pick(btn) {
+        var yearly = btn.getAttribute("data-period") === "year";
+        plans.classList.toggle("yearly", yearly);
+        buttons.forEach(function (b) { b.setAttribute("aria-pressed", String(b === btn)); });
+        plans.querySelectorAll(".mo").forEach(function (el) { el.setAttribute("aria-hidden", String(yearly)); });
+        plans.querySelectorAll(".yr").forEach(function (el) { el.setAttribute("aria-hidden", String(!yearly)); });
+        place(btn);
+      }
+      buttons.forEach(function (b) { b.addEventListener("click", function () { pick(b); }); });
+      place(buttons[0]);
+      window.addEventListener("resize", function () { place(bar.querySelector('[aria-pressed="true"]')); });
+    })();
+  </script>
+</body>
+</html>

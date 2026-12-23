@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Local AI · Vaundro docs</title>
+  <meta name="description" content="Vaundro&#x27;s AI can run on a model on your own machine or network, such as Ollama, vLLM, LM Studio or llama.cpp. With a local model and transcription on your…">
+  <link rel="canonical" href="https://vaundro.com/en/docs/local-ai">
+  <meta property="og:title" content="Local AI · Vaundro docs">
+  <meta property="og:description" content="Vaundro&#x27;s AI can run on a model on your own machine or network, such as Ollama, vLLM, LM Studio or llama.cpp. With a local model and transcription on your…">
+  <meta property="og:url" content="https://vaundro.com/en/docs/local-ai">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Vaundro">
+  <meta property="og:image" content="https://vaundro.com/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Vaundro: every customer interview, in one place you own. The open-source research repository.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="/style.css?v=8cbf6033">
+  <link rel="stylesheet" href="/pages.css?v=8cbf6033">
+  <meta name="vaundro-counter" content="https://demo.vaundro.com/e">
+  <meta name="vaundro-counter" content="https://app.vaundro.com/e">
+  <script src="/count.js" defer></script>
+  <link rel="stylesheet" href="/docs/docs.css">
+  <link rel="stylesheet" href="/i18n.css?v=2d5fe30a">
+  <link rel="alternate" hreflang="en" href="https://vaundro.com/en/docs/local-ai">
+  <link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/docs/local-ai">
+  <link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/docs/local-ai">
+</head>
+<body class="subpage">
+  <header class="top page">
+    <div class="wrap row">
+      <a class="logo" href="/en/" aria-label="Vaundro home">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>
+        Vaundro
+      </a>
+      <nav aria-label="Main">
+        <a href="/en/#pricing">Pricing</a>
+        <a href="/en/security">Security</a>
+        <a href="/en/docs/" aria-current="page">Docs</a>
+        <a href="https://github.com/launchtik/vaundro">GitHub</a>
+        <a href="https://app.vaundro.com/signup">Start free trial</a>
+        <a class="btn primary" href="https://demo.vaundro.com/">Try the live demo</a>
+        <div class="lang-switch" role="group" aria-label="Language"><a class="keep" lang="en" aria-current="true" translate="no">EN</a><a class="keep" href="/ko/docs/local-ai" hreflang="ko" lang="ko" translate="no">KO</a></div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap docs">
+    <nav class="docs-nav" aria-label="Guides">
+      <p>Start here</p>
+      <ul>
+        <li><a href="/en/docs/hosted-guide">Using Vaundro on app.vaundro.com</a></li>
+        <li><a href="/en/docs/faq">Questions people ask</a></li>
+      </ul>
+      <p>Run it</p>
+      <ul>
+        <li><a href="/en/docs/installation">Installing Vaundro</a></li>
+        <li><a href="/en/docs/configuration">Configuration</a></li>
+        <li><a href="/en/docs/email">Email</a></li>
+        <li><a href="/en/docs/notifications">Notifications by email</a></li>
+        <li><a href="/en/docs/updating">Updating Vaundro</a></li>
+        <li><a href="/en/docs/backups">Backups and restoring</a></li>
+        <li><a href="/en/docs/webhooks">Webhooks</a></li>
+        <li><a href="/en/docs/tag-rules">Tagging rules</a></li>
+        <li><a href="/en/docs/automations">Automations</a></li>
+        <li><a href="/en/docs/redaction">Redacting sensitive details</a></li>
+        <li><a href="/en/docs/tag-suggestions">Suggested tags</a></li>
+        <li><a href="/en/docs/collections">Collections</a></li>
+        <li><a href="/en/docs/recycle-bin">Recycle bin and version history</a></li>
+        <li><a href="/en/docs/keyboard-shortcuts">Keyboard shortcuts</a></li>
+        <li><a href="/en/docs/alerts">Alerts by email</a></li>
+        <li><a href="/en/docs/error-reports">Error reports</a></li>
+        <li><a href="/en/docs/admin-dashboard">Operator dashboard</a></li>
+        <li><a href="/en/docs/troubleshooting">Troubleshooting</a></li>
+      </ul>
+      <p>AI and transcription</p>
+      <ul>
+        <li><a href="/en/docs/ai-providers">AI providers</a></li>
+        <li><a href="/en/docs/local-ai" aria-current="page">Local AI</a></li>
+        <li><a href="/en/docs/transcription">Transcribing recordings on your own server</a></li>
+        <li><a href="/en/docs/search-by-meaning">Search by meaning</a></li>
+        <li><a href="/en/docs/semantic-search">Search by meaning: model benchmark</a></li>
+        <li><a href="/en/docs/team-ai">The team&#x27;s AI: history, instructions and question templates</a></li>
+      </ul>
+      <p>Bring your research in, and take it out</p>
+      <ul>
+        <li><a href="/en/docs/imports">Imports and moving to Vaundro</a></li>
+        <li><a href="/en/docs/export-import">Workspace export and import</a></li>
+        <li><a href="/en/docs/recorder-formats">Call recorder and note-taker exports</a></li>
+        <li><a href="/en/docs/mcp">Use your interviews from Claude (MCP)</a></li>
+        <li><a href="/en/docs/api">API</a></li>
+      </ul>
+      <p>More guides</p>
+      <ul>
+        <li><a href="/en/docs/accessibility">Accessibility review</a></li>
+        <li><a href="/en/docs/client-portals">Client portals</a></li>
+        <li><a href="/en/docs/comments">Comments, mentions and the inbox</a></li>
+        <li><a href="/en/docs/decisions">Decision notes</a></li>
+        <li><a href="/en/docs/integrations">Integrations</a></li>
+        <li><a href="/en/docs/organization">Organization admin (Business)</a></li>
+        <li><a href="/en/docs/reports">Research reports</a></li>
+        <li><a href="/en/docs/retention">Retention rules</a></li>
+        <li><a href="/en/docs/roles">Roles</a></li>
+        <li><a href="/en/docs/support">Help and support requests</a></li>
+      </ul>
+    </nav>
+    <article class="prose">
+      <p class="crumb"><a href="/en/docs/">Docs</a></p>
+      <h1>Local AI</h1>
+<p>Vaundro's AI can run on a model on your own machine or network, such as Ollama, vLLM,
+LM Studio or llama.cpp. With a local model and <a href="/en/docs/transcription">transcription on your own
+server</a>, <strong>no interview text leaves your network</strong>: the app, the
+database, the model and the speech models all run on machines you control. See
+<a href="/en/data#local-ai">the data page</a> for what stays where.</p>
+<p>Vaundro talks to local servers through their OpenAI-compatible API, as provider <code>openai</code>
+with the server's address. Hosted APIs (Anthropic, OpenAI, Azure and others) are in
+<a href="/en/docs/ai-providers">ai-providers.md</a>; every setting is in <a href="/en/docs/configuration#ai">configuration.md</a>.</p>
+<p>We have tested this against a stand-in server that answers like these servers' API, not yet
+against a real local model. Tell us how it goes at hello@vaundro.com.</p>
+<h2 id="ollama-on-the-same-machine">Ollama on the same machine</h2>
+<ol>
+<li>
+<p>Install <a href="https://ollama.com">Ollama</a> and pull a model:</p>
+<pre><code>ollama pull qwen3:8b
+</code></pre>
+</li>
+<li>
+<p>Point Vaundro at it. Server-wide, in <code>.env</code>:</p>
+<pre><code>AI_PROVIDER=openai
+AI_BASE_URL=http://localhost:11434/v1
+AI_MODEL=qwen3:8b
+</code></pre>
+<p>Or per workspace: <strong>AI settings</strong> → provider <strong>OpenAI-compatible server</strong>, base URL
+<code>http://localhost:11434/v1</code>, model <code>qwen3:8b</code>, key empty.</p>
+</li>
+</ol>
+<p><strong>Vaundro in Docker, Ollama on the host:</strong> inside the container, <code>localhost</code> is the container
+itself. Use <code>http://host.docker.internal:11434/v1</code>. The <code>docker-compose.yml</code> in this
+repository already maps that name to the host, on Linux too.</p>
+<p>Ollama listens only on 127.0.0.1 by default. If Vaundro can't reach it from a container, start
+Ollama with <code>OLLAMA_HOST=0.0.0.0</code> and keep port 11434 closed to the internet (Ollama has no
+password).</p>
+<p><strong>Ollama in the same Compose project:</strong> add a service and use its name as the host:</p>
+<pre><code class="language-yaml">  ollama:
+    image: ollama/ollama
+    volumes:
+      - ollama:/root/.ollama
+# and under volumes:  ollama:
+</code></pre>
+<pre><code class="language-sh">AI_BASE_URL=http://ollama:11434/v1
+docker compose exec ollama ollama pull qwen3:8b
+</code></pre>
+<h2 id="other-local-servers">Other local servers</h2>
+<table>
+<thead>
+<tr>
+<th>Server</th>
+<th>Base URL</th>
+<th>Model</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>vLLM (<code>vllm serve MODEL</code>)</td>
+<td><code>http://HOST:8000/v1</code></td>
+<td>The name it serves, e.g. <code>Qwen/Qwen3-8B</code></td>
+</tr>
+<tr>
+<td>LM Studio (Developer → Start server)</td>
+<td><code>http://HOST:1234/v1</code></td>
+<td>The model's identifier in LM Studio</td>
+</tr>
+<tr>
+<td>llama.cpp <code>llama-server</code></td>
+<td><code>http://HOST:8080/v1</code></td>
+<td>Any name (it serves one model)</td>
+</tr>
+</tbody>
+</table>
+<p>A base URL usually ends in <code>/v1</code>. If you paste one that ends in <code>/chat/completions</code>, Vaundro trims it.</p>
+<h2 id="which-model">Which model?</h2>
+<p>Vaundro asks for JSON in a fixed shape and quotes copied word for word. Larger models do this
+well. Small ones (under about 7B parameters) more often answer in the wrong shape or bend quotes.</p>
+<p>What Vaundro does about it:</p>
+<ul>
+<li>Every answer is checked against the expected shape. A wrong shape is an error ("answered in
+    the wrong format"), and nothing is saved. Try again, or use a larger model.</li>
+<li>Every quote is looked up in the transcript. A quote that isn't there is shown with a warning
+    and can't be saved as a highlight; answers and summaries say how many quotes weren't found.
+    A real quote under the wrong passage number is still found.</li>
+<li>A theme that points at none of the project's highlights is left out (and the page says so).</li>
+<li>Reasoning models' <code>&lt;think&gt;…&lt;/think&gt;</code> text and code fences around the JSON are ignored.</li>
+</ul>
+<p>Two more practical points:</p>
+<ul>
+<li><strong>Context window</strong>: the Q&amp;A step sends whole interviews, up to <code>AI_MAX_INPUT_CHARS</code> (400,000
+    characters by default, roughly 100,000 tokens). Many local setups default to a much smaller
+    window (Ollama: 4,096 tokens on older versions), which cuts the interviews off. Raise the
+    model's context (<code>OLLAMA_CONTEXT_LENGTH=32768</code>, or <code>num_ctx</code> in a Modelfile) and lower
+    <code>AI_MAX_INPUT_CHARS</code> to match, roughly 3 characters per token.</li>
+<li><strong>Speed</strong>: a local model on a CPU can take minutes per answer. <code>AI_TIMEOUT_SECONDS</code>
+    (default 600) is how long Vaundro waits.</li>
+</ul>
+    </article>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <div class="foot-grid">
+        <div class="foot-brand">
+          <a class="logo" href="/en/" aria-label="Vaundro home">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>
+            Vaundro
+          </a>
+          <p>A customer interview repository you can run yourself. Self-host it free, or let us host it.</p>
+          <p><a href="mailto:hello@vaundro.com">hello@vaundro.com</a></p>
+        </div>
+        <nav class="foot-cols" aria-label="Site">
+          <div>
+            <h2>Product</h2>
+            <ul>
+              <li><a href="https://demo.vaundro.com/">Live demo</a></li>
+              <li><a href="/en/#pricing">Pricing</a></li>
+              <li><a href="/en/get">Get Vaundro</a></li>
+              <li><a href="/en/roadmap">Roadmap</a></li>
+              <li><a href="/en/about">About</a></li>
+              <li><a href="https://app.vaundro.com/login">Sign in</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>Use cases</h2>
+            <ul>
+              <li><a href="/en/self-hosted-qualitative-research-software">Self-hosted qualitative research</a></li>
+              <li><a href="/en/customer-interview-analysis-software">Customer interview analysis</a></li>
+              <li><a href="/en/free-ux-research-repository">Free UX research repository</a></li>
+              <li><a href="/en/self-hosted-interview-transcription">Self-hosted transcription</a></li>
+              <li><a href="/en/mcp-user-research">Your interviews in Claude</a></li>
+              <li><a href="/en/on-premise-research-repository">Keep interview data on your own server</a></li>
+              <li><a href="/en/redact-interview-data-before-ai">Redact personal data before AI</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>Compare</h2>
+            <ul>
+              <li><a href="/en/dovetail-alternative">Vaundro vs Dovetail</a></li>
+              <li><a href="/en/migrate-from-dovetail">Moving from Dovetail</a></li>
+              <li><a href="/en/dovetail-ai-credits">Dovetail AI credits, explained</a></li>
+              <li><a href="/en/open-source-dovetail-alternatives">Open-source alternatives</a></li>
+              <li><a href="/en/vs-condens-aurelius">Vs Condens and Aurelius</a></li>
+              <li><a href="/en/vs-marvin">Vs Marvin</a></li>
+              <li><a href="/en/vs-looppanel">Vs Looppanel</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>Resources</h2>
+            <ul>
+              <li><a href="/en/docs/">Documentation</a></li>
+              <li><a href="/en/docs/installation">Installing Vaundro</a></li>
+              <li><a href="/en/docs/faq">Questions people ask</a></li>
+              <li><a href="/en/dovetail-export-converter">Dovetail export converter</a></li>
+              <li><a href="/en/research-repository-pricing">Research tool pricing compared</a></li>
+              <li><a href="/en/security">Security</a></li>
+              <li><a href="/en/data">Data handling</a></li>
+              <li><a href="https://github.com/launchtik/vaundro">Source on GitHub</a></li>
+            </ul>
+          </div>
+        </nav>
+      </div>
+      <div class="foot-base">
+        <p>Open source under the AGPL-3.0 license.</p>
+        <nav aria-label="Legal">
+          <a href="/terms">Terms</a>
+          <a href="/privacy-policy">Privacy Policy</a>
+          <a href="/dpa">DPA</a>
+          <a href="/privacy">Waitlist privacy notice</a>
+        </nav>
+      </div>
+    </div>
+  </footer>
+  <script src="/smooth-scroll.js?v=8cbf6033" defer></script>
+  <script src="/pages.js?v=8cbf6033" defer></script>
+</body>
+</html>

@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Automations · Vaundro docs</title>
+  <meta name="description" content="Automations are ready-made: a workspace owner switches one on and Vaundro does the work when it happens, with no webhooks to wire up. They come with the…">
+  <link rel="canonical" href="https://vaundro.com/en/docs/automations">
+  <meta property="og:title" content="Automations · Vaundro docs">
+  <meta property="og:description" content="Automations are ready-made: a workspace owner switches one on and Vaundro does the work when it happens, with no webhooks to wire up. They come with the…">
+  <meta property="og:url" content="https://vaundro.com/en/docs/automations">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Vaundro">
+  <meta property="og:image" content="https://vaundro.com/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Vaundro: every customer interview, in one place you own. The open-source research repository.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="/style.css?v=8cbf6033">
+  <link rel="stylesheet" href="/pages.css?v=8cbf6033">
+  <meta name="vaundro-counter" content="https://demo.vaundro.com/e">
+  <meta name="vaundro-counter" content="https://app.vaundro.com/e">
+  <script src="/count.js" defer></script>
+  <link rel="stylesheet" href="/docs/docs.css">
+  <link rel="stylesheet" href="/i18n.css?v=2d5fe30a">
+  <link rel="alternate" hreflang="en" href="https://vaundro.com/en/docs/automations">
+  <link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/docs/automations">
+  <link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/docs/automations">
+</head>
+<body class="subpage">
+  <header class="top page">
+    <div class="wrap row">
+      <a class="logo" href="/en/" aria-label="Vaundro home">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>
+        Vaundro
+      </a>
+      <nav aria-label="Main">
+        <a href="/en/#pricing">Pricing</a>
+        <a href="/en/security">Security</a>
+        <a href="/en/docs/" aria-current="page">Docs</a>
+        <a href="https://github.com/launchtik/vaundro">GitHub</a>
+        <a href="https://app.vaundro.com/signup">Start free trial</a>
+        <a class="btn primary" href="https://demo.vaundro.com/">Try the live demo</a>
+        <div class="lang-switch" role="group" aria-label="Language"><a class="keep" lang="en" aria-current="true" translate="no">EN</a><a class="keep" href="/ko/docs/automations" hreflang="ko" lang="ko" translate="no">KO</a></div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap docs">
+    <nav class="docs-nav" aria-label="Guides">
+      <p>Start here</p>
+      <ul>
+        <li><a href="/en/docs/hosted-guide">Using Vaundro on app.vaundro.com</a></li>
+        <li><a href="/en/docs/faq">Questions people ask</a></li>
+      </ul>
+      <p>Run it</p>
+      <ul>
+        <li><a href="/en/docs/installation">Installing Vaundro</a></li>
+        <li><a href="/en/docs/configuration">Configuration</a></li>
+        <li><a href="/en/docs/email">Email</a></li>
+        <li><a href="/en/docs/notifications">Notifications by email</a></li>
+        <li><a href="/en/docs/updating">Updating Vaundro</a></li>
+        <li><a href="/en/docs/backups">Backups and restoring</a></li>
+        <li><a href="/en/docs/webhooks">Webhooks</a></li>
+        <li><a href="/en/docs/tag-rules">Tagging rules</a></li>
+        <li><a href="/en/docs/automations" aria-current="page">Automations</a></li>
+        <li><a href="/en/docs/redaction">Redacting sensitive details</a></li>
+        <li><a href="/en/docs/tag-suggestions">Suggested tags</a></li>
+        <li><a href="/en/docs/collections">Collections</a></li>
+        <li><a href="/en/docs/recycle-bin">Recycle bin and version history</a></li>
+        <li><a href="/en/docs/keyboard-shortcuts">Keyboard shortcuts</a></li>
+        <li><a href="/en/docs/alerts">Alerts by email</a></li>
+        <li><a href="/en/docs/error-reports">Error reports</a></li>
+        <li><a href="/en/docs/admin-dashboard">Operator dashboard</a></li>
+        <li><a href="/en/docs/troubleshooting">Troubleshooting</a></li>
+      </ul>
+      <p>AI and transcription</p>
+      <ul>
+        <li><a href="/en/docs/ai-providers">AI providers</a></li>
+        <li><a href="/en/docs/local-ai">Local AI</a></li>
+        <li><a href="/en/docs/transcription">Transcribing recordings on your own server</a></li>
+        <li><a href="/en/docs/search-by-meaning">Search by meaning</a></li>
+        <li><a href="/en/docs/semantic-search">Search by meaning: model benchmark</a></li>
+        <li><a href="/en/docs/team-ai">The team&#x27;s AI: history, instructions and question templates</a></li>
+      </ul>
+      <p>Bring your research in, and take it out</p>
+      <ul>
+        <li><a href="/en/docs/imports">Imports and moving to Vaundro</a></li>
+        <li><a href="/en/docs/export-import">Workspace export and import</a></li>
+        <li><a href="/en/docs/recorder-formats">Call recorder and note-taker exports</a></li>
+        <li><a href="/en/docs/mcp">Use your interviews from Claude (MCP)</a></li>
+        <li><a href="/en/docs/api">API</a></li>
+      </ul>
+      <p>More guides</p>
+      <ul>
+        <li><a href="/en/docs/accessibility">Accessibility review</a></li>
+        <li><a href="/en/docs/client-portals">Client portals</a></li>
+        <li><a href="/en/docs/comments">Comments, mentions and the inbox</a></li>
+        <li><a href="/en/docs/decisions">Decision notes</a></li>
+        <li><a href="/en/docs/integrations">Integrations</a></li>
+        <li><a href="/en/docs/organization">Organization admin (Business)</a></li>
+        <li><a href="/en/docs/reports">Research reports</a></li>
+        <li><a href="/en/docs/retention">Retention rules</a></li>
+        <li><a href="/en/docs/roles">Roles</a></li>
+        <li><a href="/en/docs/support">Help and support requests</a></li>
+      </ul>
+    </nav>
+    <article class="prose">
+      <p class="crumb"><a href="/en/docs/">Docs</a></p>
+      <h1>Automations</h1>
+<p>Automations are ready-made: a workspace owner switches one on and Vaundro does the work when it happens, with no
+webhooks to wire up. They come with the Team and Business plans and with every self-hosted install.</p>
+<p>Find them at <strong>Settings → Automations</strong> (<code>/w/&lt;workspace&gt;/automations</code>). Only owners can open the page: editors and
+viewers get "forbidden", and people outside the workspace get "not found". Every change is in the activity log.</p>
+<table>
+<thead>
+<tr>
+<th>Automation</th>
+<th>What it does</th>
+<th>Needs the workspace's own AI key</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Summary on upload</td>
+<td>Each new interview gets an AI summary with key points and exact quotes, shown on its page</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Suggested tags after transcription</td>
+<td>A recording transcribed on the server gets <a href="/en/docs/tag-suggestions">suggested tags</a> to accept or reject</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Notify on an urgent tag</td>
+<td>When a highlight gets the tag you chose, the people you chose get a notice</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Review task when interviews share a theme</td>
+<td>When a tag comes up in 5 interviews of a project (you choose the number), the person you chose gets a task with links to them</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Notice when a report is published</td>
+<td>When someone marks a report published, the people you chose get a notice</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Friday digest</td>
+<td>The weekly <a href="/en/docs/notifications">research digest</a>; the page links to its settings, where you pick the day</td>
+<td>No</td>
+</tr>
+</tbody>
+</table>
+<h2 id="the-ai-automations">The AI automations</h2>
+<p><strong>Summary on upload</strong> and <strong>Suggested tags after transcription</strong> run only when they are switched on <strong>and</strong> the
+workspace has its own AI settings (<a href="/en/docs/ai-providers">AI providers</a>: its own key, or its own AI server). They never
+use the server's key. Until a key is added the page says so, and new interviews are left alone.</p>
+<ul>
+<li>Summary on upload covers every new interview, however it arrives: pasted, uploaded, imported or transcribed. Up
+    to 50 interviews from one upload are summarized. The work is queued with the interview and done by a background
+    thread a few seconds later, so the summary appears on the interview's page shortly after. The page lists the
+    last 10 runs, with the reason when one failed.</li>
+<li>Suggested tags after transcription covers recordings transcribed on the server. If <strong>Suggest tags for new
+    interviews</strong> is already on for the workspace, that covers recordings too, so nothing is asked twice.</li>
+<li>Switching an automation off stops work that is still waiting.</li>
+</ul>
+<h2 id="notices">Notices</h2>
+<p>Notices go to people's <a href="/en/docs/comments">inbox</a> and, by the usual <a href="/en/docs/notifications">email rules</a>, by email. Each person
+can turn off "When a workspace automation tells me about…" in their email settings. Emails name the project and
+the tag or report and link to Vaundro. They include a highlight's words only when the owners allowed quotes in
+emails. A person gets at most one email of each kind per project every 15 minutes; the inbox still gets every
+notice.</p>
+<ul>
+<li><strong>Who is notified</strong>: workspace owners, everyone who can see the project, or one person. Only people who can see
+    the project ever get a notice, so a private project's highlights and reports stay with the people on it.</li>
+<li>The person whose own action set off a notice (tagging a highlight, publishing a report) isn't told about it.</li>
+<li>An urgent tag notice comes once per highlight, even if the tag is taken off and put back. The tag can come from a
+    person, an import or a <a href="/en/docs/tag-rules">tagging rule</a>.</li>
+<li>A report published notice comes once per report and person.</li>
+<li>A review task comes once per tag and project, when the tag reaches the number of interviews (or the next time
+    it's used, if it was already past it when the automation was switched on). It lists the interviews and opens the
+    project's highlights with that tag. With no person chosen, the workspace's owners get it.</li>
+</ul>
+<h2 id="plans-exports-and-imports">Plans, exports and imports</h2>
+<p>When a hosted plan stops including automations, the settings are kept but nothing fires. Owners can still switch
+automations off.</p>
+<p>Automation settings aren't in a <a href="/en/docs/export-import">workspace export</a>: they spend the AI key and notify people, so
+owners switch them on again on the new server. Importing an export, and the public demo, never set off an
+automation.</p>
+<h2 id="for-self-hosters">For self-hosters</h2>
+<p>The AI work runs in a background thread in the app (<code>AUTOMATIONS_BACKGROUND</code>, on by default; see
+<a href="/en/docs/configuration">configuration</a>). A transcription worker running as its own service queues the work; the app
+does it.</p>
+    </article>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <div class="foot-grid">
+        <div class="foot-brand">
+          <a class="logo" href="/en/" aria-label="Vaundro home">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>
+            Vaundro
+          </a>
+          <p>A customer interview repository you can run yourself. Self-host it free, or let us host it.</p>
+          <p><a href="mailto:hello@vaundro.com">hello@vaundro.com</a></p>
+        </div>
+        <nav class="foot-cols" aria-label="Site">
+          <div>
+            <h2>Product</h2>
+            <ul>
+              <li><a href="https://demo.vaundro.com/">Live demo</a></li>
+              <li><a href="/en/#pricing">Pricing</a></li>
+              <li><a href="/en/get">Get Vaundro</a></li>
+              <li><a href="/en/roadmap">Roadmap</a></li>
+              <li><a href="/en/about">About</a></li>
+              <li><a href="https://app.vaundro.com/login">Sign in</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>Use cases</h2>
+            <ul>
+              <li><a href="/en/self-hosted-qualitative-research-software">Self-hosted qualitative research</a></li>
+              <li><a href="/en/customer-interview-analysis-software">Customer interview analysis</a></li>
+              <li><a href="/en/free-ux-research-repository">Free UX research repository</a></li>
+              <li><a href="/en/self-hosted-interview-transcription">Self-hosted transcription</a></li>
+              <li><a href="/en/mcp-user-research">Your interviews in Claude</a></li>
+              <li><a href="/en/on-premise-research-repository">Keep interview data on your own server</a></li>
+              <li><a href="/en/redact-interview-data-before-ai">Redact personal data before AI</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>Compare</h2>
+            <ul>
+              <li><a href="/en/dovetail-alternative">Vaundro vs Dovetail</a></li>
+              <li><a href="/en/migrate-from-dovetail">Moving from Dovetail</a></li>
+              <li><a href="/en/dovetail-ai-credits">Dovetail AI credits, explained</a></li>
+              <li><a href="/en/open-source-dovetail-alternatives">Open-source alternatives</a></li>
+              <li><a href="/en/vs-condens-aurelius">Vs Condens and Aurelius</a></li>
+              <li><a href="/en/vs-marvin">Vs Marvin</a></li>
+              <li><a href="/en/vs-looppanel">Vs Looppanel</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>Resources</h2>
+            <ul>
+              <li><a href="/en/docs/">Documentation</a></li>
+              <li><a href="/en/docs/installation">Installing Vaundro</a></li>
+              <li><a href="/en/docs/faq">Questions people ask</a></li>
+              <li><a href="/en/dovetail-export-converter">Dovetail export converter</a></li>
+              <li><a href="/en/research-repository-pricing">Research tool pricing compared</a></li>
+              <li><a href="/en/security">Security</a></li>
+              <li><a href="/en/data">Data handling</a></li>
+              <li><a href="https://github.com/launchtik/vaundro">Source on GitHub</a></li>
+            </ul>
+          </div>
+        </nav>
+      </div>
+      <div class="foot-base">
+        <p>Open source under the AGPL-3.0 license.</p>
+        <nav aria-label="Legal">
+          <a href="/terms">Terms</a>
+          <a href="/privacy-policy">Privacy Policy</a>
+          <a href="/dpa">DPA</a>
+          <a href="/privacy">Waitlist privacy notice</a>
+        </nav>
+      </div>
+    </div>
+  </footer>
+  <script src="/smooth-scroll.js?v=8cbf6033" defer></script>
+  <script src="/pages.js?v=8cbf6033" defer></script>
+</body>
+</html>

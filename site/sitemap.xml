@@ -1,231 +1,410 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://vaundro.com/</loc>
+    <loc>https://vaundro.com/en/"</loc>
     <lastmod>2026-12-20</lastmod>
   </url>
   <url>
-    <loc>https://vaundro.com/get</loc>
+    <loc>https://vaundro.com/en/get"</loc>
     <lastmod>2026-12-19</lastmod>
   </url>
   <url>
-    <loc>https://vaundro.com/dovetail-alternative</loc>
+    <loc>https://vaundro.com/en/dovetail-alternative"</loc>
     <lastmod>2026-12-20</lastmod>
   </url>
   <url>
-    <loc>https://vaundro.com/open-source-dovetail-alternatives</loc>
+    <loc>https://vaundro.com/en/open-source-dovetail-alternatives"</loc>
     <lastmod>2026-12-22</lastmod>
   </url>
   <url>
-    <loc>https://vaundro.com/dovetail-ai-credits</loc>
+    <loc>https://vaundro.com/en/dovetail-ai-credits"</loc>
     <lastmod>2026-12-22</lastmod>
   </url>
   <url>
-    <loc>https://vaundro.com/migrate-from-dovetail</loc>
+    <loc>https://vaundro.com/en/migrate-from-dovetail"</loc>
     <lastmod>2026-12-22</lastmod>
   </url>
   <url>
-    <loc>https://vaundro.com/vs-condens-aurelius</loc>
+    <loc>https://vaundro.com/en/vs-condens-aurelius"</loc>
     <lastmod>2026-12-20</lastmod>
   </url>
   <url>
-    <loc>https://vaundro.com/vs-marvin</loc>
+    <loc>https://vaundro.com/en/vs-marvin"</loc>
     <lastmod>2026-12-22</lastmod>
   </url>
   <url>
-    <loc>https://vaundro.com/security</loc>
+    <loc>https://vaundro.com/en/security"</loc>
     <lastmod>2026-12-20</lastmod>
   </url>
   <url>
-    <loc>https://vaundro.com/data</loc>
+    <loc>https://vaundro.com/en/data"</loc>
     <lastmod>2026-12-20</lastmod>
   </url>
   <url>
-    <loc>https://vaundro.com/about</loc>
+    <loc>https://vaundro.com/en/about"</loc>
     <lastmod>2026-12-20</lastmod>
   </url>
   <url>
-    <loc>https://vaundro.com/roadmap</loc>
+    <loc>https://vaundro.com/en/roadmap"</loc>
     <lastmod>2026-12-20</lastmod>
   </url>
   <url>
-    <loc>https://vaundro.com/terms</loc>
+    <loc>https://vaundro.com/terms"</loc>
     <lastmod>2026-12-19</lastmod>
   </url>
   <url>
-    <loc>https://vaundro.com/privacy-policy</loc>
+    <loc>https://vaundro.com/privacy-policy"</loc>
     <lastmod>2026-12-19</lastmod>
   </url>
   <url>
-    <loc>https://vaundro.com/dpa</loc>
+    <loc>https://vaundro.com/dpa"</loc>
     <lastmod>2026-12-19</lastmod>
   </url>
   <url>
-    <loc>https://vaundro.com/vs-looppanel</loc>
+    <loc>https://vaundro.com/en/vs-looppanel"</loc>
     <lastmod>2026-12-22</lastmod>
   </url>
   <url>
-    <loc>https://vaundro.com/self-hosted-qualitative-research-software</loc>
+    <loc>https://vaundro.com/en/self-hosted-qualitative-research-software"</loc>
     <lastmod>2026-12-22</lastmod>
   </url>
   <url>
-    <loc>https://vaundro.com/customer-interview-analysis-software</loc>
+    <loc>https://vaundro.com/en/customer-interview-analysis-software"</loc>
     <lastmod>2026-12-22</lastmod>
   </url>
   <url>
-    <loc>https://vaundro.com/free-ux-research-repository</loc>
+    <loc>https://vaundro.com/en/free-ux-research-repository"</loc>
     <lastmod>2026-12-22</lastmod>
   </url>
   <url>
-    <loc>https://vaundro.com/self-hosted-interview-transcription</loc>
+    <loc>https://vaundro.com/en/self-hosted-interview-transcription"</loc>
     <lastmod>2026-12-22</lastmod>
   </url>
   <url>
-    <loc>https://vaundro.com/mcp-user-research</loc>
+    <loc>https://vaundro.com/en/mcp-user-research"</loc>
     <lastmod>2026-12-22</lastmod>
   </url>
   <url>
-    <loc>https://vaundro.com/on-premise-research-repository</loc>
+    <loc>https://vaundro.com/en/on-premise-research-repository"</loc>
     <lastmod>2026-12-22</lastmod>
   </url>
   <url>
-    <loc>https://vaundro.com/redact-interview-data-before-ai</loc>
+    <loc>https://vaundro.com/en/redact-interview-data-before-ai"</loc>
     <lastmod>2026-12-22</lastmod>
   </url>
   <url>
-    <loc>https://vaundro.com/dovetail-export-converter</loc>
+    <loc>https://vaundro.com/en/dovetail-export-converter"</loc>
     <lastmod>2026-12-22</lastmod>
   </url>
   <url>
-    <loc>https://vaundro.com/research-repository-pricing</loc>
+    <loc>https://vaundro.com/en/research-repository-pricing"</loc>
     <lastmod>2026-12-22</lastmod>
   </url>
   <!-- docs:start -->
   <url>
-    <loc>https://vaundro.com/docs/</loc>
+    <loc>https://vaundro.com/en/docs/</loc>
   </url>
   <url>
-    <loc>https://vaundro.com/docs/accessibility</loc>
+    <loc>https://vaundro.com/en/docs/accessibility</loc>
   </url>
   <url>
-    <loc>https://vaundro.com/docs/admin-dashboard</loc>
+    <loc>https://vaundro.com/en/docs/admin-dashboard</loc>
   </url>
   <url>
-    <loc>https://vaundro.com/docs/ai-providers</loc>
+    <loc>https://vaundro.com/en/docs/ai-providers</loc>
   </url>
   <url>
-    <loc>https://vaundro.com/docs/alerts</loc>
+    <loc>https://vaundro.com/en/docs/alerts</loc>
   </url>
   <url>
-    <loc>https://vaundro.com/docs/api</loc>
+    <loc>https://vaundro.com/en/docs/api</loc>
   </url>
   <url>
-    <loc>https://vaundro.com/docs/automations</loc>
+    <loc>https://vaundro.com/en/docs/automations</loc>
   </url>
   <url>
-    <loc>https://vaundro.com/docs/backups</loc>
+    <loc>https://vaundro.com/en/docs/backups</loc>
   </url>
   <url>
-    <loc>https://vaundro.com/docs/client-portals</loc>
+    <loc>https://vaundro.com/en/docs/client-portals</loc>
   </url>
   <url>
-    <loc>https://vaundro.com/docs/collections</loc>
+    <loc>https://vaundro.com/en/docs/collections</loc>
   </url>
   <url>
-    <loc>https://vaundro.com/docs/comments</loc>
+    <loc>https://vaundro.com/en/docs/comments</loc>
   </url>
   <url>
-    <loc>https://vaundro.com/docs/configuration</loc>
+    <loc>https://vaundro.com/en/docs/configuration</loc>
   </url>
   <url>
-    <loc>https://vaundro.com/docs/decisions</loc>
+    <loc>https://vaundro.com/en/docs/decisions</loc>
   </url>
   <url>
-    <loc>https://vaundro.com/docs/email</loc>
+    <loc>https://vaundro.com/en/docs/email</loc>
   </url>
   <url>
-    <loc>https://vaundro.com/docs/error-reports</loc>
+    <loc>https://vaundro.com/en/docs/error-reports</loc>
   </url>
   <url>
-    <loc>https://vaundro.com/docs/export-import</loc>
+    <loc>https://vaundro.com/en/docs/export-import</loc>
   </url>
   <url>
-    <loc>https://vaundro.com/docs/faq</loc>
+    <loc>https://vaundro.com/en/docs/faq</loc>
   </url>
   <url>
-    <loc>https://vaundro.com/docs/hosted-guide</loc>
+    <loc>https://vaundro.com/en/docs/hosted-guide</loc>
   </url>
   <url>
-    <loc>https://vaundro.com/docs/imports</loc>
+    <loc>https://vaundro.com/en/docs/imports</loc>
   </url>
   <url>
-    <loc>https://vaundro.com/docs/installation</loc>
+    <loc>https://vaundro.com/en/docs/installation</loc>
   </url>
   <url>
-    <loc>https://vaundro.com/docs/integrations</loc>
+    <loc>https://vaundro.com/en/docs/integrations</loc>
   </url>
   <url>
-    <loc>https://vaundro.com/docs/keyboard-shortcuts</loc>
+    <loc>https://vaundro.com/en/docs/keyboard-shortcuts</loc>
   </url>
   <url>
-    <loc>https://vaundro.com/docs/local-ai</loc>
+    <loc>https://vaundro.com/en/docs/local-ai</loc>
   </url>
   <url>
-    <loc>https://vaundro.com/docs/mcp</loc>
+    <loc>https://vaundro.com/en/docs/mcp</loc>
   </url>
   <url>
-    <loc>https://vaundro.com/docs/notifications</loc>
+    <loc>https://vaundro.com/en/docs/notifications</loc>
   </url>
   <url>
-    <loc>https://vaundro.com/docs/organization</loc>
+    <loc>https://vaundro.com/en/docs/organization</loc>
   </url>
   <url>
-    <loc>https://vaundro.com/docs/recorder-formats</loc>
+    <loc>https://vaundro.com/en/docs/recorder-formats</loc>
   </url>
   <url>
-    <loc>https://vaundro.com/docs/recycle-bin</loc>
+    <loc>https://vaundro.com/en/docs/recycle-bin</loc>
   </url>
   <url>
-    <loc>https://vaundro.com/docs/redaction</loc>
+    <loc>https://vaundro.com/en/docs/redaction</loc>
   </url>
   <url>
-    <loc>https://vaundro.com/docs/reports</loc>
+    <loc>https://vaundro.com/en/docs/reports</loc>
   </url>
   <url>
-    <loc>https://vaundro.com/docs/retention</loc>
+    <loc>https://vaundro.com/en/docs/retention</loc>
   </url>
   <url>
-    <loc>https://vaundro.com/docs/roles</loc>
+    <loc>https://vaundro.com/en/docs/roles</loc>
   </url>
   <url>
-    <loc>https://vaundro.com/docs/search-by-meaning</loc>
+    <loc>https://vaundro.com/en/docs/search-by-meaning</loc>
   </url>
   <url>
-    <loc>https://vaundro.com/docs/semantic-search</loc>
+    <loc>https://vaundro.com/en/docs/semantic-search</loc>
   </url>
   <url>
-    <loc>https://vaundro.com/docs/support</loc>
+    <loc>https://vaundro.com/en/docs/support</loc>
   </url>
   <url>
-    <loc>https://vaundro.com/docs/tag-rules</loc>
+    <loc>https://vaundro.com/en/docs/tag-rules</loc>
   </url>
   <url>
-    <loc>https://vaundro.com/docs/tag-suggestions</loc>
+    <loc>https://vaundro.com/en/docs/tag-suggestions</loc>
   </url>
   <url>
-    <loc>https://vaundro.com/docs/team-ai</loc>
+    <loc>https://vaundro.com/en/docs/team-ai</loc>
   </url>
   <url>
-    <loc>https://vaundro.com/docs/transcription</loc>
+    <loc>https://vaundro.com/en/docs/transcription</loc>
   </url>
   <url>
-    <loc>https://vaundro.com/docs/troubleshooting</loc>
+    <loc>https://vaundro.com/en/docs/troubleshooting</loc>
   </url>
   <url>
-    <loc>https://vaundro.com/docs/updating</loc>
+    <loc>https://vaundro.com/en/docs/updating</loc>
   </url>
   <url>
-    <loc>https://vaundro.com/docs/webhooks</loc>
+    <loc>https://vaundro.com/en/docs/webhooks</loc>
   </url>
   <!-- docs:end -->
+  <!-- ko:start -->
+  <url>
+    <loc>https://vaundro.com/ko/</loc>
+  </url>
+  <url>
+    <loc>https://vaundro.com/ko/customer-interview-analysis-software</loc>
+  </url>
+  <url>
+    <loc>https://vaundro.com/ko/data</loc>
+  </url>
+  <url>
+    <loc>https://vaundro.com/ko/docs/</loc>
+  </url>
+  <url>
+    <loc>https://vaundro.com/ko/docs/accessibility</loc>
+  </url>
+  <url>
+    <loc>https://vaundro.com/ko/docs/admin-dashboard</loc>
+  </url>
+  <url>
+    <loc>https://vaundro.com/ko/docs/ai-providers</loc>
+  </url>
+  <url>
+    <loc>https://vaundro.com/ko/docs/alerts</loc>
+  </url>
+  <url>
+    <loc>https://vaundro.com/ko/docs/api</loc>
+  </url>
+  <url>
+    <loc>https://vaundro.com/ko/docs/automations</loc>
+  </url>
+  <url>
+    <loc>https://vaundro.com/ko/docs/backups</loc>
+  </url>
+  <url>
+    <loc>https://vaundro.com/ko/docs/client-portals</loc>
+  </url>
+  <url>
+    <loc>https://vaundro.com/ko/docs/collections</loc>
+  </url>
+  <url>
+    <loc>https://vaundro.com/ko/docs/comments</loc>
+  </url>
+  <url>
+    <loc>https://vaundro.com/ko/docs/configuration</loc>
+  </url>
+  <url>
+    <loc>https://vaundro.com/ko/docs/decisions</loc>
+  </url>
+  <url>
+    <loc>https://vaundro.com/ko/docs/email</loc>
+  </url>
+  <url>
+    <loc>https://vaundro.com/ko/docs/error-reports</loc>
+  </url>
+  <url>
+    <loc>https://vaundro.com/ko/docs/export-import</loc>
+  </url>
+  <url>
+    <loc>https://vaundro.com/ko/docs/faq</loc>
+  </url>
+  <url>
+    <loc>https://vaundro.com/ko/docs/hosted-guide</loc>
+  </url>
+  <url>
+    <loc>https://vaundro.com/ko/docs/imports</loc>
+  </url>
+  <url>
+    <loc>https://vaundro.com/ko/docs/integrations</loc>
+  </url>
+  <url>
+    <loc>https://vaundro.com/ko/docs/keyboard-shortcuts</loc>
+  </url>
+  <url>
+    <loc>https://vaundro.com/ko/docs/local-ai</loc>
+  </url>
+  <url>
+    <loc>https://vaundro.com/ko/docs/mcp</loc>
+  </url>
+  <url>
+    <loc>https://vaundro.com/ko/docs/notifications</loc>
+  </url>
+  <url>
+    <loc>https://vaundro.com/ko/docs/organization</loc>
+  </url>
+  <url>
+    <loc>https://vaundro.com/ko/docs/recorder-formats</loc>
+  </url>
+  <url>
+    <loc>https://vaundro.com/ko/docs/recycle-bin</loc>
+  </url>
+  <url>
+    <loc>https://vaundro.com/ko/docs/redaction</loc>
+  </url>
+  <url>
+    <loc>https://vaundro.com/ko/docs/reports</loc>
+  </url>
+  <url>
+    <loc>https://vaundro.com/ko/docs/retention</loc>
+  </url>
+  <url>
+    <loc>https://vaundro.com/ko/docs/roles</loc>
+  </url>
+  <url>
+    <loc>https://vaundro.com/ko/docs/search-by-meaning</loc>
+  </url>
+  <url>
+    <loc>https://vaundro.com/ko/docs/semantic-search</loc>
+  </url>
+  <url>
+    <loc>https://vaundro.com/ko/docs/support</loc>
+  </url>
+  <url>
+    <loc>https://vaundro.com/ko/docs/tag-rules</loc>
+  </url>
+  <url>
+    <loc>https://vaundro.com/ko/docs/tag-suggestions</loc>
+  </url>
+  <url>
+    <loc>https://vaundro.com/ko/docs/team-ai</loc>
+  </url>
+  <url>
+    <loc>https://vaundro.com/ko/docs/transcription</loc>
+  </url>
+  <url>
+    <loc>https://vaundro.com/ko/docs/troubleshooting</loc>
+  </url>
+  <url>
+    <loc>https://vaundro.com/ko/docs/webhooks</loc>
+  </url>
+  <url>
+    <loc>https://vaundro.com/ko/dovetail-ai-credits</loc>
+  </url>
+  <url>
+    <loc>https://vaundro.com/ko/dovetail-alternative</loc>
+  </url>
+  <url>
+    <loc>https://vaundro.com/ko/dovetail-export-converter</loc>
+  </url>
+  <url>
+    <loc>https://vaundro.com/ko/free-ux-research-repository</loc>
+  </url>
+  <url>
+    <loc>https://vaundro.com/ko/get</loc>
+  </url>
+  <url>
+    <loc>https://vaundro.com/ko/mcp-user-research</loc>
+  </url>
+  <url>
+    <loc>https://vaundro.com/ko/migrate-from-dovetail</loc>
+  </url>
+  <url>
+    <loc>https://vaundro.com/ko/on-premise-research-repository</loc>
+  </url>
+  <url>
+    <loc>https://vaundro.com/ko/open-source-dovetail-alternatives</loc>
+  </url>
+  <url>
+    <loc>https://vaundro.com/ko/redact-interview-data-before-ai</loc>
+  </url>
+  <url>
+    <loc>https://vaundro.com/ko/research-repository-pricing</loc>
+  </url>
+  <url>
+    <loc>https://vaundro.com/ko/self-hosted-interview-transcription</loc>
+  </url>
+  <url>
+    <loc>https://vaundro.com/ko/self-hosted-qualitative-research-software</loc>
+  </url>
+  <url>
+    <loc>https://vaundro.com/ko/vs-condens-aurelius</loc>
+  </url>
+  <url>
+    <loc>https://vaundro.com/ko/vs-looppanel</loc>
+  </url>
+  <url>
+    <loc>https://vaundro.com/ko/vs-marvin</loc>
+  </url>
+  <!-- ko:end -->
 </urlset>

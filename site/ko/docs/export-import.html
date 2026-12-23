@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>워크스페이스 내보내기 및 가져오기 · Vaundro 문서</title>
+  <meta name="description" content="소유자는 워크스페이스 전체를 zip 파일 하나로 내려받아 다른 Vaundro 서버의 워크스페이스로 가져올 수 있습니다. 호스팅형 서비스에서 자체 서버로…">
+  <link rel="canonical" href="https://vaundro.com/ko/docs/export-import">
+  <meta property="og:title" content="워크스페이스 내보내기 및 가져오기 · Vaundro 문서">
+  <meta property="og:description" content="소유자는 워크스페이스 전체를 zip 파일 하나로 내려받아 다른 Vaundro 서버의 워크스페이스로 가져올 수 있습니다. 호스팅형 서비스에서 자체 서버로…">
+  <meta property="og:url" content="https://vaundro.com/ko/docs/export-import">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Vaundro">
+  <meta property="og:image" content="https://vaundro.com/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Vaundro | 모든 고객 인터뷰를 우리 팀이 관리하는 한곳에 모으는 오픈 소스 인터뷰 저장소">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="/style.css?v=8cbf6033">
+  <link rel="stylesheet" href="/pages.css?v=8cbf6033">
+  <meta name="vaundro-counter" content="https://demo.vaundro.com/e">
+  <meta name="vaundro-counter" content="https://app.vaundro.com/e">
+  <script src="/count.js" defer></script>
+  <link rel="stylesheet" href="/docs/docs.css">
+  <link rel="stylesheet" href="/i18n.css?v=2d5fe30a">
+  <link rel="alternate" hreflang="en" href="https://vaundro.com/en/docs/export-import">
+  <link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/docs/export-import">
+  <link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/docs/export-import">
+</head>
+<body class="subpage">
+  <header class="top page">
+    <div class="wrap row">
+      <a class="logo" href="/ko/" aria-label="Vaundro 홈">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>
+        Vaundro
+      </a>
+      <nav aria-label="주요 메뉴">
+        <a href="/ko/#pricing">요금제</a> <a href="/en/security">보안</a> <a href="/ko/docs/" aria-current="page">문서</a> <a href="https://github.com/launchtik/vaundro">GitHub</a> <a href="https://app.vaundro.com/signup">무료 체험 시작</a> <a class="btn primary" href="https://demo.vaundro.com/">데모 체험하기</a>
+        <div class="lang-switch" role="group" aria-label="언어"><a class="keep" href="/en/docs/export-import" hreflang="en" lang="en" translate="no">EN</a><a class="keep" lang="ko" aria-current="true" translate="no">KO</a></div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap docs">
+    <nav class="docs-nav" aria-label="가이드">
+      <p>시작하기</p>
+      <ul>
+        <li><a href="/ko/docs/hosted-guide">app.vaundro.com에서 Vaundro 사용하기</a></li>
+        <li><a href="/ko/docs/faq">자주 묻는 질문</a></li>
+      </ul>
+      <p>설치 및 운영</p>
+      <ul>
+        <li><a href="/en/docs/installation">Vaundro 설치하기</a></li>
+        <li><a href="/ko/docs/configuration">환경 설정</a></li>
+        <li><a href="/ko/docs/email">이메일</a></li>
+        <li><a href="/ko/docs/notifications">이메일 알림 설정</a></li>
+        <li><a href="/en/docs/updating">Vaundro 업데이트</a></li>
+        <li><a href="/ko/docs/backups">백업 및 복원</a></li>
+        <li><a href="/ko/docs/webhooks">웹훅</a></li>
+        <li><a href="/ko/docs/tag-rules">태그 규칙</a></li>
+        <li><a href="/ko/docs/automations">자동화</a></li>
+        <li><a href="/ko/docs/redaction">민감한 정보 가리기</a></li>
+        <li><a href="/ko/docs/tag-suggestions">추천 태그</a></li>
+        <li><a href="/ko/docs/collections">컬렉션</a></li>
+        <li><a href="/ko/docs/recycle-bin">휴지통 및 버전 기록</a></li>
+        <li><a href="/ko/docs/keyboard-shortcuts">키보드 단축키</a></li>
+        <li><a href="/ko/docs/alerts">이메일로 알림 받기</a></li>
+        <li><a href="/ko/docs/error-reports">오류 보고</a></li>
+        <li><a href="/ko/docs/admin-dashboard">운영자 대시보드</a></li>
+        <li><a href="/ko/docs/troubleshooting">문제 해결</a></li>
+      </ul>
+      <p>AI 및 녹취록 생성</p>
+      <ul>
+        <li><a href="/ko/docs/ai-providers">AI 제공업체</a></li>
+        <li><a href="/ko/docs/local-ai">로컬 AI</a></li>
+        <li><a href="/ko/docs/transcription">자체 서버에서 녹음·녹화 파일로 녹취록 만들기</a></li>
+        <li><a href="/ko/docs/search-by-meaning">의미 검색</a></li>
+        <li><a href="/ko/docs/semantic-search">의미 검색 모델 벤치마크</a></li>
+        <li><a href="/ko/docs/team-ai">팀 AI 기록, 지침 및 질문 템플릿</a></li>
+      </ul>
+      <p>리서치 자료 가져오기 및 내보내기</p>
+      <ul>
+        <li><a href="/ko/docs/imports">Vaundro로 데이터 가져오기 및 이전</a></li>
+        <li><a href="/ko/docs/export-import" aria-current="page">워크스페이스 내보내기 및 가져오기</a></li>
+        <li><a href="/ko/docs/recorder-formats">통화 녹음 및 회의 기록 도구에서 내보낸 파일</a></li>
+        <li><a href="/ko/docs/mcp">Claude에서 인터뷰 활용하기(MCP)</a></li>
+        <li><a href="/ko/docs/api">API</a></li>
+      </ul>
+      <p>기타 가이드</p>
+      <ul>
+        <li><a href="/ko/docs/accessibility">접근성 검토</a></li>
+        <li><a href="/ko/docs/client-portals">고객 포털</a></li>
+        <li><a href="/ko/docs/comments">댓글, 멘션 및 받은 편지함</a></li>
+        <li><a href="/ko/docs/decisions">의사 결정 노트</a></li>
+        <li><a href="/ko/docs/integrations">연동</a></li>
+        <li><a href="/ko/docs/organization">조직 관리자(Business)</a></li>
+        <li><a href="/ko/docs/reports">리서치 보고서</a></li>
+        <li><a href="/ko/docs/retention">보관 규칙</a></li>
+        <li><a href="/ko/docs/roles">역할</a></li>
+        <li><a href="/ko/docs/support">도움말 및 지원 요청</a></li>
+      </ul>
+    </nav>
+    <article class="prose">
+      <p class="crumb"><a href="/ko/docs/">Docs</a></p>
+      <h1>워크스페이스 내보내기 및 가져오기</h1>
+<p>소유자는 워크스페이스 전체를 zip 파일 하나로 내려받아 다른 Vaundro 서버의 워크스페이스로 가져올 수 있습니다. 호스팅형 서비스와 자체 서버 사이에서 양방향으로 옮기거나, 직접 운영하는 두 서버 사이에서 옮길 수 있습니다. 내보내기와 가져오기는 모두 <strong>워크스페이스 설정</strong>에 있으며 모든 요금제에서 사용할 수 있습니다.</p>
+<p>모든 워크스페이스와 계정을 포함해 서버 전체를 한 번에 옮기려면 데이터베이스 백업을 사용하세요(<a href="/ko/docs/backups">backups.md</a>).</p>
+<h2 id="whats-in-an-export">내보내기에 포함되는 항목</h2>
+<table>
+<thead>
+<tr>
+<th>zip 파일 구성</th>
+<th>내용</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>workspace.json</code></td>
+<td>워크스페이스 정보, 구성원과 역할, 태그, 프로젝트, AI 설정(제공업체, 모델, 서버만 포함하고 키는 제외), 여러 프로젝트를 대상으로 한 질문의 답변, 근거 검토 결과, 구성원별 저장된 검색, 워크스페이스 자체 보고서 템플릿</td>
+</tr>
+<tr>
+<td><code>manifest.json</code></td>
+<td>형식 버전, 항목별 개수, 나머지 각 파일의 SHA-256 체크섬</td>
+</tr>
+<tr>
+<td><code>tags.csv</code></td>
+<td>모든 태그와 각 태그의 적용 범위 및 하이라이트 수</td>
+</tr>
+<tr>
+<td><code>projects/&lt;name&gt;/project.json</code></td>
+<td>비공개 프로젝트의 열람 권한, 구간별 시간 정보가 포함된 녹취록, 태그가 달린 하이라이트, 저장한 AI 결과, 리서치 결과와 인용문이 담긴 보고서, 근거와 링크 및 변경 이력이 담긴 의사 결정 노트, 작성자와 멘션 대상이 표시된 댓글</td>
+</tr>
+<tr>
+<td><code>projects/&lt;name&gt;/highlights.csv</code></td>
+<td>하이라이트 하나당 한 행으로 정리한 스프레드시트용 파일</td>
+</tr>
+<tr>
+<td><code>projects/&lt;name&gt;/transcripts/</code></td>
+<td>각 녹취록의 일반 텍스트 파일</td>
+</tr>
+<tr>
+<td><code>README.txt</code></td>
+<td>zip 파일을 열어 보는 사람을 위한 동일한 구성 안내</td>
+</tr>
+</tbody>
+</table>
+<p>서버마다 ID가 달라 내보낸 파일에서는 이메일 주소로 사용자를 구분합니다.</p>
+<h3 id="scheduled-exports">내보내기 예약</h3>
+<p>소유자는 <strong>워크스페이스 설정 → 내보내기 예약</strong>에서 매주 또는 매월 자동으로 내보내도록 설정할 수 있습니다(UTC 03:00경 실행). 소유자가 내려받을 수 있도록 서버에 최신 파일 4개만 보관하고 이전 파일은 삭제합니다. 새 파일이 준비되면 이메일로 알림을 받도록 설정할 수도 있습니다. 메일에는 해당 페이지 링크만 담기며 워크스페이스의 내용은 포함되지 않습니다. 예약 실행과 다운로드 내역은 활동 로그에, 파일에 포함된 인터뷰는 녹취록 접근 로그에 기록됩니다. 예약을 끄면 보관 중인 파일이 삭제됩니다. 호스팅형 서비스에서는 Team과 Business 요금제에서 사용할 수 있습니다. API는 <code>GET</code>과 <code>PUT /api/v1/workspaces/{id}/export-schedule</code>을 지원합니다.</p>
+<h3 id="whats-never-exported">내보내기에서 항상 제외되는 항목</h3>
+<ul>
+<li><strong>인증 및 보안 정보</strong> · AI 키, 비밀번호, 2단계 인증 비밀 키와 복구 코드, API 토큰, 로그인 세션, 초대 링크, 이메일 로그인 링크, 보고서 외부 공유 링크와 열람 기록은 기존 서버에만 남습니다.</li>
+<li><strong>녹음·녹화 파일</strong> · Vaundro는 녹음·녹화 파일을 보관하지 않습니다. 녹취록이 완성되면 오디오가 삭제되므로 내보낼 파일이 없습니다. 녹취록에 연결된 원본 파일의 위치(녹음·녹화 URL)는 내보내기에 포함됩니다.</li>
+<li><strong>서버 자체 기록</strong> · 활동 로그와 녹취록 접근 로그는 해당 활동이 발생한 서버에 남습니다. 가져오기 내역은 새 서버에 별도로 기록됩니다. 결제 정보, 사용량 집계, 백업 기록, 개인별 알림함도 기존 서버에 남습니다.</li>
+<li><strong>휴지통과 이전 버전</strong> · 휴지통에 있는 삭제 항목과 보고서 및 의사 결정 노트의 이전 버전은 기존 서버에 남습니다. 내보내기에는 현재 상태만 반영되므로 휴지통에 있는 항목도 옮기려면 먼저 복원하세요. 새 서버의 버전 기록은 가져온 본문부터 시작됩니다.</li>
+</ul>
+<p><code>app/export.py</code>에 제외된 테이블과 그 이유가 모두 나와 있습니다. 새 테이블이 내보내기 대상과 제외 목록 어디에도 없으면 테스트에 실패합니다.</p>
+<h2 id="importing">가져오기</h2>
+<p>데이터를 가져오려면 프로젝트, 태그, 저장된 검색, AI 답변이 없는 <strong>빈 워크스페이스</strong>가 필요합니다. 기존 리서치에 데이터를 섞거나 덮어쓰지 않습니다. 호스팅형 서비스에서는 먼저 워크스페이스를 만들고 요금제를 선택한 뒤 데이터를 가져오세요.</p>
+<ol>
+<li>새 워크스페이스의 <strong>설정</strong>에서 <strong>가져오기</strong> 항목을 찾으세요.</li>
+<li>내보낸 zip 파일을 선택하고 <strong>파일 확인</strong>을 누르세요. Vaundro가 파일 전체를 읽고 가져올 내용을 보여 줍니다. 이 단계에서는 아직 아무것도 저장하지 않습니다.</li>
+<li>파일을 다시 선택하고 <strong>가져오기</strong>를 누르세요.</li>
+</ol>
+<p>Vaundro는 모든 내용을 검사한 후에만 저장합니다. 파일의 일부라도 문제가 있으면 아무것도 가져오지 않고 화면에 이유를 표시합니다. 다음 파일은 가져올 수 없습니다.</p>
+<ul>
+<li>Vaundro에서 내보낸 워크스페이스 파일이 아니거나 손상된 파일</li>
+<li>형식 버전 2로 내보낸 파일 중 체크섬이 일치하지 않는 파일(내보낸 뒤 수정되거나 손상된 경우이므로 원래 서버에서 다시 내보내세요.)</li>
+<li>현재 서버보다 최신 버전의 Vaundro에서 내보낸 파일(먼저 이 서버를 업데이트하세요. <a href="/en/docs/updating">updating.md</a> 참고)</li>
+<li><code>IMPORT_MAX_MB</code>(기본값 500 MB)를 초과하거나 압축을 풀면 2 GB를 초과하는 zip 파일</li>
+</ul>
+<p>2026년 12월 이전의 형식 버전 1로 내보낸 파일도 가져올 수 있습니다. 다만 이 형식에는 비공개 프로젝트 열람 권한, 저장된 검색, @멘션 정보가 없습니다.</p>
+<h3 id="members-and-private-projects">구성원과 비공개 프로젝트</h3>
+<ul>
+<li>일반 워크스페이스와 마찬가지로 가져오기를 진행하는 사람이 소유자가 됩니다. 다른 구성원은 <strong>‘이 서버에 이미 계정이 있는 구성원 추가’를 선택한 경우에만</strong> 내보낸 파일에서 추가되며, 이 서버에 인증된 계정이 있는 사람만 해당됩니다. 초대나 이메일은 발송되지 않습니다.</li>
+<li>호스팅형 서비스에서 요금제의 편집자 한도가 찼다면 다른 구성원과 마찬가지로 우선 뷰어로 추가되고 자리가 나면 원래 역할로 돌아갑니다.</li>
+<li>파일 확인이 끝나면 이 서버에 계정이 없는 사람의 목록이 표시됩니다. 이들이 남긴 댓글에는 기존 작성자 이름이 유지됩니다. 나중에 가입한 뒤 초대받을 수 있습니다.</li>
+<li><strong>비공개 프로젝트는 계속 비공개로 유지됩니다.</strong> 소유자와 내보낸 파일의 프로젝트 명단에 있는 현재 워크스페이스 구성원만 볼 수 있습니다. 다른 사람은 추가되지 않습니다.</li>
+<li>추가된 구성원의 저장된 검색과 구성원을 대상으로 한 @멘션이 복원됩니다. 예전 멘션으로 알림이 발송되지는 않습니다.</li>
+</ul>
+<h3 id="ids">ID</h3>
+<p>프로젝트, 인터뷰, 하이라이트 등은 새 서버에서 같은 ID를 사용하고 있지 않으면 기존 ID를 유지하므로 <code>/w/&lt;workspace&gt;/p/&lt;id&gt;</code> 같은 링크도 계속 작동합니다. 같은 서버에 사본을 다시 가져오는 등 ID가 이미 사용 중인 경우에는 새 ID가 부여됩니다. 저장된 AI 결과를 포함해 내보낸 파일에서 기존 ID를 참조하던 모든 곳에 새 ID가 반영됩니다.</p>
+<h3 id="ai-settings">AI 설정</h3>
+<p>새 워크스페이스에 AI 설정이 없으면 제공업체, 모델, 서버 정보가 복원됩니다. 키는 복원되지 않으므로 <strong>AI 설정</strong>에서 다시 입력하세요. 호스팅형 서비스에서는 직접 설정할 때와 마찬가지로 로컬 또는 사설망의 AI 서버를 연결할 수 없습니다.</p>
+<h2 id="the-api">API</h2>
+<p>소유자는 API 토큰으로 내보내기와 가져오기를 모두 할 수 있습니다.</p>
+<pre><code class="language-sh"># Export
+curl -H &quot;Authorization: Bearer $TOKEN&quot; -o export.zip $URL/api/v1/workspaces/WORKSPACE_ID/export
+
+# Check an export against an empty workspace (writes nothing)
+curl -H &quot;Authorization: Bearer $TOKEN&quot; -F file=@export.zip \
+  &quot;$URL/api/v1/workspaces/WORKSPACE_ID/import?dry_run=true&amp;add_members=true&quot;
+
+# Import it
+curl -H &quot;Authorization: Bearer $TOKEN&quot; -F file=@export.zip \
+  &quot;$URL/api/v1/workspaces/WORKSPACE_ID/import?add_members=true&quot;
+</code></pre>
+<p>응답에는 <code>imported</code>, 한 줄 요약인 <code>summary</code>, <code>counts</code>, 추가된 구성원, 뷰어로 추가된 구성원(<code>members_paused</code>), 이 서버에 계정이 없는 구성원(<code>members_not_on_this_server</code>), <code>add_members</code>가 false여서 추가되지 않은 구성원(<code>members_not_added</code>), <code>ids_replaced</code>, <code>notes</code>가 포함됩니다. 가져올 수 없는 파일이면 <code>422</code>를 반환하고 <code>detail</code>에 이유를 표시하며 아무것도 저장하지 않습니다.</p>
+<p>내보내기와 가져오기 모두 활동 로그에 기록됩니다.</p>
+    </article>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <div class="foot-grid">
+        <div class="foot-brand">
+          <a class="logo" href="/ko/" aria-label="Vaundro 홈">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>
+            Vaundro
+          </a>
+          <p>직접 운영할 수 있는 고객 인터뷰 저장소입니다. 무료로 직접 호스팅하거나 Vaundro에 운영을 맡기세요.</p>
+          <p><a href="mailto:hello@vaundro.com">hello@vaundro.com</a></p>
+        </div>
+        <nav class="foot-cols" aria-label="사이트">
+          <div>
+            <h2>제품</h2>
+            <ul>
+              <li><a href="https://demo.vaundro.com/">데모 체험</a></li>
+              <li><a href="/ko/#pricing">요금제</a></li>
+              <li><a href="/ko/get">Vaundro 시작하기</a></li>
+              <li><a href="/en/roadmap">로드맵</a></li>
+              <li><a href="/en/about">소개</a></li>
+              <li><a href="https://app.vaundro.com/login">로그인</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>활용 사례</h2>
+            <ul>
+              <li><a href="/ko/self-hosted-qualitative-research-software">자체 서버에서 정성 리서치 진행하기</a></li>
+              <li><a href="/ko/customer-interview-analysis-software">고객 인터뷰 분석</a></li>
+              <li><a href="/ko/free-ux-research-repository">무료 UX 인터뷰 저장소</a></li>
+              <li><a href="/ko/self-hosted-interview-transcription">자체 서버에서 녹취록 만들기</a></li>
+              <li><a href="/ko/mcp-user-research">Claude에서 인터뷰 활용하기</a></li>
+              <li><a href="/ko/on-premise-research-repository">자체 서버에 인터뷰 데이터 보관하기</a></li>
+              <li><a href="/ko/redact-interview-data-before-ai">AI에 보내기 전 개인정보 가리기</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>비교</h2>
+            <ul>
+              <li><a href="/ko/dovetail-alternative">Vaundro와 Dovetail 비교</a></li>
+              <li><a href="/ko/migrate-from-dovetail">Dovetail에서 옮겨 오기</a></li>
+              <li><a href="/ko/dovetail-ai-credits">Dovetail AI 크레딧 알아보기</a></li>
+              <li><a href="/ko/open-source-dovetail-alternatives">오픈 소스 대안</a></li>
+              <li><a href="/ko/vs-condens-aurelius">Condens 및 Aurelius와 비교</a></li>
+              <li><a href="/ko/vs-marvin">Marvin과 비교</a></li>
+              <li><a href="/ko/vs-looppanel">Looppanel과 비교</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>자료실</h2>
+            <ul>
+              <li><a href="/ko/docs/">문서</a></li>
+              <li><a href="/en/docs/installation">Vaundro 설치하기</a></li>
+              <li><a href="/ko/docs/faq">자주 묻는 질문</a></li>
+              <li><a href="/ko/dovetail-export-converter">Dovetail 내보내기 파일 변환기</a></li>
+              <li><a href="/ko/research-repository-pricing">리서치 도구 요금 비교</a></li>
+              <li><a href="/en/security">보안</a></li>
+              <li><a href="/ko/data">데이터 처리</a></li>
+              <li><a href="https://github.com/launchtik/vaundro">GitHub 소스 코드</a></li>
+            </ul>
+          </div>
+        </nav>
+      </div>
+      <div class="foot-base">
+        <p>AGPL-3.0 라이선스로 공개한 오픈 소스 소프트웨어입니다.</p>
+        <nav aria-label="법적 고지">
+          <a href="/terms">이용약관</a> <a href="/privacy-policy">개인정보 처리방침</a> <a href="/dpa">DPA</a> <a href="/privacy">대기자 명단 개인정보 처리 안내</a>
+        </nav>
+      </div>
+    </div>
+  </footer>
+  <script src="/smooth-scroll.js?v=8cbf6033" defer></script>
+  <script src="/pages.js?v=8cbf6033" defer></script>
+</body>
+</html>

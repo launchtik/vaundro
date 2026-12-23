@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>로컬 AI · Vaundro 문서</title>
+  <meta name="description" content="Vaundro에서는 Ollama, vLLM, LM Studio, llama.cpp 등을 통해 개인 컴퓨터나 내부망에서 실행하는 모델로 AI 기능을 사용할 수 있습니다. 로컬 모델을 쓰고 자체 서버에서 녹취록을…">
+  <link rel="canonical" href="https://vaundro.com/ko/docs/local-ai">
+  <meta property="og:title" content="로컬 AI · Vaundro 문서">
+  <meta property="og:description" content="Vaundro에서는 Ollama, vLLM, LM Studio, llama.cpp 등을 통해 개인 컴퓨터나 내부망에서 실행하는 모델로 AI 기능을 사용할 수 있습니다. 로컬 모델을 쓰고 자체 서버에서 녹취록을…">
+  <meta property="og:url" content="https://vaundro.com/ko/docs/local-ai">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Vaundro">
+  <meta property="og:image" content="https://vaundro.com/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Vaundro | 모든 고객 인터뷰를 우리 팀이 관리하는 한곳에 모으는 오픈 소스 인터뷰 저장소">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="/style.css?v=8cbf6033">
+  <link rel="stylesheet" href="/pages.css?v=8cbf6033">
+  <meta name="vaundro-counter" content="https://demo.vaundro.com/e">
+  <meta name="vaundro-counter" content="https://app.vaundro.com/e">
+  <script src="/count.js" defer></script>
+  <link rel="stylesheet" href="/docs/docs.css">
+  <link rel="stylesheet" href="/i18n.css?v=2d5fe30a">
+  <link rel="alternate" hreflang="en" href="https://vaundro.com/en/docs/local-ai">
+  <link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/docs/local-ai">
+  <link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/docs/local-ai">
+</head>
+<body class="subpage">
+  <header class="top page">
+    <div class="wrap row">
+      <a class="logo" href="/ko/" aria-label="Vaundro 홈">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>
+        Vaundro
+      </a>
+      <nav aria-label="주요 메뉴">
+        <a href="/ko/#pricing">요금제</a> <a href="/en/security">보안</a> <a href="/ko/docs/" aria-current="page">문서</a> <a href="https://github.com/launchtik/vaundro">GitHub</a> <a href="https://app.vaundro.com/signup">무료 체험 시작</a> <a class="btn primary" href="https://demo.vaundro.com/">데모 체험하기</a>
+        <div class="lang-switch" role="group" aria-label="언어"><a class="keep" href="/en/docs/local-ai" hreflang="en" lang="en" translate="no">EN</a><a class="keep" lang="ko" aria-current="true" translate="no">KO</a></div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap docs">
+    <nav class="docs-nav" aria-label="가이드">
+      <p>시작하기</p>
+      <ul>
+        <li><a href="/ko/docs/hosted-guide">app.vaundro.com에서 Vaundro 사용하기</a></li>
+        <li><a href="/ko/docs/faq">자주 묻는 질문</a></li>
+      </ul>
+      <p>설치 및 운영</p>
+      <ul>
+        <li><a href="/en/docs/installation">Vaundro 설치하기</a></li>
+        <li><a href="/ko/docs/configuration">환경 설정</a></li>
+        <li><a href="/ko/docs/email">이메일</a></li>
+        <li><a href="/ko/docs/notifications">이메일 알림 설정</a></li>
+        <li><a href="/en/docs/updating">Vaundro 업데이트</a></li>
+        <li><a href="/ko/docs/backups">백업 및 복원</a></li>
+        <li><a href="/ko/docs/webhooks">웹훅</a></li>
+        <li><a href="/ko/docs/tag-rules">태그 규칙</a></li>
+        <li><a href="/ko/docs/automations">자동화</a></li>
+        <li><a href="/ko/docs/redaction">민감한 정보 가리기</a></li>
+        <li><a href="/ko/docs/tag-suggestions">추천 태그</a></li>
+        <li><a href="/ko/docs/collections">컬렉션</a></li>
+        <li><a href="/ko/docs/recycle-bin">휴지통 및 버전 기록</a></li>
+        <li><a href="/ko/docs/keyboard-shortcuts">키보드 단축키</a></li>
+        <li><a href="/ko/docs/alerts">이메일로 알림 받기</a></li>
+        <li><a href="/ko/docs/error-reports">오류 보고</a></li>
+        <li><a href="/ko/docs/admin-dashboard">운영자 대시보드</a></li>
+        <li><a href="/ko/docs/troubleshooting">문제 해결</a></li>
+      </ul>
+      <p>AI 및 녹취록 생성</p>
+      <ul>
+        <li><a href="/ko/docs/ai-providers">AI 제공업체</a></li>
+        <li><a href="/ko/docs/local-ai" aria-current="page">로컬 AI</a></li>
+        <li><a href="/ko/docs/transcription">자체 서버에서 녹음·녹화 파일로 녹취록 만들기</a></li>
+        <li><a href="/ko/docs/search-by-meaning">의미 검색</a></li>
+        <li><a href="/ko/docs/semantic-search">의미 검색 모델 벤치마크</a></li>
+        <li><a href="/ko/docs/team-ai">팀 AI 기록, 지침 및 질문 템플릿</a></li>
+      </ul>
+      <p>리서치 자료 가져오기 및 내보내기</p>
+      <ul>
+        <li><a href="/ko/docs/imports">Vaundro로 데이터 가져오기 및 이전</a></li>
+        <li><a href="/ko/docs/export-import">워크스페이스 내보내기 및 가져오기</a></li>
+        <li><a href="/ko/docs/recorder-formats">통화 녹음 및 회의 기록 도구에서 내보낸 파일</a></li>
+        <li><a href="/ko/docs/mcp">Claude에서 인터뷰 활용하기(MCP)</a></li>
+        <li><a href="/ko/docs/api">API</a></li>
+      </ul>
+      <p>기타 가이드</p>
+      <ul>
+        <li><a href="/ko/docs/accessibility">접근성 검토</a></li>
+        <li><a href="/ko/docs/client-portals">고객 포털</a></li>
+        <li><a href="/ko/docs/comments">댓글, 멘션 및 받은 편지함</a></li>
+        <li><a href="/ko/docs/decisions">의사 결정 노트</a></li>
+        <li><a href="/ko/docs/integrations">연동</a></li>
+        <li><a href="/ko/docs/organization">조직 관리자(Business)</a></li>
+        <li><a href="/ko/docs/reports">리서치 보고서</a></li>
+        <li><a href="/ko/docs/retention">보관 규칙</a></li>
+        <li><a href="/ko/docs/roles">역할</a></li>
+        <li><a href="/ko/docs/support">도움말 및 지원 요청</a></li>
+      </ul>
+    </nav>
+    <article class="prose">
+      <p class="crumb"><a href="/ko/docs/">Docs</a></p>
+      <h1>로컬 AI</h1>
+<p>Vaundro에서는 Ollama, vLLM, LM Studio, llama.cpp 등을 통해 개인 컴퓨터나 내부망에서 실행하는 모델로 AI 기능을 사용할 수 있습니다. 로컬 모델을 쓰고 <a href="/ko/docs/transcription">자체 서버에서 녹취록을 만들면</a> <strong>인터뷰 본문이 내부망 밖으로 나가지 않습니다</strong>. 앱, 데이터베이스, AI 모델, 음성 모델이 모두 직접 관리하는 장비에서 실행되기 때문입니다. 각 데이터의 보관 위치는 <a href="/ko/data#local-ai">데이터 안내 페이지</a>를 참고하세요.</p>
+<p>Vaundro는 로컬 서버의 OpenAI 호환 API로 통신합니다. 제공업체를 <code>openai</code>로 지정하고 서버 주소를 입력하세요. 호스팅형 API(Anthropic, OpenAI, Azure 등)는 <a href="/ko/docs/ai-providers">ai-providers.md</a>에서, 전체 설정 항목은 <a href="/ko/docs/configuration#ai">configuration.md</a>에서 확인할 수 있습니다.</p>
+<p>테스트에는 해당 API와 같은 방식으로 응답하는 모의 서버를 사용했습니다. 실제 로컬 모델로는 아직 테스트하지 않았습니다. 사용해 보신 결과를 hello@vaundro.com으로 알려 주세요.</p>
+<h2 id="ollama-on-the-same-machine">같은 컴퓨터에서 Ollama 실행하기</h2>
+<ol>
+<li>
+<p><a href="https://ollama.com">Ollama</a>를 설치하고 모델을 내려받으세요.</p>
+<pre><code>ollama pull qwen3:8b
+</code></pre>
+</li>
+<li>
+<p>Vaundro에 모델을 연결하세요. 서버 전체에 적용하려면 <code>.env</code>에 다음과 같이 입력하세요.</p>
+<pre><code>AI_PROVIDER=openai
+AI_BASE_URL=http://localhost:11434/v1
+AI_MODEL=qwen3:8b
+</code></pre>
+<p>워크스페이스별로 설정하려면 <strong>AI 설정</strong>에서 제공업체로 <strong>OpenAI 호환 서버</strong>를 선택하고 기본 URL에 <code>http://localhost:11434/v1</code>, 모델에 <code>qwen3:8b</code>를 입력하세요. 키는 비워 두세요.</p>
+</li>
+</ol>
+<p><strong>Vaundro는 Docker에서, Ollama는 호스트에서 실행하는 경우</strong> 컨테이너 안에서 <code>localhost</code>는 해당 컨테이너 자체를 가리킵니다. <code>http://host.docker.internal:11434/v1</code>을 사용하세요. 이 저장소의 <code>docker-compose.yml</code>에는 Linux를 포함한 모든 환경에서 이 이름이 호스트를 가리키도록 이미 설정되어 있습니다.</p>
+<p>Ollama는 기본적으로 127.0.0.1에서만 연결을 받습니다. Vaundro 컨테이너에서 연결할 수 없다면 <code>OLLAMA_HOST=0.0.0.0</code>을 설정해 Ollama를 시작하세요. Ollama에는 비밀번호가 없으므로 인터넷에서 11434번 포트에 접근하지 못하도록 차단하세요.</p>
+<p><strong>Ollama가 같은 Compose 프로젝트에 있는 경우</strong> 서비스를 추가하고 서비스 이름을 호스트로 사용하세요.</p>
+<pre><code class="language-yaml">  ollama:
+    image: ollama/ollama
+    volumes:
+      - ollama:/root/.ollama
+# and under volumes:  ollama:
+</code></pre>
+<pre><code class="language-sh">AI_BASE_URL=http://ollama:11434/v1
+docker compose exec ollama ollama pull qwen3:8b
+</code></pre>
+<h2 id="other-local-servers">그 밖의 로컬 서버</h2>
+<table>
+<thead>
+<tr>
+<th>서버</th>
+<th>기본 URL</th>
+<th>모델</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>vLLM (<code>vllm serve MODEL</code>)</td>
+<td><code>http://HOST:8000/v1</code></td>
+<td>서버에서 제공하는 모델 이름(예시 <code>Qwen/Qwen3-8B</code>)</td>
+</tr>
+<tr>
+<td>LM Studio(Developer → Start server)</td>
+<td><code>http://HOST:1234/v1</code></td>
+<td>LM Studio의 모델 식별자</td>
+</tr>
+<tr>
+<td>llama.cpp <code>llama-server</code></td>
+<td><code>http://HOST:8080/v1</code></td>
+<td>임의의 이름(모델 한 개만 제공)</td>
+</tr>
+</tbody>
+</table>
+<p>기본 URL은 대개 <code>/v1</code>으로 끝납니다. <code>/chat/completions</code>로 끝나는 주소를 붙여 넣으면 Vaundro가 끝부분을 자동으로 제거합니다.</p>
+<h2 id="which-model">어떤 모델을 선택해야 하나요?</h2>
+<p>Vaundro는 정해진 구조의 JSON과 원문을 그대로 옮긴 인용문을 요청합니다. 대형 모델은 이 작업을 잘 수행합니다. 소형 모델(매개변수 약 7B 미만)은 형식을 지키지 않거나 인용문을 바꾸는 경우가 더 많습니다.</p>
+<p>Vaundro는 다음과 같이 처리합니다.</p>
+<ul>
+<li>모든 답변이 지정된 형식과 일치하는지 확인합니다. 형식이 다르면 ‘잘못된 형식으로 응답했습니다’라는 오류를 표시하고 아무것도 저장하지 않습니다. 다시 시도하거나 더 큰 모델을 사용하세요.</li>
+<li>인용문을 하나씩 녹취록에서 찾습니다. 원문에 없는 인용문에는 경고가 표시되며 하이라이트로 저장할 수 없습니다. 답변과 요약에는 찾지 못한 인용문 수가 표시됩니다. 구절 번호가 틀려도 실제 발언이라면 찾아냅니다.</li>
+<li>프로젝트의 어느 하이라이트와도 연결되지 않는 주제는 제외하고 화면에 안내를 표시합니다.</li>
+<li>추론 모델의 <code>&lt;think&gt;…&lt;/think&gt;</code> 내용과 JSON을 감싼 코드 블록 구분 기호는 무시합니다.</li>
+</ul>
+<p>다음 두 가지도 확인하세요.</p>
+<ul>
+<li><strong>컨텍스트 창</strong> · 질의응답 단계에서는 <code>AI_MAX_INPUT_CHARS</code>(기본값 400,000자, 약 100,000토큰) 한도 내에서 인터뷰 전체를 전송합니다. 로컬 모델은 기본 컨텍스트 창이 훨씬 작은 경우가 많아(구버전 Ollama는 4,096토큰) 인터뷰가 중간에 잘릴 수 있습니다. 모델의 컨텍스트 창을 늘리고(<code>OLLAMA_CONTEXT_LENGTH=32768</code> 또는 Modelfile의 <code>num_ctx</code>) 토큰당 약 3자를 기준으로 <code>AI_MAX_INPUT_CHARS</code>를 그에 맞게 낮추세요.</li>
+<li><strong>속도</strong> · CPU에서 로컬 모델을 실행하면 답변 하나에 몇 분이 걸릴 수 있습니다. Vaundro의 대기 시간은 <code>AI_TIMEOUT_SECONDS</code>(기본값 600초)로 설정합니다.</li>
+</ul>
+    </article>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <div class="foot-grid">
+        <div class="foot-brand">
+          <a class="logo" href="/ko/" aria-label="Vaundro 홈">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>
+            Vaundro
+          </a>
+          <p>직접 운영할 수 있는 고객 인터뷰 저장소입니다. 무료로 직접 호스팅하거나 Vaundro에 운영을 맡기세요.</p>
+          <p><a href="mailto:hello@vaundro.com">hello@vaundro.com</a></p>
+        </div>
+        <nav class="foot-cols" aria-label="사이트">
+          <div>
+            <h2>제품</h2>
+            <ul>
+              <li><a href="https://demo.vaundro.com/">데모 체험</a></li>
+              <li><a href="/ko/#pricing">요금제</a></li>
+              <li><a href="/ko/get">Vaundro 시작하기</a></li>
+              <li><a href="/en/roadmap">로드맵</a></li>
+              <li><a href="/en/about">소개</a></li>
+              <li><a href="https://app.vaundro.com/login">로그인</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>활용 사례</h2>
+            <ul>
+              <li><a href="/ko/self-hosted-qualitative-research-software">자체 서버에서 정성 리서치 진행하기</a></li>
+              <li><a href="/ko/customer-interview-analysis-software">고객 인터뷰 분석</a></li>
+              <li><a href="/ko/free-ux-research-repository">무료 UX 인터뷰 저장소</a></li>
+              <li><a href="/ko/self-hosted-interview-transcription">자체 서버에서 녹취록 만들기</a></li>
+              <li><a href="/ko/mcp-user-research">Claude에서 인터뷰 활용하기</a></li>
+              <li><a href="/ko/on-premise-research-repository">자체 서버에 인터뷰 데이터 보관하기</a></li>
+              <li><a href="/ko/redact-interview-data-before-ai">AI에 보내기 전 개인정보 가리기</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>비교</h2>
+            <ul>
+              <li><a href="/ko/dovetail-alternative">Vaundro와 Dovetail 비교</a></li>
+              <li><a href="/ko/migrate-from-dovetail">Dovetail에서 옮겨 오기</a></li>
+              <li><a href="/ko/dovetail-ai-credits">Dovetail AI 크레딧 알아보기</a></li>
+              <li><a href="/ko/open-source-dovetail-alternatives">오픈 소스 대안</a></li>
+              <li><a href="/ko/vs-condens-aurelius">Condens 및 Aurelius와 비교</a></li>
+              <li><a href="/ko/vs-marvin">Marvin과 비교</a></li>
+              <li><a href="/ko/vs-looppanel">Looppanel과 비교</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>자료실</h2>
+            <ul>
+              <li><a href="/ko/docs/">문서</a></li>
+              <li><a href="/en/docs/installation">Vaundro 설치하기</a></li>
+              <li><a href="/ko/docs/faq">자주 묻는 질문</a></li>
+              <li><a href="/ko/dovetail-export-converter">Dovetail 내보내기 파일 변환기</a></li>
+              <li><a href="/ko/research-repository-pricing">리서치 도구 요금 비교</a></li>
+              <li><a href="/en/security">보안</a></li>
+              <li><a href="/ko/data">데이터 처리</a></li>
+              <li><a href="https://github.com/launchtik/vaundro">GitHub 소스 코드</a></li>
+            </ul>
+          </div>
+        </nav>
+      </div>
+      <div class="foot-base">
+        <p>AGPL-3.0 라이선스로 공개한 오픈 소스 소프트웨어입니다.</p>
+        <nav aria-label="법적 고지">
+          <a href="/terms">이용약관</a> <a href="/privacy-policy">개인정보 처리방침</a> <a href="/dpa">DPA</a> <a href="/privacy">대기자 명단 개인정보 처리 안내</a>
+        </nav>
+      </div>
+    </div>
+  </footer>
+  <script src="/smooth-scroll.js?v=8cbf6033" defer></script>
+  <script src="/pages.js?v=8cbf6033" defer></script>
+</body>
+</html>

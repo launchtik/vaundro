@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vaundro로 자료 가져오기 및 이전하기 · Vaundro 문서</title>
+  <meta name="description" content="녹취록 파일을 올리거나 본문을 붙여 넣을 수 있습니다. 녹음·녹화 파일을 올리면 자체 서버에서 녹취록을 만듭니다. 하이라이트와 태그는 Dovetail의…">
+  <link rel="canonical" href="https://vaundro.com/ko/docs/imports">
+  <meta property="og:title" content="Vaundro로 자료 가져오기 및 이전하기 · Vaundro 문서">
+  <meta property="og:description" content="녹취록 파일을 올리거나 본문을 붙여 넣을 수 있습니다. 녹음·녹화 파일을 올리면 자체 서버에서 녹취록을 만듭니다. 하이라이트와 태그는 Dovetail의…">
+  <meta property="og:url" content="https://vaundro.com/ko/docs/imports">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Vaundro">
+  <meta property="og:image" content="https://vaundro.com/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Vaundro | 모든 고객 인터뷰를 우리 팀이 관리하는 한곳에 모으는 오픈 소스 인터뷰 저장소">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="/style.css?v=8cbf6033">
+  <link rel="stylesheet" href="/pages.css?v=8cbf6033">
+  <meta name="vaundro-counter" content="https://demo.vaundro.com/e">
+  <meta name="vaundro-counter" content="https://app.vaundro.com/e">
+  <script src="/count.js" defer></script>
+  <link rel="stylesheet" href="/docs/docs.css">
+  <link rel="stylesheet" href="/i18n.css?v=2d5fe30a">
+  <link rel="alternate" hreflang="en" href="https://vaundro.com/en/docs/imports">
+  <link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/docs/imports">
+  <link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/docs/imports">
+</head>
+<body class="subpage">
+  <header class="top page">
+    <div class="wrap row">
+      <a class="logo" href="/ko/" aria-label="Vaundro 홈">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>
+        Vaundro
+      </a>
+      <nav aria-label="주요 메뉴">
+        <a href="/ko/#pricing">요금제</a> <a href="/en/security">보안</a> <a href="/ko/docs/" aria-current="page">문서</a> <a href="https://github.com/launchtik/vaundro">GitHub</a> <a href="https://app.vaundro.com/signup">무료 체험 시작</a> <a class="btn primary" href="https://demo.vaundro.com/">데모 체험하기</a>
+        <div class="lang-switch" role="group" aria-label="언어"><a class="keep" href="/en/docs/imports" hreflang="en" lang="en" translate="no">EN</a><a class="keep" lang="ko" aria-current="true" translate="no">KO</a></div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap docs">
+    <nav class="docs-nav" aria-label="가이드">
+      <p>시작하기</p>
+      <ul>
+        <li><a href="/ko/docs/hosted-guide">app.vaundro.com에서 Vaundro 사용하기</a></li>
+        <li><a href="/ko/docs/faq">자주 묻는 질문</a></li>
+      </ul>
+      <p>설치 및 운영</p>
+      <ul>
+        <li><a href="/en/docs/installation">Vaundro 설치하기</a></li>
+        <li><a href="/ko/docs/configuration">환경 설정</a></li>
+        <li><a href="/ko/docs/email">이메일</a></li>
+        <li><a href="/ko/docs/notifications">이메일 알림 설정</a></li>
+        <li><a href="/en/docs/updating">Vaundro 업데이트</a></li>
+        <li><a href="/ko/docs/backups">백업 및 복원</a></li>
+        <li><a href="/ko/docs/webhooks">웹훅</a></li>
+        <li><a href="/ko/docs/tag-rules">태그 규칙</a></li>
+        <li><a href="/ko/docs/automations">자동화</a></li>
+        <li><a href="/ko/docs/redaction">민감한 정보 가리기</a></li>
+        <li><a href="/ko/docs/tag-suggestions">추천 태그</a></li>
+        <li><a href="/ko/docs/collections">컬렉션</a></li>
+        <li><a href="/ko/docs/recycle-bin">휴지통 및 버전 기록</a></li>
+        <li><a href="/ko/docs/keyboard-shortcuts">키보드 단축키</a></li>
+        <li><a href="/ko/docs/alerts">이메일로 알림 받기</a></li>
+        <li><a href="/ko/docs/error-reports">오류 보고</a></li>
+        <li><a href="/ko/docs/admin-dashboard">운영자 대시보드</a></li>
+        <li><a href="/ko/docs/troubleshooting">문제 해결</a></li>
+      </ul>
+      <p>AI 및 녹취록 생성</p>
+      <ul>
+        <li><a href="/ko/docs/ai-providers">AI 제공업체</a></li>
+        <li><a href="/ko/docs/local-ai">로컬 AI</a></li>
+        <li><a href="/ko/docs/transcription">자체 서버에서 녹음·녹화 파일로 녹취록 만들기</a></li>
+        <li><a href="/ko/docs/search-by-meaning">의미 검색</a></li>
+        <li><a href="/ko/docs/semantic-search">의미 검색 모델 벤치마크</a></li>
+        <li><a href="/ko/docs/team-ai">팀 AI 기록, 지침 및 질문 템플릿</a></li>
+      </ul>
+      <p>리서치 자료 가져오기 및 내보내기</p>
+      <ul>
+        <li><a href="/ko/docs/imports" aria-current="page">Vaundro로 데이터 가져오기 및 이전</a></li>
+        <li><a href="/ko/docs/export-import">워크스페이스 내보내기 및 가져오기</a></li>
+        <li><a href="/ko/docs/recorder-formats">통화 녹음 및 회의 기록 도구에서 내보낸 파일</a></li>
+        <li><a href="/ko/docs/mcp">Claude에서 인터뷰 활용하기(MCP)</a></li>
+        <li><a href="/ko/docs/api">API</a></li>
+      </ul>
+      <p>기타 가이드</p>
+      <ul>
+        <li><a href="/ko/docs/accessibility">접근성 검토</a></li>
+        <li><a href="/ko/docs/client-portals">고객 포털</a></li>
+        <li><a href="/ko/docs/comments">댓글, 멘션 및 받은 편지함</a></li>
+        <li><a href="/ko/docs/decisions">의사 결정 노트</a></li>
+        <li><a href="/ko/docs/integrations">연동</a></li>
+        <li><a href="/ko/docs/organization">조직 관리자(Business)</a></li>
+        <li><a href="/ko/docs/reports">리서치 보고서</a></li>
+        <li><a href="/ko/docs/retention">보관 규칙</a></li>
+        <li><a href="/ko/docs/roles">역할</a></li>
+        <li><a href="/ko/docs/support">도움말 및 지원 요청</a></li>
+      </ul>
+    </nav>
+    <article class="prose">
+      <p class="crumb"><a href="/ko/docs/">Docs</a></p>
+      <h1>Vaundro로 데이터 가져오기 및 이전</h1>
+<p>녹취록 파일을 올리거나 본문을 붙여 넣을 수 있습니다. 녹음·녹화 파일을 올리면 Vaundro가 <a href="/ko/docs/transcription">자체 서버에서 녹취록을 만듭니다</a>. 하이라이트와 태그는 Dovetail의 하이라이트 CSV에서 가져올 수 있습니다.</p>
+<h2 id="transcript-files">녹취록 파일</h2>
+<p>프로젝트 페이지의 <strong>업로드</strong>에서 파일을 하나씩 또는 여러 개씩 올릴 수 있습니다(파일당 최대 5 MB).</p>
+<table>
+<thead>
+<tr>
+<th>형식</th>
+<th>인식 방식</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>.vtt</code>, <code>.srt</code></td>
+<td>타임스탬프와 화자 이름이 포함된 자막</td>
+</tr>
+<tr>
+<td><code>.docx</code>, <code>.txt</code>, <code>.md</code></td>
+<td>텍스트. ‘이름: 내용’ 형식의 줄과 ‘이름 0:03’ 형식의 머리글에서 화자를 인식합니다.</td>
+</tr>
+<tr>
+<td><code>.json</code>, <code>.csv</code></td>
+<td>Fireflies에서 내보낸 파일과 저장한 Fathom 녹취록 JSON 등 구조화된 녹취록</td>
+</tr>
+</tbody>
+</table>
+<p>파일에 화자, 타임스탬프, 제목, 날짜가 있으면 그대로 유지됩니다. 입력란에 녹취록을 붙여 넣어도 같은 형식을 인식합니다.</p>
+<h3 id="duplicates-and-the-preview">중복 확인과 미리 보기</h3>
+<p>공백과 대소문자를 제외한 내용이 프로젝트에 있는 인터뷰나 함께 올리는 다른 파일과 같으면 해당 파일을 바로 추가하지 않습니다. 대신 미리 보기 화면에서 전체 파일의 화자, 길이, 경고를 보여 줍니다. 중복 파일은 선택이 해제되고 옆에 <strong>그래도 추가</strong>가 표시되므로 직접 선택해야 사본이 추가됩니다. 기존 내용을 붙여 넣어도 같은 화면이 열립니다. 업로드할 때마다 미리 보려면 <strong>추가 전 파일 확인</strong>을 선택하세요. 기존 인터뷰와 이름만 같고 내용이 다른 파일은 안내와 함께 추가됩니다. 미리 보기에서 대기 중인 파일은 최대 하루 동안 보관합니다.</p>
+<h3 id="the-report-and-undo">가져오기 결과 확인 및 실행 취소</h3>
+<p>파일 업로드와 Dovetail 가져오기는 실행할 때마다 한 건씩 <strong>가져오기 내역</strong>(<code>/p/{project}/imports</code>)에 기록됩니다. 상세 화면에서 추가된 항목, 중복으로 건너뛴 항목과 해당 원본 인터뷰 링크, 파일 또는 행별 실패 이유를 확인할 수 있습니다.</p>
+<p><strong>가져오기 취소</strong>를 누르면 해당 작업으로 추가된 인터뷰와 그 이후 해당 인터뷰에 표시한 하이라이트, 가져온 하이라이트, 가져올 때 만든 태그 중 다른 곳에서 쓰이지 않는 태그가 모두 제거됩니다. 각 항목은 댓글과 함께 <a href="/ko/docs/recycle-bin">휴지통</a>으로 이동하므로 개별적으로 복원할 수 있습니다. 버전 기록은 유지되며 인터뷰를 복원하면 기록도 함께 돌아옵니다. 편집자 이상 권한이 있으면 가져오기를 취소할 수 있습니다.</p>
+<h2 id="from-a-call-recorder-or-note-taker">통화 녹음 도구 또는 회의 기록 도구에서 가져오기</h2>
+<table>
+<thead>
+<tr>
+<th>도구</th>
+<th>준비할 자료</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Zoom</td>
+<td>클라우드 녹화본의 <code>.vtt</code> 녹취록</td>
+</tr>
+<tr>
+<td>Microsoft Teams</td>
+<td><code>.vtt</code>, <code>.docx</code> 또는 복사한 녹취록</td>
+</tr>
+<tr>
+<td>Google Meet</td>
+<td>녹취록 문서를 <code>.docx</code> 또는 <code>.txt</code>로 내려받은 파일</td>
+</tr>
+<tr>
+<td>Otter</td>
+<td>화자 이름과 타임스탬프 표시를 켜고 저장한 <code>.txt</code>, <code>.docx</code> 또는 <code>.srt</code> 파일</td>
+</tr>
+<tr>
+<td>Fathom</td>
+<td><strong>Copy Transcript</strong>를 누른 뒤 붙여 넣거나 <code>.txt</code>로 업로드하세요. 저장해 둔 Fathom 녹취록 JSON 응답을 올릴 수도 있습니다.</td>
+</tr>
+<tr>
+<td>Fireflies</td>
+<td>화자 표시와 타임스탬프가 포함된 <code>.json</code>, <code>.csv</code>, <code>.md</code>, <code>.docx</code> 또는 <code>.srt</code> 파일</td>
+</tr>
+<tr>
+<td>Grain</td>
+<td>AI용으로 최적화된 Markdown 또는 <code>.md</code>, <code>.docx</code>, <code>.srt</code>, <code>.vtt</code> 형식의 녹취록. 일괄 다운로드한 파일은 먼저 압축을 푸세요.</td>
+</tr>
+<tr>
+<td>Granola</td>
+<td><code>.docx</code> 파일 또는 <code>[00:00:00] Name: text</code> 형식의 줄이 있는 복사한 텍스트</td>
+</tr>
+<tr>
+<td>tl;dv</td>
+<td><strong>Copy transcript</strong>를 누른 뒤 붙여 넣거나 <code>.txt</code>로 업로드</td>
+</tr>
+<tr>
+<td>Tactiq</td>
+<td><code>.txt</code>로 내려받은 파일</td>
+</tr>
+</tbody>
+</table>
+<p>업로드한 파일이나 붙여 넣은 텍스트에서 자료를 가져옵니다. 미리 보기에서 화자와 시간을 확인하세요. 각 형식의 출처와 아직 검증하지 않은 형식은 <a href="/ko/docs/recorder-formats">recorder-formats.md</a>에 나와 있습니다.</p>
+<h2 id="from-dovetail">Dovetail에서 가져오기</h2>
+<p>Vaundro로 이전하려면 프로젝트의 녹취록은 <code>.vtt</code> 파일로, 하이라이트는 CSV로 내려받으세요.</p>
+<ol>
+<li>Vaundro에서 프로젝트를 만들고 <code>.vtt</code> 파일을 올리세요.</li>
+<li>프로젝트 페이지의 <strong>Dovetail에서 가져오기</strong>에서 하이라이트 CSV를 선택하세요. <strong>먼저 미리 보기</strong>를 켜 둔 상태에서 저장될 내용을 확인한 뒤 미리 보기 화면의 <strong>가져오기</strong>를 누르세요.</li>
+<li>미리 보기에서 하이라이트 본문 열을 찾지 못하면 열 연결 입력란에 파일의 열 이름을 직접 입력하고 다시 시도하세요.</li>
+</ol>
+<p>CSV 행에 녹취록 제목이나 파일 이름이 있거나 인용문이 한 녹취록에서만 발견되면 해당 구절에 하이라이트가 표시됩니다. 그 외에는 출처를 기재한 미연결 하이라이트로 보관하며, 미리 보기에 연결하지 못한 이유가 표시됩니다(해당 이름의 인터뷰 없음, 인용문 없음, 여러 인터뷰에서 발견). CSV에 인터뷰 이름이 다르게 적혀 있다면 미리 보기의 <strong>출처와 인터뷰 연결</strong>에서 이름별로 인터뷰를 선택한 뒤 <strong>다시 미리 보기</strong>를 눌러 확인하세요. 녹취록에 인용문의 시간 정보가 없으면 CSV의 시작 및 종료 시간 열을 읽습니다.</p>
+<p>같은 파일을 다시 가져와도 중복으로 추가되지 않습니다. 이전에 가져온 행, 파일에서 반복되는 행, 같은 위치에 이미 하이라이트가 표시된 인용문은 목록에 표시하고 건너뜁니다. 다시 추가하려면 <strong>기존 하이라이트 포함</strong>을 선택하세요.</p>
+<p>하이라이트 CSV 읽기 기능은 <strong>실제로 내보낸 파일로는 아직 검증하지 않았습니다</strong>. 열 제목이 다르면 미리 보기에서 직접 열을 연결할 수 있습니다. <a href="https://github.com/launchtik/vaundro/blob/main/docs/dovetail-import-validation.md">Dovetail 가져오기 검증</a></p>
+<h2 id="in-the-api">API 사용법</h2>
+<ul>
+<li><code>POST /api/v1/projects/{project_id}/transcripts/upload-batch</code>는 한 번의 요청을 가져오기 한 건으로 처리합니다. 중복 항목에는 <code>skipped: true</code>와 <code>duplicate_of</code>가 반환되고 <code>error</code>에 이유가 표시됩니다. 중복이어도 추가하려면 <code>duplicates=allow</code>를, 저장 없이 파일만 확인하려면 <code>dry_run=true</code>를 보내세요. 각 결과에는 <code>batch_id</code>, <code>speakers</code>, <code>length_ms</code>가 포함됩니다.</li>
+<li><code>POST .../transcripts/upload</code>와 <code>POST .../transcripts</code>(붙여넣기)는 프로젝트에 이미 있는 텍스트에 대해 <strong>409</strong>를 반환합니다. 그래도 추가하려면 <code>allow_duplicate=true</code>를 보내세요.</li>
+<li><code>POST .../imports/dovetail-csv</code>의 결과에는 <code>duplicates</code>, <code>unmatched</code>(항목별 이유 포함), <code>sources</code>, <code>times_kept</code>, <code>batch_id</code>가 추가됩니다. 선택 사항으로 <code>allow_duplicates=true</code>와 <code>source_map</code>(CSV의 출처 이름을 인터뷰 ID에 연결하는 JSON)을 보낼 수 있습니다.</li>
+<li><code>GET .../imports</code>, <code>GET .../imports/{batch_id}</code> 및 <code>POST .../imports/{batch_id}/undo</code>.</li>
+</ul>
+<h2 id="recordings">녹음·녹화 파일</h2>
+<p>오디오나 동영상 파일을 올리면 Vaundro가 자체 서버에서 화자를 구분해 녹취록을 만듭니다. 직접 켜기 전에는 이 기능이 꺼져 있습니다. <a href="/ko/docs/transcription">transcription.md</a>를 참고하세요.</p>
+<h2 id="moving-between-vaundro-servers">Vaundro 서버 간 이전</h2>
+<p>소유자는 워크스페이스를 zip 파일로 내보내 다른 Vaundro 서버의 빈 워크스페이스로 가져올 수 있습니다. 호스팅형 서비스와 자체 호스팅 서버 모두 지원합니다. <a href="/ko/docs/export-import">export-import.md</a>를 참고하세요. 서버 전체를 옮기려면 데이터베이스를 <a href="/ko/docs/backups">백업하고 복원</a>하세요.</p>
+    </article>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <div class="foot-grid">
+        <div class="foot-brand">
+          <a class="logo" href="/ko/" aria-label="Vaundro 홈">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>
+            Vaundro
+          </a>
+          <p>직접 운영할 수 있는 고객 인터뷰 저장소입니다. 무료로 직접 호스팅하거나 Vaundro에 운영을 맡기세요.</p>
+          <p><a href="mailto:hello@vaundro.com">hello@vaundro.com</a></p>
+        </div>
+        <nav class="foot-cols" aria-label="사이트">
+          <div>
+            <h2>제품</h2>
+            <ul>
+              <li><a href="https://demo.vaundro.com/">데모 체험</a></li>
+              <li><a href="/ko/#pricing">요금제</a></li>
+              <li><a href="/ko/get">Vaundro 시작하기</a></li>
+              <li><a href="/en/roadmap">로드맵</a></li>
+              <li><a href="/en/about">소개</a></li>
+              <li><a href="https://app.vaundro.com/login">로그인</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>활용 사례</h2>
+            <ul>
+              <li><a href="/ko/self-hosted-qualitative-research-software">자체 서버에서 정성 리서치 진행하기</a></li>
+              <li><a href="/ko/customer-interview-analysis-software">고객 인터뷰 분석</a></li>
+              <li><a href="/ko/free-ux-research-repository">무료 UX 인터뷰 저장소</a></li>
+              <li><a href="/ko/self-hosted-interview-transcription">자체 서버에서 녹취록 만들기</a></li>
+              <li><a href="/ko/mcp-user-research">Claude에서 인터뷰 활용하기</a></li>
+              <li><a href="/ko/on-premise-research-repository">자체 서버에 인터뷰 데이터 보관하기</a></li>
+              <li><a href="/ko/redact-interview-data-before-ai">AI에 보내기 전 개인정보 가리기</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>비교</h2>
+            <ul>
+              <li><a href="/ko/dovetail-alternative">Vaundro와 Dovetail 비교</a></li>
+              <li><a href="/ko/migrate-from-dovetail">Dovetail에서 옮겨 오기</a></li>
+              <li><a href="/ko/dovetail-ai-credits">Dovetail AI 크레딧 알아보기</a></li>
+              <li><a href="/ko/open-source-dovetail-alternatives">오픈 소스 대안</a></li>
+              <li><a href="/ko/vs-condens-aurelius">Condens 및 Aurelius와 비교</a></li>
+              <li><a href="/ko/vs-marvin">Marvin과 비교</a></li>
+              <li><a href="/ko/vs-looppanel">Looppanel과 비교</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>자료실</h2>
+            <ul>
+              <li><a href="/ko/docs/">문서</a></li>
+              <li><a href="/en/docs/installation">Vaundro 설치하기</a></li>
+              <li><a href="/ko/docs/faq">자주 묻는 질문</a></li>
+              <li><a href="/ko/dovetail-export-converter">Dovetail 내보내기 파일 변환기</a></li>
+              <li><a href="/ko/research-repository-pricing">리서치 도구 요금 비교</a></li>
+              <li><a href="/en/security">보안</a></li>
+              <li><a href="/ko/data">데이터 처리</a></li>
+              <li><a href="https://github.com/launchtik/vaundro">GitHub 소스 코드</a></li>
+            </ul>
+          </div>
+        </nav>
+      </div>
+      <div class="foot-base">
+        <p>AGPL-3.0 라이선스로 공개한 오픈 소스 소프트웨어입니다.</p>
+        <nav aria-label="법적 고지">
+          <a href="/terms">이용약관</a> <a href="/privacy-policy">개인정보 처리방침</a> <a href="/dpa">DPA</a> <a href="/privacy">대기자 명단 개인정보 처리 안내</a>
+        </nav>
+      </div>
+    </div>
+  </footer>
+  <script src="/smooth-scroll.js?v=8cbf6033" defer></script>
+  <script src="/pages.js?v=8cbf6033" defer></script>
+</body>
+</html>

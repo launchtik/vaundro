@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>의미로 검색하기 · Vaundro 문서</title>
+  <meta name="description" content="단어 검색은 입력한 표현을 그대로 찾습니다. 의미 검색은 표현이 달라도 뜻이 비슷한 발언을 찾습니다. ‘너무 비싸요’로 검색하면 ‘가격 때문에 망설였어요’나…">
+  <link rel="canonical" href="https://vaundro.com/ko/docs/search-by-meaning">
+  <meta property="og:title" content="의미로 검색하기 · Vaundro 문서">
+  <meta property="og:description" content="단어 검색은 입력한 표현을 그대로 찾습니다. 의미 검색은 표현이 달라도 뜻이 비슷한 발언을 찾습니다. ‘너무 비싸요’로 검색하면 ‘가격 때문에 망설였어요’나…">
+  <meta property="og:url" content="https://vaundro.com/ko/docs/search-by-meaning">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Vaundro">
+  <meta property="og:image" content="https://vaundro.com/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Vaundro | 모든 고객 인터뷰를 우리 팀이 관리하는 한곳에 모으는 오픈 소스 인터뷰 저장소">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="/style.css?v=8cbf6033">
+  <link rel="stylesheet" href="/pages.css?v=8cbf6033">
+  <meta name="vaundro-counter" content="https://demo.vaundro.com/e">
+  <meta name="vaundro-counter" content="https://app.vaundro.com/e">
+  <script src="/count.js" defer></script>
+  <link rel="stylesheet" href="/docs/docs.css">
+  <link rel="stylesheet" href="/i18n.css?v=2d5fe30a">
+  <link rel="alternate" hreflang="en" href="https://vaundro.com/en/docs/search-by-meaning">
+  <link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/docs/search-by-meaning">
+  <link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/docs/search-by-meaning">
+</head>
+<body class="subpage">
+  <header class="top page">
+    <div class="wrap row">
+      <a class="logo" href="/ko/" aria-label="Vaundro 홈">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>
+        Vaundro
+      </a>
+      <nav aria-label="주요 메뉴">
+        <a href="/ko/#pricing">요금제</a> <a href="/en/security">보안</a> <a href="/ko/docs/" aria-current="page">문서</a> <a href="https://github.com/launchtik/vaundro">GitHub</a> <a href="https://app.vaundro.com/signup">무료 체험 시작</a> <a class="btn primary" href="https://demo.vaundro.com/">데모 체험하기</a>
+        <div class="lang-switch" role="group" aria-label="언어"><a class="keep" href="/en/docs/search-by-meaning" hreflang="en" lang="en" translate="no">EN</a><a class="keep" lang="ko" aria-current="true" translate="no">KO</a></div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap docs">
+    <nav class="docs-nav" aria-label="가이드">
+      <p>시작하기</p>
+      <ul>
+        <li><a href="/ko/docs/hosted-guide">app.vaundro.com에서 Vaundro 사용하기</a></li>
+        <li><a href="/ko/docs/faq">자주 묻는 질문</a></li>
+      </ul>
+      <p>설치 및 운영</p>
+      <ul>
+        <li><a href="/en/docs/installation">Vaundro 설치하기</a></li>
+        <li><a href="/ko/docs/configuration">환경 설정</a></li>
+        <li><a href="/ko/docs/email">이메일</a></li>
+        <li><a href="/ko/docs/notifications">이메일 알림 설정</a></li>
+        <li><a href="/en/docs/updating">Vaundro 업데이트</a></li>
+        <li><a href="/ko/docs/backups">백업 및 복원</a></li>
+        <li><a href="/ko/docs/webhooks">웹훅</a></li>
+        <li><a href="/ko/docs/tag-rules">태그 규칙</a></li>
+        <li><a href="/ko/docs/automations">자동화</a></li>
+        <li><a href="/ko/docs/redaction">민감한 정보 가리기</a></li>
+        <li><a href="/ko/docs/tag-suggestions">추천 태그</a></li>
+        <li><a href="/ko/docs/collections">컬렉션</a></li>
+        <li><a href="/ko/docs/recycle-bin">휴지통 및 버전 기록</a></li>
+        <li><a href="/ko/docs/keyboard-shortcuts">키보드 단축키</a></li>
+        <li><a href="/ko/docs/alerts">이메일로 알림 받기</a></li>
+        <li><a href="/ko/docs/error-reports">오류 보고</a></li>
+        <li><a href="/ko/docs/admin-dashboard">운영자 대시보드</a></li>
+        <li><a href="/ko/docs/troubleshooting">문제 해결</a></li>
+      </ul>
+      <p>AI 및 녹취록 생성</p>
+      <ul>
+        <li><a href="/ko/docs/ai-providers">AI 제공업체</a></li>
+        <li><a href="/ko/docs/local-ai">로컬 AI</a></li>
+        <li><a href="/ko/docs/transcription">자체 서버에서 녹음·녹화 파일로 녹취록 만들기</a></li>
+        <li><a href="/ko/docs/search-by-meaning" aria-current="page">의미 검색</a></li>
+        <li><a href="/ko/docs/semantic-search">의미 검색 모델 벤치마크</a></li>
+        <li><a href="/ko/docs/team-ai">팀 AI 기록, 지침 및 질문 템플릿</a></li>
+      </ul>
+      <p>리서치 자료 가져오기 및 내보내기</p>
+      <ul>
+        <li><a href="/ko/docs/imports">Vaundro로 데이터 가져오기 및 이전</a></li>
+        <li><a href="/ko/docs/export-import">워크스페이스 내보내기 및 가져오기</a></li>
+        <li><a href="/ko/docs/recorder-formats">통화 녹음 및 회의 기록 도구에서 내보낸 파일</a></li>
+        <li><a href="/ko/docs/mcp">Claude에서 인터뷰 활용하기(MCP)</a></li>
+        <li><a href="/ko/docs/api">API</a></li>
+      </ul>
+      <p>기타 가이드</p>
+      <ul>
+        <li><a href="/ko/docs/accessibility">접근성 검토</a></li>
+        <li><a href="/ko/docs/client-portals">고객 포털</a></li>
+        <li><a href="/ko/docs/comments">댓글, 멘션 및 받은 편지함</a></li>
+        <li><a href="/ko/docs/decisions">의사 결정 노트</a></li>
+        <li><a href="/ko/docs/integrations">연동</a></li>
+        <li><a href="/ko/docs/organization">조직 관리자(Business)</a></li>
+        <li><a href="/ko/docs/reports">리서치 보고서</a></li>
+        <li><a href="/ko/docs/retention">보관 규칙</a></li>
+        <li><a href="/ko/docs/roles">역할</a></li>
+        <li><a href="/ko/docs/support">도움말 및 지원 요청</a></li>
+      </ul>
+    </nav>
+    <article class="prose">
+      <p class="crumb"><a href="/ko/docs/">Docs</a></p>
+      <h1>의미 검색</h1>
+<p>단어 검색은 입력한 표현을 그대로 찾습니다. 의미 검색은 표현이 달라도 뜻이 비슷한 발언을 찾습니다. ‘너무 비싸요’로 검색하면 ‘가격 때문에 망설였어요’나 ‘제가 감당하기엔 부담스러웠어요’도 나옵니다. 검색 페이지의 <strong>검색 기준</strong>에서 ‘의미’를 선택하세요. 필터, 그룹화, 검색 저장은 두 방식에서 똑같이 작동합니다.</p>
+<p>의미가 가까운 순으로 결과를 보여 줍니다. 하이라이트는 원문과 리서치 노트를 함께 검색하고, 녹취록은 하이라이트가 없는 구절만 따로 보여 줍니다. ‘온보딩 과정의 불편’보다는 ‘처음 설정하는 데 너무 오래 걸렸어요’처럼 참여자가 실제로 했을 법한 말로 검색해 보세요.</p>
+<h2 id="how-it-works">사용 방법</h2>
+<p>인터뷰를 화자가 한 번에 말한 분량으로 나누고, 발언이 길면 약 1,200자씩 끊습니다. 이렇게 나눈 구절과 각 하이라이트(원문과 노트)를 벡터로 변환합니다. 벡터는 의미가 비슷한 글이 서로 가까이 놓이도록 표현한 숫자 목록입니다. 검색어도 같은 방식으로 벡터로 바꾼 뒤 가장 가까운 구절과 하이라이트부터 보여 줍니다.</p>
+<ul>
+<li><strong>내장 모델</strong>은 <a href="https://huggingface.co/BAAI/bge-small-en-v1.5">bge-small-en-v1.5</a>(MIT 라이선스)로, 서버 CPU에서 ONNX Runtime으로 실행됩니다. 인터뷰 본문은 서버 밖으로 전송되지 않습니다. 영어용 모델이라 한국어를 비롯한 다른 언어에서는 검색 정확도가 낮습니다. 모델 선정 이유는 <a href="/ko/docs/semantic-search">semantic-search.md</a>에서 확인하세요.</li>
+<li><strong>벡터</strong>는 <a href="https://github.com/pgvector/pgvector">pgvector</a>를 사용해 원본 인터뷰와 같은 Postgres 데이터베이스의 <code>meaning_items</code> 및 <code>meaning_vectors</code> 테이블에 저장합니다.</li>
+<li><strong>백그라운드 처리</strong> · 인터뷰나 하이라이트를 추가하거나 수정하면 약 1분 안에 벡터가 생성됩니다. 한 시간짜리 인터뷰에 필요한 CPU 시간은 약 2초입니다. 워크스페이스를 준비하는 동안 검색 페이지에 준비가 끝난 인터뷰 수가 표시되며, 이 인터뷰부터 검색할 수 있습니다.</li>
+<li><strong>수정</strong> · 인터뷰 본문을 고치거나 민감한 정보를 가릴 때, 또는 하이라이트의 구절이나 노트를 수정할 때 기존 벡터를 즉시 삭제하고 새로 만듭니다. 인터뷰를 삭제하면 벡터도 삭제됩니다. 사라진 내용은 검색 결과에 나오지 않습니다.</li>
+<li><strong>비공개 프로젝트</strong>는 단어 검색과 마찬가지로 접근 권한이 없는 사람에게 보이지 않습니다.</li>
+</ul>
+<p>벡터는 인터뷰에서 다시 생성하므로 워크스페이스 내보내기 파일이나 휴지통에 포함되지 않습니다.</p>
+<h2 id="the-owners-setting">소유자 설정</h2>
+<p>소유자는 워크스페이스의 <strong>AI 설정</strong>에서 의미 검색 방식을 선택할 수 있습니다.</p>
+<ul>
+<li><strong>내장 모델</strong>(기본값) · Vaundro 서버에서 실행합니다.</li>
+<li><strong>이 워크스페이스의 AI 서버</strong> · 워크스페이스에 등록한 AI 설정과 키로 OpenAI 호환 <code>/embeddings</code> 엔드포인트에 연결합니다. OpenAI, Azure OpenAI, Ollama, vLLM 등 같은 API를 지원하는 서비스를 쓸 수 있습니다. 임베딩 모델 이름을 입력하세요. 예를 들어 OpenAI에서는 <code>text-embedding-3-small</code>, Ollama에서는 <code>nomic-embed-text</code>을 사용합니다. 검색 준비를 위해 인터뷰 전체를 해당 서버로 보내고, 검색할 때마다 검색어를 전송합니다. Anthropic에는 임베딩 API가 없어 Anthropic을 쓰는 워크스페이스에서는 내장 모델을 사용합니다.</li>
+<li><strong>끄기</strong> · 워크스페이스의 벡터를 삭제합니다. 단어 검색은 계속 사용할 수 있습니다.</li>
+</ul>
+<p>모델을 바꾸면 백그라운드에서 워크스페이스를 다시 준비합니다. 이때 새 모델로 처리가 끝난 인터뷰부터 의미 검색이 가능하며, 모두 끝나면 이전 벡터를 삭제합니다. 워크스페이스에 연결한 AI 서버에 문제가 생기면 검색 페이지에 이유를 표시하고 15분 후 다시 시도합니다.</p>
+<p>API에서는 <code>GET</code> / <code>PUT /api/v1/workspaces/{id}/meaning-search</code>로 같은 설정을 조회하고 변경할 수 있습니다. <code>by=meaning</code>을 지정해 <code>GET /api/v1/workspaces/{id}/search</code> 또는 <code>GET /api/v1/projects/{id}/search</code>을 호출하면 의미 검색을 수행합니다. 이때 <code>rank</code>는 -1에서 1 사이의 유사도입니다.</p>
+<h2 id="running-your-own-copy">직접 운영하기</h2>
+<p>의미 검색을 사용하려면 서버에 다음 두 가지가 필요합니다.</p>
+<ol>
+<li><strong>Postgres의 pgvector</strong> · <code>docker-compose.yml</code>은 <code>pgvector/pgvector:pg16</code> 이미지를 사용합니다. 공식 <code>postgres:16</code> 이미지를 그대로 대체할 수 있고 기존 데이터도 유지됩니다. 이미 <code>postgres:16</code>을 사용 중이라면 이미지 이름만 바꾸고 다시 시작하세요. Railway의 Postgres 이미지에는 pgvector가 포함되어 있습니다. 데이터베이스 마이그레이션 0049에서 이 확장을 사용할 수 있으면 자동으로 켭니다. 당시 Postgres에 pgvector가 없었다면 설치한 뒤 <code>vaundro meaning setup</code>을 실행하세요.</li>
+<li><strong>내장 모델</strong>은 <code>meaning</code> 추가 패키지에 포함됩니다. Docker 이미지는 이 패키지를 포함하며 빌드할 때 모델(67MB)을 내려받습니다. 제외하려면 <code>--build-arg MEANING=false</code>로 빌드하세요. Docker 없이 설치할 때는 <code>pip install '.[meaning]'</code>과 <code>vaundro meaning download</code>를 실행하세요. 처음 의미 검색을 하거나 첫 인터뷰를 처리할 때 모델을 불러오며 메모리에 올라와 있는 동안 약 300MB를 사용합니다.</li>
+</ol>
+<p>둘 중 하나라도 없으면 의미 검색이 꺼진 상태로 유지되고 검색 페이지에 이유가 표시됩니다. 단어 검색은 그대로 작동합니다.</p>
+<table>
+<thead>
+<tr>
+<th>설정</th>
+<th>기본값</th>
+<th>기능</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>MEANING_SEARCH</code></td>
+<td><code>true</code></td>
+<td>이 서버의 의미 검색 사용 여부. <code>false</code>로 설정하면 모든 워크스페이스에서 꺼집니다.</td>
+</tr>
+<tr>
+<td><code>MEANING_MODEL_DIR</code></td>
+<td><code>/models/meaning</code></td>
+<td>내장 모델 저장 위치</td>
+</tr>
+<tr>
+<td><code>MEANING_THREADS</code></td>
+<td><code>2</code></td>
+<td>내장 모델에 할당할 CPU 스레드 수</td>
+</tr>
+<tr>
+<td><code>MEANING_BACKGROUND</code></td>
+<td><code>true</code></td>
+<td>백그라운드에서 인터뷰 검색 준비. 테스트할 때만 끄고 평소에는 켜 두세요.</td>
+</tr>
+</tbody>
+</table>
+<p>명령어</p>
+<ul>
+<li><code>vaundro meaning status</code>로 pgvector, 테이블, 모델이 있는지 확인하고 워크스페이스별 진행 상황을 볼 수 있습니다. <code>/healthz/meaning</code>에서는 워크스페이스 데이터를 제외한 서버 상태만 확인할 수 있습니다.</li>
+<li><code>vaundro meaning setup</code>은 pgvector를 나중에 설치한 경우 확장을 켜고 테이블을 만듭니다.</li>
+<li><code>vaundro meaning index</code>는 백그라운드 처리 대기 중인 항목을 지금 모두 처리합니다.</li>
+<li><code>vaundro meaning download</code>는 내장 모델을 내려받습니다.</li>
+</ul>
+<p>데모에서는 의미 검색을 지원하지 않습니다.</p>
+    </article>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <div class="foot-grid">
+        <div class="foot-brand">
+          <a class="logo" href="/ko/" aria-label="Vaundro 홈">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>
+            Vaundro
+          </a>
+          <p>직접 운영할 수 있는 고객 인터뷰 저장소입니다. 무료로 직접 호스팅하거나 Vaundro에 운영을 맡기세요.</p>
+          <p><a href="mailto:hello@vaundro.com">hello@vaundro.com</a></p>
+        </div>
+        <nav class="foot-cols" aria-label="사이트">
+          <div>
+            <h2>제품</h2>
+            <ul>
+              <li><a href="https://demo.vaundro.com/">데모 체험</a></li>
+              <li><a href="/ko/#pricing">요금제</a></li>
+              <li><a href="/ko/get">Vaundro 시작하기</a></li>
+              <li><a href="/en/roadmap">로드맵</a></li>
+              <li><a href="/en/about">소개</a></li>
+              <li><a href="https://app.vaundro.com/login">로그인</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>활용 사례</h2>
+            <ul>
+              <li><a href="/ko/self-hosted-qualitative-research-software">자체 서버에서 정성 리서치 진행하기</a></li>
+              <li><a href="/ko/customer-interview-analysis-software">고객 인터뷰 분석</a></li>
+              <li><a href="/ko/free-ux-research-repository">무료 UX 인터뷰 저장소</a></li>
+              <li><a href="/ko/self-hosted-interview-transcription">자체 서버에서 녹취록 만들기</a></li>
+              <li><a href="/ko/mcp-user-research">Claude에서 인터뷰 활용하기</a></li>
+              <li><a href="/ko/on-premise-research-repository">자체 서버에 인터뷰 데이터 보관하기</a></li>
+              <li><a href="/ko/redact-interview-data-before-ai">AI에 보내기 전 개인정보 가리기</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>비교</h2>
+            <ul>
+              <li><a href="/ko/dovetail-alternative">Vaundro와 Dovetail 비교</a></li>
+              <li><a href="/ko/migrate-from-dovetail">Dovetail에서 옮겨 오기</a></li>
+              <li><a href="/ko/dovetail-ai-credits">Dovetail AI 크레딧 알아보기</a></li>
+              <li><a href="/ko/open-source-dovetail-alternatives">오픈 소스 대안</a></li>
+              <li><a href="/ko/vs-condens-aurelius">Condens 및 Aurelius와 비교</a></li>
+              <li><a href="/ko/vs-marvin">Marvin과 비교</a></li>
+              <li><a href="/ko/vs-looppanel">Looppanel과 비교</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>자료실</h2>
+            <ul>
+              <li><a href="/ko/docs/">문서</a></li>
+              <li><a href="/en/docs/installation">Vaundro 설치하기</a></li>
+              <li><a href="/ko/docs/faq">자주 묻는 질문</a></li>
+              <li><a href="/ko/dovetail-export-converter">Dovetail 내보내기 파일 변환기</a></li>
+              <li><a href="/ko/research-repository-pricing">리서치 도구 요금 비교</a></li>
+              <li><a href="/en/security">보안</a></li>
+              <li><a href="/ko/data">데이터 처리</a></li>
+              <li><a href="https://github.com/launchtik/vaundro">GitHub 소스 코드</a></li>
+            </ul>
+          </div>
+        </nav>
+      </div>
+      <div class="foot-base">
+        <p>AGPL-3.0 라이선스로 공개한 오픈 소스 소프트웨어입니다.</p>
+        <nav aria-label="법적 고지">
+          <a href="/terms">이용약관</a> <a href="/privacy-policy">개인정보 처리방침</a> <a href="/dpa">DPA</a> <a href="/privacy">대기자 명단 개인정보 처리 안내</a>
+        </nav>
+      </div>
+    </div>
+  </footer>
+  <script src="/smooth-scroll.js?v=8cbf6033" defer></script>
+  <script src="/pages.js?v=8cbf6033" defer></script>
+</body>
+</html>

@@ -34,8 +34,8 @@
     "dateModified": "2026-12-22"
   }
   </script>
-  <link rel="stylesheet" href="style.css?v=3ad7d3de">
-  <link rel="stylesheet" href="pages.css?v=3ad7d3de">
+  <link rel="stylesheet" href="style.css?v=8cbf6033">
+  <link rel="stylesheet" href="pages.css?v=8cbf6033">
   <!-- release:if analytics | app_counter_url=https://app.vaundro.com/e | counter_url=https://demo.vaundro.com/e
   <meta name="vaundro-counter" content="{{counter_url}}">
   <meta name="vaundro-counter" content="{{app_counter_url}}">
@@ -84,7 +84,37 @@
 
     <section class="wrap vs-sec" aria-labelledby="conv-title">
       <h2 class="big" id="conv-title">Convert a file</h2>
-      <form id="conv" class="tool" novalidate>
+      <form id="conv" class="tool" novalidate
+            data-t-label-text="Highlight text (needed)"
+            data-t-label-title="Title"
+            data-t-label-tags="Tags"
+            data-t-label-transcript="Interview or note name"
+            data-t-label-note="Description"
+            data-t-label-participant="Participant"
+            data-t-label-id="Dovetail id"
+            data-t-label-url="Link"
+            data-t-label-created="Created"
+            data-t-label-start="Start time"
+            data-t-label-end="End time"
+            data-t-not-in-file="Not in this file"
+            data-t-no-name="(no name)"
+            data-t-cant-read="Couldn&#x27;t read {name}."
+            data-t-no-text="No highlights with text in this file. Pick the column that holds the quotes."
+            data-t-highlights-one="{n} highlight"
+            data-t-highlights-many="{n} highlights"
+            data-t-tags-one="{n} tag"
+            data-t-tags-many="{n} tags"
+            data-t-skipped-one="{n} row had no highlight text and was left out."
+            data-t-skipped-many="{n} rows had no highlight text and were left out."
+            data-t-unnamed-one="{n} highlight names no interview. Add the notes file to fill in names, or Vaundro will place it by finding the quote."
+            data-t-unnamed-many="{n} highlights name no interview. Add the notes file to fill in names, or Vaundro will place them by finding the quote."
+            data-t-summary="{highlights}, {tags}."
+            data-t-choose="Choose your Dovetail export first."
+            data-t-bad-json-highlights="The highlights file isn&#x27;t valid JSON."
+            data-t-bad-json-notes="The notes file isn&#x27;t valid JSON."
+            data-t-no-text-column="Couldn&#x27;t tell which column holds the highlight text. Pick it below."
+            data-t-empty="This file is empty."
+            data-t-no-api-highlights="No highlights found. Use the JSON that Dovetail&#x27;s API returns for GET /v1/highlights.">
         <div class="tool-files">
           <label for="conv-file"><strong>Your Dovetail export</strong>
             <span>A highlights CSV from Dovetail, or the JSON its API returns for highlights.</span></label>
@@ -248,7 +278,7 @@
       </div>
     </div>
   </footer>
-  <script src="smooth-scroll.js?v=3ad7d3de" defer></script>
+  <script src="smooth-scroll.js?v=8cbf6033" defer></script>
   <script src="/dovetail-convert.js" defer></script>
 </body>
 </html>

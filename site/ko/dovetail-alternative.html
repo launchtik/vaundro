@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dovetail과 오픈 소스 대안 Vaundro 비교</title>
+  <meta name="description" content="오픈 소스 Vaundro와 Dovetail의 요금, AI 비용, 자체 호스팅 지원 여부와 기능을 비교합니다. Vaundro가 아직 지원하지 않는 기능도 정리했습니다. 2026년 12월 13일 확인.">
+  <link rel="canonical" href="https://vaundro.com/ko/dovetail-alternative">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Vaundro">
+  <meta property="og:title" content="Vaundro와 Dovetail 비교 – 사용자 리서치를 위한 오픈 소스 대안의 장단점">
+  <meta property="og:description" content="오픈 소스 사용자 인터뷰 저장소 Vaundro와 Dovetail의 요금, AI 비용, 자체 호스팅 지원 여부와 기능을 비교합니다. Vaundro가 아직 지원하지 않는 기능도 정리했습니다. 2026년 12월 13일 확인.">
+  <meta property="og:url" content="https://vaundro.com/ko/dovetail-alternative">
+  <meta property="og:image" content="https://vaundro.com/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Vaundro | 모든 고객 인터뷰를 우리 팀이 관리하는 한곳에 모으는 오픈 소스 인터뷰 저장소">
+  <meta name="twitter:card" content="summary_large_image">
+  <!-- Structured data for search engines and AI assistants; the full entry is on the home page. -->
+  <script type="application/ld+json">
+  {"@context": "https://schema.org", "@type": "WebPage", "name": "Vaundro와 Dovetail 비교", "url": "https://vaundro.com/ko/dovetail-alternative", "about": {"@type": "SoftwareApplication", "@id": "https://vaundro.com/#software", "name": "Vaundro", "url": "https://vaundro.com/ko/", "applicationCategory": "BusinessApplication", "applicationSubCategory": "User research repository", "operatingSystem": "Docker (Linux container images for amd64 and arm64)", "license": "https://www.gnu.org/licenses/agpl-3.0.html", "isAccessibleForFree": true, "offers": {"@type": "Offer", "name": "자체 호스팅", "price": "0", "priceCurrency": "USD"}}, "mentions": [{"@type": "SoftwareApplication", "name": "Dovetail"}], "dateModified": "2026-12-15"}
+  </script>
+  <link rel="stylesheet" href="/style.css?v=8cbf6033">
+  <link rel="stylesheet" href="/pages.css?v=8cbf6033">
+  <!-- release:if analytics | app_counter_url=https://app.vaundro.com/e | counter_url=https://demo.vaundro.com/e
+  <meta name="vaundro-counter" content="{{counter_url}}">
+  <meta name="vaundro-counter" content="{{app_counter_url}}">
+  <script src="/count.js" defer></script>
+  release:then -->
+  <meta name="vaundro-counter" content="https://demo.vaundro.com/e">
+  <meta name="vaundro-counter" content="https://app.vaundro.com/e">
+  <script src="/count.js" defer></script>
+  <!-- release:end -->
+  <link rel="stylesheet" href="/i18n.css?v=2d5fe30a">
+  <link rel="alternate" hreflang="en" href="https://vaundro.com/en/dovetail-alternative">
+  <link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/dovetail-alternative">
+  <link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/dovetail-alternative">
+</head>
+<body class="subpage">
+  <header class="top page">
+    <div class="wrap row">
+      <a class="logo" href="/ko/" aria-label="Vaundro 홈">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>
+        Vaundro
+      </a>
+      <nav aria-label="주요 메뉴">
+        <a href="/ko/#pricing">요금제</a> <a href="/en/security">보안</a>
+        <!-- release:if repo_public | repo_url=https://github.com/launchtik/vaundro
+        <a href="{{repo_url}}">GitHub</a>
+        release:then -->
+        <a href="https://github.com/launchtik/vaundro">GitHub</a>
+        <!-- release:end -->
+        <!-- release:if paid_plans -->
+        <a href="https://app.vaundro.com/signup">무료 체험 시작</a>
+        <!-- release:end -->
+        <a class="btn primary" href="https://demo.vaundro.com/">데모 체험하기</a>
+        <div class="lang-switch" role="group" aria-label="언어"><a class="keep" href="/en/dovetail-alternative" hreflang="en" lang="en" translate="no">EN</a><a class="keep" lang="ko" aria-current="true" translate="no">KO</a></div>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap ref post">
+      <div class="ref-head">
+        <p class="label">비교</p>
+        <h1>Vaundro와 Dovetail 한눈에 비교하기</h1>
+        <p class="lead">Vaundro는 녹취록, 하이라이트, 태그, 검색, 보유한 키로 쓰는 AI 등 인터뷰 저장소에 필요한 핵심 기능을 갖추고 있습니다. 직접 운영하면 무료입니다. Dovetail은 기능이 훨씬 많고 그만큼 가격도 높습니다. Vaundro가 아직 지원하지 않는 기능을 포함해 두 제품의 장단점을 살펴봅니다.</p>
+      </div>
+      <nav class="toc" aria-label="이 페이지의 내용">
+        <p>이 페이지의 내용</p>
+        <ol>
+          <li><a href="#glance-title">한눈에 비교하기</a></li>
+          <li><a href="#move-title">Dovetail에서 옮겨 오기</a></li>
+          <li><a href="#fit-title">우리 팀에 맞는 도구</a></li>
+        </ol>
+      </nav>
+      <div class="post-body">
+      <section class="vs-sec" aria-labelledby="glance-title">
+        <h2 class="big" id="glance-title">한눈에 비교하기</h2>
+        <div class="compare-wrap" role="region" aria-label="주요 항목 비교표" tabindex="0">
+          <table class="compare vs-table stack">
+            <thead>
+              <tr><th scope="col"><span class="sr">비교 항목</span></th>
+                <th scope="col" class="hot">Vaundro</th>
+                <th scope="col">Dovetail</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">가격</th>
+                <!-- release:if not paid_plans (off)
+                <td data-label="Vaundro" class="hot">Free to self-host. Hosted plans planned at $29, $89 and $199 a month or $290, $890 and $1,990 a year, never per seat, with free viewers and a 14-day free trial. Launch price for founding customers: $19, $59 and $149 a month for the first 12 months, or $190, $590 and $1,490 for the first year on a yearly plan.</td>
+                release:end -->
+                <!-- release:if paid_plans -->
+                <td data-label="Vaundro" class="hot">자체 호스팅은 무료입니다. 호스팅형은 인원수에 관계없이 월 $29, $89, $199 또는 연 $290, $890, $1,990입니다. 뷰어는 무료이며 14일간 무료 체험할 수 있습니다. 출시 기념 할인 대상인 초기 고객은 첫 12개월간 월 $19, $59, $149에, 연간 요금제는 첫해에 $190, $590, $1,490에 이용할 수 있습니다.</td>
+                <!-- release:end -->
+                <td data-label="Dovetail">Bronze는 사용자 5명 기준 연 $4,800이며 크레딧은 별도입니다(‘출시 예정’으로 표시). Silver와 Gold는 영업팀 문의가 필요합니다. 무료 요금제는 안내되어 있지 않습니다.</td></tr>
+              <tr><th scope="row">AI 비용</th>
+                <td data-label="Vaundro" class="hot">보유한 키로 Anthropic, Azure OpenAI, OpenAI 호환 서비스에 연결하고 해당 업체에 요금을 냅니다. 로컬 모델을 사용하면 건별 사용료가 없습니다. Vaundro의 별도 크레딧은 없습니다.</td>
+                <td data-label="Dovetail">모든 요금제에서 크레딧당 15¢입니다. 기본적으로 초과 사용이 허용되며 매월 청구됩니다. 기존 요금제를 이용하는 워크스페이스에는 2027년 1월 11일에 크레딧이 지급됩니다. 이후 크레딧을 추가하려면 Dovetail One으로 전환해야 합니다. <a href="/ko/dovetail-ai-credits">크레딧 사용 방식 알아보기</a></td></tr>
+              <tr><th scope="row">자체 호스팅</th>
+                <td data-label="Vaundro" class="hot">Docker Compose로 가능합니다.</td>
+                <td data-label="Dovetail">요금제 페이지에는 안내되어 있지 않습니다. Dovetail Deploy는 기업용 초기 설정 서비스로 자체 호스팅과는 다릅니다.</td></tr>
+              <tr><th scope="row">소스 코드</th>
+                <td data-label="Vaundro" class="hot">오픈 소스(AGPL-3.0)</td>
+                <td data-label="Dovetail">비공개</td></tr>
+              <tr><th scope="row">녹음·녹화 및 녹취록 생성</th>
+                <!-- release:if not paid_plans (off)
+                <td data-label="Vaundro" class="hot">Optional, on your own server: upload audio or video and get a transcript with speakers, made by open speech models on the CPU. Off by default. The recording is deleted once its transcript is made. Accuracy is measured on English only so far.</td>
+                release:end -->
+                <!-- release:if paid_plans -->
+                <td data-label="Vaundro" class="hot">호스팅형은 매월 Starter 10시간, Team 40시간, Business 150시간이 포함됩니다. 직접 호스팅하면 자체 서버에서 녹취록 생성 기능을 켤 수 있습니다. Vaundro는 녹취록 생성 후 원본 파일을 삭제합니다.</td>
+                <!-- release:end -->
+                <td data-label="Dovetail">모든 요금제에서 녹취록을 생성할 수 있습니다.</td></tr>
+              <tr><th scope="row">연동</th>
+                <td data-label="Vaundro" class="hot">아직 직접 연동은 지원하지 않습니다. Zoom, Meet, Teams, Otter, Fireflies, Grain, Granola, Tactiq의 녹취록 파일을 올리거나 Fathom과 tl;dv의 녹취록을 붙여 넣을 수 있습니다. Dovetail 가져오기 도구, JSON API, 읽기 전용 MCP 서버도 제공합니다.</td>
+                <td data-label="Dovetail">모든 요금제에서 40개 이상의 연동, 공개 API, CLI, MCP를 제공합니다.</td></tr>
+              <tr><th scope="row">AI 기능</th>
+                <td data-label="Vaundro" class="hot">주제 찾기, 인터뷰 요약, 녹취록과 대조한 인용문을 담은 답변</td>
+                <td data-label="Dovetail">Chat, Agents, Digital Twins, Channels</td></tr>
+              <tr><th scope="row">AI 모델 선택</th>
+                <td data-label="Vaundro" class="hot">Anthropic, Azure OpenAI, OpenAI 호환 서비스 중 선택할 수 있고 직접 호스팅하면 로컬 모델(Ollama, vLLM, LM Studio)도 쓸 수 있습니다. Bedrock과 Vertex AI는 LiteLLM 프록시를 통해 연결합니다.</td>
+                <td data-label="Dovetail">Gold에서 ‘LLM 제공업체 선택’ 가능</td></tr>
+              <tr><th scope="row">통합 로그인</th>
+                <td data-label="Vaundro" class="hot">아직 지원하지 않습니다.</td>
+                <td data-label="Dovetail">Silver와 Gold에서 지원하며 Gold는 SCIM도 제공합니다.</td></tr>
+              <tr><th scope="row">감사 로그</th>
+                <td data-label="Vaundro" class="hot">기본 제공하며 누가 어떤 녹취록을 열었는지도 기록합니다.</td>
+                <td data-label="Dovetail">Silver와 Gold에서 제공</td></tr>
+              <tr><th scope="row">데이터 보관 위치</th>
+                <td data-label="Vaundro" class="hot">자체 호스팅은 자체 서버, 호스팅형은 미국 동부의 Railway에 보관합니다.</td>
+                <td data-label="Dovetail">Dovetail 클라우드에 보관합니다. Silver와 Gold는 미국, 유럽, 호주 중 선택할 수 있습니다.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note">다섯 명이 일 년간 사용할 경우 Dovetail Bronze는 크레딧 비용을 제외하고 $4,800입니다.
+          <!-- release:if not paid_plans (off)
+          Hosted Vaundro Team is planned at $890 paid yearly, or $590 for a founding customer's
+          release:end -->
+          <!-- release:if paid_plans -->
+          호스팅형 Vaundro Team은 연간 결제 시 $890이며, 초기 고객은 출시 기념 할인가인 $590에
+          <!-- release:end -->
+          첫해를 이용할 수 있습니다. AI 제공업체가 청구하는 요금은 별도입니다. 직접 호스팅하면 서버 비용과 외부 AI 이용 시 해당 업체의 사용료만 듭니다.</p>
+      </section>
+
+      <section class="vs-sec vs-sides" aria-label="제품별 강점">
+        <div class="side">
+          <h2 class="big">Vaundro가 앞서는 점</h2>
+          <ul>
+            <li><strong>비용</strong> · 직접 운영하면 무료이며 호스팅형은 워크스페이스 단위로 요금을 책정하므로 동료를 추가해도 인원별 요금이 붙지 않습니다.</li>
+            <li><strong>크레딧 없이 쓰는 AI</strong> · 본인 키로 연결하면 선택한 제공업체의 요금과 약관이 적용됩니다. 키가 없어도 AI 외의 기능은 모두 사용할 수 있습니다.</li>
+            <li><strong>데이터 보관 위치를 직접 선택</strong> · 직접 호스팅하면 AI 제공업체에 녹취록을 보내거나 어시스턴트를 연결할 때만 녹취록이 서버 밖으로 나갑니다. 로컬 모델을 쓰면 AI 분석도 내부 네트워크에서 이루어집니다. 소유자는 언제든 워크스페이스 전체를 ZIP으로 내보내거나 삭제할 수 있습니다.</li>
+            <li><strong>공개된 코드</strong> · 직접 코드를 읽고 수정하고 원하는 방식으로 운영할 수 있습니다.</li>
+            <li><strong>녹음·녹화 파일을 직접 관리</strong> · 직접 호스팅하면 자체 서버에서 녹취록을 생성하므로 원본 파일이 외부 음성 변환 업체에 전달되지 않습니다. 각 파일은 녹취록이 완성되는 즉시 삭제됩니다.</li>
+            <li><strong>무료 버전에서도 로그 제공</strong> · 모든 설치 환경에서 역할 관리, 활동 로그, 녹취록 접근 로그를 사용할 수 있습니다.</li>
+          </ul>
+        </div>
+        <div class="side">
+          <h2 class="big">Dovetail이 앞서는 점</h2>
+          <ul>
+            <!-- release:if not paid_plans (off)
+            <li><strong>Transcription with no setup.</strong> Dovetail transcribes on every plan.
+              Vaundro's transcription is something you switch on, it needs a few GB of memory on
+              your server, and its accuracy is measured on English only so far.</li>
+            release:end -->
+            <!-- release:if paid_plans -->
+            <li><strong>녹취록 생성 언어</strong> · Dovetail은 여러 언어로 녹취록을 생성합니다. Vaundro는 지금까지 영어만 정확도를 측정했습니다.</li>
+            <!-- release:end -->
+            <li><strong>기능의 폭</strong> · 연동 가능한 도구가 더 많고 에이전트, 디지털 트윈 등 AI 기능도 다양합니다.</li>
+            <li><strong>기업용 기능</strong> · 상위 요금제에서 통합 로그인, SCIM, 데이터 보관 지역 선택, 전담 지원을 제공합니다.</li>
+            <!-- release:if not paid_plans (off)
+            <li><strong>Maturity.</strong> Vaundro is a new project at version 0.1, and hosted
+              Vaundro opens on 7 January 2027.</li>
+            release:end -->
+            <!-- release:if paid_plans -->
+            <li><strong>제품 성숙도</strong> · Vaundro는 아직 버전 0.1인 신생 프로젝트입니다.</li>
+            <!-- release:end -->
+            <li><strong>내용을 수정할 수 있는 어시스턴트</strong> · Vaundro의 MCP 서버에서 어시스턴트는 인터뷰를 읽고 검색할 수 있지만 변경할 수는 없습니다.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="vs-sec" aria-labelledby="move-title">
+        <h2 class="big" id="move-title">Dovetail에서 옮겨 오기</h2>
+        <ol class="steps">
+          <li>Dovetail의 각 프로젝트에서 녹취록은 <code>.vtt</code> 파일로, 하이라이트는 CSV로 내보내세요.</li>
+          <li>Vaundro에서 프로젝트를 만들고 녹취록을 업로드하세요.</li>
+          <li><strong>Dovetail에서 가져오기</strong>를 선택하고 CSV를 불러오세요. 저장하기 전에 미리 보기로 결과를 확인할 수 있습니다. 하이라이트는 태그와 함께 원래 구절에 표시되며 위치를 찾지 못한 경우 출처를 기록해 보관합니다.</li>
+        </ol>
+        <p class="sub">가져오기 도구는 자체 제작한 샘플 파일로 테스트했습니다. Dovetail에서 실제로 내보낸 파일로는 아직 검증하지 않아 열 이름은 추정한 값입니다. 도구가 열을 찾지 못하면 직접 지정할 수 있고, 같은 파일을 두 번 가져와도 중복으로 추가되지 않습니다. 어떤 항목이 옮겨지는지는 <a href="/ko/migrate-from-dovetail">이전 가이드</a>에서 확인하세요.</p>
+      </section>
+
+      <section class="vs-sec" aria-labelledby="fit-title">
+        <h2 class="big" id="fit-title">우리 팀에 맞는 도구</h2>
+        <div class="vs-sides">
+          <div class="side">
+            <h3>이럴 때는 Vaundro가 잘 맞습니다</h3>
+            <ul>
+              <li>회의 도구에서 만든 녹취록이 있거나 자체 서버에서 녹음·녹화 파일을 녹취록으로 만들고 싶을 때</li>
+              <li>인원별 요금이나 AI 크레딧이 부담스러울 때</li>
+              <li>직접 관리하는 서버에 리서치 자료를 보관하고 싶을 때</li>
+            </ul>
+          </div>
+          <div class="side">
+            <h3>이럴 때는 Dovetail이 더 잘 맞습니다</h3>
+            <ul>
+              <!-- release:if not paid_plans (off)
+              <li>you want transcription with no server to set up,</li>
+              release:end -->
+              <li>통합 로그인이나 데이터 보관 지역 선택 기능이 당장 필요할 때</li>
+              <li>Dovetail의 AI 에이전트와 연동 기능을 업무에 자주 활용할 때</li>
+            </ul>
+          </div>
+        </div>
+        <div class="cta vs-cta">
+          <!-- release:if not paid_plans (off)
+          <a class="btn primary" href="/ko/#pricing">Hosted plans open 7 January</a>
+          release:end -->
+          <!-- release:if paid_plans -->
+          <a class="btn primary" href="https://app.vaundro.com/signup">무료 체험 시작</a>
+          <!-- release:end -->
+          <a class="btn" href="https://demo.vaundro.com/">데모 체험하기</a>
+          <!-- release:if repo_public | repo_url=https://github.com/launchtik/vaundro
+          <a class="btn" href="{{repo_url}}#quick-start-docker">Self-host for free</a>
+          release:then -->
+          <a class="btn" href="https://github.com/launchtik/vaundro#quick-start-docker">무료로 직접 호스팅하기</a>
+          <!-- release:end -->
+        </div>
+      </section>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <!-- footer:start (edit here in index.html, then run python scripts/build_site_footer.py) -->
+      <div class="foot-grid">
+        <div class="foot-brand">
+          <a class="logo" href="/ko/" aria-label="Vaundro 홈">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>
+            Vaundro
+          </a>
+          <p>직접 운영할 수 있는 고객 인터뷰 저장소입니다. 무료로 직접 호스팅하거나 Vaundro에 운영을 맡기세요.</p>
+          <p><a href="mailto:hello@vaundro.com">hello@vaundro.com</a></p>
+        </div>
+        <nav class="foot-cols" aria-label="사이트">
+          <div>
+            <h2>제품</h2>
+            <ul>
+              <li><a href="https://demo.vaundro.com/">데모 체험</a></li>
+              <li><a href="/ko/#pricing">요금제</a></li>
+              <li><a href="/ko/get">Vaundro 시작하기</a></li>
+              <li><a href="/en/roadmap">로드맵</a></li>
+              <li><a href="/en/about">소개</a></li>
+              <li><a href="https://app.vaundro.com/login">로그인</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>활용 사례</h2>
+            <ul>
+              <li><a href="/ko/self-hosted-qualitative-research-software">자체 서버에서 정성 리서치 진행하기</a></li>
+              <li><a href="/ko/customer-interview-analysis-software">고객 인터뷰 분석</a></li>
+              <li><a href="/ko/free-ux-research-repository">무료 UX 인터뷰 저장소</a></li>
+              <li><a href="/ko/self-hosted-interview-transcription">자체 서버에서 녹취록 만들기</a></li>
+              <li><a href="/ko/mcp-user-research">Claude에서 인터뷰 활용하기</a></li>
+              <li><a href="/ko/on-premise-research-repository">자체 서버에 인터뷰 데이터 보관하기</a></li>
+              <li><a href="/ko/redact-interview-data-before-ai">AI에 보내기 전 개인정보 가리기</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>비교</h2>
+            <ul>
+              <li><a href="/ko/dovetail-alternative">Vaundro와 Dovetail 비교</a></li>
+              <li><a href="/ko/migrate-from-dovetail">Dovetail에서 옮겨 오기</a></li>
+              <li><a href="/ko/dovetail-ai-credits">Dovetail AI 크레딧 알아보기</a></li>
+              <li><a href="/ko/open-source-dovetail-alternatives">오픈 소스 대안</a></li>
+              <li><a href="/ko/vs-condens-aurelius">Condens 및 Aurelius와 비교</a></li>
+              <li><a href="/ko/vs-marvin">Marvin과 비교</a></li>
+              <li><a href="/ko/vs-looppanel">Looppanel과 비교</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>자료실</h2>
+            <ul>
+              <li><a href="/ko/docs/">문서</a></li>
+              <li><a href="/en/docs/installation">Vaundro 설치하기</a></li>
+              <li><a href="/ko/docs/faq">자주 묻는 질문</a></li>
+              <li><a href="/ko/dovetail-export-converter">Dovetail 내보내기 파일 변환기</a></li>
+              <li><a href="/ko/research-repository-pricing">리서치 도구 요금 비교</a></li>
+              <li><a href="/en/security">보안</a></li>
+              <li><a href="/ko/data">데이터 처리</a></li>
+              <!-- release:if repo_public | repo_url=https://github.com/launchtik/vaundro
+              <li><a href="{{repo_url}}">Source on GitHub</a></li>
+              release:then -->
+              <li><a href="https://github.com/launchtik/vaundro">GitHub 소스 코드</a></li>
+              <!-- release:end -->
+            </ul>
+          </div>
+        </nav>
+      </div>
+      <div class="foot-base">
+        <p>AGPL-3.0 라이선스로 공개한 오픈 소스 소프트웨어입니다.</p>
+        <nav aria-label="법적 고지">
+          <a href="/terms">이용약관</a> <a href="/privacy-policy">개인정보 처리방침</a> <a href="/dpa">DPA</a> <a href="/privacy">대기자 명단 개인정보 처리 안내</a>
+        </nav>
+      </div>
+      <!-- footer:end -->
+      <div class="foot-notes">
+      <p>2026년 12월 13일에 Dovetail의 <a href="https://dovetail.com/pricing/">요금제 페이지</a>, <a href="https://dovetail.com/deploy/">Dovetail Deploy 페이지</a>, <a href="https://dovetail.com/blog/introducing-dovetail-one/">Dovetail One 발표문</a>을 확인했습니다. 틀리거나 오래된 정보가 있다면 hello@vaundro.com으로 알려 주세요. 확인 후 수정하겠습니다.</p>
+      <p>Dovetail 상표는 해당 소유자에게 귀속됩니다. Vaundro는 독립 프로젝트로, Dovetail과 제휴 관계가 없으며 Dovetail의 공식 추천을 받지 않았습니다.</p>
+      </div>
+    </div>
+  </footer>
+  <script src="/smooth-scroll.js?v=8cbf6033" defer></script>
+  <script src="/pages.js?v=8cbf6033" defer></script>
+</body>
+</html>

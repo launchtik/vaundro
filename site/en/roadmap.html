@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vaundro roadmap: done, in progress, planned and considered</title>
+  <meta name="description" content="What Vaundro does today, what is being built, what is promised for the hosted plans, and ideas that are not promised yet.">
+  <link rel="canonical" href="https://vaundro.com/en/roadmap">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Vaundro">
+  <meta property="og:title" content="Vaundro roadmap">
+  <meta property="og:description" content="What's available, in progress, planned and only being considered.">
+  <meta property="og:url" content="https://vaundro.com/en/roadmap">
+  <meta property="og:image" content="https://vaundro.com/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Vaundro: every customer interview, in one place you own. The open-source research repository.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="/style.css?v=8cbf6033">
+  <link rel="stylesheet" href="/pages.css?v=8cbf6033">
+  <!-- release:if analytics | app_counter_url=https://app.vaundro.com/e | counter_url=https://demo.vaundro.com/e
+  <meta name="vaundro-counter" content="{{counter_url}}">
+  <meta name="vaundro-counter" content="{{app_counter_url}}">
+  <script src="/count.js" defer></script>
+  release:then -->
+  <meta name="vaundro-counter" content="https://demo.vaundro.com/e">
+  <meta name="vaundro-counter" content="https://app.vaundro.com/e">
+  <script src="/count.js" defer></script>
+  <!-- release:end -->
+  <link rel="stylesheet" href="/i18n.css?v=2d5fe30a">
+</head>
+<body class="subpage">
+  <header class="top page">
+    <div class="wrap row">
+      <a class="logo" href="/en/" aria-label="Vaundro home">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>
+        Vaundro
+      </a>
+      <nav aria-label="Main">
+        <a href="/en/#pricing">Pricing</a>
+        <a href="/en/security">Security</a>
+        <!-- release:if repo_public | repo_url=https://github.com/launchtik/vaundro
+        <a href="{{repo_url}}">GitHub</a>
+        release:then -->
+        <a href="https://github.com/launchtik/vaundro">GitHub</a>
+        <!-- release:end -->
+        <!-- release:if paid_plans -->
+        <a href="https://app.vaundro.com/signup">Start free trial</a>
+        <!-- release:end -->
+        <a class="btn primary" href="https://demo.vaundro.com/">Try the live demo</a>
+      </nav>
+    </div>
+  </header>
+
+    <main class="wrap ref">
+    <div class="ref-head">
+      <p class="label">Roadmap</p>
+      <h1>What's done, what's next, what's only an idea.</h1>
+      <p class="lead">Everything on this page ships when it's ready and tested.</p>
+      <p class="checked">Updated 18 December 2026. Labels say who an item is for. Items marked
+        <strong>Hosted plans</strong> or <strong>Business plan</strong> are part of what the
+        published prices include. Items marked <strong>Idea</strong> are not promised.</p>
+    </div>
+
+    <nav class="toc" aria-label="On this page">
+      <p>On this page</p>
+      <ol>
+        <li><a href="#now">Available now</a></li>
+        <li><a href="#building">In development</a></li>
+        <li><a href="#planned">Planned</a></li>
+        <li><a href="#ideas">Under consideration</a></li>
+        <li><a href="#not-planned">Not planned</a></li>
+      </ol>
+    </nav>
+
+    <article class="prose">
+      <section id="now">
+        <h2>Available now</h2>
+        <!-- release:if not repo_public (off)
+        <p>In the code and tested. Most of it can be tried on the public demo; self-hosting opens
+          with the first public release.</p>
+        release:end -->
+        <!-- release:if repo_public | repo_url=https://github.com/launchtik/vaundro
+        <p>In the code and tested. Try it on the public demo, or
+          <a href="{{repo_url}}#quick-start-docker">install it on your own server</a>.</p>
+        release:then -->
+        <p>In the code and tested. Try it on the public demo, or
+          <a href="https://github.com/launchtik/vaundro#quick-start-docker">install it on your own server</a>.</p>
+        <!-- release:end -->
+        <ul class="road">
+          <li><strong>Interviews in</strong><span>Upload transcript files from Zoom, Teams, Meet,
+            Otter, Fireflies, Grain and others, or paste them. Some formats aren't yet checked
+            against real exports.</span><em>Everyone</em></li>
+          <li><strong>Transcription on your own server</strong><span>Audio or video to text with
+            speakers, on the processor, with the recording deleted afterwards.</span><em>Everyone</em></li>
+          <li><strong>Highlights, tags and notes</strong><span>Mark quotes, tag them, and keep
+            them linked to their place in the interview.</span><em>Everyone</em></li>
+          <li><strong>Search</strong><span>Across one project or a whole workspace.</span><em>Everyone</em></li>
+          <li><strong>AI on your own key</strong><span>Themes, interview summaries and questions
+            answered with checked quotes, on Anthropic, Azure OpenAI, any OpenAI-compatible
+            service or a local model.</span><em>Everyone</em></li>
+          <li><strong>MCP server</strong><span>Read-only access for an AI assistant, run next to
+            your own server.</span><em>Everyone</em></li>
+          <li><strong>Dovetail import</strong><span>Transcripts and highlights from Dovetail's
+            exports. Not yet tried on a real Dovetail export.</span><em>Everyone</em></li>
+          <li><strong>Teams and roles</strong><span>Owners, editors and viewers per workspace,
+            invite links, API tokens.</span><em>Everyone</em></li>
+          <li><strong>Logs, export and deletion</strong><span>Activity log, transcript access log,
+            whole-workspace export, workspace and account deletion.</span><em>Everyone</em></li>
+          <li><strong>Import a workspace export</strong><span>Move a workspace from one Vaundro to
+            another in one step, for example from self-hosted to hosted or back. It goes into a
+            new, empty workspace.</span><em>Everyone</em></li>
+          <li><strong>Docker images and install guides</strong><span>Released in version 0.1.0 on
+            15 December 2026.</span><em>Everyone</em></li>
+        </ul>
+
+        <h3>Released in 1.0.0</h3>
+        <p>Released in version 1.0.0 on 23 December 2026, for self-hosted servers and the hosted
+          service. On the hosted plans, the ones labelled Team and Business are on those plans only;
+          on your own server everything is on.</p>
+        <ul class="road">
+          <li><strong>Research reports</strong><span>Findings with the quotes for and against them, as a page, a PDF or Markdown.</span><em>Everyone</em></li>
+          <li><strong>Editing reports together</strong><span>Several people edit one report at once; two changes to the same part are shown side by side, never lost. Four built-in report templates; saving your own is on Team and Business when hosted.</span><em>Everyone</em></li>
+          <li><strong>Sharing a report outside the workspace</strong><span>Off until an owner turns it on. Links with an optional password and end date, revocable any time, with every view logged.</span><em class="paid">Team and Business</em></li>
+          <li><strong>Decision notes</strong><span>What was decided, why, and the evidence and reports behind it, with a history. Owners and the Implemented status are on Team and Business when hosted.</span><em>Everyone</em></li>
+          <li><strong>Clearer search results</strong><span>Grouped by interview, project or tag, with filters and saved searches.</span><em>Everyone</em></li>
+          <li><strong>How many people back a finding</strong><span>Highlights, interviews and participants side by side, so one talkative participant doesn't look like many.</span><em>Everyone</em></li>
+          <li><strong>Analysis across projects</strong><span>One question answered with checked quotes from several studies.</span><em class="paid">Team and Business</em></li>
+          <li><strong>AI that weighs evidence</strong><span>Checks a claim or decision interview by interview, and shows where people contradict each other.</span><em class="paid">Team and Business</em></li>
+          <li><strong>Comments and @mentions</strong><span>On highlights, interviews, reports and decision notes, with an inbox and email.</span><em class="paid">Team and Business</em></li>
+          <li><strong>Weekly research digest</strong><span>An email of what's new in each project, for the people owners choose.</span><em class="paid">Team and Business</em></li>
+          <li><strong>Recycle bin and version history</strong><span>Deleted work comes back for 30 days; earlier versions of reports and decision notes can be restored. Version history is on Team and Business when hosted.</span><em>Everyone</em></li>
+          <li><strong>Two-factor sign-in</strong><span>With an authenticator app and recovery codes. Requiring it for a workspace, and limiting which email domains join, is on Team and Business when hosted.</span><em>Everyone</em></li>
+          <li><strong>Private projects</strong><span>Only the people added see them, in every page, search, the API and MCP.</span><em class="paid">Team and Business</em></li>
+          <li><strong>Webhooks and tagging rules</strong><span>Signed calls to your own address when an interview is added, a highlight is tagged or a report is published. Rules tag new highlights by their words, with no AI.</span><em class="paid">Team and Business</em></li>
+          <li><strong>Redacting sensitive details</strong><span>Vaundro lists names, emails, phone numbers, addresses and account numbers it finds in an interview; nothing changes until a person ticks what goes and confirms. It is a careful reader's helper, not anonymization. Your own terms are on Team and Business, workspace rules on Business, when hosted.</span><em>Everyone</em></li>
+          <li><strong>Help and support in the app</strong><span>Errors say what to try; support requests from inside the app.</span><em>Everyone</em></li>
+          <li><strong>Backups, alerts and error reports</strong><span>Nightly encrypted copies with a restore drill, alert emails, and optional error reports to your own Sentry.</span><em>Everyone</em></li>
+        </ul>
+      </section>
+
+      <section id="building">
+        <h2>In development</h2>
+        <ul class="road">
+          <li><strong>Usability and accessibility fixes</strong><span>Fixes found in testing
+            and from early users' reports.</span><em>Everyone</em></li>
+          <li><strong>Hosted plans</strong><span>Starter, Team and Business, as on the pricing
+            table. Open since 20 December 2026.</span><em class="paid">Hosted plans</em></li>
+          <li><strong>Nightly backups</strong><span>Running on the hosted service since 18 December 2026,
+            encrypted, with a restore tested the same day.</span><em class="paid">Hosted plans</em></li>
+          <li><strong>Transcription on the hosted service</strong><span>Included on every hosted
+            plan: 10, 40 or 150 hours a month.</span><em class="paid">Hosted plans</em></li>
+        </ul>
+      </section>
+
+      <section id="planned">
+        <h2>Planned</h2>
+        <p>Promised on the pricing table or in the FAQ, without a date.</p>
+        <ul class="road">
+          <li><strong>MCP for the hosted service</strong><span>The same read-only access, for
+            workspaces on the hosted service. Built; comes with the hosted launch.</span><em class="paid">Hosted plans</em></li>
+          <li><strong>Single sign-on</strong><span>Sign in with your company's identity
+            provider.</span><em class="paid">Business plan</em></li>
+        </ul>
+      </section>
+
+      <section id="ideas">
+        <h2>Under consideration</h2>
+        <p>Ideas we'd like to build if people need them. None is promised, and what people ask
+          for decides the order.</p>
+        <ul class="road">
+          <li><strong>Search by meaning</strong><span>Find "slow payments" when people said
+            "invoices take forever".</span><em>Idea</em></li>
+          <li><strong>Writing through MCP</strong><span>Let an assistant add highlights and tags,
+            not only read.</span><em>Idea</em></li>
+          <li><strong>Dovetail import with an API key</strong><span>Pull highlights, tags and
+            notes straight from Dovetail.</span><em>Idea</em></li>
+          <li><strong>Video clips and highlight reels</strong><span>Today Vaundro links to a
+            moment in your own copy of the recording instead.</span><em>Idea</em></li>
+        </ul>
+        <p>Want one of these, or something else? Email hello@vaundro.com and say what you'd use
+          it for.</p>
+        <!-- release:if repo_public | repo_url=https://github.com/launchtik/vaundro
+        <p>Or <a href="{{repo_url}}/issues">open an issue on GitHub</a>.</p>
+        release:then -->
+        <p>Or <a href="https://github.com/launchtik/vaundro/issues">open an issue on GitHub</a>.</p>
+        <!-- release:end -->
+      </section>
+
+      <section id="not-planned">
+        <h2>Not planned</h2>
+        <ul class="road">
+          <li><strong>Direct connections to meeting recorders</strong><span>Connecting your Zoom
+            or note-taker account so transcripts arrive by themselves. You upload or paste the
+            transcript instead, which works with almost any tool.</span><em>Not planned</em></li>
+          <li><strong>AI credits</strong><span>Vaundro won't resell AI. Your provider bills you
+            for what you use.</span><em>Not planned</em></li>
+        </ul>
+      </section>
+    </article>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <!-- footer:start (edit here in index.html, then run python scripts/build_site_footer.py) -->
+      <div class="foot-grid">
+        <div class="foot-brand">
+          <a class="logo" href="/en/" aria-label="Vaundro home">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>
+            Vaundro
+          </a>
+          <p>A customer interview repository you can run yourself. Self-host it free, or let us host it.</p>
+          <p><a href="mailto:hello@vaundro.com">hello@vaundro.com</a></p>
+        </div>
+        <nav class="foot-cols" aria-label="Site">
+          <div>
+            <h2>Product</h2>
+            <ul>
+              <li><a href="https://demo.vaundro.com/">Live demo</a></li>
+              <li><a href="/en/#pricing">Pricing</a></li>
+              <li><a href="/en/get">Get Vaundro</a></li>
+              <li><a href="/en/roadmap">Roadmap</a></li>
+              <li><a href="/en/about">About</a></li>
+              <li><a href="https://app.vaundro.com/login">Sign in</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>Use cases</h2>
+            <ul>
+              <li><a href="/en/self-hosted-qualitative-research-software">Self-hosted qualitative research</a></li>
+              <li><a href="/en/customer-interview-analysis-software">Customer interview analysis</a></li>
+              <li><a href="/en/free-ux-research-repository">Free UX research repository</a></li>
+              <li><a href="/en/self-hosted-interview-transcription">Self-hosted transcription</a></li>
+              <li><a href="/en/mcp-user-research">Your interviews in Claude</a></li>
+              <li><a href="/en/on-premise-research-repository">Keep interview data on your own server</a></li>
+              <li><a href="/en/redact-interview-data-before-ai">Redact personal data before AI</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>Compare</h2>
+            <ul>
+              <li><a href="/en/dovetail-alternative">Vaundro vs Dovetail</a></li>
+              <li><a href="/en/migrate-from-dovetail">Moving from Dovetail</a></li>
+              <li><a href="/en/dovetail-ai-credits">Dovetail AI credits, explained</a></li>
+              <li><a href="/en/open-source-dovetail-alternatives">Open-source alternatives</a></li>
+              <li><a href="/en/vs-condens-aurelius">Vs Condens and Aurelius</a></li>
+              <li><a href="/en/vs-marvin">Vs Marvin</a></li>
+              <li><a href="/en/vs-looppanel">Vs Looppanel</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>Resources</h2>
+            <ul>
+              <li><a href="/en/docs/">Documentation</a></li>
+              <li><a href="/en/docs/installation">Installing Vaundro</a></li>
+              <li><a href="/en/docs/faq">Questions people ask</a></li>
+              <li><a href="/en/dovetail-export-converter">Dovetail export converter</a></li>
+              <li><a href="/en/research-repository-pricing">Research tool pricing compared</a></li>
+              <li><a href="/en/security">Security</a></li>
+              <li><a href="/en/data">Data handling</a></li>
+              <!-- release:if repo_public | repo_url=https://github.com/launchtik/vaundro
+              <li><a href="{{repo_url}}">Source on GitHub</a></li>
+              release:then -->
+              <li><a href="https://github.com/launchtik/vaundro">Source on GitHub</a></li>
+              <!-- release:end -->
+            </ul>
+          </div>
+        </nav>
+      </div>
+      <div class="foot-base">
+        <p>Open source under the AGPL-3.0 license.</p>
+        <nav aria-label="Legal">
+          <a href="/terms">Terms</a>
+          <a href="/privacy-policy">Privacy Policy</a>
+          <a href="/dpa">DPA</a>
+          <a href="/privacy">Waitlist privacy notice</a>
+        </nav>
+      </div>
+      <!-- footer:end -->
+    </div>
+  </footer>
+  <script src="/smooth-scroll.js?v=8cbf6033" defer></script>
+  <script src="/pages.js?v=8cbf6033" defer></script>
+</body>
+</html>

@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>컬렉션 · Vaundro 문서</title>
+  <meta name="description" content="컬렉션은 워크스페이스 안의 여러 프로젝트에서 팀이 계속 하이라이트를 모아 두는 곳입니다. 한 번의 조사로 끝나지 않는 질문을 추적할 때…">
+  <link rel="canonical" href="https://vaundro.com/ko/docs/collections">
+  <meta property="og:title" content="컬렉션 · Vaundro 문서">
+  <meta property="og:description" content="컬렉션은 워크스페이스 안의 여러 프로젝트에서 팀이 계속 하이라이트를 모아 두는 곳입니다. 한 번의 조사로 끝나지 않는 질문을 추적할 때…">
+  <meta property="og:url" content="https://vaundro.com/ko/docs/collections">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Vaundro">
+  <meta property="og:image" content="https://vaundro.com/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Vaundro | 모든 고객 인터뷰를 우리 팀이 관리하는 한곳에 모으는 오픈 소스 인터뷰 저장소">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="/style.css?v=8cbf6033">
+  <link rel="stylesheet" href="/pages.css?v=8cbf6033">
+  <meta name="vaundro-counter" content="https://demo.vaundro.com/e">
+  <meta name="vaundro-counter" content="https://app.vaundro.com/e">
+  <script src="/count.js" defer></script>
+  <link rel="stylesheet" href="/docs/docs.css">
+  <link rel="stylesheet" href="/i18n.css?v=2d5fe30a">
+  <link rel="alternate" hreflang="en" href="https://vaundro.com/en/docs/collections">
+  <link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/docs/collections">
+  <link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/docs/collections">
+</head>
+<body class="subpage">
+  <header class="top page">
+    <div class="wrap row">
+      <a class="logo" href="/ko/" aria-label="Vaundro 홈">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>
+        Vaundro
+      </a>
+      <nav aria-label="주요 메뉴">
+        <a href="/ko/#pricing">요금제</a> <a href="/en/security">보안</a> <a href="/ko/docs/" aria-current="page">문서</a> <a href="https://github.com/launchtik/vaundro">GitHub</a> <a href="https://app.vaundro.com/signup">무료 체험 시작</a> <a class="btn primary" href="https://demo.vaundro.com/">데모 체험하기</a>
+        <div class="lang-switch" role="group" aria-label="언어"><a class="keep" href="/en/docs/collections" hreflang="en" lang="en" translate="no">EN</a><a class="keep" lang="ko" aria-current="true" translate="no">KO</a></div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap docs">
+    <nav class="docs-nav" aria-label="가이드">
+      <p>시작하기</p>
+      <ul>
+        <li><a href="/ko/docs/hosted-guide">app.vaundro.com에서 Vaundro 사용하기</a></li>
+        <li><a href="/ko/docs/faq">자주 묻는 질문</a></li>
+      </ul>
+      <p>설치 및 운영</p>
+      <ul>
+        <li><a href="/en/docs/installation">Vaundro 설치하기</a></li>
+        <li><a href="/ko/docs/configuration">환경 설정</a></li>
+        <li><a href="/ko/docs/email">이메일</a></li>
+        <li><a href="/ko/docs/notifications">이메일 알림 설정</a></li>
+        <li><a href="/en/docs/updating">Vaundro 업데이트</a></li>
+        <li><a href="/ko/docs/backups">백업 및 복원</a></li>
+        <li><a href="/ko/docs/webhooks">웹훅</a></li>
+        <li><a href="/ko/docs/tag-rules">태그 규칙</a></li>
+        <li><a href="/ko/docs/automations">자동화</a></li>
+        <li><a href="/ko/docs/redaction">민감한 정보 가리기</a></li>
+        <li><a href="/ko/docs/tag-suggestions">추천 태그</a></li>
+        <li><a href="/ko/docs/collections" aria-current="page">컬렉션</a></li>
+        <li><a href="/ko/docs/recycle-bin">휴지통 및 버전 기록</a></li>
+        <li><a href="/ko/docs/keyboard-shortcuts">키보드 단축키</a></li>
+        <li><a href="/ko/docs/alerts">이메일로 알림 받기</a></li>
+        <li><a href="/ko/docs/error-reports">오류 보고</a></li>
+        <li><a href="/ko/docs/admin-dashboard">운영자 대시보드</a></li>
+        <li><a href="/ko/docs/troubleshooting">문제 해결</a></li>
+      </ul>
+      <p>AI 및 녹취록 생성</p>
+      <ul>
+        <li><a href="/ko/docs/ai-providers">AI 제공업체</a></li>
+        <li><a href="/ko/docs/local-ai">로컬 AI</a></li>
+        <li><a href="/ko/docs/transcription">자체 서버에서 녹음·녹화 파일로 녹취록 만들기</a></li>
+        <li><a href="/ko/docs/search-by-meaning">의미 검색</a></li>
+        <li><a href="/ko/docs/semantic-search">의미 검색 모델 벤치마크</a></li>
+        <li><a href="/ko/docs/team-ai">팀 AI 기록, 지침 및 질문 템플릿</a></li>
+      </ul>
+      <p>리서치 자료 가져오기 및 내보내기</p>
+      <ul>
+        <li><a href="/ko/docs/imports">Vaundro로 데이터 가져오기 및 이전</a></li>
+        <li><a href="/ko/docs/export-import">워크스페이스 내보내기 및 가져오기</a></li>
+        <li><a href="/ko/docs/recorder-formats">통화 녹음 및 회의 기록 도구에서 내보낸 파일</a></li>
+        <li><a href="/ko/docs/mcp">Claude에서 인터뷰 활용하기(MCP)</a></li>
+        <li><a href="/ko/docs/api">API</a></li>
+      </ul>
+      <p>기타 가이드</p>
+      <ul>
+        <li><a href="/ko/docs/accessibility">접근성 검토</a></li>
+        <li><a href="/ko/docs/client-portals">고객 포털</a></li>
+        <li><a href="/ko/docs/comments">댓글, 멘션 및 받은 편지함</a></li>
+        <li><a href="/ko/docs/decisions">의사 결정 노트</a></li>
+        <li><a href="/ko/docs/integrations">연동</a></li>
+        <li><a href="/ko/docs/organization">조직 관리자(Business)</a></li>
+        <li><a href="/ko/docs/reports">리서치 보고서</a></li>
+        <li><a href="/ko/docs/retention">보관 규칙</a></li>
+        <li><a href="/ko/docs/roles">역할</a></li>
+        <li><a href="/ko/docs/support">도움말 및 지원 요청</a></li>
+      </ul>
+    </nav>
+    <article class="prose">
+      <p class="crumb"><a href="/ko/docs/">Docs</a></p>
+      <h1>컬렉션</h1>
+<p>컬렉션은 워크스페이스 안의 여러 프로젝트에서 팀이 계속 하이라이트를 모아 두는 곳입니다. ‘팀 단위 고객은 왜 이탈할까?’, ‘온보딩에서 무엇이 불편할까?’처럼 한 번의 조사로 끝나지 않는 질문을 추적할 때 활용하세요.</p>
+<p>호스팅형에서는 Team과 Business 요금제에 포함되며 모든 자체 호스팅 서버에서도 이용할 수 있습니다.</p>
+<h2 id="making-one-and-adding-to-it">컬렉션 만들기 및 하이라이트 추가하기</h2>
+<ul>
+<li><strong>하이라이트에서 추가하기</strong> · 하이라이트를 열고 <strong>컬렉션에 추가</strong>에서 기존 컬렉션을 선택하거나 새 이름을 입력하세요. 새 이름을 입력하면 컬렉션이 만들어집니다.</li>
+<li><strong>같은 태그가 붙은 항목 한 번에 추가하기</strong> · 프로젝트나 워크스페이스의 하이라이트를 태그로 필터링한 뒤 <strong>…개 모두 컬렉션에 추가</strong>를 선택하세요. 한 번에 최대 500개까지 추가할 수 있습니다.</li>
+<li><strong>컬렉션 페이지에서 만들기</strong> · 사이드바에서 <strong>컬렉션</strong>을 열면 전체 컬렉션 목록과 새 컬렉션을 만드는 양식이 있습니다.</li>
+</ul>
+<p>하이라이트 하나를 여러 컬렉션에 제한 없이 추가할 수 있습니다. 이미 들어 있는 하이라이트를 다시 추가해도 달라지는 것은 없습니다.</p>
+<h2 id="who-can-do-what">역할별 권한</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>뷰어</th>
+<th>편집자</th>
+<th>소유자</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>컬렉션 열람</td>
+<td>예</td>
+<td>예</td>
+<td>예</td>
+</tr>
+<tr>
+<td>컬렉션 생성, 이름 변경, 하이라이트 추가</td>
+<td></td>
+<td>예</td>
+<td>예</td>
+</tr>
+<tr>
+<td>컬렉션에서 하이라이트 빼기, 컬렉션 삭제</td>
+<td></td>
+<td>예</td>
+<td>예</td>
+</tr>
+</tbody>
+</table>
+<p>비공개 프로젝트의 하이라이트는 해당 프로젝트를 볼 수 있는 사람에게만 표시됩니다. 다른 사람에게는 컬렉션에서 해당 하이라이트가 보이지 않으며 집계에서도 빠집니다. 열람 권한이 없는 프로젝트의 하이라이트는 추가할 수 없습니다.</p>
+<p>컬렉션을 삭제해도 안에 있던 하이라이트는 그대로 남습니다. 하이라이트나 해당 프로젝트를 삭제하면 모든 컬렉션에서 해당 하이라이트가 빠집니다.</p>
+<p>워크스페이스 요금제에서 컬렉션 지원이 중단돼도 기존 컬렉션을 읽거나 하이라이트를 빼거나 컬렉션을 삭제할 수 있습니다. 새 컬렉션을 만들거나 하이라이트를 추가하려면 지원 요금제로 돌아가야 합니다.</p>
+<h2 id="api">API</h2>
+<p>모든 경로는 <code>/api/v1</code>으로 시작하며 워크스페이스 구성원의 토큰이 필요합니다. 변경하려면 편집자 권한이 필요합니다.</p>
+<ul>
+<li><code>GET /workspaces/{id}/collections</code>로 모든 컬렉션과 열람 가능한 하이라이트, 인터뷰, 참여자 수를 조회합니다.</li>
+<li><code>POST /workspaces/{id}/collections</code>에 <code>{"name": "...", "description": "..."}</code>을 담아 보냅니다.</li>
+<li><code>GET /workspaces/{id}/collections/{collection_id}</code>로 해당 컬렉션과 열람 가능한 하이라이트의 ID를 조회합니다.</li>
+<li><code>POST /workspaces/{id}/collections/{collection_id}/highlights</code>에 <code>{"highlight_ids": [...]}</code>를 담아 보냅니다. 컬렉션에 이미 있는 ID는 건너뜁니다. 열람 권한이 없는 ID가 하나라도 있으면 요청 전체를 거부합니다.</li>
+<li><code>DELETE /workspaces/{id}/collections/{collection_id}/highlights/{highlight_id}</code> 및 <code>DELETE /workspaces/{id}/collections/{collection_id}</code></li>
+</ul>
+<h2 id="export">내보내기</h2>
+<p>워크스페이스를 내보낼 때 컬렉션과 그 안의 하이라이트가 함께 포함되며 가져오면 그대로 복원됩니다(<a href="/ko/docs/export-import">export-import.md</a>).</p>
+    </article>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <div class="foot-grid">
+        <div class="foot-brand">
+          <a class="logo" href="/ko/" aria-label="Vaundro 홈">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>
+            Vaundro
+          </a>
+          <p>직접 운영할 수 있는 고객 인터뷰 저장소입니다. 무료로 직접 호스팅하거나 Vaundro에 운영을 맡기세요.</p>
+          <p><a href="mailto:hello@vaundro.com">hello@vaundro.com</a></p>
+        </div>
+        <nav class="foot-cols" aria-label="사이트">
+          <div>
+            <h2>제품</h2>
+            <ul>
+              <li><a href="https://demo.vaundro.com/">데모 체험</a></li>
+              <li><a href="/ko/#pricing">요금제</a></li>
+              <li><a href="/ko/get">Vaundro 시작하기</a></li>
+              <li><a href="/en/roadmap">로드맵</a></li>
+              <li><a href="/en/about">소개</a></li>
+              <li><a href="https://app.vaundro.com/login">로그인</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>활용 사례</h2>
+            <ul>
+              <li><a href="/ko/self-hosted-qualitative-research-software">자체 서버에서 정성 리서치 진행하기</a></li>
+              <li><a href="/ko/customer-interview-analysis-software">고객 인터뷰 분석</a></li>
+              <li><a href="/ko/free-ux-research-repository">무료 UX 인터뷰 저장소</a></li>
+              <li><a href="/ko/self-hosted-interview-transcription">자체 서버에서 녹취록 만들기</a></li>
+              <li><a href="/ko/mcp-user-research">Claude에서 인터뷰 활용하기</a></li>
+              <li><a href="/ko/on-premise-research-repository">자체 서버에 인터뷰 데이터 보관하기</a></li>
+              <li><a href="/ko/redact-interview-data-before-ai">AI에 보내기 전 개인정보 가리기</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>비교</h2>
+            <ul>
+              <li><a href="/ko/dovetail-alternative">Vaundro와 Dovetail 비교</a></li>
+              <li><a href="/ko/migrate-from-dovetail">Dovetail에서 옮겨 오기</a></li>
+              <li><a href="/ko/dovetail-ai-credits">Dovetail AI 크레딧 알아보기</a></li>
+              <li><a href="/ko/open-source-dovetail-alternatives">오픈 소스 대안</a></li>
+              <li><a href="/ko/vs-condens-aurelius">Condens 및 Aurelius와 비교</a></li>
+              <li><a href="/ko/vs-marvin">Marvin과 비교</a></li>
+              <li><a href="/ko/vs-looppanel">Looppanel과 비교</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>자료실</h2>
+            <ul>
+              <li><a href="/ko/docs/">문서</a></li>
+              <li><a href="/en/docs/installation">Vaundro 설치하기</a></li>
+              <li><a href="/ko/docs/faq">자주 묻는 질문</a></li>
+              <li><a href="/ko/dovetail-export-converter">Dovetail 내보내기 파일 변환기</a></li>
+              <li><a href="/ko/research-repository-pricing">리서치 도구 요금 비교</a></li>
+              <li><a href="/en/security">보안</a></li>
+              <li><a href="/ko/data">데이터 처리</a></li>
+              <li><a href="https://github.com/launchtik/vaundro">GitHub 소스 코드</a></li>
+            </ul>
+          </div>
+        </nav>
+      </div>
+      <div class="foot-base">
+        <p>AGPL-3.0 라이선스로 공개한 오픈 소스 소프트웨어입니다.</p>
+        <nav aria-label="법적 고지">
+          <a href="/terms">이용약관</a> <a href="/privacy-policy">개인정보 처리방침</a> <a href="/dpa">DPA</a> <a href="/privacy">대기자 명단 개인정보 처리 안내</a>
+        </nav>
+      </div>
+    </div>
+  </footer>
+  <script src="/smooth-scroll.js?v=8cbf6033" defer></script>
+  <script src="/pages.js?v=8cbf6033" defer></script>
+</body>
+</html>

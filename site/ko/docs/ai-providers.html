@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI 제공업체 · Vaundro 문서</title>
+  <meta name="description" content="별도의 AI 크레딧 없이 보유한 키로 Vaundro의 AI를 이용하세요. Anthropic, OpenAI, Azure OpenAI와 LiteLLM을 통한 Bedrock 및 기타 제공업체를 지원합니다.">
+  <link rel="canonical" href="https://vaundro.com/ko/docs/ai-providers">
+  <meta property="og:title" content="AI 제공업체 · Vaundro 문서">
+  <meta property="og:description" content="별도의 AI 크레딧 없이 보유한 키로 Vaundro의 AI를 이용하세요. Anthropic, OpenAI, Azure OpenAI와 LiteLLM을 통한 Bedrock 및 기타 제공업체를 지원합니다.">
+  <meta property="og:url" content="https://vaundro.com/ko/docs/ai-providers">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Vaundro">
+  <meta property="og:image" content="https://vaundro.com/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Vaundro | 모든 고객 인터뷰를 우리 팀이 관리하는 한곳에 모으는 오픈 소스 인터뷰 저장소">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="/style.css?v=8cbf6033">
+  <link rel="stylesheet" href="/pages.css?v=8cbf6033">
+  <meta name="vaundro-counter" content="https://demo.vaundro.com/e">
+  <meta name="vaundro-counter" content="https://app.vaundro.com/e">
+  <script src="/count.js" defer></script>
+  <link rel="stylesheet" href="/docs/docs.css">
+  <link rel="stylesheet" href="/i18n.css?v=2d5fe30a">
+  <link rel="alternate" hreflang="en" href="https://vaundro.com/en/docs/ai-providers">
+  <link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/docs/ai-providers">
+  <link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/docs/ai-providers">
+</head>
+<body class="subpage">
+  <header class="top page">
+    <div class="wrap row">
+      <a class="logo" href="/ko/" aria-label="Vaundro 홈">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>
+        Vaundro
+      </a>
+      <nav aria-label="주요 메뉴">
+        <a href="/ko/#pricing">요금제</a> <a href="/en/security">보안</a> <a href="/ko/docs/" aria-current="page">문서</a> <a href="https://github.com/launchtik/vaundro">GitHub</a> <a href="https://app.vaundro.com/signup">무료 체험 시작</a> <a class="btn primary" href="https://demo.vaundro.com/">데모 체험하기</a>
+        <div class="lang-switch" role="group" aria-label="언어"><a class="keep" href="/en/docs/ai-providers" hreflang="en" lang="en" translate="no">EN</a><a class="keep" lang="ko" aria-current="true" translate="no">KO</a></div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap docs">
+    <nav class="docs-nav" aria-label="가이드">
+      <p>시작하기</p>
+      <ul>
+        <li><a href="/ko/docs/hosted-guide">app.vaundro.com에서 Vaundro 사용하기</a></li>
+        <li><a href="/ko/docs/faq">자주 묻는 질문</a></li>
+      </ul>
+      <p>설치 및 운영</p>
+      <ul>
+        <li><a href="/en/docs/installation">Vaundro 설치하기</a></li>
+        <li><a href="/ko/docs/configuration">환경 설정</a></li>
+        <li><a href="/ko/docs/email">이메일</a></li>
+        <li><a href="/ko/docs/notifications">이메일 알림 설정</a></li>
+        <li><a href="/en/docs/updating">Vaundro 업데이트</a></li>
+        <li><a href="/ko/docs/backups">백업 및 복원</a></li>
+        <li><a href="/ko/docs/webhooks">웹훅</a></li>
+        <li><a href="/ko/docs/tag-rules">태그 규칙</a></li>
+        <li><a href="/ko/docs/automations">자동화</a></li>
+        <li><a href="/ko/docs/redaction">민감한 정보 가리기</a></li>
+        <li><a href="/ko/docs/tag-suggestions">추천 태그</a></li>
+        <li><a href="/ko/docs/collections">컬렉션</a></li>
+        <li><a href="/ko/docs/recycle-bin">휴지통 및 버전 기록</a></li>
+        <li><a href="/ko/docs/keyboard-shortcuts">키보드 단축키</a></li>
+        <li><a href="/ko/docs/alerts">이메일로 알림 받기</a></li>
+        <li><a href="/ko/docs/error-reports">오류 보고</a></li>
+        <li><a href="/ko/docs/admin-dashboard">운영자 대시보드</a></li>
+        <li><a href="/ko/docs/troubleshooting">문제 해결</a></li>
+      </ul>
+      <p>AI 및 녹취록 생성</p>
+      <ul>
+        <li><a href="/ko/docs/ai-providers" aria-current="page">AI 제공업체</a></li>
+        <li><a href="/ko/docs/local-ai">로컬 AI</a></li>
+        <li><a href="/ko/docs/transcription">자체 서버에서 녹음·녹화 파일로 녹취록 만들기</a></li>
+        <li><a href="/ko/docs/search-by-meaning">의미 검색</a></li>
+        <li><a href="/ko/docs/semantic-search">의미 검색 모델 벤치마크</a></li>
+        <li><a href="/ko/docs/team-ai">팀 AI 기록, 지침 및 질문 템플릿</a></li>
+      </ul>
+      <p>리서치 자료 가져오기 및 내보내기</p>
+      <ul>
+        <li><a href="/ko/docs/imports">Vaundro로 데이터 가져오기 및 이전</a></li>
+        <li><a href="/ko/docs/export-import">워크스페이스 내보내기 및 가져오기</a></li>
+        <li><a href="/ko/docs/recorder-formats">통화 녹음 및 회의 기록 도구에서 내보낸 파일</a></li>
+        <li><a href="/ko/docs/mcp">Claude에서 인터뷰 활용하기(MCP)</a></li>
+        <li><a href="/ko/docs/api">API</a></li>
+      </ul>
+      <p>기타 가이드</p>
+      <ul>
+        <li><a href="/ko/docs/accessibility">접근성 검토</a></li>
+        <li><a href="/ko/docs/client-portals">고객 포털</a></li>
+        <li><a href="/ko/docs/comments">댓글, 멘션 및 받은 편지함</a></li>
+        <li><a href="/ko/docs/decisions">의사 결정 노트</a></li>
+        <li><a href="/ko/docs/integrations">연동</a></li>
+        <li><a href="/ko/docs/organization">조직 관리자(Business)</a></li>
+        <li><a href="/ko/docs/reports">리서치 보고서</a></li>
+        <li><a href="/ko/docs/retention">보관 규칙</a></li>
+        <li><a href="/ko/docs/roles">역할</a></li>
+        <li><a href="/ko/docs/support">도움말 및 지원 요청</a></li>
+      </ul>
+    </nav>
+    <article class="prose">
+      <p class="crumb"><a href="/ko/docs/">Docs</a></p>
+      <h1>AI 제공업체</h1>
+<p>Vaundro의 AI 기능(주제 분석, 인터뷰 요약, 인용문이 포함된 답변)은 직접 선택한 모델로 실행됩니다.</p>
+<table>
+<thead>
+<tr>
+<th>제공업체 설정값</th>
+<th>연결 대상</th>
+<th>키</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>anthropic</code>(기본값)</td>
+<td>Anthropic API를 통한 Claude 연결</td>
+<td>필수</td>
+</tr>
+<tr>
+<td><code>openai</code></td>
+<td>OpenAI 호환 채팅 완성 API를 제공하는 모든 서버. Ollama, vLLM, LM Studio, llama.cpp의 <code>llama-server</code>, LocalAI, LiteLLM과 OpenAI, OpenRouter, Groq, Mistral, DeepSeek 같은 호스팅형 서비스 또는 Gemini의 OpenAI 호환 엔드포인트를 지원합니다.</td>
+<td>선택 사항(로컬 서버는 대부분 불필요)</td>
+</tr>
+<tr>
+<td><code>azure</code></td>
+<td>Azure OpenAI (Azure AI Foundry)</td>
+<td>필수</td>
+</tr>
+</tbody>
+</table>
+<p>자체 서버에서 녹취록을 만들고(<a href="/ko/docs/transcription">transcription.md</a>) 내 컴퓨터에서 모델을 실행하면(<a href="/ko/docs/local-ai">local-ai.md</a>) <strong>인터뷰 본문이 내부 네트워크 밖으로 나가지 않습니다</strong>.</p>
+<p>AI 설정은 두 곳에서 할 수 있습니다.</p>
+<ul>
+<li><strong>워크스페이스별 설정</strong> · 워크스페이스 페이지의 <strong>AI 설정</strong>을 엽니다(소유자 전용). 제공업체를 선택하고 서버 주소와 모델을 입력합니다. 서버에서 키를 요구하면 키도 입력하세요.</li>
+<li><strong>서버 공통 설정</strong> · <code>.env</code>에 환경 변수를 지정합니다(<a href="/ko/docs/configuration#ai">configuration.md</a>). 별도 설정이 없는 모든 워크스페이스에 적용됩니다.</li>
+</ul>
+<p>소유자가 새 인터뷰에 대한 태그 추천을 켠 경우(<a href="/ko/docs/tag-suggestions">tag-suggestions.md</a>)를 제외하면 누군가 AI 버튼을 누르기 전에는 아무것도 전송되지 않습니다. 결과는 저장되므로 다시 읽을 때는 비용이 들지 않습니다.</p>
+<h2 id="anthropic">Anthropic</h2>
+<p>기본 제공업체입니다. Anthropic 콘솔에서 키를 만든 뒤 워크스페이스의 <strong>AI 설정</strong>에 붙여 넣거나 <code>.env</code>에 서버 공통 키로 설정하세요.</p>
+<pre><code class="language-sh">AI_API_KEY=sk-ant-...             # or ANTHROPIC_API_KEY
+# AI_MODEL=claude-opus-5-5        # the default
+# AI_EFFORT=medium                # low, medium, high, xhigh or max
+</code></pre>
+<h2 id="hosted-openai-compatible-apis">호스팅형 OpenAI 호환 API</h2>
+<table>
+<thead>
+<tr>
+<th>서비스</th>
+<th>기본 URL</th>
+<th>모델</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>OpenAI</td>
+<td><code>https://api.openai.com/v1</code>(서버 공통 설정에서 기본 URL을 비워 두면 적용되는 값)</td>
+<td>예시 <code>gpt-5-mini</code></td>
+</tr>
+<tr>
+<td>OpenRouter</td>
+<td><code>https://openrouter.ai/api/v1</code></td>
+<td>예시 <code>meta-llama/llama-3.3-70b-instruct</code></td>
+</tr>
+</tbody>
+</table>
+<p>기본 URL은 대개 <code>/v1</code>으로 끝납니다. <code>/chat/completions</code>로 끝나는 주소를 붙여 넣으면 Vaundro가 끝부분을 자동으로 제거합니다.</p>
+<p>내 컴퓨터에서 모델을 실행하는 방법(Ollama, vLLM, LM Studio, llama.cpp)은 <a href="/ko/docs/local-ai">local-ai.md</a>를 참고하세요.</p>
+<h2 id="azure-openai">Azure OpenAI</h2>
+<p>리소스 엔드포인트와 <strong>배포</strong>(Azure AI Foundry → Deployments)가 필요합니다. Vaundro의 모델 입력란에는 배포 이름을 사용합니다.</p>
+<ul>
+<li><strong>엔드포인트</strong> · <code>https://NAME.openai.azure.com</code> 또는 <code>…cognitiveservices.azure.com</code>, <code>…services.ai.azure.com</code>, 그 앞에 배치한 API Management 등의 게이트웨이 주소를 입력합니다. Azure에 표시된 대상 URL 전체를 붙여 넣어도 됩니다. Vaundro가 주소에서 엔드포인트, 배포 이름, API 버전을 추출합니다.</li>
+<li><strong>배포 이름</strong> · 예시 <code>gpt-4o-research</code></li>
+<li><strong>API 버전</strong> · 비워 두면 Azure v1 API(<code>/openai/v1/chat/completions</code>)를 사용합니다. 아직 리소스에서 지원하지 않는다면 <code>2024-10-21</code>과 같이 버전을 입력하세요. 그러면 기존 <code>/openai/deployments/NAME/chat/completions?api-version=…</code> 주소를 사용합니다. 구조화된 출력에는 <code>2024-08-01-preview</code> 이상이 필요하며, 이전 버전에서는 일반 JSON을 사용합니다.</li>
+<li><strong>키</strong> · 리소스 키 중 하나를 사용합니다(<code>api-key</code> 헤더로 전송). 아직 키 대신 Microsoft Entra ID로 로그인할 수는 없습니다.</li>
+</ul>
+<p>서버 공통 설정</p>
+<pre><code class="language-sh">AI_PROVIDER=azure
+AI_BASE_URL=https://NAME.openai.azure.com
+AI_MODEL=gpt-4o-research          # the deployment name
+AI_API_KEY=...                    # or AZURE_OPENAI_API_KEY
+# AI_API_VERSION=2024-10-21       # only for the older deployment URLs
+</code></pre>
+<h2 id="aws-bedrock-google-vertex-ai-and-other-apis-through-litellm">LiteLLM을 통해 AWS Bedrock, Google Vertex AI 및 기타 API 연결하기</h2>
+<p>Bedrock과 Vertex AI는 OpenAI API와 호환되지 않습니다. Vaundro와 함께 <a href="https://docs.litellm.ai/docs/simple_proxy">LiteLLM 프록시</a>를 실행하세요. OpenAI 형식의 요청을 받아 각 클라우드의 인증 정보로 100곳이 넘는 제공업체에 전달할 수 있습니다.</p>
+<p><code>litellm.yaml</code>:</p>
+<pre><code class="language-yaml">model_list:
+  - model_name: research-model            # the name Vaundro will use
+    litellm_params:
+      model: bedrock/YOUR-BEDROCK-MODEL-ID   # a model id enabled in your account, from the Bedrock console
+      aws_region_name: eu-central-1
+general_settings:
+  master_key: sk-choose-a-long-random-value   # Vaundro sends this as its key
+</code></pre>
+<pre><code class="language-sh">docker run -d --name litellm -p 4000:4000 \
+  -v $PWD/litellm.yaml:/app/config.yaml \
+  -e AWS_ACCESS_KEY_ID -e AWS_SECRET_ACCESS_KEY \
+  ghcr.io/berriai/litellm:main-stable --config /app/config.yaml
+</code></pre>
+<p>이제 Vaundro에서 제공업체는 <code>openai</code>, 기본 URL은 <code>http://HOST:4000/v1</code>, 모델은 <code>research-model</code>, 키는 <code>master_key</code>로 설정하세요. 목록에 지정한 모델에 대해서만 <code>bedrock:InvokeModel</code>을 호출할 수 있는 IAM 역할이나 사용자를 쓰세요. Vertex AI의 경우 <code>model: vertex_ai/...</code>와 함께 <code>vertex_project</code>, <code>vertex_location</code>을 지정합니다. 전체 제공업체 목록은 LiteLLM 문서에서 확인하세요.</p>
+<p>모델 ID와 LiteLLM 이미지 태그는 자주 바뀌므로 LiteLLM과 이용하는 클라우드의 최신 문서에서 확인하세요.</p>
+<h2 id="settings">설정</h2>
+<p>모든 AI 설정(<code>AI_PROVIDER</code>, <code>AI_API_KEY</code>, <code>AI_MODEL</code>, <code>AI_BASE_URL</code>, <code>AI_API_VERSION</code>, <code>AI_TIMEOUT_SECONDS</code>, <code>AI_ALLOW_PRIVATE_URLS</code>, <code>AI_EFFORT</code>, <code>AI_MAX_INPUT_CHARS</code>)은 <a href="/ko/docs/configuration#ai">configuration.md</a>에서 확인할 수 있습니다. 모델 선택 기준과 컨텍스트 길이는 <a href="/ko/docs/local-ai#which-model">local-ai.md</a>를 참고하세요.</p>
+<h2 id="what-is-sent">전송되는 정보</h2>
+<p>누군가 AI 버튼을 누르거나 소유자가 새 인터뷰의 태그 추천을 켜기 전에는 제공업체에 아무것도 전송하지 않습니다. 이후 요청에 필요한 인터뷰 텍스트를 전송합니다. 주제 분석에는 프로젝트의 하이라이트, 요약에는 녹취록 한 건, 태그 추천에는 녹취록 한 건과 프로젝트의 태그 이름, 설명, 하이라이트를 보냅니다. 질문에는 녹취록 전문을, 여러 프로젝트에 걸친 질문이나 근거 검토에는 선택한 프로젝트의 하이라이트와 녹취록을 보냅니다. 이때 질문자가 볼 수 있는 프로젝트만 포함합니다. 요청별로 정확히 어떤 내용이 포함되는지는 <a href="/ko/data#external-ai">데이터 처리 안내</a>에서 확인하세요.</p>
+<h2 id="keys-and-addresses">키와 주소</h2>
+<ul>
+<li>키는 <code>SECRET_KEY</code>로 암호화해 저장하며 이후 마지막 네 글자만 표시합니다. 활동 로그를 비롯한 어떤 로그에도 키를 남기지 않습니다. 설정을 변경할 때마다 제공업체, 모델, 서버 주소가 로그에 기록됩니다.</li>
+<li>키는 등록할 때 지정한 서버에만 사용됩니다. 워크스페이스의 제공업체나 서버 주소를 바꿀 때 새 키를 함께 입력하지 않으면 기존 키는 삭제됩니다. 서버 공통 키는 워크스페이스에서 따로 지정한 서버로 전송되지 않습니다.</li>
+<li>Vaundro는 AI 서버의 리디렉션을 따르지 않으므로 요청과 키가 다른 곳으로 전달되지 않습니다. 기본 URL에는 최종 주소를 입력하세요.</li>
+<li>공유 호스팅 환경(<code>HOSTED=true</code>)에서는 워크스페이스의 AI 연결 주소로 사설망, 루프백, 링크 로컬 주소를 지정할 수 없습니다. 따라서 AI 설정으로 서버 내부망에 접근할 수 없습니다. 설정을 저장할 때와 요청을 보낼 때마다 주소를 검사합니다. 서버 공통 <code>AI_BASE_URL</code>은 운영자가 직접 지정하므로 검사 대상에서 제외합니다.</li>
+<li>호스팅형 Vaundro에서는 노트북이나 사내망에서 실행 중인 모델에 접근할 수 없습니다. 로컬 AI를 쓰려면 직접 호스팅하세요.</li>
+</ul>
+    </article>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <div class="foot-grid">
+        <div class="foot-brand">
+          <a class="logo" href="/ko/" aria-label="Vaundro 홈">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>
+            Vaundro
+          </a>
+          <p>직접 운영할 수 있는 고객 인터뷰 저장소입니다. 무료로 직접 호스팅하거나 Vaundro에 운영을 맡기세요.</p>
+          <p><a href="mailto:hello@vaundro.com">hello@vaundro.com</a></p>
+        </div>
+        <nav class="foot-cols" aria-label="사이트">
+          <div>
+            <h2>제품</h2>
+            <ul>
+              <li><a href="https://demo.vaundro.com/">데모 체험</a></li>
+              <li><a href="/ko/#pricing">요금제</a></li>
+              <li><a href="/ko/get">Vaundro 시작하기</a></li>
+              <li><a href="/en/roadmap">로드맵</a></li>
+              <li><a href="/en/about">소개</a></li>
+              <li><a href="https://app.vaundro.com/login">로그인</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>활용 사례</h2>
+            <ul>
+              <li><a href="/ko/self-hosted-qualitative-research-software">자체 서버에서 정성 리서치 진행하기</a></li>
+              <li><a href="/ko/customer-interview-analysis-software">고객 인터뷰 분석</a></li>
+              <li><a href="/ko/free-ux-research-repository">무료 UX 인터뷰 저장소</a></li>
+              <li><a href="/ko/self-hosted-interview-transcription">자체 서버에서 녹취록 만들기</a></li>
+              <li><a href="/ko/mcp-user-research">Claude에서 인터뷰 활용하기</a></li>
+              <li><a href="/ko/on-premise-research-repository">자체 서버에 인터뷰 데이터 보관하기</a></li>
+              <li><a href="/ko/redact-interview-data-before-ai">AI에 보내기 전 개인정보 가리기</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>비교</h2>
+            <ul>
+              <li><a href="/ko/dovetail-alternative">Vaundro와 Dovetail 비교</a></li>
+              <li><a href="/ko/migrate-from-dovetail">Dovetail에서 옮겨 오기</a></li>
+              <li><a href="/ko/dovetail-ai-credits">Dovetail AI 크레딧 알아보기</a></li>
+              <li><a href="/ko/open-source-dovetail-alternatives">오픈 소스 대안</a></li>
+              <li><a href="/ko/vs-condens-aurelius">Condens 및 Aurelius와 비교</a></li>
+              <li><a href="/ko/vs-marvin">Marvin과 비교</a></li>
+              <li><a href="/ko/vs-looppanel">Looppanel과 비교</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>자료실</h2>
+            <ul>
+              <li><a href="/ko/docs/">문서</a></li>
+              <li><a href="/en/docs/installation">Vaundro 설치하기</a></li>
+              <li><a href="/ko/docs/faq">자주 묻는 질문</a></li>
+              <li><a href="/ko/dovetail-export-converter">Dovetail 내보내기 파일 변환기</a></li>
+              <li><a href="/ko/research-repository-pricing">리서치 도구 요금 비교</a></li>
+              <li><a href="/en/security">보안</a></li>
+              <li><a href="/ko/data">데이터 처리</a></li>
+              <li><a href="https://github.com/launchtik/vaundro">GitHub 소스 코드</a></li>
+            </ul>
+          </div>
+        </nav>
+      </div>
+      <div class="foot-base">
+        <p>AGPL-3.0 라이선스로 공개한 오픈 소스 소프트웨어입니다.</p>
+        <nav aria-label="법적 고지">
+          <a href="/terms">이용약관</a> <a href="/privacy-policy">개인정보 처리방침</a> <a href="/dpa">DPA</a> <a href="/privacy">대기자 명단 개인정보 처리 안내</a>
+        </nav>
+      </div>
+    </div>
+  </footer>
+  <script src="/smooth-scroll.js?v=8cbf6033" defer></script>
+  <script src="/pages.js?v=8cbf6033" defer></script>
+</body>
+</html>
