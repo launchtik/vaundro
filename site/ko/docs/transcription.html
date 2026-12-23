@@ -40,7 +40,7 @@
         Vaundro
       </a>
       <nav aria-label="주요 메뉴">
-        <a href="/ko/#pricing">요금제</a> <a href="/en/security">보안</a> <a href="/ko/docs/" aria-current="page">문서</a> <a href="https://github.com/launchtik/vaundro">GitHub</a> <a href="https://app.vaundro.com/signup">무료 체험 시작</a> <a class="btn primary" href="https://demo.vaundro.com/">데모 체험하기</a>
+        <a href="/ko/#pricing">요금제</a> <a href="/ko/security">보안</a> <a href="/ko/docs/" aria-current="page">문서</a> <a href="https://github.com/launchtik/vaundro">GitHub</a> <a href="https://app.vaundro.com/signup">무료 체험 시작</a> <a class="btn primary" href="https://demo.vaundro.com/">데모 체험하기</a>
         <div class="lang-switch" role="group" aria-label="언어"><a class="keep" href="/en/docs/transcription" hreflang="en" lang="en" translate="no">EN</a><a class="keep" lang="ko" aria-current="true" translate="no">KO</a></div>
       </nav>
     </div>
@@ -55,11 +55,11 @@
       </ul>
       <p>설치 및 운영</p>
       <ul>
-        <li><a href="/en/docs/installation">Vaundro 설치하기</a></li>
+        <li><a href="/ko/docs/installation">Vaundro 설치하기</a></li>
         <li><a href="/ko/docs/configuration">환경 설정</a></li>
         <li><a href="/ko/docs/email">이메일</a></li>
         <li><a href="/ko/docs/notifications">이메일 알림 설정</a></li>
-        <li><a href="/en/docs/updating">Vaundro 업데이트</a></li>
+        <li><a href="/ko/docs/updating">Vaundro 업데이트</a></li>
         <li><a href="/ko/docs/backups">백업 및 복원</a></li>
         <li><a href="/ko/docs/webhooks">웹훅</a></li>
         <li><a href="/ko/docs/tag-rules">태그 규칙</a></li>
@@ -124,7 +124,7 @@ TRANSCRIBE=worker vaundro transcribe worker      # next to the app, which also n
 </code></pre>
 <p>한 대의 서버를 쓰는 소규모 팀이라면 <code>TRANSCRIBE=app</code>으로 설정해 별도 프로세스 없이 웹 앱 안에서 워커를 실행할 수 있습니다. 이 경우 녹취록 생성 작업과 웹 페이지가 CPU를 함께 쓰므로 파일을 처리하는 동안 페이지가 느려집니다.</p>
 <h3 id="railway">Railway</h3>
-<p>Railway 템플릿이나 <a href="/en/docs/installation#deploy-on-railway">installation.md</a>의 절차에 따라 미리 빌드된 이미지로 Vaundro를 실행한다면 <a href="/en/docs/installation#add-transcription-on-railway">installation.md</a>의 안내대로 워커를 추가하세요. <code>-transcribe</code> 이미지에는 음성 처리 라이브러리가 들어 있습니다.</p>
+<p>Railway 템플릿이나 <a href="/ko/docs/installation#deploy-on-railway">installation.md</a>의 절차에 따라 미리 빌드된 이미지로 Vaundro를 실행한다면 <a href="/ko/docs/installation#add-transcription-on-railway">installation.md</a>의 안내대로 워커를 추가하세요. <code>-transcribe</code> 이미지에는 음성 처리 라이브러리가 들어 있습니다.</p>
 <p>Railway 서비스가 저장소에서 직접 빌드된다면 같은 저장소에서 워커용 서비스를 하나 더 추가하세요.</p>
 <ol>
 <li><strong>Variables</strong>에 앱과 같은 <code>DATABASE_URL</code> 값, <code>TRANSCRIBE=worker</code>, <code>RAILWAY_DOCKERFILE_PATH=Dockerfile</code>을 설정하세요. <strong>Build</strong>에서 빌드 인수 <code>EXTRAS=transcribe</code>를 추가하세요. Railway는 서비스 변수를 빌드 인수로 전달하므로 <code>EXTRAS=transcribe</code>를 변수로 설정해도 됩니다.</li>
@@ -336,8 +336,8 @@ TRANSCRIBE=worker vaundro transcribe worker      # next to the app, which also n
               <li><a href="https://demo.vaundro.com/">데모 체험</a></li>
               <li><a href="/ko/#pricing">요금제</a></li>
               <li><a href="/ko/get">Vaundro 시작하기</a></li>
-              <li><a href="/en/roadmap">로드맵</a></li>
-              <li><a href="/en/about">소개</a></li>
+              <li><a href="/ko/roadmap">로드맵</a></li>
+              <li><a href="/ko/about">소개</a></li>
               <li><a href="https://app.vaundro.com/login">로그인</a></li>
             </ul>
           </div>
@@ -369,11 +369,11 @@ TRANSCRIBE=worker vaundro transcribe worker      # next to the app, which also n
             <h2>자료실</h2>
             <ul>
               <li><a href="/ko/docs/">문서</a></li>
-              <li><a href="/en/docs/installation">Vaundro 설치하기</a></li>
+              <li><a href="/ko/docs/installation">Vaundro 설치하기</a></li>
               <li><a href="/ko/docs/faq">자주 묻는 질문</a></li>
               <li><a href="/ko/dovetail-export-converter">Dovetail 내보내기 파일 변환기</a></li>
               <li><a href="/ko/research-repository-pricing">리서치 도구 요금 비교</a></li>
-              <li><a href="/en/security">보안</a></li>
+              <li><a href="/ko/security">보안</a></li>
               <li><a href="/ko/data">데이터 처리</a></li>
               <li><a href="https://github.com/launchtik/vaundro">GitHub 소스 코드</a></li>
             </ul>

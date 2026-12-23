@@ -233,6 +233,9 @@
     <loc>https://vaundro.com/ko/</loc>
   </url>
   <url>
+    <loc>https://vaundro.com/ko/about</loc>
+  </url>
+  <url>
     <loc>https://vaundro.com/ko/customer-interview-analysis-software</loc>
   </url>
   <url>
@@ -296,6 +299,9 @@
     <loc>https://vaundro.com/ko/docs/imports</loc>
   </url>
   <url>
+    <loc>https://vaundro.com/ko/docs/installation</loc>
+  </url>
+  <url>
     <loc>https://vaundro.com/ko/docs/integrations</loc>
   </url>
   <url>
@@ -356,6 +362,9 @@
     <loc>https://vaundro.com/ko/docs/troubleshooting</loc>
   </url>
   <url>
+    <loc>https://vaundro.com/ko/docs/updating</loc>
+  </url>
+  <url>
     <loc>https://vaundro.com/ko/docs/webhooks</loc>
   </url>
   <url>
@@ -390,6 +399,12 @@
   </url>
   <url>
     <loc>https://vaundro.com/ko/research-repository-pricing</loc>
+  </url>
+  <url>
+    <loc>https://vaundro.com/ko/roadmap</loc>
+  </url>
+  <url>
+    <loc>https://vaundro.com/ko/security</loc>
   </url>
   <url>
     <loc>https://vaundro.com/ko/self-hosted-interview-transcription</loc>

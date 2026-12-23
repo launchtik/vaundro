@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vaundro 로드맵 – 제공 중인 기능과 개발 현황, 계획, 검토 중인 아이디어</title>
+  <meta name="description" content="지금 쓸 수 있는 기능과 개발 중인 기능, 호스팅형 요금제에 제공하기로 한 기능, 아직 확정되지 않은 아이디어를 살펴보세요.">
+  <link rel="canonical" href="https://vaundro.com/ko/roadmap">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Vaundro">
+  <meta property="og:title" content="Vaundro 로드맵">
+  <meta property="og:description" content="현재 이용할 수 있는 기능부터 개발 중이거나 계획된 기능, 검토 단계인 아이디어까지 소개합니다.">
+  <meta property="og:url" content="https://vaundro.com/ko/roadmap">
+  <meta property="og:image" content="https://vaundro.com/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Vaundro | 모든 고객 인터뷰를 우리 팀이 관리하는 한곳에 모으는 오픈 소스 인터뷰 저장소">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="/style.css?v=f9087a5a">
+  <link rel="stylesheet" href="/pages.css?v=f9087a5a">
+  <!-- release:if analytics | app_counter_url=https://app.vaundro.com/e | counter_url=https://demo.vaundro.com/e
+  <meta name="vaundro-counter" content="{{counter_url}}">
+  <meta name="vaundro-counter" content="{{app_counter_url}}">
+  <script src="/count.js" defer></script>
+  release:then -->
+  <meta name="vaundro-counter" content="https://demo.vaundro.com/e">
+  <meta name="vaundro-counter" content="https://app.vaundro.com/e">
+  <script src="/count.js" defer></script>
+  <!-- release:end -->
+  <link rel="stylesheet" href="/i18n.css?v=75328b12">
+  <link rel="stylesheet" href="/fonts/ko/fonts.css?v=937c9c73">
+  <link rel="alternate" hreflang="en" href="https://vaundro.com/en/roadmap">
+  <link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/roadmap">
+  <link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/roadmap">
+</head>
+<body class="subpage">
+  <header class="top page">
+    <div class="wrap row">
+      <a class="logo" href="/ko/" aria-label="Vaundro 홈">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>
+        Vaundro
+      </a>
+      <nav aria-label="주요 메뉴">
+        <a href="/ko/#pricing">요금제</a> <a href="/ko/security">보안</a>
+        <!-- release:if repo_public | repo_url=https://github.com/launchtik/vaundro
+        <a href="{{repo_url}}">GitHub</a>
+        release:then -->
+        <a href="https://github.com/launchtik/vaundro">GitHub</a>
+        <!-- release:end -->
+        <!-- release:if paid_plans -->
+        <a href="https://app.vaundro.com/signup">무료 체험 시작</a>
+        <!-- release:end -->
+        <a class="btn primary" href="https://demo.vaundro.com/">데모 체험하기</a>
+        <div class="lang-switch" role="group" aria-label="언어"><a class="keep" href="/en/roadmap" hreflang="en" lang="en" translate="no">EN</a><a class="keep" lang="ko" aria-current="true" translate="no">KO</a></div>
+      </nav>
+    </div>
+  </header>
+
+    <main class="wrap ref">
+    <div class="ref-head">
+      <p class="label">로드맵</p>
+      <h1>지금 되는 일, 다음에 나올 기능, 아직 구상 중인 아이디어</h1>
+      <p class="lead">이 페이지의 기능은 준비와 테스트가 끝나는 대로 출시합니다.</p>
+      <p class="checked">2026년 12월 18일 업데이트. 각 항목의 표시를 보면 누가 사용할 수 있는지 알 수 있습니다. <strong>호스팅형 요금제</strong> 또는 <strong>Business 요금제</strong>로 표시한 항목은 공개된 요금에 포함됩니다. <strong>아이디어</strong>로 표시한 항목은 제공 여부가 확정되지 않았습니다.</p>
+    </div>
+
+    <nav class="toc" aria-label="이 페이지의 내용">
+      <p>이 페이지의 내용</p>
+      <ol>
+        <li><a href="#now">지금 이용 가능</a></li>
+        <li><a href="#building">개발 중</a></li>
+        <li><a href="#planned">제공 예정</a></li>
+        <li><a href="#ideas">검토 중</a></li>
+        <li><a href="#not-planned">계획 없음</a></li>
+      </ol>
+    </nav>
+
+    <article class="prose">
+      <section id="now">
+        <h2>지금 이용 가능</h2>
+        <!-- release:if not repo_public (off)
+        <p>In the code and tested. Most of it can be tried on the public demo; self-hosting opens
+          with the first public release.</p>
+        release:end -->
+        <!-- release:if repo_public | repo_url=https://github.com/launchtik/vaundro
+        <p>In the code and tested. Try it on the public demo, or
+          <a href="{{repo_url}}#quick-start-docker">install it on your own server</a>.</p>
+        release:then -->
+        <p>이미 구현하고 테스트를 마쳤습니다. 공개 데모에서 체험하거나 <a href="https://github.com/launchtik/vaundro#quick-start-docker">자체 서버에 설치하세요</a>.</p>
+        <!-- release:end -->
+        <ul class="road">
+          <li><strong>인터뷰 가져오기</strong><span>Zoom, Teams, Meet, Otter, Fireflies, Grain 등에서 내보낸 녹취록 파일을 업로드하거나 붙여 넣으세요. 일부 형식은 실제로 내보낸 파일로 아직 검증하지 않았습니다.</span><em>모든 사용자</em></li>
+          <li><strong>자체 서버에서 녹취록 생성</strong><span>서버 프로세서에서 화자를 구분해 오디오나 동영상을 텍스트로 변환하고 원본 파일은 삭제합니다.</span><em>모든 사용자</em></li>
+          <li><strong>하이라이트, 태그, 노트</strong><span>인용문에 표시하고 태그를 달면 인터뷰에서 해당 발언이 나온 위치와 연결됩니다.</span><em>모든 사용자</em></li>
+          <li><strong>검색</strong><span>프로젝트 하나 또는 워크스페이스 전체를 검색합니다.</span><em>모든 사용자</em></li>
+          <li><strong>보유한 키로 AI 사용</strong><span>Anthropic, Azure OpenAI, OpenAI 호환 서비스 또는 로컬 모델로 주제를 찾고 인터뷰를 요약하며 원문과 대조한 인용문을 담아 질문에 답합니다.</span><em>모든 사용자</em></li>
+          <li><strong>MCP 서버</strong><span>자체 서버와 함께 실행해 AI 어시스턴트에 읽기 전용 접근 권한을 줍니다.</span><em>모든 사용자</em></li>
+          <li><strong>Dovetail에서 가져오기</strong><span>Dovetail에서 내보낸 녹취록과 하이라이트를 불러옵니다. Dovetail에서 실제로 내보낸 파일로는 아직 테스트하지 않았습니다.</span><em>모든 사용자</em></li>
+          <li><strong>팀과 역할</strong><span>워크스페이스별 소유자, 편집자, 뷰어 역할과 초대 링크, API 토큰을 제공합니다.</span><em>모든 사용자</em></li>
+          <li><strong>로그, 내보내기, 삭제</strong><span>활동 로그와 녹취록 접근 로그를 확인하고 워크스페이스 전체를 내보내거나 워크스페이스와 계정을 삭제할 수 있습니다.</span><em>모든 사용자</em></li>
+          <li><strong>내보낸 워크스페이스 가져오기</strong><span>자체 호스팅에서 호스팅형으로 또는 그 반대로, 한 Vaundro에서 다른 Vaundro의 새 빈 워크스페이스로 한 번에 옮길 수 있습니다.</span><em>모든 사용자</em></li>
+          <li><strong>Docker 이미지 및 설치 가이드</strong><span>2026년 12월 15일 버전 0.1.0과 함께 공개했습니다.</span><em>모든 사용자</em></li>
+        </ul>
+
+        <h3>1.0.0에서 출시된 기능</h3>
+        <p>2026년 12월 23일에 출시한 1.0.0 버전부터 자체 호스팅과 호스팅형 서비스 모두에서 다음 기능을 제공합니다. 호스팅형에서 Team과 Business 표시가 있는 기능은 해당 요금제에서만 사용할 수 있습니다. 자체 서버에서는 모든 기능을 사용할 수 있습니다.</p>
+        <ul class="road">
+          <li><strong>리서치 보고서</strong><span>리서치 결과와 이를 뒷받침하거나 반박하는 인용문을 웹페이지, PDF 또는 Markdown으로 정리합니다.</span><em>모든 사용자</em></li>
+          <li><strong>보고서 공동 편집</strong><span>여러 명이 동시에 한 보고서를 편집할 수 있습니다. 같은 부분을 수정하면 두 내용을 나란히 표시해 어느 쪽도 사라지지 않습니다. 기본 템플릿은 네 가지이며 호스팅형에서 직접 만든 템플릿을 저장하려면 Team이나 Business가 필요합니다.</span><em>모든 사용자</em></li>
+          <li><strong>워크스페이스 외부에 보고서 공유</strong><span>소유자가 켜야 사용할 수 있습니다. 링크에 비밀번호와 만료일을 설정할 수 있고 언제든 공유를 취소할 수 있습니다. 모든 열람 내역이 기록됩니다.</span><em class="paid">Team 및 Business</em></li>
+          <li><strong>의사 결정 노트</strong><span>결정 사항과 이유, 근거, 관련 보고서를 변경 내역과 함께 기록합니다. 호스팅형에서는 Team과 Business에서 담당자와 ‘적용 완료’ 상태를 지정할 수 있습니다.</span><em>모든 사용자</em></li>
+          <li><strong>한눈에 보는 검색 결과</strong><span>인터뷰, 프로젝트, 태그별로 결과를 묶어 보고 필터를 적용하거나 검색 조건을 저장할 수 있습니다.</span><em>모든 사용자</em></li>
+          <li><strong>리서치 결과를 뒷받침하는 참여자 수</strong><span>한 사람의 여러 발언이 여러 사람의 의견으로 보이지 않도록 하이라이트 수, 인터뷰 수, 참여자 수를 나란히 표시합니다.</span><em>모든 사용자</em></li>
+          <li><strong>여러 프로젝트에 걸친 분석</strong><span>한 가지 질문에 대해 여러 연구의 인용문을 원문과 대조한 뒤 이를 바탕으로 답합니다.</span><em class="paid">Team 및 Business</em></li>
+          <li><strong>AI 근거 검토</strong><span>인터뷰별로 주장이나 결정을 검토하고 참여자들의 의견이 엇갈리는 지점을 보여 줍니다.</span><em class="paid">Team 및 Business</em></li>
+          <li><strong>댓글과 @멘션</strong><span>하이라이트, 인터뷰, 보고서, 의사 결정 노트에 댓글을 달고 멘션할 수 있으며 받은 편지함과 이메일로 알림을 받습니다.</span><em class="paid">Team 및 Business</em></li>
+          <li><strong>주간 리서치 요약</strong><span>소유자가 지정한 사람에게 프로젝트별 새 소식을 이메일로 보냅니다.</span><em class="paid">Team 및 Business</em></li>
+          <li><strong>휴지통과 버전 기록</strong><span>삭제한 작업물은 30일간 복구할 수 있으며 보고서와 의사 결정 노트는 이전 버전으로 복원할 수 있습니다. 호스팅형의 버전 기록은 Team과 Business에서 제공합니다.</span><em>모든 사용자</em></li>
+          <li><strong>2단계 인증 로그인</strong><span>인증 앱과 복구 코드를 사용합니다. 호스팅형에서는 Team과 Business에서 워크스페이스에 2단계 인증을 의무화하고 가입 가능한 이메일 도메인을 제한할 수 있습니다.</span><em>모든 사용자</em></li>
+          <li><strong>비공개 프로젝트</strong><span>모든 페이지와 검색, API, MCP에서 프로젝트에 추가된 사람만 해당 프로젝트를 볼 수 있습니다.</span><em class="paid">Team 및 Business</em></li>
+          <li><strong>웹훅과 태그 규칙</strong><span>인터뷰 추가, 하이라이트 태그 지정, 보고서 게시 시 지정한 주소로 서명된 요청을 보냅니다. AI 없이도 새 하이라이트에 포함된 단어를 기준으로 규칙에 따라 태그를 답니다.</span><em class="paid">Team 및 Business</em></li>
+          <li><strong>민감한 정보 가리기</strong><span>Vaundro가 인터뷰에서 이름, 이메일, 전화번호, 주소, 계좌번호를 찾아 목록으로 보여 줍니다. 사용자가 가릴 항목을 선택하고 확정해야 변경됩니다. 검토를 돕는 기능으로 익명성을 보장하지는 않습니다. 호스팅형에서는 Team과 Business에서 단어를 직접 추가할 수 있고 Business에서 워크스페이스 규칙을 설정할 수 있습니다.</span><em>모든 사용자</em></li>
+          <li><strong>앱 내 도움말과 지원</strong><span>오류가 나면 시도해 볼 방법을 안내합니다. 앱 안에서 바로 지원을 요청할 수도 있습니다.</span><em>모든 사용자</em></li>
+          <li><strong>백업, 알림, 오류 보고</strong><span>매일 밤 암호화된 백업을 만들며 복구 훈련과 이메일 알림을 지원합니다. 원하면 자체 Sentry로 오류 보고서를 보낼 수 있습니다.</span><em>모든 사용자</em></li>
+        </ul>
+      </section>
+
+      <section id="building">
+        <h2>개발 중</h2>
+        <ul class="road">
+          <li><strong>사용성과 접근성 개선</strong><span>테스트와 초기 사용자 제보를 통해 발견한 문제를 해결했습니다.</span><em>모든 사용자</em></li>
+          <li><strong>호스팅형 요금제</strong><span>요금표에 나온 Starter, Team, Business를 2026년 12월 20일부터 제공합니다.</span><em class="paid">호스팅형 요금제</em></li>
+          <li><strong>매일 밤 백업</strong><span>2026년 12월 18일부터 호스팅형 서비스에서 매일 밤 암호화된 백업을 만들고 있습니다. 시작 당일에 복구 테스트도 마쳤습니다.</span><em class="paid">호스팅형 요금제</em></li>
+          <li><strong>호스팅형 서비스의 녹취록 생성</strong><span>모든 호스팅형 요금제에 매월 10시간, 40시간 또는 150시간이 포함됩니다.</span><em class="paid">호스팅형 요금제</em></li>
+        </ul>
+      </section>
+
+      <section id="planned">
+        <h2>제공 예정</h2>
+        <p>요금표나 자주 묻는 질문에서 제공하기로 안내했으며 일정은 아직 정해지지 않았습니다.</p>
+        <ul class="road">
+          <li><strong>호스팅형 서비스용 MCP</strong><span>호스팅형 워크스페이스에도 같은 읽기 전용 접근 기능을 제공합니다. 구현을 마쳤으며 호스팅형 서비스 출시와 함께 제공됩니다.</span><em class="paid">호스팅형 요금제</em></li>
+          <li><strong>통합 로그인</strong><span>회사에서 사용하는 인증 서비스로 로그인할 수 있습니다.</span><em class="paid">Business 요금제</em></li>
+        </ul>
+      </section>
+
+      <section id="ideas">
+        <h2>검토 중</h2>
+        <p>필요하다는 의견이 있으면 구현하고 싶은 아이디어입니다. 아직 확정된 항목은 없으며 요청에 따라 우선순위를 정합니다.</p>
+        <ul class="road">
+          <li><strong>의미 검색</strong><span>‘청구서가 나오는 데 한참 걸려요’라는 발언을 ‘결제 지연’으로도 찾을 수 있습니다.</span><em>아이디어</em></li>
+          <li><strong>MCP로 쓰기</strong><span>어시스턴트가 자료를 읽고 하이라이트와 태그도 추가할 수 있게 합니다.</span><em>아이디어</em></li>
+          <li><strong>API 키로 Dovetail에서 가져오기</strong><span>Dovetail에서 하이라이트와 태그, 노트를 바로 불러옵니다.</span><em>아이디어</em></li>
+          <li><strong>동영상 클립과 하이라이트 모음 영상</strong><span>현재 Vaundro에서는 직접 보관 중인 녹음·녹화 파일의 특정 시점으로 연결하는 링크를 제공합니다.</span><em>아이디어</em></li>
+        </ul>
+        <p>이 중 필요한 기능이나 다른 제안이 있다면 어디에 쓰고 싶은지 hello@vaundro.com으로 알려 주세요.</p>
+        <!-- release:if repo_public | repo_url=https://github.com/launchtik/vaundro
+        <p>Or <a href="{{repo_url}}/issues">open an issue on GitHub</a>.</p>
+        release:then -->
+        <p><a href="https://github.com/launchtik/vaundro/issues">GitHub에 이슈를 등록</a>하셔도 됩니다.</p>
+        <!-- release:end -->
+      </section>
+
+      <section id="not-planned">
+        <h2>계획 없음</h2>
+        <ul class="road">
+          <li><strong>회의 녹음·녹화 도구 직접 연동</strong><span>Zoom이나 회의록 도구 계정을 연결해 녹취록을 자동으로 받는 기능입니다. 현재는 녹취록을 업로드하거나 붙여 넣는 방식으로 거의 모든 도구와 함께 쓸 수 있습니다.</span><em>계획 없음</em></li>
+          <li><strong>AI 크레딧</strong><span>Vaundro는 AI를 재판매하지 않습니다. 사용한 만큼 AI 제공업체가 직접 청구합니다.</span><em>계획 없음</em></li>
+        </ul>
+      </section>
+    </article>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <!-- footer:start (edit here in index.html, then run python scripts/build_site_footer.py) -->
+      <div class="foot-grid">
+        <div class="foot-brand">
+          <a class="logo" href="/ko/" aria-label="Vaundro 홈">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2H8.2L12 13.6L15.8 2H22V22H2Z"/></svg>
+            Vaundro
+          </a>
+          <p>직접 운영할 수 있는 고객 인터뷰 저장소입니다. 무료로 직접 호스팅하거나 Vaundro에 운영을 맡기세요.</p>
+          <p><a href="mailto:hello@vaundro.com">hello@vaundro.com</a></p>
+        </div>
+        <nav class="foot-cols" aria-label="사이트">
+          <div>
+            <h2>제품</h2>
+            <ul>
+              <li><a href="https://demo.vaundro.com/">데모 체험</a></li>
+              <li><a href="/ko/#pricing">요금제</a></li>
+              <li><a href="/ko/get">Vaundro 시작하기</a></li>
+              <li><a href="/ko/roadmap">로드맵</a></li>
+              <li><a href="/ko/about">소개</a></li>
+              <li><a href="https://app.vaundro.com/login">로그인</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>활용 사례</h2>
+            <ul>
+              <li><a href="/ko/self-hosted-qualitative-research-software">자체 서버에서 정성 리서치 진행하기</a></li>
+              <li><a href="/ko/customer-interview-analysis-software">고객 인터뷰 분석</a></li>
+              <li><a href="/ko/free-ux-research-repository">무료 UX 인터뷰 저장소</a></li>
+              <li><a href="/ko/self-hosted-interview-transcription">자체 서버에서 녹취록 만들기</a></li>
+              <li><a href="/ko/mcp-user-research">Claude에서 인터뷰 활용하기</a></li>
+              <li><a href="/ko/on-premise-research-repository">자체 서버에 인터뷰 데이터 보관하기</a></li>
+              <li><a href="/ko/redact-interview-data-before-ai">AI에 보내기 전 개인정보 가리기</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>비교</h2>
+            <ul>
+              <li><a href="/ko/dovetail-alternative">Vaundro와 Dovetail 비교</a></li>
+              <li><a href="/ko/migrate-from-dovetail">Dovetail에서 옮겨 오기</a></li>
+              <li><a href="/ko/dovetail-ai-credits">Dovetail AI 크레딧 알아보기</a></li>
+              <li><a href="/ko/open-source-dovetail-alternatives">오픈 소스 대안</a></li>
+              <li><a href="/ko/vs-condens-aurelius">Condens 및 Aurelius와 비교</a></li>
+              <li><a href="/ko/vs-marvin">Marvin과 비교</a></li>
+              <li><a href="/ko/vs-looppanel">Looppanel과 비교</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>자료실</h2>
+            <ul>
+              <li><a href="/ko/docs/">문서</a></li>
+              <li><a href="/ko/docs/installation">Vaundro 설치하기</a></li>
+              <li><a href="/ko/docs/faq">자주 묻는 질문</a></li>
+              <li><a href="/ko/dovetail-export-converter">Dovetail 내보내기 파일 변환기</a></li>
+              <li><a href="/ko/research-repository-pricing">리서치 도구 요금 비교</a></li>
+              <li><a href="/ko/security">보안</a></li>
+              <li><a href="/ko/data">데이터 처리</a></li>
+              <!-- release:if repo_public | repo_url=https://github.com/launchtik/vaundro
+              <li><a href="{{repo_url}}">Source on GitHub</a></li>
+              release:then -->
+              <li><a href="https://github.com/launchtik/vaundro">GitHub 소스 코드</a></li>
+              <!-- release:end -->
+            </ul>
+          </div>
+        </nav>
+      </div>
+      <div class="foot-base">
+        <p>AGPL-3.0 라이선스로 공개한 오픈 소스 소프트웨어입니다.</p>
+        <nav aria-label="법적 고지">
+          <a href="/terms">이용약관</a> <a href="/privacy-policy">개인정보 처리방침</a> <a href="/dpa">DPA</a> <a href="/privacy">대기자 명단 개인정보 처리 안내</a>
+        </nav>
+      </div>
+      <!-- footer:end -->
+    </div>
+  </footer>
+  <script src="/smooth-scroll.js?v=f9087a5a" defer></script>
+  <script src="/pages.js?v=f9087a5a" defer></script>
+</body>
+</html>
