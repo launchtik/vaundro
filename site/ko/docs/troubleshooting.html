@@ -40,7 +40,7 @@
         Vaundro
       </a>
       <nav aria-label="주요 메뉴">
-        <a href="/ko/#pricing">요금제</a> <a href="/en/security">보안</a> <a href="/ko/docs/" aria-current="page">문서</a> <a href="https://github.com/launchtik/vaundro">GitHub</a> <a href="https://app.vaundro.com/signup">무료 체험 시작</a> <a class="btn primary" href="https://demo.vaundro.com/">데모 체험하기</a>
+        <a href="/ko/#pricing">요금제</a> <a href="/ko/security">보안</a> <a href="/ko/docs/" aria-current="page">문서</a> <a href="https://github.com/launchtik/vaundro">GitHub</a> <a href="https://app.vaundro.com/signup">무료 체험 시작</a> <a class="btn primary" href="https://demo.vaundro.com/">데모 체험하기</a>
         <div class="lang-switch" role="group" aria-label="언어"><a class="keep" href="/en/docs/troubleshooting" hreflang="en" lang="en" translate="no">EN</a><a class="keep" lang="ko" aria-current="true" translate="no">KO</a></div>
       </nav>
     </div>
@@ -55,11 +55,11 @@
       </ul>
       <p>설치 및 운영</p>
       <ul>
-        <li><a href="/en/docs/installation">Vaundro 설치하기</a></li>
+        <li><a href="/ko/docs/installation">Vaundro 설치하기</a></li>
         <li><a href="/ko/docs/configuration">환경 설정</a></li>
         <li><a href="/ko/docs/email">이메일</a></li>
         <li><a href="/ko/docs/notifications">이메일 알림 설정</a></li>
-        <li><a href="/en/docs/updating">Vaundro 업데이트</a></li>
+        <li><a href="/ko/docs/updating">Vaundro 업데이트</a></li>
         <li><a href="/ko/docs/backups">백업 및 복원</a></li>
         <li><a href="/ko/docs/webhooks">웹훅</a></li>
         <li><a href="/ko/docs/tag-rules">태그 규칙</a></li>
@@ -124,14 +124,14 @@ docker compose logs --tail 100 api
 <p><strong>워크스페이스를 열면 계정 페이지로 이동합니다.</strong> 소유자가 2단계 인증을 필수로 설정한 경우입니다. 계정의 ‘2단계 인증’에서 기능을 켜면 워크스페이스가 다시 열립니다. 동시에 API 토큰과 MCP로도 다시 접근할 수 있습니다. 워크스페이스에서 삭제된 자료는 없습니다.</p>
 <p><strong>초대를 수락할 때 ‘… 도메인의 이메일 주소만 가입할 수 있습니다’라고 나옵니다.</strong> 워크스페이스 소유자가 가입 가능한 이메일 도메인을 제한했습니다. 허용된 도메인의 주소로 로그인하거나 소유자에게 문의하세요. 도메인은 정확히 일치해야 합니다. <code>example.com</code>을 허용해도 <code>mail.example.com</code>은 포함되지 않습니다.</p>
 <p><strong>앱에 나온 코드를 입력해도 ‘코드가 올바르지 않습니다’라고 나옵니다.</strong> 코드는 시각에 따라 달라집니다. 휴대전화의 날짜와 시간을 자동으로 설정하고 서버 시계도 확인하세요.</p>
-<p><strong>‘시도 횟수를 초과했습니다. 15분 후에 다시 시도하세요.’</strong> 같은 이메일이나 같은 IP 주소에서 15분 동안 비밀번호를 열 번 틀린 경우입니다. 계정 페이지에서 비밀번호 변경, 2단계 인증 설정, 계정 삭제 중 틀린 횟수도 포함되며 이때는 ‘비밀번호 오류 횟수를 초과했습니다’라고 표시됩니다. 잠시 기다리거나 앱을 재시작해 횟수를 초기화하세요. 프록시를 사용하면서 <code>FORWARDED_ALLOW_IPS</code>를 설정하지 않으면 모든 접속이 같은 IP에서 온 것으로 보여 한 사람의 실수로 다른 사람까지 차단될 수 있습니다. <a href="/en/docs/installation#put-it-on-a-server-with-https">installation.md</a>에 따라 설정하세요.</p>
+<p><strong>‘시도 횟수를 초과했습니다. 15분 후에 다시 시도하세요.’</strong> 같은 이메일이나 같은 IP 주소에서 15분 동안 비밀번호를 열 번 틀린 경우입니다. 계정 페이지에서 비밀번호 변경, 2단계 인증 설정, 계정 삭제 중 틀린 횟수도 포함되며 이때는 ‘비밀번호 오류 횟수를 초과했습니다’라고 표시됩니다. 잠시 기다리거나 앱을 재시작해 횟수를 초기화하세요. 프록시를 사용하면서 <code>FORWARDED_ALLOW_IPS</code>를 설정하지 않으면 모든 접속이 같은 IP에서 온 것으로 보여 한 사람의 실수로 다른 사람까지 차단될 수 있습니다. <a href="/ko/docs/installation#put-it-on-a-server-with-https">installation.md</a>에 따라 설정하세요.</p>
 <p><strong>‘교차 사이트 요청이 거부되었습니다. 요청의 Origin이 이 사이트와 일치하지 않습니다.’</strong> 프록시 뒤에서 실행 중인 Vaundro가 외부 접속 주소를 인식하지 못하는 경우입니다. <code>BASE_URL</code>에 사용자가 실제로 접속하는 주소(예: <code>https://research.example.com</code>)를 설정하세요.</p>
 <p><strong>‘세션이 만료되었거나 장시간 활동이 없어 로그아웃되었습니다.’</strong> 2시간 동안 활동이 없거나 로그인한 지 30일이 지나면 세션이 종료됩니다. <code>SESSION_IDLE_MINUTES</code>와 <code>SESSION_DAYS</code>로 변경할 수 있습니다(<a href="/ko/docs/configuration#accounts-and-sign-in">configuration.md</a>).</p>
 <p><strong>초대 링크가 잘못된 주소(예: <code>http://localhost:8000</code>)로 연결됩니다.</strong> <code>BASE_URL</code>을 설정하세요.</p>
 <p><strong>활동 로그에 모든 사용자의 IP가 프록시 주소로 표시됩니다.</strong> <code>FORWARDED_ALLOW_IPS</code>에 프록시 주소를 지정하세요. 프록시만 앱에 접근할 수 있다면 <code>*</code>로 설정해도 됩니다.</p>
 <h2 id="ai">AI</h2>
 <p><strong>‘AI가 설정되지 않았습니다.’</strong> 워크스페이스 소유자가 <strong>AI 설정</strong>에 키를 추가하거나 서버에서 <code>AI_API_KEY</code>를 설정하세요. <a href="/ko/docs/ai-providers">ai-providers.md</a>를 참고하세요.</p>
-<p><strong>‘워크스페이스에 API 키를 저장하기 전에 서버에 SECRET_KEY를 설정하세요.’</strong> <code>SECRET_KEY</code>를 <code>.env</code>에 추가하고(<a href="/en/docs/installation#install-with-docker-compose">installation.md</a> 참고) <code>docker compose up -d</code>를 실행하세요.</p>
+<p><strong>‘워크스페이스에 API 키를 저장하기 전에 서버에 SECRET_KEY를 설정하세요.’</strong> <code>SECRET_KEY</code>를 <code>.env</code>에 추가하고(<a href="/ko/docs/installation#install-with-docker-compose">installation.md</a> 참고) <code>docker compose up -d</code>를 실행하세요.</p>
 <p><strong>‘저장된 API 키를 읽을 수 없습니다. SECRET_KEY가 바뀌었나요? 키를 다시 입력하세요.’</strong> 키를 저장했을 때와 <code>SECRET_KEY</code> 값이 다릅니다. 이전 <code>.env</code> 없이 복원한 경우에 자주 발생합니다. 기존 <code>SECRET_KEY</code> 값을 복구하거나 API 키를 다시 붙여 넣으세요.</p>
 <p><strong>‘… 주소의 AI 서버에 연결할 수 없습니다.’</strong> 기본 URL이 잘못됐거나 모델 서버가 실행 중이 아니거나 Vaundro에서 접근할 수 없는 상태입니다. Docker 안에서 <code>localhost</code>는 컨테이너 자체를 가리킵니다. 같은 컴퓨터에서 Ollama를 실행한다면 <code>http://host.docker.internal:11434/v1</code>을 사용하세요. <a href="/ko/docs/local-ai">local-ai.md</a>를 참고하세요.</p>
 <p><strong>‘… 주소의 AI 서버가 제한 시간 안에 응답하지 않았습니다.’</strong> CPU에서 실행하는 로컬 모델은 느릴 수 있습니다. <code>AI_TIMEOUT_SECONDS</code> 값을 늘리거나 더 작은 모델을 쓰거나 질문 대상 인터뷰 수를 줄여 보세요.</p>
@@ -185,8 +185,8 @@ docker compose logs --tail 100 api
               <li><a href="https://demo.vaundro.com/">데모 체험</a></li>
               <li><a href="/ko/#pricing">요금제</a></li>
               <li><a href="/ko/get">Vaundro 시작하기</a></li>
-              <li><a href="/en/roadmap">로드맵</a></li>
-              <li><a href="/en/about">소개</a></li>
+              <li><a href="/ko/roadmap">로드맵</a></li>
+              <li><a href="/ko/about">소개</a></li>
               <li><a href="https://app.vaundro.com/login">로그인</a></li>
             </ul>
           </div>
@@ -218,11 +218,11 @@ docker compose logs --tail 100 api
             <h2>자료실</h2>
             <ul>
               <li><a href="/ko/docs/">문서</a></li>
-              <li><a href="/en/docs/installation">Vaundro 설치하기</a></li>
+              <li><a href="/ko/docs/installation">Vaundro 설치하기</a></li>
               <li><a href="/ko/docs/faq">자주 묻는 질문</a></li>
               <li><a href="/ko/dovetail-export-converter">Dovetail 내보내기 파일 변환기</a></li>
               <li><a href="/ko/research-repository-pricing">리서치 도구 요금 비교</a></li>
-              <li><a href="/en/security">보안</a></li>
+              <li><a href="/ko/security">보안</a></li>
               <li><a href="/ko/data">데이터 처리</a></li>
               <li><a href="https://github.com/launchtik/vaundro">GitHub 소스 코드</a></li>
             </ul>
