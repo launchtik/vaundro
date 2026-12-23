@@ -54,8 +54,8 @@ Written 14 December 2026, after transcription (#22) was merged; decisions update
    and move anything under "Unreleased" in `CHANGELOG.md` that is going out. That
    switches the CHANGELOG heading, the maturity sentences on `site/about.html` and
    `site/security.html`, and the "Until 0.1.0 is released" line in `SECURITY.md`.
-   `pyproject.toml` already says `0.1.0`; `python scripts/release.py check` fails if the
-   two versions differ. **Maintainer** merges.
+   `pyproject.toml` and `server.json` (the MCP Registry listing) say the version; `python scripts/release.py check` fails if they
+   and release.toml differ. **Maintainer** merges.
 2. **Maintainer**: make the repository public (Settings, General, Danger Zone, Change
    visibility).
 3. **Claude**, on the maintainer's yes: tag the release on `main`.

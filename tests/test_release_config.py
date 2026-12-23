@@ -22,7 +22,7 @@ def test_pages_match_release_toml():
 
 def copy(tmp_path: Path) -> Path:
     dst = tmp_path / "repo"
-    for name in ["release.toml", "pyproject.toml", "README.md", "SECURITY.md", "CHANGELOG.md"]:
+    for name in ["release.toml", "pyproject.toml", "server.json", "README.md", "SECURITY.md", "CHANGELOG.md"]:
         (dst / name).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy(ROOT / name, dst / name)
     for d in ["scripts", "docs", "site", "app/templates"]:
