@@ -281,7 +281,7 @@ def costs(db: Session, rev: Revenue, settings: Settings | None = None, now: date
 # --- customers ----------------------------------------------------------------------------------------------
 
 STATUS_LABELS = {
-    "unlimited": "No plan needed", "active": "Active", "ending": "Cancelled, ends", "past_due": "Payment failed",
+    "unlimited": "No plan needed", "operator": "Operator's own", "active": "Active", "ending": "Cancelled, ends", "past_due": "Payment failed",
     "trial": "Trial", "none": "No plan", "lapsed": "Expired", "over_members": "Over editor limit",
     "over_workspaces": "Not covered by its plan",
 }
@@ -378,7 +378,7 @@ def customers(db: Session, limit: int = MAX_CUSTOMERS) -> tuple[list[Customer], 
 
 
 def status_counts(rows: list[Customer]) -> list[tuple[str, int]]:
-    order = ["trial", "active", "ending", "past_due", "over_members", "over_workspaces", "lapsed", "none", "unlimited"]
+    order = ["trial", "operator", "active", "ending", "past_due", "over_members", "over_workspaces", "lapsed", "none", "unlimited"]
     counts = {s: sum(1 for r in rows if r.status == s) for s in order}
     return [(STATUS_LABELS[s], n) for s, n in counts.items() if n]
 

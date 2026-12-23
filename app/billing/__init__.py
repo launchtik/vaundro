@@ -191,7 +191,7 @@ def now() -> datetime:
 
 @dataclass
 class PlanState:
-    status: str  # unlimited | active | ending | past_due | trial | none | lapsed | over_members | over_workspaces
+    status: str  # unlimited | operator | active | ending | past_due | trial | none | lapsed | over_members | over_workspaces
     writable: bool
     plan: Plan | None = None
     subscription: BillingSubscription | None = None
@@ -264,6 +264,15 @@ def claim_trial(ws: Workspace, user) -> None:
         user.trial_used_at = now()
 
 
+def _operator_owned(db: Session, ws: Workspace) -> bool:
+    from app.ops import operator_emails  # app.ops imports this module
+    emails = operator_emails()
+    return bool(emails) and db.scalar(
+        select(func.count()).select_from(WorkspaceMember).join(User, User.id == WorkspaceMember.user_id).where(
+            WorkspaceMember.workspace_id == ws.id, WorkspaceMember.role == "owner",
+            func.lower(User.email).in_(emails))) > 0
+
+
 def state(db: Session, ws: Workspace) -> PlanState:
     """What this workspace may do right now."""
     if not enabled():
@@ -297,6 +306,9 @@ def state(db: Session, ws: Workspace) -> PlanState:
         st = PlanState("lapsed", False, PLANS.get(sub.plan), sub, members, message=(
             "This workspace is read-only because its plan has ended. Everything is still here, and you can "
             "export it. An owner can pick a plan under Billing to make changes again."))
+    elif _operator_owned(db, ws):
+        # The operator's own workspaces (OPERATOR_EMAILS) never need a plan; Business limits, no hour cap.
+        st = PlanState("operator", True, PLANS["business"], None, members)
     else:
         days = get_settings().hosted_trial_days
         ends = ws.created_at + timedelta(days=days) if days > 0 and ws.created_at and ws.trial else None

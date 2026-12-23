@@ -769,3 +769,16 @@ def test_webhook_with_unexpected_field_types_is_not_a_500(client, hosted, field,
     ev["data"][field] = value
     r = send_webhook(client, ev)
     assert r.status_code in (202, 400), r.text
+
+
+def test_operator_workspaces_need_no_plan(client, hosted, monkeypatch, new_client):
+    # the operator's own workspaces stay writable after the trial, at no charge; nobody else's do
+    ws = new_ws(client)
+    other = new_client()
+    other_ws = new_ws(other)
+    monkeypatch.setattr(get_settings(), "operator_emails", MAIN_EMAIL.upper())
+    assert client.post(f"/api/v1/workspaces/{ws['id']}/projects", json={"name": "p"}).status_code == 201
+    assert other.post(f"/api/v1/workspaces/{other_ws['id']}/projects", json={"name": "p"}).status_code == 402
+    with SessionLocal() as db:
+        st = billing.state(db, db.get(Workspace, uuid.UUID(ws["id"])))
+    assert st.status == "operator" and st.plan.key == "business" and st.allows("evidence_ai")
