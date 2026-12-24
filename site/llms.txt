@@ -68,7 +68,7 @@ Key facts:
 
 Vaundro is written 바운드로 in Korean. Every page below is the Korean copy of the English page.
 
-- [Vaundro | 오픈 소스 사용자 인터뷰 저장소](https://vaundro.com/ko/)
+- [Vaundro(바운드로) | 오픈 소스 사용자 인터뷰 저장소](https://vaundro.com/ko/)
 - [Vaundro 소개와 개발 현황](https://vaundro.com/ko/about)
 - [고객 인터뷰 분석 소프트웨어 · Vaundro](https://vaundro.com/ko/customer-interview-analysis-software)
 - [Vaundro에서 인터뷰 데이터가 이동하는 경로](https://vaundro.com/ko/data)
