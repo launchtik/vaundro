@@ -21,6 +21,7 @@ tests/test_i18n_site.py fails when the committed output is out of date.
 from __future__ import annotations
 
 import hashlib
+import html
 import json
 import re
 import shutil
@@ -33,6 +34,7 @@ SITE = ROOT / "site"
 I18N = ROOT / "i18n"
 BASE = "https://vaundro.com"
 LANGS = ("en", "ko")
+LOCALE = {"en": "en_US", "ko": "ko_KR"}
 
 # Served at the root as they are: the 404 page, and the legal texts, which the lawyer approved in
 # English and which already have their own Korean copies (/ko/terms, /ko/privacy-policy).
@@ -301,6 +303,8 @@ def page_html(lang: str, path: str, source: str, has, tr) -> str:
     text = with_switch(source, lang, target) if target else source
     if lang == "ko":
         text = translate(text, tr).replace('<html lang="en"', '<html lang="ko"', 1)
+        text = text.replace(f'content="{BASE}/og.png"', f'content="{BASE}/og-ko.png"')
+        text = text.replace('"inLanguage": "en"', '"inLanguage": "ko"')
     text = ASSET.sub(lambda m: m.group(1) + "/" + m.group(2), text)
     text = relink(text, lang, has)
     v = hashlib.sha256((SITE / "i18n.css").read_bytes()).hexdigest()[:8]
@@ -309,6 +313,10 @@ def page_html(lang: str, path: str, source: str, has, tr) -> str:
     if target:  # remembers the EN / KO choice for vaundro.com/ (site/lang/index.html)
         jv = hashlib.sha256((SITE / "i18n.js").read_bytes()).hexdigest()[:8]
         head += f'  <script src="/i18n.js?v={jv}" defer></script>\n'
+    if 'property="og:type"' in text:  # link previews: Korean for /ko/, English for /en/
+        head += f'  <meta property="og:locale" content="{LOCALE[lang]}">\n'
+        if target:
+            head += f'  <meta property="og:locale:alternate" content="{LOCALE["ko" if lang == "en" else "en"]}">\n'
     if target:
         for code in LANGS:
             head += f'  <link rel="alternate" hreflang="{code}" href="{BASE}/{code}/{path}">\n'
@@ -355,13 +363,63 @@ def build() -> list[Path]:
     for name in ("sitemap.xml", "llms.txt"):
         f = SITE / name
         text = re.sub(r"[ \t]*<!-- ko:start -->.*?<!-- ko:end -->\n", "", f.read_text(), flags=re.S)
+        text = re.sub(r"## Korean \(한국어\)\n.*?(?=## |\Z)", "", text, flags=re.S)  # llms.txt section
+        text = re.sub(r'(https://vaundro\.com/[\w/-]*)"(?=[<)])', r"\1", text)  # stray quotes an earlier build left
         text = re.sub(r"https://vaundro\.com(/[\w/-]*)(?=[<)#\s])", lambda m: relink(f'href="{m.group(0)}"', "en", has)[6:-1], text)
-        if name == "sitemap.xml" and has["ko"]:
-            block = "".join(f"  <url>\n    <loc>{BASE}/ko/{p}</loc>\n  </url>\n" for p in sorted(has["ko"]))
-            text = text.replace("</urlset>", f"  <!-- ko:start -->\n{block}  <!-- ko:end -->\n</urlset>")
+        if name == "sitemap.xml":
+            text = sitemap(text, has)
+        elif has["ko"]:  # before "## Optional", which AI tools may skip
+            head, sep, tail = text.partition("## Optional")
+            text = head.rstrip("\n") + "\n\n" + llms_ko(has) + "\n\n" + sep + tail
         f.write_text(text)
         written.append(f)
     return written
+
+
+def pairs(has) -> dict[str, str]:
+    """English address -> its Korean copy, for every page that has one."""
+    out = {f"{BASE}/en/{p}": f"{BASE}/ko/{p}" for p in has["ko"]}
+    out.update({f"{BASE}/{en}": f"{BASE}/ko/{ko}" for en, ko in LEGAL_KO.items()})
+    return out
+
+
+def sitemap(text: str, has) -> str:
+    """Korean copies with their English page's date, and hreflang links both ways (Google, Bing, Naver)."""
+    text = re.sub(r'\n\s*<xhtml:link [^>]*/>', "", text)
+    text = re.sub(r'<urlset[^>]*>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
+                  'xmlns:xhtml="http://www.w3.org/1999/xhtml">', text, count=1)
+    ko_of = pairs(has)
+
+    def alternates(en: str, ko: str) -> str:
+        return "".join(f'\n    <xhtml:link rel="alternate" hreflang="{c}" href="{u}"/>'
+                       for c, u in (("en", en), ("ko", ko), ("x-default", en)))
+    dates = {}
+
+    def add(m):
+        loc, rest = m.group(1), m.group(2)
+        d = re.search(r"<lastmod>(.*?)</lastmod>", rest)
+        if d:
+            dates[loc] = d.group(1)
+        return m.group(0) + (alternates(loc, ko_of[loc]) if loc in ko_of else "")
+    text = re.sub(r"<loc>([^<]*)</loc>((?:\n\s*<lastmod>[^<]*</lastmod>)?)", add, text)
+    block = ""
+    for en, ko in sorted(ko_of.items(), key=lambda kv: kv[1]):
+        date = f"\n    <lastmod>{dates[en]}</lastmod>" if en in dates else ""
+        block += f"  <url>\n    <loc>{ko}</loc>{date}{alternates(en, ko)}\n  </url>\n"
+    return text.replace("</urlset>", f"  <!-- ko:start -->\n{block}  <!-- ko:end -->\n</urlset>")
+
+
+def llms_ko(has) -> str:
+    """The Korean pages for AI assistants, each under its own Korean title (the maintainer's translation)."""
+    lines = ["## Korean (한국어)", "",
+             "Vaundro is written 바운드로 in Korean. Every page below is the Korean copy of the English page.", ""]
+    for p in sorted(has["ko"]):
+        title = re.search(r"<title>(.*?)</title>", out_file("ko", p).read_text(), re.S).group(1)
+        lines.append(f"- [{html.unescape(norm(title))}]({BASE}/ko/{p})")
+    for ko in LEGAL_KO.values():
+        title = re.search(r"<title>(.*?)</title>", (SITE / "ko" / f"{ko}.html").read_text(), re.S).group(1)
+        lines.append(f"- [{html.unescape(norm(title))}]({BASE}/ko/{ko})")
+    return "\n".join(lines)
 
 
 # ---------- Handing text to the translator and taking it back ----------

@@ -25,6 +25,14 @@ def test_docs_pages_rebuild_without_changes(tmp_path, monkeypatch):
     monkeypatch.setattr(build, "SITE", tmp_path / "site")
     monkeypatch.setattr(build, "OUT", tmp_path / "site" / "docs")
     written = build.build() + [tmp_path / "site" / "sitemap.xml", tmp_path / "site" / "llms.txt"]
+    # build_i18n.py runs last and adds the Korean links to sitemap.xml and llms.txt
+    spec = importlib.util.spec_from_file_location("build_i18n", ROOT / "scripts" / "build_i18n.py")
+    i18n = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(i18n)
+    monkeypatch.setattr(i18n, "SITE", tmp_path / "site")
+    monkeypatch.setattr(i18n, "I18N", tmp_path / "i18n")
+    shutil.copytree(ROOT / "i18n", tmp_path / "i18n")
+    i18n.build()
     changed = [str(p.relative_to(tmp_path / "site")) for p in written
                if p.read_text() != (SITE / p.relative_to(tmp_path / "site")).read_text()]
     stray = sorted({p.name for p in (SITE / "docs").glob("*.html")} - {p.name for p in written})

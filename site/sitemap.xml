@@ -1,425 +1,851 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
-    <loc>https://vaundro.com/en/"</loc>
+    <loc>https://vaundro.com/en/</loc>
     <lastmod>2026-12-20</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/"/>
   </url>
   <url>
-    <loc>https://vaundro.com/en/get"</loc>
+    <loc>https://vaundro.com/en/get</loc>
+    <lastmod>2026-12-19</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/get"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/get"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/get"/>
+  </url>
+  <url>
+    <loc>https://vaundro.com/en/dovetail-alternative</loc>
+    <lastmod>2026-12-20</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/dovetail-alternative"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/dovetail-alternative"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/dovetail-alternative"/>
+  </url>
+  <url>
+    <loc>https://vaundro.com/en/open-source-dovetail-alternatives</loc>
+    <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/open-source-dovetail-alternatives"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/open-source-dovetail-alternatives"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/open-source-dovetail-alternatives"/>
+  </url>
+  <url>
+    <loc>https://vaundro.com/en/dovetail-ai-credits</loc>
+    <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/dovetail-ai-credits"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/dovetail-ai-credits"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/dovetail-ai-credits"/>
+  </url>
+  <url>
+    <loc>https://vaundro.com/en/migrate-from-dovetail</loc>
+    <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/migrate-from-dovetail"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/migrate-from-dovetail"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/migrate-from-dovetail"/>
+  </url>
+  <url>
+    <loc>https://vaundro.com/en/vs-condens-aurelius</loc>
+    <lastmod>2026-12-20</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/vs-condens-aurelius"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/vs-condens-aurelius"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/vs-condens-aurelius"/>
+  </url>
+  <url>
+    <loc>https://vaundro.com/en/vs-marvin</loc>
+    <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/vs-marvin"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/vs-marvin"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/vs-marvin"/>
+  </url>
+  <url>
+    <loc>https://vaundro.com/en/security</loc>
+    <lastmod>2026-12-20</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/security"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/security"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/security"/>
+  </url>
+  <url>
+    <loc>https://vaundro.com/en/data</loc>
+    <lastmod>2026-12-20</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/data"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/data"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/data"/>
+  </url>
+  <url>
+    <loc>https://vaundro.com/en/about</loc>
+    <lastmod>2026-12-20</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/about"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/about"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/about"/>
+  </url>
+  <url>
+    <loc>https://vaundro.com/en/roadmap</loc>
+    <lastmod>2026-12-20</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/roadmap"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/roadmap"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/roadmap"/>
+  </url>
+  <url>
+    <loc>https://vaundro.com/terms</loc>
+    <lastmod>2026-12-19</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/terms"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/terms"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/terms"/>
+  </url>
+  <url>
+    <loc>https://vaundro.com/privacy-policy</loc>
+    <lastmod>2026-12-19</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/privacy-policy"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/privacy-policy"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/privacy-policy"/>
+  </url>
+  <url>
+    <loc>https://vaundro.com/dpa</loc>
     <lastmod>2026-12-19</lastmod>
   </url>
   <url>
-    <loc>https://vaundro.com/en/dovetail-alternative"</loc>
-    <lastmod>2026-12-20</lastmod>
-  </url>
-  <url>
-    <loc>https://vaundro.com/en/open-source-dovetail-alternatives"</loc>
+    <loc>https://vaundro.com/en/vs-looppanel</loc>
     <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/vs-looppanel"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/vs-looppanel"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/vs-looppanel"/>
   </url>
   <url>
-    <loc>https://vaundro.com/en/dovetail-ai-credits"</loc>
+    <loc>https://vaundro.com/en/self-hosted-qualitative-research-software</loc>
     <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/self-hosted-qualitative-research-software"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/self-hosted-qualitative-research-software"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/self-hosted-qualitative-research-software"/>
   </url>
   <url>
-    <loc>https://vaundro.com/en/migrate-from-dovetail"</loc>
+    <loc>https://vaundro.com/en/customer-interview-analysis-software</loc>
     <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/customer-interview-analysis-software"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/customer-interview-analysis-software"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/customer-interview-analysis-software"/>
   </url>
   <url>
-    <loc>https://vaundro.com/en/vs-condens-aurelius"</loc>
-    <lastmod>2026-12-20</lastmod>
-  </url>
-  <url>
-    <loc>https://vaundro.com/en/vs-marvin"</loc>
+    <loc>https://vaundro.com/en/free-ux-research-repository</loc>
     <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/free-ux-research-repository"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/free-ux-research-repository"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/free-ux-research-repository"/>
   </url>
   <url>
-    <loc>https://vaundro.com/en/security"</loc>
-    <lastmod>2026-12-20</lastmod>
-  </url>
-  <url>
-    <loc>https://vaundro.com/en/data"</loc>
-    <lastmod>2026-12-20</lastmod>
-  </url>
-  <url>
-    <loc>https://vaundro.com/en/about"</loc>
-    <lastmod>2026-12-20</lastmod>
-  </url>
-  <url>
-    <loc>https://vaundro.com/en/roadmap"</loc>
-    <lastmod>2026-12-20</lastmod>
-  </url>
-  <url>
-    <loc>https://vaundro.com/terms"</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://vaundro.com/privacy-policy"</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://vaundro.com/dpa"</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://vaundro.com/en/vs-looppanel"</loc>
+    <loc>https://vaundro.com/en/self-hosted-interview-transcription</loc>
     <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/self-hosted-interview-transcription"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/self-hosted-interview-transcription"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/self-hosted-interview-transcription"/>
   </url>
   <url>
-    <loc>https://vaundro.com/en/self-hosted-qualitative-research-software"</loc>
+    <loc>https://vaundro.com/en/mcp-user-research</loc>
     <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/mcp-user-research"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/mcp-user-research"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/mcp-user-research"/>
   </url>
   <url>
-    <loc>https://vaundro.com/en/customer-interview-analysis-software"</loc>
+    <loc>https://vaundro.com/en/on-premise-research-repository</loc>
     <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/on-premise-research-repository"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/on-premise-research-repository"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/on-premise-research-repository"/>
   </url>
   <url>
-    <loc>https://vaundro.com/en/free-ux-research-repository"</loc>
+    <loc>https://vaundro.com/en/redact-interview-data-before-ai</loc>
     <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/redact-interview-data-before-ai"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/redact-interview-data-before-ai"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/redact-interview-data-before-ai"/>
   </url>
   <url>
-    <loc>https://vaundro.com/en/self-hosted-interview-transcription"</loc>
+    <loc>https://vaundro.com/en/dovetail-export-converter</loc>
     <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/dovetail-export-converter"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/dovetail-export-converter"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/dovetail-export-converter"/>
   </url>
   <url>
-    <loc>https://vaundro.com/en/mcp-user-research"</loc>
+    <loc>https://vaundro.com/en/research-repository-pricing</loc>
     <lastmod>2026-12-22</lastmod>
-  </url>
-  <url>
-    <loc>https://vaundro.com/en/on-premise-research-repository"</loc>
-    <lastmod>2026-12-22</lastmod>
-  </url>
-  <url>
-    <loc>https://vaundro.com/en/redact-interview-data-before-ai"</loc>
-    <lastmod>2026-12-22</lastmod>
-  </url>
-  <url>
-    <loc>https://vaundro.com/en/dovetail-export-converter"</loc>
-    <lastmod>2026-12-22</lastmod>
-  </url>
-  <url>
-    <loc>https://vaundro.com/en/research-repository-pricing"</loc>
-    <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/research-repository-pricing"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/research-repository-pricing"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/research-repository-pricing"/>
   </url>
   <!-- docs:start -->
   <url>
     <loc>https://vaundro.com/en/docs/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/docs/"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/docs/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/docs/"/>
   </url>
   <url>
     <loc>https://vaundro.com/en/docs/accessibility</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/docs/accessibility"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/docs/accessibility"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/docs/accessibility"/>
   </url>
   <url>
     <loc>https://vaundro.com/en/docs/admin-dashboard</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/docs/admin-dashboard"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/docs/admin-dashboard"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/docs/admin-dashboard"/>
   </url>
   <url>
     <loc>https://vaundro.com/en/docs/ai-providers</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/docs/ai-providers"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/docs/ai-providers"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/docs/ai-providers"/>
   </url>
   <url>
     <loc>https://vaundro.com/en/docs/alerts</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/docs/alerts"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/docs/alerts"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/docs/alerts"/>
   </url>
   <url>
     <loc>https://vaundro.com/en/docs/api</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/docs/api"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/docs/api"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/docs/api"/>
   </url>
   <url>
     <loc>https://vaundro.com/en/docs/automations</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/docs/automations"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/docs/automations"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/docs/automations"/>
   </url>
   <url>
     <loc>https://vaundro.com/en/docs/backups</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/docs/backups"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/docs/backups"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/docs/backups"/>
   </url>
   <url>
     <loc>https://vaundro.com/en/docs/client-portals</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/docs/client-portals"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/docs/client-portals"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/docs/client-portals"/>
   </url>
   <url>
     <loc>https://vaundro.com/en/docs/collections</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/docs/collections"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/docs/collections"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/docs/collections"/>
   </url>
   <url>
     <loc>https://vaundro.com/en/docs/comments</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/docs/comments"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/docs/comments"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/docs/comments"/>
   </url>
   <url>
     <loc>https://vaundro.com/en/docs/configuration</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/docs/configuration"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/docs/configuration"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/docs/configuration"/>
   </url>
   <url>
     <loc>https://vaundro.com/en/docs/decisions</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/docs/decisions"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/docs/decisions"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/docs/decisions"/>
   </url>
   <url>
     <loc>https://vaundro.com/en/docs/email</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/docs/email"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/docs/email"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/docs/email"/>
   </url>
   <url>
     <loc>https://vaundro.com/en/docs/error-reports</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/docs/error-reports"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/docs/error-reports"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/docs/error-reports"/>
   </url>
   <url>
     <loc>https://vaundro.com/en/docs/export-import</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/docs/export-import"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/docs/export-import"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/docs/export-import"/>
   </url>
   <url>
     <loc>https://vaundro.com/en/docs/faq</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/docs/faq"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/docs/faq"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/docs/faq"/>
   </url>
   <url>
     <loc>https://vaundro.com/en/docs/hosted-guide</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/docs/hosted-guide"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/docs/hosted-guide"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/docs/hosted-guide"/>
   </url>
   <url>
     <loc>https://vaundro.com/en/docs/imports</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/docs/imports"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/docs/imports"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/docs/imports"/>
   </url>
   <url>
     <loc>https://vaundro.com/en/docs/installation</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/docs/installation"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/docs/installation"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/docs/installation"/>
   </url>
   <url>
     <loc>https://vaundro.com/en/docs/integrations</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/docs/integrations"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/docs/integrations"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/docs/integrations"/>
   </url>
   <url>
     <loc>https://vaundro.com/en/docs/keyboard-shortcuts</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/docs/keyboard-shortcuts"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/docs/keyboard-shortcuts"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/docs/keyboard-shortcuts"/>
   </url>
   <url>
     <loc>https://vaundro.com/en/docs/local-ai</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/docs/local-ai"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/docs/local-ai"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/docs/local-ai"/>
   </url>
   <url>
     <loc>https://vaundro.com/en/docs/mcp</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/docs/mcp"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/docs/mcp"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/docs/mcp"/>
   </url>
   <url>
     <loc>https://vaundro.com/en/docs/notifications</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/docs/notifications"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/docs/notifications"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/docs/notifications"/>
   </url>
   <url>
     <loc>https://vaundro.com/en/docs/organization</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/docs/organization"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/docs/organization"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/docs/organization"/>
   </url>
   <url>
     <loc>https://vaundro.com/en/docs/recorder-formats</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/docs/recorder-formats"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/docs/recorder-formats"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/docs/recorder-formats"/>
   </url>
   <url>
     <loc>https://vaundro.com/en/docs/recycle-bin</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/docs/recycle-bin"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/docs/recycle-bin"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/docs/recycle-bin"/>
   </url>
   <url>
     <loc>https://vaundro.com/en/docs/redaction</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/docs/redaction"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/docs/redaction"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/docs/redaction"/>
   </url>
   <url>
     <loc>https://vaundro.com/en/docs/reports</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/docs/reports"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/docs/reports"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/docs/reports"/>
   </url>
   <url>
     <loc>https://vaundro.com/en/docs/retention</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/docs/retention"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/docs/retention"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/docs/retention"/>
   </url>
   <url>
     <loc>https://vaundro.com/en/docs/roles</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/docs/roles"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/docs/roles"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/docs/roles"/>
   </url>
   <url>
     <loc>https://vaundro.com/en/docs/search-by-meaning</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/docs/search-by-meaning"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/docs/search-by-meaning"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/docs/search-by-meaning"/>
   </url>
   <url>
     <loc>https://vaundro.com/en/docs/semantic-search</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/docs/semantic-search"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/docs/semantic-search"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/docs/semantic-search"/>
   </url>
   <url>
     <loc>https://vaundro.com/en/docs/support</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/docs/support"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/docs/support"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/docs/support"/>
   </url>
   <url>
     <loc>https://vaundro.com/en/docs/tag-rules</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/docs/tag-rules"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/docs/tag-rules"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/docs/tag-rules"/>
   </url>
   <url>
     <loc>https://vaundro.com/en/docs/tag-suggestions</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/docs/tag-suggestions"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/docs/tag-suggestions"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/docs/tag-suggestions"/>
   </url>
   <url>
     <loc>https://vaundro.com/en/docs/team-ai</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/docs/team-ai"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/docs/team-ai"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/docs/team-ai"/>
   </url>
   <url>
     <loc>https://vaundro.com/en/docs/transcription</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/docs/transcription"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/docs/transcription"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/docs/transcription"/>
   </url>
   <url>
     <loc>https://vaundro.com/en/docs/troubleshooting</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/docs/troubleshooting"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/docs/troubleshooting"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/docs/troubleshooting"/>
   </url>
   <url>
     <loc>https://vaundro.com/en/docs/updating</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/docs/updating"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/docs/updating"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/docs/updating"/>
   </url>
   <url>
     <loc>https://vaundro.com/en/docs/webhooks</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/docs/webhooks"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/docs/webhooks"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/docs/webhooks"/>
   </url>
   <!-- docs:end -->
   <!-- ko:start -->
   <url>
     <loc>https://vaundro.com/ko/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/"/>
   </url>
   <url>
     <loc>https://vaundro.com/ko/about</loc>
+    <lastmod>2026-12-20</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/about"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/about"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/about"/>
   </url>
   <url>
     <loc>https://vaundro.com/ko/customer-interview-analysis-software</loc>
+    <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/customer-interview-analysis-software"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/customer-interview-analysis-software"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/customer-interview-analysis-software"/>
   </url>
   <url>
     <loc>https://vaundro.com/ko/data</loc>
+    <lastmod>2026-12-20</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/data"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/data"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/data"/>
   </url>
   <url>
     <loc>https://vaundro.com/ko/docs/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/docs/"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/docs/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/docs/"/>
   </url>
   <url>
     <loc>https://vaundro.com/ko/docs/accessibility</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/docs/accessibility"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/docs/accessibility"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/docs/accessibility"/>
   </url>
   <url>
     <loc>https://vaundro.com/ko/docs/admin-dashboard</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/docs/admin-dashboard"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/docs/admin-dashboard"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/docs/admin-dashboard"/>
   </url>
   <url>
     <loc>https://vaundro.com/ko/docs/ai-providers</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/docs/ai-providers"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/docs/ai-providers"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/docs/ai-providers"/>
   </url>
   <url>
     <loc>https://vaundro.com/ko/docs/alerts</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/docs/alerts"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/docs/alerts"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/docs/alerts"/>
   </url>
   <url>
     <loc>https://vaundro.com/ko/docs/api</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/docs/api"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/docs/api"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/docs/api"/>
   </url>
   <url>
     <loc>https://vaundro.com/ko/docs/automations</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/docs/automations"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/docs/automations"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/docs/automations"/>
   </url>
   <url>
     <loc>https://vaundro.com/ko/docs/backups</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/docs/backups"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/docs/backups"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/docs/backups"/>
   </url>
   <url>
     <loc>https://vaundro.com/ko/docs/client-portals</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/docs/client-portals"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/docs/client-portals"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/docs/client-portals"/>
   </url>
   <url>
     <loc>https://vaundro.com/ko/docs/collections</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/docs/collections"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/docs/collections"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/docs/collections"/>
   </url>
   <url>
     <loc>https://vaundro.com/ko/docs/comments</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/docs/comments"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/docs/comments"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/docs/comments"/>
   </url>
   <url>
     <loc>https://vaundro.com/ko/docs/configuration</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/docs/configuration"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/docs/configuration"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/docs/configuration"/>
   </url>
   <url>
     <loc>https://vaundro.com/ko/docs/decisions</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/docs/decisions"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/docs/decisions"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/docs/decisions"/>
   </url>
   <url>
     <loc>https://vaundro.com/ko/docs/email</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/docs/email"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/docs/email"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/docs/email"/>
   </url>
   <url>
     <loc>https://vaundro.com/ko/docs/error-reports</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/docs/error-reports"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/docs/error-reports"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/docs/error-reports"/>
   </url>
   <url>
     <loc>https://vaundro.com/ko/docs/export-import</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/docs/export-import"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/docs/export-import"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/docs/export-import"/>
   </url>
   <url>
     <loc>https://vaundro.com/ko/docs/faq</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/docs/faq"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/docs/faq"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/docs/faq"/>
   </url>
   <url>
     <loc>https://vaundro.com/ko/docs/hosted-guide</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/docs/hosted-guide"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/docs/hosted-guide"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/docs/hosted-guide"/>
   </url>
   <url>
     <loc>https://vaundro.com/ko/docs/imports</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/docs/imports"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/docs/imports"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/docs/imports"/>
   </url>
   <url>
     <loc>https://vaundro.com/ko/docs/installation</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/docs/installation"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/docs/installation"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/docs/installation"/>
   </url>
   <url>
     <loc>https://vaundro.com/ko/docs/integrations</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/docs/integrations"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/docs/integrations"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/docs/integrations"/>
   </url>
   <url>
     <loc>https://vaundro.com/ko/docs/keyboard-shortcuts</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/docs/keyboard-shortcuts"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/docs/keyboard-shortcuts"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/docs/keyboard-shortcuts"/>
   </url>
   <url>
     <loc>https://vaundro.com/ko/docs/local-ai</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/docs/local-ai"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/docs/local-ai"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/docs/local-ai"/>
   </url>
   <url>
     <loc>https://vaundro.com/ko/docs/mcp</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/docs/mcp"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/docs/mcp"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/docs/mcp"/>
   </url>
   <url>
     <loc>https://vaundro.com/ko/docs/notifications</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/docs/notifications"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/docs/notifications"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/docs/notifications"/>
   </url>
   <url>
     <loc>https://vaundro.com/ko/docs/organization</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/docs/organization"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/docs/organization"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/docs/organization"/>
   </url>
   <url>
     <loc>https://vaundro.com/ko/docs/recorder-formats</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/docs/recorder-formats"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/docs/recorder-formats"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/docs/recorder-formats"/>
   </url>
   <url>
     <loc>https://vaundro.com/ko/docs/recycle-bin</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/docs/recycle-bin"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/docs/recycle-bin"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/docs/recycle-bin"/>
   </url>
   <url>
     <loc>https://vaundro.com/ko/docs/redaction</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/docs/redaction"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/docs/redaction"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/docs/redaction"/>
   </url>
   <url>
     <loc>https://vaundro.com/ko/docs/reports</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/docs/reports"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/docs/reports"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/docs/reports"/>
   </url>
   <url>
     <loc>https://vaundro.com/ko/docs/retention</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/docs/retention"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/docs/retention"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/docs/retention"/>
   </url>
   <url>
     <loc>https://vaundro.com/ko/docs/roles</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/docs/roles"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/docs/roles"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/docs/roles"/>
   </url>
   <url>
     <loc>https://vaundro.com/ko/docs/search-by-meaning</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/docs/search-by-meaning"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/docs/search-by-meaning"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/docs/search-by-meaning"/>
   </url>
   <url>
     <loc>https://vaundro.com/ko/docs/semantic-search</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/docs/semantic-search"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/docs/semantic-search"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/docs/semantic-search"/>
   </url>
   <url>
     <loc>https://vaundro.com/ko/docs/support</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/docs/support"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/docs/support"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/docs/support"/>
   </url>
   <url>
     <loc>https://vaundro.com/ko/docs/tag-rules</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/docs/tag-rules"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/docs/tag-rules"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/docs/tag-rules"/>
   </url>
   <url>
     <loc>https://vaundro.com/ko/docs/tag-suggestions</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/docs/tag-suggestions"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/docs/tag-suggestions"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/docs/tag-suggestions"/>
   </url>
   <url>
     <loc>https://vaundro.com/ko/docs/team-ai</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/docs/team-ai"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/docs/team-ai"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/docs/team-ai"/>
   </url>
   <url>
     <loc>https://vaundro.com/ko/docs/transcription</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/docs/transcription"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/docs/transcription"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/docs/transcription"/>
   </url>
   <url>
     <loc>https://vaundro.com/ko/docs/troubleshooting</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/docs/troubleshooting"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/docs/troubleshooting"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/docs/troubleshooting"/>
   </url>
   <url>
     <loc>https://vaundro.com/ko/docs/updating</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/docs/updating"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/docs/updating"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/docs/updating"/>
   </url>
   <url>
     <loc>https://vaundro.com/ko/docs/webhooks</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/docs/webhooks"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/docs/webhooks"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/docs/webhooks"/>
   </url>
   <url>
     <loc>https://vaundro.com/ko/dovetail-ai-credits</loc>
+    <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/dovetail-ai-credits"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/dovetail-ai-credits"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/dovetail-ai-credits"/>
   </url>
   <url>
     <loc>https://vaundro.com/ko/dovetail-alternative</loc>
+    <lastmod>2026-12-20</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/dovetail-alternative"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/dovetail-alternative"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/dovetail-alternative"/>
   </url>
   <url>
     <loc>https://vaundro.com/ko/dovetail-export-converter</loc>
+    <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/dovetail-export-converter"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/dovetail-export-converter"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/dovetail-export-converter"/>
   </url>
   <url>
     <loc>https://vaundro.com/ko/free-ux-research-repository</loc>
+    <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/free-ux-research-repository"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/free-ux-research-repository"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/free-ux-research-repository"/>
   </url>
   <url>
     <loc>https://vaundro.com/ko/get</loc>
+    <lastmod>2026-12-19</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/get"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/get"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/get"/>
   </url>
   <url>
     <loc>https://vaundro.com/ko/mcp-user-research</loc>
+    <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/mcp-user-research"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/mcp-user-research"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/mcp-user-research"/>
   </url>
   <url>
     <loc>https://vaundro.com/ko/migrate-from-dovetail</loc>
+    <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/migrate-from-dovetail"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/migrate-from-dovetail"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/migrate-from-dovetail"/>
   </url>
   <url>
     <loc>https://vaundro.com/ko/on-premise-research-repository</loc>
+    <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/on-premise-research-repository"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/on-premise-research-repository"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/on-premise-research-repository"/>
   </url>
   <url>
     <loc>https://vaundro.com/ko/open-source-dovetail-alternatives</loc>
+    <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/open-source-dovetail-alternatives"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/open-source-dovetail-alternatives"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/open-source-dovetail-alternatives"/>
+  </url>
+  <url>
+    <loc>https://vaundro.com/ko/privacy-policy</loc>
+    <lastmod>2026-12-19</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/privacy-policy"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/privacy-policy"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/privacy-policy"/>
   </url>
   <url>
     <loc>https://vaundro.com/ko/redact-interview-data-before-ai</loc>
+    <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/redact-interview-data-before-ai"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/redact-interview-data-before-ai"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/redact-interview-data-before-ai"/>
   </url>
   <url>
     <loc>https://vaundro.com/ko/research-repository-pricing</loc>
+    <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/research-repository-pricing"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/research-repository-pricing"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/research-repository-pricing"/>
   </url>
   <url>
     <loc>https://vaundro.com/ko/roadmap</loc>
+    <lastmod>2026-12-20</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/roadmap"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/roadmap"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/roadmap"/>
   </url>
   <url>
     <loc>https://vaundro.com/ko/security</loc>
+    <lastmod>2026-12-20</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/security"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/security"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/security"/>
   </url>
   <url>
     <loc>https://vaundro.com/ko/self-hosted-interview-transcription</loc>
+    <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/self-hosted-interview-transcription"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/self-hosted-interview-transcription"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/self-hosted-interview-transcription"/>
   </url>
   <url>
     <loc>https://vaundro.com/ko/self-hosted-qualitative-research-software</loc>
+    <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/self-hosted-qualitative-research-software"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/self-hosted-qualitative-research-software"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/self-hosted-qualitative-research-software"/>
+  </url>
+  <url>
+    <loc>https://vaundro.com/ko/terms</loc>
+    <lastmod>2026-12-19</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/terms"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/terms"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/terms"/>
   </url>
   <url>
     <loc>https://vaundro.com/ko/vs-condens-aurelius</loc>
+    <lastmod>2026-12-20</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/vs-condens-aurelius"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/vs-condens-aurelius"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/vs-condens-aurelius"/>
   </url>
   <url>
     <loc>https://vaundro.com/ko/vs-looppanel</loc>
+    <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/vs-looppanel"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/vs-looppanel"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/vs-looppanel"/>
   </url>
   <url>
     <loc>https://vaundro.com/ko/vs-marvin</loc>
+    <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vaundro.com/en/vs-marvin"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://vaundro.com/ko/vs-marvin"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vaundro.com/en/vs-marvin"/>
   </url>
   <!-- ko:end -->
 </urlset>

@@ -18,42 +18,42 @@ Key facts:
 
 ## Website
 
-- [Home](https://vaundro.com/en/"): what Vaundro does, pricing and a feature comparison of every plan
-- [Get Vaundro](https://vaundro.com/en/get"): self-host it free with Docker, or use it hosted
+- [Home](https://vaundro.com/en/): what Vaundro does, pricing and a feature comparison of every plan
+- [Get Vaundro](https://vaundro.com/en/get): self-host it free with Docker, or use it hosted
 - [Live demo](https://demo.vaundro.com/): a throwaway account with five made-up exit interviews from a meal-kit service
 - [Start a free trial](https://app.vaundro.com/signup): the hosted service
 
 ## Comparisons
 
-- [Vaundro vs Dovetail](https://vaundro.com/en/dovetail-alternative"): price, AI costs, self-hosting and features, including what Vaundro doesn't do yet
-- [Vaundro vs Condens and Aurelius](https://vaundro.com/en/vs-condens-aurelius"): price, transcription, AI, self-hosting and features, including where they are ahead
-- [Vaundro vs Marvin](https://vaundro.com/en/vs-marvin"): price, seats, AI, self-hosting and security, including where Marvin is ahead
-- [Vaundro vs Looppanel](https://vaundro.com/en/vs-looppanel"): price, editors, transcription, AI and self-hosting, including where Looppanel is ahead
-- [Open-source Dovetail alternatives](https://vaundro.com/en/open-source-dovetail-alternatives"): Vaundro, Taguette and QualCoder compared on self-hosting, team use, transcription, AI and moving from Dovetail
-- [Dovetail AI credits, explained](https://vaundro.com/en/dovetail-ai-credits"): how Dovetail's credits work, cost per action at 15 cents a credit, and the 11 January 2027 change for older plans, from Dovetail's own pages
-- [Moving from Dovetail](https://vaundro.com/en/migrate-from-dovetail"): export transcripts and the highlights CSV, import with a preview, what comes across and what doesn't
+- [Vaundro vs Dovetail](https://vaundro.com/en/dovetail-alternative): price, AI costs, self-hosting and features, including what Vaundro doesn't do yet
+- [Vaundro vs Condens and Aurelius](https://vaundro.com/en/vs-condens-aurelius): price, transcription, AI, self-hosting and features, including where they are ahead
+- [Vaundro vs Marvin](https://vaundro.com/en/vs-marvin): price, seats, AI, self-hosting and security, including where Marvin is ahead
+- [Vaundro vs Looppanel](https://vaundro.com/en/vs-looppanel): price, editors, transcription, AI and self-hosting, including where Looppanel is ahead
+- [Open-source Dovetail alternatives](https://vaundro.com/en/open-source-dovetail-alternatives): Vaundro, Taguette and QualCoder compared on self-hosting, team use, transcription, AI and moving from Dovetail
+- [Dovetail AI credits, explained](https://vaundro.com/en/dovetail-ai-credits): how Dovetail's credits work, cost per action at 15 cents a credit, and the 11 January 2027 change for older plans, from Dovetail's own pages
+- [Moving from Dovetail](https://vaundro.com/en/migrate-from-dovetail): export transcripts and the highlights CSV, import with a preview, what comes across and what doesn't
 
 ## Use cases
 
-- [Self-hosted qualitative research software](https://vaundro.com/en/self-hosted-qualitative-research-software"): what Vaundro does on your own server, and what it isn't
-- [Customer interview analysis](https://vaundro.com/en/customer-interview-analysis-software"): from transcript to quoted answer, with AI on your own key
-- [Free UX research repository](https://vaundro.com/en/free-ux-research-repository"): what is free when you self-host, and what running it costs
-- [Self-hosted interview transcription](https://vaundro.com/en/self-hosted-interview-transcription"): speaker labels, languages, speed and recording deletion
-- [Your interviews in Claude (MCP)](https://vaundro.com/en/mcp-user-research"): what the read-only MCP server lets an assistant do, and how to connect
-- [Keep interview data on your own server](https://vaundro.com/en/on-premise-research-repository"): for health, finance, EU and university teams; where data lives, what the self-hoster controls, and the certifications Vaundro doesn't hold
-- [Redact personal data before AI](https://vaundro.com/en/redact-interview-data-before-ai"): find and replace names, contact and account details in a transcript before AI, reports or sharing; not anonymization
+- [Self-hosted qualitative research software](https://vaundro.com/en/self-hosted-qualitative-research-software): what Vaundro does on your own server, and what it isn't
+- [Customer interview analysis](https://vaundro.com/en/customer-interview-analysis-software): from transcript to quoted answer, with AI on your own key
+- [Free UX research repository](https://vaundro.com/en/free-ux-research-repository): what is free when you self-host, and what running it costs
+- [Self-hosted interview transcription](https://vaundro.com/en/self-hosted-interview-transcription): speaker labels, languages, speed and recording deletion
+- [Your interviews in Claude (MCP)](https://vaundro.com/en/mcp-user-research): what the read-only MCP server lets an assistant do, and how to connect
+- [Keep interview data on your own server](https://vaundro.com/en/on-premise-research-repository): for health, finance, EU and university teams; where data lives, what the self-hoster controls, and the certifications Vaundro doesn't hold
+- [Redact personal data before AI](https://vaundro.com/en/redact-interview-data-before-ai): find and replace names, contact and account details in a transcript before AI, reports or sharing; not anonymization
 
 ## Free tools
 
-- [Dovetail export converter](https://vaundro.com/en/dovetail-export-converter"): turns a Dovetail highlights CSV, or highlights JSON from Dovetail's API, into a CSV that Vaundro imports; runs in the browser and uploads nothing
-- [Research repository pricing](https://vaundro.com/en/research-repository-pricing"): published prices of Dovetail, Condens, Aurelius, Looppanel, Great Question, BuildBetter, Reduct and Vaundro, read from each vendor's pricing page on 22 December 2026, with the cost for five editors for a year
+- [Dovetail export converter](https://vaundro.com/en/dovetail-export-converter): turns a Dovetail highlights CSV, or highlights JSON from Dovetail's API, into a CSV that Vaundro imports; runs in the browser and uploads nothing
+- [Research repository pricing](https://vaundro.com/en/research-repository-pricing): published prices of Dovetail, Condens, Aurelius, Looppanel, Great Question, BuildBetter, Reduct and Vaundro, read from each vendor's pricing page on 22 December 2026, with the cost for five editors for a year
 
 ## Trust
 
-- [Security](https://vaundro.com/en/security"): sign-in, workspace access, logs, storage, backups, AI keys, export and deletion, known limits, reporting a security problem
-- [Where your interview data goes](https://vaundro.com/en/data"): self-hosted with or without AI, local models, transcription, MCP, the hosted service and the demo
-- [About](https://vaundro.com/en/about"): what Vaundro is, why it exists, licensing, contact, contributing and maturity
-- [Roadmap](https://vaundro.com/en/roadmap"): available, in progress, planned and being considered
+- [Security](https://vaundro.com/en/security): sign-in, workspace access, logs, storage, backups, AI keys, export and deletion, known limits, reporting a security problem
+- [Where your interview data goes](https://vaundro.com/en/data): self-hosted with or without AI, local models, transcription, MCP, the hosted service and the demo
+- [About](https://vaundro.com/en/about): what Vaundro is, why it exists, licensing, contact, contributing and maturity
+- [Roadmap](https://vaundro.com/en/roadmap): available, in progress, planned and being considered
 
 ## Documentation
 
@@ -64,8 +64,79 @@ Key facts:
 - Bring your research in, and take it out: [Imports and moving to Vaundro](https://vaundro.com/en/docs/imports), [Workspace export and import](https://vaundro.com/en/docs/export-import), [Call recorder and note-taker exports](https://vaundro.com/en/docs/recorder-formats), [Use your interviews from Claude (MCP)](https://vaundro.com/en/docs/mcp), [API](https://vaundro.com/en/docs/api)
 - More guides: [Accessibility review](https://vaundro.com/en/docs/accessibility), [Client portals](https://vaundro.com/en/docs/client-portals), [Comments, mentions and the inbox](https://vaundro.com/en/docs/comments), [Decision notes](https://vaundro.com/en/docs/decisions), [Integrations](https://vaundro.com/en/docs/integrations), [Organization admin (Business)](https://vaundro.com/en/docs/organization), [Research reports](https://vaundro.com/en/docs/reports), [Retention rules](https://vaundro.com/en/docs/retention), [Roles](https://vaundro.com/en/docs/roles), [Help and support requests](https://vaundro.com/en/docs/support)
 
+## Korean (한국어)
+
+Vaundro is written 바운드로 in Korean. Every page below is the Korean copy of the English page.
+
+- [Vaundro(바운드로) | 오픈 소스 사용자 인터뷰 저장소](https://vaundro.com/ko/)
+- [Vaundro 소개와 개발 현황](https://vaundro.com/ko/about)
+- [고객 인터뷰 분석 소프트웨어 · Vaundro](https://vaundro.com/ko/customer-interview-analysis-software)
+- [Vaundro에서 인터뷰 데이터가 이동하는 경로](https://vaundro.com/ko/data)
+- [Vaundro 문서 | 자체 호스팅, AI, 녹취록 생성 및 API](https://vaundro.com/ko/docs/)
+- [접근성 검토 · Vaundro 문서](https://vaundro.com/ko/docs/accessibility)
+- [운영자 대시보드 · Vaundro 문서](https://vaundro.com/ko/docs/admin-dashboard)
+- [AI 제공업체 · Vaundro 문서](https://vaundro.com/ko/docs/ai-providers)
+- [이메일로 알림 받기 · Vaundro 문서](https://vaundro.com/ko/docs/alerts)
+- [API · Vaundro 문서](https://vaundro.com/ko/docs/api)
+- [자동화 · Vaundro 문서](https://vaundro.com/ko/docs/automations)
+- [백업 및 복원 · Vaundro 문서](https://vaundro.com/ko/docs/backups)
+- [고객 포털 · Vaundro 문서](https://vaundro.com/ko/docs/client-portals)
+- [컬렉션 · Vaundro 문서](https://vaundro.com/ko/docs/collections)
+- [댓글, 멘션 및 받은 편지함 · Vaundro 문서](https://vaundro.com/ko/docs/comments)
+- [환경 설정 · Vaundro 문서](https://vaundro.com/ko/docs/configuration)
+- [의사 결정 노트 · Vaundro 문서](https://vaundro.com/ko/docs/decisions)
+- [이메일 · Vaundro 문서](https://vaundro.com/ko/docs/email)
+- [오류 보고 · Vaundro 문서](https://vaundro.com/ko/docs/error-reports)
+- [워크스페이스 내보내기 및 가져오기 · Vaundro 문서](https://vaundro.com/ko/docs/export-import)
+- [자주 묻는 질문 · Vaundro 문서](https://vaundro.com/ko/docs/faq)
+- [app.vaundro.com에서 Vaundro 사용하기 · Vaundro 문서](https://vaundro.com/ko/docs/hosted-guide)
+- [Vaundro로 자료 가져오기 및 이전하기 · Vaundro 문서](https://vaundro.com/ko/docs/imports)
+- [Vaundro 설치하기 · Vaundro 문서](https://vaundro.com/ko/docs/installation)
+- [연동 · Vaundro 문서](https://vaundro.com/ko/docs/integrations)
+- [키보드 단축키 · Vaundro 문서](https://vaundro.com/ko/docs/keyboard-shortcuts)
+- [로컬 AI · Vaundro 문서](https://vaundro.com/ko/docs/local-ai)
+- [Claude에서 인터뷰 활용하기(MCP) · Vaundro 문서](https://vaundro.com/ko/docs/mcp)
+- [이메일 알림 · Vaundro 문서](https://vaundro.com/ko/docs/notifications)
+- [조직 관리(Business) · Vaundro 문서](https://vaundro.com/ko/docs/organization)
+- [통화 녹음 및 회의 기록 도구에서 내보내기 · Vaundro 문서](https://vaundro.com/ko/docs/recorder-formats)
+- [휴지통과 버전 기록 · Vaundro 문서](https://vaundro.com/ko/docs/recycle-bin)
+- [민감한 정보 가리기 · Vaundro 문서](https://vaundro.com/ko/docs/redaction)
+- [리서치 보고서 · Vaundro 문서](https://vaundro.com/ko/docs/reports)
+- [보관 규칙 · Vaundro 문서](https://vaundro.com/ko/docs/retention)
+- [역할 · Vaundro 문서](https://vaundro.com/ko/docs/roles)
+- [의미로 검색하기 · Vaundro 문서](https://vaundro.com/ko/docs/search-by-meaning)
+- [의미 검색 모델 벤치마크 · Vaundro 문서](https://vaundro.com/ko/docs/semantic-search)
+- [도움말 및 지원 요청 · Vaundro 문서](https://vaundro.com/ko/docs/support)
+- [태그 규칙 · Vaundro 문서](https://vaundro.com/ko/docs/tag-rules)
+- [추천 태그 · Vaundro 문서](https://vaundro.com/ko/docs/tag-suggestions)
+- [팀 AI 사용 기록, 지침 및 질문 템플릿 · Vaundro 문서](https://vaundro.com/ko/docs/team-ai)
+- [자체 서버에서 녹음·녹화 파일로 녹취록 만들기 · Vaundro 문서](https://vaundro.com/ko/docs/transcription)
+- [문제 해결 · Vaundro 문서](https://vaundro.com/ko/docs/troubleshooting)
+- [Vaundro 업데이트 · Vaundro 문서](https://vaundro.com/ko/docs/updating)
+- [웹훅 · Vaundro 문서](https://vaundro.com/ko/docs/webhooks)
+- [Dovetail AI 크레딧 알아보기 – 가격, 유효기간과 1월 11일 변경 사항](https://vaundro.com/ko/dovetail-ai-credits)
+- [Dovetail과 오픈 소스 대안 Vaundro 비교](https://vaundro.com/ko/dovetail-alternative)
+- [무료 Dovetail 내보내기 파일 변환기(브라우저에서 실행) · Vaundro](https://vaundro.com/ko/dovetail-export-converter)
+- [무료 UX 인터뷰 저장소(오픈 소스) · Vaundro](https://vaundro.com/ko/free-ux-research-repository)
+- [Vaundro 시작하기 – 무료 자체 호스팅 또는 호스팅형 서비스](https://vaundro.com/ko/get)
+- [MCP로 Claude에서 사용자 리서치 활용하기 · Vaundro](https://vaundro.com/ko/mcp-user-research)
+- [Dovetail에서 Vaundro로 이전하기 – 내보내기, 가져오기, 이전 가능 항목](https://vaundro.com/ko/migrate-from-dovetail)
+- [자체 서버에 인터뷰 데이터 보관하기 · Vaundro](https://vaundro.com/ko/on-premise-research-repository)
+- [Dovetail을 대체할 오픈 소스 도구 – Vaundro, Taguette, QualCoder](https://vaundro.com/ko/open-source-dovetail-alternatives)
+- [AI 분석 전 인터뷰의 개인정보 가리기 · Vaundro](https://vaundro.com/ko/redact-interview-data-before-ai)
+- [인터뷰 저장소 요금 비교(2026년 12월) · Vaundro](https://vaundro.com/ko/research-repository-pricing)
+- [Vaundro 로드맵 – 제공 중인 기능과 개발 현황, 계획, 검토 중인 아이디어](https://vaundro.com/ko/roadmap)
+- [Vaundro 보안 – 인터뷰 데이터 보호 방식](https://vaundro.com/ko/security)
+- [화자를 구분하는 자체 호스팅 인터뷰 녹취록 생성 기능 · Vaundro](https://vaundro.com/ko/self-hosted-interview-transcription)
+- [인터뷰 분석을 위한 자체 호스팅 정성 리서치 소프트웨어 · Vaundro](https://vaundro.com/ko/self-hosted-qualitative-research-software)
+- [Vaundro, Condens, Aurelius의 장단점 비교](https://vaundro.com/ko/vs-condens-aurelius)
+- [Vaundro와 Looppanel의 장단점 비교](https://vaundro.com/ko/vs-looppanel)
+- [Vaundro와 Marvin의 장단점 비교](https://vaundro.com/ko/vs-marvin)
+- [서비스 이용약관 · Vaundro](https://vaundro.com/ko/terms)
+- [개인정보 처리방침 · Vaundro](https://vaundro.com/ko/privacy-policy)
+
 ## Optional
 
-- [Terms of Service](https://vaundro.com/terms")
-- [Privacy Policy](https://vaundro.com/privacy-policy")
-- [Data Processing Agreement](https://vaundro.com/dpa")
+- [Terms of Service](https://vaundro.com/terms)
+- [Privacy Policy](https://vaundro.com/privacy-policy)
+- [Data Processing Agreement](https://vaundro.com/dpa)
