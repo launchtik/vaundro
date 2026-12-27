@@ -169,6 +169,7 @@ def create_tag(body: TagIn, request: Request, ws: Workspace = Depends(get_worksp
         if (project is None or project.workspace_id != ws.id
                 or project.id in auth.hidden_project_ids(db, request.state.user, [ws.id])):
             raise HTTPException(422, "project_id is not in this workspace")
+        auth.need_tag_role(auth.tag_role(db, request.state.user, body.project_id, request.state.role), "editor")
     tag = Tag(workspace_id=ws.id, project_id=body.project_id, name=body.name.strip(), color=body.color, description=body.description)
     db.add(tag)
     try:
@@ -206,6 +207,7 @@ def _tag(request: Request, db: Session, ws: Workspace, tag_id: uuid.UUID) -> Tag
     if (tag is None or tag.workspace_id != ws.id
             or (tag.project_id and tag.project_id in auth.hidden_project_ids(db, request.state.user, [ws.id]))):
         raise HTTPException(404, "tag not found")
+    auth.need_tag_role(auth.tag_role(db, request.state.user, tag.project_id, request.state.role), "editor")
     return tag
 
 

@@ -5,7 +5,7 @@ import uuid
 
 from fastapi import APIRouter, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import HTMLResponse
-from sqlalchemy import select, text
+from sqlalchemy import delete, select, text
 from sqlalchemy.orm import Session
 
 from app import (access_log, account_web, audit, auth, billing, deletion, demo_mode, email_links, export, invite_mail,
@@ -13,7 +13,8 @@ from app import (access_log, account_web, audit, auth, billing, deletion, demo_m
 from app import roles_web, service_accounts
 from app.api.deps import SessionDep
 from app.config import get_settings
-from app.models import ApiToken, CustomRole, User, Workspace, WorkspaceInvite, WorkspaceMember
+from app.models import (ApiToken, CustomRole, User, UserIdentity, Workspace, WorkspaceInvite,
+                        WorkspaceMember)
 from app.web import WebUser, _redirect, _render, _ws
 
 router = APIRouter(include_in_schema=False)
@@ -305,9 +306,10 @@ def reset(token: str, request: Request, password: str = Form(""), db: Session = 
         return _render(request, "reset.html", status_code=400, valid=True, token=token, account=user.email,
                        error=problem, user=None)
     email_links.use(db, link)
-    user.password_hash = auth.hash_password(password)
-    if user.email_confirmed_at is None:
+    if not user.email_proven:  # whoever made the account may have linked their own provider: that ends here too
+        db.execute(delete(UserIdentity).where(UserIdentity.user_id == user.id))
         user.email_confirmed_at = auth.now()  # the link reached this address
+    user.password_hash = auth.hash_password(password)
     auth.end_all_sessions(db, user.id)
     auth.end_tokens(db, user.id)
     auth.throttle.reset(f"e:{user.email}")

@@ -13,7 +13,7 @@ from sqlalchemy import select
 
 from app import auth
 from app.db import SessionLocal
-from app.models import AuditEvent, CustomRole, ProjectRole, WorkspaceMember
+from app.models import AuditEvent, CustomRole, ProjectRole, Tag, WorkspaceMember
 from tests.helpers import make_project
 from tests.test_billing import hosted, main_user_id, new_ws  # noqa: F401
 from tests.test_billing_lifecycle import Sub
@@ -180,6 +180,67 @@ def test_custom_role_changes_only_what_it_lists_on_every_route(app, client, team
     give(client, ws["slug"], cu.uid, f"custom:{rid}")
     assert client.post(f"/w/{ws['slug']}/roles/{rid}/delete", follow_redirects=False).status_code == 303
     assert cu.post(f"/api/v1/projects/{p['id']}/transcripts", json={"title": "No", "body": "x"}).status_code == 403
+
+
+def _tags(client, team):
+    ws, p = team["ws"], team["p"]
+    made = [client.post(f"/api/v1/workspaces/{ws['id']}/tags", json={"name": n, "color": "#112233", "project_id": pid}).json()
+            for n, pid in (("Shared original", None), ("Own original", p["id"]))]
+    return [t["id"] for t in made]
+
+
+def _tag_now(tag_id):
+    with SessionLocal() as db:
+        t = db.get(Tag, uuid.UUID(tag_id))
+        return t.name, t.color
+
+
+@pytest.mark.parametrize("how", ["project editor", "custom role"])
+def test_shared_tags_need_a_workspace_editor(client, team, how):
+    """Editing tags on a project page must not reach the tags every project shares, private ones included
+    (reported by Erlend Røsvik, Intelliapp AS)."""
+    ws, p = team["ws"], team["p"]
+    shared, own = _tags(client, team)
+    if how == "project editor":
+        c = team["vi"]
+        set_role(client, p["id"], c.uid, "editor")
+    else:
+        c = team["cu"]
+        give(client, ws["slug"], c.uid, f"custom:{make_custom_role(client, ws['slug'], 'Highlighter', ['highlights'])}")
+
+    def save(who, *rows):
+        return who.post(f"/p/{p['id']}/tags", follow_redirects=False, data={
+            "tag_id": list(rows), "name": [f"Renamed {i}" for i in rows], **{f"color-{i}": "#ff0000" for i in rows}})
+
+    assert save(c, shared).status_code == 403 and save(c, own, shared).status_code == 403
+    assert _tag_now(shared) == ("Shared original", "#112233") and _tag_now(own) == ("Own original", "#112233")
+    assert save(c, own).status_code == 303 and _tag_now(own) == (f"Renamed {own}", "#ff0000")
+    # the page offers what they can do and nothing that would be refused
+    page = c.get(f"/p/{p['id']}").text
+    assert f'name="tag_id" value="{own}"' in page and f'name="tag_id" value="{shared}"' not in page
+    assert "/delete?next=" not in page.split('id="tags"')[1].split("</details>")[0] and "New project tag" not in page
+    # a workspace editor still edits both here
+    assert save(team["ed"], own, shared).status_code == 303 and _tag_now(shared)[0] == f"Renamed {shared}"
+    page = team["ed"].get(f"/p/{p['id']}").text
+    assert f'name="tag_id" value="{shared}"' in page and "New project tag" in page
+
+
+def test_lowered_editor_cannot_change_the_projects_own_tags_through_the_workspace(client, team):
+    ws, p, ed = team["ws"], team["p"], team["ed"]
+    shared, own = _tags(client, team)
+    set_role(client, p["id"], ed.uid, "viewer")
+    w, api = f"/w/{ws['slug']}/tags", f"/api/v1/workspaces/{ws['id']}/tags"
+    tries = [ed.post(w, data={"name": "New", "project_id": p["id"]}, follow_redirects=False),
+             ed.post(f"{w}/{own}/edit", data={"name": "Changed"}, follow_redirects=False),
+             ed.post(f"{w}/{own}/delete", follow_redirects=False),
+             ed.post(f"{w}/{own}/history/{uuid.uuid4()}/restore", follow_redirects=False),
+             ed.post(api, json={"name": "New", "project_id": p["id"]}),
+             ed.patch(f"{api}/{own}", json={"name": "Changed"}), ed.delete(f"{api}/{own}")]
+    assert [r.status_code for r in tries] == [403] * 7 and _tag_now(own) == ("Own original", "#112233")
+    assert ed.get(f"{w}/{own}/history").status_code == 200  # reading stays
+    # shared tags and other projects' tags are still theirs to change
+    assert ed.patch(f"{api}/{shared}", json={"name": "Shared changed"}).status_code == 200
+    assert ed.post(api, json={"name": "New", "project_id": team["other"]["id"]}).status_code == 201
 
 
 def test_custom_role_rules(client, new_client, team):

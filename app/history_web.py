@@ -142,7 +142,7 @@ def tag_version(slug: str, tag_id: uuid.UUID, version_id: uuid.UUID, request: Re
 def tag_restore(slug: str, tag_id: uuid.UUID, version_id: uuid.UUID, request: Request, user: User = WebUser,
                 db: Session = SessionDep):
     ws = _ws(request, db, slug, "editor")
-    tag = _tag(request, db, ws, tag_id)
+    tag = _tag(request, db, ws, tag_id, "editor")
     billing.require(db, ws, versions.FEATURE, getattr(request.state, "plan_state", None))
     try:
         v = versions.get(db, "tag", tag.id, version_id)

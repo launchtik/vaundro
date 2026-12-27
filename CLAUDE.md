@@ -31,7 +31,8 @@ Product name: Vaundro (picked by the maintainer on 11 Dec 2026). The name appear
   `vaundro reset-2fa` in the CLI
 - `app/social_login.py` (providers) + `app/social_login_web.py` (pages) sign-in with Google, Apple, GitHub (migration 0061
   `user_identities`, found by provider id, never by email). Off per provider until its `*_SIGNIN_*` settings are set.
-  Links to an existing account only on a provider-verified address of an account whose own email check is done; new
+  Links to an existing account only on a provider-verified address of an account whose own address was checked
+  (`User.email_proven`, never `email_confirmed_at` alone: its default is set without any check); new
   accounts only with `ALLOW_SIGNUP` or an invite, via `/signup/continue` (terms box); `users.password_hash` NULL means
   provider-only, and `auth.wrong_password` then wants a provider sign-in from the last 10 minutes (`/auth/{p}/confirm`).
   `/auth/apple/callback` is a cross-site POST, let through `same_origin_writes`. Tests replace `social_login._sender`.

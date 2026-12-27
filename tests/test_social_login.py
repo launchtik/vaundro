@@ -92,8 +92,7 @@ def make_user(email=None, password="another long password", confirmed=True):
     email = email or f"social{next(_n)}@example.com"
     with SessionLocal() as db:
         u = auth.create_user(db, email, password, "Mina")
-        if not confirmed:
-            u.email_confirmed_at = None
+        u.email_confirmed_at = auth.now() if confirmed else None
         db.commit()
         return email
 
@@ -185,6 +184,64 @@ def test_unconfirmed_account_is_not_taken_over(app, client, providers):
     c = anon(app)
     r = sign_in(c, providers, "google", {"sub": "g-pre", "email": email, "email_verified": True})
     assert r.headers["location"].startswith("/login") and not signed_in(c) and links(email) == set()
+
+
+@pytest.mark.parametrize("provider", ["google", "apple", "github"])
+@pytest.mark.parametrize("invited", [False, True])
+def test_password_signup_without_an_email_check_is_not_taken_over(app, client, providers, monkeypatch, provider, invited):
+    """Without email nobody checks a sign-up's address, so someone may have used another person's: that person's
+    provider sign-in must not join them in one account (reported by Erlend Røsvik, Intelliapp AS)."""
+    monkeypatch.setattr(get_settings(), "allow_signup", not invited)
+    email = f"victim{next(_n)}@example.com"
+    attacker = anon(app)
+    r = attacker.post("/signup", data={"email": email, "password": "attacker pass 777",
+                                       "invite": _invite(client)[1] if invited else ""}, follow_redirects=False)
+    assert r.status_code == 303 and signed_in(attacker)
+    victim = anon(app)
+    profile = {"sub": f"{provider}-{email}", "email": email, "email_verified": True,
+               "emails": [{"email": email, "primary": True, "verified": True}]}
+    r = sign_in(victim, providers, provider, profile)
+    assert r.headers["location"].startswith("/login") and not signed_in(victim) and links(email) == set()
+    assert "Log in with its password" in victim.get(r.headers["location"]).text
+
+
+def test_password_first_then_link_from_the_account_page(app, client, providers):
+    """The way in for an account whose address was never checked, such as one from before email was set up."""
+    with SessionLocal() as db:
+        email = auth.create_user(db, f"old{next(_n)}@example.com", "another long password").email
+        db.commit()
+    c = anon(app)
+    c.post("/login", data={"email": email, "password": "another long password"})
+    start = c.post("/auth/google/link", data={"password": "another long password"}, follow_redirects=False)
+    sign_in(c, providers, "google", {"sub": f"g-{email}", "email": email, "email_verified": True}, start=start)
+    assert links(email) == {("google", f"g-{email}")}
+
+
+def test_reset_link_proves_the_address_and_ends_providers_linked_before(app, client, providers):
+    from app import email_links
+    with SessionLocal() as db:
+        u = auth.create_user(db, f"claimed{next(_n)}@example.com", "attacker pass 777")
+        db.add(UserIdentity(user_id=u.id, provider="github", subject=f"attacker-{u.email}", email="attacker@example.com"))
+        email, raw = u.email, email_links.create(db, u, "reset")
+        db.commit()
+    c = anon(app)
+    assert c.post(f"/reset/{raw}", data={"password": "the owner's own password"}, follow_redirects=False).status_code == 303
+    assert links(email) == set()
+    r = sign_in(c, providers, "google", {"sub": f"g-{email}", "email": email, "email_verified": True})
+    assert r.headers["location"] == "/" and signed_in(c)  # and now a matching provider links as usual
+
+
+def test_provider_signup_links_a_second_provider_even_after_setting_a_password(app, client, providers, monkeypatch):
+    monkeypatch.setattr(get_settings(), "allow_signup", True)
+    c, email = anon(app), f"two{next(_n)}@example.com"
+    sign_in(c, providers, "google", {"sub": f"g-{email}", "email": email, "email_verified": True})
+    assert c.post("/signup/continue", data={"name": "Two"}, follow_redirects=False).status_code == 303
+    with SessionLocal() as db:
+        db.scalar(select(User).where(User.email == email)).password_hash = auth.hash_password("another long password")
+        db.commit()
+    r = sign_in(anon(app), providers, "github", {"sub": 4242, "emails": [{"email": email, "primary": True,
+                                                                         "verified": True}]})
+    assert r.headers["location"] == "/" and links(email) == {("google", f"g-{email}"), ("github", "4242")}
 
 
 def test_github_uses_the_verified_primary_email(app, client, providers):

@@ -620,6 +620,19 @@ def project_role(db: Session, user: User, p: Project, role: str | None, area: st
     return role
 
 
+def tag_role(db: Session, user: User, project_id: uuid.UUID | None, role: str | None) -> str | None:
+    """A workspace editor's role on a tag, for the workspace-wide tag routes: a project's own tags (``project_id``)
+    follow a lowered role on that project. Never more than ``role``: those routes need a workspace editor."""
+    if project_id is None or not has_role(role, "editor"):
+        return role
+    return project_role(db, user, db.get(Project, project_id), role)
+
+
+def need_tag_role(role: str | None, need: str) -> None:
+    if not has_role(role, need):
+        raise HTTPException(403, f"this needs the {need} role on this tag's project (you are {role})")
+
+
 # --- private projects ---------------------------------------------------------------------------
 # A private project is seen only by the workspace's owners and the people listed in project_members, who must
 # also still be members of the workspace. Everything that lists or searches projects, transcripts, highlights
