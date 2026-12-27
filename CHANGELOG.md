@@ -4,13 +4,54 @@ What changed in each Vaundro release, newest first. Upgrading is described in
 [docs/updating.md](docs/updating.md); migrations run on start.
 
 <!-- release:if not released (off)
-## 1.0.0 (not yet released)
+## 1.0.1 (not yet released)
 release:end -->
-<!-- release:if released | release_date=2026-12-23
-## 1.0.0 ({{release_date}})
+<!-- release:if released | release_date=2026-12-29
+## 1.0.1 ({{release_date}})
 release:then -->
-## 1.0.0 (2026-12-23)
+## 1.0.1 (2026-12-29)
 <!-- release:end -->
+
+Security fixes. The first two were reported privately by Erlend Røsvik, Intelliapp AS; checking the
+rest of the code for the same mistakes found the others. No migration and no new setting: update as
+usual ([docs/updating.md](docs/updating.md)).
+
+- **Sign-in with Google, Apple or GitHub** no longer joins an existing account whose address nobody has
+  checked. On a server with a provider set up and no check of new addresses (no email set up, or
+  `EMAIL_CHECK_SIGNUPS=false`), someone could sign up with another person's address, by open sign-up or
+  an invite link, and keep their password to the account after that person first signed in with a
+  provider. Such an account is now asked for its password first and links the provider on its account
+  page, or resets the password by email. Providers already linked keep working.
+- **Tags shared with every project** can't be renamed or recoloured from a project page any more by
+  someone who is an editor of that project only, or whose custom role covers highlights. Edit tags now
+  lists only the tags a person can change.
+- **The sign-up check** (servers with email set up): opening the link in the confirmation email is no
+  longer enough on its own. It works in a browser logged in to the new account; anywhere else it asks
+  for the password first. Before, someone could sign up with another person's address, and that person
+  (or a mail scanner) opening the link switched on an account the first one had the password to.
+  Signing in with a provider now settles it too: the account goes to the person whose address the
+  provider checked, and the password from the sign-up stops working.
+- **Adding people by address** (Members, organization admin, workspace import): with open sign-up, an
+  account whose address was never checked isn't added straight away any more, since it may not belong
+  to the person you mean. Members gives you an invite link to send instead.
+- **Report templates for every project, and collections**, can't be added to or deleted by an editor of
+  one project only.
+- **An editor made a viewer on one project** can no longer change that project's own tags, or retag its
+  highlights, through the workspace's tags, tagging rules, tag history or API.
+
+If your server had a provider set up without a check of new addresses, list the accounts made with a
+password that also have a provider linked:
+
+```sql
+SELECT u.email, i.provider, i.created_at FROM users u JOIN user_identities i ON i.user_id = u.id
+WHERE u.password_hash IS NOT NULL AND u.email_confirmed_at = u.created_at;
+```
+
+Where the person didn't choose that password themselves, `vaundro reset-password EMAIL` replaces it, logs
+the account out everywhere and revokes its API tokens. Then check the providers and two-factor sign-in
+on its account page.
+
+## 1.0.0 (2026-12-23)
 
 Vaundro is stable from this release on: an update within 1.x won't break your setup without a
 note here first. It brings self-hosted servers level with the hosted service: search by meaning,
