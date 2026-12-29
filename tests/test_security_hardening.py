@@ -26,8 +26,8 @@ PUBLIC = {
 
 def _walk(routes):
     for r in routes:
-        if hasattr(r, "effective_candidates"):  # FastAPI 0.16x keeps included routers as branches
-            yield from _walk(r.effective_candidates())
+        if hasattr(r, "effective_route_contexts"):  # FastAPI 0.16x keeps included routers as branches
+            yield from r.effective_route_contexts()
         elif hasattr(r, "routes") and not hasattr(r, "app"):
             yield from _walk(r.routes)
         else:
