@@ -18,7 +18,7 @@ Key facts:
 
 ## Website
 
-- [Home](https://vaundro.com/en/): what Vaundro does, pricing and a feature comparison of every plan
+- [Home](https://vaundro.com/): what Vaundro does, pricing and a feature comparison of every plan
 - [Get Vaundro](https://vaundro.com/en/get): self-host it free with Docker, or use it hosted
 - [Live demo](https://demo.vaundro.com/): a throwaway account with five made-up exit interviews from a meal-kit service
 - [Start a free trial](https://app.vaundro.com/signup): the hosted service

@@ -232,6 +232,33 @@ def sources() -> dict[str, Path]:
     return pages
 
 
+def url(lang: str, path: str) -> str:
+    """The English home is vaundro.com/ itself, so Google lists the bare domain; /en/ serves the same file."""
+    return "/" if (lang, path) == ("en", "") else f"/{lang}/{path}"
+
+
+# On the English home at vaundro.com/: open /ko/ for a visitor who last picked KO with the language
+# button, or whose browser lists Korean before English. Crawlers and everyone else stay on English.
+PICK_KO = """  <script>
+    (function () {
+      if (location.pathname !== "/") return;
+      var lang = "en";
+      try { var saved = localStorage.getItem("vaundro-lang"); } catch (_) {}
+      if (saved === "en" || saved === "ko") lang = saved;
+      else {
+        var prefs = navigator.languages || [navigator.language || ""];
+        for (var i = 0; i < prefs.length; i++) {
+          var p = String(prefs[i]).toLowerCase();
+          if (p.indexOf("ko") === 0) { lang = "ko"; break; }
+          if (p.indexOf("en") === 0) break;
+        }
+      }
+      if (lang === "ko") location.replace("/ko/" + location.search + location.hash);
+    })();
+  </script>
+"""
+
+
 def out_file(lang: str, path: str) -> Path:
     if path in ("", "docs/"):
         return SITE / lang / path / "index.html"
@@ -250,7 +277,7 @@ def relink(text: str, lang: str, has: dict[str, set[str]]) -> str:
             return m.group(0)
         to = lang if path in has[lang] else "en"
         full = m.group(0).startswith(m.group(1) + "https://")
-        return f"{m.group(1)}{BASE if full else ''}/{to}/{path}"
+        return f"{m.group(1)}{BASE if full else ''}{url(to, path)}"
     return LINK.sub(sub, text)
 
 
@@ -276,7 +303,7 @@ def with_switch(text: str, lang: str, target: str | None) -> str:
 
 def target_of(lang: str, path: str, has) -> str | None:
     other = "ko" if lang == "en" else "en"
-    return f"/{other}/{path}" if path in has[other] else None
+    return url(other, path) if path in has[other] else None
 
 
 def ko_fonts() -> str:
@@ -307,10 +334,14 @@ def page_html(lang: str, path: str, source: str, has, tr) -> str:
         text = text.replace('"inLanguage": "en"', '"inLanguage": "ko"')
     text = ASSET.sub(lambda m: m.group(1) + "/" + m.group(2), text)
     text = relink(text, lang, has)
+    if target:  # relink sent the button's "/" (the English home) to this page's own language
+        text = re.sub(r'(<a class="keep") href="[^"]*" hreflang=', rf'\1 href="{target}" hreflang=', text, count=1)
     v = hashlib.sha256((SITE / "i18n.css").read_bytes()).hexdigest()[:8]
     # Korean fonts load only on Korean pages
     head = ko_fonts() if lang == "ko" else f'  <link rel="stylesheet" href="/i18n.css?v={v}">\n'
-    if target:  # remembers the EN / KO choice for vaundro.com/ (site/lang/index.html)
+    if (lang, path) == ("en", ""):
+        head += PICK_KO
+    if target:  # remembers the EN / KO choice for vaundro.com/ (PICK_KO reads it)
         jv = hashlib.sha256((SITE / "i18n.js").read_bytes()).hexdigest()[:8]
         head += f'  <script src="/i18n.js?v={jv}" defer></script>\n'
     if 'property="og:type"' in text:  # link previews: Korean for /ko/, English for /en/
@@ -319,8 +350,8 @@ def page_html(lang: str, path: str, source: str, has, tr) -> str:
             head += f'  <meta property="og:locale:alternate" content="{LOCALE["ko" if lang == "en" else "en"]}">\n'
     if target:
         for code in LANGS:
-            head += f'  <link rel="alternate" hreflang="{code}" href="{BASE}/{code}/{path}">\n'
-        head += f'  <link rel="alternate" hreflang="x-default" href="{BASE}/en/{path}">\n'
+            head += f'  <link rel="alternate" hreflang="{code}" href="{BASE}{url(code, path)}">\n'
+        head += f'  <link rel="alternate" hreflang="x-default" href="{BASE}{url("en", path)}">\n'
     return text.replace("</head>", head + "</head>", 1)
 
 
@@ -355,7 +386,7 @@ def build() -> list[Path]:
     written.append(I18N / "en.json")
 
     # One rule a page, no /docs/* wildcard: redirects win over files, and /docs/docs.css must stay.
-    rules = ["# Written by scripts/build_i18n.py: the old addresses moved under /en/; / picks /en/ or /ko/ (site/lang/index.html).", "/ /lang/ 200", "/docs /en/docs/ 301"]
+    rules = ["# Written by scripts/build_i18n.py: the old addresses moved under /en/; / serves the English home (/en/).", "/ /en/ 200", "/docs /en/docs/ 301"]
     rules += [f"/{p} /en/{p} 301" for p in sorted(pages) if p]
     (SITE / "_redirects").write_text("\n".join(rules) + "\n")
     written.append(SITE / "_redirects")
@@ -365,6 +396,7 @@ def build() -> list[Path]:
         text = re.sub(r"[ \t]*<!-- ko:start -->.*?<!-- ko:end -->\n", "", f.read_text(), flags=re.S)
         text = re.sub(r"## Korean \(한국어\)\n.*?(?=## |\Z)", "", text, flags=re.S)  # llms.txt section
         text = re.sub(r'(https://vaundro\.com/[\w/-]*)"(?=[<)])', r"\1", text)  # stray quotes an earlier build left
+        text = re.sub(r"https://vaundro\.com/en/(?=[<)#\s])", "https://vaundro.com/", text)  # the English home is /
         text = re.sub(r"https://vaundro\.com(/[\w/-]*)(?=[<)#\s])", lambda m: relink(f'href="{m.group(0)}"', "en", has)[6:-1], text)
         if name == "sitemap.xml":
             text = sitemap(text, has)
@@ -378,7 +410,7 @@ def build() -> list[Path]:
 
 def pairs(has) -> dict[str, str]:
     """English address -> its Korean copy, for every page that has one."""
-    out = {f"{BASE}/en/{p}": f"{BASE}/ko/{p}" for p in has["ko"]}
+    out = {f"{BASE}{url('en', p)}": f"{BASE}/ko/{p}" for p in has["ko"]}
     out.update({f"{BASE}/{en}": f"{BASE}/ko/{ko}" for en, ko in LEGAL_KO.items()})
     return out
 
