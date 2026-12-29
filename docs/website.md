@@ -130,10 +130,11 @@ that page back to English only until its new entries are translated. Words for s
 keeps an element as it is. `404.html` and the legal pages stay at the root in English (the legal texts have their
 own Korean copies at `/ko/terms` and `/ko/privacy-policy`).
 
-`vaundro.com/` itself serves `site/lang/index.html` (a `200` rewrite in `_redirects`): it opens `/ko/` for a visitor
-who last picked KO with the language button, or whose browser lists Korean before English, and `/en/` for
-everyone else, including crawlers and browsers without JavaScript. `site/i18n.js` remembers the button choice in
-localStorage (no cookie). Other addresses are never redirected by language.
+`vaundro.com/` itself serves the English home (`site/en/index.html`, a `200` rewrite in `_redirects`), whose
+canonical and hreflang tags name `https://vaundro.com/`, so search engines list the bare domain. A small script on
+that page opens `/ko/` for a visitor who last picked KO with the language button, or whose browser lists Korean
+before English; crawlers, browsers without JavaScript and everyone else stay on English. `site/i18n.js` remembers
+the button choice in localStorage (no cookie). Other addresses are never redirected by language.
 
 Korean pages use Hahmlet for headings and IBM Plex Sans KR for other text, self-hosted under `site/fonts/ko/`
 (Fontsource subsets, SIL OFL 1.1). `site/fonts/ko/fonts.css` is linked from /ko/ pages only; the font rules are in

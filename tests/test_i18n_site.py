@@ -87,32 +87,38 @@ def test_old_addresses_redirect_and_files_stay_reachable():
     assert not any("*" in s for s in sources)  # a wildcard would also catch /docs/docs.css
 
 
-def test_root_opens_the_visitors_language():
-    """vaundro.com/ serves site/lang/index.html: saved EN/KO choice first, then the browser's languages."""
+def test_root_is_the_english_home_and_opens_korean_for_korean_visitors():
+    """vaundro.com/ serves the English home (canonical, so Google lists the bare domain); a saved KO choice,
+    or a browser that lists Korean before English, moves the visitor to /ko/."""
     import re
     import subprocess
     import pytest
 
-    assert "/ /lang/ 200" in (SITE / "_redirects").read_text().splitlines()
-    page = (SITE / "lang" / "index.html").read_text()
-    assert 'url=/en/' in page  # without JavaScript
+    assert "/ /en/ 200" in (SITE / "_redirects").read_text().splitlines()
+    page = (SITE / "en" / "index.html").read_text()
+    assert '<link rel="canonical" href="https://vaundro.com/">' in page
+    assert '<link rel="alternate" hreflang="x-default" href="https://vaundro.com/">' in page
+    assert 'href="/" hreflang="en"' in (SITE / "ko" / "index.html").read_text()  # KO page's EN button
+    assert "<loc>https://vaundro.com/</loc>" in (SITE / "sitemap.xml").read_text()
+    assert not (SITE / "lang").exists()
     if not shutil.which("node"):
         pytest.skip("node not installed")
-    script = re.search(r"<script>(.*?)</script>", page, re.S).group(1)
+    script = next(s for s in re.findall(r"<script>(.*?)</script>", page, re.S) if "location.pathname" in s)
 
-    def opens(languages, saved=None):
-        js = (f"let to; const localStorage = {{getItem: () => {json.dumps(saved)}}};"
+    def opens(languages, saved=None, path="/"):
+        js = (f"let to = 'stays'; const localStorage = {{getItem: () => {json.dumps(saved)}}};"
               f"const navigator = {{languages: {json.dumps(languages)}}};"
-              "const location = {search: '', hash: '', replace: (u) => { to = u; }};"
+              f"const location = {{pathname: {json.dumps(path)}, search: '', hash: '', replace: (u) => {{ to = u; }}}};"
               f"{script}; console.log(to);")
         return subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout.strip()
 
     assert opens(["ko-KR", "en-US"]) == "/ko/"
-    assert opens(["en-US", "ko"]) == "/en/"
-    assert opens(["de-DE"]) == "/en/"
+    assert opens(["en-US", "ko"]) == "stays"
+    assert opens(["de-DE"]) == "stays"
     assert opens(["de", "ko"]) == "/ko/"
-    assert opens(["ko-KR"], saved="en") == "/en/"
+    assert opens(["ko-KR"], saved="en") == "stays"
     assert opens(["en-US"], saved="ko") == "/ko/"
+    assert opens(["ko-KR"], path="/en/") == "stays"  # only the bare domain picks a language
 
 
 def test_search_engines_and_link_previews_see_both_languages():
