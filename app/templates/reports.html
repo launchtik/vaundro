@@ -44,7 +44,7 @@
     <tbody>{% for t in own_templates %}
       <tr><td>{{ t.name }}{% if t.description %} <span class="muted">· {{ t.description }}</span>{% endif %}</td>
         <td>{{ 'This project' if t.project_id else 'Every project' }}</td>
-        <td>{% if can_edit %}<form method="post" action="/p/{{ project.id }}/report-templates/{{ t.id }}/delete" class="inline" data-confirm="Delete the template “{{ t.name }}”?" data-confirm-text="Reports made from it stay as they are." data-confirm-action="Delete template"><button class="link">Delete</button></form>{% endif %}</td></tr>
+        <td>{% if can_edit and (t.project_id or ws_editor) %}<form method="post" action="/p/{{ project.id }}/report-templates/{{ t.id }}/delete" class="inline" data-confirm="Delete the template “{{ t.name }}”?" data-confirm-text="Reports made from it stay as they are." data-confirm-action="Delete template"><button class="link">Delete</button></form>{% endif %}</td></tr>
     {% endfor %}</tbody>
   </table>
   {% else %}

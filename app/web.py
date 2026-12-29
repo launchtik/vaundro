@@ -554,6 +554,7 @@ def create_tag(slug: str, request: Request, name: str = Form(...), color: str = 
     pid = _uuid(project_id) if project_id else None
     if pid and ((p := db.get(Project, pid)) is None or p.workspace_id != ws.id or pid in _hidden(request, db, ws)):
         raise HTTPException(422, "project is not in this workspace")
+    auth.need_tag_role(auth.tag_role(db, user, pid, request.state.role), "editor")
     if not name.strip():
         return _redirect(back, "Give the tag a name.")
     db.add(Tag(workspace_id=ws.id, project_id=pid, name=name.strip()[:120],
@@ -566,10 +567,12 @@ def create_tag(slug: str, request: Request, name: str = Form(...), color: str = 
     return _redirect(back)
 
 
-def _tag(request: Request, db: Session, ws: Workspace, tag_id: uuid.UUID) -> Tag:
+def _tag(request: Request, db: Session, ws: Workspace, tag_id: uuid.UUID, need: str = "viewer") -> Tag:
     tag = db.get(Tag, tag_id)
     if tag is None or tag.workspace_id != ws.id or (tag.project_id and tag.project_id in _hidden(request, db, ws)):
         raise HTTPException(404, "tag not found")
+    request.state.role = auth.tag_role(db, request.state.user, tag.project_id, request.state.role)
+    auth.need_tag_role(request.state.role, need)
     return tag
 
 
@@ -586,7 +589,7 @@ templates.env.globals["tag_colors"] = TAG_COLORS
 def edit_tag(slug: str, tag_id: uuid.UUID, request: Request, name: str = Form(...), color: str = Form(""),
              user: User = WebUser, db: Session = SessionDep):
     ws = _ws(request, db, slug, "editor")
-    tag = _tag(request, db, ws, tag_id)
+    tag = _tag(request, db, ws, tag_id, "editor")
     back = _back(request, f"/w/{slug}")
     if name.strip():
         tag.name = name.strip()[:120]
@@ -617,11 +620,14 @@ async def save_tags(project_id: uuid.UUID, request: Request, user: User = WebUse
     # Each row's colour is a radio group of its own ("color-<id>"); "default" follows the theme, none sent keeps it.
     colors = [str(form.get(f"color-{raw}", "")) for raw in ids]
     by_id = {t.id: t for t in services.tags_for_project(db, p)}
+    shared_too = auth.workspace_editor(db, user, ws.id)
     rows = []
     for raw, name, color in zip(ids, names, colors):
         tag = by_id.get(_uuid(raw))
         if tag is None:
             raise HTTPException(404, "tag not found")
+        if tag.project_id is None and not shared_too:  # an editor of this project only, or a custom role
+            raise HTTPException(403, "a tag shared with every project needs the editor role in the workspace")
         name, color = str(name), str(color)
         new_name = name.strip()[:120]
         # Saving the theme's cobalt for a tag without a colour would pin it, so it no longer follows the theme.
@@ -675,7 +681,7 @@ async def save_tags(project_id: uuid.UUID, request: Request, user: User = WebUse
 @router.post("/w/{slug}/tags/{tag_id}/delete")
 def delete_tag(slug: str, tag_id: uuid.UUID, request: Request, user: User = WebUser, db: Session = SessionDep):
     ws = _ws(request, db, slug, "editor")
-    tag = _tag(request, db, ws, tag_id)
+    tag = _tag(request, db, ws, tag_id, "editor")
     name = tag.name
     audit.record(db, "tag.deleted", request=request, actor=user, workspace_id=ws.id, target=name)
     gone = recycle_bin.put(db, "tag", tag, actor=user)
@@ -721,6 +727,13 @@ def _project_page(request: Request, db: Session, p: Project, ws: Workspace, stat
                                .order_by(Highlight.transcript_id, Highlight.start_offset.nulls_last(),
                                          Highlight.created_at)).all()) if transcripts else {}
     tags = services.tags_for_project(db, p)
+    ws_role, st = auth.role_in(db, request.state.user, ws.id), getattr(request.state, "plan_state", None)
+    ws_editor = auth.has_role(ws_role, "editor")
+    # Edit tags lists what this person may change: save_tags asks for the "highlights" permission, and for shared
+    # tags the workspace's editor role
+    edit_tags = [t for t in tags if t.project_id or ws_editor] if (
+        auth.has_role(auth.project_role(db, request.state.user, p, ws_role, "highlights"), "editor")
+        and (st is None or st.writable)) else []
     demo = demo_mode.enabled()
     samples = demo_mode.sample_questions(p.name) if demo else []
     # The demo's "start here" sheet points at the first interview in the sample project (Mina's).
@@ -735,7 +748,8 @@ def _project_page(request: Request, db: Session, p: Project, ws: Workspace, stat
                    first_run=_first_run(request, db, p, ws, n_transcripts, h_counts),
                    n_transcripts=n_transcripts, n_archived=n_archived, show_archived=show_archived, pager=_pager(request, page, n_transcripts, len(transcripts)),
                    h_counts=h_counts, t_quotes=t_quotes, sample_questions=samples, tour_first=tour_first, **extra,
-                   unlinked=h_counts.get(None, 0), tags=tags, tag_counts=spread.by_tag(db, ws.id, p.id),
+                   unlinked=h_counts.get(None, 0), tags=tags, edit_tags=edit_tags, ws_editor=ws_editor,
+                   tag_counts=spread.by_tag(db, ws.id, p.id),
                    fields=FIELDS, field_labels=FIELD_LABELS, jobs=transcription_jobs.jobs_for(db, p.id),
                    tx=transcription_jobs.info(), tx_worker=transcription_jobs.worker_running(db),
                    tx_hours=plan_usage.allowance(db, ws, getattr(request.state, "plan_state", None)),

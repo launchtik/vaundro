@@ -115,6 +115,12 @@ def create_user(db: Session, email: str, password: str | None, name: str | None 
     return user
 
 
+def address_in_doubt(user: User) -> bool:
+    """Where anyone can sign up, an account whose address was never checked may not be that address's owner: give it
+    nothing just because someone named the address (an invite link, which they have to open, is fine)."""
+    return get_settings().allow_signup and not user.email_proven
+
+
 def user_count(db: Session) -> int:
     return db.scalar(select(func.count()).select_from(User)) or 0
 
@@ -606,6 +612,20 @@ def custom_role_of(db: Session, user: User, workspace_id: uuid.UUID) -> CustomRo
                             WorkspaceMember.role == "viewer"))
 
 
+def workspace_editor(db: Session, user: User, workspace_id: uuid.UUID) -> bool:
+    """For project routes that also change something of the whole workspace's (shared tags, report templates for every
+    project, collections): an editor of one project, or a custom role, isn't enough for that part."""
+    return has_role(role_in(db, user, workspace_id), "editor")
+
+
+def read_only_project_ids(db: Session, user: User, workspace_id: uuid.UUID) -> list[uuid.UUID]:
+    """Projects a workspace editor was made a viewer on, for workspace pages that change highlights across projects."""
+    if role_in(db, user, workspace_id) == "owner":
+        return []
+    return list(db.scalars(select(ProjectRole.project_id).join(Project, Project.id == ProjectRole.project_id).where(
+        Project.workspace_id == workspace_id, ProjectRole.user_id == user.id, ProjectRole.role == "viewer")))
+
+
 def project_role(db: Session, user: User, p: Project, role: str | None, area: str | None = None) -> str | None:
     """The user's role on ``p`` given their workspace ``role`` (see the comment above PERMISSIONS)."""
     if role is None or role == "owner":
@@ -618,6 +638,19 @@ def project_role(db: Session, user: User, p: Project, role: str | None, area: st
             and area in cr.permissions and _plan_allows(db, p.workspace_id, "custom_roles"):
         return "editor"
     return role
+
+
+def tag_role(db: Session, user: User, project_id: uuid.UUID | None, role: str | None) -> str | None:
+    """A workspace editor's role on a tag, for the workspace-wide tag routes: a project's own tags (``project_id``)
+    follow a lowered role on that project. Never more than ``role``: those routes need a workspace editor."""
+    if project_id is None or not has_role(role, "editor"):
+        return role
+    return project_role(db, user, db.get(Project, project_id), role)
+
+
+def need_tag_role(role: str | None, need: str) -> None:
+    if not has_role(role, need):
+        raise HTTPException(403, f"this needs the {need} role on this tag's project (you are {role})")
 
 
 # --- private projects ---------------------------------------------------------------------------

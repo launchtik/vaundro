@@ -63,7 +63,7 @@ def report_list(project_id: uuid.UUID, request: Request, user: User = WebUser, d
     st = getattr(request.state, "plan_state", None)
     return _render(request, "reports.html", ws=ws, project=p, items=reports.list_for(db, p.id),
                    templates=report_templates.choices(db, ws, p, st),
-                   own_templates=report_templates.own_for(db, ws, p),
+                   own_templates=report_templates.own_for(db, ws, p), ws_editor=auth.workspace_editor(db, user, ws.id),
                    templates_allowed=report_templates.allowed(db, ws, st))
 
 
@@ -97,7 +97,7 @@ def _report_page(request: Request, db: Session, p: Project, ws, r: Report, user:
     talk = comments_web.discussion(request, db, p, ws, comments.target(db, p, "report", r.id), user)
     live = sum(1 for row in report_shares.links_for(db, r.id) if row.working)
     return _render(request, "report.html", status_code=status_code, ws=ws, project=p, rv=rv, r=r, talk=talk,
-                   cited_by=decisions.citing_report(db, p.id, r.id),
+                   cited_by=decisions.citing_report(db, p.id, r.id), ws_editor=auth.workspace_editor(db, user, ws.id),
                    has_webhooks=db.scalar(select(func.count()).select_from(WebhookEndpoint).where(
                        WebhookEndpoint.workspace_id == ws.id, WebhookEndpoint.enabled.is_(True))) > 0,
                    missing=sorted(report_pdf.missing_characters(_all_text(rv)))[:12],
@@ -333,6 +333,8 @@ async def template_save(project_id: uuid.UUID, report_id: uuid.UUID, request: Re
     p, ws = _project(request, db, project_id, "editor")
     r = _report(db, p, report_id)
     form = await request.form()
+    if form.get("scope") == "workspace" and not auth.workspace_editor(db, user, ws.id):
+        raise HTTPException(403, "a template for every project needs the editor role in the workspace")
     try:
         t = report_templates.save_from(db, ws, p, r, user.id, str(form.get("name", "")),
                                        str(form.get("description", "")), form.get("scope") == "workspace",
@@ -356,6 +358,8 @@ async def template_delete(project_id: uuid.UUID, template_id: str, request: Requ
         t = report_templates.delete(db, ws, p, template_id)
     except LookupError:
         raise HTTPException(404, "template not found") from None
+    if t.project_id is None and not auth.workspace_editor(db, user, ws.id):
+        raise HTTPException(403, "a template for every project needs the editor role in the workspace")
     audit.record(db, "report_template.deleted", request=request, actor=user, workspace_id=ws.id, target=t.name)
     db.commit()
     return _redirect(f"/p/{p.id}/reports#templates", f"Deleted the template “{t.name}”. Reports made from it stay as they are.")

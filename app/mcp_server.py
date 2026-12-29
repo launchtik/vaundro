@@ -88,6 +88,8 @@ def _user(db: Session) -> User:
     if user is None:
         raise ToolError("Not signed in. Create an API token under Account in Vaundro and set VAUNDRO_TOKEN "
                         "(stdio) or send it as a Bearer token (HTTP).")
+    if auth.must_confirm_email(user):  # as the API does
+        raise ToolError("Confirm your email address first: open the link in the email we sent you.")
     return user
 
 

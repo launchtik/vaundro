@@ -288,7 +288,8 @@ class User(Base):
     password_hash: Mapped[str | None] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     last_login_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
-    # NULL: signed up openly and hasn't used the link in the confirmation email yet (app/mail.py).
+    # NULL: signed up openly and hasn't used the link in the confirmation email yet (app/mail.py). An account that was
+    # never asked keeps the default, so this alone doesn't say the address was checked: see email_proven.
     email_confirmed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), server_default=func.now())
     terms_version: Mapped[str | None] = mapped_column(Text)  # the TERMS_VERSION this account agreed to
     terms_accepted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
@@ -307,6 +308,14 @@ class User(Base):
     @property
     def is_service(self) -> bool:
         return self.service_workspace_id is not None
+
+    @property
+    def email_proven(self) -> bool:
+        """Something reached or checked this address: a link we mailed, or a sign-in provider (the only way to make an
+        account with no password). The column default is the moment the row was made, so a date equal to created_at
+        means nobody asked, and whoever typed the address may not own it."""
+        return self.email_confirmed_at is not None and (self.password_hash is None
+                                                        or self.email_confirmed_at != self.created_at)
 
 
 class WorkspaceMember(Base):

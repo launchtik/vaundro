@@ -169,14 +169,14 @@
     {% for t in tags %}{{ tag_row(t, tag_counts.get(t.id), '/p/' ~ project.id ~ '/highlights?tag=' ~ t.id) }}{% endfor %}
   </ul>
   {% else %}<p class="muted">No tags yet. Select text in a transcript to make a highlight and tag it.</p>{% endif %}
-  {% if can_edit and tags %}
+  {% if edit_tags %}
   {%- set typed = tag_typed or {} %}{% set errs = tag_errors or {} %}
-  {%- set first_err = (tags|selectattr('id', 'in', errs.keys()|list)|first) if errs else none %}
+  {%- set first_err = (edit_tags|selectattr('id', 'in', errs.keys()|list)|first) if errs else none %}
   <details class="tag-edit" id="tags"{% if errs %} open{% endif %}>
     <summary>Edit tags</summary>
     {#- One form saves every row (its fields point at it with form="tag-edits"); each row's Delete is its own form. #}
     <ul class="tag-list">
-      {% for t in tags %}{% set v = typed.get(t.id|string) %}
+      {% for t in edit_tags %}{% set v = typed.get(t.id|string) %}
       <li class="tag-row{% if errs.get(t.id) %} has-error{% endif %}">
         <div class="tag-fields">
           <input type="hidden" name="tag_id" value="{{ t.id }}" form="tag-edits">
@@ -194,9 +194,9 @@
           </div>
         </div>
         <a class="small tag-history" href="/w/{{ ws.slug }}/tags/{{ t.id }}/history">History</a>
-        <form method="post" action="/w/{{ ws.slug }}/tags/{{ t.id }}/delete?next=/p/{{ project.id }}" data-confirm="Delete the tag “{{ t.name }}”?" data-confirm-text="Its highlights stay; only the tag comes off them." data-confirm-action="Delete tag">
+        {% if ws_editor %}<form method="post" action="/w/{{ ws.slug }}/tags/{{ t.id }}/delete?next=/p/{{ project.id }}" data-confirm="Delete the tag “{{ t.name }}”?" data-confirm-text="Its highlights stay; only the tag comes off them." data-confirm-action="Delete tag">
           <button class="danger">Delete</button>
-        </form>
+        </form>{% endif %}
         {% if errs.get(t.id) %}<p class="tag-error" id="tag-err-{{ t.id }}">{{ errs[t.id] }}</p>{% endif %}
         {% if not t.project_id %}<span class="scope">Shared with every project in this workspace</span>{% endif %}
       </li>
@@ -208,7 +208,7 @@
     </form>
   </details>
   {% endif %}
-  {% if can_edit %}
+  {% if can_edit and ws_editor %}
   <form method="post" action="/w/{{ ws.slug }}/tags?next=/p/{{ project.id }}" class="inline small">
     <input type="hidden" name="project_id" value="{{ project.id }}">
     <input name="name" placeholder="New project tag" required aria-label="New project tag">
@@ -281,4 +281,4 @@
 </aside>
 </div>
 {% endblock %}
-{% block scripts %}{% if jobs %}<script src="{{ asset('recordings.js') }}"></script>{% endif %}{% if can_edit and tags %}<script src="{{ asset('tag-edit.js') }}" defer></script>{% endif %}{% if pager.next %}<script src="{{ asset('more.js') }}" defer></script>{% endif %}{% endblock %}
+{% block scripts %}{% if jobs %}<script src="{{ asset('recordings.js') }}"></script>{% endif %}{% if edit_tags %}<script src="{{ asset('tag-edit.js') }}" defer></script>{% endif %}{% if pager.next %}<script src="{{ asset('more.js') }}" defer></script>{% endif %}{% endblock %}

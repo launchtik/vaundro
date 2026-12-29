@@ -5,7 +5,7 @@ import uuid
 
 from fastapi import APIRouter, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import HTMLResponse
-from sqlalchemy import select, text
+from sqlalchemy import delete, select, text
 from sqlalchemy.orm import Session
 
 from app import (access_log, account_web, audit, auth, billing, deletion, demo_mode, email_links, export, invite_mail,
@@ -13,7 +13,8 @@ from app import (access_log, account_web, audit, auth, billing, deletion, demo_m
 from app import roles_web, service_accounts
 from app.api.deps import SessionDep
 from app.config import get_settings
-from app.models import ApiToken, CustomRole, User, Workspace, WorkspaceInvite, WorkspaceMember
+from app.models import (ApiToken, CustomRole, User, UserIdentity, Workspace, WorkspaceInvite,
+                        WorkspaceMember)
 from app.web import WebUser, _redirect, _render, _ws
 
 router = APIRouter(include_in_schema=False)
@@ -305,9 +306,10 @@ def reset(token: str, request: Request, password: str = Form(""), db: Session = 
         return _render(request, "reset.html", status_code=400, valid=True, token=token, account=user.email,
                        error=problem, user=None)
     email_links.use(db, link)
-    user.password_hash = auth.hash_password(password)
-    if user.email_confirmed_at is None:
+    if not user.email_proven:  # whoever made the account may have linked their own provider: that ends here too
+        db.execute(delete(UserIdentity).where(UserIdentity.user_id == user.id))
         user.email_confirmed_at = auth.now()  # the link reached this address
+    user.password_hash = auth.hash_password(password)
     auth.end_all_sessions(db, user.id)
     auth.end_tokens(db, user.id)
     auth.throttle.reset(f"e:{user.email}")
@@ -352,15 +354,20 @@ def confirm_email(token: str, request: Request, db: Session = SessionDep):
         return _redirect("/confirm-email" if signed_in else "/login",
                          "This link has expired or was already used." + (" Send a new one below." if signed_in else ""))
     link, user = found
+    # The link proves who reads the mailbox, not who chose the password: without this, someone's sign-up with another
+    # person's address starts working when that person (or a mail scanner) opens the link.
+    signed_in = _signed_in(request, db)
+    if signed_in is None:
+        return _redirect(f"/login?with=email&next=/confirm/{token}", "Log in with the password you signed up with to "
+                         "confirm your email address. If you didn't sign up, you can close this page.")
+    if signed_in.id != user.id:
+        return _redirect("/", f"That link is for {user.email}. Log in to that account and open it again.")
     email_links.use(db, link)
     if user.email_confirmed_at is None:
         user.email_confirmed_at = auth.now()
         audit.record(db, "account.email_confirmed", request=request, actor=user, target=user.email)
     db.commit()
-    signed_in = _signed_in(request, db)
-    if signed_in is not None and signed_in.id == user.id:
-        return _redirect("/", "Thanks, your email address is confirmed.")
-    return _redirect("/login", "Thanks, your email address is confirmed. Log in to carry on.")
+    return _redirect("/", "Thanks, your email address is confirmed.")
 
 
 # --- public demo (DEMO_MODE=true only) --------------------------------------------------------
@@ -739,9 +746,10 @@ def invite(slug: str, request: Request, email: str = Form(""), role: str = Form(
     email_n = auth.normalize_email(email)
     existing = db.scalar(select(User).where(User.email == email_n)) if email_n else None
     try:
-        if existing is not None:  # already has an account here: add them straight away
-            if auth.member_role(db, existing, ws.id):
-                return _redirect(f"/w/{slug}/members", f"{existing.email} is already a member.")
+        if existing is not None and auth.member_role(db, existing, ws.id):
+            return _redirect(f"/w/{slug}/members", f"{existing.email} is already a member.")
+        in_doubt = existing is not None and auth.address_in_doubt(existing)
+        if existing is not None and not in_doubt:  # already has an account here: add them straight away
             if existing.is_service:
                 return _redirect(f"/w/{slug}/members", "That address belongs to a service account.")
             if problem := workspace_rules.join_problem(ws, existing.email):
@@ -762,7 +770,8 @@ def invite(slug: str, request: Request, email: str = Form(""), role: str = Form(
         inv, raw = auth.create_invite(db, ws.id, role, user, email_n or None)
         audit.record(db, "invite.created", request=request, actor=user, workspace_id=ws.id,
                      target=inv.email or "anyone with the link", role=role)
-        msg = None
+        msg = (f"{inv.email} has an account here, but nobody has checked that the address is theirs. Send them the "
+               "link below to join.") if in_doubt else None
         if notify and inv.email:
             if why := invite_mail.problem(db, ws):
                 msg = f"Made the invite but didn't email it. {why}"
