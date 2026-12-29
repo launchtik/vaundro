@@ -37,8 +37,10 @@ def _page(request: Request, db: Session, ws: Workspace, **ctx) -> HTMLResponse:
     st = getattr(request.state, "plan_state", None)
     hidden = _hidden(request, db, ws)
     rows = [(r, t) for r, t in tag_rules.rules_for(db, ws.id) if not (t.project_id and t.project_id in hidden)]
-    tags = _visible_tags(request, db, ws, select(Tag).where(Tag.workspace_id == ws.id))
-    return _render(request, "tag_rules.html", ws=ws, rules=rows, tags=tags,
+    read_only = auth.read_only_project_ids(db, request.state.user, ws.id)
+    tags = [t for t in _visible_tags(request, db, ws, select(Tag).where(Tag.workspace_id == ws.id))
+            if t.project_id not in read_only]
+    return _render(request, "tag_rules.html", ws=ws, rules=rows, tags=tags, read_only=read_only,
                    can_edit=auth.has_role(request.state.role, "editor"),
                    allowed=billing.allows(db, ws, tag_rules.FEATURE, st),
                    problem=billing.feature_problem(db, ws, tag_rules.FEATURE, st),
@@ -64,6 +66,7 @@ async def rule_add(slug: str, request: Request, user: User = WebUser, db: Sessio
         tag = tag_rules.check_tag(db, ws, draft["tag_id"])
         if tag.project_id and tag.project_id in _hidden(request, db, ws):
             raise tag_rules.RuleError("Pick a tag from this workspace.")
+        auth.need_tag_role(auth.tag_role(db, user, tag.project_id, request.state.role), "editor")
         phrases = tag_rules.parse_phrases(draft["phrases"])
     except tag_rules.RuleError as e:
         return _page(request, db, ws, error=str(e), draft=draft)
@@ -90,6 +93,7 @@ async def rule_edit(slug: str, rule_id: str, request: Request, user: User = WebU
     rule, tag = _rule(db, ws, rule_id)
     if tag.project_id and tag.project_id in _hidden(request, db, ws):
         raise HTTPException(404, "rule not found")
+    auth.need_tag_role(auth.tag_role(db, user, tag.project_id, request.state.role), "editor")
     form = await request.form()
     try:
         phrases = tag_rules.parse_phrases(str(form.get("phrases", "")))
@@ -122,6 +126,9 @@ def rule_action(slug: str, rule_id: str, action: str, request: Request, user: Us
     hidden = _hidden(request, db, ws)
     if tag.project_id and tag.project_id in hidden:
         raise HTTPException(404, "rule not found")
+    auth.need_tag_role(auth.tag_role(db, user, tag.project_id, request.state.role), "editor")
+    # existing highlights change only where this person may edit
+    hidden = [*hidden, *auth.read_only_project_ids(db, user, ws.id)]
     if action == "off":
         if rule.enabled:
             rule.enabled = False

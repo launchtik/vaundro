@@ -179,7 +179,8 @@ closed. Then set up backups, and know how to update:
   get there; `/setup` then asks for it.
 - **Your team**: on a workspace's **Members** page, an owner invites people by
   email or with an open link. People who already have an account are added
-  straight away; others get a link that works once and expires in 14 days.
+  straight away (with open sign-up, once their address has been checked); others get a
+  link that works once and expires in 14 days.
   Vaundro doesn't email invites, so you send the link yourself.
 - **Roles** (per workspace): *owners* manage members and the AI key, *editors*
   add and change research, *viewers* read and search. People only ever see the

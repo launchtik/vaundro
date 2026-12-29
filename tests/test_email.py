@@ -160,15 +160,57 @@ def test_open_signup_confirms_the_address(client, open_signup):
         assert c.get("/confirm-email", follow_redirects=False).headers["location"] == "/"
 
 
+def _confirmed(email):
+    with SessionLocal() as db:
+        return db.scalar(select(User.email_confirmed_at).where(User.email == email)) is not None
+
+
+def test_opening_the_confirm_link_is_not_enough(client, open_signup, new_client):
+    # someone signs up with another person's address: that person, or a mail scanner, opening the link must not
+    # switch on an account whose password they never chose
+    email = f"squatted{next(_n)}@example.com"
+    with fresh(client.app) as c:
+        c.post("/signup", data={"email": email, "password": "attacker pass 777"})
+        link = link_in(open_signup[-1], "confirm")
+        with fresh(client.app) as other:
+            assert other.get(link, follow_redirects=False).headers["location"].startswith("/login?")
+        r = new_client().get(link, follow_redirects=False)  # signed in as someone else
+        assert r.headers["location"].startswith("/?") and not _confirmed(email)
+        assert c.get("/account", follow_redirects=False).headers["location"] == "/confirm-email"
+
+
 def test_confirm_link_works_in_another_browser(client, open_signup):
     email = f"signup{next(_n)}@example.com"
     with fresh(client.app) as c:
         c.post("/signup", data={"email": email, "password": "a long enough password"})
     with fresh(client.app) as other:
         r = other.get(link_in(open_signup[-1], "confirm"), follow_redirects=False)
-        assert r.headers["location"].startswith("/login")
-    with SessionLocal() as db:
-        assert db.scalar(select(User.email_confirmed_at).where(User.email == email)) is not None
+        assert r.headers["location"].startswith("/login?") and not _confirmed(email)
+        page = other.get(r.headers["location"]).text  # log in there, and the link carries on
+        nxt = re.search(r'name="next" value="([^"]+)"', page).group(1)
+        r = other.post("/login", data={"email": email, "password": "a long enough password", "next": nxt},
+                       follow_redirects=False)
+        assert r.headers["location"] == link_in(open_signup[-1], "confirm") == nxt
+        assert other.get(nxt, follow_redirects=False).headers["location"].startswith("/?")
+        assert other.get("/account").status_code == 200
+    assert _confirmed(email)
+
+
+def test_an_unchecked_account_is_invited_not_added(client, open_signup, new_client):
+    # with open sign-up the account may be a stranger's claim on a colleague's address
+    ws, email = new_ws(client), f"claimed{next(_n)}@example.com"
+    with fresh(client.app) as c:
+        c.post("/signup", data={"email": email, "password": "attacker pass 777"})
+    old = new_client()  # an account from before the check, or made while it was off
+    for who in (email, old.email):
+        page = client.post(f"/w/{ws['slug']}/members/invite", data={"role": "editor", "email": who}).text
+        assert "nobody has checked" in page and "/invite/" in page
+    assert old.get(f"/w/{ws['slug']}").status_code == 404
+    token = re.search(r"/invite/([\w-]+)", page).group(1)
+    old.post(f"/invite/{token}")  # the person the link was sent to
+    assert old.get(f"/w/{ws['slug']}").status_code == 200
+    page = client.post(f"/w/{ws['slug']}/members/invite", data={"role": "editor", "email": old.email}).text
+    assert "already a member" in page
 
 
 def test_existing_accounts_are_not_asked(client, open_signup, new_client):

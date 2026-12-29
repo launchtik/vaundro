@@ -66,7 +66,7 @@ class Result:
     counts: dict[str, int] = field(default_factory=dict)
     members_added: list[str] = field(default_factory=list)        # "email (role)"
     members_paused: list[str] = field(default_factory=list)       # joined as viewers, role paused by the plan
-    members_not_here: list[str] = field(default_factory=list)     # no account with a confirmed email here
+    members_not_here: list[str] = field(default_factory=list)     # no account with a checked address here
     members_skipped: list[str] = field(default_factory=list)      # owner chose not to add members
     members_outside: list[str] = field(default_factory=list)      # address outside the workspace's email domains
     notes: list[str] = field(default_factory=list)
@@ -630,7 +630,7 @@ def _people(db: Session, ws: Workspace, plan: _Plan, importer: User, add_members
     wanted = [m for m in plan.members if m["email"] not in present]
     accounts = {u.email: u for u in db.scalars(select(User).where(
         User.email.in_([m["email"] for m in wanted]), User.email_confirmed_at.is_not(None),
-        User.service_workspace_id.is_(None)))} if wanted else {}
+        User.service_workspace_id.is_(None))) if not auth.address_in_doubt(u)} if wanted else {}
     owners_first = sorted(wanted, key=lambda m: ROLES.index(m["role"]))
     room_used = 0
     for m in owners_first:

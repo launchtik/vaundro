@@ -227,7 +227,7 @@
     <label>What it's for <span class="muted small">(optional)</span><input name="description" maxlength="500"></label>
     <fieldset class="choices"><legend>Offer it in</legend>
       <label><input type="radio" name="scope" value="project" checked> This project</label>
-      {% if not project.private %}<label><input type="radio" name="scope" value="workspace"> Every project in the workspace</label>{% endif %}
+      {% if not project.private and ws_editor %}<label><input type="radio" name="scope" value="workspace"> Every project in the workspace</label>{% endif %}
     </fieldset>
     {% if project.private %}<p class="small muted">This project is private, so the template stays in it.</p>{% endif %}
     <p><button>Save template</button></p>

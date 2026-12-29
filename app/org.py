@@ -124,6 +124,8 @@ def add_person(db: Session, request: Request, actor: User, sub: BillingSubscript
     person = db.scalar(select(User).where(User.email == auth.normalize_email(email)))
     if person is None:
         return ["Nobody has an account with that email yet. Invite them from a workspace's Members page."]
+    if auth.address_in_doubt(person):
+        return [f"{person.email} hasn't been checked yet. Invite them from a workspace's Members page."]
     out = []
     for ws_id in dict.fromkeys(ws_ids):
         ws = _covered(db, sub, ws_id)
@@ -184,6 +186,9 @@ def add_admin(db: Session, request: Request, actor: User, sub: BillingSubscripti
     person = db.scalar(select(User).where(User.email == auth.normalize_email(email)))
     if person is None:
         return "Nobody has an account with that email yet. Ask them to sign up first."
+    if auth.address_in_doubt(person):
+        return (f"{person.email} hasn't been checked yet. Ask them to choose a new password with “Forgot your "
+                "password?” on the log-in page, which checks it.")
     if person.id == sub.user_id or db.get(OrgAdmin, (sub.id, person.id)):
         return f"{person.email} already manages this organization."
     db.add(OrgAdmin(billing_subscription_id=sub.id, user_id=person.id, added_by=actor.id))

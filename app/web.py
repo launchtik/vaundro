@@ -620,7 +620,7 @@ async def save_tags(project_id: uuid.UUID, request: Request, user: User = WebUse
     # Each row's colour is a radio group of its own ("color-<id>"); "default" follows the theme, none sent keeps it.
     colors = [str(form.get(f"color-{raw}", "")) for raw in ids]
     by_id = {t.id: t for t in services.tags_for_project(db, p)}
-    shared_too = auth.has_role(auth.role_in(db, user, ws.id), "editor")
+    shared_too = auth.workspace_editor(db, user, ws.id)
     rows = []
     for raw, name, color in zip(ids, names, colors):
         tag = by_id.get(_uuid(raw))

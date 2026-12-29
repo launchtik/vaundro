@@ -3,7 +3,8 @@
 - ``/auth/{provider}/start``: the buttons on the log-in and sign-up pages.
 - ``/auth/{provider}/callback``: a known provider account logs in; a new one links to an account with the same address
   when the provider says the address is verified and the account's own address was checked too (``User.email_proven``:
-  never by an install without email, where the password comes first); with no account there, it goes to
+  never by an install without email, where the password comes first), or is still waiting for that check, which the
+  provider has then done (``_claim``: what the sign-up set stops working); with no account there, it goes to
   ``/signup/continue``, which makes an account only where sign-up is open or an invite allows it.
 - ``/auth/{provider}/link`` and ``/auth/{provider}/confirm`` (account page): link another provider (password or a
   provider sign-in first), and, for an account with no password, sign in with its provider again to stand in for the
@@ -11,7 +12,7 @@
 """
 from fastapi import APIRouter, Form, Request
 from fastapi.responses import HTMLResponse
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
 from app import audit, auth, mail, social_login, terms, two_factor
@@ -183,8 +184,7 @@ def _callback(provider: str, request: Request, db: Session, code: str, state: st
         if user.is_service:
             return _back(st, "That address belongs to a service account, which can't sign in.")
         if auth.must_confirm_email(user):
-            return _back(st, "An account with this address is waiting for its email check. Use the link in that "
-                             f"email first, then sign in with {label}.")
+            _claim(request, db, user, provider, profile.name)
         if not user.email_proven:  # an unchecked sign-up could be someone else's claim on the address
             return _back(st, "There's already an account with this address, and nobody has checked the address is "
                              f"theirs. Log in with its password, then link {label} on your account page. " +
@@ -194,6 +194,19 @@ def _callback(provider: str, request: Request, db: Session, code: str, state: st
     if user is None or user.is_service:
         return _redirect("/login", "That account can't sign in.")
     return _log_in(request, db, user, provider, _safe_next(st.get("next")))
+
+
+def _claim(request: Request, db: Session, user: User, provider: str, name: str | None) -> None:
+    """An account still waiting for its email check goes to the person whose address the provider has just checked.
+    Whoever signed up may be someone else, so nothing they set still works: password, sessions, tokens, linked
+    providers, agreement to the terms."""
+    db.execute(delete(UserIdentity).where(UserIdentity.user_id == user.id))
+    auth.end_all_sessions(db, user.id)
+    auth.end_tokens(db, user.id)
+    user.password_hash, user.name = None, (name or "").strip()[:200] or None
+    user.terms_version = user.terms_accepted_at = None
+    user.email_confirmed_at = auth.now()
+    audit.record(db, "account.email_confirmed", request=request, actor=user, target=user.email, provider=provider)
 
 
 def _link(request: Request, db: Session, user: User, provider: str, subject: str, email: str | None, how: str):

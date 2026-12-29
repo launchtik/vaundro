@@ -179,8 +179,38 @@ def test_unverified_email_never_links(app, client, providers):
     assert links(email) == set()
 
 
-def test_unconfirmed_account_is_not_taken_over(app, client, providers):
-    email = make_user(confirmed=False)
+@pytest.fixture
+def checked_signup(monkeypatch):
+    from app import mail
+    s = get_settings()
+    for k, v in {"mail_backend": "memory", "base_url": "http://testserver", "allow_signup": True}.items():
+        monkeypatch.setattr(s, k, v)
+    mail.outbox.clear()
+    yield mail.outbox
+    mail.outbox.clear()
+
+
+@pytest.mark.parametrize("provider", ["google", "github"])
+def test_account_waiting_for_its_check_goes_to_the_addresss_owner(app, client, providers, checked_signup, provider):
+    """Someone signs up with another person's address. Its owner must not be sent to confirm that account (its
+    password is not theirs): the provider has checked the address, so what the sign-up set stops working."""
+    email = f"waiting{next(_n)}@example.com"
+    attacker = anon(app)
+    attacker.post("/signup", data={"email": email, "name": "Not them", "password": "attacker pass 777"})
+    owner = anon(app)
+    r = sign_in(owner, providers, provider, {"sub": f"{provider}-{email}", "email": email, "email_verified": True,
+                                             "name": "Real Owner",
+                                             "emails": [{"email": email, "primary": True, "verified": True}]})
+    assert r.headers["location"] == "/" and signed_in(owner)
+    u = user_row(email)
+    assert (u.password_hash, u.name) == (None, "Real Owner") and u.email_proven and len(links(email)) == 1
+    assert not signed_in(attacker)
+    assert anon(app).post("/login", data={"email": email, "password": "attacker pass 777"},
+                          follow_redirects=False).status_code == 400
+
+
+def test_unconfirmed_account_without_the_check_is_not_taken_over(app, client, providers):
+    email = make_user(confirmed=False)  # the check was on at sign-up and is off now: the account may be in use
     c = anon(app)
     r = sign_in(c, providers, "google", {"sub": "g-pre", "email": email, "email_verified": True})
     assert r.headers["location"].startswith("/login") and not signed_in(c) and links(email) == set()

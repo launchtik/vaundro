@@ -115,6 +115,12 @@ def create_user(db: Session, email: str, password: str | None, name: str | None 
     return user
 
 
+def address_in_doubt(user: User) -> bool:
+    """Where anyone can sign up, an account whose address was never checked may not be that address's owner: give it
+    nothing just because someone named the address (an invite link, which they have to open, is fine)."""
+    return get_settings().allow_signup and not user.email_proven
+
+
 def user_count(db: Session) -> int:
     return db.scalar(select(func.count()).select_from(User)) or 0
 
@@ -604,6 +610,20 @@ def custom_role_of(db: Session, user: User, workspace_id: uuid.UUID) -> CustomRo
     return db.scalar(select(CustomRole).join(WorkspaceMember, WorkspaceMember.custom_role_id == CustomRole.id)
                      .where(WorkspaceMember.workspace_id == workspace_id, WorkspaceMember.user_id == user.id,
                             WorkspaceMember.role == "viewer"))
+
+
+def workspace_editor(db: Session, user: User, workspace_id: uuid.UUID) -> bool:
+    """For project routes that also change something of the whole workspace's (shared tags, report templates for every
+    project, collections): an editor of one project, or a custom role, isn't enough for that part."""
+    return has_role(role_in(db, user, workspace_id), "editor")
+
+
+def read_only_project_ids(db: Session, user: User, workspace_id: uuid.UUID) -> list[uuid.UUID]:
+    """Projects a workspace editor was made a viewer on, for workspace pages that change highlights across projects."""
+    if role_in(db, user, workspace_id) == "owner":
+        return []
+    return list(db.scalars(select(ProjectRole.project_id).join(Project, Project.id == ProjectRole.project_id).where(
+        Project.workspace_id == workspace_id, ProjectRole.user_id == user.id, ProjectRole.role == "viewer")))
 
 
 def project_role(db: Session, user: User, p: Project, role: str | None, area: str | None = None) -> str | None:

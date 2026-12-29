@@ -16,7 +16,7 @@ from sqlalchemy.orm import Session
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 
-from app import access_log, audit, billing, decisions, reports, versions
+from app import access_log, audit, auth, billing, decisions, reports, versions
 from app.api.deps import SessionDep
 from app.models import Highlight, Project, User, Workspace
 from app.web import WebUser, _hidden, _project, _redirect, _render, _tag, _transcript, _ws
@@ -150,7 +150,8 @@ def tag_restore(slug: str, tag_id: uuid.UUID, version_id: uuid.UUID, request: Re
         raise HTTPException(404, "version not found") from None
     back = f"/w/{ws.slug}/tags/{tag.id}/history"
     try:
-        on, off = versions.restore(db, "tag", tag, v, user, visible=_visible(request, db, ws))
+        on, off = versions.restore(db, "tag", tag, v, user, visible=_visible(request, db, ws)
+                                   - set(auth.read_only_project_ids(db, user, ws.id)))
         audit.record(db, "tag.version_restored", request=request, actor=user, workspace_id=ws.id, target=tag.name,
                      version_saved_at=v.saved_at.isoformat(), tagged=on, untagged=off)
         db.commit()

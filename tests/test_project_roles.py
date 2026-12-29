@@ -13,7 +13,8 @@ from sqlalchemy import select
 
 from app import auth
 from app.db import SessionLocal
-from app.models import AuditEvent, CustomRole, ProjectRole, Tag, WorkspaceMember
+from app.models import (AuditEvent, CustomRole, ProjectRole, ReportTemplate, Tag, TagRule, TagVersion,
+                        WorkspaceMember)
 from tests.helpers import make_project
 from tests.test_billing import hosted, main_user_id, new_ws  # noqa: F401
 from tests.test_billing_lifecycle import Sub
@@ -241,6 +242,81 @@ def test_lowered_editor_cannot_change_the_projects_own_tags_through_the_workspac
     # shared tags and other projects' tags are still theirs to change
     assert ed.patch(f"{api}/{shared}", json={"name": "Shared changed"}).status_code == 200
     assert ed.post(api, json={"name": "New", "project_id": team["other"]["id"]}).status_code == 201
+
+
+def test_project_editor_cannot_change_the_workspaces_templates_or_collections(client, team):
+    ws, p, vi, ed = team["ws"], team["p"], team["vi"], team["ed"]
+    set_role(client, p["id"], vi.uid, "editor")
+    r = client.post(f"/p/{p['id']}/reports", data={"title": "Shape"}, follow_redirects=False)
+    report = r.headers["location"].split("?")[0].split("#")[0]
+    hid = client.get(f"/api/v1/projects/{p['id']}/highlights").json()[0]["id"]
+
+    def templates():
+        with SessionLocal() as db:
+            return {t.name: (t.id, t.project_id) for t in db.scalars(
+                select(ReportTemplate).where(ReportTemplate.workspace_id == uuid.UUID(ws["id"])))}
+
+    def save(who, name, scope):
+        return who.post(f"{report}/template", data={"name": name, "scope": scope}, follow_redirects=False).status_code
+
+    assert save(vi, "Mine", "workspace") == 403 and save(vi, "Mine", "project") == 303
+    assert save(ed, "Everyone's", "workspace") == 303
+    have = templates()
+    assert have["Mine"][1] is not None and have["Everyone's"][1] is None
+
+    def drop(who, name):
+        return who.post(f"/p/{p['id']}/report-templates/{have[name][0]}/delete", follow_redirects=False).status_code
+
+    everyones = have["Everyone's"][0]
+    page = vi.get(f"/p/{p['id']}/reports").text
+    assert f"{have['Mine'][0]}/delete" in page and f"{everyones}/delete" not in page
+    assert 'name="scope" value="workspace"' not in vi.get(report).text
+    assert drop(vi, "Everyone's") == 403 and "Everyone's" in templates()
+    assert drop(vi, "Mine") == 303 and drop(ed, "Everyone's") == 303 and templates() == {}
+    # collections are the workspace's too
+    for url, data in ((f"/p/{p['id']}/h/{hid}/collect", {"name": "New"}),
+                      (f"/p/{p['id']}/highlights/collect", {"name": "New", "untagged": "1"})):
+        assert vi.post(url, data=data, follow_redirects=False).status_code == 403
+        assert ed.post(url, data=data, follow_redirects=False).status_code == 303
+    assert "Add to collection" not in vi.get(f"/p/{p['id']}/h/{hid}").text
+    assert "Add to collection" in ed.get(f"/p/{p['id']}/h/{hid}").text
+
+
+def test_lowered_editor_cannot_retag_the_project_through_the_workspace(client, team):
+    """Applying a tagging rule and restoring a tag's version change highlights in many projects: not in one where
+    this editor was made a viewer."""
+    ws, p, ed = team["ws"], team["p"], team["ed"]
+    fill(client, team["other"], "rolesword")
+    shared, own = _tags(client, team)
+
+    def tagged(tag_id):
+        return {pid: len(client.get(f"/api/v1/projects/{pid}/highlights", params={"tag_id": tag_id}).json())
+                for pid in (p["id"], team["other"]["id"])}
+
+    set_role(client, p["id"], ed.uid, "viewer")
+    rules = f"/w/{ws['slug']}/tag-rules"
+    word = client.get(f"/api/v1/projects/{p['id']}/highlights").json()[0]["text"].split()[0]
+    assert ed.post(rules, data={"tag_id": own, "phrases": word, "action": "add"}, follow_redirects=False).status_code == 403
+    assert ed.post(rules, data={"tag_id": shared, "phrases": word, "action": "add"}, follow_redirects=False).status_code == 303
+    with SessionLocal() as db:
+        rule = db.scalar(select(TagRule).where(TagRule.workspace_id == uuid.UUID(ws["id"])))
+        rid = rule.id
+    page = ed.get(rules).text
+    assert f'value="{shared}"' in page and f'value="{own}"' not in page  # offers only what they can change
+    ed.post(f"{rules}/{rid}/apply")
+    assert tagged(shared)[p["id"]] == 0 and tagged(shared)[team["other"]["id"]] > 0
+    client.post(f"{rules}/{rid}/apply")  # an owner's reaches both
+    assert tagged(shared)[p["id"]] > 0
+    before = tagged(shared)
+    with SessionLocal() as db:  # a version from before anything carried the tag
+        v = TagVersion(tag_id=uuid.UUID(shared), saved_at=auth.now(), snapshot={"item": {"name": "Shared original"},
+                                                                               "highlights": []})
+        db.add(v)
+        db.commit()
+        vid = v.id
+    r = ed.post(f"/w/{ws['slug']}/tags/{shared}/history/{vid}/restore", follow_redirects=False)
+    assert r.status_code == 303, r.text
+    assert tagged(shared) == {p["id"]: before[p["id"]], team["other"]["id"]: 0}
 
 
 def test_custom_role_rules(client, new_client, team):

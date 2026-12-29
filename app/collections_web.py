@@ -145,6 +145,8 @@ def collection_remove(slug: str, collection_id: str, highlight_id: str, request:
 def _collect(request: Request, db: Session, ws: Workspace, user: User, name: str,
              ids: list[uuid.UUID]) -> tuple[Collection, int, bool]:
     """Add ``ids`` to the collection called ``name``, making it if there is none. Returns (collection, added, made)."""
+    if not auth.workspace_editor(db, user, ws.id):  # an editor of this project only: collections are the workspace's
+        raise HTTPException(403, "collections need the editor role in the workspace")
     billing.require(db, ws, rc.FEATURE, _st(request))
     name = rc.clean_name(name)
     c, made = rc.by_name(db, ws, name), False
@@ -240,6 +242,7 @@ def picker(request: Request, db: Session, ws: Workspace) -> dict:
     """Template context for the "Add to collection" boxes on highlight pages (`collections_ctx`)."""
     st = _st(request)
     return {"on": auth.has_role(getattr(request.state, "role", None), "editor")
+                  and auth.workspace_editor(db, request.state.user, ws.id)
                   and billing.allows(db, ws, rc.FEATURE, st) and (st is None or st.writable),
             "names": [c.name for c in rc.names(db, ws)]}
 
